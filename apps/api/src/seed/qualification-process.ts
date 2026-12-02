@@ -215,6 +215,88 @@ const iarpStages: ReadonlyArray<StageSeed> = [
 const stageId = (chamberIndex: number, stageIndex: number) =>
   catalogueId('56', chamberIndex * 100 + stageIndex + 1)
 
+type ChecklistItemSeed = {
+  readonly text: string
+  readonly stageCode: string
+  readonly carriesOver: boolean
+}
+
+const piibChecklist: ReadonlyArray<ChecklistItemSeed> = [
+  {
+    text: 'Zbierz oświadczenie osoby kierującej praktyką i zbiorcze zestawienie odbytej praktyki',
+    stageCode: 'practice-documents',
+    carriesOver: true,
+  },
+  {
+    text: 'Zdobądź decyzję o uprawnieniach i zaświadczenie o przynależności do izby osoby kierującej praktyką',
+    stageCode: 'practice-documents',
+    carriesOver: true,
+  },
+  {
+    text: 'Zarejestruj się w Portalu PIIB',
+    stageCode: 'application',
+    carriesOver: true,
+  },
+  {
+    text: 'Wpłać na konto okręgowej izby opłatę za postępowanie kwalifikacyjne',
+    stageCode: 'exam-fee',
+    carriesOver: false,
+  },
+  {
+    text: 'Złóż wniosek w okręgowej komisji kwalifikacyjnej z dowodem wpłaty',
+    stageCode: 'application',
+    carriesOver: false,
+  },
+  {
+    text: 'Wpłać opłatę za egzamin',
+    stageCode: 'exam-fee',
+    carriesOver: false,
+  },
+  {
+    text: 'Po wpisie do e-CRUB złóż wniosek o wpis na listę członków izby',
+    stageCode: 'membership',
+    carriesOver: false,
+  },
+]
+
+const iarpChecklist: ReadonlyArray<ChecklistItemSeed> = [
+  {
+    text: 'Przygotuj oświadczenie potwierdzające odbycie praktyki zawodowej',
+    stageCode: 'practice-documents',
+    carriesOver: true,
+  },
+  {
+    text: 'Przygotuj zbiorcze zestawienie odbytej praktyki',
+    stageCode: 'practice-documents',
+    carriesOver: true,
+  },
+  {
+    text: 'Wybierz dwie prace projektowe do wniosku o uprawnienia do projektowania',
+    stageCode: 'application',
+    carriesOver: true,
+  },
+  {
+    text: 'Wpłać opłatę za postępowanie kwalifikacyjne',
+    stageCode: 'exam-fee',
+    carriesOver: false,
+  },
+  {
+    text: 'Złóż wniosek w okręgowej izbie architektów 3 miesiące przed sesją',
+    stageCode: 'application',
+    carriesOver: false,
+  },
+  {
+    text: 'Przed częścią ustną przygotuj dowód wpłaty drugiej raty opłaty',
+    stageCode: 'oral-exam',
+    carriesOver: false,
+  },
+  {
+    text: 'Złóż wniosek o wpis na listę członków okręgowej izby architektów',
+    stageCode: 'membership',
+    carriesOver: false,
+  },
+]
+
 const piibApplication = stageId(1, 1)
 const piibOralExam = stageId(1, 5)
 const iarpApplication = stageId(2, 1)
@@ -313,6 +395,26 @@ export const seedQualificationProcess = Effect.gen(function* () {
       yield* sql`INSERT INTO process_stages (id,general_chamber_id,code,name,description,phase,sort_order,published,source_url,checked_at)
    VALUES (${id},${generalChamberId},${stage.code},${stage.name},${description}::jsonb,${stage.phase},${sortOrder},true,${stage.sourceUrl},${checkedAt})
    ON CONFLICT (id) DO UPDATE SET code=EXCLUDED.code,name=EXCLUDED.name,description=EXCLUDED.description,phase=EXCLUDED.phase,sort_order=EXCLUDED.sort_order,published=EXCLUDED.published,source_url=EXCLUDED.source_url,checked_at=EXCLUDED.checked_at`
+    }
+  }
+
+  for (const [chamberIndex, generalChamberId, stages, items] of [
+    [1, piib, piibStages, piibChecklist],
+    [2, iarp, iarpStages, iarpChecklist],
+  ] as const) {
+    for (const [index, item] of items.entries()) {
+      const id = catalogueId('58', chamberIndex * 100 + index + 1)
+      const stageIndex = stages.findIndex(stage => stage.code === item.stageCode)
+
+      if (stageIndex === -1) {
+        return yield* Effect.die(`Unknown checklist stage ${item.stageCode}`)
+      }
+
+      const itemStageId = stageId(chamberIndex, stageIndex)
+      const sortOrder = index + 1
+      yield* sql`INSERT INTO checklist_items (id,general_chamber_id,stage_id,text,sort_order,carries_over)
+   VALUES (${id},${generalChamberId},${itemStageId},${item.text},${sortOrder},${item.carriesOver})
+   ON CONFLICT (id) DO UPDATE SET stage_id=EXCLUDED.stage_id,text=EXCLUDED.text,sort_order=EXCLUDED.sort_order,carries_over=EXCLUDED.carries_over`
     }
   }
 

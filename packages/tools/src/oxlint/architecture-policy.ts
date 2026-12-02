@@ -91,7 +91,14 @@ export const apiModuleDependencies = {
     'written-study',
     'streak',
   ],
-  'path-reset': ['preparation', 'learning', 'written-study', 'oral-study', 'mock-exams'],
+  'path-reset': [
+    'preparation',
+    'learning',
+    'written-study',
+    'oral-study',
+    'mock-exams',
+    'qualification-process',
+  ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
 export const universalPackages = [

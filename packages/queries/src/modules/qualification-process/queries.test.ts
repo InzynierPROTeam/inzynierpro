@@ -5,7 +5,11 @@ import { dehydrate, hydrate } from '@tanstack/react-query'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { qualificationProcessKeys } from '~queries/modules/qualification-process/keys.js'
-import { processGuideQueryOptions } from '~queries/modules/qualification-process/queries.js'
+import {
+  checklistHistoryInfiniteQueryOptions,
+  checklistQueryOptions,
+  processGuideQueryOptions,
+} from '~queries/modules/qualification-process/queries.js'
 import { withQueryClient } from '~queries/test/query-client.js'
 
 const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
@@ -86,5 +90,70 @@ test('guide queries isolate accounts and paths and keep dates and null sources i
           hydrate(browser, snapshot)
           expect(browser.getQueryData(options.queryKey)).toEqual(response)
         })
+      }),
+  ))
+
+const checklist = {
+  id: '58000000-0000-4000-8000-000000000001',
+  examSession: response.examSession,
+  createdAt: '2026-11-25T10:00:00.000Z',
+  entries: [
+    {
+      id: '58000000-0000-4000-8000-000000000101',
+      text: 'Zarejestruj się w Portalu PIIB',
+      stageId: null,
+      carriesOver: true,
+      tickedAt: '2026-11-25T10:00:00.000Z',
+    },
+  ],
+}
+
+test('checklist and its history share the path checklists group, which a guide refresh also covers', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        '/api/v1/qualification-process/paths/:qualificationPathId/checklist',
+        HttpServerResponse.jsonUnsafe(checklist),
+      ),
+      HttpRouter.route(
+        'GET',
+        '/api/v1/qualification-process/paths/:qualificationPathId/checklists',
+        HttpServerResponse.jsonUnsafe({ data: [checklist], meta: { hasMore: false } }),
+      ),
+      HttpRouter.route(
+        'GET',
+        '/api/v1/qualification-process/paths/:qualificationPathId/guide',
+        HttpServerResponse.jsonUnsafe(response),
+      ),
+    ],
+    ({ httpClient }) =>
+      withQueryClient(async client => {
+        const params = { qualificationPathId: pathId }
+        const current = checklistQueryOptions(httpClient, userId, { params })
+
+        const history = checklistHistoryInfiniteQueryOptions(httpClient, userId, {
+          params,
+          query: {},
+        })
+
+        const guide = processGuideQueryOptions(httpClient, userId, { params })
+
+        expect(await client.query(current)).toEqual(checklist)
+        expect(await client.infiniteQuery(history)).toMatchObject({
+          pages: [{ data: [checklist] }],
+        })
+        await client.query(guide)
+
+        await client.invalidateQueries({
+          queryKey: qualificationProcessKeys.checklists(userId, pathId),
+        })
+        expect(client.getQueryState(current.queryKey)?.isInvalidated).toBe(true)
+        expect(client.getQueryState(history.queryKey)?.isInvalidated).toBe(true)
+        expect(client.getQueryState(guide.queryKey)?.isInvalidated).toBe(false)
+
+        await client.refetchQueries()
+        await client.invalidateQueries({ queryKey: qualificationProcessKeys.path(userId, pathId) })
+        expect(client.getQueryState(current.queryKey)?.isInvalidated).toBe(true)
       }),
   ))

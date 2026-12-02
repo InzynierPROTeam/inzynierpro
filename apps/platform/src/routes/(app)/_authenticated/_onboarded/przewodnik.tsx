@@ -1,4 +1,7 @@
-import { processGuideQueryOptions } from '@inzpro/queries/modules/qualification-process/queries'
+import {
+  checklistQueryOptions,
+  processGuideQueryOptions,
+} from '@inzpro/queries/modules/qualification-process/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { seo } from '~platform/config/app'
@@ -7,12 +10,13 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute('/(app)/_authenticated/_onboarded/przewodnik')({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
+    const req = { params: { qualificationPathId: selectedPath.id } }
+
     void queryClient
-      .query(
-        processGuideQueryOptions(apiHttpClient, session.user.id, {
-          params: { qualificationPathId: selectedPath.id },
-        }),
-      )
+      .query(processGuideQueryOptions(apiHttpClient, session.user.id, req))
+      .catch(constVoid)
+    void queryClient
+      .query(checklistQueryOptions(apiHttpClient, session.user.id, req))
       .catch(constVoid)
   },
   staticData: { backLabel: 'Przewodnik' },

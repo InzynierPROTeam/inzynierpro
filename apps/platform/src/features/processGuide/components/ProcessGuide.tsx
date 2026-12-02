@@ -6,6 +6,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { processGuideRouteApi } from '../utils'
 import { DistrictChamberBanner } from './DistrictChamberBanner'
 import { ProcessGuideTimeline } from './ProcessGuideTimeline'
+import { QualificationChecklistCard } from './QualificationChecklistCard'
 
 export const ProcessGuide = () => {
   const { session, selectedPath } = processGuideRouteApi.useRouteContext()
@@ -29,11 +30,16 @@ export const ProcessGuide = () => {
               {guide.districtChamber && ` · ${guide.districtChamber.name}`}
             </p>
             {guide.districtChamber === null && <DistrictChamberBanner />}
-            <ProcessGuideTimeline
-              stages={guide.stages}
-              currentPosition={guide.currentPosition}
-              today={guide.today}
-            />
+            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+              <ProcessGuideTimeline
+                stages={guide.stages}
+                currentPosition={guide.currentPosition}
+                today={guide.today}
+              />
+              <aside className="lg:sticky lg:top-24">
+                <QualificationChecklistCard />
+              </aside>
+            </div>
           </div>
         )}
       </SuspenseQuery>

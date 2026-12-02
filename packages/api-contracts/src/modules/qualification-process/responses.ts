@@ -1,5 +1,9 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
+  ChecklistItemId,
+  UserQualificationChecklistId,
+} from '@inzpro/domain/modules/qualification-process/checklist'
+import {
   ProcessGuidePosition,
   ProcessStageCode,
   ProcessStageId,
@@ -13,6 +17,7 @@ import {
   ExamSessionOption,
 } from '~api-contracts/modules/exam-calendar/responses.js'
 import { ResolvedRichContent } from '~api-contracts/modules/learning-content/responses.js'
+import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 export const StageDateSource = Schema.Struct({
   url: Schema.NonEmptyString,
@@ -56,3 +61,26 @@ export const ProcessGuideResponse = Schema.Struct({
 })
 
 export type ProcessGuideResponse = typeof ProcessGuideResponse.Type
+
+export const ChecklistEntry = Schema.Struct({
+  id: ChecklistItemId,
+  text: Schema.NonEmptyString,
+  stageId: Schema.NullOr(ProcessStageId),
+  carriesOver: Schema.Boolean,
+  tickedAt: Schema.NullOr(UtcIsoDateTime),
+})
+
+export type ChecklistEntry = typeof ChecklistEntry.Type
+
+export const QualificationChecklist = Schema.Struct({
+  id: UserQualificationChecklistId,
+  examSession: ExamSessionOption,
+  createdAt: UtcIsoDateTime,
+  entries: Schema.Array(ChecklistEntry),
+})
+
+export type QualificationChecklist = typeof QualificationChecklist.Type
+
+export const ChecklistHistoryResponse = CursorPaginatedResponse(QualificationChecklist)
+
+export type ChecklistHistoryResponse = typeof ChecklistHistoryResponse.Type
