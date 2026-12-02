@@ -8,6 +8,7 @@ import { expect } from '@playwright/test'
 import { Schema } from 'effect'
 import { apiUrl } from '~e2e/environment'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 const category = 'Proces inwestycyjny i pozwolenie na budowę'
 
@@ -53,6 +54,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
     .getByRole('button', { name: 'Powtórz pytania' })
     .click()
   await page.getByRole('button', { name: 'Zacznij powtórkę', exact: true }).click()
+  await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
   const scale = page.getByRole('group', { name: 'Oceń trudność pytania' })
   await scale.getByRole('button', { name: 'Łatwe' }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 2 z 4', exact: true })).toBeVisible()
@@ -71,4 +73,9 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await expect(page.getByRole('heading', { name: 'Co dalej?', exact: true })).toBeVisible()
   await page.goto('/start')
   await expect(tile).toContainText('Najbliższa powtórka:')
+
+  await page.goto('/profil')
+  const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
+  await expect(report).toContainText('Powtórki')
+  await expect(report).toContainText('Pytanie ustne')
 })

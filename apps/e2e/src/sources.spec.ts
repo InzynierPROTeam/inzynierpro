@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { expect } from '@playwright/test'
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
-import { test } from '~e2e/test/fixtures'
+import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 const structuralDesignBasis = 'Eurokod. Podstawy projektowania konstrukcji'
 
@@ -127,6 +128,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
     'Poprawna odpowiedź',
   )
   await expect(page.getByRole('region', { name: 'Wyjaśnienie' })).toBeVisible()
+  await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
 
   await page.getByRole('button', { name: 'Dodaj do ulubionych' }).click()
   await expect(page.getByRole('button', { name: 'Usuń z ulubionych' })).toHaveAttribute(
@@ -162,6 +164,35 @@ test('a checked answer leads from its basis to the fragment, a related question 
   await expect(page).toHaveURL(/jednostka=art%3A54$/)
   await expect(page.locator('[data-highlighted="true"]')).toHaveAttribute('id', 'jednostka-art:54')
   await expect(page.locator('[data-highlighted="true"]')).toBeInViewport()
+
+  await page.goto('/profil')
+  const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
+  await expect(report).toContainText('Karta pytania')
+  await expect(report).toContainText('Pytanie pisemne')
+})
+
+test.describe('on a path with oral questions linked to sources', () => {
+  test.use({ pathConfiguration: smallPathConfiguration })
+
+  test('a learner reports from a read-only oral question card', async ({ onboarded: { page } }) => {
+    await page.goto('/zrodla/prawo-budowlane?jednostka=art%3A22')
+    await page
+      .getByRole('button', { name: /^Pytania na Twojej ścieżce \(\d+\) : art\. 22$/ })
+      .click()
+    await page
+      .getByRole('dialog', { name: /^Pytania na Twojej ścieżce/ })
+      .getByRole('region', { name: /^Pytania ustne/ })
+      .getByRole('link')
+      .first()
+      .click()
+    await expect(page).toHaveURL(/\/ustny\/pytanie\//)
+    await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
+
+    await page.goto('/profil')
+    const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
+    await expect(report).toContainText('Karta pytania')
+    await expect(report).toContainText('Pytanie ustne')
+  })
 })
 
 test('the PDF package selects the downloadable documents, keeps a reordering after a reload and downloads them merged in order', async ({

@@ -2,6 +2,7 @@ import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
 import { expect } from '@playwright/test'
 import { Schema } from 'effect'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 test('a learner starts the seeded mock exam from Start, browses its questions and resumes it', async ({
   onboarded: { page },
@@ -112,6 +113,7 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await page.getByRole('button', { name: 'Wróć do tego pytania później' }).click()
   await expect(page.getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Zgłoś błąd' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
   const confirmation = page.getByRole('dialog', { name: 'Zakończyć egzamin?' })
   await expect(confirmation).toContainText('Bez odpowiedzi: 10')
@@ -124,6 +126,10 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   await expect(review.getByRole('article').first()).toContainText('Bez odpowiedzi')
   await expect(review.getByRole('article').first()).toContainText('Poprawna odpowiedź')
   await expect(review.getByRole('article').first()).toContainText('Wyjaśnienie')
+  await expect(review.getByRole('button', { name: 'Zgłoś błąd' })).toHaveCount(5)
+  await reportUnclearQuestion(
+    review.getByRole('article').first().getByRole('button', { name: 'Zgłoś błąd' }),
+  )
   await review
     .getByRole('article')
     .first()
@@ -153,6 +159,11 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
     .first()
     .click()
   await expect(page).toHaveURL(summaryUrl)
+
+  await page.goto('/profil')
+  const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
+  await expect(report).toContainText('Przegląd egzaminu próbnego')
+  await expect(report).toContainText('Pytanie pisemne')
 })
 
 test('exam writes reconcile their own state without refetching unrelated reads', async ({
