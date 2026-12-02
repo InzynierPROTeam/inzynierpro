@@ -1,0 +1,42 @@
+import { processGuideQueryOptions } from '@inzpro/queries/modules/qualification-process/queries'
+import { formatDate } from '@inzpro/utils/date'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { apiHttpClient } from '~platform/lib/api-client'
+
+import { processGuideRouteApi } from '../utils'
+import { DistrictChamberBanner } from './DistrictChamberBanner'
+import { ProcessGuideTimeline } from './ProcessGuideTimeline'
+
+export const ProcessGuide = () => {
+  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQueryWrapper>
+      <SuspenseQuery
+        isDataEmpty={() => false}
+        options={processGuideQueryOptions(apiHttpClient, session.user.id, {
+          params: { qualificationPathId: selectedPath.id },
+        })}
+      >
+        {guide => (
+          <div className="flex flex-col gap-8">
+            <p className="text-muted-foreground">
+              {guide.examSession.name}, egzamin pisemny{' '}
+              <time dateTime={guide.examSession.writtenAt}>
+                {!guide.examSession.isConfirmed && '~'}
+                {formatDate(guide.examSession.writtenAt)}
+              </time>
+              {guide.districtChamber && ` · ${guide.districtChamber.name}`}
+            </p>
+            {guide.districtChamber === null && <DistrictChamberBanner />}
+            <ProcessGuideTimeline
+              stages={guide.stages}
+              currentPosition={guide.currentPosition}
+              today={guide.today}
+            />
+          </div>
+        )}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
+  )
+}
