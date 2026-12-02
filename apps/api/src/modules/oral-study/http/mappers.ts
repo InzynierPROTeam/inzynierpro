@@ -159,7 +159,15 @@ export const toOralReviewPreviewDto = (preview: OralReviewPreview): OralReviewPr
 })
 
 export const toOralQuizCheckDto = (
-  { position, format, prompt, options, explanation, answer }: OralQuizCheck,
+  {
+    position,
+    format,
+    prompt,
+    options,
+    explanation,
+    answer,
+    knowledgeCheckRevisionId,
+  }: OralQuizCheck,
   addresses: ContentAssetAddresses,
 ): OralQuizCheckDto => ({
   position,
@@ -169,6 +177,7 @@ export const toOralQuizCheckDto = (
   result: Option.match(answer, {
     onNone: () => null,
     onSome: ({ isCorrect, selectedOptionIds, answeredAt }) => ({
+      knowledgeCheckRevisionId,
       isCorrect,
       selectedOptionIds,
       correctOptionIds: options.filter(option => option.isCorrect).map(option => option.id),

@@ -2,6 +2,7 @@ import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckOptionId,
+  OralKnowledgeCheckRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import {
   OralQuestionId,
@@ -233,6 +234,7 @@ export const OralQuizCheckOption = Schema.Struct({
 })
 
 export const OralQuizCheckResult = Schema.Struct({
+  knowledgeCheckRevisionId: OralKnowledgeCheckRevisionId,
   isCorrect: Schema.Boolean,
   selectedOptionIds: Schema.Array(OralKnowledgeCheckOptionId),
   correctOptionIds: Schema.Array(OralKnowledgeCheckOptionId),

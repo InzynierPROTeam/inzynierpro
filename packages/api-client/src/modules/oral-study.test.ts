@@ -337,6 +337,7 @@ test('oral quiz actions forward the supported formats and the checked options', 
             check: {
               ...check,
               result: {
+                knowledgeCheckRevisionId: '00000000-0000-4000-8000-000000000123',
                 isCorrect: true,
                 selectedOptionIds: [selectedOptionId],
                 correctOptionIds: [selectedOptionId],

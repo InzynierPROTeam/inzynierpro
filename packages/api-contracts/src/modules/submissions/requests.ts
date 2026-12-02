@@ -32,7 +32,7 @@ export const ReportQuestionPayload = Schema.Struct({
   kind: QuestionReportKind,
   comment: Schema.NullOr(QuestionReportComment),
   location: QuestionReportLocation,
-  // CONTRACT: the study session, mock exam attempt or quiz the question was shown in; null for a read-only card.
+  // CONTRACT: Identifies the study session (including reviews and favourites), attempt, quiz or read-only card's question. Null leaves that record unspecified.
   locationId: Schema.NullOr(Uuid),
   clientVersion: ClientVersion,
 })

@@ -327,6 +327,33 @@ describe('quiz start', () => {
 })
 
 describe('quiz answers', () => {
+  test('returns the knowledge-check revision with feedback for a checked quiz question', async () => {
+    const learner = await learnerWithQuestions(1)
+    const question = learner.question(0)
+
+    const revision = await addFixtureKnowledgeCheck(
+      question.id,
+      question.revisionId,
+      'true_false',
+      trueFalse,
+    )
+
+    const session = await learner.finishedSession()
+    await learner.startQuiz(session.id)
+
+    const check = await learner.readCheck(session.id, 1)
+    expect(check.result).toBeNull()
+
+    const response = await learner.answer(session.id, 1, optionIdsByText(check, ['Prawda']))
+    expect(response.status).toBe(200)
+    expect((await learner.answered(response)).check.result).toMatchObject({
+      knowledgeCheckRevisionId: revision.revisionId,
+    })
+    expect((await learner.readCheck(session.id, 1)).result).toMatchObject({
+      knowledgeCheckRevisionId: revision.revisionId,
+    })
+  })
+
   const learnerWithMultipleChoiceQuiz = async () => {
     const learner = await learnerWithQuestions(1)
     const question = learner.question(0)

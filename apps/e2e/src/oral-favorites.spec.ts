@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 test.use({ pathConfiguration: smallPathConfiguration })
 
@@ -33,6 +34,7 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await tile.getByRole('button', { name: 'Ucz się ulubionych' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję ulubionych', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 1 z 1', exact: true })).toBeVisible()
+  await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
   await page.getByRole('button', { name: 'Twoja notatka' }).click()
   await expect(dialog.getByText('Pamiętaj o uczestnikach procesu.')).toBeVisible()
   await dialog.getByRole('button', { name: 'Zamknij' }).first().click()
@@ -47,4 +49,9 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await dialog.getByRole('textbox', { name: 'Treść notatki' }).fill('')
   await dialog.getByRole('button', { name: 'Zapisz notatkę' }).click()
   await expect(dialog.getByRole('textbox', { name: 'Treść notatki' })).toHaveValue('')
+
+  await page.goto('/profil')
+  const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
+  await expect(report).toContainText('Ulubione pytania')
+  await expect(report).toContainText('Pytanie ustne')
 })

@@ -1,4 +1,10 @@
-import { oralSessionQuestionQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
+import type { OralSessionQuestion } from '@inzpro/api-contracts/modules/oral-study/responses'
+import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { oralSessionLocation } from '@inzpro/domain/modules/submissions/question-report'
+import {
+  oralSessionQueryOptions,
+  oralSessionQuestionQueryOptions,
+} from '@inzpro/queries/modules/oral-study/queries'
 import { Button } from '@inzpro/ui/components/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@inzpro/ui/components/card'
 import {
@@ -12,14 +18,17 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { FileQuestionMark } from 'lucide-react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { SessionQuestionWithdrawn } from '~platform/features/learningSession/components/SessionQuestionWithdrawn'
+import { sessionReportLocation } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { MyChamberSourceBadges } from '~platform/features/oralChamber/components/MyChamberSourceBadges'
 import { OralFavoriteToggleButton } from '~platform/features/oralFavorites/components/OralFavoriteToggleButton'
 import { OralQuestionNoteDialog } from '~platform/features/oralQuestionNotes/components/OralQuestionNoteDialog'
+import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralSessionQuestionRouteApi } from '../utils'
@@ -49,10 +58,14 @@ export const OralSessionQuestionCard = () => {
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <MyChamberSourceBadges sourceKinds={question.myChamberSourceKinds} />
-                  <div className="ml-auto flex gap-2">
+                  <div className="ml-auto flex flex-wrap justify-end gap-2">
                     <OralFavoriteToggleButton question={question} />
                     <OralQuestionNoteDialog
                       key={question.questionId}
+                      question={question}
+                    />
+                    <OralSessionQuestionReport
+                      key={question.oralRevisionId}
                       question={question}
                     />
                   </div>
@@ -85,6 +98,35 @@ export const OralSessionQuestionCard = () => {
         </SuspenseQuery>
       </SuspenseQueryWrapper>
     </Card>
+  )
+}
+
+type OralSessionQuestionReportProps = {
+  question: Pick<OralSessionQuestion, 'sessionId' | 'oralRevisionId'>
+}
+
+const OralSessionQuestionReport: React.FC<OralSessionQuestionReportProps> = ({ question }) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  const { data: session } = useQuery(
+    oralSessionQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
+    }),
+  )
+
+  if (session === undefined || session === null) {
+    return null
+  }
+
+  return (
+    <QuestionReportDialog
+      target={{ kind: oralQuestionRevision, revisionId: question.oralRevisionId }}
+      location={sessionReportLocation(session.kind, oralSessionLocation)}
+      locationId={question.sessionId}
+    />
   )
 }
 

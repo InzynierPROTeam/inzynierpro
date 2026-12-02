@@ -1,9 +1,13 @@
-import type { OralQuizCheck } from '@inzpro/api-contracts/modules/oral-study/responses'
+import type {
+  OralQuizCheck,
+  OralSessionQuiz,
+} from '@inzpro/api-contracts/modules/oral-study/responses'
 import {
   allowsSeveralOptions,
   OralKnowledgeCheckOptionId,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
-import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
+import { knowledgeCheckRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { quizLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { Alert, AlertTitle } from '@inzpro/ui/components/alert'
 import {
   AnswerCheckboxOption,
@@ -22,6 +26,7 @@ import { CheckIcon, CircleDashed, LoaderCircle, XIcon } from 'lucide-react'
 import type React from 'react'
 import { SessionAnswerExplanation } from '~platform/features/learningSession/components/SessionAnswerExplanation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 
 import { useAnswerOralQuizCheck } from '../hooks/useAnswerOralQuizCheck'
 
@@ -61,9 +66,12 @@ const feedbackTone = (feedback: OptionFeedback): AnswerOptionTone =>
 
 const optionLetter = (index: number) => String.fromCharCode(65 + index)
 
-type OralQuizCheckFormProps = { sessionId: OralStudySessionId; check: OralQuizCheck }
+type OralQuizCheckFormProps = {
+  quiz: Pick<OralSessionQuiz, 'id' | 'sessionId'>
+  check: OralQuizCheck
+}
 
-export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ sessionId, check }) => {
+export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, check }) => {
   const {
     selectedPath,
     session: { user },
@@ -71,7 +79,11 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ sessionId,
 
   const answer = useAnswerOralQuizCheck(user.id)
 
-  const params = { qualificationPathId: selectedPath.id, sessionId, position: check.position }
+  const params = {
+    qualificationPathId: selectedPath.id,
+    sessionId: quiz.sessionId,
+    position: check.position,
+  }
 
   const defaultSelection: SelectionSchema = { optionIds: check.result?.selectedOptionIds ?? [] }
 
@@ -171,7 +183,19 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ sessionId,
               {check.result.isCorrect ? 'Dobra odpowiedź' : 'Niepoprawna odpowiedź'}
             </AlertTitle>
           </Alert>
-          <SessionAnswerExplanation explanation={check.result.explanation} />
+          <SessionAnswerExplanation
+            explanation={check.result.explanation}
+            actions={
+              <QuestionReportDialog
+                target={{
+                  kind: knowledgeCheckRevision,
+                  revisionId: check.result.knowledgeCheckRevisionId,
+                }}
+                location={quizLocation}
+                locationId={quiz.id}
+              />
+            }
+          />
         </>
       )}
 

@@ -1,5 +1,7 @@
 import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import type { QuestionDetails } from '@inzpro/api-contracts/modules/written-study/responses'
+import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { readOnlyCardLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { questionDetailsQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
   AnswerOption,
@@ -24,6 +26,7 @@ import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/comp
 import { QuestionDetailsSkeleton } from '~platform/features/sources/components/QuestionDetailsSkeleton'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
+import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSaveQuestionDetailsNote } from '../hooks/useSaveQuestionDetailsNote'
@@ -59,7 +62,7 @@ export const QuestionDetailsSection = () => {
         >
           {details => (
             <article className="flex flex-col gap-6">
-              <header className="flex items-start justify-between gap-4">
+              <header className="flex flex-col items-start justify-between gap-4 sm:flex-row">
                 <div className="flex flex-col gap-2">
                   <p className="text-muted-foreground text-sm">Pytanie pisemne</p>
                   <h1 className="text-xl font-semibold">{details.body}</h1>
@@ -130,6 +133,11 @@ const QuestionDetailsActions: React.FC<QuestionDetailsActionsProps> = ({ details
         note={details.note}
         isSaving={note.isPending}
         onSave={note.mutateAsync}
+      />
+      <QuestionReportDialog
+        target={{ kind: writtenQuestionRevision, revisionId: details.questionRevisionId }}
+        location={readOnlyCardLocation}
+        locationId={details.questionId}
       />
     </div>
   )
