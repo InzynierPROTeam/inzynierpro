@@ -7,6 +7,7 @@ import { ExamSessionTile } from './ExamSessionTile'
 import { FavoritesTile } from './FavoritesTile'
 import { MobileAppBanner } from './MobileAppBanner'
 import { MockExamTile } from './MockExamTile'
+import { NextStepTile } from './NextStepTile'
 import { OralFavoritesTile } from './OralFavoritesTile'
 import { OralLearningTile } from './OralLearningTile'
 import { OralReviewTile } from './OralReviewTile'
@@ -24,6 +25,7 @@ export const StartSection = () => {
       <div className="grid grid-cols-12 place-content-stretch gap-8 max-sm:gap-x-4">
         <SelectedPathTile />
         <ExamSessionTile />
+        <NextStepTile />
         <DailyPlanTile />
         {hasExamAccess(selectedPath.accessScope, writtenExamAccess) && (
           <>
