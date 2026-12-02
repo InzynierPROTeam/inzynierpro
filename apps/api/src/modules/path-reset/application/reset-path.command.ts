@@ -9,6 +9,7 @@ import { StaleUserQualificationPath } from '~api/modules/path-reset/domain/error
 import type { PathReset } from '~api/modules/path-reset/domain/path-reset.model.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
+import { QualificationChecklistRepository } from '~api/modules/qualification-process/application/qualification-checklist.repository.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 
 export const resetPath = Effect.fn('PathReset.resetPath')(function* (
@@ -21,6 +22,7 @@ export const resetPath = Effect.fn('PathReset.resetPath')(function* (
   const studyRepository = yield* StudyRepository
   const oralStudyRepository = yield* OralStudyRepository
   const mockExamRepository = yield* MockExamRepository
+  const qualificationChecklistRepository = yield* QualificationChecklistRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
@@ -35,6 +37,7 @@ export const resetPath = Effect.fn('PathReset.resetPath')(function* (
       yield* mockExamRepository.resetPath(userId, pathId)
       yield* studyRepository.resetPath(userId, pathId)
       yield* oralStudyRepository.resetPath(userId, pathId)
+      yield* qualificationChecklistRepository.resetPath(userId, pathId)
 
       return {
         qualificationPathId: pathId,

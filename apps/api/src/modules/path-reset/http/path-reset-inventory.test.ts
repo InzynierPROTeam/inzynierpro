@@ -12,6 +12,8 @@ const resetTables = [
   'oral_question_coverage',
   'oral_review_states',
   'oral_study_sessions',
+  'user_qualification_checklist_marks',
+  'user_qualification_checklists',
   'written_daily_plan_settings',
   'written_daily_plans',
   'written_learning_events',

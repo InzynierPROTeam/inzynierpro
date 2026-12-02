@@ -1,0 +1,39 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import type {
+  ChecklistItemId,
+  UserQualificationChecklistId,
+} from '@inzpro/domain/modules/qualification-process/checklist'
+import { DateTime, Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
+
+import { requireCurrentChecklistItem } from './checklist-item.service.js'
+import { readCurrentChecklist } from './current-checklist.service.js'
+import { QualificationChecklistRepository } from './qualification-checklist.repository.js'
+
+export const tickChecklistItem = Effect.fn('QualificationProcess.tickChecklistItem')(function* (
+  userId: UserId,
+  pathId: QualificationPathId,
+  checklistId: UserQualificationChecklistId,
+  itemId: ChecklistItemId,
+) {
+  const transaction = yield* Transaction
+  const qualificationChecklistRepository = yield* QualificationChecklistRepository
+
+  return yield* transaction.run(
+    Effect.gen(function* () {
+      const item = yield* requireCurrentChecklistItem(userId, pathId, checklistId, itemId)
+
+      if (!item.isTicked) {
+        yield* qualificationChecklistRepository.recordMark(userId, pathId, {
+          checklistId,
+          itemId,
+          isTicked: true,
+          changedAt: yield* DateTime.now,
+        })
+      }
+
+      return yield* readCurrentChecklist(item.checklist, item.assignment)
+    }),
+  )
+})

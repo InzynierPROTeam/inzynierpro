@@ -16,6 +16,8 @@ import {
 } from '~api/modules/preparation/http/errors.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
+import { failQualificationProcessWrite } from '~api/modules/qualification-process/http/errors.js'
+import { QualificationChecklistRepositoryLive } from '~api/modules/qualification-process/infrastructure/qualification-checklist.repository.postgres.js'
 import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 
 import { staleUserQualificationPath } from './errors.js'
@@ -33,6 +35,7 @@ export const PathResetLive = HttpApiBuilder.group(Api, 'PathReset', handlers =>
         PreparationWriteError: failPreparationWrite,
         StudyWriteError: failStudyWrite,
         MockExamWriteError: failMockExamWrite,
+        QualificationProcessWriteError: failQualificationProcessWrite,
         PathPermissionDenied: () => pathAccessDenied,
         StaleUserQualificationPath: () => staleUserQualificationPath,
         TransactionError: failTransaction,
@@ -48,4 +51,5 @@ export const PathResetRequestServices = Layer.mergeAll(
   StudyRepositoryLive,
   OralStudyRepositoryLive,
   MockExamRepositoryLive,
+  QualificationChecklistRepositoryLive,
 )
