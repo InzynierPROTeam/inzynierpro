@@ -11,6 +11,15 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import {
+  DeclaredExamResult,
+  ExamDifficulty,
+  ExamFeedbackOpinion,
+  ExamFeedbackSuggestions,
+  NpsScore,
+  PlatformUsefulness,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import {
   QuestionReportComment,
   QuestionReportKind,
@@ -73,3 +82,31 @@ export const SubmitRecalledQuestionSetPayload = Schema.Struct({
 export type SubmitRecalledQuestionSetPayload = typeof SubmitRecalledQuestionSetPayload.Type
 
 export const MySubmissionsQuery = CursorPagination
+
+export const ExamFeedbackParams = Schema.Struct({
+  qualificationPathId: QualificationPathId,
+  examPart: ExamPart,
+})
+
+export const ExamFeedbackAnswers = Schema.Struct({
+  declaredResult: Schema.NullOr(DeclaredExamResult),
+  difficulty: Schema.NullOr(ExamDifficulty),
+  usefulness: Schema.NullOr(PlatformUsefulness),
+  npsScore: Schema.NullOr(NpsScore),
+  opinion: Schema.NullOr(ExamFeedbackOpinion),
+  opinionQuoteConsent: Schema.Boolean,
+  suggestions: Schema.NullOr(ExamFeedbackSuggestions),
+})
+
+export type ExamFeedbackAnswers = typeof ExamFeedbackAnswers.Type
+
+export const SaveExamFeedbackPayload = Schema.Struct({
+  examSessionId: ExamSessionId,
+  answers: ExamFeedbackAnswers,
+})
+
+export type SaveExamFeedbackPayload = typeof SaveExamFeedbackPayload.Type
+
+export const DismissExamFeedbackPayload = Schema.Struct({ examSessionId: ExamSessionId })
+
+export type DismissExamFeedbackPayload = typeof DismissExamFeedbackPayload.Type
