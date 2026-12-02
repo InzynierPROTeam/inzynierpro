@@ -23,7 +23,7 @@ const resetTables = [
   'written_study_sessions',
 ]
 
-const keptTables = ['user_exam_goals', 'user_qualification_paths', 'xp_events']
+const keptTables = ['question_reports', 'user_exam_goals', 'user_qualification_paths', 'xp_events']
 
 test('every private per-path table is either reset or deliberately kept', async () => {
   const tables = await Effect.runPromise(

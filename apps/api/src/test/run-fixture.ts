@@ -39,6 +39,8 @@ import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
 import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
+import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
+import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
@@ -65,6 +67,7 @@ const fixturesLayer = Layer.mergeAll(
   StreakRepositoryLive,
   XpReaderLive,
   XpRepositoryLive,
+  SubmissionsRepositoryLive,
   fileStorageS3LayerFromConfig,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
@@ -92,6 +95,7 @@ export const runFixture = <A, E>(
     | ReviewScheduler
     | StreakReader
     | StreakRepository
+    | SubmissionsRepository
     | Transaction
   >,
 ) => Effect.runPromise(operation.pipe(Effect.provide(fixturesLayer), Effect.scoped))

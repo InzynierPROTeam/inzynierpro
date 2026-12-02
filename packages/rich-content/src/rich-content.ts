@@ -180,3 +180,28 @@ export const imageAssetIds = (content: AnyRichContent): ReadonlyArray<ContentAss
 
   return [...ids]
 }
+
+export const plainText = (content: AnyRichContent): string => {
+  const blocks: Array<string> = []
+
+  const inlineText = (node: AnyRichContentNode): string =>
+    node.text ?? (node.content ?? []).map(inlineText).join('')
+
+  const visit = (node: AnyRichContentNode) => {
+    if (node.type === 'paragraph' || node.type === 'heading') {
+      const text = inlineText(node).trim()
+
+      if (text.length > 0) {
+        blocks.push(text)
+      }
+
+      return
+    }
+
+    node.content?.forEach(visit)
+  }
+
+  visit(content.doc)
+
+  return blocks.join(' ')
+}

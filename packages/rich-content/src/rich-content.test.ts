@@ -2,7 +2,13 @@ import { Schema } from 'effect'
 import { describe, expect, test } from 'vitest'
 
 import { fixtureAssetId, richContentNodeFixtures, unsupportedNodeFixture } from './fixtures.js'
-import { type AnyRichContentNode, imageAssetIds, paragraphs, RichContent } from './rich-content.js'
+import {
+  type AnyRichContentNode,
+  imageAssetIds,
+  paragraphs,
+  plainText,
+  RichContent,
+} from './rich-content.js'
 
 const isValid = Schema.is(RichContent)
 
@@ -107,4 +113,35 @@ test('imageAssetIds lists the assets of nested images once', () => {
   } as const
 
   expect(imageAssetIds(nested)).toEqual([fixtureAssetId])
+})
+
+test('plainText joins the text of paragraphs, headings and nested blocks', () => {
+  expect(
+    plainText({
+      version: 1,
+      doc: {
+        type: 'doc',
+        content: [
+          { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Title' }] },
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'First ' },
+              { type: 'text', text: 'bold', marks: [{ type: 'bold' }] },
+            ],
+          },
+          { type: 'paragraph' },
+          {
+            type: 'bulletList',
+            content: [
+              {
+                type: 'listItem',
+                content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Item' }] }],
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  ).toBe('Title First bold Item')
 })

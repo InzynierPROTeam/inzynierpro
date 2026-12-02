@@ -13,6 +13,7 @@ import { QualificationPathsApi } from '~api-contracts/modules/qualification-path
 import { QualificationProcessApi } from '~api-contracts/modules/qualification-process/api.js'
 import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
+import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
 export class V1Api extends HttpApi.make('v1')
@@ -31,4 +32,5 @@ export class V1Api extends HttpApi.make('v1')
   .add(PathResetApi)
   .add(SourcesApi)
   .add(QualificationProcessApi)
+  .add(SubmissionsApi)
   .prefix('/v1') {}
