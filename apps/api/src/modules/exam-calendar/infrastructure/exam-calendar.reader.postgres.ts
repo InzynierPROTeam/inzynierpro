@@ -10,7 +10,10 @@ import { makeCursorPaginator, mapCursorPage } from '~api/lib/cursor-pagination.j
 import { ExamCalendarReadError } from '~api/modules/exam-calendar/application/errors.js'
 import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
 import type { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
-import { ExamSessionOption } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import {
+  ExamSessionOption,
+  ExamSessionSummary,
+} from '~api/modules/exam-calendar/domain/exam-session.model.js'
 
 const DistrictChamberPageRow = Schema.Struct({
   id: DistrictChamberId,
@@ -95,6 +98,45 @@ export const ExamCalendarReaderLive = Layer.effect(
           Effect.mapError(cause => new ExamCalendarReadError({ cause })),
         )
       }),
+      isPublishedPathSession: Effect.fn('ExamCalendarReader.isPublishedPathSession')(
+        function* (pathId, sessionId) {
+          return yield* sql`SELECT e.id FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND e.id=${sessionId} AND e.published LIMIT 1`.pipe(
+            Effect.map(rows => rows.length > 0),
+            Effect.mapError(cause => new ExamCalendarReadError({ cause })),
+          )
+        },
+      ),
+      sessionsByIds: Effect.fn('ExamCalendarReader.sessionsByIds')(
+        function* (sessionIds) {
+          if (sessionIds.length === 0) {
+            return []
+          }
+
+          return yield* sql`SELECT id,name FROM exam_sessions WHERE id IN ${sql.in(sessionIds)}`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExamSessionSummary))),
+          )
+        },
+        Effect.catchTags({
+          SqlError: cause => Effect.fail(new ExamCalendarReadError({ cause })),
+          SchemaError: cause => Effect.fail(new ExamCalendarReadError({ cause })),
+        }),
+      ),
+      districtChambersByIds: Effect.fn('ExamCalendarReader.districtChambersByIds')(
+        function* (districtChamberIds) {
+          if (districtChamberIds.length === 0) {
+            return []
+          }
+
+          return yield* sql`SELECT id,code,name,short_name,sort_order FROM district_chambers WHERE id IN ${sql.in(districtChamberIds)}`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(DistrictChamberPageRow))),
+            Effect.map(rows => rows.map(toDistrictChamber)),
+          )
+        },
+        Effect.catchTags({
+          SqlError: cause => Effect.fail(new ExamCalendarReadError({ cause })),
+          SchemaError: cause => Effect.fail(new ExamCalendarReadError({ cause })),
+        }),
+      ),
       districtChambers: Effect.fn('ExamCalendarReader.districtChambers')(
         function* (generalChamberId, req) {
           return yield* districtChambersPage(

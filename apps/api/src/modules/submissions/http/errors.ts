@@ -2,6 +2,7 @@ import {
   QuestionAlreadyReported,
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
+  RecalledQuestionSetContextInvalid,
 } from '@inzpro/api-contracts/modules/submissions/errors'
 import { Effect } from 'effect'
 import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
@@ -28,5 +29,12 @@ export const questionAlreadyReported = Effect.fail(
   new QuestionAlreadyReported({
     type: 'question_already_reported',
     message: 'You already reported this problem with this question.',
+  }),
+)
+
+export const recalledQuestionSetContextInvalid = Effect.fail(
+  new RecalledQuestionSetContextInvalid({
+    type: 'recalled_question_set_context_invalid',
+    message: 'The exam session or district chamber does not belong to the path.',
   }),
 )
