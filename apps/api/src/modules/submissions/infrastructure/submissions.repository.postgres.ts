@@ -1,8 +1,18 @@
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import {
+  DeclaredExamResult,
+  ExamDifficulty,
+  ExamFeedbackOpinion,
+  ExamFeedbackSuggestions,
+  NpsScore,
+  PlatformUsefulness,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
@@ -11,6 +21,7 @@ import { SqlClient } from 'effect/sql'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
 import { SubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
+import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
 import type { RecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
 
@@ -26,6 +37,36 @@ type RecalledQuestionInsert = {
 }
 
 const InsertedSetRow = Schema.Tuple([Schema.Struct({ id: RecalledQuestionSetId })])
+
+const ExamFeedbackRow = Schema.Struct({
+  examSessionId: ExamSessionId,
+  examPart: ExamPart,
+  declaredResult: Schema.NullOr(DeclaredExamResult),
+  difficulty: Schema.NullOr(ExamDifficulty),
+  usefulness: Schema.NullOr(PlatformUsefulness),
+  npsScore: Schema.NullOr(NpsScore),
+  opinion: Schema.NullOr(ExamFeedbackOpinion),
+  opinionQuoteConsent: Schema.Boolean,
+  suggestions: Schema.NullOr(ExamFeedbackSuggestions),
+  isDismissed: Schema.Boolean,
+})
+
+const examFeedbackFromRow = (row: typeof ExamFeedbackRow.Type): ExamFeedbackRecord => ({
+  examSessionId: row.examSessionId,
+  examPart: row.examPart,
+  answers: {
+    declaredResult: Option.fromNullOr(row.declaredResult),
+    difficulty: Option.fromNullOr(row.difficulty),
+    usefulness: Option.fromNullOr(row.usefulness),
+    npsScore: Option.fromNullOr(row.npsScore),
+    opinion: Option.fromNullOr(row.opinion),
+    opinionQuoteConsent: row.opinionQuoteConsent,
+    suggestions: Option.fromNullOr(row.suggestions),
+  },
+  isDismissed: row.isDismissed,
+})
+
+const SavedExamFeedbackRows = Schema.Tuple([ExamFeedbackRow])
 
 const revisionIdFor = (target: QuestionContentRevision, kind: QuestionContentRevision['kind']) =>
   target.kind === kind ? target.revisionId : null
@@ -100,6 +141,43 @@ export const SubmissionsRepositoryLive = Layer.effect(
           }
 
           return added
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
+      saveExamFeedbackAnswers: Effect.fn('SubmissionsRepository.saveExamFeedbackAnswers')(
+        function* (userId, pathId, examSessionId, examPart, answers) {
+          const declaredResult = Option.getOrNull(answers.declaredResult)
+          const difficulty = Option.getOrNull(answers.difficulty)
+          const usefulness = Option.getOrNull(answers.usefulness)
+          const npsScore = Option.getOrNull(answers.npsScore)
+          const opinion = Option.getOrNull(answers.opinion)
+          const suggestions = Option.getOrNull(answers.suggestions)
+
+          const [saved] =
+            yield* sql`INSERT INTO exam_feedback (user_id,qualification_path_id,exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions)
+ VALUES (${userId},${pathId},${examSessionId},${examPart},${declaredResult},${difficulty},${usefulness},${npsScore},${opinion},${answers.opinionQuoteConsent},${suggestions})
+ ON CONFLICT (user_id,qualification_path_id,exam_session_id,exam_part) DO UPDATE SET declared_result=EXCLUDED.declared_result,difficulty=EXCLUDED.difficulty,usefulness=EXCLUDED.usefulness,nps_score=EXCLUDED.nps_score,opinion=EXCLUDED.opinion,opinion_quote_consent=EXCLUDED.opinion_quote_consent,suggestions=EXCLUDED.suggestions
+ RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(SavedExamFeedbackRows)),
+            )
+
+          return examFeedbackFromRow(saved)
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
+      dismissExamFeedback: Effect.fn('SubmissionsRepository.dismissExamFeedback')(
+        function* (userId, pathId, examSessionId, examPart, dismissedAt) {
+          const dismissedAtIso = DateTime.formatIso(dismissedAt)
+
+          const [dismissed] =
+            yield* sql`INSERT INTO exam_feedback (user_id,qualification_path_id,exam_session_id,exam_part,dismissed_at)
+ VALUES (${userId},${pathId},${examSessionId},${examPart},${dismissedAtIso})
+ ON CONFLICT (user_id,qualification_path_id,exam_session_id,exam_part) DO UPDATE SET dismissed_at=COALESCE(exam_feedback.dismissed_at,EXCLUDED.dismissed_at)
+ RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(SavedExamFeedbackRows)),
+            )
+
+          return examFeedbackFromRow(dismissed)
         },
         Effect.mapError(cause => new SubmissionsWriteError({ cause })),
       ),

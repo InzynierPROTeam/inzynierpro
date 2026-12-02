@@ -169,7 +169,7 @@ Content a user recalled after a real exam, with path, district chamber and exam 
 A submission of the RecalledExamQuestions one learner remembers from one exam part, with its path, exam session, district chamber and exam date. The context is prefilled from the assignment and goal and may be changed for the set only. Each question carries its wording certainty (verbatim, meaning certain or unsure) and an optional note.
 
 **ExamFeedback** (UI: _feedback po egzaminie_):
-Voluntary information about a real exam and the platform's usefulness, separate for the written and oral parts. It holds declarations and opinions, not verified exam results.
+Voluntary information about a real exam and the platform's usefulness, separate for the written and oral parts. It holds declarations and opinions, not verified exam results. Start suggests it once a part has taken place, the survey is open at any time, every question can be skipped and the declared result (passed, failed or not known yet) can be updated later.
 
 **LearningXP** (UI: _punkty za naukę_):
 Motivational account points for learning activity across study kinds and paths. They are distinct from material progress, SRS state and editorial permissions.

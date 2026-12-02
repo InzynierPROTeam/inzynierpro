@@ -1,8 +1,10 @@
 import type {
+  ExamFeedbackAnswers as ExamFeedbackAnswersDto,
   ReportQuestionPayload,
   SubmitRecalledQuestionSetPayload,
 } from '@inzpro/api-contracts/modules/submissions/requests'
 import type {
+  ExamFeedback as ExamFeedbackDto,
   MySubmission,
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
@@ -16,6 +18,10 @@ import {
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Option } from 'effect'
+import type {
+  ExamFeedback,
+  ExamFeedbackAnswers,
+} from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type {
   NewQuestionReport,
   ReportedQuestionReport,
@@ -95,3 +101,37 @@ export const toMySubmissionDto = (submission: ReportedSubmission): MySubmission 
   submission.type === questionReportSubmission
     ? toQuestionReportSubmissionDto(submission.reported)
     : toRecalledQuestionSetSubmissionDto(submission.reported)
+
+export const fromExamFeedbackAnswersDto = (
+  answers: ExamFeedbackAnswersDto,
+): ExamFeedbackAnswers => ({
+  declaredResult: Option.fromNullOr(answers.declaredResult),
+  difficulty: Option.fromNullOr(answers.difficulty),
+  usefulness: Option.fromNullOr(answers.usefulness),
+  npsScore: Option.fromNullOr(answers.npsScore),
+  opinion: Option.fromNullOr(answers.opinion),
+  opinionQuoteConsent: answers.opinionQuoteConsent,
+  suggestions: Option.fromNullOr(answers.suggestions),
+})
+
+export const toExamFeedbackDto = ({
+  examPart,
+  examSession,
+  isAfterExam,
+  isDismissed,
+  answers,
+}: ExamFeedback): ExamFeedbackDto => ({
+  examPart,
+  examSession,
+  isAfterExam,
+  isDismissed,
+  answers: {
+    declaredResult: Option.getOrNull(answers.declaredResult),
+    difficulty: Option.getOrNull(answers.difficulty),
+    usefulness: Option.getOrNull(answers.usefulness),
+    npsScore: Option.getOrNull(answers.npsScore),
+    opinion: Option.getOrNull(answers.opinion),
+    opinionQuoteConsent: answers.opinionQuoteConsent,
+    suggestions: Option.getOrNull(answers.suggestions),
+  },
+})
