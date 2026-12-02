@@ -16,6 +16,7 @@ export const ProcessStageCode = Schema.String.check(
 export type ProcessStageCode = typeof ProcessStageCode.Type
 
 export const writtenExamProcessStageCode = ProcessStageCode.make('written-exam')
+export const oralExamProcessStageCode = ProcessStageCode.make('oral-exam')
 
 export const formalitiesProcessStagePhase = 'formalities'
 export const examProcessStagePhase = 'exam'
@@ -34,11 +35,13 @@ export type ProcessStagePhase = typeof ProcessStagePhase.Type
 export const examSessionStageDateScope = 'exam-session'
 export const sharedStageDateScope = 'shared'
 export const districtStageDateScope = 'district'
+export const personalStageDateScope = 'personal'
 
 export const stageDateScopes = [
   examSessionStageDateScope,
   sharedStageDateScope,
   districtStageDateScope,
+  personalStageDateScope,
 ] as const
 
 export const StageDateScope = Schema.Literals(stageDateScopes)

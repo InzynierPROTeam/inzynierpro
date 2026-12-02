@@ -29,6 +29,7 @@ export const getProcessGuide = Effect.fn('QualificationProcess.getProcessGuide')
       writtenAt: assignment.goal.writtenAt,
       isConfirmed: assignment.goal.sessionIsConfirmed,
     },
+    oralExamDate: assignment.goal.oralExamDate,
     districtChamberId,
     now,
   })

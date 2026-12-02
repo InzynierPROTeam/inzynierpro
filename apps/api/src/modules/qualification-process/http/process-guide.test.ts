@@ -1,3 +1,4 @@
+import { GoalHistoryResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { ProcessGuideResponse } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -29,6 +30,7 @@ beforeAll(async () => {
 afterAll(() => Promise.all([api.close(), laterApi.close()]))
 
 const decode = Schema.decodeUnknownSync(Schema.toCodecJson(ProcessGuideResponse))
+const decodeGoalHistory = Schema.decodeUnknownSync(Schema.toCodecJson(GoalHistoryResponse))
 
 const guideRequest = (target: TestApi, learner: TestVisitor, pathId = technicalPathA) =>
   learner.jar.fetch(new URL(`/api/v1/qualification-process/paths/${pathId}/guide`, target.baseUrl))
@@ -165,6 +167,39 @@ test('seeded stages carry sources and seeded dates are labelled without being ex
       checkedAt: '2026-11-26T12:00:00.000Z',
     },
   })
+})
+
+test("setting a personal oral date appends a goal version and the guide shows it as the learner's date", async () => {
+  const learner = await onboard(api, technicalConfiguration.examSessionId)
+
+  const goalVersions = async () =>
+    decodeGoalHistory(
+      await (await learningRequest(api, learner, `/paths/${technicalPathA}/goals`)).json(),
+    ).data.map(goal => goal.version)
+
+  const [currentVersion] = await goalVersions()
+
+  expect(stageByCode(await readGuide(api, learner), 'oral-exam')?.date).toBeNull()
+
+  expect(
+    (
+      await learningRequest(api, learner, `/paths/${technicalPathA}/goal`, {
+        examSessionId: technicalConfiguration.examSessionId,
+        oralExamDate: '2027-05-26T22:00:00.000Z',
+        expectedVersion: currentVersion,
+      })
+    ).status,
+  ).toBe(200)
+
+  expect(stageByCode(await readGuide(api, learner), 'oral-exam')?.date).toEqual({
+    scope: 'personal',
+    startsAt: '2027-05-26T22:00:00.000Z',
+    endsAt: null,
+    isConfirmed: true,
+    timing: 'upcoming',
+    source: null,
+  })
+  expect(await goalVersions()).toEqual([currentVersion! + 1, currentVersion])
 })
 
 test('the guide requires the owner of an active assignment', async () => {
