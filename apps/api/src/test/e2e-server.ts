@@ -39,7 +39,11 @@ const program = Effect.gen(function* () {
 
   yield* seedTechnicalCatalogue.pipe(
     Effect.provide(
-      Layer.mergeAll(databaseLayerFromConfig, fileStorageS3Layer(config.FILE_STORAGE)),
+      Layer.mergeAll(
+        databaseLayerFromConfig,
+        fileStorageS3Layer(config.FILE_STORAGE),
+        fixedWallClockLayer(catalogueTestTime),
+      ),
     ),
     Effect.scoped,
   )

@@ -12,6 +12,7 @@ import {
   catalogueKinds,
   catalogueScopes,
 } from './qualification-catalogue.js'
+import { seedRecentArchitectsExamSession } from './recent-exam-session.js'
 
 export const seedQualificationCatalogue = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
@@ -47,6 +48,8 @@ export const seedQualificationCatalogue = Effect.gen(function* () {
     const selectionClosesAt = DateTime.formatIso(DateTime.add(written, { days: 60 }))
     yield* sql`INSERT INTO exam_sessions (id,general_chamber_id,name,written_at,is_confirmed,oral_planning_at,selection_closes_at,published) VALUES (${entry.id},${entry.chamberId},${entry.name},${writtenAt},${entry.isConfirmed},${oralPlanningAt},${selectionClosesAt},true) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,written_at=EXCLUDED.written_at,is_confirmed=EXCLUDED.is_confirmed,oral_planning_at=EXCLUDED.oral_planning_at,selection_closes_at=EXCLUDED.selection_closes_at,published=EXCLUDED.published`
   }
+
+  yield* seedRecentArchitectsExamSession
 
   const cataloguePathIds: string[] = []
   let pathNumber = 3

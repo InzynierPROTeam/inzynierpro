@@ -16,9 +16,14 @@ import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { qualifiesStudyDay, streakRecordOf } from '~api/modules/streak/domain/streak.rules.js'
 
 import { catalogueId } from './catalogue-id.js'
+import { seedDemoWrittenExamFeedback } from './exam-feedback.js'
 import { seedDemoQuestionReports } from './question-reports.js'
 import { seedLearnerXp } from './ranked-learners.js'
 import { seedDemoRecalledQuestionSet } from './recalled-question-sets.js'
+import {
+  recentEngineersExamSession,
+  seedRecentEngineersExamSession,
+} from './recent-exam-session.js'
 
 const demoLearnerName = 'Jan Kowalski'
 
@@ -216,6 +221,8 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
 
   yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope) VALUES (${userId},${writtenPath},'written') ON CONFLICT DO NOTHING`
   yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${writtenPath},1,${demoExamSession},'written') ON CONFLICT DO NOTHING`
+  yield* seedRecentEngineersExamSession
+  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${writtenPath},2,${recentEngineersExamSession},'written') ON CONFLICT DO NOTHING`
   yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope,district_chamber_id)
  SELECT ${userId},${oralPath},'oral',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${demoExamSession} ORDER BY dc.sort_order LIMIT 1)
  ON CONFLICT DO NOTHING`
@@ -231,6 +238,10 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedStreakHistory(userId, now)
   yield* seedDemoQuestionReports(userId, now, { written: writtenPath, oral: oralPath })
   yield* seedDemoRecalledQuestionSet(userId, now, { oralPath, examSession: demoExamSession })
+  yield* seedDemoWrittenExamFeedback(userId, {
+    writtenPath,
+    examSession: recentEngineersExamSession,
+  })
   yield* seedLearnerXp(now, {
     userId,
     pathId: yield* Schema.decodeEffect(QualificationPathId)(writtenPath),
