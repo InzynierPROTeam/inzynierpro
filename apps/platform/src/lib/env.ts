@@ -8,6 +8,9 @@ export const clientConfig = Config.all({
     Config.withDefault(''),
   ),
   VITE_META_PIXEL_ID: Config.String('VITE_META_PIXEL_ID').pipe(Config.withDefault('')),
+  VITE_RELEASE_SHA: Config.NonEmptyString('VITE_RELEASE_SHA').pipe(
+    Config.withDefault('development'),
+  ),
 })
 
 export const readClientEnv = (values: Record<string, string | undefined>) =>

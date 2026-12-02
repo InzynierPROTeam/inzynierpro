@@ -32,6 +32,10 @@ import {
 } from '~api/modules/qualification-process/http/handlers.js'
 import { RankingsLive, RankingsRequestServices } from '~api/modules/rankings/http/handlers.js'
 import { StreakLive, StreakRequestServices } from '~api/modules/streak/http/handlers.js'
+import {
+  SubmissionsLive,
+  SubmissionsRequestServices,
+} from '~api/modules/submissions/http/handlers.js'
 import { StudyLive, StudyRequestServices } from '~api/modules/written-study/http/handlers.js'
 
 // EXTERNAL: Effect request services must be provided on the route-registration layer; group provision type-checks but does not reach handlers.
@@ -53,6 +57,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       PathResetLive,
       SourcesLive,
       QualificationProcessLive,
+      SubmissionsLive,
     ).pipe(Layer.provide(AuthenticationLive)),
   ),
   HttpRouter.provideRequest(
@@ -71,6 +76,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       PathResetRequestServices,
       SourcesRequestServices,
       QualificationProcessRequestServices,
+      SubmissionsRequestServices,
     ),
   ),
 )

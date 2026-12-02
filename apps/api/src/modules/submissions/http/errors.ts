@@ -1,0 +1,32 @@
+import {
+  QuestionAlreadyReported,
+  QuestionReportCommentRequired,
+  QuestionReportTargetNotFound,
+} from '@inzpro/api-contracts/modules/submissions/errors'
+import { Effect } from 'effect'
+import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+
+export const failSubmissionsRead = logAndFailInternalServerError('Could not read the submissions.')
+
+export const failSubmissionsWrite = logAndFailInternalServerError('Could not save the submission.')
+
+export const questionReportTargetNotFound = Effect.fail(
+  new QuestionReportTargetNotFound({
+    type: 'question_report_target_not_found',
+    message: 'This question version is not published on the path.',
+  }),
+)
+
+export const questionReportCommentRequired = Effect.fail(
+  new QuestionReportCommentRequired({
+    type: 'question_report_comment_required',
+    message: 'A report of another problem needs a comment.',
+  }),
+)
+
+export const questionAlreadyReported = Effect.fail(
+  new QuestionAlreadyReported({
+    type: 'question_already_reported',
+    message: 'You already reported this problem with this question.',
+  }),
+)

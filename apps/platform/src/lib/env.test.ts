@@ -28,6 +28,7 @@ describe('platform environment', () => {
       VITE_MAIN_PAGE_BASE_URL: new URL(values.VITE_MAIN_PAGE_BASE_URL),
       VITE_GOOGLE_TAG_MANAGER_ID: '',
       VITE_META_PIXEL_ID: '',
+      VITE_RELEASE_SHA: 'development',
     })
   })
 

@@ -12,6 +12,12 @@ import {
   type SessionQuestionPosition,
   type StudySessionKind,
 } from '@inzpro/domain/modules/learning/study-session'
+import {
+  favouritesLocation,
+  type QuestionReportLocation,
+  reviewLocation,
+  writtenSessionLocation,
+} from '@inzpro/domain/modules/submissions/question-report'
 import { getRouteApi } from '@tanstack/react-router'
 
 export const sessionPreviewRouteApi = getRouteApi(
@@ -73,3 +79,9 @@ const sessionScopeLabels = {
 
 export const sessionScopeLabel = (summary: SessionScope): string =>
   sessionScopeLabels[summary.kind](summary)
+
+export const sessionReportLocations = {
+  [regularStudySession]: writtenSessionLocation,
+  [reviewStudySession]: reviewLocation,
+  [favoritesStudySession]: favouritesLocation,
+} satisfies Record<StudySessionKind, QuestionReportLocation>
