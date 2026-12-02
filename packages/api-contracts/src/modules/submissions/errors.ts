@@ -28,3 +28,12 @@ export class QuestionAlreadyReported extends Schema.TaggedError<
   QuestionAlreadyReported,
   { readonly brand: unique symbol }
 >()('QuestionAlreadyReported', errorFields('question_already_reported'), ConflictAnnotations()) {}
+
+export class RecalledQuestionSetContextInvalid extends Schema.TaggedError<
+  RecalledQuestionSetContextInvalid,
+  { readonly brand: unique symbol }
+>()(
+  'RecalledQuestionSetContextInvalid',
+  errorFields('recalled_question_set_context_invalid'),
+  UnprocessableEntityAnnotations(),
+) {}

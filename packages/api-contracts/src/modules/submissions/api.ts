@@ -12,9 +12,18 @@ import {
   QuestionAlreadyReported,
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
+  RecalledQuestionSetContextInvalid,
 } from './errors.js'
-import { MySubmissionsQuery, ReportQuestionPayload } from './requests.js'
-import { MySubmissionsResponse, QuestionReportSubmission } from './responses.js'
+import {
+  MySubmissionsQuery,
+  ReportQuestionPayload,
+  SubmitRecalledQuestionSetPayload,
+} from './requests.js'
+import {
+  MySubmissionsResponse,
+  QuestionReportSubmission,
+  RecalledQuestionSetSubmission,
+} from './responses.js'
 
 export const ReportQuestionEndpoint = HttpApiEndpoint.post(
   'ReportQuestion',
@@ -35,6 +44,23 @@ export const ReportQuestionEndpoint = HttpApiEndpoint.post(
   },
 )
 
+export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
+  'SubmitRecalledQuestionSet',
+  '/paths/:qualificationPathId/recalled-question-sets',
+  {
+    params: PathParams,
+    payload: SubmitRecalledQuestionSetPayload,
+    success: RecalledQuestionSetSubmission,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      PathAccessDenied,
+      RecalledQuestionSetContextInvalid,
+    ],
+  },
+)
+
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
   query: MySubmissionsQuery,
   success: MySubmissionsResponse,
@@ -43,6 +69,7 @@ export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', 
 
 export const SubmissionsApi = HttpApiGroup.make('Submissions')
   .add(ReportQuestionEndpoint)
+  .add(SubmitRecalledQuestionSetEndpoint)
   .add(GetMySubmissionsEndpoint)
   .middleware(Authentication)
   .prefix('/submissions')

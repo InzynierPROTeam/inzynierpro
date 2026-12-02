@@ -17,6 +17,7 @@ export const SubmissionStatus = Schema.Literals(submissionStatusValues)
 export type SubmissionStatus = typeof SubmissionStatus.Type
 
 export const questionReportSubmission = 'question_report'
+export const recalledQuestionSetSubmission = 'recalled_question_set'
 
 export const editorReplyMaxLength = 4000
 

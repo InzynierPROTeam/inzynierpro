@@ -1,4 +1,7 @@
+import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
@@ -7,11 +10,19 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import {
   QuestionReportComment,
   QuestionReportKind,
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
+import {
+  maxRecalledQuestionsPerSet,
+  minRecalledQuestionsPerSet,
+  RecalledQuestionNote,
+  RecalledQuestionText,
+  WordingCertainty,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
@@ -38,5 +49,27 @@ export const ReportQuestionPayload = Schema.Struct({
 })
 
 export type ReportQuestionPayload = typeof ReportQuestionPayload.Type
+
+export const RecalledQuestion = Schema.Struct({
+  text: RecalledQuestionText,
+  wordingCertainty: WordingCertainty,
+  note: Schema.NullOr(RecalledQuestionNote),
+})
+
+export type RecalledQuestion = typeof RecalledQuestion.Type
+
+export const SubmitRecalledQuestionSetPayload = Schema.Struct({
+  examSessionId: ExamSessionId,
+  districtChamberId: Schema.NullOr(DistrictChamberId),
+  examPart: ExamPart,
+  // CONTRACT: Null when the learner does not know the date of this exam part.
+  examDate: Schema.NullOr(UtcIsoDateTime),
+  items: Schema.Array(RecalledQuestion).check(
+    Schema.isMinLength(minRecalledQuestionsPerSet),
+    Schema.isMaxLength(maxRecalledQuestionsPerSet),
+  ),
+})
+
+export type SubmitRecalledQuestionSetPayload = typeof SubmitRecalledQuestionSetPayload.Type
 
 export const MySubmissionsQuery = CursorPagination
