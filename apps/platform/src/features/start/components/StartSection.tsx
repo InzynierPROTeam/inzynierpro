@@ -3,6 +3,7 @@ import { hasExamAccess } from '@inzpro/utils/exam-access'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { DailyPlanTile } from './DailyPlanTile'
+import { ExamFeedbackTiles } from './ExamFeedbackTiles'
 import { ExamSessionTile } from './ExamSessionTile'
 import { FavoritesTile } from './FavoritesTile'
 import { MobileAppBanner } from './MobileAppBanner'
@@ -23,6 +24,7 @@ export const StartSection = () => {
       <h1 className="sr-only">Start</h1>
       <MobileAppBanner />
       <div className="grid grid-cols-12 place-content-stretch gap-8 max-sm:gap-x-4">
+        <ExamFeedbackTiles />
         <SelectedPathTile />
         <ExamSessionTile />
         <NextStepTile />

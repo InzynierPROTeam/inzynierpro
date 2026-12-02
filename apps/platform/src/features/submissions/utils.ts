@@ -1,7 +1,12 @@
+import type { SaveExamFeedbackError } from '@inzpro/api-client/modules/submissions'
 import type {
   UserExamGoal,
   UserQualificationPath,
 } from '@inzpro/api-contracts/modules/preparation/responses'
+import type {
+  ExamFeedback,
+  PathExamFeedbackResponse,
+} from '@inzpro/api-contracts/modules/submissions/responses'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
@@ -14,6 +19,12 @@ import {
   oralExamAccess,
   writtenExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
+import {
+  type DeclaredExamResult,
+  failedExamResult,
+  passedExamResult,
+  pendingExamResult,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import {
   explanationErrorReport,
   favouritesLocation,
@@ -45,7 +56,8 @@ import {
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
-import { Array as Arr } from 'effect'
+import { getRouteApi } from '@tanstack/react-router'
+import { Array as Arr, Predicate } from 'effect'
 
 export const questionReportKindLabels = {
   [wrongAnswerReport]: 'Błędna odpowiedź',
@@ -118,3 +130,53 @@ export const recalledQuestionSetContextDefaults = (
 
 export const recalledExamSessionChoices = (goals: ReadonlyArray<UserExamGoal>) =>
   Arr.dedupeWith(goals, (goal, other) => goal.examSessionId === other.examSessionId)
+
+export const declaredExamResultLabels = {
+  [passedExamResult]: 'Zdany',
+  [failedExamResult]: 'Niezdany',
+  [pendingExamResult]: 'Jeszcze nie wiem',
+} satisfies Record<DeclaredExamResult, string>
+
+export const examFeedbackTitles = {
+  [writtenExamAccess]: 'Jak poszedł Ci egzamin pisemny?',
+  [oralExamAccess]: 'Jak poszedł Ci egzamin ustny?',
+} satisfies Record<ExamPart, string>
+
+export const replaceExamFeedbackPart =
+  (saved: ExamFeedback) =>
+  (current: PathExamFeedbackResponse | undefined): PathExamFeedbackResponse | undefined =>
+    current && {
+      parts: current.parts.map(part =>
+        part.examPart === saved.examPart && part.examSession.id === saved.examSession.id
+          ? saved
+          : part,
+      ),
+    }
+
+export const hasExamFeedbackAnswers = ({ answers }: ExamFeedback) =>
+  answers.opinionQuoteConsent ||
+  [
+    answers.declaredResult,
+    answers.difficulty,
+    answers.usefulness,
+    answers.npsScore,
+    answers.opinion,
+    answers.suggestions,
+  ].some(answer => answer !== null)
+
+export const examFeedbackErrorMessage = (error: SaveExamFeedbackError | Error, fallback: string) =>
+  Predicate.isTagged(error, 'ExamFeedbackSessionNotCurrent')
+    ? 'Ankieta dotyczy innej sesji niż Twój obecny cel. Odśwież stronę.'
+    : fallback
+
+export const examFeedbackRouteApi = getRouteApi(
+  '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie',
+)
+
+export const examFeedbackPartOf = (
+  parts: ReadonlyArray<ExamFeedback>,
+  requested: ExamPart | undefined,
+) =>
+  parts.find(part => part.examPart === requested) ??
+  parts.find(part => part.isAfterExam && !part.isDismissed) ??
+  parts[0]

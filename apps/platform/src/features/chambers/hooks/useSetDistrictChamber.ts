@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import { preparationKeys } from '@inzpro/queries/modules/preparation/keys'
 import { qualificationProcessKeys } from '@inzpro/queries/modules/qualification-process/keys'
+import { submissionKeys } from '@inzpro/queries/modules/submissions/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 
@@ -24,6 +25,9 @@ export const useSetDistrictChamber = (userId: UserId) => {
         }),
         client.invalidateQueries({
           queryKey: qualificationProcessKeys.path(userId, receipt.qualificationPathId),
+        }),
+        client.invalidateQueries({
+          queryKey: submissionKeys.examFeedback(userId, receipt.qualificationPathId),
         }),
       ])
       await router.invalidate()

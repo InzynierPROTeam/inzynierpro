@@ -3,6 +3,7 @@ import {
   checklistQueryOptions,
   processGuideQueryOptions,
 } from '@inzpro/queries/modules/qualification-process/queries'
+import { examFeedbackQueryOptions } from '@inzpro/queries/modules/submissions/queries'
 import { latestSessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { hasExamAccess } from '@inzpro/utils/exam-access'
 import { createFileRoute } from '@tanstack/react-router'
@@ -20,6 +21,9 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/start')({
       .catch(constVoid)
     void queryClient
       .query(checklistQueryOptions(apiHttpClient, session.user.id, req))
+      .catch(constVoid)
+    void queryClient
+      .query(examFeedbackQueryOptions(apiHttpClient, session.user.id, req))
       .catch(constVoid)
 
     if (hasExamAccess(selectedPath.accessScope, writtenExamAccess)) {
