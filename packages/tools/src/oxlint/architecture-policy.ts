@@ -60,6 +60,7 @@ export const apiModuleDependencies = {
   'learning-content': ['preparation', 'qualification-paths'],
   preparation: ['exam-calendar', 'qualification-paths'],
   'qualification-paths': [],
+  'qualification-process': ['exam-calendar', 'preparation', 'learning-content'],
   learning: [],
   'daily-plan': ['learning'],
   streak: ['learning'],
