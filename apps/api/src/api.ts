@@ -26,6 +26,10 @@ import {
   QualificationPathsLive,
   QualificationPathsRequestServices,
 } from '~api/modules/qualification-paths/http/handlers.js'
+import {
+  QualificationProcessLive,
+  QualificationProcessRequestServices,
+} from '~api/modules/qualification-process/http/handlers.js'
 import { RankingsLive, RankingsRequestServices } from '~api/modules/rankings/http/handlers.js'
 import { StreakLive, StreakRequestServices } from '~api/modules/streak/http/handlers.js'
 import { StudyLive, StudyRequestServices } from '~api/modules/written-study/http/handlers.js'
@@ -48,6 +52,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       RankingsLive,
       PathResetLive,
       SourcesLive,
+      QualificationProcessLive,
     ).pipe(Layer.provide(AuthenticationLive)),
   ),
   HttpRouter.provideRequest(
@@ -65,6 +70,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       RankingsRequestServices,
       PathResetRequestServices,
       SourcesRequestServices,
+      QualificationProcessRequestServices,
     ),
   ),
 )

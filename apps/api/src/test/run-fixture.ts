@@ -33,6 +33,8 @@ import { QualificationPathsReader } from '~api/modules/qualification-paths/appli
 import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
 import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
 import { QualificationPathsRepositoryLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.repository.postgres.js'
+import { ProcessScheduleRepository } from '~api/modules/qualification-process/application/process-schedule.repository.js'
+import { ProcessScheduleRepositoryLive } from '~api/modules/qualification-process/infrastructure/process-schedule.repository.postgres.js'
 import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
 import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
@@ -44,6 +46,7 @@ import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/s
 
 const fixturesLayer = Layer.mergeAll(
   ChamberContactsRepositoryLive,
+  ProcessScheduleRepositoryLive,
   TransactionLive,
   LearningContentRepositoryLive,
   QualificationPathsReaderLive,
@@ -74,6 +77,7 @@ export const runFixture = <A, E>(
     | QualificationPathsReader
     | QualificationPathsRepository
     | ChamberContactsRepository
+    | ProcessScheduleRepository
     | ExamCalendarRepository
     | StudyRepository
     | StudyReader
