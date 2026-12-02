@@ -1,6 +1,9 @@
 import type {
+  DismissExamFeedbackEndpoint,
+  GetExamFeedbackEndpoint,
   GetMySubmissionsEndpoint,
   ReportQuestionEndpoint,
+  SaveExamFeedbackEndpoint,
   SubmitRecalledQuestionSetEndpoint,
 } from '@inzpro/api-contracts/modules/submissions/api'
 import type { Effect } from 'effect'
@@ -39,3 +42,30 @@ export type GetMySubmissionsRequest = InferEndpointRequest<typeof GetMySubmissio
 export type GetMySubmissionsRes = Effect.Success<ReturnType<typeof getMySubmissions>>
 
 export type GetMySubmissionsError = Effect.Error<ReturnType<typeof getMySubmissions>>
+
+export const getExamFeedback = (req: GetExamFeedbackRequest) =>
+  apiAction(api => api.Submissions.GetExamFeedback(req))
+
+export type GetExamFeedbackRequest = InferEndpointRequest<typeof GetExamFeedbackEndpoint>
+
+export type GetExamFeedbackRes = Effect.Success<ReturnType<typeof getExamFeedback>>
+
+export type GetExamFeedbackError = Effect.Error<ReturnType<typeof getExamFeedback>>
+
+export const saveExamFeedback = (req: SaveExamFeedbackRequest) =>
+  apiAction(api => api.Submissions.SaveExamFeedback(req))
+
+export type SaveExamFeedbackRequest = InferEndpointRequest<typeof SaveExamFeedbackEndpoint>
+
+export type SaveExamFeedbackRes = Effect.Success<ReturnType<typeof saveExamFeedback>>
+
+export type SaveExamFeedbackError = Effect.Error<ReturnType<typeof saveExamFeedback>>
+
+export const dismissExamFeedback = (req: DismissExamFeedbackRequest) =>
+  apiAction(api => api.Submissions.DismissExamFeedback(req))
+
+export type DismissExamFeedbackRequest = InferEndpointRequest<typeof DismissExamFeedbackEndpoint>
+
+export type DismissExamFeedbackRes = Effect.Success<ReturnType<typeof dismissExamFeedback>>
+
+export type DismissExamFeedbackError = Effect.Error<ReturnType<typeof dismissExamFeedback>>

@@ -1,7 +1,12 @@
 import { PathParams } from '@inzpro/api-contracts/modules/preparation/requests'
-import { QuestionAlreadyReported } from '@inzpro/api-contracts/modules/submissions/errors'
 import {
+  ExamFeedbackSessionNotCurrent,
+  QuestionAlreadyReported,
+} from '@inzpro/api-contracts/modules/submissions/errors'
+import {
+  DismissExamFeedbackPayload,
   ReportQuestionPayload,
+  SaveExamFeedbackPayload,
   SubmitRecalledQuestionSetPayload,
 } from '@inzpro/api-contracts/modules/submissions/requests'
 import { withHttpServer } from '@inzpro/testing/http'
@@ -10,8 +15,11 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 import {
+  dismissExamFeedback,
+  getExamFeedback,
   getMySubmissions,
   reportQuestion,
+  saveExamFeedback,
   submitRecalledQuestionSet,
 } from '~api-client/modules/submissions.js'
 
@@ -170,5 +178,97 @@ test('my submissions are read as a cursor page', () =>
         data: [recalledSet, submission],
         meta: { hasMore: false },
       })
+    },
+  ))
+
+const feedbackPayload = {
+  examSessionId: '90000000-0000-4000-8000-000000000017',
+  answers: {
+    declaredResult: 'pending',
+    difficulty: 4,
+    usefulness: null,
+    npsScore: null,
+    opinion: null,
+    opinionQuoteConsent: false,
+    suggestions: null,
+  },
+} satisfies typeof SaveExamFeedbackPayload.Encoded
+
+const feedback = {
+  examPart: 'written',
+  examSession: { id: feedbackPayload.examSessionId, name: 'Sesja Nadzwyczajna' },
+  isAfterExam: true,
+  isDismissed: false,
+  answers: feedbackPayload.answers,
+}
+
+const feedbackUrl = '/api/v1/submissions/paths/:qualificationPathId/exam-feedback'
+
+test('exam feedback is read for every part of the path', () =>
+  withHttpServer(
+    [HttpRouter.route('GET', feedbackUrl, HttpServerResponse.jsonUnsafe({ parts: [feedback] }))],
+    async ({ httpClient }) => {
+      expect(
+        await runApi(getExamFeedback({ params: { qualificationPathId: pathId } }), httpClient),
+      ).toEqual({ parts: [feedback] })
+    },
+  ))
+
+test('saving exam feedback sends the answers given so far for the exam part', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'PUT',
+        `${feedbackUrl}/written`,
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+          expect(yield* request.json.pipe(Effect.orDie)).toEqual(feedbackPayload)
+
+          return HttpServerResponse.jsonUnsafe(feedback)
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      expect(
+        await runApi(
+          saveExamFeedback({
+            params: { qualificationPathId: pathId, examPart: 'written' },
+            payload: Schema.decodeSync(SaveExamFeedbackPayload)(feedbackPayload),
+          }),
+          httpClient,
+        ),
+      ).toEqual(feedback)
+    },
+  ))
+
+test('dismissing exam feedback for another session fails with ExamFeedbackSessionNotCurrent', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'PUT',
+        `${feedbackUrl}/oral/dismissal`,
+        HttpServerResponse.jsonUnsafe(
+          Schema.encodeSync(ExamFeedbackSessionNotCurrent)(
+            new ExamFeedbackSessionNotCurrent({
+              type: 'exam_feedback_session_not_current',
+              message: 'Feedback is saved only for the exam session of the current goal.',
+            }),
+          ),
+          { status: 409 },
+        ),
+      ),
+    ],
+    async ({ httpClient }) => {
+      await expect(
+        runApi(
+          dismissExamFeedback({
+            params: { qualificationPathId: pathId, examPart: 'oral' },
+            payload: Schema.decodeSync(DismissExamFeedbackPayload)({
+              examSessionId: feedbackPayload.examSessionId,
+            }),
+          }),
+          httpClient,
+        ),
+      ).rejects.toBeInstanceOf(ExamFeedbackSessionNotCurrent)
     },
   ))
