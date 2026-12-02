@@ -1,5 +1,7 @@
 import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import type { OralQuestionDetails } from '@inzpro/api-contracts/modules/oral-study/responses'
+import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { readOnlyCardLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { oralQuestionDetailsQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { Schema } from 'effect'
@@ -17,6 +19,7 @@ import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/comp
 import { QuestionDetailsSkeleton } from '~platform/features/sources/components/QuestionDetailsSkeleton'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
+import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSaveOralQuestionDetailsNote } from '../hooks/useSaveOralQuestionDetailsNote'
@@ -52,7 +55,7 @@ export const OralQuestionDetailsSection = () => {
         >
           {details => (
             <article className="flex flex-col gap-6">
-              <header className="flex items-start justify-between gap-4">
+              <header className="flex flex-col items-start justify-between gap-4 sm:flex-row">
                 <div className="flex flex-col gap-2">
                   <p className="text-muted-foreground text-sm">Pytanie ustne</p>
                   <MyChamberSourceBadges sourceKinds={details.myChamberSourceKinds} />
@@ -107,6 +110,11 @@ const OralQuestionDetailsActions: React.FC<OralQuestionDetailsActionsProps> = ({
         note={details.note}
         isSaving={note.isPending}
         onSave={note.mutateAsync}
+      />
+      <QuestionReportDialog
+        target={{ kind: oralQuestionRevision, revisionId: details.oralRevisionId }}
+        location={readOnlyCardLocation}
+        locationId={details.questionId}
       />
     </div>
   )

@@ -149,6 +149,7 @@ test('oral question details show the question, the prepared answer and the chips
   await renderDetails()
 
   expect(container.querySelector('h1')?.textContent).toBe('Omów obowiązki kierownika budowy.')
+  expect(button('Zgłoś błąd')).toBeDefined()
   expect(container.querySelector('[aria-label="Przygotowana odpowiedź"]')?.textContent).toBe(
     'Przygotowana odpowiedźKierownik budowy prowadzi dziennik budowy.',
   )

@@ -154,7 +154,7 @@ const OralSessionQuizChecks: React.FC<OralSessionQuizChecksProps> = ({ quiz }) =
                     </CardHeader>
                     <CardContent>
                       <OralQuizCheckForm
-                        sessionId={quiz.sessionId}
+                        quiz={quiz}
                         check={check}
                       />
                     </CardContent>

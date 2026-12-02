@@ -14,6 +14,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import {
   favouritesLocation,
+  oralSessionLocation,
   type QuestionReportLocation,
   reviewLocation,
   writtenSessionLocation,
@@ -80,8 +81,13 @@ const sessionScopeLabels = {
 export const sessionScopeLabel = (summary: SessionScope): string =>
   sessionScopeLabels[summary.kind](summary)
 
-export const sessionReportLocations = {
-  [regularStudySession]: writtenSessionLocation,
+const sessionReportLocations = {
   [reviewStudySession]: reviewLocation,
   [favoritesStudySession]: favouritesLocation,
-} satisfies Record<StudySessionKind, QuestionReportLocation>
+} as const
+
+export const sessionReportLocation = (
+  kind: StudySessionKind,
+  regularLocation: typeof writtenSessionLocation | typeof oralSessionLocation,
+): QuestionReportLocation =>
+  kind === regularStudySession ? regularLocation : sessionReportLocations[kind]

@@ -5,6 +5,7 @@ import type {
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
+import { writtenSessionLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
   AnswerOption,
@@ -21,7 +22,7 @@ import { Match, Schema } from 'effect'
 import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
 import {
-  sessionReportLocations,
+  sessionReportLocation,
   sessionWithdrawalNotice,
 } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -169,7 +170,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
                     kind: writtenQuestionRevision,
                     revisionId: question.questionRevisionId,
                   }}
-                  location={sessionReportLocations[session.kind]}
+                  location={sessionReportLocation(session.kind, writtenSessionLocation)}
                   locationId={question.sessionId}
                 />
               )
