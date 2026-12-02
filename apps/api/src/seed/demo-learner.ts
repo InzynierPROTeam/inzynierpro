@@ -16,6 +16,7 @@ import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { qualifiesStudyDay, streakRecordOf } from '~api/modules/streak/domain/streak.rules.js'
 
 import { catalogueId } from './catalogue-id.js'
+import { seedDemoQuestionReports } from './question-reports.js'
 import { seedLearnerXp } from './ranked-learners.js'
 
 const demoLearnerName = 'Jan Kowalski'
@@ -227,6 +228,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedWrittenHistory(userId, now, dates.writtenAt)
   yield* seedOralHistory(userId, now, dates.oralPlanningAt)
   yield* seedStreakHistory(userId, now)
+  yield* seedDemoQuestionReports(userId, now, { written: writtenPath, oral: oralPath })
   yield* seedLearnerXp(now, {
     userId,
     pathId: yield* Schema.decodeEffect(QualificationPathId)(writtenPath),
