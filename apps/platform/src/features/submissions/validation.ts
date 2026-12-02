@@ -4,6 +4,13 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
+  DeclaredExamResult,
+  ExamDifficulty,
+  examFeedbackTextMaxLength,
+  NpsScore,
+  PlatformUsefulness,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
+import {
   questionReportCommentMaxLength,
   QuestionReportKind,
   requiresQuestionReportComment,
@@ -80,3 +87,34 @@ export const RecalledQuestionSetFormValues = Schema.Struct({
 })
 
 export type RecalledQuestionSetFormValues = typeof RecalledQuestionSetFormValues.Type
+
+const examFeedbackText = Schema.String.check(
+  Schema.isMaxLength(examFeedbackTextMaxLength, {
+    message: `Odpowiedź może mieć maksymalnie ${examFeedbackTextMaxLength} znaków.`,
+  }),
+)
+
+export const ExamFeedbackFormValues = Schema.Struct({
+  declaredResult: Schema.NullOr(DeclaredExamResult),
+  difficulty: Schema.NullOr(ExamDifficulty),
+  usefulness: Schema.NullOr(PlatformUsefulness),
+  npsScore: Schema.NullOr(NpsScore),
+  opinion: examFeedbackText,
+  opinionQuoteConsent: Schema.Boolean,
+  suggestions: examFeedbackText,
+})
+
+export type ExamFeedbackFormValues = typeof ExamFeedbackFormValues.Type
+
+export const examFeedbackQuestionStepCount = 4
+
+export const examFeedbackSummaryStep = examFeedbackQuestionStepCount + 1
+
+export const ExamFeedbackSearch = Schema.Struct({
+  egzamin: Schema.optional(ExamPart),
+  krok: Schema.optional(
+    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: examFeedbackSummaryStep })),
+  ),
+})
+
+export type ExamFeedbackSearch = typeof ExamFeedbackSearch.Type

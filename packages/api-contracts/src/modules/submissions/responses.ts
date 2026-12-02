@@ -27,7 +27,7 @@ import {
 import { Schema } from 'effect'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
-import { RecalledQuestion } from './requests.js'
+import { ExamFeedbackAnswers, RecalledQuestion } from './requests.js'
 
 // CONTRACT: `text` is null when the question has no text of its own, such as an oral question made only of images or tables.
 const questionText = Schema.NullOr(Schema.NonEmptyString)
@@ -92,3 +92,18 @@ export type MySubmission = typeof MySubmission.Type
 export const MySubmissionsResponse = CursorPaginatedResponse(MySubmission)
 
 export type MySubmissionsResponse = typeof MySubmissionsResponse.Type
+
+export const ExamFeedback = Schema.Struct({
+  examPart: ExamPart,
+  examSession: Schema.Struct({ id: ExamSessionId, name: Schema.NonEmptyString }),
+  // CONTRACT: True from the start of the exam part's Warsaw calendar day, not only after the exam ends; false for an oral part whose date is still unknown.
+  isAfterExam: Schema.Boolean,
+  isDismissed: Schema.Boolean,
+  answers: ExamFeedbackAnswers,
+})
+
+export type ExamFeedback = typeof ExamFeedback.Type
+
+export const PathExamFeedbackResponse = Schema.Struct({ parts: Schema.Array(ExamFeedback) })
+
+export type PathExamFeedbackResponse = typeof PathExamFeedbackResponse.Type

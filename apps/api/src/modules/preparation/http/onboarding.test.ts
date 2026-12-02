@@ -43,6 +43,8 @@ afterAll(() => api.close())
 
 const pathId = technicalPathA
 
+const recentSeedSession = '90000000-0000-4000-8000-000000000017'
+
 const config = { ...technicalConfiguration, accessScope: 'written' }
 
 const publicRequest = (path: string) =>
@@ -460,7 +462,9 @@ test('the full catalogue has stable codes, demolition restrictions and dated cha
       ).json(),
     )
 
-    const officialCatalogue = result.data.filter(session => session.name.startsWith('Sesja '))
+    const officialCatalogue = result.data.filter(
+      session => session.name.startsWith('Sesja ') && session.id !== recentSeedSession,
+    )
 
     expect(officialCatalogue).toHaveLength(8)
     expect(officialCatalogue.map(session => session.writtenAt)).toEqual(

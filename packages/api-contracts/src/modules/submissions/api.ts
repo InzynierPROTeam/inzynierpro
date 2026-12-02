@@ -9,17 +9,23 @@ import {
 } from '~api-contracts/utils/api-error.js'
 
 import {
+  ExamFeedbackSessionNotCurrent,
   QuestionAlreadyReported,
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
   RecalledQuestionSetContextInvalid,
 } from './errors.js'
 import {
+  DismissExamFeedbackPayload,
+  ExamFeedbackParams,
   MySubmissionsQuery,
   ReportQuestionPayload,
+  SaveExamFeedbackPayload,
   SubmitRecalledQuestionSetPayload,
 } from './requests.js'
 import {
+  ExamFeedback,
+  PathExamFeedbackResponse,
   MySubmissionsResponse,
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
@@ -67,9 +73,56 @@ export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', 
   error: [InternalServerError, RateLimitExceeded, InvalidRequest],
 })
 
+export const GetExamFeedbackEndpoint = HttpApiEndpoint.get(
+  'GetExamFeedback',
+  '/paths/:qualificationPathId/exam-feedback',
+  {
+    params: PathParams,
+    success: PathExamFeedbackResponse,
+    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+  },
+)
+
+export const SaveExamFeedbackEndpoint = HttpApiEndpoint.put(
+  'SaveExamFeedback',
+  '/paths/:qualificationPathId/exam-feedback/:examPart',
+  {
+    params: ExamFeedbackParams,
+    payload: SaveExamFeedbackPayload,
+    success: ExamFeedback,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      PathAccessDenied,
+      ExamFeedbackSessionNotCurrent,
+    ],
+  },
+)
+
+export const DismissExamFeedbackEndpoint = HttpApiEndpoint.put(
+  'DismissExamFeedback',
+  '/paths/:qualificationPathId/exam-feedback/:examPart/dismissal',
+  {
+    params: ExamFeedbackParams,
+    payload: DismissExamFeedbackPayload,
+    success: ExamFeedback,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      PathAccessDenied,
+      ExamFeedbackSessionNotCurrent,
+    ],
+  },
+)
+
 export const SubmissionsApi = HttpApiGroup.make('Submissions')
   .add(ReportQuestionEndpoint)
   .add(SubmitRecalledQuestionSetEndpoint)
   .add(GetMySubmissionsEndpoint)
+  .add(GetExamFeedbackEndpoint)
+  .add(SaveExamFeedbackEndpoint)
+  .add(DismissExamFeedbackEndpoint)
   .middleware(Authentication)
   .prefix('/submissions')

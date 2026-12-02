@@ -11,8 +11,16 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import { ExamPart, examPartValues } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import {
+  DeclaredExamResult,
+  ExamDifficulty,
+  ExamFeedbackOpinion,
+  ExamFeedbackSuggestions,
+  NpsScore,
+  PlatformUsefulness,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import {
   QuestionReportComment,
   QuestionReportId,
@@ -37,6 +45,7 @@ import { makeCursorPaginator } from '~api/lib/cursor-pagination.js'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
 import { SubmissionsReadError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionsReader } from '~api/modules/submissions/application/submissions.reader.js'
+import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
 import type {
   RecalledQuestion,
@@ -131,6 +140,34 @@ const recalledQuestionSetFromRows = (
   status: row.status,
   editorReply: Option.fromNullOr(row.editorReply),
   createdAt: row.createdAt,
+})
+
+const ExamFeedbackRow = Schema.Struct({
+  examSessionId: ExamSessionId,
+  examPart: ExamPart,
+  declaredResult: Schema.NullOr(DeclaredExamResult),
+  difficulty: Schema.NullOr(ExamDifficulty),
+  usefulness: Schema.NullOr(PlatformUsefulness),
+  npsScore: Schema.NullOr(NpsScore),
+  opinion: Schema.NullOr(ExamFeedbackOpinion),
+  opinionQuoteConsent: Schema.Boolean,
+  suggestions: Schema.NullOr(ExamFeedbackSuggestions),
+  isDismissed: Schema.Boolean,
+})
+
+const examFeedbackFromRow = (row: typeof ExamFeedbackRow.Type): ExamFeedbackRecord => ({
+  examSessionId: row.examSessionId,
+  examPart: row.examPart,
+  answers: {
+    declaredResult: Option.fromNullOr(row.declaredResult),
+    difficulty: Option.fromNullOr(row.difficulty),
+    usefulness: Option.fromNullOr(row.usefulness),
+    npsScore: Option.fromNullOr(row.npsScore),
+    opinion: Option.fromNullOr(row.opinion),
+    opinionQuoteConsent: row.opinionQuoteConsent,
+    suggestions: Option.fromNullOr(row.suggestions),
+  },
+  isDismissed: row.isDismissed,
 })
 
 const idsOfType = (
@@ -232,6 +269,18 @@ export const SubmissionsReaderLive = Layer.effect(
           SqlError: cause => Effect.fail(new SubmissionsReadError({ cause })),
           SchemaError: cause => Effect.fail(new SubmissionsReadError({ cause })),
         }),
+      ),
+      examFeedback: Effect.fn('SubmissionsReader.examFeedback')(
+        function* (userId, pathId, examSessionId) {
+          const rows =
+            yield* sql`SELECT exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed
+ FROM exam_feedback WHERE user_id=${userId} AND qualification_path_id=${pathId} AND exam_session_id=${examSessionId} LIMIT ${examPartValues.length}`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExamFeedbackRow))),
+            )
+
+          return rows.map(examFeedbackFromRow)
+        },
+        Effect.mapError(cause => new SubmissionsReadError({ cause })),
       ),
     })
   }),

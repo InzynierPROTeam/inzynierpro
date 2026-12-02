@@ -37,3 +37,12 @@ export class RecalledQuestionSetContextInvalid extends Schema.TaggedError<
   errorFields('recalled_question_set_context_invalid'),
   UnprocessableEntityAnnotations(),
 ) {}
+
+export class ExamFeedbackSessionNotCurrent extends Schema.TaggedError<
+  ExamFeedbackSessionNotCurrent,
+  { readonly brand: unique symbol }
+>()(
+  'ExamFeedbackSessionNotCurrent',
+  errorFields('exam_feedback_session_not_current'),
+  ConflictAnnotations(),
+) {}

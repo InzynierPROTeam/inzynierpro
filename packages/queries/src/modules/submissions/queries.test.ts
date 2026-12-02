@@ -1,11 +1,15 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { withHttpServer } from '@inzpro/testing/http'
 import { dehydrate, hydrate } from '@tanstack/react-query'
 import { Effect } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { submissionKeys } from '~queries/modules/submissions/keys.js'
-import { mySubmissionsInfiniteQueryOptions } from '~queries/modules/submissions/queries.js'
+import {
+  examFeedbackQueryOptions,
+  mySubmissionsInfiniteQueryOptions,
+} from '~queries/modules/submissions/queries.js'
 import { withQueryClient } from '~queries/test/query-client.js'
 
 const userId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
@@ -75,5 +79,54 @@ test('my submissions page by cursor, stay per account and keep dates and replies
           hydrate(browser, snapshot)
           expect(browser.getQueryData(options.queryKey)?.pages[0]?.data).toEqual([newest])
         })
+      }),
+  ))
+
+const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
+const otherPathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+
+const writtenFeedback = {
+  examPart: 'written',
+  examSession: { id: '90000000-0000-4000-8000-000000000017', name: 'Sesja Nadzwyczajna' },
+  isAfterExam: true,
+  isDismissed: false,
+  answers: {
+    declaredResult: 'pending',
+    difficulty: null,
+    usefulness: null,
+    npsScore: null,
+    opinion: null,
+    opinionQuoteConsent: false,
+    suggestions: null,
+  },
+}
+
+test('exam feedback is cached per account and path and refreshed through its path group', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        '/api/v1/submissions/paths/:qualificationPathId/exam-feedback',
+        HttpServerResponse.jsonUnsafe({ parts: [writtenFeedback] }),
+      ),
+    ],
+    ({ httpClient }) =>
+      withQueryClient(async client => {
+        const feedback = (account: UserId, qualificationPathId: QualificationPathId) =>
+          examFeedbackQueryOptions(httpClient, account, { params: { qualificationPathId } })
+
+        expect(await client.query(feedback(userId, pathId))).toEqual({ parts: [writtenFeedback] })
+        await client.query(feedback(userId, otherPathId))
+        await client.query(feedback(otherUserId, pathId))
+
+        await client.invalidateQueries({ queryKey: submissionKeys.examFeedback(userId, pathId) })
+
+        expect(client.getQueryState(feedback(userId, pathId).queryKey)?.isInvalidated).toBe(true)
+        expect(client.getQueryState(feedback(userId, otherPathId).queryKey)?.isInvalidated).toBe(
+          false,
+        )
+        expect(client.getQueryState(feedback(otherUserId, pathId).queryKey)?.isInvalidated).toBe(
+          false,
+        )
       }),
   ))

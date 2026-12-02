@@ -17,3 +17,7 @@ export class RecalledQuestionSetContextInvalid extends Data.TaggedError(
 export class RecalledQuestionSetSessionMissing extends Data.TaggedError(
   'RecalledQuestionSetSessionMissing',
 ) {}
+
+export class ExamFeedbackSessionNotCurrent extends Data.TaggedError(
+  'ExamFeedbackSessionNotCurrent',
+) {}

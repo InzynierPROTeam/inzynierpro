@@ -1,4 +1,5 @@
 import {
+  ExamFeedbackSessionNotCurrent,
   QuestionAlreadyReported,
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
@@ -36,5 +37,12 @@ export const recalledQuestionSetContextInvalid = Effect.fail(
   new RecalledQuestionSetContextInvalid({
     type: 'recalled_question_set_context_invalid',
     message: 'The exam session or district chamber does not belong to the path.',
+  }),
+)
+
+export const examFeedbackSessionNotCurrent = Effect.fail(
+  new ExamFeedbackSessionNotCurrent({
+    type: 'exam_feedback_session_not_current',
+    message: 'Feedback is saved only for the exam session of the current goal.',
   }),
 )

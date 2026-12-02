@@ -24,6 +24,7 @@ const resetTables = [
 ]
 
 const keptTables = [
+  'exam_feedback',
   'question_reports',
   'recalled_question_sets',
   'user_exam_goals',

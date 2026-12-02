@@ -9,7 +9,11 @@ import {
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import { buildProcessGuide, stageDateTimingOn } from './process-guide.rules.js'
+import {
+  buildProcessGuide,
+  publishedOralExamWindow,
+  stageDateTimingOn,
+} from './process-guide.rules.js'
 import type { ProcessStage, PublishedStageDate } from './process-stage.model.js'
 
 const myDistrict = DistrictChamberId.make('51000000-0000-4000-8000-000000000001')
@@ -222,5 +226,34 @@ describe('calendar position', () => {
     })
 
     expect(result.currentPosition).toBe(0)
+  })
+})
+
+describe('oral exam window', () => {
+  const schedule = (dates: ReadonlyArray<PublishedStageDate>) => ({
+    stages: [written, oral, decision],
+    dates,
+  })
+
+  test('the district oral window overrides the shared one', () => {
+    const shared = dateOf(oral, { endsAt: Option.some(day('2027-06-30')) })
+
+    const district = dateOf(oral, {
+      districtChamberId: Option.some(myDistrict),
+      endsAt: Option.some(day('2027-06-20')),
+    })
+
+    expect(publishedOralExamWindow(schedule([shared, district]), Option.some(myDistrict))).toEqual(
+      Option.some(district),
+    )
+    expect(
+      publishedOralExamWindow(schedule([shared, district]), Option.some(otherDistrict)),
+    ).toEqual(Option.some(shared))
+  })
+
+  test('there is no oral window without a published oral stage date', () => {
+    expect(publishedOralExamWindow(schedule([dateOf(written)]), Option.some(myDistrict))).toEqual(
+      Option.none(),
+    )
   })
 })

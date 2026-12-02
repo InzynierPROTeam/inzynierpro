@@ -1,4 +1,5 @@
 import { mySubmissionsInfiniteQueryOptions } from '@inzpro/queries/modules/submissions/queries'
+import { Button } from '@inzpro/ui/components/button'
 import { ItemGroup } from '@inzpro/ui/components/item'
 import {
   SectionHeader,
@@ -7,6 +8,8 @@ import {
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { Link } from '@tanstack/react-router'
+import { ClipboardCheck } from 'lucide-react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
   SuspenseInfiniteQuery,
@@ -37,6 +40,14 @@ export const ProfileReportsSection = () => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>
+          <Button
+            nativeButton={false}
+            variant="ghost"
+            render={<Link to="/ankieta-po-egzaminie" />}
+          >
+            <ClipboardCheck />
+            Ankieta po egzaminie
+          </Button>
           <RecalledQuestionSetDialog />
         </SectionHeaderActions>
       </SectionHeader>

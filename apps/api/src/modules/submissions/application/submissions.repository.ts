@@ -1,8 +1,14 @@
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
+import type {
+  ExamFeedbackAnswers,
+  ExamFeedbackRecord,
+} from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type {
   NewQuestionReport,
   QuestionReport,
@@ -29,6 +35,20 @@ export class SubmissionsRepository extends Context.Service<
       recalledSet: NewRecalledQuestionSet,
       createdAt: DateTime.Utc,
     ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
+    readonly saveExamFeedbackAnswers: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      examSessionId: ExamSessionId,
+      examPart: ExamPart,
+      answers: ExamFeedbackAnswers,
+    ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
+    readonly dismissExamFeedback: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      examSessionId: ExamSessionId,
+      examPart: ExamPart,
+      dismissedAt: DateTime.Utc,
+    ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
     readonly changeQuestionReportStatus: (
       id: QuestionReportId,
       status: SubmissionStatus,

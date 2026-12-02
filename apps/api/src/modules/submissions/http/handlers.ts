@@ -4,7 +4,7 @@ import { Effect, Layer } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
 import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
 import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
@@ -12,13 +12,19 @@ import { failLearningContentRead } from '~api/modules/learning-content/http/erro
 import { QuestionContentRevisionReaderLive } from '~api/modules/learning-content/infrastructure/question-content-revision.reader.postgres.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
+import { failQualificationProcessRead } from '~api/modules/qualification-process/http/errors.js'
+import { ProcessScheduleReaderLive } from '~api/modules/qualification-process/infrastructure/process-schedule.reader.postgres.js'
+import { dismissExamFeedback } from '~api/modules/submissions/application/dismiss-exam-feedback.command.js'
+import { getExamFeedback } from '~api/modules/submissions/application/exam-feedback.query.js'
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
 import { reportQuestion } from '~api/modules/submissions/application/report-question.command.js'
+import { saveExamFeedback } from '~api/modules/submissions/application/save-exam-feedback.command.js'
 import { submitRecalledQuestionSet } from '~api/modules/submissions/application/submit-recalled-question-set.command.js'
 import { SubmissionsReaderLive } from '~api/modules/submissions/infrastructure/submissions.reader.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 
 import {
+  examFeedbackSessionNotCurrent,
   failSubmissionsRead,
   failSubmissionsWrite,
   questionAlreadyReported,
@@ -27,8 +33,10 @@ import {
   recalledQuestionSetContextInvalid,
 } from './errors.js'
 import {
+  fromExamFeedbackAnswersDto,
   fromReportQuestionPayload,
   fromSubmitRecalledQuestionSetPayload,
+  toExamFeedbackDto,
   toMySubmissionDto,
   toQuestionReportSubmissionDto,
   toRecalledQuestionSetSubmissionDto,
@@ -100,12 +108,72 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
           InvalidCursor: () => invalidCursor,
         }),
       ),
+    )
+    .handle('GetExamFeedback', ({ params }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user => getExamFeedback(user.id, params.qualificationPathId)),
+        ),
+        Effect.map(parts => ({ parts: parts.map(toExamFeedbackDto) })),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          QualificationProcessReadError: failQualificationProcessRead,
+          SubmissionsReadError: failSubmissionsRead,
+          PathPermissionDenied: () => pathAccessDenied,
+        }),
+      ),
+    )
+    .handle('SaveExamFeedback', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user =>
+            saveExamFeedback(
+              user.id,
+              params.qualificationPathId,
+              payload.examSessionId,
+              params.examPart,
+              fromExamFeedbackAnswersDto(payload.answers),
+            ),
+          ),
+        ),
+        Effect.map(toExamFeedbackDto),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          QualificationProcessReadError: failQualificationProcessRead,
+          SubmissionsWriteError: failSubmissionsWrite,
+          PathPermissionDenied: () => pathAccessDenied,
+          ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
+        }),
+      ),
+    )
+    .handle('DismissExamFeedback', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user =>
+            dismissExamFeedback(
+              user.id,
+              params.qualificationPathId,
+              payload.examSessionId,
+              params.examPart,
+            ),
+          ),
+        ),
+        Effect.map(toExamFeedbackDto),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          QualificationProcessReadError: failQualificationProcessRead,
+          SubmissionsWriteError: failSubmissionsWrite,
+          PathPermissionDenied: () => pathAccessDenied,
+          ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
+        }),
+      ),
     ),
 )
 
 export const SubmissionsRequestServices = Layer.mergeAll(
   ExamCalendarReaderLive,
   PreparationReaderLive,
+  ProcessScheduleReaderLive,
   QuestionContentRevisionReaderLive,
   SubmissionsReaderLive,
   SubmissionsRepositoryLive,

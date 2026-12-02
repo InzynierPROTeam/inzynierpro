@@ -1,5 +1,6 @@
 import type { SubmitRecalledQuestionSetError } from '@inzpro/api-client/modules/submissions'
 import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
+import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import {
   RecalledQuestionNote,
   RecalledQuestionText,
@@ -32,13 +33,14 @@ const toRecalledQuestion = ({ text, wordingCertainty, note }: RecalledQuestionFo
 
 export const useRecalledQuestionSetForm = (
   initialPath: UserQualificationPath,
+  initialExamPart: ExamPart,
   onDone: () => void,
 ) => {
   const { session } = authenticatedRouteApi.useRouteContext()
   const mutation = useSubmitRecalledQuestionSet(session.user.id)
 
   const defaultValues: typeof RecalledQuestionSetFormValues.Encoded = {
-    ...recalledQuestionSetContextDefaults(initialPath),
+    ...recalledQuestionSetContextDefaults(initialPath, initialExamPart),
     items: [emptyRecalledQuestion],
   }
 
