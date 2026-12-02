@@ -3,6 +3,7 @@ import type {
   SessionQuestion,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
+import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
@@ -19,9 +20,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Match, Schema } from 'effect'
 import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
-import { sessionWithdrawalNotice } from '~platform/features/learningSession/utils/session'
+import {
+  sessionReportLocations,
+  sessionWithdrawalNotice,
+} from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
+import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSubmitSessionAnswer } from '../hooks/useSubmitSessionAnswer'
@@ -155,7 +160,21 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
       )}
       {submitted !== null && (
         <>
-          <SessionAnswerExplanation explanation={question.explanation} />
+          <SessionAnswerExplanation
+            explanation={question.explanation}
+            actions={
+              session === undefined || session === null ? undefined : (
+                <QuestionReportDialog
+                  target={{
+                    kind: writtenQuestionRevision,
+                    revisionId: question.questionRevisionId,
+                  }}
+                  location={sessionReportLocations[session.kind]}
+                  locationId={question.sessionId}
+                />
+              )
+            }
+          />
           <QuestionReferences references={question.references} />
         </>
       )}
