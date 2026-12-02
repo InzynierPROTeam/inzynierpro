@@ -1,9 +1,19 @@
+import type {
+  UserExamGoal,
+  UserQualificationPath,
+} from '@inzpro/api-contracts/modules/preparation/responses'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
   type QuestionContentRevisionKind,
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import {
+  type ExamAccessScope,
+  type ExamPart,
+  oralExamAccess,
+  writtenExamAccess,
+} from '@inzpro/domain/modules/preparation/exam-access'
 import {
   explanationErrorReport,
   favouritesLocation,
@@ -22,6 +32,12 @@ import {
   wrongAnswerReport,
 } from '@inzpro/domain/modules/submissions/question-report'
 import {
+  meaningCertainWording,
+  unsureWording,
+  verbatimWording,
+  type WordingCertainty,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
   inReviewSubmission,
   receivedSubmission,
   rejectedSubmission,
@@ -29,6 +45,7 @@ import {
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
+import { Array as Arr } from 'effect'
 
 export const questionReportKindLabels = {
   [wrongAnswerReport]: 'Błędna odpowiedź',
@@ -68,3 +85,36 @@ export const submissionStatusBadgeVariants = {
   [resolvedSubmission]: 'outline-success',
   [rejectedSubmission]: 'outline-destructive',
 } satisfies Record<SubmissionStatus, BadgeVariant>
+
+export const wordingCertaintyLabels = {
+  [verbatimWording]: 'Pamiętam dosłownie',
+  [meaningCertainWording]: 'Pamiętam sens',
+  [unsureWording]: 'Nie jestem pewien',
+} satisfies Record<WordingCertainty, string>
+
+export const examPartLabels = {
+  [writtenExamAccess]: 'Egzamin pisemny',
+  [oralExamAccess]: 'Egzamin ustny',
+} satisfies Record<ExamPart, string>
+
+export const defaultRecalledExamPart = (accessScope: ExamAccessScope): ExamPart =>
+  accessScope === oralExamAccess ? oralExamAccess : writtenExamAccess
+
+export const recalledQuestionSetExamDate = (
+  examPart: ExamPart,
+  goal: Pick<UserExamGoal, 'writtenAt' | 'oralExamDate'>,
+) => (examPart === writtenExamAccess ? goal.writtenAt : goal.oralExamDate)
+
+export const recalledQuestionSetContextDefaults = (
+  path: UserQualificationPath,
+  examPart: ExamPart = defaultRecalledExamPart(path.accessScope),
+) => ({
+  qualificationPathId: path.id,
+  examSessionId: path.goal.examSessionId,
+  districtChamberId: path.districtChamber?.id ?? null,
+  examPart,
+  examDate: recalledQuestionSetExamDate(examPart, path.goal),
+})
+
+export const recalledExamSessionChoices = (goals: ReadonlyArray<UserExamGoal>) =>
+  Arr.dedupeWith(goals, (goal, other) => goal.examSessionId === other.examSessionId)

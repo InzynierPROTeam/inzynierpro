@@ -7,6 +7,10 @@ import type {
   NewQuestionReport,
   QuestionReport,
 } from '~api/modules/submissions/domain/question-report.model.js'
+import type {
+  NewRecalledQuestionSet,
+  RecalledQuestionSet,
+} from '~api/modules/submissions/domain/recalled-question-set.model.js'
 
 import type { SubmissionsWriteError } from './errors.js'
 
@@ -19,6 +23,12 @@ export class SubmissionsRepository extends Context.Service<
       report: NewQuestionReport,
       createdAt: DateTime.Utc,
     ) => Effect.Effect<Option.Option<QuestionReport>, SubmissionsWriteError>
+    readonly addRecalledQuestionSet: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      recalledSet: NewRecalledQuestionSet,
+      createdAt: DateTime.Utc,
+    ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
     readonly changeQuestionReportStatus: (
       id: QuestionReportId,
       status: SubmissionStatus,

@@ -165,6 +165,9 @@ A user's report of a problem with a specific question revision, with problem typ
 **RecalledExamQuestion** (UI: _pytanie zapamiętane po egzaminie_):
 Content a user recalled after a real exam, with path, district chamber and exam session context when known, and any uncertainty about the wording. It is a submission to develop, not an approved question or an official confirmation of a chamber's question pool.
 
+**RecalledExamQuestionSet** (UI: _pytania z egzaminu_):
+A submission of the RecalledExamQuestions one learner remembers from one exam part, with its path, exam session, district chamber and exam date. The context is prefilled from the assignment and goal and may be changed for the set only. Each question carries its wording certainty (verbatim, meaning certain or unsure) and an optional note.
+
 **ExamFeedback** (UI: _feedback po egzaminie_):
 Voluntary information about a real exam and the platform's usefulness, separate for the written and oral parts. It holds declarations and opinions, not verified exam results.
 

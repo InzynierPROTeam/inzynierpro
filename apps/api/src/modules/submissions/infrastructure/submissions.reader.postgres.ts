@@ -1,5 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
@@ -9,6 +11,7 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
   QuestionReportComment,
@@ -16,14 +19,36 @@ import {
   QuestionReportKind,
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
-import { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
-import { Effect, Layer, Match, Option, Schema } from 'effect'
+import {
+  RecalledQuestionNote,
+  RecalledQuestionSetId,
+  RecalledQuestionText,
+  WordingCertainty,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  EditorReply,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  SubmissionStatus,
+} from '@inzpro/domain/modules/submissions/submission'
+import { Array as Arr, Effect, Layer, Match, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { makeCursorPaginator, mapCursorPage } from '~api/lib/cursor-pagination.js'
+import { makeCursorPaginator } from '~api/lib/cursor-pagination.js'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
 import { SubmissionsReadError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionsReader } from '~api/modules/submissions/application/submissions.reader.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
+import type {
+  RecalledQuestion,
+  RecalledQuestionSet,
+} from '~api/modules/submissions/domain/recalled-question-set.model.js'
+import type { Submission } from '~api/modules/submissions/domain/submission.model.js'
+
+const SubmissionPageRow = Schema.Struct({
+  type: Schema.Literals([questionReportSubmission, recalledQuestionSetSubmission]),
+  id: Uuid,
+  createdAt: DateTimeUtc,
+})
 
 const QuestionReportRow = Schema.Struct({
   id: QuestionReportId,
@@ -67,6 +92,52 @@ const questionReportFromRow = (row: typeof QuestionReportRow.Type): QuestionRepo
   createdAt: row.createdAt,
 })
 
+const RecalledQuestionSetRow = Schema.Struct({
+  id: RecalledQuestionSetId,
+  qualificationPathId: QualificationPathId,
+  examSessionId: ExamSessionId,
+  districtChamberId: Schema.NullOr(DistrictChamberId),
+  examPart: ExamPart,
+  examDate: Schema.NullOr(DateTimeUtc),
+  status: SubmissionStatus,
+  editorReply: Schema.NullOr(EditorReply),
+  createdAt: DateTimeUtc,
+})
+
+const RecalledQuestionRow = Schema.Struct({
+  recalledQuestionSetId: RecalledQuestionSetId,
+  text: RecalledQuestionText,
+  wordingCertainty: WordingCertainty,
+  note: Schema.NullOr(RecalledQuestionNote),
+})
+
+const recalledQuestionSetFromRows = (
+  row: typeof RecalledQuestionSetRow.Type,
+  items: ReadonlyArray<typeof RecalledQuestionRow.Type>,
+): RecalledQuestionSet => ({
+  id: row.id,
+  qualificationPathId: row.qualificationPathId,
+  context: {
+    examSessionId: row.examSessionId,
+    districtChamberId: Option.fromNullOr(row.districtChamberId),
+    examPart: row.examPart,
+    examDate: Option.fromNullOr(row.examDate),
+  },
+  items: items.map((item): RecalledQuestion => ({
+    text: item.text,
+    wordingCertainty: item.wordingCertainty,
+    note: Option.fromNullOr(item.note),
+  })),
+  status: row.status,
+  editorReply: Option.fromNullOr(row.editorReply),
+  createdAt: row.createdAt,
+})
+
+const idsOfType = (
+  rows: ReadonlyArray<typeof SubmissionPageRow.Type>,
+  type: typeof SubmissionPageRow.Type.type,
+) => rows.flatMap(row => (row.type === type ? [row.id] : []))
+
 export const SubmissionsReaderLive = Layer.effect(
   SubmissionsReader,
   Effect.gen(function* () {
@@ -74,12 +145,44 @@ export const SubmissionsReaderLive = Layer.effect(
 
     const submissionsPage = makeCursorPaginator(
       sql,
-      Schema.Struct({ createdAt: DateTimeUtc, id: QuestionReportId }),
+      Schema.Struct({ createdAt: DateTimeUtc, id: Uuid }),
       [
         ['createdAt', sql`created_at`, 'desc'],
         ['id', sql`id`, 'desc'],
       ],
     )
+
+    const questionReports = (ids: ReadonlyArray<string>) =>
+      ids.length === 0
+        ? Effect.succeed([])
+        : sql`SELECT id,qualification_path_id,target_revision_id,kind,comment,location,status,editor_reply,created_at,
+ CASE WHEN question_revision_id IS NOT NULL THEN ${writtenQuestionRevision} WHEN oral_revision_id IS NOT NULL THEN ${oralQuestionRevision} ELSE ${knowledgeCheckRevision} END AS target_kind
+ FROM question_reports WHERE id IN ${sql.in(ids)}`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(QuestionReportRow))),
+            Effect.map(rows => rows.map(questionReportFromRow)),
+          )
+
+    const recalledQuestionSets = Effect.fnUntraced(function* (ids: ReadonlyArray<string>) {
+      if (ids.length === 0) {
+        return []
+      }
+
+      const sets =
+        yield* sql`SELECT id,qualification_path_id,exam_session_id,district_chamber_id,exam_part,exam_date,status,editor_reply,created_at
+ FROM recalled_question_sets WHERE id IN ${sql.in(ids)}`.pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(RecalledQuestionSetRow))),
+        )
+
+      const items =
+        yield* sql`SELECT recalled_question_set_id,text,wording_certainty,note FROM recalled_questions
+ WHERE recalled_question_set_id IN ${sql.in(ids)} ORDER BY recalled_question_set_id,position`.pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(RecalledQuestionRow))),
+        )
+
+      const itemsBySet = Arr.groupBy(items, item => item.recalledQuestionSetId)
+
+      return sets.map(set => recalledQuestionSetFromRows(set, itemsBySet[set.id] ?? []))
+    })
 
     return SubmissionsReader.of({
       mySubmissions: Effect.fn('SubmissionsReader.mySubmissions')(
@@ -87,15 +190,43 @@ export const SubmissionsReaderLive = Layer.effect(
           const page = yield* submissionsPage(
             request,
             window =>
-              sql`SELECT id,qualification_path_id,target_revision_id,kind,comment,location,status,editor_reply,created_at,
- CASE WHEN question_revision_id IS NOT NULL THEN ${writtenQuestionRevision} WHEN oral_revision_id IS NOT NULL THEN ${oralQuestionRevision} ELSE ${knowledgeCheckRevision} END AS target_kind
- FROM question_reports WHERE user_id=${userId} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
-                Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(QuestionReportRow))),
+              sql`SELECT type,id,created_at FROM (
+ SELECT ${questionReportSubmission}::text AS type,id,created_at FROM question_reports WHERE user_id=${userId}
+ UNION ALL SELECT ${recalledQuestionSetSubmission}::text AS type,id,created_at FROM recalled_question_sets WHERE user_id=${userId}
+ ) submissions WHERE ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
+                Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(SubmissionPageRow))),
               ),
             row => ({ createdAt: row.createdAt, id: row.id }),
           )
 
-          return mapCursorPage(page, questionReportFromRow)
+          const reports = yield* questionReports(idsOfType(page.data, questionReportSubmission))
+
+          const sets = yield* recalledQuestionSets(
+            idsOfType(page.data, recalledQuestionSetSubmission),
+          )
+
+          const reportById = new Map<string, QuestionReport>(
+            reports.map(report => [report.id, report]),
+          )
+
+          const setById = new Map<string, RecalledQuestionSet>(sets.map(set => [set.id, set]))
+
+          return {
+            ...page,
+            data: page.data.flatMap((row): Array<Submission> => {
+              const report =
+                row.type === questionReportSubmission ? reportById.get(row.id) : undefined
+
+              const set =
+                row.type === recalledQuestionSetSubmission ? setById.get(row.id) : undefined
+
+              return report !== undefined
+                ? [{ type: questionReportSubmission, report }]
+                : set !== undefined
+                  ? [{ type: recalledQuestionSetSubmission, set }]
+                  : []
+            }),
+          }
         },
         Effect.catchTags({
           SqlError: cause => Effect.fail(new SubmissionsReadError({ cause })),

@@ -1,12 +1,30 @@
-import type { ReportQuestionPayload } from '@inzpro/api-contracts/modules/submissions/requests'
-import type { QuestionReportSubmission } from '@inzpro/api-contracts/modules/submissions/responses'
-import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import { questionReportSubmission } from '@inzpro/domain/modules/submissions/submission'
+import type {
+  ReportQuestionPayload,
+  SubmitRecalledQuestionSetPayload,
+} from '@inzpro/api-contracts/modules/submissions/requests'
+import type {
+  MySubmission,
+  QuestionReportSubmission,
+  RecalledQuestionSetSubmission,
+} from '@inzpro/api-contracts/modules/submissions/responses'
+import {
+  dateTimeUtcToUtcIsoDateTime,
+  utcIsoDateTimeToDateTimeUtc,
+} from '@inzpro/domain/common/date-time'
+import {
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+} from '@inzpro/domain/modules/submissions/submission'
 import { Option } from 'effect'
 import type {
   NewQuestionReport,
   ReportedQuestionReport,
 } from '~api/modules/submissions/domain/question-report.model.js'
+import type {
+  NewRecalledQuestionSet,
+  ReportedRecalledQuestionSet,
+} from '~api/modules/submissions/domain/recalled-question-set.model.js'
+import type { ReportedSubmission } from '~api/modules/submissions/domain/submission.model.js'
 
 export const fromReportQuestionPayload = (payload: ReportQuestionPayload): NewQuestionReport => ({
   target: payload.target,
@@ -32,3 +50,48 @@ export const toQuestionReportSubmissionDto = ({
   editorReply: Option.getOrNull(report.editorReply),
   createdAt: dateTimeUtcToUtcIsoDateTime(report.createdAt),
 })
+
+export const fromSubmitRecalledQuestionSetPayload = (
+  payload: SubmitRecalledQuestionSetPayload,
+): NewRecalledQuestionSet => ({
+  context: {
+    examSessionId: payload.examSessionId,
+    districtChamberId: Option.fromNullOr(payload.districtChamberId),
+    examPart: payload.examPart,
+    examDate: Option.map(Option.fromNullOr(payload.examDate), utcIsoDateTimeToDateTimeUtc),
+  },
+  items: payload.items.map(item => ({
+    text: item.text,
+    wordingCertainty: item.wordingCertainty,
+    note: Option.fromNullOr(item.note),
+  })),
+})
+
+export const toRecalledQuestionSetSubmissionDto = ({
+  set,
+  examSession,
+  districtChamber,
+}: ReportedRecalledQuestionSet): RecalledQuestionSetSubmission => ({
+  type: recalledQuestionSetSubmission,
+  id: set.id,
+  qualificationPathId: set.qualificationPathId,
+  examSession: { id: examSession.id, name: examSession.name },
+  districtChamber: Option.getOrNull(
+    Option.map(districtChamber, chamber => ({ id: chamber.id, name: chamber.name })),
+  ),
+  examPart: set.context.examPart,
+  examDate: Option.getOrNull(Option.map(set.context.examDate, dateTimeUtcToUtcIsoDateTime)),
+  items: set.items.map(item => ({
+    text: item.text,
+    wordingCertainty: item.wordingCertainty,
+    note: Option.getOrNull(item.note),
+  })),
+  status: set.status,
+  editorReply: Option.getOrNull(set.editorReply),
+  createdAt: dateTimeUtcToUtcIsoDateTime(set.createdAt),
+})
+
+export const toMySubmissionDto = (submission: ReportedSubmission): MySubmission =>
+  submission.type === questionReportSubmission
+    ? toQuestionReportSubmissionDto(submission.reported)
+    : toRecalledQuestionSetSubmissionDto(submission.reported)

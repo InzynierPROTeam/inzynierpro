@@ -1,4 +1,6 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
@@ -7,6 +9,7 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
   QuestionReportComment,
@@ -14,13 +17,17 @@ import {
   QuestionReportKind,
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
+import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   EditorReply,
   questionReportSubmission,
+  recalledQuestionSetSubmission,
   SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
+
+import { RecalledQuestion } from './requests.js'
 
 // CONTRACT: `text` is null when the question has no text of its own, such as an oral question made only of images or tables.
 const questionText = Schema.NullOr(Schema.NonEmptyString)
@@ -60,7 +67,25 @@ export const QuestionReportSubmission = Schema.Struct({
 
 export type QuestionReportSubmission = typeof QuestionReportSubmission.Type
 
-export const MySubmission = QuestionReportSubmission
+export const RecalledQuestionSetSubmission = Schema.Struct({
+  type: Schema.Literal(recalledQuestionSetSubmission),
+  id: RecalledQuestionSetId,
+  qualificationPathId: QualificationPathId,
+  examSession: Schema.Struct({ id: ExamSessionId, name: Schema.NonEmptyString }),
+  districtChamber: Schema.NullOr(
+    Schema.Struct({ id: DistrictChamberId, name: Schema.NonEmptyString }),
+  ),
+  examPart: ExamPart,
+  examDate: Schema.NullOr(UtcIsoDateTime),
+  items: Schema.Array(RecalledQuestion),
+  status: SubmissionStatus,
+  editorReply: Schema.NullOr(EditorReply),
+  createdAt: UtcIsoDateTime,
+})
+
+export type RecalledQuestionSetSubmission = typeof RecalledQuestionSetSubmission.Type
+
+export const MySubmission = Schema.Union([QuestionReportSubmission, RecalledQuestionSetSubmission])
 
 export type MySubmission = typeof MySubmission.Type
 

@@ -5,12 +5,16 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
+import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
+import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
 import { QuestionContentRevisionReaderLive } from '~api/modules/learning-content/infrastructure/question-content-revision.reader.postgres.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
 import { reportQuestion } from '~api/modules/submissions/application/report-question.command.js'
+import { submitRecalledQuestionSet } from '~api/modules/submissions/application/submit-recalled-question-set.command.js'
 import { SubmissionsReaderLive } from '~api/modules/submissions/infrastructure/submissions.reader.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 
@@ -20,8 +24,15 @@ import {
   questionAlreadyReported,
   questionReportCommentRequired,
   questionReportTargetNotFound,
+  recalledQuestionSetContextInvalid,
 } from './errors.js'
-import { fromReportQuestionPayload, toQuestionReportSubmissionDto } from './mappers.js'
+import {
+  fromReportQuestionPayload,
+  fromSubmitRecalledQuestionSetPayload,
+  toMySubmissionDto,
+  toQuestionReportSubmissionDto,
+  toRecalledQuestionSetSubmissionDto,
+} from './mappers.js'
 
 export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers =>
   handlers
@@ -49,12 +60,42 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         }),
       ),
     )
+    .handle('SubmitRecalledQuestionSet', ({ params, payload }) =>
+      limitByUser({
+        name: 'recalled-question-set',
+        limit: 5,
+        window: '1 day',
+        whenStoreUnavailable: 'reject',
+      }).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user =>
+            submitRecalledQuestionSet(
+              user.id,
+              params.qualificationPathId,
+              fromSubmitRecalledQuestionSetPayload(payload),
+            ),
+          ),
+        ),
+        Effect.map(toRecalledQuestionSetSubmissionDto),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          ExamCalendarReadError: failExamCalendarRead,
+          SubmissionsWriteError: failSubmissionsWrite,
+          TransactionError: failTransaction,
+          RecalledQuestionSetSessionMissing: failSubmissionsRead,
+          PathPermissionDenied: () => pathAccessDenied,
+          RecalledQuestionSetContextInvalid: () => recalledQuestionSetContextInvalid,
+        }),
+      ),
+    )
     .handle('GetMySubmissions', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(Effect.flatMap(CurrentUser, user => getMySubmissions(user.id, query))),
-        Effect.map(page => mapCursorPage(page, toQuestionReportSubmissionDto)),
+        Effect.map(page => mapCursorPage(page, toMySubmissionDto)),
         Effect.catchTags({
           SubmissionsReadError: failSubmissionsRead,
+          RecalledQuestionSetSessionMissing: failSubmissionsRead,
+          ExamCalendarReadError: failExamCalendarRead,
           LearningContentReadError: failLearningContentRead,
           InvalidCursor: () => invalidCursor,
         }),
@@ -63,8 +104,10 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
 )
 
 export const SubmissionsRequestServices = Layer.mergeAll(
+  ExamCalendarReaderLive,
   PreparationReaderLive,
   QuestionContentRevisionReaderLive,
   SubmissionsReaderLive,
   SubmissionsRepositoryLive,
+  TransactionLive,
 )

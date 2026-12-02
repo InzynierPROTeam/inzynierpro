@@ -1,0 +1,46 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
+import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
+import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { RecalledQuestionSetContextInvalid } from '~api/modules/submissions/domain/errors.js'
+import type { NewRecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
+
+import { recalledQuestionSetContextLookup } from './reported-recalled-question-sets.service.js'
+import { SubmissionsRepository } from './submissions.repository.js'
+
+export const submitRecalledQuestionSet = Effect.fn('Submissions.submitRecalledQuestionSet')(
+  function* (userId: UserId, pathId: QualificationPathId, recalledSet: NewRecalledQuestionSet) {
+    yield* requirePathAccess(userId, pathId)
+    const examCalendarReader = yield* ExamCalendarReader
+    const submissionsRepository = yield* SubmissionsRepository
+    const transaction = yield* Transaction
+    const { examSessionId, districtChamberId } = recalledSet.context
+
+    const isChamberOnPath = yield* Option.match(districtChamberId, {
+      onNone: () => Effect.succeed(true),
+      onSome: id => examCalendarReader.isDistrictChamberEligible(pathId, id),
+    })
+
+    if (
+      !isChamberOnPath ||
+      !(yield* examCalendarReader.isPublishedPathSession(pathId, examSessionId))
+    ) {
+      return yield* new RecalledQuestionSetContextInvalid()
+    }
+
+    const added = yield* transaction.run(
+      submissionsRepository.addRecalledQuestionSet(
+        userId,
+        pathId,
+        recalledSet,
+        yield* DateTime.now,
+      ),
+    )
+
+    const withContext = yield* recalledQuestionSetContextLookup([added])
+
+    return yield* withContext(added)
+  },
+)
