@@ -7,6 +7,7 @@ import {
   OralStudySession,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import { ProcessGuideResponse } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { maximumPageLimit } from '@inzpro/domain/common/pagination'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -17,6 +18,7 @@ import {
   loginForPreparation,
   technicalConfiguration,
 } from '~api/test/preparation.js'
+import { lubelskaEngineers } from '~api/test/qualification-process-fixtures.js'
 
 let api: TestApi
 
@@ -51,6 +53,16 @@ const learnerOnPath = async (config: typeof CompleteOnboardingPayload.Encoded) =
 
   await learningRequest(api, visitor, '/onboarding', config)
 
+  const chooseDistrict = (districtChamberId: string) =>
+    learningRequest(api, visitor, `/paths/${pathId}/district-chamber`, { districtChamberId })
+
+  const guide = async () =>
+    decode(Schema.toCodecJson(ProcessGuideResponse))(
+      await visitor.jar.fetch(
+        new URL(`/api/v1/qualification-process/paths/${pathId}/guide`, api.baseUrl),
+      ),
+    )
+
   const request = <Body>(path: string, body?: Body) =>
     learningRequest(api, visitor, `/paths/${pathId}/oral${path}`, body)
 
@@ -74,7 +86,7 @@ const learnerOnPath = async (config: typeof CompleteOnboardingPayload.Encoded) =
       },
     )
 
-  return { request, plan, categories, pool, changeSettings }
+  return { request, plan, categories, pool, changeSettings, chooseDistrict, guide }
 }
 
 test('the oral plan targets a week before the oral planning date when the goal has no oral date', async () => {
@@ -93,11 +105,32 @@ test('the oral plan targets a week before the oral planning date when the goal h
   })
 })
 
-test("the oral plan follows the learner's own oral exam date", async () => {
+test('a published oral window in the guide never replaces the oral planning date', async () => {
+  const learner = await learnerOnPath(oralPlanConfiguration)
+
+  expect((await learner.chooseDistrict(lubelskaEngineers)).status).toBe(200)
+
+  const oralStage = (await learner.guide()).stages.find(stage => stage.code === 'oral-exam')
+
+  expect(oralStage?.date).toMatchObject({
+    scope: 'district',
+    startsAt: '2026-11-22T23:00:00.000Z',
+    endsAt: '2026-12-06T23:00:00.000Z',
+    source: { url: 'https://lub.piib.org.pl/uprawnienia/sesja-egzaminacyjna/' },
+  })
+  expect(await learner.plan()).toMatchObject({
+    examDate: '2026-12-03T23:00:00.000Z',
+    targetDate: '2026-11-26T23:00:00.000Z',
+  })
+})
+
+test("the oral plan follows the learner's own oral exam date even inside a published window", async () => {
   const learner = await learnerOnPath({
     ...oralPlanConfiguration,
     oralExamDate: '2026-11-25T09:00:00.000Z',
   })
+
+  expect((await learner.chooseDistrict(lubelskaEngineers)).status).toBe(200)
 
   const available = await learner.pool()
 

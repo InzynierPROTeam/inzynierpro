@@ -3,7 +3,9 @@ import {
   districtStageDateScope,
   examSessionStageDateScope,
   ongoingStageDateTiming,
+  oralExamProcessStageCode,
   passedStageDateTiming,
+  personalStageDateScope,
   ProcessGuidePosition,
   sharedStageDateScope,
   type StageDateTiming,
@@ -29,6 +31,7 @@ export type WrittenExamDate = {
 export type ProcessGuideInput = {
   readonly schedule: ProcessSchedule
   readonly writtenExam: WrittenExamDate
+  readonly oralExamDate: Option.Option<DateTime.Utc>
   readonly districtChamberId: Option.Option<DistrictChamberId>
   readonly now: DateTime.Utc
 }
@@ -65,27 +68,49 @@ const publishedDateFor = (
   )
 }
 
+type UndatedStageDate = Omit<StageDate, 'timing'>
+
+const publishedStageDateOf = (
+  stage: ProcessStage,
+  { schedule, districtChamberId }: ProcessGuideInput,
+): Option.Option<UndatedStageDate> =>
+  Option.map(publishedDateFor(stage, schedule.dates, districtChamberId), date => ({
+    scope: Option.isSome(date.districtChamberId) ? districtStageDateScope : sharedStageDateScope,
+    startsAt: date.startsAt,
+    endsAt: date.endsAt,
+    isConfirmed: date.isConfirmed,
+    source: Option.some({ url: date.sourceUrl, checkedAt: date.checkedAt }),
+  }))
+
 const stageDateOf = (
   stage: ProcessStage,
-  { schedule, writtenExam, districtChamberId }: ProcessGuideInput,
-): Option.Option<Omit<StageDate, 'timing'>> =>
-  stage.code === writtenExamProcessStageCode
-    ? Option.some({
-        scope: examSessionStageDateScope,
-        startsAt: writtenExam.writtenAt,
+  input: ProcessGuideInput,
+): Option.Option<UndatedStageDate> => {
+  if (stage.code === writtenExamProcessStageCode) {
+    return Option.some({
+      scope: examSessionStageDateScope,
+      startsAt: input.writtenExam.writtenAt,
+      endsAt: Option.none(),
+      isConfirmed: input.writtenExam.isConfirmed,
+      source: Option.none(),
+    })
+  }
+
+  if (stage.code === oralExamProcessStageCode) {
+    return Option.orElse(
+      Option.map(input.oralExamDate, startsAt => ({
+        scope: personalStageDateScope,
+        startsAt,
         endsAt: Option.none(),
-        isConfirmed: writtenExam.isConfirmed,
+        isConfirmed: true,
         source: Option.none(),
-      })
-    : Option.map(publishedDateFor(stage, schedule.dates, districtChamberId), date => ({
-        scope: Option.isSome(date.districtChamberId)
-          ? districtStageDateScope
-          : sharedStageDateScope,
-        startsAt: date.startsAt,
-        endsAt: date.endsAt,
-        isConfirmed: date.isConfirmed,
-        source: Option.some({ url: date.sourceUrl, checkedAt: date.checkedAt }),
-      }))
+      })),
+      () => publishedStageDateOf(stage, input),
+    )
+  }
+
+  return publishedStageDateOf(stage, input)
+}
 
 const currentPositionOf = (stages: ReadonlyArray<ProcessGuideStage>): ProcessGuidePosition => {
   const next = stages.findIndex(stage =>

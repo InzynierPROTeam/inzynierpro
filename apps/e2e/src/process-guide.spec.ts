@@ -36,3 +36,30 @@ test('a learner opens the guide from My chamber, chooses a chamber from the bann
     'https://lub.piib.org.pl/uprawnienia/sesja-egzaminacyjna/',
   )
 })
+
+test('a learner sets their own oral exam date from the guide and sees it as their date', async ({
+  onboarded: { page },
+}) => {
+  await page.goto('/przewodnik')
+
+  const oralExam = page.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: '6. Egzamin ustny' }),
+  })
+
+  await expect(oralExam.getByText('Termin jeszcze nieznany')).toBeVisible()
+  await oralExam
+    .getByRole('button', { name: 'Ustaw swój termin egzaminu ustnego', exact: true })
+    .click()
+
+  const dialog = page.getByRole('dialog', { name: 'Twój termin egzaminu ustnego' })
+  await dialog.getByRole('button', { name: 'Dzień egzaminu ustnego', exact: true }).click()
+  await page.getByRole('button', { name: /28 maja 2027/ }).click()
+  await dialog.getByRole('button', { name: 'Zapisz termin', exact: true }).click()
+
+  await expect(dialog).toHaveCount(0)
+  await expect(oralExam.getByText('28 maja 2027', { exact: true })).toBeVisible()
+  await expect(oralExam.getByText('Twój termin', { exact: true })).toBeVisible()
+  await expect(
+    oralExam.getByRole('button', { name: 'Zmień swój termin egzaminu ustnego', exact: true }),
+  ).toBeVisible()
+})

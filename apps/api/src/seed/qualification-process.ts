@@ -14,6 +14,7 @@ import { catalogueId } from './catalogue-id.js'
 import { paragraph, plain } from './rich-text.js'
 
 const checkedAt = '2026-11-26T12:00:00.000Z'
+const oralWindowsCheckedAt = '2026-12-02T12:00:00.000Z'
 
 const piib = catalogueId('50', 1)
 const iarp = catalogueId('50', 2)
@@ -27,7 +28,7 @@ const piibLubelska = catalogueId('51', 3)
 const piibMazowiecka = catalogueId('51', 7)
 const iarpMalopolska = catalogueId('51', 22)
 
-// EXTERNAL: Stage descriptions and dates were checked on 2026-11-26 against the chamber pages in `sources`; only facts stated there are seeded.
+// EXTERNAL: Only facts stated on the chamber pages in `sources` are seeded, as of each row's `checkedAt`.
 const sources = {
   piibSchedule:
     'https://www.piib.org.pl/organy/krajowa-komisja-kwalifikacyjna/terminarz-posiedzen-kkk',
@@ -215,6 +216,7 @@ const stageId = (chamberIndex: number, stageIndex: number) =>
   catalogueId('56', chamberIndex * 100 + stageIndex + 1)
 
 const piibApplication = stageId(1, 1)
+const piibOralExam = stageId(1, 5)
 const iarpApplication = stageId(2, 1)
 
 const warsawDay = (day: string) =>
@@ -233,6 +235,7 @@ const stageDates = [
     startsOn: '2026-07-13',
     endsOn: '2026-07-28',
     isConfirmed: true,
+    checkedAt,
     sourceUrl: sources.doiibApplications,
   },
   {
@@ -242,6 +245,7 @@ const stageDates = [
     startsOn: '2026-08-24',
     endsOn: '2026-09-04',
     isConfirmed: true,
+    checkedAt,
     sourceUrl: sources.moiibApplications,
   },
   {
@@ -251,6 +255,7 @@ const stageDates = [
     startsOn: '2027-01-01',
     endsOn: '2027-01-31',
     isConfirmed: false,
+    checkedAt,
     sourceUrl: sources.loiibSession,
   },
   {
@@ -260,6 +265,7 @@ const stageDates = [
     startsOn: '2026-08-20',
     endsOn: null,
     isConfirmed: true,
+    checkedAt,
     sourceUrl: sources.iarpExam,
   },
   {
@@ -269,7 +275,18 @@ const stageDates = [
     startsOn: '2026-08-20',
     endsOn: null,
     isConfirmed: true,
+    checkedAt,
     sourceUrl: sources.mpoiaLicences,
+  },
+  {
+    stageId: piibOralExam,
+    examSessionId: piibAutumn2026,
+    districtChamberId: piibLubelska,
+    startsOn: '2026-11-23',
+    endsOn: '2026-12-07',
+    isConfirmed: true,
+    checkedAt: oralWindowsCheckedAt,
+    sourceUrl: sources.loiibSession,
   },
 ]
 
@@ -304,7 +321,7 @@ export const seedQualificationProcess = Effect.gen(function* () {
     const startsAt = warsawDay(date.startsOn)
     const endsAt = date.endsOn === null ? null : warsawDay(date.endsOn)
     yield* sql`INSERT INTO process_stage_dates (id,stage_id,exam_session_id,district_chamber_id,starts_at,ends_at,is_confirmed,source_url,checked_at)
-   VALUES (${id},${date.stageId},${date.examSessionId},${date.districtChamberId},${startsAt},${endsAt},${date.isConfirmed},${date.sourceUrl},${checkedAt})
+   VALUES (${id},${date.stageId},${date.examSessionId},${date.districtChamberId},${startsAt},${endsAt},${date.isConfirmed},${date.sourceUrl},${date.checkedAt})
    ON CONFLICT (id) DO UPDATE SET starts_at=EXCLUDED.starts_at,ends_at=EXCLUDED.ends_at,is_confirmed=EXCLUDED.is_confirmed,source_url=EXCLUDED.source_url,checked_at=EXCLUDED.checked_at`
   }
 })

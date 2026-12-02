@@ -1,6 +1,7 @@
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import {
   formalitiesProcessStagePhase,
+  oralExamProcessStageCode,
   ProcessStageCode,
   ProcessStageId,
   writtenExamProcessStageCode,
@@ -30,7 +31,8 @@ const documents = stage(1, 'practice-documents')
 const application = stage(2, 'application')
 const fee = stage(3, 'exam-fee')
 const written = stage(4, writtenExamProcessStageCode)
-const decision = stage(5, 'licence-decision')
+const oral = stage(5, oralExamProcessStageCode)
+const decision = stage(6, 'licence-decision')
 
 const dateOf = (
   target: ProcessStage,
@@ -48,11 +50,16 @@ const dateOf = (
 
 const guide = (
   dates: ReadonlyArray<PublishedStageDate>,
-  { now = day('2026-12-01'), districtChamberId = Option.some(myDistrict) } = {},
+  {
+    now = day('2026-12-01'),
+    districtChamberId = Option.some(myDistrict),
+    oralExamDate = Option.none<DateTime.Utc>(),
+  } = {},
 ) =>
   buildProcessGuide({
-    schedule: { stages: [documents, application, fee, written, decision], dates },
+    schedule: { stages: [documents, application, fee, written, oral, decision], dates },
     writtenExam: { writtenAt: day('2027-05-21'), isConfirmed: false },
+    oralExamDate,
     districtChamberId,
     now,
   })
@@ -119,6 +126,42 @@ describe('stage dates', () => {
   })
 })
 
+describe('oral exam date', () => {
+  const window = dateOf(oral, {
+    districtChamberId: Option.some(myDistrict),
+    startsAt: day('2027-05-24'),
+    endsAt: Option.some(day('2027-06-07')),
+  })
+
+  test('without a personal oral date the published oral window is shown', () => {
+    expect(dateFor(guide([window]), oral)).toMatchObject({
+      scope: 'district',
+      startsAt: day('2027-05-24'),
+      endsAt: Option.some(day('2027-06-07')),
+    })
+  })
+
+  test('a personal oral date replaces the published oral window as your date', () => {
+    const result = guide([window], { oralExamDate: Option.some(day('2027-05-28')) })
+
+    expect(dateFor(result, oral)).toEqual({
+      scope: 'personal',
+      startsAt: day('2027-05-28'),
+      endsAt: Option.none(),
+      isConfirmed: true,
+      timing: 'upcoming',
+      source: Option.none(),
+    })
+  })
+
+  test('a personal oral date is shown even when no window is published', () => {
+    const result = guide([], { oralExamDate: Option.some(day('2027-05-28')) })
+
+    expect(dateFor(result, oral)?.scope).toBe('personal')
+    expect(dateFor(result, application)).toBeNull()
+  })
+})
+
 describe('calendar position', () => {
   test.each([
     { now: '2027-01-09', timing: 'upcoming' },
@@ -173,6 +216,7 @@ describe('calendar position', () => {
     const result = buildProcessGuide({
       schedule: { stages: [documents, decision], dates: [] },
       writtenExam: { writtenAt: day('2027-05-21'), isConfirmed: true },
+      oralExamDate: Option.none(),
       districtChamberId: Option.none(),
       now: day('2026-12-01'),
     })

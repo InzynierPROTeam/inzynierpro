@@ -6,6 +6,7 @@ import {
   type ProcessStagePhase,
   districtStageDateScope,
   examSessionStageDateScope,
+  personalStageDateScope,
   sharedStageDateScope,
   type StageDateScope,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
@@ -24,6 +25,7 @@ export const stageDateScopeLabels: Record<StageDateScope, string> = {
   [examSessionStageDateScope]: 'Termin sesji egzaminacyjnej',
   [sharedStageDateScope]: 'Termin wspólny dla wszystkich izb',
   [districtStageDateScope]: 'Termin Twojej izby okręgowej',
+  [personalStageDateScope]: 'Twój termin',
 }
 
 export const formatStageDate = (date: Pick<StageDate, 'startsAt' | 'endsAt' | 'isConfirmed'>) => {
