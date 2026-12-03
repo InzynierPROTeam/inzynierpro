@@ -4,6 +4,10 @@ const FailedResponse = Schema.Struct({ status: Schema.Finite })
 
 const FailedResponseWithCode = Schema.Struct({ error: Schema.Struct({ code: Schema.String }) })
 
+const accountDeletedCode = 'ACCOUNT_DELETED'
+
+const accountDeletedMessage = 'To konto zostało usunięte.'
+
 const messagesByCode = new Map(
   Object.entries({
     INVALID_OTP: 'Niepoprawny kod weryfikacyjny. Sprawdź go i spróbuj ponownie.',
@@ -11,12 +15,17 @@ const messagesByCode = new Map(
     TOO_MANY_ATTEMPTS: 'Zbyt wiele nieudanych prób. Wyślij nowy kod.',
     SIGN_IN_CODE_NOT_SENT: 'Nie udało się wysłać kodu. Spróbuj ponownie za chwilę.',
     INVALID_EMAIL: 'Wpisz poprawny adres e-mail.',
+    [accountDeletedCode]: accountDeletedMessage,
   }),
 )
 
 export const getOAuthErrorMessage = (error: string) => {
   if (error === 'access_denied') {
     return 'Logowanie Google zostało anulowane. Spróbuj ponownie lub użyj kodu e-mail.'
+  }
+
+  if (error === accountDeletedCode) {
+    return accountDeletedMessage
   }
 
   if (error === 'account_not_linked') {
