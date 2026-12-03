@@ -4,13 +4,17 @@ import {
   ProcessStageId,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
-import { EditorReply, type SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
+import {
+  EditorReply,
+  questionReportSubmission,
+  type SubmissionStatus,
+} from '@inzpro/domain/modules/submissions/submission'
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
 import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { ProcessScheduleRepository } from '~api/modules/qualification-process/application/process-schedule.repository.js'
-import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
+import { changeSubmissionStatus } from '~api/modules/submissions/application/change-submission-status.command.js'
 import { engineersGeneralChamber } from '~api/test/qualification-process-fixtures.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
@@ -20,12 +24,10 @@ export const changeFixtureQuestionReportStatus = (
   editorReply: string | null = null,
 ) =>
   runFixture(
-    SubmissionsRepository.use(submissionsRepository =>
-      submissionsRepository.changeQuestionReportStatus(
-        QuestionReportId.make(id),
-        status,
-        Option.map(Option.fromNullOr(editorReply), reply => EditorReply.make(reply)),
-      ),
+    changeSubmissionStatus(
+      { type: questionReportSubmission, id: QuestionReportId.make(id) },
+      status,
+      Option.map(Option.fromNullOr(editorReply), reply => EditorReply.make(reply)),
     ),
   )
 

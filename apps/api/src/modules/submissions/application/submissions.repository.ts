@@ -2,7 +2,6 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { AppReport, NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
@@ -18,6 +17,10 @@ import type {
   NewRecalledQuestionSet,
   RecalledQuestionSet,
 } from '~api/modules/submissions/domain/recalled-question-set.model.js'
+import type {
+  LockedSubmission,
+  SubmissionReference,
+} from '~api/modules/submissions/domain/submission.model.js'
 
 import type { SubmissionsWriteError } from './errors.js'
 
@@ -55,8 +58,11 @@ export class SubmissionsRepository extends Context.Service<
       examPart: ExamPart,
       dismissedAt: DateTime.Utc,
     ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
-    readonly changeQuestionReportStatus: (
-      id: QuestionReportId,
+    readonly lock: (
+      submission: SubmissionReference,
+    ) => Effect.Effect<Option.Option<LockedSubmission>, SubmissionsWriteError>
+    readonly changeStatus: (
+      submission: SubmissionReference,
       status: SubmissionStatus,
       editorReply: Option.Option<EditorReply>,
     ) => Effect.Effect<void, SubmissionsWriteError>

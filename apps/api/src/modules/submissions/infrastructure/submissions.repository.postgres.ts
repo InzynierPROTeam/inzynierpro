@@ -1,4 +1,5 @@
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
@@ -16,7 +17,13 @@ import {
 } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
-import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
+import {
+  appReportSubmission,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  receivedSubmission,
+  SubmissionStatus,
+} from '@inzpro/domain/modules/submissions/submission'
 import { Array as Arr, DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
@@ -26,6 +33,7 @@ import type { AppReport } from '~api/modules/submissions/domain/app-report.model
 import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
 import type { RecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
+import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
 
 const InsertedRow = Schema.Struct({ id: QuestionReportId })
 
@@ -71,6 +79,17 @@ const examFeedbackFromRow = (row: typeof ExamFeedbackRow.Type): ExamFeedbackReco
 })
 
 const SavedExamFeedbackRows = Schema.Tuple([ExamFeedbackRow])
+
+const submissionTables = {
+  [questionReportSubmission]: 'question_reports',
+  [recalledQuestionSetSubmission]: 'recalled_question_sets',
+  [appReportSubmission]: 'app_reports',
+} satisfies Record<SubmissionReference['type'], string>
+
+const LockedSubmissionRow = Schema.Struct({
+  authorId: Schema.NullOr(UserId),
+  status: SubmissionStatus,
+})
 
 const revisionIdFor = (target: QuestionContentRevision, kind: QuestionContentRevision['kind']) =>
   target.kind === kind ? target.revisionId : null
@@ -208,10 +227,28 @@ export const SubmissionsRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new SubmissionsWriteError({ cause })),
       ),
-      changeQuestionReportStatus: Effect.fn('SubmissionsRepository.changeQuestionReportStatus')(
-        function* (id, status, editorReply) {
+      lock: Effect.fn('SubmissionsRepository.lock')(
+        function* (submission) {
+          const table = sql(submissionTables[submission.type])
+
+          const locked =
+            yield* sql`SELECT user_id AS author_id,status FROM ${table} WHERE id=${submission.id} LIMIT 1 FOR UPDATE`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(LockedSubmissionRow))),
+            )
+
+          return Option.map(Arr.head(locked), row => ({
+            authorId: Option.fromNullOr(row.authorId),
+            status: row.status,
+          }))
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
+      changeStatus: Effect.fn('SubmissionsRepository.changeStatus')(
+        function* (submission, status, editorReply) {
+          const table = sql(submissionTables[submission.type])
           const reply = Option.getOrNull(editorReply)
-          yield* sql`UPDATE question_reports SET status=${status},editor_reply=${reply} WHERE id=${id}`
+
+          yield* sql`UPDATE ${table} SET status=${status},editor_reply=${reply} WHERE id=${submission.id}`
         },
         Effect.mapError(cause => new SubmissionsWriteError({ cause })),
       ),
