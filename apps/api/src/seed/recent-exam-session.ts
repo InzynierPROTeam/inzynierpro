@@ -6,8 +6,6 @@ import { catalogueId } from './catalogue-id.js'
 
 export const recentArchitectsExamSession = catalogueId('90', 17)
 
-export const recentEngineersExamSession = catalogueId('90', 18)
-
 const daysSinceRecentWrittenExam = 7
 
 const seedRecentExamSession = (id: string, generalChamberId: string) =>
@@ -25,9 +23,4 @@ const seedRecentExamSession = (id: string, generalChamberId: string) =>
 export const seedRecentArchitectsExamSession = seedRecentExamSession(
   recentArchitectsExamSession,
   catalogueId('50', 2),
-)
-
-export const seedRecentEngineersExamSession = seedRecentExamSession(
-  recentEngineersExamSession,
-  catalogueId('50', 1),
 )

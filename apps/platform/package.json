@@ -28,6 +28,7 @@
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-router-ssr-query": "catalog:",
     "@tanstack/react-start": "catalog:",
+    "@zumer/snapdom": "catalog:",
     "effect": "catalog:",
     "input-otp": "catalog:",
     "lucide-react": "catalog:",

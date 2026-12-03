@@ -23,6 +23,7 @@ import { UserAvatar } from '~platform/components/UserAvatar'
 import { profileRouteApi } from '../utils'
 import { EditProfileNameDialog } from './EditProfileNameDialog'
 import { ProfilePrivacyItem } from './ProfilePrivacyItem'
+import { ProfileStreakItem } from './ProfileStreakItem'
 import { SignOutButton } from './SignOutButton'
 
 export const ProfileDetailsSection = () => {
@@ -90,6 +91,7 @@ export const ProfileDetailsSection = () => {
             <ItemTitle className="line-clamp-none break-all">{user.email}</ItemTitle>
           </ItemContent>
         </Item>
+        <ProfileStreakItem />
         <ProfilePrivacyItem />
       </ItemGroup>
     </section>
