@@ -3,7 +3,9 @@ import type {
   OralSessionPreview as OralSessionPreviewDto,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type {
+  OralFavoriteQuestionItem as OralFavoriteQuestionItemDto,
   OralQuestionDetails as OralQuestionDetailsDto,
+  OralQuestionNoteItem as OralQuestionNoteItemDto,
   OralQuizCheck as OralQuizCheckDto,
   OralSessionQuiz as OralSessionQuizDto,
   OralSessionNextStep as OralSessionNextStepDto,
@@ -30,6 +32,10 @@ import {
   studySessionStatus,
 } from '~api/modules/learning/domain/session-progress.rules.js'
 import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
+import type {
+  OralFavoriteQuestionItem,
+  OralQuestionNoteItem,
+} from '~api/modules/oral-study/domain/oral-personal-question.model.js'
 import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
 import type { OralReviewPreview } from '~api/modules/oral-study/domain/oral-review-session.model.js'
 import type { OralSessionNextStep } from '~api/modules/oral-study/domain/oral-session-next-step.model.js'
@@ -203,4 +209,18 @@ export const toOralSessionQuizDto = ({
   answeredCount,
   isCompleted: answeredCount === checkCount,
   earnedXp,
+})
+
+export const toOralFavoriteQuestionItemDto = (
+  { body, ...item }: OralFavoriteQuestionItem,
+  addresses: ContentAssetAddresses,
+): OralFavoriteQuestionItemDto => ({ ...item, body: toResolvedRichContentDto(body, addresses) })
+
+export const toOralQuestionNoteItemDto = (
+  { body, note, ...item }: OralQuestionNoteItem,
+  addresses: ContentAssetAddresses,
+): OralQuestionNoteItemDto => ({
+  ...item,
+  body: toResolvedRichContentDto(body, addresses),
+  note: toQuestionNoteDto(note),
 })

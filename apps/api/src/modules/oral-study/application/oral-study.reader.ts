@@ -25,6 +25,10 @@ import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.mode
 import type { ReviewCard, StudyDay } from '~api/modules/learning/domain/review-state.model.js'
 import type { StudyReadError } from '~api/modules/oral-study/application/errors.js'
 import type { OralCategoryQuestionPool } from '~api/modules/oral-study/domain/oral-category.model.js'
+import type {
+  OralFavoriteQuestionItem,
+  OralQuestionNoteItem,
+} from '~api/modules/oral-study/domain/oral-personal-question.model.js'
 import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
 import type { OralSelfAssessmentStatistics } from '~api/modules/oral-study/domain/oral-statistics.model.js'
 import type {
@@ -57,6 +61,18 @@ export class OralStudyReader extends Context.Service<
       pathId: QualificationPathId,
       limit: QuestionCount,
     ) => Effect.Effect<ReadonlyArray<OralSessionCandidate>, StudyReadError>
+    readonly favoriteQuestions: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      categoryId: Option.Option<OralQuestionCategoryId>,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<OralFavoriteQuestionItem>, StudyReadError | InvalidCursor>
+    readonly questionNotes: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      categoryId: Option.Option<OralQuestionCategoryId>,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<OralQuestionNoteItem>, StudyReadError | InvalidCursor>
     readonly unfinishedFavoritesSession: (
       userId: UserId,
       pathId: QualificationPathId,

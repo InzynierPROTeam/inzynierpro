@@ -4,6 +4,7 @@ import { StudyReader } from '~api/modules/written-study/application/study.reader
 import { writtenDailyPlanReader } from './daily-plan.reader.postgres.js'
 import { writtenFavoritesReader } from './favorites.reader.postgres.js'
 import { writtenMaterialReader } from './material.reader.postgres.js'
+import { writtenNotesReader } from './notes.reader.postgres.js'
 import { writtenQuestionDetailsReader } from './question-details.reader.postgres.js'
 import { writtenReviewReader } from './review.reader.postgres.js'
 import { writtenSessionReader } from './session.reader.postgres.js'
@@ -19,6 +20,7 @@ export const StudyReaderLive = Layer.effect(
     const dailyPlanReader = yield* writtenDailyPlanReader
     const statisticsReader = yield* writtenStatisticsReader
     const questionDetailsReader = yield* writtenQuestionDetailsReader
+    const notesReader = yield* writtenNotesReader
 
     return StudyReader.of({
       ...materialReader,
@@ -28,6 +30,7 @@ export const StudyReaderLive = Layer.effect(
       ...dailyPlanReader,
       ...statisticsReader,
       ...questionDetailsReader,
+      ...notesReader,
     })
   }),
 )
