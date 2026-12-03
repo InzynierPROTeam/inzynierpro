@@ -1,3 +1,4 @@
+import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import {
   notificationsInfiniteQueryOptions,
   unreadNotificationCountQueryOptions,
@@ -15,7 +16,8 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useMarkAllNotificationsRead } from '../hooks/useMarkAllNotificationsRead'
-import { NotificationItem } from './NotificationItem'
+import { BadgeNotificationItem } from './BadgeNotificationItem'
+import { MaterialUpdateNotificationItem } from './MaterialUpdateNotificationItem'
 
 export const NotificationsPanel = () => {
   const {
@@ -60,12 +62,19 @@ export const NotificationsPanel = () => {
               >
                 {notifications.pages
                   .flatMap(page => page.data)
-                  .map(notification => (
-                    <NotificationItem
-                      key={notification.id}
-                      notification={notification}
-                    />
-                  ))}
+                  .map(notification =>
+                    notification.kind === badgeEarnedNotification ? (
+                      <BadgeNotificationItem
+                        key={notification.id}
+                        notification={notification}
+                      />
+                    ) : (
+                      <MaterialUpdateNotificationItem
+                        key={notification.id}
+                        notification={notification}
+                      />
+                    ),
+                  )}
               </ItemGroup>
               <InfiniteQueryFooter
                 hasNextPage={hasNextPage}

@@ -10,17 +10,28 @@ import {
   ItemTitle,
 } from '@inzpro/ui/components/item'
 import { formatDate } from '@inzpro/utils/date'
-import { Award, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { badgeNames } from '~platform/features/learningXp/config/badges'
 
 import { useMarkNotificationRead } from '../hooks/useMarkNotificationRead'
 
-type NotificationItemProps = { notification: Notification }
+type NotificationItemProps = {
+  notification: Notification
+  icon: React.ReactNode
+  title: string
+  description: string
+  children?: React.ReactNode
+}
 
-export const NotificationItem: React.FC<NotificationItemProps> = ({ notification }) => {
+export const NotificationItem: React.FC<NotificationItemProps> = ({
+  notification,
+  icon,
+  title,
+  description,
+  children,
+}) => {
   const {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
@@ -39,15 +50,16 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
           variant="background"
           size="sm"
         >
-          <Award />
+          {icon}
         </IconWrapper>
       </ItemMedia>
       <ItemContent className="gap-1">
         <ItemTitle className={cx(!isUnread && 'font-normal')}>
-          Nowa odznaka
+          {title}
           {isUnread && <span className="sr-only">(nieprzeczytane)</span>}
         </ItemTitle>
-        <ItemDescription>{badgeNames[notification.badge.code]}</ItemDescription>
+        <ItemDescription>{description}</ItemDescription>
+        {children}
         <time
           className="text-muted-foreground text-xs"
           dateTime={notification.createdAt}

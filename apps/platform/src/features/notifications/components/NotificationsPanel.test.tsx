@@ -19,12 +19,22 @@ import { NotificationsPanel } from './NotificationsPanel'
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 
 type StoredNotification = {
-  readonly kind: 'badge_earned'
   readonly id: string
-  readonly badge: { readonly code: string }
   readonly createdAt: string
   readAt: string | null
-}
+} & (
+  | { readonly kind: 'badge_earned'; readonly badge: { readonly code: string } }
+  | {
+      readonly kind: 'material_update'
+      readonly materialUpdate: {
+        readonly id: string
+        readonly qualificationPathId: string
+        readonly updatedQuestionCount: number
+        readonly newQuestionCount: number
+        readonly withdrawnQuestionCount: number
+      }
+    }
+)
 
 const readTime = '2026-12-03T10:00:00.000Z'
 
@@ -159,4 +169,52 @@ test('marking all read clears every unread notification at once', async () => {
 
   await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(0))
   expect(writes).toEqual(['/api/v1/notifications/read'])
+})
+
+const materialUpdateNotification = {
+  kind: 'material_update' as const,
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b71',
+  materialUpdate: {
+    id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b72',
+    qualificationPathId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b73',
+    updatedQuestionCount: 12,
+    newQuestionCount: 3,
+    withdrawnQuestionCount: 1,
+  },
+  createdAt: '2026-12-03T05:00:00.000Z',
+  readAt: null,
+}
+
+test('a material update notice summarises the changes on the path and offers to open them', async () => {
+  notifications = [
+    materialUpdateNotification,
+    badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', readTime),
+  ]
+  await renderPanel()
+
+  await vi.waitFor(() =>
+    expect(container.textContent).toContain(
+      'Na Twojej ścieżce: 12 zaktualizowanych pytań, 3 nowe, 1 wycofane',
+    ),
+  )
+  expect(buttonsNamed('Zobacz zmiany')).toHaveLength(1)
+})
+
+test('a material update notice names only the kinds of change it has', async () => {
+  notifications = [
+    {
+      ...materialUpdateNotification,
+      materialUpdate: {
+        ...materialUpdateNotification.materialUpdate,
+        updatedQuestionCount: 0,
+        newQuestionCount: 1,
+        withdrawnQuestionCount: 5,
+      },
+    },
+  ]
+  await renderPanel()
+
+  await vi.waitFor(() =>
+    expect(container.textContent).toContain('Na Twojej ścieżce: 1 nowe pytanie, 5 wycofanych'),
+  )
 })
