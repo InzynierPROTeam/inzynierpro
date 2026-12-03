@@ -11,7 +11,7 @@ import { FavoritesPreviewSearch } from '~platform/features/favorites/validation'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione',
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start',
 )({
   validateSearch: Schema.toStandardSchemaV1(FavoritesPreviewSearch),
   loaderDeps: ({ search }) => ({ documentId: search['akt-prawny'] }),

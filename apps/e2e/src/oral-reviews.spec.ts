@@ -49,8 +49,9 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await tile.getByRole('button', { name: 'Powtórz pytania' }).click()
   await expect(page.getByRole('heading', { name: 'Zacznij powtórkę', exact: true })).toBeVisible()
   await page.goto('/ustny')
+  await page.getByRole('region', { name: category, exact: true }).getByRole('link').click()
   await page
-    .getByRole('region', { name: category, exact: true })
+    .getByRole('region', { name: 'Powtórka z kategorii' })
     .getByRole('button', { name: 'Powtórz pytania' })
     .click()
   await page.getByRole('button', { name: 'Zacznij powtórkę', exact: true }).click()

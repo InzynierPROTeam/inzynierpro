@@ -70,7 +70,7 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
       <CardFooter className="mt-auto">
         <Button
           nativeButton={false}
-          render={<Link to="/ustny/ulubione" />}
+          render={<Link to="/ustny/ulubione/start" />}
         >
           Ucz się ulubionych
         </Button>

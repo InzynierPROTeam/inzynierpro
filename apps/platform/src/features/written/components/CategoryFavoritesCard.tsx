@@ -1,7 +1,7 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import type React from 'react'
-import { FavoritesTileContent } from '~platform/features/favorites/components/FavoritesTileContent'
+import { FavoritesLinkTileContent } from '~platform/features/favorites/components/FavoritesLinkTileContent'
 
 type CategoryFavoritesCardProps = { categoryId: ReferenceDocumentId }
 
@@ -17,7 +17,7 @@ export const CategoryFavoritesCard: React.FC<CategoryFavoritesCardProps> = ({ ca
           <h2>Ulubione z kategorii</h2>
         </CardTitle>
       </CardHeader>
-      <FavoritesTileContent documentId={categoryId} />
+      <FavoritesLinkTileContent documentId={categoryId} />
     </Card>
   )
 }

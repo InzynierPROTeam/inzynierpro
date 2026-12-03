@@ -1,9 +1,17 @@
 import { getRouteApi } from '@tanstack/react-router'
 
 export const categoryRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id',
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/',
 )
 
 export const questionDetailsRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId',
+)
+
+export const categoryFavoritesRouteApi = getRouteApi(
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione',
+)
+
+export const categoryQuestionNotesRouteApi = getRouteApi(
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki',
 )

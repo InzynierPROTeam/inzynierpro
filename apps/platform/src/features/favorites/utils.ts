@@ -1,7 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 
 export const favoritesPreviewRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione',
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start',
 )
 
 export const noFavoritesMessage =

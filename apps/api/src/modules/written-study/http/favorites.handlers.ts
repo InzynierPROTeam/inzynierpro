@@ -2,6 +2,7 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
+import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
 import {
@@ -15,6 +16,7 @@ import {
   failPreparationRead,
   failPreparationWrite,
 } from '~api/modules/preparation/http/errors.js'
+import { getFavoriteQuestions } from '~api/modules/written-study/application/favorite-questions.query.js'
 import { getFavoritesPreview } from '~api/modules/written-study/application/favorites-preview.query.js'
 import { getFavoritesSession } from '~api/modules/written-study/application/favorites-session.query.js'
 import { markFavorite } from '~api/modules/written-study/application/mark-favorite.command.js'
@@ -56,6 +58,25 @@ export const favoritesHandlers = {
         PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
         StudyWriteError: failStudyWrite,
+      }),
+    ),
+  GetFavoriteQuestions: ({ params, query }) =>
+    limitByUser(accountReadLimit).pipe(
+      Effect.andThen(
+        Effect.flatMap(CurrentUser, user =>
+          getFavoriteQuestions(
+            user.id,
+            params.qualificationPathId,
+            Option.fromNullishOr(query.documentId),
+            query,
+          ),
+        ),
+      ),
+      Effect.catchTags({
+        PreparationReadError: failPreparationRead,
+        PathPermissionDenied: () => pathAccessDenied,
+        StudyReadError: failStudyRead,
+        InvalidCursor: () => invalidCursor,
       }),
     ),
   GetFavoritesPreview: ({ params, query }) =>
@@ -130,6 +151,11 @@ export const favoritesHandlers = {
   UnmarkFavoriteQuestion: HttpApiEndpoint.Handler<
     typeof Api.groups.Study.endpoints.UnmarkFavoriteQuestion,
     HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.UnmarkFavoriteQuestion>,
+    unknown
+  >
+  GetFavoriteQuestions: HttpApiEndpoint.Handler<
+    typeof Api.groups.Study.endpoints.GetFavoriteQuestions,
+    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetFavoriteQuestions>,
     unknown
   >
   GetFavoritesPreview: HttpApiEndpoint.Handler<

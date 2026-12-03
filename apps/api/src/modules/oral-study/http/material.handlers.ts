@@ -6,9 +6,13 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failStudyRead } from '~api/modules/learning/http/errors.js'
+import { getOralCategory } from '~api/modules/oral-study/application/oral-category.query.js'
 import { getOralMaterials } from '~api/modules/oral-study/application/oral-materials.query.js'
 import { getOralSessionPreview } from '~api/modules/oral-study/application/oral-session-preview.query.js'
-import { districtChamberNotChosen } from '~api/modules/oral-study/http/errors.js'
+import {
+  districtChamberNotChosen,
+  oralCategoryNotFound,
+} from '~api/modules/oral-study/http/errors.js'
 import { toOralSessionPreviewDto } from '~api/modules/oral-study/http/mappers.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 
@@ -25,6 +29,20 @@ export const materialHandlers = {
         PathPermissionDenied: () => pathAccessDenied,
         InvalidCursor: () => invalidCursor,
         StudyReadError: failStudyRead,
+      }),
+    ),
+  GetOralCategory: ({ params }) =>
+    limitByUser(accountReadLimit).pipe(
+      Effect.andThen(
+        Effect.flatMap(CurrentUser, user =>
+          getOralCategory(user.id, params.qualificationPathId, params.categoryId),
+        ),
+      ),
+      Effect.catchTags({
+        PreparationReadError: failPreparationRead,
+        PathPermissionDenied: () => pathAccessDenied,
+        StudyReadError: failStudyRead,
+        OralCategoryNotOnPath: () => oralCategoryNotFound,
       }),
     ),
   GetOralSessionPreview: ({ params, query }) =>
@@ -53,6 +71,11 @@ export const materialHandlers = {
   GetOralMaterials: HttpApiEndpoint.Handler<
     typeof Api.groups.OralStudy.endpoints.GetOralMaterials,
     HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralMaterials>,
+    unknown
+  >
+  GetOralCategory: HttpApiEndpoint.Handler<
+    typeof Api.groups.OralStudy.endpoints.GetOralCategory,
+    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralCategory>,
     unknown
   >
   GetOralSessionPreview: HttpApiEndpoint.Handler<

@@ -20,6 +20,7 @@ import { catalogueId } from './catalogue-id.js'
 import { seedDemoWrittenExamFeedback } from './exam-feedback.js'
 import { seedDemoMaterialUpdateNotice } from './material-updates.js'
 import { seedDemoBadgeNotifications, seedDemoReportResolvedNotifications } from './notifications.js'
+import { seedDemoFavoritesAndNotes } from './personal-questions.js'
 import { seedDemoQuestionReports } from './question-reports.js'
 import { seedLearnerXp } from './ranked-learners.js'
 import { seedDemoRecalledQuestionSet } from './recalled-question-sets.js'
@@ -240,6 +241,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedOralHistory(userId, now, dates.oralPlanningAt)
   yield* seedStreakHistory(userId, now)
   yield* seedDemoQuestionReports(userId, now, { written: writtenPath, oral: oralPath })
+  yield* seedDemoFavoritesAndNotes(userId, now, { written: writtenPath, oral: oralPath })
   yield* seedDemoRecalledQuestionSet(userId, now, { oralPath, examSession: demoExamSession })
   yield* seedDemoAppReports(userId, now)
   yield* seedDemoWrittenExamFeedback(userId, {

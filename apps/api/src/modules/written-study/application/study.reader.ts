@@ -29,6 +29,10 @@ import type {
 import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
 import type { ReviewCard, StudyDay } from '~api/modules/learning/domain/review-state.model.js'
 import type { StudyReadError } from '~api/modules/written-study/application/errors.js'
+import type {
+  FavoriteQuestionItem,
+  QuestionNoteItem,
+} from '~api/modules/written-study/domain/personal-question.model.js'
 import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
 import type {
   DocumentQuestionPool,
@@ -141,6 +145,18 @@ export class StudyReader extends Context.Service<
       documentId: Option.Option<ReferenceDocumentId>,
       limit: QuestionCount,
     ) => Effect.Effect<ReadonlyArray<SessionCandidate>, StudyReadError>
+    readonly favoriteQuestions: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      documentId: Option.Option<ReferenceDocumentId>,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<FavoriteQuestionItem>, StudyReadError | InvalidCursor>
+    readonly questionNotes: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      documentId: Option.Option<ReferenceDocumentId>,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<QuestionNoteItem>, StudyReadError | InvalidCursor>
     readonly session: (
       userId: UserId,
       pathId: QualificationPathId,

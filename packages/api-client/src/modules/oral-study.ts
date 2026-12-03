@@ -5,6 +5,9 @@ import type {
   StartOralFavoritesSessionEndpoint,
   MarkOralFavoriteQuestionEndpoint,
   UnmarkOralFavoriteQuestionEndpoint,
+  GetOralCategoryEndpoint,
+  GetOralFavoriteQuestionsEndpoint,
+  GetOralQuestionNotesEndpoint,
   SaveOralQuestionNoteEndpoint,
   ClearOralQuestionNoteEndpoint,
   GetOralDailyPlanEndpoint,
@@ -333,3 +336,36 @@ export type GetOralQuestionDetailsRequest = InferEndpointRequest<
 export type GetOralQuestionDetailsRes = Effect.Success<ReturnType<typeof getOralQuestionDetails>>
 
 export type GetOralQuestionDetailsError = Effect.Error<ReturnType<typeof getOralQuestionDetails>>
+
+export const getOralFavoriteQuestions = (req: GetOralFavoriteQuestionsRequest) =>
+  apiAction(api => api.OralStudy.GetOralFavoriteQuestions(req))
+
+export type GetOralFavoriteQuestionsRequest = InferEndpointRequest<
+  typeof GetOralFavoriteQuestionsEndpoint
+>
+
+export type GetOralFavoriteQuestionsRes = Effect.Success<
+  ReturnType<typeof getOralFavoriteQuestions>
+>
+
+export type GetOralFavoriteQuestionsError = Effect.Error<
+  ReturnType<typeof getOralFavoriteQuestions>
+>
+
+export const getOralQuestionNotes = (req: GetOralQuestionNotesRequest) =>
+  apiAction(api => api.OralStudy.GetOralQuestionNotes(req))
+
+export type GetOralQuestionNotesRequest = InferEndpointRequest<typeof GetOralQuestionNotesEndpoint>
+
+export type GetOralQuestionNotesRes = Effect.Success<ReturnType<typeof getOralQuestionNotes>>
+
+export type GetOralQuestionNotesError = Effect.Error<ReturnType<typeof getOralQuestionNotes>>
+
+export const getOralCategory = (req: GetOralCategoryRequest) =>
+  apiAction(api => api.OralStudy.GetOralCategory(req))
+
+export type GetOralCategoryRequest = InferEndpointRequest<typeof GetOralCategoryEndpoint>
+
+export type GetOralCategoryRes = Effect.Success<ReturnType<typeof getOralCategory>>
+
+export type GetOralCategoryError = Effect.Error<ReturnType<typeof getOralCategory>>

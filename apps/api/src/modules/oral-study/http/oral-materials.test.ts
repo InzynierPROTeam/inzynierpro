@@ -158,3 +158,31 @@ test('learners with only written access cannot read oral categories', async () =
 
   expect((await learner.request(`/paths/${learner.pathId}/oral`)).status).toBe(403)
 })
+
+test('one oral category of the path is read with its progress, and another path’s is not found', async () => {
+  const learner = await learnerOnPath()
+  const other = await learnerOnPath(studySessionSpecialization)
+  const onPath = await addFixtureOralCategory('Prawo budowlane w praktyce')
+  const elsewhere = await addFixtureOralCategory('Kategoria innej ścieżki')
+
+  await addFixtureOralQuestion(learner.pathId, onPath, 1)
+  await addFixtureOralQuestion(learner.pathId, onPath, 2)
+  await addFixtureOralQuestion(other.pathId, elsewhere, 1)
+
+  const found = await learner.request(`/paths/${learner.pathId}/oral/categories/${onPath}`)
+
+  expect(found.status).toBe(200)
+  expect(await found.json()).toEqual({
+    category: {
+      id: onPath,
+      name: 'Prawo budowlane w praktyce',
+      availableQuestionCount: 2,
+      completedQuestionCount: 0,
+    },
+  })
+
+  const missing = await learner.request(`/paths/${learner.pathId}/oral/categories/${elsewhere}`)
+
+  expect(missing.status).toBe(404)
+  expect(await missing.json()).toMatchObject({ type: 'oral_category_not_found' })
+})

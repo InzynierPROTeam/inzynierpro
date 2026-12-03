@@ -1,7 +1,6 @@
 import type { GetOralMaterialsRes } from '@inzpro/api-client/modules/oral-study'
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
-import { Button } from '@inzpro/ui/components/button'
 import {
   Item,
   ItemActions,
@@ -27,8 +26,8 @@ export const OralCategoryItem: React.FC<OralCategoryItemProps> = ({ category }) 
       variant="background-soft"
       render={
         <Link
-          to="/ustny/start"
-          search={{ kategoria: category.id }}
+          to="/ustny/kategoria/$id"
+          params={{ id: category.id }}
         />
       }
     >
@@ -55,18 +54,6 @@ export const OralCategoryItem: React.FC<OralCategoryItemProps> = ({ category }) 
         <ChevronRight aria-hidden="true" />
       </ItemActions>
     </Item>
-    <Button
-      variant="outline"
-      nativeButton={false}
-      render={
-        <Link
-          to="/ustny/powtorka"
-          search={{ kategoria: category.id }}
-        />
-      }
-    >
-      Powtórz pytania
-    </Button>
   </div>
 )
 
