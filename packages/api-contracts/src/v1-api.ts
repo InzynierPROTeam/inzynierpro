@@ -5,6 +5,7 @@ import { IdentityApi } from '~api-contracts/modules/identity/api.js'
 import { SourcesApi } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
+import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
@@ -33,4 +34,5 @@ export class V1Api extends HttpApi.make('v1')
   .add(SourcesApi)
   .add(QualificationProcessApi)
   .add(SubmissionsApi)
+  .add(NotificationsApi)
   .prefix('/v1') {}
