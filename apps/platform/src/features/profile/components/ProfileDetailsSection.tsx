@@ -21,6 +21,7 @@ import { Mail, UserRound } from 'lucide-react'
 import { UserAvatar } from '~platform/components/UserAvatar'
 
 import { profileRouteApi } from '../utils'
+import { DeleteAccountItem } from './DeleteAccountItem'
 import { EditProfileNameDialog } from './EditProfileNameDialog'
 import { ProfilePrivacyItem } from './ProfilePrivacyItem'
 import { ProfileStreakItem } from './ProfileStreakItem'
@@ -93,6 +94,7 @@ export const ProfileDetailsSection = () => {
         </Item>
         <ProfileStreakItem />
         <ProfilePrivacyItem />
+        <DeleteAccountItem />
       </ItemGroup>
     </section>
   )

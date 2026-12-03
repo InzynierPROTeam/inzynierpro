@@ -1,4 +1,5 @@
 import { runApi } from '@inzpro/api-client/lib/run-api'
+import { deleteAccount } from '@inzpro/api-client/modules/account-deletion'
 import {
   renameProfile,
   type RenameProfileRequest,
@@ -12,3 +13,5 @@ export const renameUserProfile = (req: RenameProfileRequest) =>
 
 export const setUserProfilePrivacy = (req: SetProfilePrivacyRequest) =>
   runApi(setProfilePrivacy(req), apiHttpClient)
+
+export const deleteUserAccount = () => runApi(deleteAccount(), apiHttpClient)
