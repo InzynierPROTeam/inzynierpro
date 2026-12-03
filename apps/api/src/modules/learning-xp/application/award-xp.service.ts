@@ -1,6 +1,7 @@
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
+import { notifyBadgeEarned } from '~api/modules/notifications/application/badge-notifications.service.js'
 
 import {
   type GrantedBadge,
@@ -59,6 +60,7 @@ const grantBadges = Effect.fn('LearningXp.grantBadges')(function* (
 
     if (yield* xpRepository.recordBadge(award)) {
       yield* addToPeriodTotals(award)
+      yield* notifyBadgeEarned(trigger.userId, code, award.awardedAt)
       granted.push({ code, xp: award.amount })
     }
   }

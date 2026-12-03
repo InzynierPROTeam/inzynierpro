@@ -56,6 +56,8 @@ import {
 } from '~api/modules/mock-exams/http/mappers.js'
 import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
 import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
+import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import {
   failPreparationRead,
   failPreparationWrite,
@@ -99,6 +101,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -124,6 +127,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -149,6 +153,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -174,6 +179,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -205,6 +211,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -240,6 +247,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -266,6 +274,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -290,6 +299,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -318,6 +328,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -353,6 +364,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -389,6 +401,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -423,6 +436,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           StreakWriteError: failStreakWrite,
           XpReadError: failXpRead,
           XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     ),
@@ -443,4 +457,5 @@ export const MockExamsRequestServices = Layer.mergeAll(
   StreakRepositoryLive,
   XpReaderLive,
   XpRepositoryLive,
+  NotificationsRepositoryLive,
 )

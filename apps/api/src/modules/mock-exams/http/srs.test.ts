@@ -11,6 +11,7 @@ import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/att
 import { finishAttempt } from '~api/modules/mock-exams/application/finish-attempt.command.js'
 import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
 import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
@@ -268,6 +269,7 @@ it('leaves neither a result nor SRS evidence when finishing fails', async () => 
           StreakRepositoryLive,
           XpReaderLive,
           XpRepositoryLive,
+          NotificationsRepositoryLive,
           failingScheduler,
         ).pipe(Layer.provideMerge(databaseLayerFromConfig)),
       ),

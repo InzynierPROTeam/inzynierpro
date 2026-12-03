@@ -26,6 +26,7 @@ import {
   studySessionEnded,
   studySessionNotFound,
 } from '~api/modules/learning/http/errors.js'
+import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
 import { endOralSession } from '~api/modules/oral-study/application/end-oral-session.command.js'
 import { getOralSessionNextStep } from '~api/modules/oral-study/application/oral-session-next-step.query.js'
 import {
@@ -199,6 +200,7 @@ export const sessionHandlers = {
         TransactionError: failTransaction,
         XpReadError: failXpRead,
         XpWriteError: failXpWrite,
+        NotificationsWriteError: failNotificationsWrite,
       }),
     ),
   GetOralSessionQuestion: ({ params }) =>
@@ -263,6 +265,7 @@ export const sessionHandlers = {
         StreakWriteError: failStreakWrite,
         XpReadError: failXpRead,
         XpWriteError: failXpWrite,
+        NotificationsWriteError: failNotificationsWrite,
         TransactionError: failTransaction,
       }),
     ),

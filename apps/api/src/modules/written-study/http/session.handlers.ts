@@ -30,6 +30,7 @@ import {
   studySessionEnded,
   studySessionNotFound,
 } from '~api/modules/learning/http/errors.js'
+import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
 import {
   pathAccessDenied,
   failPreparationRead,
@@ -208,6 +209,7 @@ export const sessionHandlers = {
         TransactionError: failTransaction,
         XpReadError: failXpRead,
         XpWriteError: failXpWrite,
+        NotificationsWriteError: failNotificationsWrite,
       }),
     ),
   GetSessionQuestion: ({ params }) =>
@@ -297,6 +299,7 @@ export const sessionHandlers = {
         StreakWriteError: failStreakWrite,
         XpReadError: failXpRead,
         XpWriteError: failXpWrite,
+        NotificationsWriteError: failNotificationsWrite,
         TransactionError: failTransaction,
       }),
     ),

@@ -3,6 +3,7 @@ import {
   LearningXpResponse,
 } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import { FinishMockExamAttemptResponse } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import { NotificationsResponse } from '@inzpro/api-contracts/modules/notifications/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import {
   DocumentsResponse,
@@ -16,9 +17,15 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
+import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { Transaction, TransactionLive } from '~api/lib/transaction.js'
+import { grantLearningRewards } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
+import { LearningAchievement } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
+import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { catalogueTestTime } from '~api/test/clock.js'
 import {
@@ -61,6 +68,11 @@ const learningXpOf = async (visitor: TestVisitor) =>
 
 const badgeCodesOf = async (visitor: TestVisitor) =>
   (await learningXpOf(visitor)).badges.map(({ code }) => code).sort()
+
+const notificationsOf = async (visitor: TestVisitor) =>
+  decode(Schema.toCodecJson(NotificationsResponse))(
+    await visitor.jar.fetch(new URL('/api/v1/notifications', api.baseUrl)),
+  )
 
 const grantedBadgeCodes = (rewards: ReadonlyArray<LearningRewards>) =>
   rewards.flatMap(({ badges }) => badges.map(({ code }) => code)).sort()
@@ -242,6 +254,74 @@ test('only the first session ended with an answer earns its badge, once under co
 
   expect(grantedBadgeCodes(ended.map(({ rewards }) => rewards))).toEqual(['first_finished_session'])
   expect(await badgeCodesOf(learner.visitor)).toEqual(['first_finished_session'])
+})
+
+test('an earned badge leaves one unread notification dated with the badge', async () => {
+  const learner = await writtenLearner(await createStudyFixture(studySessionSpecialization))
+
+  await addFixtureQuestion(learner.fixture.pathId, learner.fixture.documentId)
+
+  for (let ending = 0; ending < 2; ending++) {
+    const session = await learner.start(learner.fixture.documentId)
+    await learner.answer(session.id, 1)
+    await learner.end(session.id)
+  }
+
+  const [badge] = (await learningXpOf(learner.visitor)).badges
+
+  expect((await notificationsOf(learner.visitor)).data).toEqual([
+    {
+      kind: 'badge_earned',
+      id: expect.any(String),
+      badge: { code: 'first_finished_session' },
+      createdAt: badge!.earnedAt,
+      readAt: null,
+    },
+  ])
+})
+
+test('a badge and its notification are rolled back together', async () => {
+  const learner = await writtenLearner(await createStudyFixture(studySessionSpecialization))
+
+  const grant = grantLearningRewards(
+    {
+      userId: Schema.decodeSync(UserId)(learner.visitor.userId),
+      pathId: learner.fixture.pathId,
+      examSessionId: learner.fixture.config.examSessionId,
+      at: catalogueTestTime,
+    },
+    [LearningAchievement.FinishedSession()],
+  )
+
+  const grantInTransaction = (afterGrant: Effect.Effect<void, SqlError.SqlError>) =>
+    Effect.runPromise(
+      Transaction.use(transaction => transaction.run(grant.pipe(Effect.andThen(afterGrant)))).pipe(
+        Effect.match({ onFailure: failure => failure, onSuccess: () => null }),
+        Effect.provide(
+          Layer.mergeAll(
+            TransactionLive,
+            XpReaderLive,
+            XpRepositoryLive,
+            NotificationsRepositoryLive,
+          ).pipe(Layer.provide(databaseLayerFromConfig)),
+        ),
+        Effect.scoped,
+      ),
+    )
+
+  const failure = new SqlError.SqlError({
+    reason: new SqlError.ConnectionError({ cause: new Error('Failure after the badge') }),
+  })
+
+  expect(await grantInTransaction(Effect.fail(failure))).toBe(failure)
+  expect(await badgeCodesOf(learner.visitor)).toEqual([])
+  expect((await notificationsOf(learner.visitor)).data).toEqual([])
+
+  expect(await grantInTransaction(Effect.void)).toBeNull()
+  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_finished_session'])
+  expect((await notificationsOf(learner.visitor)).data.map(({ badge }) => badge.code)).toEqual([
+    'first_finished_session',
+  ])
 })
 
 test('reaching a seven-day streak earns the streak badge with the answer that qualifies the day', async () => {
