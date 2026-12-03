@@ -5,6 +5,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
+import type { AppReport, NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
 import type {
   ExamFeedbackAnswers,
   ExamFeedbackRecord,
@@ -35,6 +36,11 @@ export class SubmissionsRepository extends Context.Service<
       recalledSet: NewRecalledQuestionSet,
       createdAt: DateTime.Utc,
     ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
+    readonly addAppReport: (
+      userId: UserId,
+      report: NewAppReport,
+      createdAt: DateTime.Utc,
+    ) => Effect.Effect<AppReport, SubmissionsWriteError>
     readonly saveExamFeedbackAnswers: (
       userId: UserId,
       pathId: QualificationPathId,

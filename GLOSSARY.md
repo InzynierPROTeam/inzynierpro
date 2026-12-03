@@ -168,6 +168,9 @@ Content a user recalled after a real exam, with path, district chamber and exam 
 **RecalledExamQuestionSet** (UI: _pytania z egzaminu_):
 A submission of the RecalledExamQuestions one learner remembers from one exam part, with its path, exam session, district chamber and exam date. The context is prefilled from the assignment and goal and may be changed for the set only. Each question carries its wording certainty (verbatim, meaning certain or unsure) and an optional note.
 
+**AppReport** (UI: _zgłoszenie problemu lub pomysłu_):
+A submission about the app itself rather than a question: a bug, an idea or something else, with the learner's description and, recorded automatically, the page address and client version. It is stored apart from QuestionIssueReports and is not tied to a path.
+
 **ExamFeedback** (UI: _feedback po egzaminie_):
 Voluntary information about a real exam and the platform's usefulness, separate for the written and oral parts. It holds declarations and opinions, not verified exam results. Start suggests it once a part has taken place, the survey is open at any time, every question can be skipped and the declared result (passed, failed or not known yet) can be updated later.
 

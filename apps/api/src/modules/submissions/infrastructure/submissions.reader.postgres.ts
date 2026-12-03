@@ -14,6 +14,12 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { ExamPart, examPartValues } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
+  AppReportCategory,
+  AppReportId,
+  AppReportPageUrl,
+  AppReportText,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
@@ -34,6 +40,7 @@ import {
   WordingCertainty,
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
+  appReportSubmission,
   EditorReply,
   questionReportSubmission,
   recalledQuestionSetSubmission,
@@ -45,6 +52,7 @@ import { makeCursorPaginator } from '~api/lib/cursor-pagination.js'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
 import { SubmissionsReadError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionsReader } from '~api/modules/submissions/application/submissions.reader.js'
+import type { AppReport } from '~api/modules/submissions/domain/app-report.model.js'
 import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
 import type {
@@ -54,7 +62,11 @@ import type {
 import type { Submission } from '~api/modules/submissions/domain/submission.model.js'
 
 const SubmissionPageRow = Schema.Struct({
-  type: Schema.Literals([questionReportSubmission, recalledQuestionSetSubmission]),
+  type: Schema.Literals([
+    questionReportSubmission,
+    recalledQuestionSetSubmission,
+    appReportSubmission,
+  ]),
   id: Uuid,
   createdAt: DateTimeUtc,
 })
@@ -142,6 +154,21 @@ const recalledQuestionSetFromRows = (
   createdAt: row.createdAt,
 })
 
+const AppReportRow = Schema.Struct({
+  id: AppReportId,
+  category: AppReportCategory,
+  text: AppReportText,
+  pageUrl: AppReportPageUrl,
+  status: SubmissionStatus,
+  editorReply: Schema.NullOr(EditorReply),
+  createdAt: DateTimeUtc,
+})
+
+const appReportFromRow = (row: typeof AppReportRow.Type): AppReport => ({
+  ...row,
+  editorReply: Option.fromNullOr(row.editorReply),
+})
+
 const ExamFeedbackRow = Schema.Struct({
   examSessionId: ExamSessionId,
   examPart: ExamPart,
@@ -221,6 +248,14 @@ export const SubmissionsReaderLive = Layer.effect(
       return sets.map(set => recalledQuestionSetFromRows(set, itemsBySet[set.id] ?? []))
     })
 
+    const appReports = (ids: ReadonlyArray<string>) =>
+      ids.length === 0
+        ? Effect.succeed([])
+        : sql`SELECT id,category,text,page_url,status,editor_reply,created_at FROM app_reports WHERE id IN ${sql.in(ids)}`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(AppReportRow))),
+            Effect.map(rows => rows.map(appReportFromRow)),
+          )
+
     return SubmissionsReader.of({
       mySubmissions: Effect.fn('SubmissionsReader.mySubmissions')(
         function* (userId, request) {
@@ -230,6 +265,7 @@ export const SubmissionsReaderLive = Layer.effect(
               sql`SELECT type,id,created_at FROM (
  SELECT ${questionReportSubmission}::text AS type,id,created_at FROM question_reports WHERE user_id=${userId}
  UNION ALL SELECT ${recalledQuestionSetSubmission}::text AS type,id,created_at FROM recalled_question_sets WHERE user_id=${userId}
+ UNION ALL SELECT ${appReportSubmission}::text AS type,id,created_at FROM app_reports WHERE user_id=${userId}
  ) submissions WHERE ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(SubmissionPageRow))),
               ),
@@ -242,27 +278,45 @@ export const SubmissionsReaderLive = Layer.effect(
             idsOfType(page.data, recalledQuestionSetSubmission),
           )
 
+          const appReportsOnPage = yield* appReports(idsOfType(page.data, appReportSubmission))
+
           const reportById = new Map<string, QuestionReport>(
             reports.map(report => [report.id, report]),
           )
 
           const setById = new Map<string, RecalledQuestionSet>(sets.map(set => [set.id, set]))
 
+          const appReportById = new Map<string, AppReport>(
+            appReportsOnPage.map(report => [report.id, report]),
+          )
+
           return {
             ...page,
-            data: page.data.flatMap((row): Array<Submission> => {
-              const report =
-                row.type === questionReportSubmission ? reportById.get(row.id) : undefined
-
-              const set =
-                row.type === recalledQuestionSetSubmission ? setById.get(row.id) : undefined
-
-              return report !== undefined
-                ? [{ type: questionReportSubmission, report }]
-                : set !== undefined
-                  ? [{ type: recalledQuestionSetSubmission, set }]
-                  : []
-            }),
+            data: page.data.flatMap(row =>
+              Option.toArray(
+                Match.value(row.type).pipe(
+                  Match.when(questionReportSubmission, () =>
+                    Option.map(
+                      Option.fromUndefinedOr(reportById.get(row.id)),
+                      (report): Submission => ({ type: questionReportSubmission, report }),
+                    ),
+                  ),
+                  Match.when(recalledQuestionSetSubmission, () =>
+                    Option.map(Option.fromUndefinedOr(setById.get(row.id)), (set): Submission => ({
+                      type: recalledQuestionSetSubmission,
+                      set,
+                    })),
+                  ),
+                  Match.when(appReportSubmission, () =>
+                    Option.map(
+                      Option.fromUndefinedOr(appReportById.get(row.id)),
+                      (report): Submission => ({ type: appReportSubmission, report }),
+                    ),
+                  ),
+                  Match.exhaustive,
+                ),
+              ),
+            ),
           }
         },
         Effect.catchTags({

@@ -20,6 +20,12 @@ import {
   writtenExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
 import {
+  type AppReportCategory,
+  bugAppReport,
+  ideaAppReport,
+  otherAppReport,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
   type DeclaredExamResult,
   failedExamResult,
   passedExamResult,
@@ -83,6 +89,12 @@ export const reportedQuestionKindLabels = {
   [oralQuestionRevision]: 'Pytanie ustne',
   [knowledgeCheckRevision]: 'Pytanie sprawdzające',
 } satisfies Record<QuestionContentRevisionKind, string>
+
+export const appReportCategoryLabels = {
+  [bugAppReport]: 'Błąd w aplikacji',
+  [ideaAppReport]: 'Pomysł',
+  [otherAppReport]: 'Inne',
+} satisfies Record<AppReportCategory, string>
 
 export const submissionStatusLabels = {
   [receivedSubmission]: 'Przyjęte',

@@ -12,6 +12,12 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
+  AppReportCategory,
+  AppReportId,
+  AppReportPageUrl,
+  AppReportText,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
   QuestionReportComment,
   QuestionReportId,
   QuestionReportKind,
@@ -19,6 +25,7 @@ import {
 } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
+  appReportSubmission,
   EditorReply,
   questionReportSubmission,
   recalledQuestionSetSubmission,
@@ -85,7 +92,24 @@ export const RecalledQuestionSetSubmission = Schema.Struct({
 
 export type RecalledQuestionSetSubmission = typeof RecalledQuestionSetSubmission.Type
 
-export const MySubmission = Schema.Union([QuestionReportSubmission, RecalledQuestionSetSubmission])
+export const AppReportSubmission = Schema.Struct({
+  type: Schema.Literal(appReportSubmission),
+  id: AppReportId,
+  category: AppReportCategory,
+  text: AppReportText,
+  pageUrl: AppReportPageUrl,
+  status: SubmissionStatus,
+  editorReply: Schema.NullOr(EditorReply),
+  createdAt: UtcIsoDateTime,
+})
+
+export type AppReportSubmission = typeof AppReportSubmission.Type
+
+export const MySubmission = Schema.Union([
+  QuestionReportSubmission,
+  RecalledQuestionSetSubmission,
+  AppReportSubmission,
+])
 
 export type MySubmission = typeof MySubmission.Type
 

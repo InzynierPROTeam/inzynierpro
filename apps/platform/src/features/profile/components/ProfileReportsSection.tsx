@@ -36,7 +36,8 @@ export const ProfileReportsSection = () => {
         <SectionHeaderContent>
           <SectionHeaderTitle id="profile-reports-title">Moje zgłoszenia</SectionHeaderTitle>
           <SectionHeaderDescription>
-            Zgłoszone błędy i pytania z egzaminu, ich status i odpowiedź redakcji.
+            Zgłoszone błędy, pytania z egzaminu, problemy i pomysły, ich status i odpowiedź
+            redakcji.
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>

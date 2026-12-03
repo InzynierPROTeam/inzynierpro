@@ -13,6 +13,11 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
+  AppReportCategory,
+  AppReportPageUrl,
+  AppReportText,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
@@ -80,6 +85,15 @@ export const SubmitRecalledQuestionSetPayload = Schema.Struct({
 })
 
 export type SubmitRecalledQuestionSetPayload = typeof SubmitRecalledQuestionSetPayload.Type
+
+export const SubmitAppReportPayload = Schema.Struct({
+  category: AppReportCategory,
+  text: AppReportText,
+  pageUrl: AppReportPageUrl,
+  clientVersion: ClientVersion,
+})
+
+export type SubmitAppReportPayload = typeof SubmitAppReportPayload.Type
 
 export const MySubmissionsQuery = CursorPagination
 

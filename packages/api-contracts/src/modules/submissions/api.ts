@@ -21,9 +21,11 @@ import {
   MySubmissionsQuery,
   ReportQuestionPayload,
   SaveExamFeedbackPayload,
+  SubmitAppReportPayload,
   SubmitRecalledQuestionSetPayload,
 } from './requests.js'
 import {
+  AppReportSubmission,
   ExamFeedback,
   PathExamFeedbackResponse,
   MySubmissionsResponse,
@@ -66,6 +68,12 @@ export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
     ],
   },
 )
+
+export const SubmitAppReportEndpoint = HttpApiEndpoint.post('SubmitAppReport', '/app-reports', {
+  payload: SubmitAppReportPayload,
+  success: AppReportSubmission,
+  error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+})
 
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
   query: MySubmissionsQuery,
@@ -120,6 +128,7 @@ export const DismissExamFeedbackEndpoint = HttpApiEndpoint.put(
 export const SubmissionsApi = HttpApiGroup.make('Submissions')
   .add(ReportQuestionEndpoint)
   .add(SubmitRecalledQuestionSetEndpoint)
+  .add(SubmitAppReportEndpoint)
   .add(GetMySubmissionsEndpoint)
   .add(GetExamFeedbackEndpoint)
   .add(SaveExamFeedbackEndpoint)

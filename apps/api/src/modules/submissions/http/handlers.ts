@@ -19,6 +19,7 @@ import { getExamFeedback } from '~api/modules/submissions/application/exam-feedb
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
 import { reportQuestion } from '~api/modules/submissions/application/report-question.command.js'
 import { saveExamFeedback } from '~api/modules/submissions/application/save-exam-feedback.command.js'
+import { submitAppReport } from '~api/modules/submissions/application/submit-app-report.command.js'
 import { submitRecalledQuestionSet } from '~api/modules/submissions/application/submit-recalled-question-set.command.js'
 import { SubmissionsReaderLive } from '~api/modules/submissions/infrastructure/submissions.reader.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
@@ -36,6 +37,7 @@ import {
   fromExamFeedbackAnswersDto,
   fromReportQuestionPayload,
   fromSubmitRecalledQuestionSetPayload,
+  toAppReportSubmissionDto,
   toExamFeedbackDto,
   toMySubmissionDto,
   toQuestionReportSubmissionDto,
@@ -94,6 +96,18 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
           PathPermissionDenied: () => pathAccessDenied,
           RecalledQuestionSetContextInvalid: () => recalledQuestionSetContextInvalid,
         }),
+      ),
+    )
+    .handle('SubmitAppReport', ({ payload }) =>
+      limitByUser({
+        name: 'app-report',
+        limit: 10,
+        window: '1 day',
+        whenStoreUnavailable: 'reject',
+      }).pipe(
+        Effect.andThen(Effect.flatMap(CurrentUser, user => submitAppReport(user.id, payload))),
+        Effect.map(toAppReportSubmissionDto),
+        Effect.catchTags({ SubmissionsWriteError: failSubmissionsWrite }),
       ),
     )
     .handle('GetMySubmissions', ({ query }) =>
