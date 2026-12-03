@@ -252,6 +252,20 @@ export const SubmissionsRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new SubmissionsWriteError({ cause })),
       ),
+      deleteExamFeedback: Effect.fn('SubmissionsRepository.deleteExamFeedback')(
+        function* (userId) {
+          yield* sql`DELETE FROM exam_feedback WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
+      anonymizeAuthor: Effect.fn('SubmissionsRepository.anonymizeAuthor')(
+        function* (userId) {
+          yield* sql`UPDATE question_reports SET user_id=NULL WHERE user_id=${userId}`
+          yield* sql`UPDATE recalled_question_sets SET user_id=NULL WHERE user_id=${userId}`
+          yield* sql`UPDATE app_reports SET user_id=NULL WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
     })
   }),
 )

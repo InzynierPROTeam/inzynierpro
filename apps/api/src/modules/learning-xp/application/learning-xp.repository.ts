@@ -1,3 +1,4 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type DateTime, type Effect } from 'effect'
 
 import type {
@@ -21,5 +22,6 @@ export class XpRepository extends Context.Service<
       period: XpPeriod,
       reachedAt: DateTime.Utc,
     ) => Effect.Effect<void, XpWriteError>
+    readonly deleteAccountXp: (userId: UserId) => Effect.Effect<void, XpWriteError>
   }
 >()('api/modules/learning-xp/XpRepository') {}

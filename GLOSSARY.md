@@ -209,3 +209,9 @@ The order of users by XP earned in a period: this week, this month, an exam sess
 
 **PathReset** (UI: _reset postępu ścieżki_):
 An explicit removal of a user's private learning state on one path, in both study kinds. It keeps the assignment, goal, notes, favourites, XP ledger, badges, streak and streak bridges.
+
+**AccountDeletion** (UI: _usunięcie konta_):
+A learner's request to remove their account. It blocks the account at once: every session ends, sign-in and sign-up with its e-mail are refused, it leaves rankings and its public profile, and it receives no new notifications. An AccountCleanup then removes its private data; the e-mail may register a new, empty account afterwards.
+
+**AccountCleanup**:
+The background job that completes an AccountDeletion: it removes the private learning state of every path (as a PathReset does), notes, favourites, the XP ledger, streak, ExamFeedback, notifications, assignments, goals and the account itself, and anonymizes its QuestionIssueReports, RecalledExamQuestionSets and AppReports. Anonymous statistics are untouched.

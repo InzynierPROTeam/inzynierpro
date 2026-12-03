@@ -167,6 +167,7 @@ const failingNotificationsLayer = Layer.succeed(
     addToEach: () => Effect.void,
     markRead: () => Effect.succeed(false),
     markAllRead: () => Effect.void,
+    deleteAccountNotifications: () => Effect.void,
   }),
 )
 

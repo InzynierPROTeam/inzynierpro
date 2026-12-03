@@ -1,5 +1,5 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
-import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   MaterialUpdateId,
@@ -79,3 +79,23 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
     })
   },
 )
+
+const NoticeRecipient = Schema.Struct({ userId: UserId })
+
+export const seedMaterialUpdateNoticesForEmailDomain = Effect.fn(
+  'Seed.seedMaterialUpdateNoticesForEmailDomain',
+)(function* (pathId: QualificationPathId, emailDomain: string, now: DateTime.Utc) {
+  const sql = yield* SqlClient.SqlClient
+  const addresses = `%@${emailDomain}`
+
+  const recipients =
+    yield* sql`SELECT up.user_id FROM user_qualification_paths up JOIN users u ON u.id=up.user_id
+ WHERE up.qualification_path_id=${pathId} AND up.archived_at IS NULL AND u.email LIKE ${addresses}
+ AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=up.user_id AND n.kind=${materialUpdateNotification})`.pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(NoticeRecipient))),
+    )
+
+  yield* Effect.forEach(recipients, ({ userId }) =>
+    seedDemoMaterialUpdateNotice(userId, pathId, now),
+  )
+})

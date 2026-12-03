@@ -335,6 +335,13 @@ export const StudyRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new StudyWriteError({ cause })),
       ),
+      deleteNotesAndFavorites: Effect.fn('StudyRepository.deleteNotesAndFavorites')(
+        function* (userId) {
+          yield* sql`DELETE FROM written_question_notes WHERE user_id=${userId}`
+          yield* sql`DELETE FROM written_favorite_questions WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new StudyWriteError({ cause })),
+      ),
       storeLearningRound: Effect.fn('StudyRepository.storeLearningRound')(
         function* (userId, pathId, round) {
           return yield* sql`INSERT INTO written_learning_rounds (user_id,qualification_path_id,round_number) VALUES (${userId},${pathId},${round})

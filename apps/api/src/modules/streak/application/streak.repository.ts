@@ -32,5 +32,6 @@ export class StreakRepository extends Context.Service<
       userId: UserId,
       bridgeCount: BridgeCount,
     ) => Effect.Effect<void, StreakWriteError>
+    readonly deleteAccountStreak: (userId: UserId) => Effect.Effect<void, StreakWriteError>
   }
 >()('api/modules/streak/StreakRepository') {}

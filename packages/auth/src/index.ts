@@ -52,6 +52,8 @@ const decodeEmail = Schema.decodeUnknownSync(Email)
 
 const sendSignInCodePath = '/email-otp/send-verification-otp'
 
+const SignInCodeRequest = Schema.Struct({ email: Schema.String })
+
 // EXTERNAL: Better Auth reports send success after email delivery fails; the request state and after hook convert that failure into an error.
 const signInCodeNotSent = defineRequestState(() => false)
 
@@ -59,6 +61,13 @@ export const signInCodeNotSentError = {
   code: 'SIGN_IN_CODE_NOT_SENT',
   message: 'The sign-in code could not be sent.',
 }
+
+export const accountDeletedError = {
+  code: 'ACCOUNT_DELETED',
+  message: 'This account has been deleted.',
+}
+
+const isPendingDeletion = Schema.is(Schema.Struct({ deletionRequestedAt: Schema.Date }))
 
 const makeAuth = (
   config: AuthConfig,
@@ -104,6 +113,24 @@ const makeAuth = (
                   return { ...user, name: yield* generateUserName(nameSeed) }
                 }).pipe(Effect.provide(SecureRandom.layerWebCrypto)),
               ),
+            }
+          },
+        },
+      },
+      session: {
+        create: {
+          before: async (session, context) => {
+            if (context === null) {
+              throw APIError.from('INTERNAL_SERVER_ERROR', {
+                code: 'SESSION_WITHOUT_REQUEST',
+                message: 'A session can only be created during an authentication request.',
+              })
+            }
+
+            if (
+              isPendingDeletion(await context.context.internalAdapter.findUserById(session.userId))
+            ) {
+              throw APIError.from('FORBIDDEN', accountDeletedError)
             }
           },
         },
@@ -187,6 +214,13 @@ const makeAuth = (
           defaultValue: false,
           input: false,
         },
+        deletionRequestedAt: {
+          type: 'date',
+          fieldName: 'deletion_requested_at',
+          required: false,
+          input: false,
+          returned: false,
+        },
       },
     },
     session: {
@@ -232,6 +266,22 @@ const makeAuth = (
       },
     },
     hooks: {
+      before: createAuthMiddleware(async ctx => {
+        if (ctx.path !== sendSignInCodePath) {
+          return
+        }
+
+        const email = Schema.decodeUnknownOption(SignInCodeRequest)(ctx.body)
+
+        const found = await Option.match(email, {
+          onNone: () => Promise.resolve(null),
+          onSome: request => ctx.context.internalAdapter.findUserByEmail(request.email),
+        })
+
+        if (isPendingDeletion(found?.user)) {
+          throw APIError.from('FORBIDDEN', accountDeletedError)
+        }
+      }),
       after: createAuthMiddleware(async ctx => {
         if (ctx.path === sendSignInCodePath && (await signInCodeNotSent.get())) {
           throw APIError.from('SERVICE_UNAVAILABLE', signInCodeNotSentError)

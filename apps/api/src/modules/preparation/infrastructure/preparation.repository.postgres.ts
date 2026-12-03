@@ -1,4 +1,6 @@
+import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { PreparationWriteError } from '~api/modules/preparation/application/errors.js'
@@ -110,6 +112,26 @@ export const PreparationRepositoryLive = Layer.effect(
           }),
         )
       }),
+      lockAssignedPaths: Effect.fn('PreparationRepository.lockAssignedPaths')(
+        function* (userId) {
+          const rows =
+            yield* sql`SELECT qualification_path_id FROM user_qualification_paths WHERE user_id=${userId} ORDER BY qualification_path_id LIMIT ${maxUserQualificationPaths} FOR UPDATE`
+
+          const assigned = yield* Schema.decodeUnknownEffect(
+            Schema.Array(Schema.Struct({ qualificationPathId: QualificationPathId })),
+          )(rows)
+
+          return assigned.map(row => row.qualificationPathId)
+        },
+        Effect.mapError(cause => new PreparationWriteError({ cause })),
+      ),
+      deleteAssignments: Effect.fn('PreparationRepository.deleteAssignments')(
+        function* (userId) {
+          yield* sql`DELETE FROM user_exam_goals WHERE user_id=${userId}`
+          yield* sql`DELETE FROM user_qualification_paths WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new PreparationWriteError({ cause })),
+      ),
     })
   }),
 )

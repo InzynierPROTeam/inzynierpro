@@ -29,8 +29,10 @@ import { NotificationsRepository } from '~api/modules/notifications/application/
 import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { OralSessionQuizReaderLive } from '~api/modules/oral-study/infrastructure/oral-session-quiz.reader.postgres.js'
 import { OralStudyReaderLive } from '~api/modules/oral-study/infrastructure/oral-study.reader.postgres.js'
+import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
 import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
@@ -63,6 +65,7 @@ const fixturesLayer = Layer.mergeAll(
   StudyRepositoryLive,
   StudyReaderLive,
   OralStudyReaderLive,
+  OralStudyRepositoryLive,
   OralSessionQuizReaderLive,
   MockExamReaderLive,
   MockExamRepositoryLive,
@@ -94,6 +97,7 @@ export const runFixture = <A, E>(
     | StudyRepository
     | StudyReader
     | OralStudyReader
+    | OralStudyRepository
     | OralSessionQuizReader
     | MockExamReader
     | MockExamRepository

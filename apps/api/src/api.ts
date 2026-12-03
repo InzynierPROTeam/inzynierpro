@@ -4,6 +4,10 @@ import { HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { AuthenticationLive } from '~api/middleware/authentication.js'
 import {
+  AccountDeletionLive,
+  AccountDeletionRequestServices,
+} from '~api/modules/account-deletion/http/handlers.js'
+import {
   ExamCalendarLive,
   ExamCalendarRequestServices,
 } from '~api/modules/exam-calendar/http/handlers.js'
@@ -68,6 +72,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SubmissionsLive,
       NotificationsLive,
       MaterialUpdatesLive,
+      AccountDeletionLive,
     ).pipe(Layer.provide(AuthenticationLive)),
   ),
   HttpRouter.provideRequest(
@@ -89,6 +94,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SubmissionsRequestServices,
       NotificationsRequestServices,
       MaterialUpdatesRequestServices,
+      AccountDeletionRequestServices,
     ),
   ),
 )

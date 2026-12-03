@@ -1,4 +1,5 @@
 import { HttpApi } from 'effect/http-api'
+import { AccountDeletionApi } from '~api-contracts/modules/account-deletion/api.js'
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
@@ -37,4 +38,5 @@ export class V1Api extends HttpApi.make('v1')
   .add(SubmissionsApi)
   .add(NotificationsApi)
   .add(MaterialUpdatesApi)
+  .add(AccountDeletionApi)
   .prefix('/v1') {}

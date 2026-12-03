@@ -56,6 +56,15 @@ export const StreakRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new StreakWriteError({ cause })),
       ),
+      deleteAccountStreak: Effect.fn('StreakRepository.deleteAccountStreak')(
+        function* (userId) {
+          yield* sql`DELETE FROM streak_bridge_events WHERE user_id=${userId}`
+          yield* sql`DELETE FROM streak_bridge_balances WHERE user_id=${userId}`
+          yield* sql`DELETE FROM learning_streaks WHERE user_id=${userId}`
+          yield* sql`DELETE FROM daily_learning_activity WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new StreakWriteError({ cause })),
+      ),
     })
   }),
 )

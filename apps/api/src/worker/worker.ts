@@ -5,6 +5,11 @@ import { processEnv } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
 import { processTelemetryLayer } from '~api/lib/observability.js'
 import { TransactionLive } from '~api/lib/transaction.js'
+import {
+  AccountCleanupQueueLive,
+  processAccountCleanups,
+} from '~api/modules/account-deletion/application/account-cleanup.job.js'
+import { AccountDeletionRepositoryLive } from '~api/modules/account-deletion/infrastructure/account-deletion.repository.postgres.js'
 import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
 import { recordJobBacklog } from '~api/modules/background-jobs/application/job-backlog.service.js'
 import { BackgroundJobsReaderLive } from '~api/modules/background-jobs/infrastructure/background-jobs.reader.postgres.js'
@@ -25,11 +30,14 @@ import {
 import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
 import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
 import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
+import { QualificationChecklistRepositoryLive } from '~api/modules/qualification-process/infrastructure/qualification-checklist.repository.postgres.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
+import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
 import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 
@@ -56,6 +64,11 @@ export const BackgroundJobsLive = Layer.unwrap(
       MaterialUpdateReaderLive,
       MaterialUpdateRepositoryLive,
       QualificationPathsReaderLive,
+      AccountCleanupQueueLive,
+      AccountDeletionRepositoryLive,
+      OralStudyRepositoryLive,
+      QualificationChecklistRepositoryLive,
+      SubmissionsRepositoryLive,
     ).pipe(
       Layer.provideMerge(jobQueueStoreLayer()),
       Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
@@ -82,6 +95,7 @@ export const WorkerLive = Layer.effectDiscard(
     yield* Effect.forkScoped(processAttemptDeadlines)
     yield* Effect.forkScoped(scheduleMaterialUpdateRuns)
     yield* Effect.forkScoped(processMaterialUpdateRuns)
+    yield* Effect.forkScoped(processAccountCleanups)
 
     yield* Effect.logInfo('Worker started')
     yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))

@@ -27,5 +27,8 @@ export class NotificationsRepository extends Context.Service<
       userId: UserId,
       readAt: DateTime.Utc,
     ) => Effect.Effect<void, NotificationsWriteError>
+    readonly deleteAccountNotifications: (
+      userId: UserId,
+    ) => Effect.Effect<void, NotificationsWriteError>
   }
 >()('api/modules/notifications/NotificationsRepository') {}
