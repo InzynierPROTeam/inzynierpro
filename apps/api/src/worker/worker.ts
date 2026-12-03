@@ -12,6 +12,13 @@ import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-x
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
 import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
 import {
+  MaterialUpdateRunQueueLive,
+  processMaterialUpdateRuns,
+  scheduleMaterialUpdateRuns,
+} from '~api/modules/material-updates/application/material-update-run.job.js'
+import { MaterialUpdateReaderLive } from '~api/modules/material-updates/infrastructure/material-update.reader.postgres.js'
+import { MaterialUpdateRepositoryLive } from '~api/modules/material-updates/infrastructure/material-update.repository.postgres.js'
+import {
   AttemptDeadlineQueueLive,
   processAttemptDeadlines,
 } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
@@ -20,6 +27,7 @@ import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/m
 import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
+import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
 import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
@@ -44,6 +52,10 @@ export const BackgroundJobsLive = Layer.unwrap(
       XpReaderLive,
       XpRepositoryLive,
       NotificationsRepositoryLive,
+      MaterialUpdateRunQueueLive,
+      MaterialUpdateReaderLive,
+      MaterialUpdateRepositoryLive,
+      QualificationPathsReaderLive,
     ).pipe(
       Layer.provideMerge(jobQueueStoreLayer()),
       Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
@@ -68,6 +80,8 @@ export const WorkerLive = Layer.effectDiscard(
   Effect.gen(function* () {
     yield* Effect.forkScoped(recordBacklog)
     yield* Effect.forkScoped(processAttemptDeadlines)
+    yield* Effect.forkScoped(scheduleMaterialUpdateRuns)
+    yield* Effect.forkScoped(processMaterialUpdateRuns)
 
     yield* Effect.logInfo('Worker started')
     yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))

@@ -319,9 +319,11 @@ test('a badge and its notification are rolled back together', async () => {
 
   expect(await grantInTransaction(Effect.void)).toBeNull()
   expect(await badgeCodesOf(learner.visitor)).toEqual(['first_finished_session'])
-  expect((await notificationsOf(learner.visitor)).data.map(({ badge }) => badge.code)).toEqual([
-    'first_finished_session',
-  ])
+  expect(
+    (await notificationsOf(learner.visitor)).data.flatMap(notification =>
+      notification.kind === 'badge_earned' ? [notification.badge.code] : [],
+    ),
+  ).toEqual(['first_finished_session'])
 })
 
 test('reaching a seven-day streak earns the streak badge with the answer that qualifies the day', async () => {

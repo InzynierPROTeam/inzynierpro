@@ -14,6 +14,10 @@ import {
   LearningXpLive,
   LearningXpRequestServices,
 } from '~api/modules/learning-xp/http/handlers.js'
+import {
+  MaterialUpdatesLive,
+  MaterialUpdatesRequestServices,
+} from '~api/modules/material-updates/http/handlers.js'
 import { MockExamsLive, MockExamsRequestServices } from '~api/modules/mock-exams/http/handlers.js'
 import {
   NotificationsLive,
@@ -63,6 +67,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       QualificationProcessLive,
       SubmissionsLive,
       NotificationsLive,
+      MaterialUpdatesLive,
     ).pipe(Layer.provide(AuthenticationLive)),
   ),
   HttpRouter.provideRequest(
@@ -83,6 +88,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
       NotificationsRequestServices,
+      MaterialUpdatesRequestServices,
     ),
   ),
 )

@@ -1,4 +1,5 @@
 import { Uuid } from '@inzpro/domain/common/id'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { restrictedQualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
@@ -81,6 +82,26 @@ export const QualificationPathsReaderLive = Layer.effect(
           SqlError: cause => Effect.fail(new QualificationPathsReadError({ cause })),
           SchemaError: cause => Effect.fail(new QualificationPathsReadError({ cause })),
         }),
+      ),
+      pathIds: Effect.fn('QualificationPathsReader.pathIds')(
+        function* (after, limit) {
+          const afterPath = Option.match(after, {
+            onNone: () => sql``,
+            onSome: pathId => sql`WHERE id>${pathId}`,
+          })
+
+          const rows =
+            yield* sql`SELECT id FROM qualification_paths ${afterPath} ORDER BY id LIMIT ${limit}`.pipe(
+              Effect.flatMap(
+                Schema.decodeUnknownEffect(
+                  Schema.Array(Schema.Struct({ id: QualificationPathId })),
+                ),
+              ),
+            )
+
+          return rows.map(({ id }) => id)
+        },
+        Effect.mapError(cause => new QualificationPathsReadError({ cause })),
       ),
       resolve: Effect.fn('QualificationPathsReader.resolve')(
         function* (selection) {

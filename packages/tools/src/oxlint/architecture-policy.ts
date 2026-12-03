@@ -96,6 +96,7 @@ export const apiModuleDependencies = {
     'streak',
   ],
   submissions: ['exam-calendar', 'preparation', 'learning-content', 'qualification-process'],
+  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualification-paths'],
   'path-reset': [
     'preparation',
     'learning',

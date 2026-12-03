@@ -1,10 +1,14 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
+import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import {
   badgeEarnedNotification,
+  materialUpdateNotification,
   NotificationId,
   UnreadNotificationCount,
 } from '@inzpro/domain/modules/notifications/notification'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { makeCursorPaginator } from '~api/lib/cursor-pagination.js'
@@ -13,29 +17,41 @@ import { NotificationsReadError } from '../application/errors.js'
 import { NotificationsReader } from '../application/notifications.reader.js'
 import type { Notification } from '../domain/notification.model.js'
 
-const NotificationRow = Schema.Struct({
+const notificationColumns = {
   id: NotificationId,
-  kind: Schema.Literal(badgeEarnedNotification),
-  payload: Schema.Struct({ badgeCode: BadgeCode }),
   createdAt: DateTimeUtc,
   readAt: Schema.NullOr(DateTimeUtc),
+}
+
+const BadgeEarnedRow = Schema.Struct({
+  ...notificationColumns,
+  kind: Schema.Literal(badgeEarnedNotification),
+  payload: Schema.Struct({ badgeCode: BadgeCode }),
 })
+
+const MaterialUpdateRow = Schema.Struct({
+  ...notificationColumns,
+  kind: Schema.Literal(materialUpdateNotification),
+  payload: Schema.Struct({
+    materialUpdateId: MaterialUpdateId,
+    qualificationPathId: QualificationPathId,
+    updatedQuestionCount: QuestionCount,
+    newQuestionCount: QuestionCount,
+    withdrawnQuestionCount: QuestionCount,
+  }),
+})
+
+const NotificationRow = Schema.Union([BadgeEarnedRow, MaterialUpdateRow])
 
 type NotificationRow = typeof NotificationRow.Type
 
-const notificationFromRow = ({
-  id,
-  kind,
-  payload,
-  createdAt,
-  readAt,
-}: NotificationRow): Notification => ({
-  id,
-  kind,
-  badgeCode: payload.badgeCode,
-  createdAt,
-  readAt: Option.fromNullOr(readAt),
-})
+const notificationFromRow = (row: NotificationRow): Notification => {
+  const common = { id: row.id, createdAt: row.createdAt, readAt: Option.fromNullOr(row.readAt) }
+
+  return row.kind === badgeEarnedNotification
+    ? { ...common, kind: row.kind, ...row.payload }
+    : { ...common, kind: row.kind, ...row.payload }
+}
 
 const UnreadCountRow = Schema.Tuple([Schema.Struct({ unreadCount: UnreadNotificationCount })])
 

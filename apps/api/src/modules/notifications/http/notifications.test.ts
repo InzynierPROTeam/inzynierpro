@@ -92,7 +92,11 @@ describe('notification centre', () => {
 
     const second = await notificationsOf(learner, `?limit=2&cursor=${first.meta.nextCursor}`)
 
-    expect(second.data.map(({ badge }) => badge.code)).toEqual(['first_finished_session'])
+    expect(
+      second.data.flatMap(notification =>
+        notification.kind === 'badge_earned' ? [notification.badge.code] : [],
+      ),
+    ).toEqual(['first_finished_session'])
     expect(second.meta.hasMore).toBe(false)
     expect(await unreadCountOf(learner)).toBe(3)
   })

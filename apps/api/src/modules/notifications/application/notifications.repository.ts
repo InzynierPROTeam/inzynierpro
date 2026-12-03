@@ -13,6 +13,11 @@ export class NotificationsRepository extends Context.Service<
       notification: NewNotification,
       createdAt: DateTime.Utc,
     ) => Effect.Effect<void, NotificationsWriteError>
+    readonly addToEach: (
+      userIds: ReadonlyArray<UserId>,
+      notification: NewNotification,
+      createdAt: DateTime.Utc,
+    ) => Effect.Effect<void, NotificationsWriteError>
     readonly markRead: (
       userId: UserId,
       notificationId: NotificationId,

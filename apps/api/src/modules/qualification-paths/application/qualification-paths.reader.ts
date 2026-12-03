@@ -1,4 +1,5 @@
 import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect, type Option } from 'effect'
 import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
@@ -27,6 +28,10 @@ export class QualificationPathsReader extends Context.Service<
       kindId: QualificationKindId,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<QualificationScope>, QualificationPathsReadError | InvalidCursor>
+    readonly pathIds: (
+      after: Option.Option<QualificationPathId>,
+      limit: number,
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, QualificationPathsReadError>
     readonly resolve: (
       selection: PathSelection,
     ) => Effect.Effect<Option.Option<QualificationPath>, QualificationPathsReadError>
