@@ -11,7 +11,7 @@ import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
-import { learningRewardToasts } from '~platform/features/learningXp/utils/rewards'
+import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
 import { checkOralQuizAnswer } from '~platform/features/oralSessionQuiz/actions'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -32,6 +32,7 @@ const quizQueries = (userId: UserId, { params }: AnswerOralQuizCheckRequest) => 
 
 export const useAnswerOralQuizCheck = (userId: UserId) => {
   const client = useQueryClient()
+  const showRewards = useShowLearningRewards(userId)
 
   return useMutation({
     mutationFn: checkOralQuizAnswer,
@@ -40,7 +41,7 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
       const state: OralSessionQuizState = { quiz: result.quiz, availableFormats: [] }
 
       client.setQueryData(quiz.queryKey, state)
-      learningRewardToasts(result.rewards).forEach(reward => toast.add(reward))
+      showRewards(result.rewards)
       client.setQueryData(checks.queryKey, current =>
         current === undefined
           ? current

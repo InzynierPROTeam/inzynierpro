@@ -4,18 +4,19 @@ import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { learningRewardToasts } from '~platform/features/learningXp/utils/rewards'
+import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
 
 import { endStudySession } from '../actions'
 
 export const useEndSession = (userId: UserId) => {
   const client = useQueryClient()
+  const showRewards = useShowLearningRewards(userId)
   const navigate = useNavigate()
 
   return useMutation({
     mutationFn: endStudySession,
     onSuccess: async ({ session, rewards }, req) => {
-      learningRewardToasts(rewards).forEach(reward => toast.add(reward))
+      showRewards(rewards)
       await Promise.all([
         client.invalidateQueries({
           queryKey: writtenStudyKeys.path(userId, req.params.qualificationPathId),

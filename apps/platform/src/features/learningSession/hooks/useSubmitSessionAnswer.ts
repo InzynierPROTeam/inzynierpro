@@ -22,7 +22,7 @@ import { getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
 import { withdrawnQuestion } from '~platform/features/learningSession/utils/session'
-import { learningRewardToasts } from '~platform/features/learningXp/utils/rewards'
+import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { submitStudySessionAnswer } from '../actions'
@@ -41,6 +41,7 @@ const submitErrorMessage = (error: SubmitSessionAnswerError | Error) =>
 
 export const useSubmitSessionAnswer = (userId: UserId) => {
   const client = useQueryClient()
+  const showRewards = useShowLearningRewards(userId)
 
   return useMutation({
     mutationFn: submitStudySessionAnswer,
@@ -89,7 +90,7 @@ export const useSubmitSessionAnswer = (userId: UserId) => {
 
       client.setQueryData(question.queryKey, result.question)
       client.setQueryData(session.queryKey, result.session)
-      learningRewardToasts(result.rewards).forEach(reward => toast.add(reward))
+      showRewards(result.rewards)
     },
     onError: async (error, req) => {
       const { question, session } = sessionQueries(userId, req)

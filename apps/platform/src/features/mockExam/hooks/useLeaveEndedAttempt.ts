@@ -1,6 +1,7 @@
 import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { learningXpKeys } from '@inzpro/queries/modules/learning-xp/keys'
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
+import { notificationKeys } from '@inzpro/queries/modules/notifications/keys'
 import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -28,6 +29,7 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
       }),
       client.invalidateQueries({ queryKey: streakKeys.account(user.id) }),
       client.invalidateQueries({ queryKey: learningXpKeys.account(user.id) }),
+      client.invalidateQueries({ queryKey: notificationKeys.account(user.id) }),
     ])
 
     if (attempt.status === 'abandoned') {
