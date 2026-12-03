@@ -29,6 +29,10 @@ import {
   type GetSessionNextStepRequest,
   getSessionResults,
   type GetSessionResultsRequest,
+  getFavoriteQuestions,
+  type GetFavoriteQuestionsRequest,
+  getQuestionNotes,
+  type GetQuestionNotesRequest,
 } from '@inzpro/api-client/modules/written-study'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { HttpClient } from 'effect/http'
@@ -189,4 +193,28 @@ export const questionDetailsQueryOptions = (
     writtenStudyKeys.getQuestionDetails(userId, req),
     getQuestionDetails(req),
     httpClient,
+  )
+
+export const favoriteQuestionsInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetFavoriteQuestionsRequest,
+) =>
+  effectInfiniteQueryOptions(
+    writtenStudyKeys.getFavoriteQuestionsInfinite(userId, req),
+    cursor => getFavoriteQuestions({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
+  )
+
+export const questionNotesInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetQuestionNotesRequest,
+) =>
+  effectInfiniteQueryOptions(
+    writtenStudyKeys.getQuestionNotesInfinite(userId, req),
+    cursor => getQuestionNotes({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
   )

@@ -2,9 +2,12 @@ import type {
   GetOralFavoritesPreviewRequest,
   GetOralQuestionDetailsRequest,
   GetOralFavoritesSessionRequest,
+  GetOralFavoriteQuestionsRequest,
+  GetOralQuestionNotesRequest,
   GetOralDailyPlanRequest,
   GetOralReviewPreviewRequest,
   GetOralReviewSessionRequest,
+  GetOralCategoryRequest,
   GetOralMaterialsRequest,
   GetOralSessionPreviewRequest,
   GetLatestOralSessionRequest,
@@ -51,6 +54,8 @@ export const oralStudyKeys = {
     ] as const,
   getOralFavoritesPreview: (userId: UserId, req: GetOralFavoritesPreviewRequest) =>
     [...oralStudyKeys.oralFavorites(userId), 'getOralFavoritesPreview', req] as const,
+  getOralFavoriteQuestionsInfinite: (userId: UserId, req: GetOralFavoriteQuestionsRequest) =>
+    [...oralStudyKeys.oralFavorites(userId), 'getOralFavoriteQuestionsInfinite', req] as const,
   getOralFavoritesSession: (userId: UserId, req: GetOralFavoritesSessionRequest) =>
     [
       ...oralStudyKeys.oralProgress(userId, req.params.qualificationPathId),
@@ -61,6 +66,12 @@ export const oralStudyKeys = {
     [
       ...oralStudyKeys.oralProgress(userId, req.params.qualificationPathId),
       'getOralMaterials',
+      req,
+    ] as const,
+  getOralCategory: (userId: UserId, req: GetOralCategoryRequest) =>
+    [
+      ...oralStudyKeys.oralProgress(userId, req.params.qualificationPathId),
+      'getOralCategory',
       req,
     ] as const,
   getOralSessionPreview: (userId: UserId, req: GetOralSessionPreviewRequest) =>
@@ -103,6 +114,8 @@ export const oralStudyKeys = {
     [...oralStudyKeys.oralQuestions(userId), 'getOralSessionQuestion', req] as const,
   getOralQuestionDetails: (userId: UserId, req: GetOralQuestionDetailsRequest) =>
     [...oralStudyKeys.oralQuestions(userId), 'getOralQuestionDetails', req] as const,
+  getOralQuestionNotesInfinite: (userId: UserId, req: GetOralQuestionNotesRequest) =>
+    [...oralStudyKeys.oralQuestions(userId), 'getOralQuestionNotesInfinite', req] as const,
   getOralSessionQuiz: (userId: UserId, req: GetOralSessionQuizRequest) =>
     [
       ...oralStudyKeys.oralSession(userId, req.params.qualificationPathId, req.params.sessionId),

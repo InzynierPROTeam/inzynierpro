@@ -9,6 +9,8 @@ import {
   type GetOralReviewPreviewRequest,
   getOralReviewSession,
   type GetOralReviewSessionRequest,
+  getOralCategory,
+  type GetOralCategoryRequest,
   getOralMaterials,
   type GetOralMaterialsRequest,
   getOralSessionPreview,
@@ -31,6 +33,10 @@ import {
   type GetOralSessionQuizRequest,
   getOralQuizChecks,
   type GetOralQuizChecksRequest,
+  getOralFavoriteQuestions,
+  type GetOralFavoriteQuestionsRequest,
+  getOralQuestionNotes,
+  type GetOralQuestionNotesRequest,
 } from '@inzpro/api-client/modules/oral-study'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { HttpClient } from 'effect/http'
@@ -52,6 +58,13 @@ export const oralMaterialsInfiniteQueryOptions = (
     httpClient,
     req.query.cursor,
   )
+
+export const oralCategoryQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetOralCategoryRequest,
+) =>
+  effectQueryOptions(oralStudyKeys.getOralCategory(userId, req), getOralCategory(req), httpClient)
 
 export const oralSessionPreviewQueryOptions = (
   httpClient: HttpClient.HttpClient,
@@ -209,4 +222,28 @@ export const oralQuestionDetailsQueryOptions = (
     oralStudyKeys.getOralQuestionDetails(userId, req),
     getOralQuestionDetails(req),
     httpClient,
+  )
+
+export const oralFavoriteQuestionsInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetOralFavoriteQuestionsRequest,
+) =>
+  effectInfiniteQueryOptions(
+    oralStudyKeys.getOralFavoriteQuestionsInfinite(userId, req),
+    cursor => getOralFavoriteQuestions({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
+  )
+
+export const oralQuestionNotesInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetOralQuestionNotesRequest,
+) =>
+  effectInfiniteQueryOptions(
+    oralStudyKeys.getOralQuestionNotesInfinite(userId, req),
+    cursor => getOralQuestionNotes({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
   )

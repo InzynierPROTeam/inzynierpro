@@ -8,6 +8,8 @@ import type {
   GetReviewSessionRequest,
   GetFavoritesPreviewRequest,
   GetFavoritesSessionRequest,
+  GetFavoriteQuestionsRequest,
+  GetQuestionNotesRequest,
   GetSessionRequest,
   GetSessionQuestionRequest,
   GetQuestionDetailsRequest,
@@ -80,6 +82,8 @@ export const writtenStudyKeys = {
     ] as const,
   getFavoritesPreview: (userId: UserId, req: GetFavoritesPreviewRequest) =>
     [...writtenStudyKeys.favorites(userId), 'getFavoritesPreview', req] as const,
+  getFavoriteQuestionsInfinite: (userId: UserId, req: GetFavoriteQuestionsRequest) =>
+    [...writtenStudyKeys.favorites(userId), 'getFavoriteQuestionsInfinite', req] as const,
   getSessionNextStep: (userId: UserId, req: GetSessionNextStepRequest) =>
     [
       ...writtenStudyKeys.progress(userId, req.params.qualificationPathId),
@@ -108,4 +112,6 @@ export const writtenStudyKeys = {
     [...writtenStudyKeys.questions(userId), 'getSessionQuestion', req] as const,
   getQuestionDetails: (userId: UserId, req: GetQuestionDetailsRequest) =>
     [...writtenStudyKeys.questions(userId), 'getQuestionDetails', req] as const,
+  getQuestionNotesInfinite: (userId: UserId, req: GetQuestionNotesRequest) =>
+    [...writtenStudyKeys.questions(userId), 'getQuestionNotesInfinite', req] as const,
 }

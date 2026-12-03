@@ -46,3 +46,28 @@ test('assignment invalidation refreshes both learning kinds for one account and 
     expect(client.getQueryState(otherAccount)?.isInvalidated).toBe(false)
     expect(client.getQueryState(otherPath)?.isInvalidated).toBe(false)
   }))
+
+test('a favourite mark stales the favourites lists and a note write stales the notes lists', () =>
+  withQueryClient(async client => {
+    const list = { params: { qualificationPathId: pathId }, query: {} }
+    const favorites = writtenStudyKeys.getFavoriteQuestionsInfinite(userId, list)
+    const notes = writtenStudyKeys.getQuestionNotesInfinite(userId, list)
+    const oralFavorites = oralStudyKeys.getOralFavoriteQuestionsInfinite(userId, list)
+    const oralNotes = oralStudyKeys.getOralQuestionNotesInfinite(userId, list)
+
+    for (const key of [favorites, notes, oralFavorites, oralNotes]) {
+      client.setQueryData(key, null)
+    }
+
+    await client.invalidateQueries({ queryKey: writtenStudyKeys.favorites(userId) })
+    await client.invalidateQueries({ queryKey: oralStudyKeys.oralFavorites(userId) })
+    expect(client.getQueryState(favorites)?.isInvalidated).toBe(true)
+    expect(client.getQueryState(oralFavorites)?.isInvalidated).toBe(true)
+    expect(client.getQueryState(notes)?.isInvalidated).toBe(false)
+    expect(client.getQueryState(oralNotes)?.isInvalidated).toBe(false)
+
+    await client.invalidateQueries({ queryKey: writtenStudyKeys.questions(userId) })
+    await client.invalidateQueries({ queryKey: oralStudyKeys.oralQuestions(userId) })
+    expect(client.getQueryState(notes)?.isInvalidated).toBe(true)
+    expect(client.getQueryState(oralNotes)?.isInvalidated).toBe(true)
+  }))
