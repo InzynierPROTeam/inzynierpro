@@ -1,0 +1,81 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import {
+  MaterialUpdateId,
+  newQuestion,
+  updatedQuestion,
+} from '@inzpro/domain/modules/material-updates/material-update'
+import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
+import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
+import { SqlClient } from 'effect/sql'
+import type { ChangedQuestion } from '~api/modules/material-updates/domain/material-update.model.js'
+import { noticeCounts } from '~api/modules/material-updates/domain/material-update.rules.js'
+import { notifyMaterialUpdate } from '~api/modules/notifications/application/material-update-notifications.service.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+
+const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
+
+const PathQuestion = Schema.Struct({ questionId: WrittenQuestionId })
+
+const StartedMaterialUpdate = Schema.Tuple([
+  Schema.Struct({ id: MaterialUpdateId, changesUntil: DateTimeUtc }),
+])
+
+const updatedQuestionCount = 3
+
+export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpdateNotice')(
+  function* (userId: UserId, pathId: QualificationPathId, now: DateTime.Utc) {
+    const sql = yield* SqlClient.SqlClient
+
+    const [notice] =
+      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${materialUpdateNotification}) AS present`.pipe(
+        Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
+      )
+
+    if (notice.present) {
+      return
+    }
+
+    const questions =
+      yield* sql`SELECT q.id AS question_id FROM path_questions pq JOIN written_questions q ON q.id=pq.question_id
+ JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+ WHERE pq.qualification_path_id=${pathId} ORDER BY q.id LIMIT ${updatedQuestionCount + 1}`.pipe(
+        Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PathQuestion))),
+      )
+
+    const changes = questions.map(({ questionId }, index): ChangedQuestion<WrittenQuestionId> => ({
+      questionId,
+      change: index < updatedQuestionCount ? updatedQuestion : newQuestion,
+    }))
+
+    if (!Arr.isReadonlyArrayNonEmpty(changes)) {
+      return
+    }
+
+    const [materialUpdate] =
+      yield* sql`INSERT INTO material_updates (qualification_path_id,run_id,changes_from,changes_until)
+ VALUES (${pathId},${crypto.randomUUID()},${DateTime.formatIso(DateTime.subtract(now, { days: 1 }))},${DateTime.formatIso(now)})
+ RETURNING id,changes_until`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(StartedMaterialUpdate)))
+
+    yield* sql`INSERT INTO material_update_written_questions ${sql.insert(
+      Arr.map(changes, ({ questionId, change }) => ({
+        materialUpdateId: materialUpdate.id,
+        questionId,
+        change,
+      })),
+    )}`
+
+    yield* Option.match(noticeCounts({ written: changes, oral: [] }, writtenExamAccess), {
+      onNone: () => Effect.void,
+      onSome: counts =>
+        notifyMaterialUpdate(
+          [userId],
+          { materialUpdateId: materialUpdate.id, qualificationPathId: pathId, ...counts },
+          materialUpdate.changesUntil,
+        ).pipe(Effect.provide(NotificationsRepositoryLive)),
+    })
+  },
+)
