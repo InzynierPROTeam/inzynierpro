@@ -5,6 +5,7 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import {
   DeclaredExamResult,
   ExamDifficulty,
@@ -21,6 +22,7 @@ import { SqlClient } from 'effect/sql'
 import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
 import { SubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
+import type { AppReport } from '~api/modules/submissions/domain/app-report.model.js'
 import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
 import type { RecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
@@ -37,6 +39,8 @@ type RecalledQuestionInsert = {
 }
 
 const InsertedSetRow = Schema.Tuple([Schema.Struct({ id: RecalledQuestionSetId })])
+
+const InsertedAppReportRow = Schema.Tuple([Schema.Struct({ id: AppReportId })])
 
 const ExamFeedbackRow = Schema.Struct({
   examSessionId: ExamSessionId,
@@ -135,6 +139,29 @@ export const SubmissionsRepositoryLive = Layer.effect(
             qualificationPathId: pathId,
             context,
             items,
+            status: receivedSubmission,
+            editorReply: Option.none(),
+            createdAt,
+          }
+
+          return added
+        },
+        Effect.mapError(cause => new SubmissionsWriteError({ cause })),
+      ),
+      addAppReport: Effect.fn('SubmissionsRepository.addAppReport')(
+        function* (userId, report, createdAt) {
+          const createdAtIso = DateTime.formatIso(createdAt)
+
+          const [{ id }] =
+            yield* sql`INSERT INTO app_reports (user_id,category,text,page_url,client_version,created_at) VALUES (${userId},${report.category},${report.text},${report.pageUrl},${report.clientVersion},${createdAtIso}) RETURNING id`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(InsertedAppReportRow)),
+            )
+
+          const added: AppReport = {
+            id,
+            category: report.category,
+            text: report.text,
+            pageUrl: report.pageUrl,
             status: receivedSubmission,
             editorReply: Option.none(),
             createdAt,

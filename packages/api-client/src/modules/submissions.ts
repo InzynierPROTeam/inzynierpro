@@ -4,6 +4,7 @@ import type {
   GetMySubmissionsEndpoint,
   ReportQuestionEndpoint,
   SaveExamFeedbackEndpoint,
+  SubmitAppReportEndpoint,
   SubmitRecalledQuestionSetEndpoint,
 } from '@inzpro/api-contracts/modules/submissions/api'
 import type { Effect } from 'effect'
@@ -33,6 +34,15 @@ export type SubmitRecalledQuestionSetRes = Effect.Success<
 export type SubmitRecalledQuestionSetError = Effect.Error<
   ReturnType<typeof submitRecalledQuestionSet>
 >
+
+export const submitAppReport = (req: SubmitAppReportRequest) =>
+  apiAction(api => api.Submissions.SubmitAppReport(req))
+
+export type SubmitAppReportRequest = InferEndpointRequest<typeof SubmitAppReportEndpoint>
+
+export type SubmitAppReportRes = Effect.Success<ReturnType<typeof submitAppReport>>
+
+export type SubmitAppReportError = Effect.Error<ReturnType<typeof submitAppReport>>
 
 export const getMySubmissions = (req: GetMySubmissionsRequest) =>
   apiAction(api => api.Submissions.GetMySubmissions(req))

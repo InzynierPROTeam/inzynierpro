@@ -7,6 +7,7 @@ import {
   DismissExamFeedbackPayload,
   ReportQuestionPayload,
   SaveExamFeedbackPayload,
+  SubmitAppReportPayload,
   SubmitRecalledQuestionSetPayload,
 } from '@inzpro/api-contracts/modules/submissions/requests'
 import { withHttpServer } from '@inzpro/testing/http'
@@ -20,6 +21,7 @@ import {
   getMySubmissions,
   reportQuestion,
   saveExamFeedback,
+  submitAppReport,
   submitRecalledQuestionSet,
 } from '~api-client/modules/submissions.js'
 
@@ -161,6 +163,48 @@ test('submitting a recalled set sends its context and items', () =>
     },
   ))
 
+const appReportPayload = {
+  category: 'idea',
+  text: 'Przydałby się tryb ciemny w czytniku.',
+  pageUrl: 'https://app.inzynierpro.pl/zrodla',
+  clientVersion: 'web-test',
+} satisfies typeof SubmitAppReportPayload.Encoded
+
+const appReport = {
+  type: 'app_report',
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6e',
+  category: appReportPayload.category,
+  text: appReportPayload.text,
+  pageUrl: appReportPayload.pageUrl,
+  status: 'received',
+  editorReply: null,
+  createdAt: '2026-12-02T11:00:00.000Z',
+}
+
+test('submitting an app report sends its category, text and context', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'POST',
+        '/api/v1/submissions/app-reports',
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+          expect(yield* request.json.pipe(Effect.orDie)).toEqual(appReportPayload)
+
+          return HttpServerResponse.jsonUnsafe(appReport)
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      expect(
+        await runApi(
+          submitAppReport({ payload: Schema.decodeSync(SubmitAppReportPayload)(appReportPayload) }),
+          httpClient,
+        ),
+      ).toEqual(appReport)
+    },
+  ))
+
 test('my submissions are read as a cursor page', () =>
   withHttpServer(
     [
@@ -168,14 +212,14 @@ test('my submissions are read as a cursor page', () =>
         'GET',
         '/api/v1/submissions/mine',
         HttpServerResponse.jsonUnsafe({
-          data: [recalledSet, submission],
+          data: [appReport, recalledSet, submission],
           meta: { hasMore: false },
         }),
       ),
     ],
     async ({ httpClient }) => {
       expect(await runApi(getMySubmissions({ query: {} }), httpClient)).toEqual({
-        data: [recalledSet, submission],
+        data: [appReport, recalledSet, submission],
         meta: { hasMore: false },
       })
     },

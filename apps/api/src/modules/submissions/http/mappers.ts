@@ -4,6 +4,7 @@ import type {
   SubmitRecalledQuestionSetPayload,
 } from '@inzpro/api-contracts/modules/submissions/requests'
 import type {
+  AppReportSubmission,
   ExamFeedback as ExamFeedbackDto,
   MySubmission,
   QuestionReportSubmission,
@@ -14,10 +15,12 @@ import {
   utcIsoDateTimeToDateTimeUtc,
 } from '@inzpro/domain/common/date-time'
 import {
+  appReportSubmission,
   questionReportSubmission,
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
-import { Option } from 'effect'
+import { Match, Option } from 'effect'
+import type { AppReport } from '~api/modules/submissions/domain/app-report.model.js'
 import type {
   ExamFeedback,
   ExamFeedbackAnswers,
@@ -97,10 +100,27 @@ export const toRecalledQuestionSetSubmissionDto = ({
   createdAt: dateTimeUtcToUtcIsoDateTime(set.createdAt),
 })
 
-export const toMySubmissionDto = (submission: ReportedSubmission): MySubmission =>
-  submission.type === questionReportSubmission
-    ? toQuestionReportSubmissionDto(submission.reported)
-    : toRecalledQuestionSetSubmissionDto(submission.reported)
+export const toAppReportSubmissionDto = (report: AppReport): AppReportSubmission => ({
+  type: appReportSubmission,
+  id: report.id,
+  category: report.category,
+  text: report.text,
+  pageUrl: report.pageUrl,
+  status: report.status,
+  editorReply: Option.getOrNull(report.editorReply),
+  createdAt: dateTimeUtcToUtcIsoDateTime(report.createdAt),
+})
+
+export const toMySubmissionDto = Match.type<ReportedSubmission>().pipe(
+  Match.withReturnType<MySubmission>(),
+  Match.discriminators('type')({
+    [questionReportSubmission]: submission => toQuestionReportSubmissionDto(submission.reported),
+    [recalledQuestionSetSubmission]: submission =>
+      toRecalledQuestionSetSubmissionDto(submission.reported),
+    [appReportSubmission]: submission => toAppReportSubmissionDto(submission.reported),
+  }),
+  Match.exhaustive,
+)
 
 export const fromExamFeedbackAnswersDto = (
   answers: ExamFeedbackAnswersDto,
