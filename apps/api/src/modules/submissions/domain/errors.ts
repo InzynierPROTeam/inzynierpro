@@ -21,3 +21,5 @@ export class RecalledQuestionSetSessionMissing extends Data.TaggedError(
 export class ExamFeedbackSessionNotCurrent extends Data.TaggedError(
   'ExamFeedbackSessionNotCurrent',
 ) {}
+
+export class SubmissionNotFound extends Data.TaggedError('SubmissionNotFound') {}

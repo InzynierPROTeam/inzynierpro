@@ -9,7 +9,11 @@ import {
 } from '@inzpro/ui/components/item'
 import { formatDate } from '@inzpro/utils/date'
 import type React from 'react'
-import { examPartLabels, wordingCertaintyLabels } from '~platform/features/submissions/utils'
+import {
+  examPartLabels,
+  submissionTypeLabels,
+  wordingCertaintyLabels,
+} from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
 import { SubmissionStatusBadge } from './SubmissionStatusBadge'
@@ -24,7 +28,7 @@ export const RecalledQuestionSetItem: React.FC<RecalledQuestionSetItemProps> = (
     variant="outline"
   >
     <ItemHeader>
-      <ItemTitle>Pytania z egzaminu</ItemTitle>
+      <ItemTitle>{submissionTypeLabels[recalledSet.type]}</ItemTitle>
       <SubmissionStatusBadge status={recalledSet.status} />
     </ItemHeader>
     <ItemContent>

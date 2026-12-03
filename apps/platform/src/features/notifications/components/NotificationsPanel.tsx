@@ -1,4 +1,8 @@
-import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
+import {
+  badgeEarnedNotification,
+  materialUpdateNotification,
+  reportResolvedNotification,
+} from '@inzpro/domain/modules/notifications/notification'
 import {
   notificationsInfiniteQueryOptions,
   unreadNotificationCountQueryOptions,
@@ -6,6 +10,7 @@ import {
 import { Button } from '@inzpro/ui/components/button'
 import { ItemGroup } from '@inzpro/ui/components/item'
 import { useQuery } from '@tanstack/react-query'
+import { Match } from 'effect'
 import { CheckCheck } from 'lucide-react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
@@ -18,6 +23,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { useMarkAllNotificationsRead } from '../hooks/useMarkAllNotificationsRead'
 import { BadgeNotificationItem } from './BadgeNotificationItem'
 import { MaterialUpdateNotificationItem } from './MaterialUpdateNotificationItem'
+import { ReportResolvedNotificationItem } from './ReportResolvedNotificationItem'
 
 export const NotificationsPanel = () => {
   const {
@@ -63,16 +69,27 @@ export const NotificationsPanel = () => {
                 {notifications.pages
                   .flatMap(page => page.data)
                   .map(notification =>
-                    notification.kind === badgeEarnedNotification ? (
-                      <BadgeNotificationItem
-                        key={notification.id}
-                        notification={notification}
-                      />
-                    ) : (
-                      <MaterialUpdateNotificationItem
-                        key={notification.id}
-                        notification={notification}
-                      />
+                    Match.value(notification).pipe(
+                      Match.discriminatorsExhaustive('kind')({
+                        [badgeEarnedNotification]: badge => (
+                          <BadgeNotificationItem
+                            key={badge.id}
+                            notification={badge}
+                          />
+                        ),
+                        [materialUpdateNotification]: materialUpdate => (
+                          <MaterialUpdateNotificationItem
+                            key={materialUpdate.id}
+                            notification={materialUpdate}
+                          />
+                        ),
+                        [reportResolvedNotification]: reportResolved => (
+                          <ReportResolvedNotificationItem
+                            key={reportResolved.id}
+                            notification={reportResolved}
+                          />
+                        ),
+                      }),
                     ),
                   )}
               </ItemGroup>

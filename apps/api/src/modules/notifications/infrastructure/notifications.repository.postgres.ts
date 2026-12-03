@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { Array as Arr, DateTime, Effect, Layer } from 'effect'
+import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
+import { Array as Arr, DateTime, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
 import { NotificationsWriteError } from '../application/errors.js'
@@ -13,6 +14,18 @@ type NotificationInsert = {
   readonly createdAt: string
 }
 
+const storedPayload = (notification: NewNotification) => {
+  if (notification.kind === reportResolvedNotification) {
+    const { editorReply, ...submission } = notification.submission
+
+    return { submission: { ...submission, editorReply: Option.getOrNull(editorReply) } }
+  }
+
+  const { kind: _kind, ...payload } = notification
+
+  return payload
+}
+
 export const NotificationsRepositoryLive = Layer.effect(
   NotificationsRepository,
   Effect.gen(function* () {
@@ -20,22 +33,22 @@ export const NotificationsRepositoryLive = Layer.effect(
 
     return NotificationsRepository.of({
       add: Effect.fn('NotificationsRepository.add')(
-        function* (userId, { kind, ...payload }, createdAt) {
-          const content = JSON.stringify(payload)
+        function* (userId, notification, createdAt) {
+          const content = JSON.stringify(storedPayload(notification))
           const created = DateTime.formatIso(createdAt)
 
-          yield* sql`INSERT INTO notifications (user_id,kind,payload,created_at) VALUES (${userId},${kind},${content}::jsonb,${created})`
+          yield* sql`INSERT INTO notifications (user_id,kind,payload,created_at) VALUES (${userId},${notification.kind},${content}::jsonb,${created})`
         },
         Effect.mapError(cause => new NotificationsWriteError({ cause })),
       ),
       addToEach: Effect.fn('NotificationsRepository.addToEach')(
-        function* (userIds, { kind, ...payload }, createdAt) {
-          const content = JSON.stringify(payload)
+        function* (userIds, notification, createdAt) {
+          const content = JSON.stringify(storedPayload(notification))
           const created = DateTime.formatIso(createdAt)
 
           const rows: ReadonlyArray<NotificationInsert> = userIds.map(userId => ({
             userId,
-            kind,
+            kind: notification.kind,
             payload: content,
             createdAt: created,
           }))

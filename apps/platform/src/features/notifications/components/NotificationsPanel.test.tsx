@@ -34,6 +34,15 @@ type StoredNotification = {
         readonly withdrawnQuestionCount: number
       }
     }
+  | {
+      readonly kind: 'report_resolved'
+      readonly submission: {
+        readonly type: string
+        readonly id: string
+        readonly status: string
+        readonly editorReply: string | null
+      }
+    }
 )
 
 const readTime = '2026-12-03T10:00:00.000Z'
@@ -216,5 +225,67 @@ test('a material update notice names only the kinds of change it has', async () 
 
   await vi.waitFor(() =>
     expect(container.textContent).toContain('Na Twojej ścieżce: 1 nowe pytanie, 5 wycofanych'),
+  )
+})
+
+const reportResolvedNotification = {
+  kind: 'report_resolved' as const,
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b74',
+  submission: {
+    type: 'app_report',
+    id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b75',
+    status: 'resolved',
+    editorReply: 'Poprawiliśmy układ sesji na małych ekranach.',
+  },
+  createdAt: '2026-12-03T06:00:00.000Z',
+  readAt: null,
+}
+
+const linksNamed = (name: string) =>
+  [...container.querySelectorAll('a')].filter(link => link.textContent === name)
+
+test('a resolved report notice shows the outcome and the editor reply and links to My reports', async () => {
+  notifications = [reportResolvedNotification]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Zgłoszenie rozwiązane'))
+  expect(container.textContent).toContain('Zgłoszenie problemu lub pomysłu')
+  expect(container.textContent).toContain(
+    'Odpowiedź redakcji: Poprawiliśmy układ sesji na małych ekranach.',
+  )
+  expect(linksNamed('Zobacz w Moich zgłoszeniach')[0]?.getAttribute('href')).toBe(
+    '/profil#moje-zgloszenia',
+  )
+})
+
+test('a rejected report notice without a reply shows only the outcome', async () => {
+  notifications = [
+    {
+      ...reportResolvedNotification,
+      submission: {
+        type: 'question_report',
+        id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b76',
+        status: 'rejected',
+        editorReply: null,
+      },
+    },
+  ]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Zgłoszenie odrzucone'))
+  expect(container.textContent).toContain('Zgłoszenie błędu pytania')
+  expect(container.textContent).not.toContain('Odpowiedź redakcji')
+})
+
+test('opening a resolved report notice marks it read', async () => {
+  notifications = [reportResolvedNotification]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(linksNamed('Zobacz w Moich zgłoszeniach')).toHaveLength(1))
+
+  await act(async () => linksNamed('Zobacz w Moich zgłoszeniach')[0]!.click())
+
+  await vi.waitFor(() =>
+    expect(writes).toEqual(['/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b74/read']),
   )
 })

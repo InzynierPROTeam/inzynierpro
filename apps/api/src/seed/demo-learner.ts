@@ -19,7 +19,7 @@ import { seedDemoAppReports } from './app-reports.js'
 import { catalogueId } from './catalogue-id.js'
 import { seedDemoWrittenExamFeedback } from './exam-feedback.js'
 import { seedDemoMaterialUpdateNotice } from './material-updates.js'
-import { seedDemoBadgeNotifications } from './notifications.js'
+import { seedDemoBadgeNotifications, seedDemoReportResolvedNotifications } from './notifications.js'
 import { seedDemoQuestionReports } from './question-reports.js'
 import { seedLearnerXp } from './ranked-learners.js'
 import { seedDemoRecalledQuestionSet } from './recalled-question-sets.js'
@@ -261,6 +261,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
     badges: [firstFinishedSessionBadge],
   })
   yield* seedDemoBadgeNotifications(userId)
+  yield* seedDemoReportResolvedNotifications(userId)
   yield* seedDemoMaterialUpdateNotice(
     userId,
     yield* Schema.decodeEffect(QualificationPathId)(writtenPath),

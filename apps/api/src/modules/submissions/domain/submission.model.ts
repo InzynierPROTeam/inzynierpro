@@ -1,8 +1,14 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
+import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
+import type { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type {
   appReportSubmission,
   questionReportSubmission,
   recalledQuestionSetSubmission,
+  SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
+import type { Option } from 'effect'
 
 import type { AppReport } from './app-report.model.js'
 import type { QuestionReport, ReportedQuestionReport } from './question-report.model.js'
@@ -23,3 +29,13 @@ export type ReportedSubmission =
       readonly reported: ReportedRecalledQuestionSet
     }
   | { readonly type: typeof appReportSubmission; readonly reported: AppReport }
+
+export type SubmissionReference =
+  | { readonly type: typeof questionReportSubmission; readonly id: QuestionReportId }
+  | { readonly type: typeof recalledQuestionSetSubmission; readonly id: RecalledQuestionSetId }
+  | { readonly type: typeof appReportSubmission; readonly id: AppReportId }
+
+export type LockedSubmission = {
+  readonly authorId: Option.Option<UserId>
+  readonly status: SubmissionStatus
+}

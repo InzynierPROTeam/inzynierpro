@@ -16,6 +16,12 @@ export const SubmissionStatus = Schema.Literals(submissionStatusValues)
 
 export type SubmissionStatus = typeof SubmissionStatus.Type
 
+export const submissionResolutionValues = [resolvedSubmission, rejectedSubmission] as const
+
+export const SubmissionResolution = Schema.Literals(submissionResolutionValues)
+
+export type SubmissionResolution = typeof SubmissionResolution.Type
+
 export const questionReportSubmission = 'question_report'
 export const recalledQuestionSetSubmission = 'recalled_question_set'
 export const appReportSubmission = 'app_report'

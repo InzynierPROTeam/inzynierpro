@@ -16,6 +16,7 @@ import {
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
 import { RecalledQuestionSetDialog } from '~platform/features/submissions/components/recalled-question-set/RecalledQuestionSetDialog'
+import { mySubmissionsHash } from '~platform/features/submissions/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { profileRouteApi } from '../utils'
@@ -29,6 +30,7 @@ export const ProfileReportsSection = () => {
 
   return (
     <section
+      id={mySubmissionsHash}
       aria-labelledby="profile-reports-title"
       className="app-layout-section gap-12"
     >

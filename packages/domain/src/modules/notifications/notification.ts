@@ -7,6 +7,7 @@ export type NotificationId = typeof NotificationId.Type
 
 export const badgeEarnedNotification = 'badge_earned'
 export const materialUpdateNotification = 'material_update'
+export const reportResolvedNotification = 'report_resolved'
 
 export const UnreadNotificationCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).pipe(
   Schema.brand('UnreadNotificationCount'),
