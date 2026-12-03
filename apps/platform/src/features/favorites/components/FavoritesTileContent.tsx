@@ -76,7 +76,7 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
           nativeButton={false}
           render={
             <Link
-              to="/nauka/ulubione"
+              to="/nauka/ulubione/start"
               search={{ 'akt-prawny': preview.document?.id }}
             />
           }

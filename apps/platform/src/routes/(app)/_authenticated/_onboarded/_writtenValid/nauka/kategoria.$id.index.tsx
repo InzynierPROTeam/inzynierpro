@@ -11,7 +11,7 @@ import { LearningCategoryPage } from '~platform/features/written/LearningCategor
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id',
+  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/',
 )({
   params: {
     parse: params => ({ id: Schema.decodeSync(ReferenceDocumentId)(params.id) }),

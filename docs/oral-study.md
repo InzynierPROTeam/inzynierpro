@@ -18,7 +18,9 @@ The `protect_published_oral_revision` trigger enforces ADR-0003: a draft may be 
 
 `GET /oral` returns a cursor page of the path's oral categories in the path's category order. A category is listed when it has at least one question assigned to the path whose current revision is published and not withdrawn; `availableQuestionCount` counts those questions and `completedQuestionCount` those covered in the learner's current oral round.
 
-`/ustny` lists the categories with their counts and progress, each linking to its session preview, and keeps the empty state when the path has none.
+`GET /oral/categories/:categoryId` returns one such category with its counts, or `oral_category_not_found` when it is not available on the path.
+
+`/ustny` mirrors `/nauka`: tiles continuing the latest session and linking to the favourites and notes pages, then the categories with their counts and progress, each linking to its category page, and the empty state when the path has none. `/ustny/kategoria/$id` shows the category's summary with tiles for its regular session, its review and links to its favourites and notes.
 
 ## Oral rounds
 
@@ -104,13 +106,13 @@ The preview offers ten questions or the due count if smaller, and allows any cou
 
 Reviews reuse oral self-assessment, withdrawal, resume, ending and summary endpoints. Their answers record `review` learning events and update oral SRS under its existing study-day policy, without writing coverage or advancing the oral round.
 
-The Start screen has a separate oral Reviews tile with due count or the next due time, or an action resuming its unfinished whole-path review. Each oral category links to `/ustny/powtorka?kategoria=...`. The preview preserves the category and question count in the URL, resumes an existing review and shows the next due time when empty. Sessions and summaries use the existing oral routes; a whole-path session is labelled „Wszystkie kategorie”. Review queries live in `studyKeys.oralProgress`, so self-assessment refreshes their queue and continuation state.
+The Start screen has a separate oral Reviews tile with due count or the next due time, or an action resuming its unfinished whole-path review. The review tile of an oral category page links to `/ustny/powtorka?kategoria=...`. The preview preserves the category and question count in the URL, resumes an existing review and shows the next due time when empty. Sessions and summaries use the existing oral routes; a whole-path session is labelled „Wszystkie kategorie”. Review queries live in `studyKeys.oralProgress`, so self-assessment refreshes their queue and continuation state.
 
 ## Favourites and private notes
 
 Oral favourites and notes are separate from their written equivalents, keyed by account and stable oral question identity, and shared across paths. The question controls remain available before and after self-assessment, including questions opened from summary results.
 
-The oral Favourites tile on Start resumes the single unfinished favourites session for the path. With no favourites it explains how to mark a question and creates no session. `/ustny/ulubione` previews the currently published, non-withdrawn favourites in the path's category order, then by position within the category. Sessions default to ten questions (all when fewer), allow a count within the available scope, and pin their questions and revisions at creation. Unmarking a question leaves that set intact. Self-assessments produce `favourites` learning events and update oral SRS without changing coverage. The summary returns to regular study.
+The oral Favourites tile on Start resumes the single unfinished favourites session for the path. With no favourites it explains how to mark a question and creates no session. `/ustny/ulubione/start` previews the currently published, non-withdrawn favourites in the path's category order, then by position within the category. A favourites session always covers the whole path, so `/ustny/ulubione` shows its tile above the list of the path's favourites, while `/ustny/kategoria/$id/ulubione` shows only the category's list. `/ustny/notatki` and `/ustny/kategoria/$id/notatki` list notes as the written pages do. Sessions default to ten questions (all when fewer), allow a count within the available scope, and pin their questions and revisions at creation. Unmarking a question leaves that set intact. Self-assessments produce `favourites` learning events and update oral SRS without changing coverage. The summary returns to regular study.
 
 Each oral question can have one private plain-text note of at most 2000 characters. Saving records the currently published revision; subsequent reads compare substantive revision identities with the current question, including when reading an older pinned session. Cosmetic revisions retain the note without a warning. A substantive revision displays the earlier-wording notice until the next edit. Clearing removes the note across paths. Reading or editing an oral note never records assistance or learning evidence. Note write failures retain only the technical error kind, so SQL parameters and note contents cannot reach telemetry.
 

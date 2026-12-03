@@ -1,4 +1,3 @@
-import type { GetDocumentRes } from '@inzpro/api-client/modules/written-study'
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import {
@@ -18,30 +17,35 @@ import {
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import type React from 'react'
 
-type CategorySummaryCardProps = { document: GetDocumentRes['document'] }
+type CategorySummaryCardProps = {
+  title: string
+  description: string
+  completedQuestionCount: number
+  availableQuestionCount: number
+}
 
-export const CategorySummaryCard: React.FC<CategorySummaryCardProps> = ({ document }) => (
+export const CategorySummaryCard: React.FC<CategorySummaryCardProps> = ({
+  title,
+  description,
+  completedQuestionCount,
+  availableQuestionCount,
+}) => (
   <Card className="@container min-w-0 flex-2">
     <CardHeader>
       <CardTitle>
-        <h1>{document.title}</h1>
+        <h1>{title}</h1>
       </CardTitle>
-      <CardDescription>Pytania do egzaminu pisemnego</CardDescription>
+      <CardDescription>{description}</CardDescription>
     </CardHeader>
     <CardContent>
       <ItemGroup
         render={<dl />}
         className="grid grid-cols-3 gap-4 @max-sm:grid-cols-1"
       >
-        <SummaryStat label="Ukończone">{document.completedQuestionCount}</SummaryStat>
-        <SummaryStat label="Wszystkie">{document.availableQuestionCount}</SummaryStat>
+        <SummaryStat label="Ukończone">{completedQuestionCount}</SummaryStat>
+        <SummaryStat label="Wszystkie">{availableQuestionCount}</SummaryStat>
         <SummaryStat label="Postęp">
-          {ratioToPercent(
-            calculateCompletionRatio(
-              document.completedQuestionCount,
-              document.availableQuestionCount,
-            ),
-          )}
+          {ratioToPercent(calculateCompletionRatio(completedQuestionCount, availableQuestionCount))}
           %
         </SummaryStat>
       </ItemGroup>
