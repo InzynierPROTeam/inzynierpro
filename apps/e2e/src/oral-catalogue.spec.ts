@@ -15,7 +15,12 @@ test.describe('a path with seeded oral material', () => {
       'Warunki techniczne w projektowaniu',
     ]
 
-    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(categories)
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+      'Kontynuuj naukę',
+      'Ulubione pytania ustne',
+      'Notatki',
+      ...categories,
+    ])
     await expect(page.getByText('Ukończone: 0 / 4 pytań')).toHaveCount(categories.length)
 
     for (const category of categories) {

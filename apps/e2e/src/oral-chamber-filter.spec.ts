@@ -15,6 +15,8 @@ test.use({
 const openCategoryPreview = async (page: Page) => {
   await page.goto('/ustny')
   await page.getByRole('link', { name: new RegExp(category) }).click()
+  await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki ustnej' })).toBeVisible()
 }
 

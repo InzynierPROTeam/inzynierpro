@@ -15,6 +15,8 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
     .getByRole('region', { name: 'Proces inwestycyjny i pozwolenie na budowę', exact: true })
     .getByRole('link')
     .click()
+  await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję', exact: true }).click()
   await page.getByRole('button', { name: 'Dodaj do ulubionych' }).click()
   await expect(page.getByRole('button', { name: 'Usuń z ulubionych' })).toHaveAttribute(

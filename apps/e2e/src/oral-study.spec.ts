@@ -10,6 +10,8 @@ test('a learner studies an oral category with the answer revealed and sees their
 }) => {
   await page.goto('/ustny')
   await page.getByRole('link', { name: new RegExp(category) }).click()
+  await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
 
   await expect(page).toHaveURL(/\/ustny\/start/)
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki ustnej' })).toBeVisible()
@@ -73,6 +75,8 @@ test('a learner studies an oral category with the answer revealed and sees their
 test('the start page continues an unfinished oral session', async ({ onboarded: { page } }) => {
   await page.goto(`/ustny`)
   await page.getByRole('link', { name: new RegExp(category) }).click()
+  await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   await page

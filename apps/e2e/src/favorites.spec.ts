@@ -28,6 +28,14 @@ test('a learner marks a favourite, completes a favourites session and sees its s
   await expect(page.getByRole('region', { name: 'Ulubione z kategorii' })).toContainText(
     'Ulubione pytania: 1',
   )
+  await page
+    .getByRole('region', { name: 'Ulubione z kategorii' })
+    .getByRole('button', { name: 'Zobacz ulubione' })
+    .click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ulubione z kategorii' })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Lista ulubionych' }).getByRole('listitem'),
+  ).toHaveCount(1)
 
   await page.goto('/start')
   await expect(favoritesTile).toContainText('Ulubione pytania: 1')
