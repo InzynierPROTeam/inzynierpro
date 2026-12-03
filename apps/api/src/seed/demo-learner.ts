@@ -15,6 +15,7 @@ import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { qualifiesStudyDay, streakRecordOf } from '~api/modules/streak/domain/streak.rules.js'
 
+import { seedDemoAppReports } from './app-reports.js'
 import { catalogueId } from './catalogue-id.js'
 import { seedDemoWrittenExamFeedback } from './exam-feedback.js'
 import { seedDemoQuestionReports } from './question-reports.js'
@@ -238,6 +239,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedStreakHistory(userId, now)
   yield* seedDemoQuestionReports(userId, now, { written: writtenPath, oral: oralPath })
   yield* seedDemoRecalledQuestionSet(userId, now, { oralPath, examSession: demoExamSession })
+  yield* seedDemoAppReports(userId, now)
   yield* seedDemoWrittenExamFeedback(userId, {
     writtenPath,
     examSession: recentEngineersExamSession,
