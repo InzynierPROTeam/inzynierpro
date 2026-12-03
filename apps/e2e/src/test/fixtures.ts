@@ -24,7 +24,10 @@ export const smallPathConfiguration = {
   oralExamDate: null,
 } satisfies typeof CompleteOnboardingPayload.Encoded
 
-export const uniqueEmail = (label: string) => `e2e-${label}-${crypto.randomUUID()}@example.com`
+export const materialUpdateEmailDomain = 'material-updates.example.com'
+
+export const uniqueEmail = (label: string, domain = 'example.com') =>
+  `e2e-${label}-${crypto.randomUUID()}@${domain}`
 
 const uniqueAddress = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 255)).join('.')}`
 
@@ -66,12 +69,14 @@ const shareSession = (page: Page, jar: CookieJar) =>
 export const test = base.extend<{
   pathConfiguration: typeof CompleteOnboardingPayload.Encoded
   accessScope: typeof CompleteOnboardingPayload.Encoded.accessScope
+  emailDomain: string
   visitor: Page
   signedIn: SignedInPage
   onboarded: SignedInPage
 }>({
   pathConfiguration: [technicalConfiguration, { option: true }],
   accessScope: ['both', { option: true }],
+  emailDomain: ['example.com', { option: true }],
   visitor: async ({ page }, use) => {
     const address = uniqueAddress()
 
@@ -90,8 +95,8 @@ export const test = base.extend<{
     await shareSession(visitor, await signInThroughApi(email))
     await use({ page: visitor, account: { email } })
   },
-  onboarded: async ({ visitor, pathConfiguration, accessScope }, use) => {
-    const email = uniqueEmail('onboarded')
+  onboarded: async ({ visitor, pathConfiguration, accessScope, emailDomain }, use) => {
+    const email = uniqueEmail('onboarded', emailDomain)
     const jar = await signInThroughApi(email)
 
     const response = await jar.fetch(`${apiUrl}/api/v1/preparation/onboarding`, {
