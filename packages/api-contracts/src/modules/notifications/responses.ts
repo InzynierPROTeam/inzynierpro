@@ -6,9 +6,20 @@ import {
   badgeEarnedNotification,
   materialUpdateNotification,
   NotificationId,
+  reportResolvedNotification,
   UnreadNotificationCount,
 } from '@inzpro/domain/modules/notifications/notification'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
+import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
+import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  appReportSubmission,
+  EditorReply,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  SubmissionResolution,
+} from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
@@ -38,7 +49,47 @@ export const MaterialUpdateNotification = Schema.Struct({
 
 export type MaterialUpdateNotification = typeof MaterialUpdateNotification.Type
 
-export const Notification = Schema.Union([BadgeEarnedNotification, MaterialUpdateNotification])
+const submissionResolutionFields = {
+  status: SubmissionResolution,
+  editorReply: Schema.NullOr(EditorReply),
+}
+
+export const ResolvedSubmission = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal(questionReportSubmission),
+    id: QuestionReportId,
+    ...submissionResolutionFields,
+  }),
+  Schema.Struct({
+    type: Schema.Literal(recalledQuestionSetSubmission),
+    id: RecalledQuestionSetId,
+    ...submissionResolutionFields,
+  }),
+  Schema.Struct({
+    type: Schema.Literal(appReportSubmission),
+    id: AppReportId,
+    ...submissionResolutionFields,
+  }),
+])
+
+export type ResolvedSubmission = typeof ResolvedSubmission.Type
+
+export const ReportResolvedNotification = Schema.Struct({
+  kind: Schema.Literal(reportResolvedNotification),
+  id: NotificationId,
+  // CONTRACT: Status and editor reply as of the resolution that raised this notification.
+  submission: ResolvedSubmission,
+  createdAt: UtcIsoDateTime,
+  readAt: Schema.NullOr(UtcIsoDateTime),
+})
+
+export type ReportResolvedNotification = typeof ReportResolvedNotification.Type
+
+export const Notification = Schema.Union([
+  BadgeEarnedNotification,
+  MaterialUpdateNotification,
+  ReportResolvedNotification,
+])
 
 export type Notification = typeof Notification.Type
 
