@@ -3,6 +3,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Context, type Effect, type Option } from 'effect'
 import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
 import type {
+  PathLearner,
   UserExamGoal,
   UserQualificationPath,
 } from '~api/modules/preparation/domain/preparation.model.js'
@@ -24,6 +25,11 @@ export class PreparationReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<Option.Option<UserQualificationPath>, PreparationReadError>
+    readonly activeLearners: (
+      pathId: QualificationPathId,
+      after: Option.Option<UserId>,
+      limit: number,
+    ) => Effect.Effect<ReadonlyArray<PathLearner>, PreparationReadError>
     readonly goals: (
       userId: UserId,
       pathId: QualificationPathId,

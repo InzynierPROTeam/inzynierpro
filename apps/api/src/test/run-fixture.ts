@@ -17,6 +17,10 @@ import {
   ReviewScheduler,
   ReviewSchedulerLive,
 } from '~api/modules/learning/application/review-scheduler.service.js'
+import { MaterialUpdateReader } from '~api/modules/material-updates/application/material-update.reader.js'
+import { MaterialUpdateRepository } from '~api/modules/material-updates/application/material-update.repository.js'
+import { MaterialUpdateReaderLive } from '~api/modules/material-updates/infrastructure/material-update.reader.postgres.js'
+import { MaterialUpdateRepositoryLive } from '~api/modules/material-updates/infrastructure/material-update.repository.postgres.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
@@ -70,6 +74,8 @@ const fixturesLayer = Layer.mergeAll(
   XpReaderLive,
   XpRepositoryLive,
   NotificationsRepositoryLive,
+  MaterialUpdateReaderLive,
+  MaterialUpdateRepositoryLive,
   SubmissionsRepositoryLive,
   fileStorageS3LayerFromConfig,
 ).pipe(Layer.provide(databaseLayerFromConfig))
@@ -94,6 +100,8 @@ export const runFixture = <A, E>(
     | XpReader
     | XpRepository
     | NotificationsRepository
+    | MaterialUpdateReader
+    | MaterialUpdateRepository
     | PreparationReader
     | PreparationRepository
     | ReviewScheduler

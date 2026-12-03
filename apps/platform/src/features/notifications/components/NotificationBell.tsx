@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from '@inzpro/ui/components/popover'
 import { useQuery } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -21,9 +22,10 @@ export const NotificationBell = () => {
 
   const { data } = useQuery(unreadNotificationCountQueryOptions(apiHttpClient, user.id))
   const unreadCount = data?.unreadCount ?? 0
+  const pathname = useLocation({ select: location => location.pathname })
 
   return (
-    <Popover>
+    <Popover key={pathname}>
       <PopoverTrigger
         render={
           <Button

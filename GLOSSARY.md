@@ -201,6 +201,9 @@ A one-off account achievement, such as a streak length or a first passed mock ex
 **Notification** (UI: _powiadomienie_):
 An in-app message to one account in the notification centre (UI: _powiadomienia_), such as a badge earned, unread until the learner marks it read. It is deleted with the account and kept by a path reset.
 
+**MaterialUpdate** (UI: _aktualizacja materiału_):
+The questions of one path that changed since the previous daily run: substantively revised, newly published or withdrawn, never cosmetic revisions. Each learner with an active assignment of the path gets one grouped notice of it, counting only the exam parts in their scope; it never blocks study.
+
 **Ranking** (UI: _ranking_):
 The order of users by XP earned in a period: this week, this month, an exam session or all time. Private profiles keep their rows.
 

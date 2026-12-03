@@ -29,6 +29,7 @@ import { Route as appAuthenticatedUzytkownikUserIdRouteImport } from './routes/(
 import { Route as publicLayoutNotauthenticatedIndexRouteImport } from './routes/(public)/_layout/_notauthenticated/index'
 import { Route as publicLayoutNotauthenticatedLogowanieRouteImport } from './routes/(public)/_layout/_notauthenticated/logowanie'
 import { Route as publicLayoutNotauthenticatedZweryfikujOtpRouteImport } from './routes/(public)/_layout/_notauthenticated/zweryfikuj-otp'
+import { Route as appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRouteImport } from './routes/(app)/_authenticated/_onboarded/aktualizacje.$materialUpdateId'
 import { Route as appAuthenticatedOnboardedZrodlaIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/zrodla/index'
 import { Route as appAuthenticatedOnboardedZrodlaCodeRouteImport } from './routes/(app)/_authenticated/_onboarded/zrodla/$code'
 import { Route as appAuthenticatedOnboardedZrodlaPakietRouteImport } from './routes/(app)/_authenticated/_onboarded/zrodla/pakiet'
@@ -160,6 +161,12 @@ const publicLayoutNotauthenticatedZweryfikujOtpRoute =
     id: '/zweryfikuj-otp',
     path: '/zweryfikuj-otp',
     getParentRoute: () => publicLayoutNotauthenticatedRoute,
+  } as any)
+const appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute =
+  appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRouteImport.update({
+    id: '/aktualizacje/$materialUpdateId',
+    path: '/aktualizacje/$materialUpdateId',
+    getParentRoute: () => appAuthenticatedOnboardedRoute,
   } as any)
 const appAuthenticatedOnboardedZrodlaIndexRoute =
   appAuthenticatedOnboardedZrodlaIndexRouteImport.update({
@@ -323,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
   '/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
+  '/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
   '/zrodla/pakiet': typeof appAuthenticatedOnboardedZrodlaPakietRoute
   '/zrodla/': typeof appAuthenticatedOnboardedZrodlaIndexRoute
@@ -361,6 +369,7 @@ export interface FileRoutesByTo {
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
   '/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
+  '/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
   '/zrodla/pakiet': typeof appAuthenticatedOnboardedZrodlaPakietRoute
   '/zrodla': typeof appAuthenticatedOnboardedZrodlaIndexRoute
@@ -406,6 +415,7 @@ export interface FileRoutesById {
   '/(public)/_layout/_notauthenticated/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/(public)/_layout/_notauthenticated/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
   '/(public)/_layout/_notauthenticated/': typeof publicLayoutNotauthenticatedIndexRoute
+  '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/(app)/_authenticated/_onboarded/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
   '/(app)/_authenticated/_onboarded/zrodla/pakiet': typeof appAuthenticatedOnboardedZrodlaPakietRoute
   '/(app)/_authenticated/_onboarded/zrodla/': typeof appAuthenticatedOnboardedZrodlaIndexRoute
@@ -446,6 +456,7 @@ export interface FileRouteTypes {
     | '/uzytkownik/$userId'
     | '/logowanie'
     | '/zweryfikuj-otp'
+    | '/aktualizacje/$materialUpdateId'
     | '/zrodla/$code'
     | '/zrodla/pakiet'
     | '/zrodla/'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/uzytkownik/$userId'
     | '/logowanie'
     | '/zweryfikuj-otp'
+    | '/aktualizacje/$materialUpdateId'
     | '/zrodla/$code'
     | '/zrodla/pakiet'
     | '/zrodla'
@@ -528,6 +540,7 @@ export interface FileRouteTypes {
     | '/(public)/_layout/_notauthenticated/logowanie'
     | '/(public)/_layout/_notauthenticated/zweryfikuj-otp'
     | '/(public)/_layout/_notauthenticated/'
+    | '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId'
     | '/(app)/_authenticated/_onboarded/zrodla/$code'
     | '/(app)/_authenticated/_onboarded/zrodla/pakiet'
     | '/(app)/_authenticated/_onboarded/zrodla/'
@@ -699,6 +712,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/zweryfikuj-otp'
       preLoaderRoute: typeof publicLayoutNotauthenticatedZweryfikujOtpRouteImport
       parentRoute: typeof publicLayoutNotauthenticatedRoute
+    }
+    '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId': {
+      id: '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId'
+      path: '/aktualizacje/$materialUpdateId'
+      fullPath: '/aktualizacje/$materialUpdateId'
+      preLoaderRoute: typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRouteImport
+      parentRoute: typeof appAuthenticatedOnboardedRoute
     }
     '/(app)/_authenticated/_onboarded/zrodla/': {
       id: '/(app)/_authenticated/_onboarded/zrodla/'
@@ -947,6 +967,7 @@ interface appAuthenticatedOnboardedRouteChildren {
   appAuthenticatedOnboardedRankingRoute: typeof appAuthenticatedOnboardedRankingRoute
   appAuthenticatedOnboardedRozszerzDostepRoute: typeof appAuthenticatedOnboardedRozszerzDostepRoute
   appAuthenticatedOnboardedStartRoute: typeof appAuthenticatedOnboardedStartRoute
+  appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute: typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   appAuthenticatedOnboardedZrodlaCodeRoute: typeof appAuthenticatedOnboardedZrodlaCodeRoute
   appAuthenticatedOnboardedZrodlaPakietRoute: typeof appAuthenticatedOnboardedZrodlaPakietRoute
   appAuthenticatedOnboardedZrodlaIndexRoute: typeof appAuthenticatedOnboardedZrodlaIndexRoute
@@ -969,6 +990,8 @@ const appAuthenticatedOnboardedRouteChildren: appAuthenticatedOnboardedRouteChil
     appAuthenticatedOnboardedRozszerzDostepRoute:
       appAuthenticatedOnboardedRozszerzDostepRoute,
     appAuthenticatedOnboardedStartRoute: appAuthenticatedOnboardedStartRoute,
+    appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute:
+      appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute,
     appAuthenticatedOnboardedZrodlaCodeRoute:
       appAuthenticatedOnboardedZrodlaCodeRoute,
     appAuthenticatedOnboardedZrodlaPakietRoute:

@@ -1,6 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
@@ -52,4 +53,9 @@ export type GoalChange = {
   readonly examSessionId: ExamSessionId
   readonly oralExamDate: Option.Option<DateTime.Utc>
   readonly expectedVersion: UserExamGoalVersion
+}
+
+export type PathLearner = {
+  readonly userId: UserId
+  readonly accessScope: ExamAccessScope
 }

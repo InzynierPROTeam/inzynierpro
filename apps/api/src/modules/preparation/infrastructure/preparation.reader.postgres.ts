@@ -5,6 +5,7 @@ import {
 } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
@@ -65,6 +66,8 @@ const AssignmentRow = Schema.Struct({
   districtChamberName: Schema.NullOr(Schema.NonEmptyString),
   districtChamberShortName: Schema.NullOr(Schema.NonEmptyString),
 })
+
+const PathLearnerRow = Schema.Struct({ userId: UserId, accessScope: ExamAccessScope })
 
 const AssignmentPageRow = Schema.Struct({ ...AssignmentRow.fields, updatedAt: DateTimeUtc })
 
@@ -189,6 +192,19 @@ export const PreparationReaderLive = Layer.effect(
           const data = yield* Schema.decodeUnknownEffect(Schema.Array(AssignmentRow))(rows)
 
           return Option.map(Option.fromNullishOr(data[0]), assignmentFromRow)
+        },
+        Effect.mapError(cause => new PreparationReadError({ cause })),
+      ),
+      activeLearners: Effect.fn('PreparationReader.activeLearners')(
+        function* (pathId, after, limit) {
+          const afterUser = Option.match(after, {
+            onNone: () => sql``,
+            onSome: userId => sql`AND user_id>${userId}`,
+          })
+
+          return yield* sql`SELECT user_id,access_scope FROM user_qualification_paths WHERE qualification_path_id=${pathId} AND archived_at IS NULL ${afterUser} ORDER BY user_id LIMIT ${limit}`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PathLearnerRow))),
+          )
         },
         Effect.mapError(cause => new PreparationReadError({ cause })),
       ),

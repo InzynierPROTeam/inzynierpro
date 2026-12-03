@@ -4,6 +4,7 @@ import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
 import { SourcesApi } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
+import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
 import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
@@ -35,4 +36,5 @@ export class V1Api extends HttpApi.make('v1')
   .add(QualificationProcessApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)
+  .add(MaterialUpdatesApi)
   .prefix('/v1') {}
