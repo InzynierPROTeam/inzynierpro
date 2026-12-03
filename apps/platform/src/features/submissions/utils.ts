@@ -5,6 +5,7 @@ import type {
 } from '@inzpro/api-contracts/modules/preparation/responses'
 import type {
   ExamFeedback,
+  MySubmission,
   PathExamFeedbackResponse,
 } from '@inzpro/api-contracts/modules/submissions/responses'
 import {
@@ -55,10 +56,14 @@ import {
   type WordingCertainty,
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
+  appReportSubmission,
   inReviewSubmission,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
   receivedSubmission,
   rejectedSubmission,
   resolvedSubmission,
+  type SubmissionResolution,
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
@@ -102,6 +107,19 @@ export const submissionStatusLabels = {
   [resolvedSubmission]: 'Rozwiązane',
   [rejectedSubmission]: 'Odrzucone',
 } satisfies Record<SubmissionStatus, string>
+
+export const submissionTypeLabels = {
+  [questionReportSubmission]: 'Zgłoszenie błędu pytania',
+  [recalledQuestionSetSubmission]: 'Pytania z egzaminu',
+  [appReportSubmission]: 'Zgłoszenie problemu lub pomysłu',
+} satisfies Record<MySubmission['type'], string>
+
+export const submissionResolutionTitles = {
+  [resolvedSubmission]: 'Zgłoszenie rozwiązane',
+  [rejectedSubmission]: 'Zgłoszenie odrzucone',
+} satisfies Record<SubmissionResolution, string>
+
+export const mySubmissionsHash = 'moje-zgloszenia'
 
 export const submissionStatusBadgeVariants = {
   [receivedSubmission]: 'outline',
