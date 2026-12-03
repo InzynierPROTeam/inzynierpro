@@ -12,6 +12,8 @@ import type {
   UnmarkFavoriteQuestionEndpoint,
   SaveQuestionNoteEndpoint,
   ClearQuestionNoteEndpoint,
+  GetFavoriteQuestionsEndpoint,
+  GetQuestionNotesEndpoint,
   GetQuestionDetailsEndpoint,
   GetFavoritesPreviewEndpoint,
   GetFavoritesSessionEndpoint,
@@ -268,3 +270,21 @@ export type GetQuestionDetailsRequest = InferEndpointRequest<typeof GetQuestionD
 export type GetQuestionDetailsRes = Effect.Success<ReturnType<typeof getQuestionDetails>>
 
 export type GetQuestionDetailsError = Effect.Error<ReturnType<typeof getQuestionDetails>>
+
+export const getFavoriteQuestions = (req: GetFavoriteQuestionsRequest) =>
+  apiAction(api => api.Study.GetFavoriteQuestions(req))
+
+export type GetFavoriteQuestionsRequest = InferEndpointRequest<typeof GetFavoriteQuestionsEndpoint>
+
+export type GetFavoriteQuestionsRes = Effect.Success<ReturnType<typeof getFavoriteQuestions>>
+
+export type GetFavoriteQuestionsError = Effect.Error<ReturnType<typeof getFavoriteQuestions>>
+
+export const getQuestionNotes = (req: GetQuestionNotesRequest) =>
+  apiAction(api => api.Study.GetQuestionNotes(req))
+
+export type GetQuestionNotesRequest = InferEndpointRequest<typeof GetQuestionNotesEndpoint>
+
+export type GetQuestionNotesRes = Effect.Success<ReturnType<typeof getQuestionNotes>>
+
+export type GetQuestionNotesError = Effect.Error<ReturnType<typeof getQuestionNotes>>
