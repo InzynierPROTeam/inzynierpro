@@ -18,6 +18,7 @@ import { qualifiesStudyDay, streakRecordOf } from '~api/modules/streak/domain/st
 import { seedDemoAppReports } from './app-reports.js'
 import { catalogueId } from './catalogue-id.js'
 import { seedDemoWrittenExamFeedback } from './exam-feedback.js'
+import { seedDemoBadgeNotifications } from './notifications.js'
 import { seedDemoQuestionReports } from './question-reports.js'
 import { seedLearnerXp } from './ranked-learners.js'
 import { seedDemoRecalledQuestionSet } from './recalled-question-sets.js'
@@ -258,4 +259,5 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
     ],
     badges: [firstFinishedSessionBadge],
   })
+  yield* seedDemoBadgeNotifications(userId)
 })
