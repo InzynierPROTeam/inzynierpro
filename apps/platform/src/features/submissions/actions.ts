@@ -6,6 +6,8 @@ import {
   type ReportQuestionRequest,
   saveExamFeedback,
   type SaveExamFeedbackRequest,
+  submitAppReport,
+  type SubmitAppReportRequest,
   submitRecalledQuestionSet,
   type SubmitRecalledQuestionSetRequest,
 } from '@inzpro/api-client/modules/submissions'
@@ -16,6 +18,9 @@ export const sendQuestionReport = (req: ReportQuestionRequest) =>
 
 export const sendRecalledQuestionSet = (req: SubmitRecalledQuestionSetRequest) =>
   runApi(submitRecalledQuestionSet(req), apiHttpClient)
+
+export const sendAppReport = (req: SubmitAppReportRequest) =>
+  runApi(submitAppReport(req), apiHttpClient)
 
 export const sendExamFeedback = (req: SaveExamFeedbackRequest) =>
   runApi(saveExamFeedback(req), apiHttpClient)

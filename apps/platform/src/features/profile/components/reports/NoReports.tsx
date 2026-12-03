@@ -19,7 +19,7 @@ export const NoReports = () => (
       <EmptyTitle>Nie masz jeszcze zgłoszeń</EmptyTitle>
       <EmptyDescription>
         Błąd w pytaniu zgłosisz po udzieleniu odpowiedzi, przy wyjaśnieniu. Pytania z egzaminu
-        zgłosisz przyciskiem powyżej.
+        zgłosisz przyciskiem powyżej, a problem lub pomysł dotyczący aplikacji – z menu konta.
       </EmptyDescription>
     </EmptyHeader>
   </Empty>

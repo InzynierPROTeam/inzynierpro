@@ -4,6 +4,10 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
+  AppReportCategory,
+  appReportTextMaxLength,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
   DeclaredExamResult,
   ExamDifficulty,
   examFeedbackTextMaxLength,
@@ -87,6 +91,20 @@ export const RecalledQuestionSetFormValues = Schema.Struct({
 })
 
 export type RecalledQuestionSetFormValues = typeof RecalledQuestionSetFormValues.Type
+
+export const AppReportFormValues = Schema.Struct({
+  category: Schema.String.check(
+    Schema.makeFilter(Schema.is(AppReportCategory), { message: 'Wybierz rodzaj zgłoszenia.' }),
+  ).pipe(Schema.decodeTo(AppReportCategory)),
+  text: Schema.String.check(
+    Schema.isPattern(/\S/, { message: 'Opisz problem lub pomysł.' }),
+    Schema.isMaxLength(appReportTextMaxLength, {
+      message: `Opis może mieć maksymalnie ${appReportTextMaxLength} znaków.`,
+    }),
+  ),
+})
+
+export type AppReportFormValues = typeof AppReportFormValues.Type
 
 const examFeedbackText = Schema.String.check(
   Schema.isMaxLength(examFeedbackTextMaxLength, {
