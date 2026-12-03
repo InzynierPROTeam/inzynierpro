@@ -14,7 +14,7 @@ export const ProfileReaderLive = Layer.effect(
       profile: Effect.fn('ProfileReader.profile')(
         function* (userId) {
           const rows =
-            yield* sql`SELECT id AS user_id,name,image,private_profile FROM users WHERE id=${userId} LIMIT 1`
+            yield* sql`SELECT id AS user_id,name,image,private_profile FROM users WHERE id=${userId} AND deletion_requested_at IS NULL LIMIT 1`
 
           const [profile] = yield* Schema.decodeUnknownEffect(Schema.Array(UserProfile))(rows)
 

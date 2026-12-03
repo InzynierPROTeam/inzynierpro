@@ -49,6 +49,13 @@ export const XpRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new XpWriteError({ cause })),
       ),
+      deleteAccountXp: Effect.fn('XpRepository.deleteAccountXp')(
+        function* (userId) {
+          yield* sql`DELETE FROM user_period_xp WHERE user_id=${userId}`
+          yield* sql`DELETE FROM xp_events WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new XpWriteError({ cause })),
+      ),
     })
   }),
 )

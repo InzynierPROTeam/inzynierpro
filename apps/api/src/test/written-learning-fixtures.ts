@@ -18,8 +18,10 @@ import {
   type RevisionChangeKind,
   substantiveChange,
 } from '~api/modules/learning-content/domain/learning-content.model.js'
+import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
 export const addFixtureQuestion = (
@@ -171,6 +173,17 @@ export const storedLearningRound = (userId: UserId, pathId: QualificationPathId)
 
       return progress.round
     }),
+  )
+
+export const startFixtureLearningRound = (
+  userId: UserId,
+  pathId: QualificationPathId,
+  round: number,
+) =>
+  runFixture(
+    StudyRepository.use(studyRepository =>
+      studyRepository.storeLearningRound(userId, pathId, LearningRoundNumber.make(round)),
+    ),
   )
 
 export const currentReviewState = (

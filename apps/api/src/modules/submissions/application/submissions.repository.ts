@@ -66,5 +66,7 @@ export class SubmissionsRepository extends Context.Service<
       status: SubmissionStatus,
       editorReply: Option.Option<EditorReply>,
     ) => Effect.Effect<void, SubmissionsWriteError>
+    readonly deleteExamFeedback: (userId: UserId) => Effect.Effect<void, SubmissionsWriteError>
+    readonly anonymizeAuthor: (userId: UserId) => Effect.Effect<void, SubmissionsWriteError>
   }
 >()('api/modules/submissions/SubmissionsRepository') {}

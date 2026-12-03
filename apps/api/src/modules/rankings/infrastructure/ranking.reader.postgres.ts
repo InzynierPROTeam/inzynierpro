@@ -16,7 +16,7 @@ export const RankingReaderLive = Layer.effect(
         function* (period) {
           const rows =
             yield* sql`SELECT (row_number() OVER (ORDER BY x.total DESC,x.reached_at,x.user_id))::integer AS position,x.user_id,u.name,u.image,u.private_profile,x.total AS xp
- FROM user_period_xp x JOIN users u ON u.id=x.user_id
+ FROM user_period_xp x JOIN users u ON u.id=x.user_id AND u.deletion_requested_at IS NULL
  WHERE x.period_kind=${period.kind} AND x.period_key=${period.key}
  ORDER BY x.total DESC,x.reached_at,x.user_id LIMIT ${rankingSize}`
 
@@ -27,10 +27,11 @@ export const RankingReaderLive = Layer.effect(
       rankedUser: Effect.fn('RankingReader.rankedUser')(
         function* (userId, period) {
           const rows =
-            yield* sql`SELECT (SELECT count(*) FROM user_period_xp o WHERE o.period_kind=x.period_kind AND o.period_key=x.period_key
+            yield* sql`SELECT (SELECT count(*) FROM user_period_xp o JOIN users ou ON ou.id=o.user_id AND ou.deletion_requested_at IS NULL
+   WHERE o.period_kind=x.period_kind AND o.period_key=x.period_key
    AND (o.total>x.total OR (o.total=x.total AND (o.reached_at,o.user_id)<(x.reached_at,x.user_id))))::integer+1 AS position,
  x.user_id,u.name,u.image,u.private_profile,x.total AS xp
- FROM user_period_xp x JOIN users u ON u.id=x.user_id
+ FROM user_period_xp x JOIN users u ON u.id=x.user_id AND u.deletion_requested_at IS NULL
  WHERE x.user_id=${userId} AND x.period_kind=${period.kind} AND x.period_key=${period.key} LIMIT 1`
 
           const data = yield* Schema.decodeUnknownEffect(Schema.Array(RankedUser))(rows)

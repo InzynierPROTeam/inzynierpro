@@ -56,5 +56,9 @@ export class PreparationRepository extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<void, PreparationWriteError>
+    readonly lockAssignedPaths: (
+      userId: UserId,
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, PreparationWriteError>
+    readonly deleteAssignments: (userId: UserId) => Effect.Effect<void, PreparationWriteError>
   }
 >()('api/modules/preparation/PreparationRepository') {}

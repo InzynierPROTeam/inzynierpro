@@ -111,6 +111,16 @@ export const apiModuleDependencies = {
     'mock-exams',
     'qualification-process',
   ],
+  'account-deletion': [
+    'path-reset',
+    'preparation',
+    'written-study',
+    'oral-study',
+    'learning-xp',
+    'streak',
+    'submissions',
+    'notifications',
+  ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
 export const universalPackages = [

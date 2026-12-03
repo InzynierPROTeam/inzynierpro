@@ -117,5 +117,6 @@ export class OralStudyRepository extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<void, StudyWriteError>
+    readonly deleteNotesAndFavorites: (userId: UserId) => Effect.Effect<void, StudyWriteError>
   }
 >()('api/modules/study/OralStudyRepository') {}

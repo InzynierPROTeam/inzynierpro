@@ -31,8 +31,10 @@ import {
   type RevisionChangeKind,
   substantiveChange,
 } from '~api/modules/learning-content/domain/learning-content.model.js'
+import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
 import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
 export const storedOralLearningRound = (userId: UserId, pathId: QualificationPathId) =>
@@ -43,6 +45,17 @@ export const storedOralLearningRound = (userId: UserId, pathId: QualificationPat
 
       return progress.round
     }),
+  )
+
+export const startFixtureOralLearningRound = (
+  userId: UserId,
+  pathId: QualificationPathId,
+  round: number,
+) =>
+  runFixture(
+    OralStudyRepository.use(oralStudyRepository =>
+      oralStudyRepository.storeLearningRound(userId, pathId, LearningRoundNumber.make(round)),
+    ),
   )
 
 export const currentOralReviewState = (

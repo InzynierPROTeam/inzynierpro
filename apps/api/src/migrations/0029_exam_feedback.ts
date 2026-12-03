@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE exam_feedback (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
     exam_part text NOT NULL CHECK (exam_part IN ('written','oral')),

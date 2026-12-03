@@ -269,6 +269,13 @@ export const OralStudyRepositoryLive = Layer.effect(
         },
         Effect.mapError(cause => new StudyWriteError({ cause })),
       ),
+      deleteNotesAndFavorites: Effect.fn('OralStudyRepository.deleteNotesAndFavorites')(
+        function* (userId) {
+          yield* sql`DELETE FROM oral_question_notes WHERE user_id=${userId}`
+          yield* sql`DELETE FROM oral_favorite_questions WHERE user_id=${userId}`
+        },
+        Effect.mapError(cause => new StudyWriteError({ cause })),
+      ),
       storeLearningRound: Effect.fn('OralStudyRepository.storeLearningRound')(
         (userId, pathId, round) =>
           sql`INSERT INTO oral_learning_rounds (user_id,qualification_path_id,round_number) VALUES (${userId},${pathId},${round})
