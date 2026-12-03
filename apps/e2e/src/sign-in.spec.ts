@@ -7,7 +7,17 @@ test('a new visitor signs in with an e-mail code and is asked to choose a path',
   visitor: page,
 }) => {
   await page.goto('/')
+  const sessionRequests: string[] = []
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/v1/identity/session') {
+      sessionRequests.push(request.url())
+    }
+  })
+
   await page.getByRole('button', { name: 'Zaloguj się' }).click()
+  await expect(page).toHaveURL(/\/logowanie/)
+  expect(sessionRequests).toHaveLength(0)
+
   await signInThroughUi(page, uniqueEmail('sign-in'))
 
   await expect(page).toHaveURL(/\/pierwsze-kroki/)
