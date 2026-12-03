@@ -9,6 +9,7 @@ import {
   formatDateTimeInput,
   formatDuration,
   formatWarsawIsoDate,
+  getWarsawHour,
   getCurrentFullYear,
   getDaysUntil,
   getRemainingDuration,
@@ -92,6 +93,17 @@ describe('Warsaw date boundaries', () => {
     expect(
       Duration.isZero(getRemainingDuration('2026-11-13T12:10:00.000Z', '2026-11-13T12:11:00.000Z')),
     ).toBe(true)
+  })
+})
+
+describe('Warsaw hour', () => {
+  it.each([
+    { at: '2026-12-03T16:59:59Z', hour: 17 },
+    { at: '2026-12-03T17:00:00Z', hour: 18 },
+    { at: '2026-07-01T16:00:00Z', hour: 18 },
+    { at: '2026-12-03T23:00:00Z', hour: 0 },
+  ])("reads $hour o'clock in Warsaw at $at", ({ at, hour }) => {
+    expect(getWarsawHour(at)).toBe(hour)
   })
 })
 

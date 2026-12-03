@@ -8,6 +8,7 @@ import {
 } from '@inzpro/ui/components/card'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { StreakWarning } from '~platform/features/streak/components/StreakWarning'
 
 export const SelectedPathTile = () => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
@@ -30,6 +31,7 @@ export const SelectedPathTile = () => {
           </Badge>
         </CardAction>
       </CardHeader>
+      <StreakWarning />
     </Card>
   )
 }

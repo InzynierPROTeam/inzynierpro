@@ -234,6 +234,8 @@ export const isDateTimeInput = (value: string): boolean =>
 export const getWarsawMonth = (date: DateInput): number =>
   DateTime.toParts(toWarsawZoned(date)).month
 
+export const getWarsawHour = (date: DateInput): number => DateTime.toParts(toWarsawZoned(date)).hour
+
 export const toPickerDate = (date: DateInput): Date => DateTime.toDateUtc(toDateTime(date))
 
 export const pickedDayToUtcIsoDateTime = (date: Date): UtcIsoDateTime =>
