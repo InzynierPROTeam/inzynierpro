@@ -14,6 +14,7 @@ import { cosmeticChange } from '~api/modules/learning-content/domain/learning-co
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
 import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
 import { OralStudyReaderLive } from '~api/modules/oral-study/infrastructure/oral-study.reader.postgres.js'
 import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
@@ -43,6 +44,7 @@ const commandLayer = Layer.mergeAll(
   StreakRepositoryLive,
   XpReaderLive,
   XpRepositoryLive,
+  NotificationsRepositoryLive,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
 let api: TestApi

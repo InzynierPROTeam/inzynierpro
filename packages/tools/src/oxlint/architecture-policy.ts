@@ -64,7 +64,8 @@ export const apiModuleDependencies = {
   learning: [],
   'daily-plan': ['learning'],
   streak: ['learning'],
-  'learning-xp': ['learning'],
+  notifications: [],
+  'learning-xp': ['learning', 'notifications'],
   profiles: ['learning-xp', 'streak', 'preparation', 'qualification-paths'],
   rankings: ['learning-xp', 'profiles'],
   'written-study': [
@@ -74,9 +75,11 @@ export const apiModuleDependencies = {
     'daily-plan',
     'streak',
     'learning-xp',
+    'notifications',
   ],
   'oral-study': [
     'learning-xp',
+    'notifications',
     'preparation',
     'learning-content',
     'learning',
@@ -85,6 +88,7 @@ export const apiModuleDependencies = {
   ],
   'mock-exams': [
     'learning-xp',
+    'notifications',
     'preparation',
     'learning-content',
     'learning',

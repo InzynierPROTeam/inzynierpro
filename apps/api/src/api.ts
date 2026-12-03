@@ -15,6 +15,10 @@ import {
   LearningXpRequestServices,
 } from '~api/modules/learning-xp/http/handlers.js'
 import { MockExamsLive, MockExamsRequestServices } from '~api/modules/mock-exams/http/handlers.js'
+import {
+  NotificationsLive,
+  NotificationsRequestServices,
+} from '~api/modules/notifications/http/handlers.js'
 import { OralStudyLive, OralStudyRequestServices } from '~api/modules/oral-study/http/handlers.js'
 import { PathResetLive, PathResetRequestServices } from '~api/modules/path-reset/http/handlers.js'
 import {
@@ -58,6 +62,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SourcesLive,
       QualificationProcessLive,
       SubmissionsLive,
+      NotificationsLive,
     ).pipe(Layer.provide(AuthenticationLive)),
   ),
   HttpRouter.provideRequest(
@@ -77,6 +82,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SourcesRequestServices,
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
+      NotificationsRequestServices,
     ),
   ),
 )

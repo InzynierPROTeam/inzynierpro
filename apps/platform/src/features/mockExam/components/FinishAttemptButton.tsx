@@ -14,7 +14,7 @@ import {
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { learningRewardToasts } from '~platform/features/learningXp/utils/rewards'
+import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -30,6 +30,7 @@ export const FinishAttemptButton = () => {
   const { attemptId } = attemptQuestionRouteApi.useParams()
   const params = { qualificationPathId: selectedPath.id, attemptId }
   const client = useQueryClient()
+  const showRewards = useShowLearningRewards(user.id)
 
   const { data: attempt } = useQuery(
     mockExamAttemptQueryOptions(apiHttpClient, user.id, { params }),
@@ -47,7 +48,7 @@ export const FinishAttemptButton = () => {
       }
 
       client.setQueryData(attemptKey, result.attempt)
-      learningRewardToasts(result.rewards).forEach(reward => toast.add(reward))
+      showRewards(result.rewards)
     },
   })
 

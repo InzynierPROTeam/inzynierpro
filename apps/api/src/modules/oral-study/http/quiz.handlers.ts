@@ -14,6 +14,7 @@ import {
   failStudyWrite,
   studySessionNotFound,
 } from '~api/modules/learning/http/errors.js'
+import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
 import { answerOralQuizCheck } from '~api/modules/oral-study/application/answer-oral-quiz-check.command.js'
 import {
   getOralQuizChecks,
@@ -146,6 +147,7 @@ export const quizHandlers = {
         StreakWriteError: failStreakWrite,
         XpReadError: failXpRead,
         XpWriteError: failXpWrite,
+        NotificationsWriteError: failNotificationsWrite,
         TransactionError: failTransaction,
       }),
     ),

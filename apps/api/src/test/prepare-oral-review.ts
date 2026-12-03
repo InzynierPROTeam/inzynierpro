@@ -10,6 +10,7 @@ import { TransactionLive } from '~api/lib/transaction.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
 import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { endOralSession } from '~api/modules/oral-study/application/end-oral-session.command.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { startOralSession } from '~api/modules/oral-study/application/start-oral-session.command.js'
@@ -40,6 +41,7 @@ const services = Layer.mergeAll(
   StreakRepositoryLive,
   XpReaderLive,
   XpRepositoryLive,
+  NotificationsRepositoryLive,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
 await Effect.runPromise(

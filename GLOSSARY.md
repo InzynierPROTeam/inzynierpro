@@ -198,6 +198,9 @@ The append-only record of every XP award, each with a unique award key, its path
 **Badge** (UI: _odznaka_):
 A one-off account achievement, such as a streak length or a first passed mock exam, granted once and recorded in the XP ledger.
 
+**Notification** (UI: _powiadomienie_):
+An in-app message to one account in the notification centre (UI: _powiadomienia_), such as a badge earned, unread until the learner marks it read. It is deleted with the account and kept by a path reset.
+
 **Ranking** (UI: _ranking_):
 The order of users by XP earned in a period: this week, this month, an exam session or all time. Private profiles keep their rows.
 

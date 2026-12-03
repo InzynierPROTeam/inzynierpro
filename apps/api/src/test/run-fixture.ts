@@ -21,6 +21,8 @@ import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.re
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
 import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
+import { NotificationsRepository } from '~api/modules/notifications/application/notifications.repository.js'
+import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralSessionQuizReaderLive } from '~api/modules/oral-study/infrastructure/oral-session-quiz.reader.postgres.js'
@@ -67,6 +69,7 @@ const fixturesLayer = Layer.mergeAll(
   StreakRepositoryLive,
   XpReaderLive,
   XpRepositoryLive,
+  NotificationsRepositoryLive,
   SubmissionsRepositoryLive,
   fileStorageS3LayerFromConfig,
 ).pipe(Layer.provide(databaseLayerFromConfig))
@@ -90,6 +93,7 @@ export const runFixture = <A, E>(
     | MockExamRepository
     | XpReader
     | XpRepository
+    | NotificationsRepository
     | PreparationReader
     | PreparationRepository
     | ReviewScheduler
