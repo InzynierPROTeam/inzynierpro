@@ -1,3 +1,4 @@
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 
@@ -10,6 +11,7 @@ export const useDeleteAccount = () => {
     mutationFn: deleteUserAccount,
     onSuccess: async (_, __, ___, context) => {
       context.client.clear()
+      context.client.setQueryData(identityKeys.getCurrentSession({}), null)
       await router.navigate({ to: '/', replace: true })
       await router.invalidate()
     },

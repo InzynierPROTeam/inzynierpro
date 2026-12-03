@@ -1,4 +1,5 @@
 import { getAuthErrorMessage } from '@inzpro/auth-client/error'
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -13,6 +14,7 @@ export const useSignOutMutation = () => {
     mutationKey: ['signOut'],
     onSuccess: async (_, __, ___, context) => {
       context.client.clear()
+      context.client.setQueryData(identityKeys.getCurrentSession({}), null)
       await router.navigate({ to: '/', replace: true })
       await router.invalidate()
     },

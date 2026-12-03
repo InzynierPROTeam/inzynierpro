@@ -32,6 +32,8 @@ An e-mail code signs in to the existing account with that address or creates a v
 
 PostgreSQL is the durable store for sign-in sessions and codes; codes are stored hashed. Redis caches sessions and holds rate-limit counters, and is never the only copy of a session. When Redis is unavailable the API fails closed with a server error: it does not send codes without limits, confirm sign-out or report a signed-in user as signed out. Sessions keep working once Redis returns. Integration tests cover this.
 
+The platform reads sign-in state through our typed session endpoint, which returns `200 null` for a guest. Endpoints that require authentication return `401` without a valid session.
+
 The session cookie uses its own prefix, distinct from V1, so the shared domain never overwrites pilot sessions. Codes and session tokens never reach logs. Better Auth answers success even when sending a code fails; we turn that failure into an explicit error so the user knows the code did not go out.
 
 ## Test scope

@@ -4,7 +4,7 @@ How `apps/platform` signs users in, guards routes, keeps the selected assignment
 
 ## Authentication and guards
 
-The client reads the session from `GET /api/v1/identity/session`, which answers `Unauthenticated` (401) without one.
+The guards and public onboarding share the TanStack Query entry for `GET /api/v1/identity/session`. The endpoint returns the current user or `200 null` for a guest. Client navigation reuses a fresh guest result. Successful e-mail sign-in removes the session entry before navigation.
 
 | Route group         | Guards                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ Both onboarding routes compose the same five step forms explicitly through their
 
 - A step starts its local form from the values committed to the URL and writes back only a validated selection.
 - Changing a committed parent selection clears the choices that depend on it; editing or going back commits nothing.
-- Only the last public step queries the optional session. Submitting it keeps the whole committed draft through sign-in.
+- Only the last public step reads the current session. Submitting it keeps the whole committed draft through sign-in.
 - Prefetch components load the next step's data independently of the fields. The session step and its prefetch share a page size of two sessions.
 
 ## Back navigation

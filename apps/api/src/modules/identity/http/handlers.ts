@@ -1,9 +1,12 @@
 import { Api } from '@inzpro/api-contracts/api'
-import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Auth, authBasePath } from '@inzpro/auth'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { HttpEffect, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
+import { limitByClient, publicReadLimit } from '~api/lib/rate-limit.js'
+import { readSession } from '~api/middleware/authentication.js'
+
+import { failSessionRead } from './errors.js'
 
 export const AuthHttp = Layer.unwrap(
   Effect.gen(function* () {
@@ -14,13 +17,19 @@ export const AuthHttp = Layer.unwrap(
 )
 
 export const IdentityLive = HttpApiBuilder.group(Api, 'Identity', handlers =>
-  Effect.succeed(
-    handlers.handle('GetCurrentSession', () =>
-      Effect.gen(function* () {
-        const user = yield* CurrentUser
+  Effect.gen(function* () {
+    const auth = yield* Auth
 
-        return { user }
+    return handlers.handle('GetCurrentSession', () =>
+      Effect.gen(function* () {
+        yield* limitByClient(publicReadLimit)
+
+        const user = yield* readSession(auth).pipe(
+          Effect.catchTag('SchemaError', ({ _tag }) => failSessionRead({ _tag })),
+        )
+
+        return Option.getOrNull(Option.map(user, user => ({ user })))
       }),
-    ),
-  ),
+    )
+  }),
 )

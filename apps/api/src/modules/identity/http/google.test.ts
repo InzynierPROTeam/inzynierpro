@@ -49,5 +49,5 @@ test('an untrusted callback URL is refused before leaving for Google', async () 
   })
 
   expect(response.status).toBe(403)
-  expect((await visitor.session()).status).toBe(401)
+  expect(await (await visitor.session()).json()).toBeNull()
 })

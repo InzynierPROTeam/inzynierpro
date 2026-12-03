@@ -1,10 +1,8 @@
-import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
 import { withHttpServer } from '@inzpro/testing/http'
-import { Schema } from 'effect'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
-import { getCurrentSession, getOptionalCurrentSession } from '~api-client/modules/identity.js'
+import { getCurrentSession } from '~api-client/modules/identity.js'
 
 const sessionPath = '/api/v1/identity/session'
 
@@ -23,48 +21,11 @@ test('the current session is decoded from the shared contract', () =>
     },
   ))
 
-test('a missing session is a typed Unauthenticated error', () =>
+test('a missing session decodes as null', () =>
   withHttpServer(
-    [
-      HttpRouter.route(
-        'GET',
-        sessionPath,
-        HttpServerResponse.jsonUnsafe(
-          Schema.encodeSync(Unauthenticated)(
-            new Unauthenticated({
-              type: 'unauthenticated',
-              message: 'A valid session is required.',
-            }),
-          ),
-          { status: 401 },
-        ),
-      ),
-    ],
+    [HttpRouter.route('GET', sessionPath, HttpServerResponse.jsonUnsafe(null))],
     async ({ httpClient }) => {
-      await expect(runApi(getCurrentSession(), httpClient)).rejects.toBeInstanceOf(Unauthenticated)
-    },
-  ))
-
-test('public session lookup converts only Unauthenticated into a successful null', () =>
-  withHttpServer(
-    [
-      HttpRouter.route(
-        'GET',
-        sessionPath,
-        HttpServerResponse.jsonUnsafe(
-          Schema.encodeSync(Unauthenticated)(
-            new Unauthenticated({
-              type: 'unauthenticated',
-              message: 'A valid session is required.',
-            }),
-          ),
-          { status: 401 },
-        ),
-      ),
-    ],
-    async ({ httpClient }) => {
-      expect(await runApi(getOptionalCurrentSession(), httpClient)).toBeNull()
-      await expect(runApi(getCurrentSession(), httpClient)).rejects.toBeInstanceOf(Unauthenticated)
+      expect(await runApi(getCurrentSession(), httpClient)).toBeNull()
     },
   ))
 
@@ -78,6 +39,6 @@ test('a server failure is not treated as an absent public session', () =>
       ),
     ],
     async ({ httpClient }) => {
-      await expect(runApi(getOptionalCurrentSession(), httpClient)).rejects.toBeDefined()
+      await expect(runApi(getCurrentSession(), httpClient)).rejects.toBeDefined()
     },
   ))

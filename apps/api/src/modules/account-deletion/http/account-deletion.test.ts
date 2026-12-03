@@ -365,8 +365,8 @@ describe('account deletion', () => {
 
     expect((await deleteAccount(phone)).status).toBe(204)
 
-    expect((await phone.session()).status).toBe(401)
-    expect((await laptop.session()).status).toBe(401)
+    expect(await (await phone.session()).json()).toBeNull()
+    expect(await (await laptop.session()).json()).toBeNull()
     expect((await pendingCode.signIn(email, code)).error).toMatchObject(accountDeleted)
     expect((await api.visitor().sendCode(email)).error).toMatchObject(accountDeleted)
   })

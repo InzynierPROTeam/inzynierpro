@@ -38,7 +38,7 @@ const signedInVisitor = async (label: string) => {
 }
 
 describe('signing in with an email code', () => {
-  test('email sign-in exposes the signed-in user through our protected API', async () => {
+  test('email sign-in exposes the signed-in user through the session endpoint', async () => {
     const visitor = api.visitor()
     const email = uniqueEmail('new')
 
@@ -48,6 +48,7 @@ describe('signing in with an email code', () => {
     const session = await visitor.session()
 
     expect(session.status).toBe(200)
+    expect(session.headers.get('cache-control')).toBe('private, no-store')
 
     const body = await session.json()
 
@@ -105,9 +106,19 @@ describe('default account names', () => {
   })
 })
 
-describe('protected API access', () => {
-  test('a request without a session is refused with a typed error', async () => {
+describe('guest API access', () => {
+  test('the session endpoint returns a private, non-cacheable null for a guest', async () => {
     const response = await api.visitor().session()
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toBeNull()
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  test('a protected endpoint refuses a guest with a typed error', async () => {
+    const response = await api
+      .visitor()
+      .jar.fetch(new URL('/api/v1/preparation/paths', api.baseUrl))
 
     expect(response.status).toBe(401)
     expect(Schema.decodeUnknownSync(Unauthenticated)(await response.json())).toBeInstanceOf(
@@ -143,17 +154,17 @@ describe('signing out', () => {
 
     expect((await visitor.signOut()).error).toBeNull()
     expect(visitor.jar.cookies.has(sessionCookie)).toBe(false)
-    expect((await visitor.session()).status).toBe(401)
+    expect(await (await visitor.session()).json()).toBeNull()
 
     const replay = api.visitor()
 
     replay.jar.cookies.set(sessionCookie, cookie)
 
-    expect((await replay.session()).status).toBe(401)
+    expect(await (await replay.session()).json()).toBeNull()
 
     await api.redis.del(token)
 
-    expect((await replay.session()).status).toBe(401)
+    expect(await (await replay.session()).json()).toBeNull()
   })
 })
 

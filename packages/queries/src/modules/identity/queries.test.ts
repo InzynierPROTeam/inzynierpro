@@ -1,6 +1,5 @@
-import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
 import { withHttpServer } from '@inzpro/testing/http'
-import { Schema } from 'effect'
+import { Duration, Effect, Ref } from 'effect'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { identityKeys } from '~queries/modules/identity/keys.js'
@@ -32,27 +31,33 @@ test('the current session is cached under the identity module key', () =>
       }),
   ))
 
-test('a missing session fails the query with Unauthenticated instead of returning data', () =>
-  withHttpServer(
+test('a guest session is reused until sign-in removes it from the cache', () => {
+  const requests = Ref.makeUnsafe(0)
+
+  return withHttpServer(
     [
       HttpRouter.route(
         'GET',
         sessionPath,
-        HttpServerResponse.jsonUnsafe(
-          Schema.encodeSync(Unauthenticated)(
-            new Unauthenticated({
-              type: 'unauthenticated',
-              message: 'A valid session is required.',
-            }),
-          ),
-          { status: 401 },
+        Ref.getAndUpdate(requests, count => count + 1).pipe(
+          Effect.map(count => HttpServerResponse.jsonUnsafe(count === 0 ? null : { user })),
         ),
       ),
     ],
     ({ httpClient }) =>
       withQueryClient(async queryClient => {
-        await expect(
-          queryClient.query(currentSessionQueryOptions(httpClient)),
-        ).rejects.toBeInstanceOf(Unauthenticated)
+        queryClient.setDefaultOptions({
+          queries: { staleTime: Duration.toMillis(Duration.minutes(5)) },
+        })
+
+        expect(await queryClient.query(currentSessionQueryOptions(httpClient))).toBeNull()
+        expect(await queryClient.query(currentSessionQueryOptions(httpClient))).toBeNull()
+        expect(Ref.getUnsafe(requests)).toBe(1)
+
+        queryClient.removeQueries({ queryKey: identityKeys.all })
+
+        expect(await queryClient.query(currentSessionQueryOptions(httpClient))).toEqual({ user })
+        expect(Ref.getUnsafe(requests)).toBe(2)
       }),
-  ))
+  )
+})

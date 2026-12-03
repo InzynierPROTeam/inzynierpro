@@ -1,12 +1,13 @@
+import { Schema } from 'effect'
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
-import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { CurrentSessionResponse } from '~api-contracts/modules/identity/responses.js'
+import { InternalServerError, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 
 export const GetCurrentSessionEndpoint = HttpApiEndpoint.get('GetCurrentSession', '/session', {
-  success: CurrentSessionResponse,
+  success: Schema.NullOr(CurrentSessionResponse),
+  error: [InternalServerError, RateLimitExceeded],
 })
 
 export const IdentityApi = HttpApiGroup.make('Identity')
   .add(GetCurrentSessionEndpoint)
-  .middleware(Authentication)
   .prefix('/identity')
