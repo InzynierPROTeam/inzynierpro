@@ -55,6 +55,8 @@ export type OralQuestionCategory = typeof OralQuestionCategory.Type
 
 export const OralMaterialsResponse = CursorPaginatedResponse(OralQuestionCategory)
 
+export const OralCategoryResponse = Schema.Struct({ category: OralQuestionCategory })
+
 export const OralSessionCategory = Schema.Struct({
   id: OralQuestionCategoryId,
   name: Schema.NonEmptyString,
@@ -227,6 +229,33 @@ export const OralQuestionNoteResult = Schema.Struct({
 })
 
 export type OralQuestionNoteResult = typeof OralQuestionNoteResult.Type
+
+export const OralQuestionCategorySummary = Schema.Struct({
+  id: OralQuestionCategoryId,
+  name: Schema.NonEmptyString,
+})
+
+export const OralFavoriteQuestionItem = Schema.Struct({
+  questionId: OralQuestionId,
+  body: ResolvedRichContent,
+  category: OralQuestionCategorySummary,
+})
+
+export type OralFavoriteQuestionItem = typeof OralFavoriteQuestionItem.Type
+
+export const OralFavoriteQuestionsResponse = CursorPaginatedResponse(OralFavoriteQuestionItem)
+
+export const OralQuestionNoteItem = Schema.Struct({
+  questionId: OralQuestionId,
+  isWithdrawn: Schema.Boolean,
+  body: ResolvedRichContent,
+  category: OralQuestionCategorySummary,
+  note: QuestionNote,
+})
+
+export type OralQuestionNoteItem = typeof OralQuestionNoteItem.Type
+
+export const OralQuestionNotesResponse = CursorPaginatedResponse(OralQuestionNoteItem)
 
 export const OralQuizCheckOption = Schema.Struct({
   id: OralKnowledgeCheckOptionId,

@@ -21,6 +21,11 @@ export const OralMaterialsQuery = CursorPagination
 
 export const OralPathParams = Schema.Struct({ qualificationPathId: QualificationPathId })
 
+export const OralCategoryParams = Schema.Struct({
+  qualificationPathId: QualificationPathId,
+  categoryId: OralQuestionCategoryId,
+})
+
 export const OralSessionPreviewQuery = Schema.Struct({
   categoryId: Schema.optional(OralQuestionCategoryId),
   // CONTRACT: fromCategoryId is a continuation hint used only when categoryId is omitted.
@@ -81,6 +86,12 @@ export const StartOralReviewSessionPayload = Schema.Struct({
 })
 
 export const StartOralFavoritesSessionPayload = Schema.Struct({ questionCount: QuestionCount })
+
+// CONTRACT: Omitting categoryId lists the whole path.
+export const OralPersonalQuestionsQuery = Schema.Struct({
+  ...CursorPagination.fields,
+  categoryId: Schema.optional(OralQuestionCategoryId),
+})
 
 export const OralFavoriteQuestionParams = Schema.Struct({
   qualificationPathId: QualificationPathId,

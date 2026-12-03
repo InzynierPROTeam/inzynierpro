@@ -29,6 +29,7 @@ import {
   GetDocumentsParams,
   GetDocumentParams,
   LatestSessionQuery,
+  PersonalQuestionsQuery,
   QuestionNoteParams,
   RecordSessionAssistancePayload,
   SessionPreviewQuery,
@@ -47,9 +48,11 @@ import {
   DocumentsResponse,
   EndSessionResponse,
   FavoriteQuestionResponse,
+  FavoriteQuestionsResponse,
   FavoritesPreviewResponse,
   LatestStudySessionResponse,
   QuestionNoteResponse,
+  QuestionNotesResponse,
   ReviewPreviewResponse,
   SessionNextStepResponse,
   SessionPreviewResponse,
@@ -234,6 +237,28 @@ export const ClearQuestionNoteEndpoint = HttpApiEndpoint.delete(
   },
 )
 
+export const GetFavoriteQuestionsEndpoint = HttpApiEndpoint.get(
+  'GetFavoriteQuestions',
+  '/paths/:qualificationPathId/favorite-questions',
+  {
+    params: GetDocumentsParams,
+    query: PersonalQuestionsQuery,
+    success: FavoriteQuestionsResponse,
+    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+  },
+)
+
+export const GetQuestionNotesEndpoint = HttpApiEndpoint.get(
+  'GetQuestionNotes',
+  '/paths/:qualificationPathId/question-notes',
+  {
+    params: GetDocumentsParams,
+    query: PersonalQuestionsQuery,
+    success: QuestionNotesResponse,
+    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+  },
+)
+
 export const GetQuestionDetailsEndpoint = HttpApiEndpoint.get(
   'GetQuestionDetails',
   '/paths/:qualificationPathId/questions/:questionId',
@@ -405,6 +430,8 @@ export const StudyApi = HttpApiGroup.make('Study')
   .add(UnmarkFavoriteQuestionEndpoint)
   .add(SaveQuestionNoteEndpoint)
   .add(ClearQuestionNoteEndpoint)
+  .add(GetFavoriteQuestionsEndpoint)
+  .add(GetQuestionNotesEndpoint)
   .add(GetQuestionDetailsEndpoint)
   .add(GetFavoritesPreviewEndpoint)
   .add(GetFavoritesSessionEndpoint)

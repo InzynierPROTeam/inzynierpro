@@ -114,6 +114,28 @@ export type QuestionNoteResult = typeof QuestionNoteResult.Type
 
 export const QuestionNoteResponse = QuestionNoteResult
 
+export const FavoriteQuestionItem = Schema.Struct({
+  questionId: WrittenQuestionId,
+  body: Schema.NonEmptyString,
+  document: SessionDocument,
+})
+
+export type FavoriteQuestionItem = typeof FavoriteQuestionItem.Type
+
+export const FavoriteQuestionsResponse = CursorPaginatedResponse(FavoriteQuestionItem)
+
+export const QuestionNoteItem = Schema.Struct({
+  questionId: WrittenQuestionId,
+  isWithdrawn: Schema.Boolean,
+  body: Schema.NonEmptyString,
+  document: SessionDocument,
+  note: QuestionNote,
+})
+
+export type QuestionNoteItem = typeof QuestionNoteItem.Type
+
+export const QuestionNotesResponse = CursorPaginatedResponse(QuestionNoteItem)
+
 export const StudySession = Schema.Struct({
   id: StudySessionId,
   kind: StudySessionKind,

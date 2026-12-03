@@ -65,6 +65,12 @@ export const StartFavoritesSessionPayload = Schema.Struct({
 
 export type StartFavoritesSessionPayload = typeof StartFavoritesSessionPayload.Type
 
+// CONTRACT: Omitting documentId lists the whole path.
+export const PersonalQuestionsQuery = Schema.Struct({
+  ...CursorPagination.fields,
+  documentId: Schema.optional(ReferenceDocumentId),
+})
+
 export const FavoriteQuestionParams = Schema.Struct({
   qualificationPathId: QualificationPathId,
   questionId: WrittenQuestionId,
