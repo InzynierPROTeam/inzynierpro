@@ -5,77 +5,77 @@ packages:
 blockExoticSubdeps: true
 
 catalog:
-  '@cloudflare/vite-plugin': 1.70.0
-  '@tanstack/react-query': 5.108.0
-  '@effect/platform-node': 4.1.4
-  '@effect/sql-pg': 4.1.4
+  '@cloudflare/vite-plugin': 1.70.2
+  '@tanstack/react-query': 5.108.4
+  '@effect/platform-node': 4.1.7
+  '@effect/sql-pg': 4.1.7
   '@vitejs/plugin-react': 6.3.0
-  '@effect/tsgo': 0.70.0
+  '@effect/tsgo': 0.74.1
   '@babel/preset-typescript': 8.0.7
   '@tailwindcss/vite': 4.3.5
-  '@tanstack/react-router-devtools': 1.167.3
+  '@tanstack/react-router-devtools': 1.167.4
   '@total-typescript/tsconfig': 1.0.4
-  '@vercel/nft': 1.11.7
+  '@vercel/nft': 1.11.16
   '@types/js-cookie': 3.0.6
   '@types/jsdom': 30.0.0
-  '@types/node': 26.6.6
+  '@types/node': 26.6.11
   '@types/pg': 8.23.1
-  '@types/react': 19.3.0
+  '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   dotenv: 18.0.10
   drizzle-kit: 0.31.11
   husky: 9.1.7
-  lint-staged: 17.6.1
+  lint-staged: 17.6.3
   jsdom: 31.0.1
-  oxfmt: 0.79.0
-  oxlint: 1.94.0
-  oxlint-tsgolint: 7.0.2007
-  effect: 4.1.4
+  oxfmt: 0.80.0
+  oxlint: 1.95.0
+  oxlint-tsgolint: 7.0.2009
+  effect: 4.1.7
   oxc-transform-react: 0.158.0
   tailwindcss: 4.3.5
-  tsc-alias: 1.9.10
+  tsc-alias: 1.9.12
   tsx: 4.23.15
   ua-parser-js: 2.0.10
-  turbo: 2.11.12
+  turbo: 2.11.13
   typescript: 7.0.2
-  vite: 8.3.8
+  vite: 8.4.0
   vite-plugin-icons-spritesheet: 3.1.0
-  vitest: 5.1.1
+  vitest: 5.1.2
   '@playwright/test': 1.65.1
-  '@vitest/coverage-v8': 5.1.1
-  wrangler: 4.164.0
-  '@oxlint/plugins': 1.94.0
+  '@vitest/coverage-v8': 5.1.2
+  wrangler: 4.169.0
+  '@oxlint/plugins': 1.95.0
   '@fontsource-variable/nunito-sans': 5.3.0
   '@tanstack/react-router': 1.170.46
   '@tanstack/react-router-ssr-query': 1.167.3
-  '@tanstack/react-start': 1.169.5
+  '@tanstack/react-start': 1.169.7
   'react': 19.3.1
   'react-dom': 19.3.1
   react-intersection-observer: 11.0.1
   react-day-picker: 10.0.2
-  'shadcn': 4.23.0
+  'shadcn': 4.23.1
   'tw-animate-css': 1.4.0
   '@base-ui/react': 1.9.0
-  'lucide-react': 1.75.0
+  'lucide-react': 1.83.0
   'react-cookie-manager': 5.4.1
   'js-cookie': 3.0.8
-  better-auth: 1.7.25
+  better-auth: 1.7.28
   pg: 8.23.1
-  redis: 6.3.1
+  redis: 6.4.0
   input-otp: 1.5.0
-  '@tanstack/react-form': 1.33.5
-  '@better-auth/core': 1.7.25
+  '@tanstack/react-form': 1.33.6
+  '@better-auth/core': 1.7.28
   zod: 4.6.7
-  '@opencoredev/email-sdk': 3.0.1
-  react-email: 6.11.16
-  '@react-email/ui': 6.11.16
-  tailwind-variants: 4.0.2
+  '@opencoredev/email-sdk': 3.1.0
+  react-email: 6.11.17
+  '@react-email/ui': 6.11.17
+  tailwind-variants: 4.1.0
   '@alchemy.run/cloudflare': 2.0.0-beta.87
   alchemy: 2.0.0-beta.87
-  ts-fsrs: 6.0.0
+  ts-fsrs: 6.0.1
   aws4fetch: 1.0.20
-  react-pdf: 11.0.0
-  pdfjs-dist: 6.3.289
+  react-pdf: 11.1.0
+  pdfjs-dist: 6.5.438
   pdf-lib: 1.17.1
   '@pdf-lib/fontkit': 1.1.1
 catalogMode: prefer
