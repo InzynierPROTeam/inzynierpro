@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Flame } from 'lucide-react'
 import { cx } from 'tailwind-variants'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
+import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { formatDays } from '../utils'
@@ -63,6 +64,7 @@ export const StreakButton = () => {
             {streak.bridgeCount} z {streak.bridgeLimit}
           </dd>
         </dl>
+        <StreakShareButton streak={streak.currentStreak} />
       </PopoverContent>
     </Popover>
   )

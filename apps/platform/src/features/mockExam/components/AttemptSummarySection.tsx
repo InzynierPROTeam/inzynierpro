@@ -4,6 +4,7 @@ import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { SessionResultCardSkeleton } from '~platform/features/learningSession/components/SessionResultCard'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { ExamResultShareButton } from '~platform/features/sharePoster/components/ExamResultShareButton'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { attemptSummaryRouteApi } from '../utils'
@@ -59,6 +60,7 @@ export const AttemptSummarySection = () => {
                   attempt={attempt}
                   result={attempt.result}
                 />
+                <ExamResultShareButton attempt={attempt} />
                 <AttemptReviewSection />
               </>
             )

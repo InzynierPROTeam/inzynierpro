@@ -1,5 +1,53 @@
 @import '@inzpro/ui/globals.css';
 
+@source '../../node_modules/@inzpro/utils/dist/poster-styles.js';
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_400Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_500Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_600SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_700Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_800ExtraBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'InzynierPRO Poster';
+  font-style: normal;
+  font-weight: 900;
+  src: url('/fonts/nunito-sans-poster/NunitoSans_900Black.ttf') format('truetype');
+}
+
+@theme {
+  --font-poster: 'InzynierPRO Poster', sans-serif;
+}
+
 @layer utilities {
   .layout-container {
     @apply flex w-screen max-w-full flex-col;
