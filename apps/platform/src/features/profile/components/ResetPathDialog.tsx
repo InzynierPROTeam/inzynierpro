@@ -47,7 +47,7 @@ export const ResetPathDialog: React.FC<ResetPathDialogProps> = ({ path, isOpen, 
             <li>ścieżka i cel egzaminacyjny,</li>
             <li>notatki i ulubione pytania,</li>
             <li>inne ścieżki,</li>
-            <li>zdobyte XP, odznaki i miejsce w rankingu,</li>
+            <li>zebrane cegiełki, odznaki i miejsce w rankingu,</li>
             <li>seria dni nauki i mostki serii.</li>
           </ul>
         </div>

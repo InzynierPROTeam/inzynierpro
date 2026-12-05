@@ -199,7 +199,7 @@ it('explains an incomplete result and uses only valid questions in summary total
     ),
   )
   expect(container.textContent).toContain('Wynik: niepełny')
-  expect(container.textContent).toContain('12 XP')
+  expect(container.textContent).toContain('12 cegiełek')
   expect(container.textContent).toContain(
     'Egzamin zawiera wycofane pytanie i nie ma oceny zaliczenia.',
   )

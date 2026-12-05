@@ -25,6 +25,7 @@ import {
   sessionReportLocation,
   sessionWithdrawalNotice,
 } from '~platform/features/learningSession/utils/session'
+import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
@@ -156,7 +157,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
           role="status"
           className="text-muted-foreground text-sm"
         >
-          +{submission.data.awardedXp} XP
+          +<BricksAmount amount={submission.data.awardedXp} />
         </p>
       )}
       {submitted !== null && (

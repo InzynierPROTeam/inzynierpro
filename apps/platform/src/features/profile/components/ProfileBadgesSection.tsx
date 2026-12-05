@@ -8,14 +8,24 @@ import {
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@inzpro/ui/components/item'
+import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { Award } from 'lucide-react'
+import { Award, BrickWall } from 'lucide-react'
+import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
+import { BricksHelp } from '~platform/features/learningXp/components/BricksHelp'
 import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -30,22 +40,52 @@ export const ProfileBadgesSection = () => {
         <BackLink fallback={{ to: '/profil' }} />
         <SectionHeader>
           <SectionHeaderContent>
-            <SectionHeaderTitle render={<h1 />}>Twoje odznaki</SectionHeaderTitle>
+            <SectionHeaderTitle render={<h1 />}>Odznaki i cegiełki</SectionHeaderTitle>
           </SectionHeaderContent>
         </SectionHeader>
       </div>
       <SuspenseQueryWrapper>
         <SuspenseQuery
           options={learningXpQueryOptions(apiHttpClient, user.id)}
-          noDataFallback={<NoBadges />}
-          isDataEmpty={data => data.badges.length === 0}
+          isDataEmpty={() => false}
         >
-          {data => <EarnedBadges badges={data.badges} />}
+          {data => (
+            <div className="flex flex-col gap-6">
+              <BricksTotal total={data.total} />
+              {data.badges.length === 0 ? <NoBadges /> : <EarnedBadges badges={data.badges} />}
+            </div>
+          )}
         </SuspenseQuery>
       </SuspenseQueryWrapper>
     </section>
   )
 }
+
+type BricksTotalProps = { total: number }
+
+const BricksTotal: React.FC<BricksTotalProps> = ({ total }) => (
+  <Item
+    role="region"
+    aria-label="Zebrane cegiełki"
+    variant="background"
+  >
+    <ItemMedia>
+      <IconWrapper
+        variant="primary-soft"
+        size="sm"
+      >
+        <BrickWall />
+      </IconWrapper>
+    </ItemMedia>
+    <ItemContent className="gap-1">
+      <ItemTitle>Zebrane cegiełki</ItemTitle>
+      <ItemDescription className="tabular-nums">{total}</ItemDescription>
+    </ItemContent>
+    <ItemActions>
+      <BricksHelp />
+    </ItemActions>
+  </Item>
+)
 
 const NoBadges = () => (
   <Empty>

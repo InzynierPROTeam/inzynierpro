@@ -17,6 +17,7 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { SessionResultRing } from '~platform/features/learningSession/components/SessionResultRing'
 import { SessionResultRow } from '~platform/features/learningSession/components/SessionResultRow'
+import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
 import { AttemptSectionResults } from './AttemptSectionResults'
 
@@ -53,7 +54,9 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-8">
-        <p className="text-center font-medium">Zdobyte punkty: {attempt.earnedXp} XP</p>
+        <p className="text-center font-medium">
+          Zdobyte cegiełki: <BricksAmount amount={attempt.earnedXp} />
+        </p>
         <SessionResultRing
           total={scoredQuestionCount}
           answered={scoredQuestionCount - result.unanswered}

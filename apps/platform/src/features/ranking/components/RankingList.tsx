@@ -24,6 +24,7 @@ import { EllipsisVertical, Trophy } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { UserAvatar } from '~platform/components/UserAvatar'
+import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
 type RankingEntryProps = { entry: RankingEntryData; own: boolean }
 
@@ -57,7 +58,9 @@ const RankingEntry: React.FC<RankingEntryProps> = ({ entry, own }) => (
         {own && <span className="text-muted-foreground font-normal"> (Ty)</span>}
       </ItemTitle>
     </ItemContent>
-    <ItemActions className="text-sm font-semibold tabular-nums">{entry.xp} XP</ItemActions>
+    <ItemActions className="text-sm font-semibold">
+      <BricksAmount amount={entry.xp} />
+    </ItemActions>
   </Item>
 )
 
@@ -79,13 +82,15 @@ const ViewerSummary: React.FC<ViewerSummaryProps> = ({ viewer }) => (
     </ItemMedia>
     {viewer === null ? (
       <ItemContent className="gap-1">
-        <ItemTitle>Nie masz jeszcze punktów w tym okresie</ItemTitle>
-        <ItemDescription>Zdobądź punkty za naukę, aby pojawić się w rankingu.</ItemDescription>
+        <ItemTitle>Nie masz jeszcze cegiełek w tym okresie</ItemTitle>
+        <ItemDescription>Zbieraj cegiełki za naukę, aby pojawić się w rankingu.</ItemDescription>
       </ItemContent>
     ) : (
       <ItemContent className="gap-1">
         <ItemTitle>Twoje miejsce: {viewer.position}.</ItemTitle>
-        <ItemDescription>{viewer.xp} XP</ItemDescription>
+        <ItemDescription>
+          <BricksAmount amount={viewer.xp} />
+        </ItemDescription>
       </ItemContent>
     )}
   </Item>
@@ -104,7 +109,7 @@ export const RankingList: React.FC<RankingListProps> = ({ ranking: { entries, vi
             </IconWrapper>
           </EmptyMedia>
           <EmptyTitle>Ranking jest jeszcze pusty</EmptyTitle>
-          <EmptyDescription>Nikt nie zdobył jeszcze punktów w tym okresie.</EmptyDescription>
+          <EmptyDescription>Nikt nie zebrał jeszcze cegiełek w tym okresie.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )

@@ -2,6 +2,7 @@ import type { LearningRewards } from '@inzpro/api-contracts/modules/learning-xp/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 
 import { badgeNames } from '../config/badges'
+import { formatBricks } from './bricks'
 
 type RewardToast = {
   readonly type: 'success'
@@ -22,12 +23,12 @@ export const learningRewardToasts = ({
             roundReward.part === writtenExamAccess
               ? 'Ukończono rundę nauki pisemnej!'
               : 'Ukończono rundę nauki ustnej!',
-          description: `+${roundReward.xp} XP`,
+          description: `+${formatBricks(roundReward.xp)}`,
         },
       ]),
   ...badges.map(badge => ({
     type: 'success' as const,
     title: `Nowa odznaka: ${badgeNames[badge.code]}`,
-    description: `+${badge.xp} XP`,
+    description: `+${formatBricks(badge.xp)}`,
   })),
 ]

@@ -18,6 +18,7 @@ import {
 } from '@inzpro/ui/components/item'
 import { CircleSlash } from 'lucide-react'
 import type React from 'react'
+import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
 import { selfAssessmentLevels } from '../utils'
 
@@ -37,7 +38,9 @@ export const OralSessionResultCard: React.FC<OralSessionResultCardProps> = ({ su
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="mb-6 font-medium">Zdobyte punkty: {result.earnedXp} XP</p>
+        <p className="mb-6 font-medium">
+          Zdobyte cegiełki: <BricksAmount amount={result.earnedXp} />
+        </p>
         <ItemGroup>
           {oralSelfAssessmentValues.map(value => {
             const { Icon, iconClassName, label } = selfAssessmentLevels[value]

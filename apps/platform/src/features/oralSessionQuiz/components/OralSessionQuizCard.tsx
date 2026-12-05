@@ -21,6 +21,7 @@ import {
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
 import { SessionAnswerFormSkeleton } from '~platform/features/learningSession/components/SessionAnswerFormSkeleton'
+import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import {
   oralSessionSummaryRouteApi,
@@ -128,7 +129,9 @@ const OralSessionQuizChecks: React.FC<OralSessionQuizChecksProps> = ({ quiz }) =
           Odpowiedziano {quiz.answeredCount} / {quiz.checkCount}
         </p>
       </div>
-      <p className="font-medium">Zdobyte punkty: {quiz.earnedXp} XP</p>
+      <p className="font-medium">
+        Zdobyte cegiełki: <BricksAmount amount={quiz.earnedXp} />
+      </p>
       <SuspenseQueryWrapper fallback={<OralQuizCheckSkeleton />}>
         <SuspenseInfiniteQuery
           options={oralQuizChecksInfiniteQueryOptions(apiHttpClient, user.id, {

@@ -8,6 +8,6 @@ export const badgeNames = {
   first_written_round: 'Pierwsza runda nauki pisemnej',
   first_oral_round: 'Pierwsza runda nauki ustnej',
   first_passed_mock_exam: 'Pierwszy zdany egzamin próbny',
-  xp_1000: '1000 punktów za naukę',
-  xp_10000: '10 000 punktów za naukę',
+  xp_1000: '1000 cegiełek',
+  xp_10000: '10 000 cegiełek',
 } satisfies Record<BadgeCode, string>

@@ -23,10 +23,10 @@ export const ProfileOverviewSection = () => (
     <div className="grid grid-cols-12 gap-6">
       <StreakTile className="col-span-7 row-span-2 @max-3xl:col-span-full @max-3xl:row-span-1" />
       <ProfileLinkTile
-        title="Twoje odznaki"
+        title="Odznaki i cegiełki"
         icon={<Award />}
         to="/profil/odznaki"
-        description="Zobacz zdobyte odznaki"
+        description="Zobacz zdobyte odznaki i historię cegiełek"
         className="col-span-5 @max-3xl:col-span-6 @max-xl:col-span-full"
       />
       <ProfileLinkTile

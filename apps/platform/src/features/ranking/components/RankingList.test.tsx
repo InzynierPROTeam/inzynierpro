@@ -77,12 +77,12 @@ test('rows link to visible profiles only and mark the viewer inside the top', as
   await renderRanking({ entries: [visible, hidden, own], viewer: own })
 
   expect(rowsOf('Ranking')).toEqual([
-    { text: '1.Anna Nowak640 XP', link: `/uzytkownik/${visible.userId}`, own: false },
-    { text: '2.Piotr Wiśniewski410 XP', link: null, own: false },
-    { text: '3.Jan Kowalski (Ty)120 XP', link: `/uzytkownik/${own.userId}`, own: true },
+    { text: '1.Anna Nowak640 cegiełek', link: `/uzytkownik/${visible.userId}`, own: false },
+    { text: '2.Piotr Wiśniewski410 cegiełek', link: null, own: false },
+    { text: '3.Jan Kowalski (Ty)120 cegiełek', link: `/uzytkownik/${own.userId}`, own: true },
   ])
   expect(rowsOf('Twoje miejsce')).toEqual([])
-  expect(summary()).toBe('Twoje miejsce: 3.120 XP')
+  expect(summary()).toBe('Twoje miejsce: 3.120 cegiełek')
 })
 
 test('the viewer outside the top gets their position above the list and a row after it', async () => {
@@ -91,14 +91,14 @@ test('the viewer outside the top gets their position above the list and a row af
   await renderRanking({ entries: [entry(1, 'Anna Nowak', 640)], viewer: own })
 
   expect(rowsOf('Twoje miejsce')).toEqual([
-    { text: '101.Jan Kowalski (Ty)3 XP', link: `/uzytkownik/${own.userId}`, own: true },
+    { text: '101.Jan Kowalski (Ty)3 cegiełki', link: `/uzytkownik/${own.userId}`, own: true },
   ])
-  expect(summary()).toBe('Twoje miejsce: 101.3 XP')
+  expect(summary()).toBe('Twoje miejsce: 101.3 cegiełki')
 })
 
 test('a viewer without XP is invited to earn points', async () => {
   await renderRanking({ entries: [entry(1, 'Anna Nowak', 640)], viewer: null })
 
-  expect(summary()).toContain('Nie masz jeszcze punktów w tym okresie')
+  expect(summary()).toContain('Nie masz jeszcze cegiełek w tym okresie')
   expect(rowsOf('Twoje miejsce')).toEqual([])
 })

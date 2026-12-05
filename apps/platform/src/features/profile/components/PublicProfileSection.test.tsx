@@ -137,7 +137,7 @@ test('the public profile shows the name, XP, streak, badges and active paths', a
     expect(container.querySelector('h1')?.textContent).toBe(publicProfile.name),
   )
   expect(requestedUrls.some(url => url.endsWith(`/api/v1/users/${ownerId}/profile`))).toBe(true)
-  expect(container.textContent).toContain('120 XP')
+  expect(container.textContent).toContain('Zebrane cegiełki120')
   expect(container.textContent).toContain('4 dni')
   expect(container.querySelector('[aria-label="Zdobyte odznaki"]')?.children).toHaveLength(1)
   expect(container.querySelector('[aria-label="Aktywne ścieżki nauki"]')?.textContent).toContain(

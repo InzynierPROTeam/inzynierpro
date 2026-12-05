@@ -45,7 +45,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
   const target = await dailyTarget(page)
   const answered = Math.max(target, streakDailyAnswers)
 
-  await expect(page.getByLabel('Punkty za naukę: 0 XP')).toBeVisible()
+  await expect(page.getByLabel('Zebrane cegiełki: 0', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Seria dni nauki: 0 dni' })).toBeVisible()
 
   await answerQuestions(page, answered)
@@ -53,7 +53,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
   await page.goto('/start')
   await expect(writtenPlan(page)).toContainText(`Pytania na dziś: ${answered} / ${target}`)
 
-  const learningXp = page.getByLabel(/Punkty za naukę: [1-9]\d* XP/)
+  const learningXp = page.getByLabel(/Zebrane cegiełki: [1-9]\d*/)
   await expect(learningXp).toBeVisible()
   const earned = await learningXp.getAttribute('aria-label')
   await expect(page.getByRole('button', { name: 'Seria dni nauki: 1 dzień' })).toBeVisible()
@@ -68,7 +68,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
 
   const dialog = page.getByRole('dialog', { name: 'Zresetować postęp ścieżki?' })
   await expect(dialog).toContainText('egzaminy próbne, także niedokończone')
-  await expect(dialog).toContainText('zdobyte XP, odznaki i miejsce w rankingu')
+  await expect(dialog).toContainText('zebrane cegiełki, odznaki i miejsce w rankingu')
   await dialog.getByLabel('Wpisz RESETUJ, aby potwierdzić').fill('RESETUJ')
   await dialog.getByRole('button', { name: 'Resetuj postęp' }).click()
   await expect(page.getByText('Postęp ścieżki został zresetowany.')).toBeVisible()

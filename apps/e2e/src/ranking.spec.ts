@@ -16,7 +16,7 @@ test('XP earned while studying places the learner in the ranking with a link to 
     .first()
     .click()
   await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await expect(page.getByText(/\+\d+ XP/)).toBeVisible()
+  await expect(page.getByText(/\+\d+ cegieł/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Ranking' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ranking' })).toBeVisible()

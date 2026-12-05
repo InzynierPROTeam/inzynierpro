@@ -171,7 +171,7 @@ test.each([0, 3])(
       if (awardedXp === 0) {
         expect(container.querySelector('[role="status"]')).toBeNull()
       } else {
-        expect(container.querySelector('[role="status"]')?.textContent).toBe('+3 XP')
+        expect(container.querySelector('[role="status"]')?.textContent).toBe('+3 cegiełki')
       }
     })
   },

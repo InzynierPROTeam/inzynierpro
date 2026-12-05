@@ -154,7 +154,7 @@ test('only unread notifications can be marked read, one at a time', async () => 
   await renderPanel()
 
   await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
-  expect(container.textContent).toContain('1000 punktów za naukę')
+  expect(container.textContent).toContain('1000 cegiełek')
   expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(1)
 
   await act(async () => buttonsNamed('Oznacz jako przeczytane')[0]!.click())

@@ -13,13 +13,13 @@ test('a round reward and each new badge get their own toast', () => {
       ],
     }),
   ).toEqual([
-    { type: 'success', title: 'Ukończono rundę nauki ustnej!', description: '+1000 XP' },
+    { type: 'success', title: 'Ukończono rundę nauki ustnej!', description: '+1000 cegiełek' },
     {
       type: 'success',
       title: 'Nowa odznaka: Pierwsza runda nauki ustnej',
-      description: '+100 XP',
+      description: '+100 cegiełek',
     },
-    { type: 'success', title: 'Nowa odznaka: 1000 punktów za naukę', description: '+100 XP' },
+    { type: 'success', title: 'Nowa odznaka: 1000 cegiełek', description: '+100 cegiełek' },
   ])
 })
 

@@ -192,8 +192,11 @@ The number of consecutive days meeting the learning-activity condition, shared b
 **StreakBridge** (UI: _most_):
 An earned account item that covers one missed day so the Streak continues. It is spent automatically when the next day qualifies and never lengthens the Streak.
 
-**XpLedger** (UI: _historia punktów_):
-The append-only record of every XP award, each with a unique award key, its path and the exam session of that path's goal. It is the source of XP totals and rankings, and the minimal reward ledger that survives a path reset.
+**LearningXp** (UI: _cegiełki_):
+The account's points for learning, earned by answers, mini-quiz checks, mock exams, completed rounds and badges. Rankings order users by it.
+
+**XpLedger** (UI: _historia cegiełek_):
+The append-only record of every XP award, each with a unique award key, its path and the exam session of that path's goal. It is the source of XP totals and rankings, and the minimal reward ledger that survives a path reset. The learner sees it summed per reason, or per badge, and Europe/Warsaw day.
 
 **Badge** (UI: _odznaka_):
 A one-off account achievement, such as a streak length or a first passed mock exam, granted once and recorded in the XP ledger.

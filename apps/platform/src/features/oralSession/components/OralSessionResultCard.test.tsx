@@ -17,7 +17,10 @@ test.each([0, 6])('shows the XP actually earned in the oral session: %s', earned
     result: { hard: 1, medium: 1, easy: 1, earnedXp },
   })
 
-  const content = renderToStaticMarkup(<OralSessionResultCard summary={summary} />)
+  const text = renderToStaticMarkup(<OralSessionResultCard summary={summary} />).replaceAll(
+    /<[^>]+>/g,
+    '',
+  )
 
-  expect(content).toContain(`Zdobyte punkty: ${earnedXp} XP`)
+  expect(text).toContain(`Zdobyte cegiełki: ${earnedXp} cegiełek`)
 })

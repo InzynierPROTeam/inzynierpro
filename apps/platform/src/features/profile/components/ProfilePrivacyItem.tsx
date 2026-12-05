@@ -89,7 +89,7 @@ const ProfileVisibilityItem: React.FC<ProfileVisibilityItemProps> = ({ privatePr
         <ItemDescription className="line-clamp-none text-xs">
           {privateProfile
             ? 'Inni nie zobaczą Twojego profilu. W rankingach nadal widać Twoją nazwę i wynik.'
-            : 'Inni zobaczą Twoją nazwę, XP, serię dni nauki i odznaki.'}
+            : 'Inni zobaczą Twoją nazwę, cegiełki, serię dni nauki i odznaki.'}
         </ItemDescription>
       </ItemContent>
       <ItemActions>

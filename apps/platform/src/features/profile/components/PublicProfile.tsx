@@ -15,7 +15,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { formatDate } from '@inzpro/utils/date'
-import { Flame, Sparkles } from 'lucide-react'
+import { BrickWall, Flame } from 'lucide-react'
 import type React from 'react'
 import { UserAvatar } from '~platform/components/UserAvatar'
 import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
@@ -45,12 +45,12 @@ export const PublicProfile: React.FC<PublicProfileProps> = ({ userId, profile })
             variant="background"
             size="sm"
           >
-            <Sparkles />
+            <BrickWall />
           </IconWrapper>
         </ItemMedia>
         <ItemContent className="gap-1">
-          <ItemDescription className="text-xs">Punkty za naukę</ItemDescription>
-          <ItemTitle>{profile.totalXp} XP</ItemTitle>
+          <ItemDescription className="text-xs">Zebrane cegiełki</ItemDescription>
+          <ItemTitle className="tabular-nums">{profile.totalXp}</ItemTitle>
         </ItemContent>
       </Item>
       <Item
