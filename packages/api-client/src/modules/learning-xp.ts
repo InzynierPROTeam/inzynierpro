@@ -1,4 +1,7 @@
-import type { GetLearningXpEndpoint } from '@inzpro/api-contracts/modules/learning-xp/api'
+import type {
+  GetLearningXpEndpoint,
+  GetXpHistoryEndpoint,
+} from '@inzpro/api-contracts/modules/learning-xp/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
 import type { InferEndpointRequest } from '~api-client/lib/types.js'
@@ -11,3 +14,12 @@ export type GetLearningXpRequest = InferEndpointRequest<typeof GetLearningXpEndp
 export type GetLearningXpRes = Effect.Success<ReturnType<typeof getLearningXp>>
 
 export type GetLearningXpError = Effect.Error<ReturnType<typeof getLearningXp>>
+
+export const getXpHistory = (req: GetXpHistoryRequest) =>
+  apiAction(api => api.LearningXp.GetXpHistory(req))
+
+export type GetXpHistoryRequest = InferEndpointRequest<typeof GetXpHistoryEndpoint>
+
+export type GetXpHistoryRes = Effect.Success<ReturnType<typeof getXpHistory>>
+
+export type GetXpHistoryError = Effect.Error<ReturnType<typeof getXpHistory>>
