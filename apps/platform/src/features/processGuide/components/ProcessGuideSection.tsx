@@ -8,7 +8,7 @@ import {
 import { ProcessGuide } from './ProcessGuide'
 
 export const ProcessGuideSection = () => (
-  <section className="app-layout-section gap-12">
+  <section className="app-layout-section gap-8">
     <SectionHeader>
       <SectionHeaderContent>
         <SectionHeaderTitle render={<h1 />}>Przewodnik po uprawnieniach</SectionHeaderTitle>

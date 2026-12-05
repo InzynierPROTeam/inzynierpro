@@ -29,15 +29,17 @@ export const LatestMockExamSection = () => {
 
   return (
     <section className="app-layout-section gap-8">
-      <BackLink fallback={{ to: '/start' }} />
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Egzamin próbny</SectionHeaderTitle>
-          <SectionHeaderDescription>
-            Wróć do ostatniego podejścia lub sprawdź się w kolejnym egzaminie.
-          </SectionHeaderDescription>
-        </SectionHeaderContent>
-      </SectionHeader>
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/start' }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Egzamin próbny</SectionHeaderTitle>
+            <SectionHeaderDescription>
+              Wróć do ostatniego podejścia lub sprawdź się w kolejnym egzaminie.
+            </SectionHeaderDescription>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>

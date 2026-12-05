@@ -7,7 +7,7 @@ import { AttemptQuestionNavigation } from './AttemptQuestionNavigation'
 import { FinishAttemptButton } from './FinishAttemptButton'
 
 export const AttemptSection = () => (
-  <section className="app-layout-section @container gap-12">
+  <section className="app-layout-section @container gap-8">
     <BackLink fallback={{ to: '/egzamin-probny' }} />
     <AttemptHeader />
     <AttemptQuestionCard />

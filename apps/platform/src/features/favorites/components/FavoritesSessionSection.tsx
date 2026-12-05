@@ -11,16 +11,18 @@ import { FavoritesTileContent } from './FavoritesTileContent'
 
 export const FavoritesSessionSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/nauka' }} />
-    <SectionHeader>
-      <SectionHeaderContent>
-        <SectionHeaderTitle render={<h1 />}>Ulubione pytania</SectionHeaderTitle>
-        <SectionHeaderDescription>
-          Pytania oznaczone gwiazdką na tej ścieżce. Ucz się ich w sesji albo przejrzyj je na
-          liście.
-        </SectionHeaderDescription>
-      </SectionHeaderContent>
-    </SectionHeader>
+    <div className="flex flex-col gap-3">
+      <BackLink fallback={{ to: '/nauka' }} />
+      <SectionHeader>
+        <SectionHeaderContent>
+          <SectionHeaderTitle render={<h1 />}>Ulubione pytania</SectionHeaderTitle>
+          <SectionHeaderDescription>
+            Pytania oznaczone gwiazdką na tej ścieżce. Ucz się ich w sesji albo przejrzyj je na
+            liście.
+          </SectionHeaderDescription>
+        </SectionHeaderContent>
+      </SectionHeader>
+    </div>
     <div className="grid grid-cols-12 gap-8">
       <Card
         role="region"

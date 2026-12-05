@@ -15,15 +15,17 @@ export const OralCategoryFavoritesSection = () => {
 
   return (
     <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/ustny/kategoria/$id', params: { id } }} />
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Ulubione z kategorii</SectionHeaderTitle>
-          <SectionHeaderDescription>
-            <OralCategoryTitle categoryId={id} />
-          </SectionHeaderDescription>
-        </SectionHeaderContent>
-      </SectionHeader>
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/ustny/kategoria/$id', params: { id } }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Ulubione z kategorii</SectionHeaderTitle>
+            <SectionHeaderDescription>
+              <OralCategoryTitle categoryId={id} />
+            </SectionHeaderDescription>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <OralFavoriteQuestionList categoryId={id} />
     </section>
   )

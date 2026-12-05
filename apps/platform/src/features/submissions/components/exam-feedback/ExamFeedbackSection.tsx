@@ -23,16 +23,18 @@ export const ExamFeedbackSection = () => {
 
   return (
     <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/start' }} />
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Ankieta po egzaminie</SectionHeaderTitle>
-          <SectionHeaderDescription>
-            Powiedz nam, jak poszedł Ci egzamin i jak pomogła Ci platforma. Każde pytanie możesz
-            pominąć, a odpowiedzi zapisują się na bieżąco.
-          </SectionHeaderDescription>
-        </SectionHeaderContent>
-      </SectionHeader>
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/start' }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Ankieta po egzaminie</SectionHeaderTitle>
+            <SectionHeaderDescription>
+              Powiedz nam, jak poszedł Ci egzamin i jak pomogła Ci platforma. Każde pytanie możesz
+              pominąć, a odpowiedzi zapisują się na bieżąco.
+            </SectionHeaderDescription>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <SuspenseQueryWrapper fallback={<Skeleton className="h-96" />}>
         <SuspenseQuery
           options={examFeedbackQueryOptions(apiHttpClient, session.user.id, {

@@ -12,7 +12,7 @@ import { FileDown } from 'lucide-react'
 import { ReferenceDocuments } from './ReferenceDocuments'
 
 export const SourcesSection = () => (
-  <section className="app-layout-section @container gap-12">
+  <section className="app-layout-section @container gap-8">
     <SectionHeader>
       <SectionHeaderContent>
         <SectionHeaderTitle render={<h1 />}>Źródła</SectionHeaderTitle>

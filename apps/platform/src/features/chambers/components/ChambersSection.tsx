@@ -9,7 +9,7 @@ import { Link } from '@tanstack/react-router'
 import { ChamberContacts } from './ChamberContacts'
 
 export const ChambersSection = () => (
-  <section className="app-layout-section gap-12">
+  <section className="app-layout-section gap-8">
     <SectionHeader>
       <SectionHeaderContent>
         <SectionHeaderTitle render={<h1 />}>Moja izba</SectionHeaderTitle>

@@ -15,15 +15,17 @@ export const CategoryQuestionNotesSection = () => {
 
   return (
     <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/nauka/kategoria/$id', params: { id } }} />
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Notatki z kategorii</SectionHeaderTitle>
-          <SectionHeaderDescription>
-            <CategoryTitle categoryId={id} />
-          </SectionHeaderDescription>
-        </SectionHeaderContent>
-      </SectionHeader>
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/nauka/kategoria/$id', params: { id } }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Notatki z kategorii</SectionHeaderTitle>
+            <SectionHeaderDescription>
+              <CategoryTitle categoryId={id} />
+            </SectionHeaderDescription>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <QuestionNoteList documentId={id} />
     </section>
   )

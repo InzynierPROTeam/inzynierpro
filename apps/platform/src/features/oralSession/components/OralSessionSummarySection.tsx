@@ -40,7 +40,7 @@ export const OralSessionSummarySection = () => {
 
   return (
     <section className="app-layout-section @container gap-8">
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
         <BackLink fallback={{ to: '/ustny' }} />
         <SectionHeader>
           <SectionHeaderContent>

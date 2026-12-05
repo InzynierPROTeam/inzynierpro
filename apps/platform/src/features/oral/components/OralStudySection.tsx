@@ -9,7 +9,7 @@ import { OralMaterials } from './OralMaterials'
 
 export const OralStudySection = () => {
   return (
-    <section className="app-layout-section @container gap-12">
+    <section className="app-layout-section @container gap-8">
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>Egzamin ustny</SectionHeaderTitle>

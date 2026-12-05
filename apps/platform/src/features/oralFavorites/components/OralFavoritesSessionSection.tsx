@@ -11,16 +11,18 @@ import { OralFavoritesTileContent } from './OralFavoritesTileContent'
 
 export const OralFavoritesSessionSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/ustny' }} />
-    <SectionHeader>
-      <SectionHeaderContent>
-        <SectionHeaderTitle render={<h1 />}>Ulubione pytania ustne</SectionHeaderTitle>
-        <SectionHeaderDescription>
-          Pytania ustne oznaczone gwiazdką na tej ścieżce. Ucz się ich w sesji albo przejrzyj je na
-          liście.
-        </SectionHeaderDescription>
-      </SectionHeaderContent>
-    </SectionHeader>
+    <div className="flex flex-col gap-3">
+      <BackLink fallback={{ to: '/ustny' }} />
+      <SectionHeader>
+        <SectionHeaderContent>
+          <SectionHeaderTitle render={<h1 />}>Ulubione pytania ustne</SectionHeaderTitle>
+          <SectionHeaderDescription>
+            Pytania ustne oznaczone gwiazdką na tej ścieżce. Ucz się ich w sesji albo przejrzyj je
+            na liście.
+          </SectionHeaderDescription>
+        </SectionHeaderContent>
+      </SectionHeader>
+    </div>
     <div className="grid grid-cols-12 gap-8">
       <Card
         role="region"

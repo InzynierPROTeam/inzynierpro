@@ -8,7 +8,7 @@ import {
 import { Documents } from './Documents'
 
 export const WrittenStudySection = () => (
-  <section className="app-layout-section @container gap-12">
+  <section className="app-layout-section @container gap-8">
     <SectionHeader>
       <SectionHeaderContent>
         <SectionHeaderTitle render={<h1 />}>Kategorie</SectionHeaderTitle>
