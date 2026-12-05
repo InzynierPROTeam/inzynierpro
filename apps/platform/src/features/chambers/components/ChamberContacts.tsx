@@ -1,13 +1,13 @@
 import { myChamberQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { chambersRouteApi } from '../utils'
 import { ChamberContactSection } from './ChamberContactSection'
 import { DistrictChamberChooser } from './DistrictChamberChooser'
 
 export const ChamberContacts = () => {
-  const { session, selectedPath } = chambersRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <SuspenseQueryWrapper>

@@ -3,9 +3,9 @@ import type { UserQualificationChecklistId } from '@inzpro/domain/modules/qualif
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { formatDate } from '@inzpro/utils/date'
 import { useId } from 'react'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useChecklistItemMarks } from '../hooks/useChecklistItemMarks'
-import { processGuideRouteApi } from '../utils'
 
 type ChecklistItemRowProps = {
   checklistId: UserQualificationChecklistId
@@ -13,7 +13,7 @@ type ChecklistItemRowProps = {
 }
 
 export const ChecklistItemRow = ({ checklistId, entry }: ChecklistItemRowProps) => {
-  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
   const { tick, untick } = useChecklistItemMarks(session.user.id)
   const labelId = useId()
   const isPending = tick.isPending || untick.isPending

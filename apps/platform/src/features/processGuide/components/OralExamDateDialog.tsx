@@ -20,9 +20,9 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Predicate, Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { useState } from 'react'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useSetOralExamDate } from '../hooks/useSetOralExamDate'
-import { processGuideRouteApi } from '../utils'
 import { OralExamDateValues } from '../validation'
 
 type OralExamDateChange = { oralExamDate: UtcIsoDateTime | null }
@@ -33,7 +33,7 @@ const oralExamDateErrorMessage = (error: ChangeGoalError | Error) =>
     : 'Nie udało się zapisać terminu. Spróbuj ponownie.'
 
 export const OralExamDateDialog = () => {
-  const { selectedPath } = processGuideRouteApi.useRouteContext()
+  const { selectedPath } = onboardedRouteApi.useRouteContext()
   const [open, setOpen] = useState(false)
 
   return (
@@ -74,7 +74,7 @@ export const OralExamDateDialog = () => {
 type OralExamDateFormProps = { onSaved: () => void }
 
 const OralExamDateForm = ({ onSaved }: OralExamDateFormProps) => {
-  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
   const { mutateAsync } = useSetOralExamDate(session.user.id)
   const { goal } = selectedPath
 

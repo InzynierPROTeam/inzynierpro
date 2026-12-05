@@ -1,15 +1,15 @@
 import { processGuideQueryOptions } from '@inzpro/queries/modules/qualification-process/queries'
 import { formatDate } from '@inzpro/utils/date'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { processGuideRouteApi } from '../utils'
 import { DistrictChamberBanner } from './DistrictChamberBanner'
 import { ProcessGuideTimeline } from './ProcessGuideTimeline'
 import { QualificationChecklistCard } from './QualificationChecklistCard'
 
 export const ProcessGuide = () => {
-  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <SuspenseQueryWrapper>

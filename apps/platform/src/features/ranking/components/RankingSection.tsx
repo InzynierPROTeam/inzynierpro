@@ -10,6 +10,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { rankingPeriodOf, rankingRouteApi } from '../utils'
@@ -23,7 +24,7 @@ export const RankingSection = () => {
   const {
     session: { user },
     selectedPath: { goal },
-  } = rankingRouteApi.useRouteContext()
+  } = onboardedRouteApi.useRouteContext()
 
   const { okres = thisWeekOption } = rankingRouteApi.useSearch()
 

@@ -2,15 +2,15 @@ import { checklistQueryOptions } from '@inzpro/queries/modules/qualification-pro
 import { Card, CardContent, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { processGuideRouteApi } from '../utils'
 import { ChecklistHistoryDialog } from './ChecklistHistoryDialog'
 import { ChecklistItemRow } from './ChecklistItemRow'
 import { ChecklistProgress } from './ChecklistProgress'
 
 export const QualificationChecklistCard = () => {
-  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <Card size="sm">

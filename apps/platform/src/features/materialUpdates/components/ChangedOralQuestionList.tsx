@@ -7,6 +7,7 @@ import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { materialUpdateRouteApi } from '../utils'
@@ -16,7 +17,7 @@ export const ChangedOralQuestionList = () => {
   const {
     selectedPath,
     session: { user },
-  } = materialUpdateRouteApi.useRouteContext()
+  } = onboardedRouteApi.useRouteContext()
 
   const { materialUpdateId } = materialUpdateRouteApi.useParams()
 

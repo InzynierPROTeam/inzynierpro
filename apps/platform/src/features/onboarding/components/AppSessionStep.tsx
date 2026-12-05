@@ -4,6 +4,7 @@ import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/co
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { onboardingRouteApi } from '../utils/route-api'
@@ -16,7 +17,7 @@ export const AppSessionStep = () => {
 
   const {
     session: { user },
-  } = onboardingRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   const mutation = useCompleteOnboarding()
 

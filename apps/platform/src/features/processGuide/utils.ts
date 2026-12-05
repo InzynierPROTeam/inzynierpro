@@ -11,9 +11,6 @@ import {
   type StageDateScope,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { formatDate } from '@inzpro/utils/date'
-import { getRouteApi } from '@tanstack/react-router'
-
-export const processGuideRouteApi = getRouteApi('/(app)/_authenticated/_onboarded/przewodnik')
 
 export const processStagePhaseLabels: Record<ProcessStagePhase, string> = {
   [formalitiesProcessStagePhase]: 'Formalności',

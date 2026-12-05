@@ -6,13 +6,13 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { hasExamAccess } from '@inzpro/utils/exam-access'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { materialUpdateRouteApi } from '../utils'
 import { ChangedOralQuestionList } from './ChangedOralQuestionList'
 import { ChangedWrittenQuestionList } from './ChangedWrittenQuestionList'
 
 export const MaterialUpdateSection = () => {
-  const { selectedPath } = materialUpdateRouteApi.useRouteContext()
+  const { selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <section className="app-layout-section gap-8">

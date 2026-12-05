@@ -16,6 +16,7 @@ import {
   SuspenseQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { publicProfileRouteApi } from '../utils'
@@ -24,12 +25,12 @@ import { PublicProfile } from './PublicProfile'
 export const PublicProfileSection = () => {
   const {
     session: { user },
-  } = publicProfileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   const { userId } = publicProfileRouteApi.useParams()
 
   return (
-    <section className="app-layout-section gap-12">
+    <section className="app-layout-section gap-8">
       <BackLink fallback={{ to: '/profil' }} />
       <SuspenseQueryWrapper
         errorFallback={props =>

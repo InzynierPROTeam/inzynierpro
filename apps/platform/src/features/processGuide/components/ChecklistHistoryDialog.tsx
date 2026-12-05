@@ -17,9 +17,9 @@ import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { processGuideRouteApi } from '../utils'
 import { ChecklistProgress } from './ChecklistProgress'
 
 export const ChecklistHistoryDialog = () => (
@@ -48,7 +48,7 @@ export const ChecklistHistoryDialog = () => (
 )
 
 const ChecklistHistory = () => {
-  const { session, selectedPath } = processGuideRouteApi.useRouteContext()
+  const { session, selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <SuspenseQueryWrapper fallback={<Skeleton className="h-32" />}>
