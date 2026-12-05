@@ -62,7 +62,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
   await page.getByRole('listitem').filter({ hasText: '(Ty)' }).getByRole('link').click()
   await expect(page).toHaveURL(/\/uzytkownik\//)
 
-  await page.goto('/profil')
+  await page.goto('/profil/sciezki')
   await page.getByRole('button', { name: pathOptions }).click()
   await page.getByRole('menuitem', { name: 'Resetuj postęp' }).click()
 

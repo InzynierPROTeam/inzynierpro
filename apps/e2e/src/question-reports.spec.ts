@@ -42,7 +42,7 @@ test('a learner reports an error after answering, is told about a repeat and see
   ).toBeVisible()
   await expect(repeated).toBeVisible()
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const reports = page.getByRole('region', { name: 'Moje zgłoszenia' })
   const item = reports.getByRole('listitem')
 

@@ -52,7 +52,7 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await dialog.getByRole('button', { name: 'Zapisz notatkę' }).click()
   await expect(dialog.getByRole('textbox', { name: 'Treść notatki' })).toHaveValue('')
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
   await expect(report).toContainText('Ulubione pytania')
   await expect(report).toContainText('Pytanie ustne')

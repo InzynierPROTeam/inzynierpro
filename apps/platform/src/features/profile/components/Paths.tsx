@@ -2,8 +2,8 @@ import type { GetPathsRes } from '@inzpro/api-client/modules/preparation'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { ItemGroup } from '@inzpro/ui/components/item'
 import type React from 'react'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
-import { profileRouteApi } from '../utils'
 import { Path } from './Path'
 
 type PathsProps = {
@@ -11,7 +11,7 @@ type PathsProps = {
 }
 
 export const Paths: React.FC<PathsProps> = ({ data }) => {
-  const { selectedPathId } = profileRouteApi.useRouteContext()
+  const { selectedPathId } = authenticatedRouteApi.useRouteContext()
   const hasArchivedPath = data.data.some(path => path.archived)
 
   return (

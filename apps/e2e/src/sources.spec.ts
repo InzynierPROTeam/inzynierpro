@@ -165,7 +165,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
   await expect(page.locator('[data-highlighted="true"]')).toHaveAttribute('id', 'jednostka-art:54')
   await expect(page.locator('[data-highlighted="true"]')).toBeInViewport()
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
   await expect(report).toContainText('Karta pytania')
   await expect(report).toContainText('Pytanie pisemne')
@@ -188,7 +188,7 @@ test.describe('on a path with oral questions linked to sources', () => {
     await expect(page).toHaveURL(/\/ustny\/pytanie\//)
     await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
 
-    await page.goto('/profil')
+    await page.goto('/profil/zgloszenia')
     const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
     await expect(report).toContainText('Karta pytania')
     await expect(report).toContainText('Pytanie ustne')

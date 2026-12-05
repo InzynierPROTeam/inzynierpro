@@ -6,7 +6,6 @@ import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { EditorReply } from '~platform/features/profile/components/reports/EditorReply'
 import {
-  mySubmissionsHash,
   submissionResolutionTitles,
   submissionTypeLabels,
 } from '~platform/features/submissions/utils'
@@ -47,8 +46,7 @@ export const ReportResolvedNotificationItem: React.FC<ReportResolvedNotification
         className="h-auto self-start p-0"
         render={
           <Link
-            to="/profil"
-            hash={mySubmissionsHash}
+            to="/profil/zgloszenia"
             onClick={markReadOnOpen}
           />
         }

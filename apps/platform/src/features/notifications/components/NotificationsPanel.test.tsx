@@ -254,7 +254,7 @@ test('a resolved report notice shows the outcome and the editor reply and links 
     'Odpowiedź redakcji: Poprawiliśmy układ sesji na małych ekranach.',
   )
   expect(linksNamed('Zobacz w Moich zgłoszeniach')[0]?.getAttribute('href')).toBe(
-    '/profil#moje-zgloszenia',
+    '/profil/zgloszenia',
   )
 })
 

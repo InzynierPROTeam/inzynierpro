@@ -1,4 +1,3 @@
-import { Button } from '@inzpro/ui/components/button'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
   Item,
@@ -13,48 +12,25 @@ import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderTitle,
-  SectionHeaderDescription,
-  SectionHeaderActions,
 } from '@inzpro/ui/components/section-header'
-import { Link } from '@tanstack/react-router'
-import { Mail, UserRound } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { UserAvatar } from '~platform/components/UserAvatar'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
-import { profileRouteApi } from '../utils'
-import { DeleteAccountItem } from './DeleteAccountItem'
 import { EditProfileNameDialog } from './EditProfileNameDialog'
 import { ProfilePrivacyItem } from './ProfilePrivacyItem'
-import { ProfileStreakItem } from './ProfileStreakItem'
-import { SignOutButton } from './SignOutButton'
 
 export const ProfileDetailsSection = () => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   return (
-    <section className="app-layout-section gap-12">
+    <section className="app-layout-section gap-8">
       <SectionHeader>
         <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Profil użytkownika</SectionHeaderTitle>
-          <SectionHeaderDescription>Twoje dane i ustawienia konta</SectionHeaderDescription>
+          <SectionHeaderTitle>Dane konta</SectionHeaderTitle>
         </SectionHeaderContent>
-        <SectionHeaderActions>
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            render={
-              <Link
-                to="/uzytkownik/$userId"
-                params={{ userId: user.id }}
-              />
-            }
-          >
-            <UserRound />
-            Profil publiczny
-          </Button>
-          <SignOutButton />
-        </SectionHeaderActions>
       </SectionHeader>
       <ItemGroup>
         <Item
@@ -92,9 +68,7 @@ export const ProfileDetailsSection = () => {
             <ItemTitle className="line-clamp-none break-all">{user.email}</ItemTitle>
           </ItemContent>
         </Item>
-        <ProfileStreakItem />
         <ProfilePrivacyItem />
-        <DeleteAccountItem />
       </ItemGroup>
     </section>
   )

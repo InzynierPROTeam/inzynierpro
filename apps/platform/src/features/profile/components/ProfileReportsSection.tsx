@@ -1,59 +1,50 @@
 import { mySubmissionsInfiniteQueryOptions } from '@inzpro/queries/modules/submissions/queries'
-import { Button } from '@inzpro/ui/components/button'
 import { ItemGroup } from '@inzpro/ui/components/item'
 import {
   SectionHeader,
-  SectionHeaderActions,
   SectionHeaderContent,
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { Link } from '@tanstack/react-router'
-import { ClipboardCheck } from 'lucide-react'
+import { BackLink } from '~platform/components/BackLink'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
-import { RecalledQuestionSetDialog } from '~platform/features/submissions/components/recalled-question-set/RecalledQuestionSetDialog'
-import { mySubmissionsHash } from '~platform/features/submissions/utils'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { profileRouteApi } from '../utils'
 import { NoReports } from './reports/NoReports'
 import { SubmissionItem } from './reports/SubmissionItem'
 
 export const ProfileReportsSection = () => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   return (
     <section
-      id={mySubmissionsHash}
       aria-labelledby="profile-reports-title"
-      className="app-layout-section gap-12"
+      className="app-layout-section gap-8"
     >
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle id="profile-reports-title">Moje zgłoszenia</SectionHeaderTitle>
-          <SectionHeaderDescription>
-            Zgłoszone błędy, pytania z egzaminu, problemy i pomysły, ich status i odpowiedź
-            redakcji.
-          </SectionHeaderDescription>
-        </SectionHeaderContent>
-        <SectionHeaderActions>
-          <Button
-            nativeButton={false}
-            variant="ghost"
-            render={<Link to="/ankieta-po-egzaminie" />}
-          >
-            <ClipboardCheck />
-            Ankieta po egzaminie
-          </Button>
-          <RecalledQuestionSetDialog />
-        </SectionHeaderActions>
-      </SectionHeader>
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/profil' }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle
+              id="profile-reports-title"
+              render={<h1 />}
+            >
+              Moje zgłoszenia
+            </SectionHeaderTitle>
+            <SectionHeaderDescription>
+              Zgłoszone błędy, pytania z egzaminu, problemy i pomysły, ich status i odpowiedź
+              redakcji.
+            </SectionHeaderDescription>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <SuspenseQueryWrapper>
         <SuspenseInfiniteQuery
           options={mySubmissionsInfiniteQueryOptions(apiHttpClient, user.id, { query: {} })}

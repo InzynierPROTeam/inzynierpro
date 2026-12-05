@@ -26,7 +26,7 @@ test('after the written exam a learner reports an error, fills part of the surve
   await page.getByRole('button', { name: 'Sprawdź' }).click()
   await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const reports = page.getByRole('region', { name: 'Moje zgłoszenia' })
   await expect(reports.getByRole('listitem').filter({ hasText: 'Niejasna treść' })).toBeVisible()
 
@@ -67,7 +67,7 @@ test('after the written exam a learner reports an error, fills part of the surve
   await expect(page.getByText('Dziękujemy za przesłanie pytań.')).toBeVisible()
   await expect(recalled).toBeHidden()
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const recalledSet = reports.getByRole('listitem').filter({ hasText: 'Pytania z egzaminu' })
   await expect(recalledSet).toContainText('Egzamin pisemny')
   await expect(recalledSet).toContainText('Sesja Nadzwyczajna')
@@ -86,7 +86,7 @@ test('a hidden survey tile stays hidden and the survey stays open from the profi
   await expect(tile).toBeHidden()
 
   await page.goto('/profil')
-  await page.getByRole('button', { name: 'Ankieta po egzaminie' }).click()
+  await page.getByRole('link', { name: 'Ankieta po egzaminie' }).click()
   await page.getByRole('radio', { name: 'Zdany', exact: true }).click()
   await page.getByRole('button', { name: 'Dalej' }).click()
   await page.reload()

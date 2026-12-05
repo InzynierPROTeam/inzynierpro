@@ -160,7 +160,7 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
     .click()
   await expect(page).toHaveURL(summaryUrl)
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
   await expect(report).toContainText('Przegląd egzaminu próbnego')
   await expect(report).toContainText('Pytanie pisemne')

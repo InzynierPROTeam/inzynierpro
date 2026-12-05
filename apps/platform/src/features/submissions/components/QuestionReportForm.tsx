@@ -87,7 +87,7 @@ export const QuestionReportForm: React.FC<QuestionReportFormProps> = ({
             loading: { title: 'Wysyłanie zgłoszenia...' },
             success: () => ({
               title: 'Dziękujemy za zgłoszenie.',
-              description: 'Jego status sprawdzisz w profilu, w sekcji „Moje zgłoszenia”.',
+              description: 'Jego status sprawdzisz w profilu, w „Moich zgłoszeniach”.',
             }),
             error: (error: ReportQuestionError | Error) => ({ title: reportErrorMessage(error) }),
           },

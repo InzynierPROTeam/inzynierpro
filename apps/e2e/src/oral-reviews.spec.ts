@@ -75,7 +75,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await page.goto('/start')
   await expect(tile).toContainText('Najbliższa powtórka:')
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
   await expect(report).toContainText('Powtórki')
   await expect(report).toContainText('Pytanie ustne')

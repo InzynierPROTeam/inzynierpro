@@ -20,12 +20,12 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useSetDistrictChamber } from '~platform/features/chambers/hooks/useSetDistrictChamber'
 import { useArchivePath } from '~platform/features/examPaths/hooks/useArchivePath'
 import { useRestorePath } from '~platform/features/examPaths/hooks/useRestorePath'
 import { useSelectPath } from '~platform/features/examPaths/hooks/useSelectPath'
 
-import { profileRouteApi } from '../utils'
 import { DistrictChamberDialog } from './DistrictChamberDialog'
 import { ResetPathDialog } from './ResetPathDialog'
 
@@ -37,7 +37,7 @@ type PathActionsProps = {
 export const PathActions: React.FC<PathActionsProps> = ({ path, isSelected }) => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   const archive = useArchivePath(user.id)
   const restore = useRestorePath(user.id)

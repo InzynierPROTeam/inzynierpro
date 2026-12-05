@@ -9,14 +9,17 @@ test('the profile shows the account and its configured path', async ({
   await page.goto('/profil')
 
   await expect(page.getByText(account.email)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Twoje ścieżki nauki' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Seria nauki' })).toContainText('0 dni')
+  await page.getByRole('link', { name: 'Twoje ścieżki nauki' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Twoje ścieżki nauki' })).toBeVisible()
   await expect(page.getByRole('button', { name: pathOptions })).toBeVisible()
 })
 
 test('the path menu offers selection and archiving, not removal', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/profil')
+  await page.goto('/profil/sciezki')
   await page.getByRole('button', { name: pathOptions }).click()
 
   const menu = page.getByRole('menu', { name: pathOptions })
@@ -28,7 +31,7 @@ test('the path menu offers selection and archiving, not removal', async ({
 test('a learner chooses, changes and clears the district chamber of a path in the profile', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/profil')
+  await page.goto('/profil/sciezki')
 
   const path = page
     .getByRole('listitem')

@@ -14,7 +14,7 @@ import { Route as appAuthenticatedRouteImport } from './routes/(app)/_authentica
 import { Route as publicLayoutRouteImport } from './routes/(public)/_layout'
 import { Route as appAuthenticatedOnboardedRouteImport } from './routes/(app)/_authenticated/_onboarded'
 import { Route as appAuthenticatedPierwszeKrokiRouteImport } from './routes/(app)/_authenticated/pierwsze-kroki'
-import { Route as appAuthenticatedProfilRouteImport } from './routes/(app)/_authenticated/profil'
+import { Route as appAuthenticatedPytaniaZEgzaminuRouteImport } from './routes/(app)/_authenticated/pytania-z-egzaminu'
 import { Route as publicLayoutNotauthenticatedRouteImport } from './routes/(public)/_layout/_notauthenticated'
 import { Route as publicLayoutZacznijRouteImport } from './routes/(public)/_layout/zacznij'
 import { Route as appAuthenticatedOnboardedOralValidRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid'
@@ -25,6 +25,11 @@ import { Route as appAuthenticatedOnboardedPrzewodnikRouteImport } from './route
 import { Route as appAuthenticatedOnboardedRankingRouteImport } from './routes/(app)/_authenticated/_onboarded/ranking'
 import { Route as appAuthenticatedOnboardedRozszerzDostepRouteImport } from './routes/(app)/_authenticated/_onboarded/rozszerz-dostep'
 import { Route as appAuthenticatedOnboardedStartRouteImport } from './routes/(app)/_authenticated/_onboarded/start'
+import { Route as appAuthenticatedProfilIndexRouteImport } from './routes/(app)/_authenticated/profil/index'
+import { Route as appAuthenticatedProfilOdznakiRouteImport } from './routes/(app)/_authenticated/profil/odznaki'
+import { Route as appAuthenticatedProfilSciezkiRouteImport } from './routes/(app)/_authenticated/profil/sciezki'
+import { Route as appAuthenticatedProfilUsunKontoRouteImport } from './routes/(app)/_authenticated/profil/usun-konto'
+import { Route as appAuthenticatedProfilZgloszeniaRouteImport } from './routes/(app)/_authenticated/profil/zgloszenia'
 import { Route as appAuthenticatedUzytkownikUserIdRouteImport } from './routes/(app)/_authenticated/uzytkownik.$userId'
 import { Route as publicLayoutNotauthenticatedIndexRouteImport } from './routes/(public)/_layout/_notauthenticated/index'
 import { Route as publicLayoutNotauthenticatedLogowanieRouteImport } from './routes/(public)/_layout/_notauthenticated/logowanie'
@@ -86,11 +91,12 @@ const appAuthenticatedPierwszeKrokiRoute =
     path: '/pierwsze-kroki',
     getParentRoute: () => appAuthenticatedRoute,
   } as any)
-const appAuthenticatedProfilRoute = appAuthenticatedProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => appAuthenticatedRoute,
-} as any)
+const appAuthenticatedPytaniaZEgzaminuRoute =
+  appAuthenticatedPytaniaZEgzaminuRouteImport.update({
+    id: '/pytania-z-egzaminu',
+    path: '/pytania-z-egzaminu',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
 const publicLayoutNotauthenticatedRoute =
   publicLayoutNotauthenticatedRouteImport.update({
     id: '/_notauthenticated',
@@ -146,6 +152,36 @@ const appAuthenticatedOnboardedStartRoute =
     id: '/start',
     path: '/start',
     getParentRoute: () => appAuthenticatedOnboardedRoute,
+  } as any)
+const appAuthenticatedProfilIndexRoute =
+  appAuthenticatedProfilIndexRouteImport.update({
+    id: '/profil/',
+    path: '/profil/',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedProfilOdznakiRoute =
+  appAuthenticatedProfilOdznakiRouteImport.update({
+    id: '/profil/odznaki',
+    path: '/profil/odznaki',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedProfilSciezkiRoute =
+  appAuthenticatedProfilSciezkiRouteImport.update({
+    id: '/profil/sciezki',
+    path: '/profil/sciezki',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedProfilUsunKontoRoute =
+  appAuthenticatedProfilUsunKontoRouteImport.update({
+    id: '/profil/usun-konto',
+    path: '/profil/usun-konto',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedProfilZgloszeniaRoute =
+  appAuthenticatedProfilZgloszeniaRouteImport.update({
+    id: '/profil/zgloszenia',
+    path: '/profil/zgloszenia',
+    getParentRoute: () => appAuthenticatedRoute,
   } as any)
 const appAuthenticatedUzytkownikUserIdRoute =
   appAuthenticatedUzytkownikUserIdRouteImport.update({
@@ -386,7 +422,7 @@ export interface FileRoutesByFullPath {
   '/health-check': typeof HealthCheckRoute
   '/': typeof publicLayoutNotauthenticatedIndexRoute
   '/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
-  '/profil': typeof appAuthenticatedProfilRoute
+  '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
@@ -394,9 +430,14 @@ export interface FileRoutesByFullPath {
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
+  '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
+  '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
+  '/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
   '/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
+  '/profil/': typeof appAuthenticatedProfilIndexRoute
   '/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
   '/zrodla/pakiet': typeof appAuthenticatedOnboardedZrodlaPakietRoute
@@ -434,7 +475,7 @@ export interface FileRoutesByTo {
   '/health-check': typeof HealthCheckRoute
   '/': typeof publicLayoutNotauthenticatedIndexRoute
   '/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
-  '/profil': typeof appAuthenticatedProfilRoute
+  '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
@@ -442,9 +483,14 @@ export interface FileRoutesByTo {
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
+  '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
+  '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
+  '/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
   '/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
+  '/profil': typeof appAuthenticatedProfilIndexRoute
   '/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
   '/zrodla/pakiet': typeof appAuthenticatedOnboardedZrodlaPakietRoute
@@ -485,7 +531,7 @@ export interface FileRoutesById {
   '/(public)/_layout': typeof publicLayoutRouteWithChildren
   '/(app)/_authenticated/_onboarded': typeof appAuthenticatedOnboardedRouteWithChildren
   '/(app)/_authenticated/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
-  '/(app)/_authenticated/profil': typeof appAuthenticatedProfilRoute
+  '/(app)/_authenticated/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/(public)/_layout/_notauthenticated': typeof publicLayoutNotauthenticatedRouteWithChildren
   '/(public)/_layout/zacznij': typeof publicLayoutZacznijRoute
   '/(app)/_authenticated/_onboarded/_oralValid': typeof appAuthenticatedOnboardedOralValidRouteWithChildren
@@ -496,9 +542,14 @@ export interface FileRoutesById {
   '/(app)/_authenticated/_onboarded/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/(app)/_authenticated/_onboarded/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/(app)/_authenticated/_onboarded/start': typeof appAuthenticatedOnboardedStartRoute
+  '/(app)/_authenticated/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
+  '/(app)/_authenticated/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/(app)/_authenticated/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
+  '/(app)/_authenticated/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/(app)/_authenticated/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
   '/(public)/_layout/_notauthenticated/logowanie': typeof publicLayoutNotauthenticatedLogowanieRoute
   '/(public)/_layout/_notauthenticated/zweryfikuj-otp': typeof publicLayoutNotauthenticatedZweryfikujOtpRoute
+  '/(app)/_authenticated/profil/': typeof appAuthenticatedProfilIndexRoute
   '/(public)/_layout/_notauthenticated/': typeof publicLayoutNotauthenticatedIndexRoute
   '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId': typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   '/(app)/_authenticated/_onboarded/zrodla/$code': typeof appAuthenticatedOnboardedZrodlaCodeRoute
@@ -539,7 +590,7 @@ export interface FileRouteTypes {
     | '/health-check'
     | '/'
     | '/pierwsze-kroki'
-    | '/profil'
+    | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
     | '/moja-izba'
@@ -547,9 +598,14 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
+    | '/profil/odznaki'
+    | '/profil/sciezki'
+    | '/profil/usun-konto'
+    | '/profil/zgloszenia'
     | '/uzytkownik/$userId'
     | '/logowanie'
     | '/zweryfikuj-otp'
+    | '/profil/'
     | '/aktualizacje/$materialUpdateId'
     | '/zrodla/$code'
     | '/zrodla/pakiet'
@@ -587,7 +643,7 @@ export interface FileRouteTypes {
     | '/health-check'
     | '/'
     | '/pierwsze-kroki'
-    | '/profil'
+    | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
     | '/moja-izba'
@@ -595,9 +651,14 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
+    | '/profil/odznaki'
+    | '/profil/sciezki'
+    | '/profil/usun-konto'
+    | '/profil/zgloszenia'
     | '/uzytkownik/$userId'
     | '/logowanie'
     | '/zweryfikuj-otp'
+    | '/profil'
     | '/aktualizacje/$materialUpdateId'
     | '/zrodla/$code'
     | '/zrodla/pakiet'
@@ -637,7 +698,7 @@ export interface FileRouteTypes {
     | '/(public)/_layout'
     | '/(app)/_authenticated/_onboarded'
     | '/(app)/_authenticated/pierwsze-kroki'
-    | '/(app)/_authenticated/profil'
+    | '/(app)/_authenticated/pytania-z-egzaminu'
     | '/(public)/_layout/_notauthenticated'
     | '/(public)/_layout/zacznij'
     | '/(app)/_authenticated/_onboarded/_oralValid'
@@ -648,9 +709,14 @@ export interface FileRouteTypes {
     | '/(app)/_authenticated/_onboarded/ranking'
     | '/(app)/_authenticated/_onboarded/rozszerz-dostep'
     | '/(app)/_authenticated/_onboarded/start'
+    | '/(app)/_authenticated/profil/odznaki'
+    | '/(app)/_authenticated/profil/sciezki'
+    | '/(app)/_authenticated/profil/usun-konto'
+    | '/(app)/_authenticated/profil/zgloszenia'
     | '/(app)/_authenticated/uzytkownik/$userId'
     | '/(public)/_layout/_notauthenticated/logowanie'
     | '/(public)/_layout/_notauthenticated/zweryfikuj-otp'
+    | '/(app)/_authenticated/profil/'
     | '/(public)/_layout/_notauthenticated/'
     | '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId'
     | '/(app)/_authenticated/_onboarded/zrodla/$code'
@@ -729,11 +795,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAuthenticatedPierwszeKrokiRouteImport
       parentRoute: typeof appAuthenticatedRoute
     }
-    '/(app)/_authenticated/profil': {
-      id: '/(app)/_authenticated/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof appAuthenticatedProfilRouteImport
+    '/(app)/_authenticated/pytania-z-egzaminu': {
+      id: '/(app)/_authenticated/pytania-z-egzaminu'
+      path: '/pytania-z-egzaminu'
+      fullPath: '/pytania-z-egzaminu'
+      preLoaderRoute: typeof appAuthenticatedPytaniaZEgzaminuRouteImport
       parentRoute: typeof appAuthenticatedRoute
     }
     '/(public)/_layout/_notauthenticated': {
@@ -805,6 +871,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/start'
       preLoaderRoute: typeof appAuthenticatedOnboardedStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedRoute
+    }
+    '/(app)/_authenticated/profil/': {
+      id: '/(app)/_authenticated/profil/'
+      path: '/profil'
+      fullPath: '/profil/'
+      preLoaderRoute: typeof appAuthenticatedProfilIndexRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/profil/odznaki': {
+      id: '/(app)/_authenticated/profil/odznaki'
+      path: '/profil/odznaki'
+      fullPath: '/profil/odznaki'
+      preLoaderRoute: typeof appAuthenticatedProfilOdznakiRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/profil/sciezki': {
+      id: '/(app)/_authenticated/profil/sciezki'
+      path: '/profil/sciezki'
+      fullPath: '/profil/sciezki'
+      preLoaderRoute: typeof appAuthenticatedProfilSciezkiRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/profil/usun-konto': {
+      id: '/(app)/_authenticated/profil/usun-konto'
+      path: '/profil/usun-konto'
+      fullPath: '/profil/usun-konto'
+      preLoaderRoute: typeof appAuthenticatedProfilUsunKontoRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/profil/zgloszenia': {
+      id: '/(app)/_authenticated/profil/zgloszenia'
+      path: '/profil/zgloszenia'
+      fullPath: '/profil/zgloszenia'
+      preLoaderRoute: typeof appAuthenticatedProfilZgloszeniaRouteImport
+      parentRoute: typeof appAuthenticatedRoute
     }
     '/(app)/_authenticated/uzytkownik/$userId': {
       id: '/(app)/_authenticated/uzytkownik/$userId'
@@ -1219,15 +1320,25 @@ const appAuthenticatedOnboardedRouteWithChildren =
 interface appAuthenticatedRouteChildren {
   appAuthenticatedOnboardedRoute: typeof appAuthenticatedOnboardedRouteWithChildren
   appAuthenticatedPierwszeKrokiRoute: typeof appAuthenticatedPierwszeKrokiRoute
-  appAuthenticatedProfilRoute: typeof appAuthenticatedProfilRoute
+  appAuthenticatedPytaniaZEgzaminuRoute: typeof appAuthenticatedPytaniaZEgzaminuRoute
+  appAuthenticatedProfilOdznakiRoute: typeof appAuthenticatedProfilOdznakiRoute
+  appAuthenticatedProfilSciezkiRoute: typeof appAuthenticatedProfilSciezkiRoute
+  appAuthenticatedProfilUsunKontoRoute: typeof appAuthenticatedProfilUsunKontoRoute
+  appAuthenticatedProfilZgloszeniaRoute: typeof appAuthenticatedProfilZgloszeniaRoute
   appAuthenticatedUzytkownikUserIdRoute: typeof appAuthenticatedUzytkownikUserIdRoute
+  appAuthenticatedProfilIndexRoute: typeof appAuthenticatedProfilIndexRoute
 }
 
 const appAuthenticatedRouteChildren: appAuthenticatedRouteChildren = {
   appAuthenticatedOnboardedRoute: appAuthenticatedOnboardedRouteWithChildren,
   appAuthenticatedPierwszeKrokiRoute: appAuthenticatedPierwszeKrokiRoute,
-  appAuthenticatedProfilRoute: appAuthenticatedProfilRoute,
+  appAuthenticatedPytaniaZEgzaminuRoute: appAuthenticatedPytaniaZEgzaminuRoute,
+  appAuthenticatedProfilOdznakiRoute: appAuthenticatedProfilOdznakiRoute,
+  appAuthenticatedProfilSciezkiRoute: appAuthenticatedProfilSciezkiRoute,
+  appAuthenticatedProfilUsunKontoRoute: appAuthenticatedProfilUsunKontoRoute,
+  appAuthenticatedProfilZgloszeniaRoute: appAuthenticatedProfilZgloszeniaRoute,
   appAuthenticatedUzytkownikUserIdRoute: appAuthenticatedUzytkownikUserIdRoute,
+  appAuthenticatedProfilIndexRoute: appAuthenticatedProfilIndexRoute,
 }
 
 const appAuthenticatedRouteWithChildren =

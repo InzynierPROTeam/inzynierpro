@@ -36,7 +36,7 @@ export const DailyPlanSummary: React.FC<DailyPlanSummaryProps> = ({ plan }) => {
           variant="outline"
           size="sm"
           nativeButton={false}
-          render={<Link to="/profil" />}
+          render={<Link to="/profil/sciezki" />}
         >
           Zaktualizuj cel
         </Button>

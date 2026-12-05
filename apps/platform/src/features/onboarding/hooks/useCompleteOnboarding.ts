@@ -38,7 +38,7 @@ export const useCompleteOnboarding = () => {
           queryKey: learningContentKeys.path(userId, receipt.qualificationPathId),
         }),
       ])
-      await router.navigate({ to: receipt.archived ? '/profil' : '/start' })
+      await router.navigate({ to: receipt.archived ? '/profil/sciezki' : '/start' })
     },
   })
 }

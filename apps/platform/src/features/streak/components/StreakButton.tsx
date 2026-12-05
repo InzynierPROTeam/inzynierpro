@@ -84,7 +84,7 @@ const TodayProgress = ({ streak }: TodayProgressProps) => {
     return 'Dzisiejszy dzień już się liczy do serii.'
   }
 
-  const progress = `Dzisiaj: ${streak.todayAnswerCount} z ${streak.dailyAnswerThreshold} odpowiedzi potrzebnych do serii.`
+  const progress = `Dzisiaj: ${streak.todayAnswerCount} z ${streak.dailyAnswerThreshold} wymaganych odpowiedzi`
 
   if (streak.pendingBridgeCount === 0) {
     return progress

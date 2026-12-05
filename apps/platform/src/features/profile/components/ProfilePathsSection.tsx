@@ -19,34 +19,38 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { Link } from '@tanstack/react-router'
 import { Milestone, Plus } from 'lucide-react'
+import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { profileRouteApi } from '../utils'
 import { Paths } from './Paths'
 
 export const ProfilePathsSection = () => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   return (
-    <section className="app-layout-section gap-12">
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle>Twoje ścieżki nauki</SectionHeaderTitle>
-        </SectionHeaderContent>
-        <SectionHeaderActions>
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            render={<Link to="/pierwsze-kroki" />}
-          >
-            <Plus />
-            Dodaj ścieżkę
-          </Button>
-        </SectionHeaderActions>
-      </SectionHeader>
+    <section className="app-layout-section gap-8">
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/profil' }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Twoje ścieżki nauki</SectionHeaderTitle>
+          </SectionHeaderContent>
+          <SectionHeaderActions>
+            <Button
+              variant="ghost"
+              nativeButton={false}
+              render={<Link to="/pierwsze-kroki" />}
+            >
+              <Plus />
+              Dodaj ścieżkę
+            </Button>
+          </SectionHeaderActions>
+        </SectionHeader>
+      </div>
       <SuspenseQueryWrapper>
         <SuspenseQuery
           options={pathsQueryOptions(apiHttpClient, user.id, {

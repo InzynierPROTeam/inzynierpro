@@ -9,9 +9,9 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Predicate, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useResetPath } from '~platform/features/examPaths/hooks/useResetPath'
 
-import { profileRouteApi } from '../utils'
 import { resetPathFormSchema } from '../validation'
 
 type ResetPathFormProps = {
@@ -27,7 +27,7 @@ const resetErrorTitle = (error: ResetPathError | Error) =>
 export const ResetPathForm: React.FC<ResetPathFormProps> = ({ path, onDone }) => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   const mutation = useResetPath(user.id)
 

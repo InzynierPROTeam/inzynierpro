@@ -18,7 +18,7 @@ test('a learner reports an idea about the app from the account menu and sees it 
   await expect(page.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
   await expect(dialog).toBeHidden()
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
 
   const report = page
     .getByRole('region', { name: 'Moje zgłoszenia' })

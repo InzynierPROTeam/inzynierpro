@@ -13,24 +13,27 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Award } from 'lucide-react'
+import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
 import { apiHttpClient } from '~platform/lib/api-client'
-
-import { profileRouteApi } from '../utils'
 
 export const ProfileBadgesSection = () => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   return (
-    <section className="app-layout-section gap-12">
-      <SectionHeader>
-        <SectionHeaderContent>
-          <SectionHeaderTitle>Twoje odznaki</SectionHeaderTitle>
-        </SectionHeaderContent>
-      </SectionHeader>
+    <section className="app-layout-section gap-8">
+      <div className="flex flex-col gap-3">
+        <BackLink fallback={{ to: '/profil' }} />
+        <SectionHeader>
+          <SectionHeaderContent>
+            <SectionHeaderTitle render={<h1 />}>Twoje odznaki</SectionHeaderTitle>
+          </SectionHeaderContent>
+        </SectionHeader>
+      </div>
       <SuspenseQueryWrapper>
         <SuspenseQuery
           options={learningXpQueryOptions(apiHttpClient, user.id)}

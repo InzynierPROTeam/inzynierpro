@@ -46,10 +46,11 @@ test('a learner reviews a material update, shares a mock exam result and deletes
   })
 
   await page.goto('/profil')
-  await page.getByRole('button', { name: 'Usuń konto' }).click()
+  await page.getByRole('link', { name: 'Usuń konto' }).click()
 
-  const deletion = page.getByRole('dialog', { name: 'Usunąć konto?' })
+  const deletion = page.getByRole('main')
 
+  await expect(deletion.getByRole('heading', { level: 1, name: 'Usuń konto' })).toBeVisible()
   await expect(deletion).toContainText('notatki i ulubione pytania')
   await deletion.getByRole('button', { name: 'Usuń konto' }).click()
 

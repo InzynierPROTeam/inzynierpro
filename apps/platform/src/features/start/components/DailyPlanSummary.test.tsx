@@ -107,7 +107,7 @@ test('asks to update the goal once the exam date has passed', async () => {
   await renderPlan({ status: 'exam_passed', examDate: '2026-11-19T23:00:00.000Z', settings })
 
   expect(container.textContent).toContain('Termin egzaminu (20 listopada 2026) minął')
-  expect(container.querySelector('a')?.getAttribute('href')).toBe('/profil')
+  expect(container.querySelector('a')?.getAttribute('href')).toBe('/profil/sciezki')
 })
 
 test('has a distinct message for a path without material', async () =>

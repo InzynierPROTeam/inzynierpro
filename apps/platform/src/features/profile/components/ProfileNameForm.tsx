@@ -7,9 +7,9 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
+import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { useRenameProfile } from '../hooks/useRenameProfile'
-import { profileRouteApi } from '../utils'
 import { profileNameFormSchema } from '../validation'
 
 type ProfileNameFormProps = {
@@ -19,7 +19,7 @@ type ProfileNameFormProps = {
 export const ProfileNameForm: React.FC<ProfileNameFormProps> = ({ onDone }) => {
   const {
     session: { user },
-  } = profileRouteApi.useRouteContext()
+  } = authenticatedRouteApi.useRouteContext()
 
   const mutation = useRenameProfile(user.id)
 

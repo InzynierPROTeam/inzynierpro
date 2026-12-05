@@ -70,7 +70,7 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
             loading: { title: 'Wysyłanie zgłoszenia...' },
             success: () => ({
               title: 'Dziękujemy za zgłoszenie.',
-              description: 'Jego status sprawdzisz w profilu, w sekcji „Moje zgłoszenia”.',
+              description: 'Jego status sprawdzisz w profilu, w „Moich zgłoszeniach”.',
             }),
             error: (error: SubmitAppReportError | Error) => ({ title: reportErrorMessage(error) }),
           },

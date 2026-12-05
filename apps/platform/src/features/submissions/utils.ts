@@ -119,8 +119,6 @@ export const submissionResolutionTitles = {
   [rejectedSubmission]: 'Zgłoszenie odrzucone',
 } satisfies Record<SubmissionResolution, string>
 
-export const mySubmissionsHash = 'moje-zgloszenia'
-
 export const submissionStatusBadgeVariants = {
   [receivedSubmission]: 'outline',
   [inReviewSubmission]: 'outline-primary',

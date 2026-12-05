@@ -15,7 +15,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { DeleteAccountDialog } from './DeleteAccountDialog'
+import { DeleteAccountSection } from './DeleteAccountSection'
 
 let respond: () => Response
 let deletions: number
@@ -36,12 +36,18 @@ const createAppRouter = () => {
   const profile = createRoute({
     getParentRoute: () => rootRoute,
     path: 'profil',
-    component: DeleteAccountDialog,
+    component: () => <h1>Profil użytkownika</h1>,
+  })
+
+  const accountDeletion = createRoute({
+    getParentRoute: () => rootRoute,
+    path: 'profil/usun-konto',
+    component: DeleteAccountSection,
   })
 
   return createRouter({
-    routeTree: rootRoute.addChildren([home, profile]),
-    history: createMemoryHistory({ initialEntries: ['/profil'] }),
+    routeTree: rootRoute.addChildren([home, profile, accountDeletion]),
+    history: createMemoryHistory({ initialEntries: ['/profil/usun-konto'] }),
   })
 }
 
@@ -72,7 +78,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const renderProfile = async () => {
+const renderAccountDeletion = async () => {
   await router.load()
   await act(async () =>
     root.render(
@@ -85,48 +91,41 @@ const renderProfile = async () => {
   )
 }
 
-const dialog = () =>
-  [...document.body.querySelectorAll('[role="dialog"]')].find(candidate =>
-    candidate.textContent?.includes('Usunąć konto?'),
-  ) ?? null
-
-const click = async (scope: ParentNode | null, name: string) => {
-  const button = [...(scope?.querySelectorAll('button') ?? [])].find(
+const click = async (selector: 'a' | 'button', name: string) => {
+  const element = [...container.querySelectorAll<HTMLElement>(selector)].find(
     candidate => candidate.textContent === name,
   )
 
-  if (button === undefined) {
-    throw new Error(`Missing button ${name}`)
+  if (element === undefined) {
+    throw new Error(`Missing ${selector} ${name}`)
   }
 
-  await act(async () => button.click())
+  await act(async () => element.click())
 }
 
-const openDialog = async () => {
-  await click(container, 'Usuń konto')
-  await vi.waitFor(() => expect(dialog()).not.toBeNull())
-}
+const buttonDisabled = (name: string) =>
+  [...container.querySelectorAll('button')].find(candidate => candidate.textContent === name)
+    ?.disabled
 
-it('explains what is deleted and closes on cancel without deleting', async () => {
+it('explains what is deleted and returns to the profile on cancel without deleting', async () => {
   respond = () => new Response(null, { status: 204 })
-  await renderProfile()
-  await openDialog()
+  await renderAccountDeletion()
 
-  expect(dialog()?.textContent).toContain('notatki i ulubione pytania')
-  expect(dialog()?.textContent).toContain('podpisane jako „usunięty użytkownik”')
+  expect(container.textContent).toContain('Usuniemy wszystkie dane powiązane z Twoim kontem')
+  expect(container.textContent).toContain('Tej operacji nie można cofnąć')
 
-  await click(dialog(), 'Anuluj')
+  await click('a', 'Anuluj')
 
-  await vi.waitFor(() => expect(dialog()).toBeNull())
+  await vi.waitFor(() => expect(container.textContent).toContain('Profil użytkownika'))
+  expect(router.state.location.pathname).toBe('/profil')
   expect(deletions).toBe(0)
 })
 
 it('deletes the account, forgets cached data and returns home', async () => {
   respond = () => new Response(null, { status: 204 })
   queryClient.setQueryData(['profile'], { name: 'Learner' })
-  await renderProfile()
-  await openDialog()
-  await click(dialog(), 'Usuń konto')
+  await renderAccountDeletion()
+  await click('button', 'Usuń konto')
 
   await vi.waitFor(() => expect(container.textContent).toContain('Strona główna'))
   await vi.waitFor(() => expect(document.body.textContent).toContain('Konto zostało usunięte.'))
@@ -135,7 +134,7 @@ it('deletes the account, forgets cached data and returns home', async () => {
   expect(deletions).toBe(1)
 })
 
-it('keeps the dialog open after a failure so the deletion can be retried', async () => {
+it('stays on the page after a failure so the deletion can be retried', async () => {
   respond = () =>
     Response.json(
       Schema.encodeSync(InternalServerError)(
@@ -143,18 +142,17 @@ it('keeps the dialog open after a failure so the deletion can be retried', async
       ),
       { status: 500 },
     )
-  await renderProfile()
-  await openDialog()
-  await click(dialog(), 'Usuń konto')
+  await renderAccountDeletion()
+  await click('button', 'Usuń konto')
 
   await vi.waitFor(() =>
     expect(document.body.textContent).toContain('Nie udało się usunąć konta. Spróbuj ponownie.'),
   )
-  expect(router.state.location.pathname).toBe('/profil')
-  expect(dialog()).not.toBeNull()
+  expect(router.state.location.pathname).toBe('/profil/usun-konto')
 
   respond = () => new Response(null, { status: 204 })
-  await click(dialog(), 'Usuń konto')
+  await vi.waitFor(() => expect(buttonDisabled('Usuń konto')).toBe(false))
+  await click('button', 'Usuń konto')
 
   await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
   expect(deletions).toBe(2)

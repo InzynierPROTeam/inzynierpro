@@ -63,7 +63,7 @@ export const useRecalledQuestionSetForm = (
             loading: { title: 'Wysyłanie pytań...' },
             success: () => ({
               title: 'Dziękujemy za przesłanie pytań.',
-              description: 'Zestaw znajdziesz w profilu, w sekcji „Moje zgłoszenia”.',
+              description: 'Zestaw znajdziesz w profilu, w „Moich zgłoszeniach”.',
             }),
             error: (error: SubmitRecalledQuestionSetError | Error) => ({
               title: submitErrorMessage(error),

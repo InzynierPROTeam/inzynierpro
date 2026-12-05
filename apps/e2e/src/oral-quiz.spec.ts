@@ -63,7 +63,7 @@ test('a learner finishes an oral session and takes the mini-quiz in the summary 
   const firstCheck = quiz.getByRole('form', { name: 'Pytanie 1', exact: true })
   await reportUnclearQuestion(firstCheck.getByRole('button', { name: 'Zgłoś błąd' }))
 
-  await page.goto('/profil')
+  await page.goto('/profil/zgloszenia')
   const items = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
   await expect(items).toHaveCount(2)
   await expect(items.filter({ hasText: 'Sesja nauki ustnej' })).toContainText('Pytanie ustne')
