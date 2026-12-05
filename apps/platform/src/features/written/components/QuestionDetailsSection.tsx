@@ -62,7 +62,7 @@ export const QuestionDetailsSection = () => {
         >
           {details => (
             <article className="flex flex-col gap-6">
-              <header className="flex flex-col items-start justify-between gap-4 sm:flex-row">
+              <header className="flex items-start justify-between gap-4 max-sm:flex-col">
                 <div className="flex flex-col gap-2">
                   <p className="text-muted-foreground text-sm">Pytanie pisemne</p>
                   <h1 className="text-xl font-semibold">{details.body}</h1>

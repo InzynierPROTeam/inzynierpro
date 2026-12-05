@@ -58,7 +58,7 @@ export const PackageOrderList: React.FC<PackageOrderListProps> = ({
             <ItemMedia className="text-muted-foreground gap-2 text-sm tabular-nums">
               <GripVertical
                 aria-hidden="true"
-                className="hidden size-4 cursor-grab md:block"
+                className="size-4 cursor-grab max-md:hidden"
               />
               {index + 1}.
             </ItemMedia>

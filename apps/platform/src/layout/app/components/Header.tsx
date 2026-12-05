@@ -18,8 +18,8 @@ export const Header = () => (
       className="layout-section relative px-8! py-0! max-md:px-6! max-sm:px-4!"
     >
       <Sidebar />
-      <div className="border-border bg-background/50 grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-3xl border px-10 backdrop-blur-lg max-md:h-18 max-md:px-8">
-        <div className="flex items-center justify-center justify-self-start max-lg:order-3 max-lg:justify-self-end">
+      <div className="border-border bg-background/50 flex h-20 items-center gap-4 rounded-3xl border px-10 backdrop-blur-lg max-md:h-18 max-md:px-8">
+        <div className="flex flex-1 items-center justify-start max-lg:order-3 max-lg:justify-end">
           <MobileMenu />
           <Link
             to="/start"
@@ -33,13 +33,13 @@ export const Header = () => (
         <div className="max-lg:order-2">
           <Link
             to="/start"
-            className="lg:hidden"
+            className="hidden max-lg:inline"
             aria-label={appName}
           >
             <LogoVertical />
           </Link>
         </div>
-        <div className="flex h-min items-center justify-center gap-2 justify-self-end max-lg:order-1 max-lg:flex-row-reverse max-lg:justify-self-start">
+        <div className="flex h-min flex-1 items-center justify-end gap-2 max-lg:order-1 max-lg:flex-row-reverse">
           <LearningXpTotal />
           <StreakButton />
           <NotificationBell />

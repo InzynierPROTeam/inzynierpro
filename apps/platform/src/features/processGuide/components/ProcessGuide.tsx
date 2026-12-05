@@ -30,13 +30,13 @@ export const ProcessGuide = () => {
               {guide.districtChamber && ` · ${guide.districtChamber.name}`}
             </p>
             {guide.districtChamber === null && <DistrictChamberBanner />}
-            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="flex items-start gap-8 max-lg:flex-col max-lg:items-stretch">
               <ProcessGuideTimeline
                 stages={guide.stages}
                 currentPosition={guide.currentPosition}
                 today={guide.today}
               />
-              <aside className="lg:sticky lg:top-24">
+              <aside className="sticky top-24 w-88 shrink-0 max-lg:static max-lg:w-auto">
                 <QualificationChecklistCard />
               </aside>
             </div>

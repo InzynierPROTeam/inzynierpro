@@ -6,9 +6,9 @@ import { Icon } from '~platform/components/Icon'
 export const CommunitySection = () => (
   <section className="app-layout-section @container pt-0!">
     <h2 className="sr-only">Dołącz do naszej społeczności</h2>
-    <div className="grid grid-cols-3 gap-8 max-sm:gap-4 @max-xl:grid-cols-1">
+    <div className="flex gap-8 max-sm:gap-4 @max-xl:flex-col">
       <ExternalLink
-        className="group h-full rounded-4xl"
+        className="group h-full flex-1 rounded-4xl"
         href={SocialsLinks.Instagram}
       >
         <Card className="h-full justify-center">
@@ -24,7 +24,7 @@ export const CommunitySection = () => (
         </Card>
       </ExternalLink>
       <ExternalLink
-        className="group h-full rounded-4xl"
+        className="group h-full flex-1 rounded-4xl"
         href={SocialsLinks.Facebook}
       >
         <Card className="h-full justify-center">
@@ -40,7 +40,7 @@ export const CommunitySection = () => (
         </Card>
       </ExternalLink>
       <ExternalLink
-        className="group h-full rounded-4xl"
+        className="group h-full flex-1 rounded-4xl"
         href={SocialsLinks.TikTok}
       >
         <Card className="h-full justify-center">

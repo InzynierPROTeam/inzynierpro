@@ -21,7 +21,7 @@ export const SessionHeaderNav: React.FC<React.ComponentProps<'nav'>> = ({
   ...props
 }) => (
   <nav
-    className={cn('grid grid-cols-[1fr_auto_1fr] items-center gap-6', className)}
+    className={cn('flex items-center gap-6', className)}
     {...props}
   />
 )
@@ -32,7 +32,7 @@ export const SessionHeaderTitle: React.FC<React.ComponentProps<'h1'>> = ({
 }) => (
   <h1
     className={cn(
-      'col-start-2 place-self-center text-center text-2xl font-bold max-md:text-xl max-sm:text-lg',
+      'order-2 text-center text-2xl font-bold max-md:text-xl max-sm:text-lg',
       className,
     )}
     {...props}
@@ -44,7 +44,7 @@ export const SessionHeaderPrevious: React.FC<React.ComponentProps<'div'>> = ({
   ...props
 }) => (
   <div
-    className={cn('col-start-1 row-start-1 justify-self-end', className)}
+    className={cn('order-1 flex flex-1 justify-end', className)}
     {...props}
   />
 )
@@ -54,7 +54,7 @@ export const SessionHeaderNext: React.FC<React.ComponentProps<'div'>> = ({
   ...props
 }) => (
   <div
-    className={cn('col-start-3 row-start-1 justify-self-start', className)}
+    className={cn('order-3 flex flex-1 justify-start', className)}
     {...props}
   />
 )

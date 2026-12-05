@@ -54,15 +54,21 @@ export const StreakButton = () => {
         <PopoverDescription>
           <TodayProgress streak={streak} />
         </PopoverDescription>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Obecna seria</dt>
-          <dd className="font-medium">{formatDays(streak.currentStreak)}</dd>
-          <dt className="text-muted-foreground">Najdłuższa seria</dt>
-          <dd className="font-medium">{formatDays(streak.longestStreak)}</dd>
-          <dt className="text-muted-foreground">Mosty</dt>
-          <dd className="font-medium">
-            {streak.bridgeCount} z {streak.bridgeLimit}
-          </dd>
+        <dl className="flex flex-col gap-1 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Obecna seria</dt>
+            <dd className="font-medium">{formatDays(streak.currentStreak)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Najdłuższa seria</dt>
+            <dd className="font-medium">{formatDays(streak.longestStreak)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Mosty</dt>
+            <dd className="font-medium">
+              {streak.bridgeCount} z {streak.bridgeLimit}
+            </dd>
+          </div>
         </dl>
         <StreakShareButton streak={streak.currentStreak} />
       </PopoverContent>

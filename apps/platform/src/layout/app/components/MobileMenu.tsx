@@ -34,8 +34,8 @@ export const MobileMenu = () => {
             aria-hidden={!isOpen}
             inert={!isOpen}
             className={cx(
-              'gradient-brand text-primary-foreground border-border touch-none overflow-x-hidden overflow-y-auto rounded-3xl border bg-linear-to-br lg:hidden',
-              'fixed flex flex-1 flex-col items-center justify-center gap-6 py-8 pt-4',
+              'gradient-brand text-primary-foreground border-border touch-none overflow-x-hidden overflow-y-auto rounded-3xl border bg-linear-to-br',
+              'fixed hidden flex-1 flex-col items-center justify-center gap-6 py-8 pt-4 max-lg:flex',
               'top-[calc(var(--spacing)*20+var(--spacing)*6*2)] z-100 max-md:top-[calc(var(--spacing)*18+var(--spacing)*6*2)]',
               'h-[calc(100dvh-var(--spacing)*20-var(--spacing)*6*3)] max-md:h-[calc(100dvh-var(--spacing)*18-var(--spacing)*6*3)]',
               'left-10 max-md:left-8 max-sm:left-6',

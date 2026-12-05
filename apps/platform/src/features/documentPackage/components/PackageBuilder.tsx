@@ -34,8 +34,8 @@ export const PackageBuilder: React.FC<PackageBuilderProps> = ({ candidates }) =>
   }
 
   return (
-    <div className="grid grid-cols-1 gap-10 @4xl:grid-cols-2">
-      <section className="flex min-w-0 flex-col gap-4">
+    <div className="flex gap-10 @max-4xl:flex-col">
+      <section className="flex min-w-0 flex-1 flex-col gap-4">
         <SectionHeader size="sm">
           <SectionHeaderContent>
             <SectionHeaderTitle render={<h2 />}>Dokumenty</SectionHeaderTitle>
@@ -47,7 +47,7 @@ export const PackageBuilder: React.FC<PackageBuilderProps> = ({ candidates }) =>
           onToggle={toggle}
         />
       </section>
-      <section className="flex min-w-0 flex-col gap-4">
+      <section className="flex min-w-0 flex-1 flex-col gap-4">
         <SectionHeader size="sm">
           <SectionHeaderContent>
             <SectionHeaderTitle render={<h2 />}>Kolejność w pakiecie</SectionHeaderTitle>

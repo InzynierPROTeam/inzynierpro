@@ -34,7 +34,7 @@ export const PublicProfile: React.FC<PublicProfileProps> = ({ userId, profile })
     </div>
     <ItemGroup
       aria-label="Statystyki"
-      className="grid gap-4 sm:grid-cols-2"
+      className="grid grid-cols-2 gap-4 max-sm:grid-cols-1"
     >
       <Item
         variant="background-soft"

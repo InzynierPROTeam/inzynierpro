@@ -20,7 +20,7 @@ export const DailyPlanTile = () => {
           <h2>Plan na dziś</h2>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6 @3xl:flex-row">
+      <CardContent className="flex gap-6 @max-3xl:flex-col">
         {hasExamAccess(selectedPath.accessScope, writtenExamAccess) && <WrittenDailyPlan />}
         {hasExamAccess(selectedPath.accessScope, oralExamAccess) && <OralDailyPlan />}
       </CardContent>

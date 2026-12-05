@@ -77,7 +77,7 @@ export const ProfileNameForm: React.FC<ProfileNameFormProps> = ({ onDone }) => {
           )
         }}
       </form.Field>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className="flex justify-end gap-2 max-sm:flex-col-reverse">
         <Button
           type="button"
           variant="outline"

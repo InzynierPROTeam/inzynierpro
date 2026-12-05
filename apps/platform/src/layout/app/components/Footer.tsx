@@ -17,7 +17,7 @@ export const Footer = () => (
     <div className="layout-section text-foreground/50 gap-6 py-6!">
       <nav
         aria-label="Linki stopki"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm lg:ml-78"
+        className="ml-78 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm max-lg:ml-0"
       >
         {links.map((link, index) => (
           <Fragment key={link.href}>
@@ -31,7 +31,7 @@ export const Footer = () => (
           </Fragment>
         ))}
       </nav>
-      <small className="text-xs lg:ml-78">
+      <small className="ml-78 text-xs max-lg:ml-0">
         © {getCurrentFullYear()} {appName}. Wszystkie prawa zastrzeżone.
       </small>
     </div>

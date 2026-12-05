@@ -12,11 +12,11 @@ export const DocumentContent: React.FC<DocumentContentProps> = ({ sections }) =>
   const tree = sectionTree(sections)
 
   return (
-    <div className="grid gap-6 @3xl:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="@3xl:sticky @3xl:top-32 @3xl:max-h-[calc(100dvh-10rem)] @3xl:self-start @3xl:overflow-y-auto">
+    <div className="flex gap-6 @max-3xl:flex-col">
+      <aside className="sticky top-32 max-h-[calc(100dvh-10rem)] w-64 shrink-0 self-start overflow-y-auto @max-3xl:static @max-3xl:max-h-none @max-3xl:w-auto @max-3xl:self-stretch @max-3xl:overflow-visible">
         <DocumentOutline tree={tree} />
       </aside>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <MissingUnitNotice sections={sections} />
         <DocumentText tree={tree} />
       </div>

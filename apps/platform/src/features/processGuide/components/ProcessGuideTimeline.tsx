@@ -27,7 +27,7 @@ export const ProcessGuideTimeline = ({
   currentPosition,
   today,
 }: ProcessGuideTimelineProps) => (
-  <ol className="flex flex-col gap-4">
+  <ol className="flex min-w-0 flex-1 flex-col gap-4">
     {stages.map((stage, index) => (
       <Fragment key={stage.id}>
         {index === currentPosition && <YouAreHere today={today} />}

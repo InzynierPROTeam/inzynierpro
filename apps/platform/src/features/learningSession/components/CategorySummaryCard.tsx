@@ -40,7 +40,7 @@ export const CategorySummaryCard: React.FC<CategorySummaryCardProps> = ({
     <CardContent>
       <ItemGroup
         render={<dl />}
-        className="grid grid-cols-3 gap-4 @max-sm:grid-cols-1"
+        className="flex gap-4 @max-sm:flex-col"
       >
         <SummaryStat label="Ukończone">{completedQuestionCount}</SummaryStat>
         <SummaryStat label="Wszystkie">{availableQuestionCount}</SummaryStat>
@@ -56,7 +56,7 @@ export const CategorySummaryCard: React.FC<CategorySummaryCardProps> = ({
 type SummaryStatProps = { label: string; children: React.ReactNode }
 
 const SummaryStat: React.FC<SummaryStatProps> = ({ label, children }) => (
-  <Item className="p-0">
+  <Item className="flex-1 p-0">
     <ItemContent className="gap-1">
       <ItemDescription render={<dt />}>{label}</ItemDescription>
       <ItemTitle
@@ -81,7 +81,7 @@ export const CategorySummaryCardSkeleton = () => (
         className="w-48"
       />
     </CardHeader>
-    <CardContent className="grid grid-cols-3 gap-4 @max-sm:grid-cols-1">
+    <CardContent className="flex gap-4 @max-sm:flex-col">
       <StatSkeleton />
       <StatSkeleton />
       <StatSkeleton />
@@ -90,7 +90,7 @@ export const CategorySummaryCardSkeleton = () => (
 )
 
 const StatSkeleton = () => (
-  <div className="flex flex-col gap-1">
+  <div className="flex flex-1 flex-col gap-1">
     <TextSkeleton
       size="sm"
       className="w-20"

@@ -15,7 +15,7 @@ export const AccessExtension = ({ pathId, userId, onExtended }: AccessExtensionP
   const mutation = useExtendPath(userId)
 
   return (
-    <div className="border-border bg-card flex flex-col gap-5 rounded-4xl border p-6 sm:p-8">
+    <div className="border-border bg-card flex flex-col gap-5 rounded-4xl border p-8 max-sm:p-6">
       <p className="text-xl font-semibold">Twoja ścieżka nie obejmuje tej części egzaminu.</p>
       <p className="text-muted-foreground max-w-xl text-sm leading-relaxed">
         Możesz bezpłatnie rozszerzyć ścieżkę o egzamin pisemny i ustny. Zachowasz historię nauki i
