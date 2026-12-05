@@ -15,6 +15,7 @@ import { cn } from 'tailwind-variants'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
+import { BridgesHelp } from '~platform/features/streak/components/BridgesHelp'
 import { formatDays } from '~platform/features/streak/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -67,8 +68,9 @@ export const StreakTile: React.FC<StreakTileProps> = ({ className }) => {
                   </div>
                   <div className="flex gap-2">
                     <dt className="text-muted-foreground">Mosty:</dt>
-                    <dd className="font-medium">
+                    <dd className="-mt-0.5 flex items-center gap-1 font-medium">
                       {streak.bridgeCount} z {streak.bridgeLimit}
+                      <BridgesHelp bridgeLimit={streak.bridgeLimit} />
                     </dd>
                   </div>
                 </dl>

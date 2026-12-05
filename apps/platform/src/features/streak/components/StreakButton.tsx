@@ -16,6 +16,7 @@ import { StreakShareButton } from '~platform/features/sharePoster/components/Str
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { formatDays } from '../utils'
+import { BridgesHelp } from './BridgesHelp'
 
 export const StreakButton = () => {
   const {
@@ -63,8 +64,11 @@ export const StreakButton = () => {
             <dt className="text-muted-foreground">Najdłuższa seria</dt>
             <dd className="font-medium">{formatDays(streak.longestStreak)}</dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">Mosty</dt>
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-muted-foreground flex items-center gap-1">
+              Mosty
+              <BridgesHelp bridgeLimit={streak.bridgeLimit} />
+            </dt>
             <dd className="font-medium">
               {streak.bridgeCount} z {streak.bridgeLimit}
             </dd>
