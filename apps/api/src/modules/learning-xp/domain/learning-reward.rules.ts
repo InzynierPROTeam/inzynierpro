@@ -11,18 +11,14 @@ import {
   xp1000Badge,
 } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import { badgeXpReason, completedRoundXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Option } from 'effect'
 import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
 
 import { LearningAchievement, type RewardTrigger } from './learning-reward.model.js'
-import {
-  badgeXpReason,
-  type BadgeXpAward,
-  completedRoundXpReason,
-  type XpAward,
-} from './learning-xp.model.js'
+import type { BadgeXpAward, XpAward } from './learning-xp.model.js'
 
 const completedRoundXp = LearningXp.make(1000)
 

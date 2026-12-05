@@ -1,5 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import {
+  examAnswerXpReason,
+  finishedExamXpReason,
+} from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
@@ -13,10 +17,6 @@ import {
   noLearningRewards,
 } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import {
-  examAnswerXpReason,
-  finishedExamXpReason,
-} from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import { examMode } from '~api/modules/learning/domain/review-state.model.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'

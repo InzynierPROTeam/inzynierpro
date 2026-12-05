@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { oralSelfAssessmentXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
 import type {
@@ -21,7 +22,6 @@ import {
   noLearningRewards,
 } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { oralSelfAssessmentXpReason } from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import { xpStudyDate } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
 import {
   QuestionRevisionWithdrawn,

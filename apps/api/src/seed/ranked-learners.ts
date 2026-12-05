@@ -6,6 +6,7 @@ import {
   firstPassedMockExamBadge,
 } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import { writtenAnswerXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
@@ -13,11 +14,7 @@ import {
   badgeAwardOf,
   totalXpBadges,
 } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import {
-  type BadgeXpAward,
-  writtenAnswerXpReason,
-  type XpAward,
-} from '~api/modules/learning-xp/domain/learning-xp.model.js'
+import type { BadgeXpAward, XpAward } from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import { xpPeriodsOf } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
 
 import { catalogueId } from './catalogue-id.js'

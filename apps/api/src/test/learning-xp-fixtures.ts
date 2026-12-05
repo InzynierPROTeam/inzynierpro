@@ -1,12 +1,15 @@
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import {
+  type quizCheckXpReason,
+  writtenAnswerXpReason,
+} from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Schema } from 'effect'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
 import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { awardXp } from '~api/modules/learning-xp/application/award-xp.service.js'
-import { writtenAnswerXpReason } from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import { technicalPathA } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
@@ -33,16 +36,23 @@ export const createFixtureExamSession = () =>
   )
 
 export type FixtureXpAward = {
+  readonly reason?: typeof writtenAnswerXpReason | typeof quizCheckXpReason
   readonly userId: UserId
   readonly examSessionId: string
   readonly amount: number
   readonly awardedAt: string
 }
 
-const fixtureAward = ({ userId, examSessionId, amount, awardedAt }: FixtureXpAward) =>
+const fixtureAward = ({
+  reason = writtenAnswerXpReason,
+  userId,
+  examSessionId,
+  amount,
+  awardedAt,
+}: FixtureXpAward) =>
   Effect.gen(function* () {
     return yield* awardXp({
-      reason: writtenAnswerXpReason,
+      reason,
       userId,
       pathId: yield* Schema.decodeEffect(QualificationPathId)(technicalPathA),
       examSessionId: yield* Schema.decodeEffect(ExamSessionId)(examSessionId),

@@ -1,8 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect, type Option } from 'effect'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
 
 import type { EarnedBadge } from '../domain/learning-reward.model.js'
-import type { XpPeriod, XpPeriodTotal } from '../domain/learning-xp.model.js'
+import type { XpHistoryEntry, XpPeriod, XpPeriodTotal } from '../domain/learning-xp.model.js'
 import type { XpReadError } from './errors.js'
 
 export class XpReader extends Context.Service<
@@ -15,5 +16,9 @@ export class XpReader extends Context.Service<
     readonly earnedBadges: (
       userId: UserId,
     ) => Effect.Effect<ReadonlyArray<EarnedBadge>, XpReadError>
+    readonly history: (
+      userId: UserId,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<XpHistoryEntry>, XpReadError | InvalidCursor>
   }
 >()('api/modules/learning-xp/XpReader') {}

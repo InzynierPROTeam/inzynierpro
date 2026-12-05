@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import { writtenAnswerXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import {
   favoritesStudySession,
   regularStudySession,
@@ -25,7 +26,6 @@ import {
   noLearningRewards,
 } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { writtenAnswerXpReason } from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import { xpStudyDate } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
 import {
   QuestionRevisionWithdrawn,
