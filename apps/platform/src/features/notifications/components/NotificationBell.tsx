@@ -31,16 +31,16 @@ export const NotificationBell = () => {
           <Button
             variant="outline"
             size="icon-lg"
-            className="relative"
+            className="relative max-lg:size-8"
             aria-label={unreadNotificationsLabel(unreadCount)}
           />
         }
       >
-        <Bell className="size-5" />
+        <Bell className="size-5 max-lg:size-4" />
         {unreadCount > 0 && (
           <span
             aria-hidden
-            className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-medium"
+            className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-medium max-lg:h-4 max-lg:min-w-4 max-lg:text-[0.625rem]"
           >
             {formatUnreadCount(unreadCount)}
           </span>

@@ -7,6 +7,7 @@ import { Icon } from '~platform/components/Icon'
 import { SocialIcon } from '~platform/components/SocialIcon'
 import { Hamburger } from '~platform/layout/components/Hamburger'
 
+import { MobileThemeSwitch } from './MobileThemeSwitch'
 import { NavLinks } from './NavLinks'
 
 function MobileMenuPortal({ children }: React.PropsWithChildren) {
@@ -51,6 +52,7 @@ export const MobileMenu = () => {
               mobile
               onNavigate={() => setIsOpen(false)}
             />
+            <MobileThemeSwitch />
             <div className="flex gap-x-4">
               <SocialIcon
                 href={SocialsLinks.Instagram}

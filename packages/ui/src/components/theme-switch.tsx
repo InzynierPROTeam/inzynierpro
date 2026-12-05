@@ -1,6 +1,7 @@
 import type { Theme } from '@inzpro/react-utils/theme'
 import { Moon, Sun, type LucideIcon } from 'lucide-react'
 import * as React from 'react'
+import { cn } from 'tailwind-variants'
 import { useTheme } from '~ui/providers/theme-provider.js'
 
 import { Button } from './button.js'
@@ -50,16 +51,17 @@ export const WithThemeSwitch: React.FC<WithThemeSwitchProps> = ({ children }) =>
 
 type ThemeButtonProps = {
   onToggle: VoidFunction
+  className?: string
 }
 
-export const ThemeButton: React.FC<ThemeButtonProps> = ({ onToggle, ...props }) => (
+export const ThemeButton: React.FC<ThemeButtonProps> = ({ onToggle, className, ...props }) => (
   <Button
     {...props}
     variant="ghost"
     size="icon-md"
     onClick={onToggle}
     aria-label="Przełącz motyw"
-    className="relative"
+    className={cn('relative', className)}
   >
     <LightThemeIcon className="system:hidden size-4 dark:hidden" />
     <DarkThemeIcon className="not-system:dark:inline hidden size-4" />
@@ -71,6 +73,15 @@ export const ThemeButton: React.FC<ThemeButtonProps> = ({ onToggle, ...props }) 
   </Button>
 )
 
-export const ThemeSwitchButton = () => (
-  <WithThemeSwitch>{onToggle => <ThemeButton onToggle={onToggle} />}</WithThemeSwitch>
+type ThemeSwitchButtonProps = { className?: string }
+
+export const ThemeSwitchButton: React.FC<ThemeSwitchButtonProps> = ({ className }) => (
+  <WithThemeSwitch>
+    {onToggle => (
+      <ThemeButton
+        onToggle={onToggle}
+        className={className}
+      />
+    )}
+  </WithThemeSwitch>
 )

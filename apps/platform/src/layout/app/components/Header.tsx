@@ -4,7 +4,7 @@ import { appName } from '~platform/config/app'
 import { LearningXpTotal } from '~platform/features/learningXp/components/LearningXpTotal'
 import { NotificationBell } from '~platform/features/notifications/components/NotificationBell'
 import { StreakButton } from '~platform/features/streak/components/StreakButton'
-import { LogoVertical, LogoHorizontal } from '~platform/layout/components/Logo'
+import { LogoHorizontal, Logo } from '~platform/layout/components/Logo'
 import { ProfileButton } from '~platform/layout/components/ProfileButton'
 
 import { MobileMenu } from './MobileMenu'
@@ -18,8 +18,11 @@ export const Header = () => (
       className="layout-section relative px-8! py-0! max-md:px-6! max-sm:px-4!"
     >
       <Sidebar />
-      <div className="border-border bg-background/50 flex h-20 items-center gap-4 rounded-3xl border px-10 backdrop-blur-lg max-md:h-18 max-md:px-8">
-        <div className="flex flex-1 items-center justify-start max-lg:order-3 max-lg:justify-end">
+      <div className="border-border bg-background/50 grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-3xl border px-10 backdrop-blur-lg max-md:h-18 max-md:px-8 max-sm:gap-3 max-sm:px-5">
+        <div className="flex items-center gap-3 justify-self-start max-lg:order-3 max-lg:justify-self-end">
+          <div className="hidden max-lg:flex">
+            <NotificationBell />
+          </div>
           <MobileMenu />
           <Link
             to="/start"
@@ -36,14 +39,16 @@ export const Header = () => (
             className="hidden max-lg:inline"
             aria-label={appName}
           >
-            <LogoVertical />
+            <Logo className="size-8" />
           </Link>
         </div>
-        <div className="flex h-min flex-1 items-center justify-end gap-2 max-lg:order-1 max-lg:flex-row-reverse">
-          <LearningXpTotal />
+        <div className="flex h-min items-center gap-2 justify-self-end max-lg:order-1 max-lg:flex-row-reverse max-lg:justify-self-start max-sm:gap-1.5">
+          <LearningXpTotal className="max-lg:hidden" />
           <StreakButton />
-          <NotificationBell />
-          <ThemeSwitchButton />
+          <div className="flex max-lg:hidden">
+            <NotificationBell />
+          </div>
+          <ThemeSwitchButton className="max-lg:hidden" />
           <ProfileButton />
         </div>
       </div>

@@ -36,13 +36,14 @@ export const StreakButton = () => {
           <Button
             variant="outline"
             size="lg"
+            className="max-lg:h-8 max-lg:gap-1 max-lg:px-2.5"
             aria-label={`Seria dni nauki: ${formatDays(streak.currentStreak)}`}
           />
         }
       >
         <Flame
           className={cx(
-            'size-5',
+            'size-5 max-lg:size-4',
             streak.todayQualifies && 'fill-orange-500 text-orange-500',
             !streak.todayQualifies && streak.pendingBridgeCount > 0 && 'text-orange-500/60',
             !streak.todayQualifies && streak.pendingBridgeCount === 0 && 'text-muted-foreground',

@@ -9,11 +9,12 @@ import {
   DropdownMenuTrigger,
 } from '@inzpro/ui/components/dropdown-menu'
 import { Link } from '@tanstack/react-router'
-import { LogOut, MessageSquareWarning } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { UserAvatar } from '~platform/components/UserAvatar'
 import { useSignOutMutation } from '~platform/features/auth/hooks/useSignOutMutation'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
+import { LearningXpMenuItem } from '~platform/features/learningXp/components/LearningXpMenuItem'
 import { AppReportDialog } from '~platform/features/submissions/components/app-report/AppReportDialog'
 
 export const ProfileButton = () => {
@@ -32,12 +33,13 @@ export const ProfileButton = () => {
               variant="primary"
               size="icon-lg"
               aria-label="Menu konta"
+              className="max-lg:size-8"
             />
           }
         >
           <UserAvatar
             user={user}
-            className="size-9"
+            className="size-9 max-lg:size-7"
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -52,8 +54,8 @@ export const ProfileButton = () => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuItem render={<Link to="/profil" />}>Profil</DropdownMenuItem>
+            <LearningXpMenuItem className="hidden max-lg:flex" />
             <DropdownMenuItem onClick={() => setIsAppReportOpen(true)}>
-              <MessageSquareWarning className="size-4" />
               Zgłoś problem lub pomysł
             </DropdownMenuItem>
           </DropdownMenuGroup>
