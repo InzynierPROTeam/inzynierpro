@@ -1,13 +1,6 @@
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@inzpro/ui/components/card'
+import { Card, CardDescription, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Link, type RegisteredRouter, type ValidateLinkOptions } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
@@ -31,7 +24,7 @@ export const ProfileLinkTile: React.FC<ProfileLinkTileProps> = ({
       className,
     )}
   >
-    <CardHeader className="flex flex-col gap-1.5">
+    <CardHeader className="flex flex-col gap-2">
       <div className="flex items-center gap-2.5">
         <IconWrapper
           size="sm"
@@ -52,14 +45,5 @@ export const ProfileLinkTile: React.FC<ProfileLinkTileProps> = ({
       </div>
       <CardDescription className="text-sm">{description}</CardDescription>
     </CardHeader>
-    <CardFooter className="mt-auto justify-end">
-      <span
-        aria-hidden
-        className="flex items-center gap-1.5 text-xs"
-      >
-        Zobacz więcej
-        <ArrowRight className="size-3 transition-transform group-hover/hover:translate-x-0.5" />
-      </span>
-    </CardFooter>
   </Card>
 )
