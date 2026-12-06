@@ -18,7 +18,7 @@ export const RankingTile = () => {
     <StartLinkTile
       title="Ranking"
       icon={<Trophy />}
-      gradient="brand"
+      background="gradient-brand"
       to="/ranking"
       className="@3xl:flex-1"
     >
@@ -59,7 +59,13 @@ export const RankingTile = () => {
 
 const RankingSkeleton = () => (
   <div className="flex flex-col gap-2">
-    <Skeleton className="bg-background/25 h-6 w-32" />
-    <Skeleton className="bg-background/25 h-4 w-24" />
+    <Skeleton
+      variant="primary-foreground"
+      className="h-6 w-32"
+    />
+    <Skeleton
+      variant="primary-foreground"
+      className="h-4 w-24"
+    />
   </div>
 )

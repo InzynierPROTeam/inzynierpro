@@ -7,12 +7,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@inzpro/ui/components/card'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
 import { StreakIcon } from '~platform/components/StreakIcon'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
+import {
+  StreakShareButton,
+  StreakShareButtonSkeleton,
+} from '~platform/features/sharePoster/components/StreakShareButton'
 import { StreakWarning } from '~platform/features/streak/components/StreakWarning'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -40,29 +43,30 @@ export const SelectedPathTile = () => {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex items-center gap-2">
+        <span className="text-muted-foreground text-base font-semibold">Dni z rzędu:</span>
         <SuspenseQueryWrapper
-          fallback={<Skeleton className="h-9 w-48" />}
-          errorFallback={() => null}
+          fallback={<StreakSummarySkeleton />}
+          errorFallback={() => (
+            <span className="text-destructive text-sm font-medium">Błąd wczytywania</span>
+          )}
         >
           <SuspenseQuery
             options={streakQueryOptions(apiHttpClient, user.id)}
             isDataEmpty={() => false}
           >
             {streak => (
-              <div className="flex items-center justify-between gap-4">
-                <p className="flex items-center gap-2 text-3xl font-bold tabular-nums">
-                  <span className="text-muted-foreground text-base font-semibold">
-                    Dni z rzędu:
-                  </span>
-                  {streak.currentStreak}
-                  <StreakIcon
-                    streak={streak}
-                    className="size-6"
-                  />
-                </p>
-                <StreakShareButton streak={streak.currentStreak} />
-              </div>
+              <>
+                <span className="text-3xl font-bold tabular-nums">{streak.currentStreak}</span>
+                <StreakIcon
+                  streak={streak}
+                  className="size-6"
+                />
+                <StreakShareButton
+                  streak={streak.currentStreak}
+                  className="ml-auto"
+                />
+              </>
             )}
           </SuspenseQuery>
         </SuspenseQueryWrapper>
@@ -71,3 +75,14 @@ export const SelectedPathTile = () => {
     </Card>
   )
 }
+
+const StreakSummarySkeleton = () => (
+  <>
+    <TextSkeleton
+      size="3xl"
+      className="w-8"
+    />
+    <StreakIcon className="text-muted size-6 animate-pulse" />
+    <StreakShareButtonSkeleton className="ml-auto" />
+  </>
+)

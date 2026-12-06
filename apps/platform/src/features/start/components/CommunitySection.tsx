@@ -97,7 +97,8 @@ const MobileAppTile = () => (
   >
     <Card
       size="xs"
-      className="gradient-brand text-primary-foreground h-full justify-center bg-linear-to-br"
+      background="gradient-brand"
+      className="h-full justify-center"
     >
       <CardContent className="flex items-center gap-3">
         <IconWrapper

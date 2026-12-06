@@ -17,8 +17,9 @@ export const MobileAppBanner = () => {
 
   return (
     <Card
-      size="sm"
-      className="gradient-brand text-primary-foreground @container flex-row items-center justify-between bg-linear-to-br max-sm:flex-col max-sm:items-stretch"
+      size="xs"
+      background="gradient-brand-blue"
+      className="@container flex-row items-center justify-between max-sm:flex-col max-sm:items-stretch"
     >
       <CardHeader className="min-w-0 flex-1">
         <CardTitle className="flex items-center gap-3 max-sm:flex-col max-sm:items-start">

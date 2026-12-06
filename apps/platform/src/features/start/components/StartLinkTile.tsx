@@ -8,7 +8,7 @@ import { cx } from 'tailwind-variants'
 type StartLinkTileProps = {
   title: string
   icon?: React.ReactNode
-  gradient?: 'blue-light' | 'brand'
+  background?: React.ComponentProps<typeof Card>['background']
   className?: string
   children: React.ReactNode
 } & Pick<ValidateLinkOptions<RegisteredRouter>, 'to'>
@@ -16,7 +16,7 @@ type StartLinkTileProps = {
 export const StartLinkTile: React.FC<StartLinkTileProps> = ({
   title,
   icon,
-  gradient,
+  background,
   className,
   children,
   to,
@@ -25,17 +25,15 @@ export const StartLinkTile: React.FC<StartLinkTileProps> = ({
     size="sm"
     className={cx(
       'has-focus-visible:ring-ring/50 relative col-span-3 justify-between has-focus-visible:ring-3 @max-3xl:col-span-6 @max-xs:col-span-full',
-      gradient !== undefined && 'text-primary-foreground bg-linear-to-br',
-      gradient === 'blue-light' && 'gradient-brand-blue-light',
-      gradient === 'brand' && 'gradient-brand',
       className,
     )}
+    background={background}
   >
     <CardHeader className="flex items-center gap-2.5">
       {icon !== undefined && (
         <IconWrapper
           size="sm"
-          variant={gradient ? 'primary-foreground-soft' : 'muted'}
+          variant={background === undefined ? 'muted' : 'primary-foreground-soft'}
         >
           {icon}
         </IconWrapper>
