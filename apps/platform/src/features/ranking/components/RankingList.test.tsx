@@ -83,6 +83,11 @@ test('rows link to visible profiles only and mark the viewer inside the top', as
   ])
   expect(rowsOf('Twoje miejsce')).toEqual([])
   expect(summary()).toBe('Twoje miejsce: 3.120 cegiełek')
+  expect(
+    [...container.querySelectorAll('ol[aria-label="Ranking"] > li')].map(
+      row => row.querySelector('[aria-label="Profil prywatny"]') !== null,
+    ),
+  ).toEqual([false, true, false])
 })
 
 test('the viewer outside the top gets their position above the list and a row after it', async () => {

@@ -20,7 +20,7 @@ import {
   ItemTitle,
 } from '@inzpro/ui/components/item'
 import { Link } from '@tanstack/react-router'
-import { EllipsisVertical, Trophy } from 'lucide-react'
+import { EllipsisVertical, EyeOff, Trophy } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { UserAvatar } from '~platform/components/UserAvatar'
@@ -53,7 +53,14 @@ const RankingEntry: React.FC<RankingEntryProps> = ({ entry, own }) => (
             {entry.name}
           </Link>
         ) : (
-          entry.name
+          <>
+            {entry.name}
+            <EyeOff
+              role="img"
+              aria-label="Profil prywatny"
+              className="text-muted-foreground ml-1 inline size-3"
+            />
+          </>
         )}
         {own && <span className="text-muted-foreground font-normal"> (Ty)</span>}
       </ItemTitle>
