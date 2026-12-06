@@ -1,10 +1,8 @@
 import {
-  mockExamHistoryInfiniteQueryOptions,
-  mockExamPreviewQueryOptions,
-} from '@inzpro/queries/modules/mock-exams/queries'
-import {
   documentsInfiniteQueryOptions,
   latestSessionQueryOptions,
+  reviewPreviewQueryOptions,
+  reviewSessionQueryOptions,
 } from '@inzpro/queries/modules/written-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
@@ -20,12 +18,14 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenV
       queryClient.query(
         latestSessionQueryOptions(apiHttpClient, session.user.id, { params, query: {} }),
       ),
+      queryClient.query(
+        reviewSessionQueryOptions(apiHttpClient, session.user.id, { params, query: {} }),
+      ),
+      queryClient.query(
+        reviewPreviewQueryOptions(apiHttpClient, session.user.id, { params, query: {} }),
+      ),
       queryClient.infiniteQuery(
         documentsInfiniteQueryOptions(apiHttpClient, session.user.id, { query: {}, params }),
-      ),
-      queryClient.query(mockExamPreviewQueryOptions(apiHttpClient, session.user.id, { params })),
-      queryClient.infiniteQuery(
-        mockExamHistoryInfiniteQueryOptions(apiHttpClient, session.user.id, { params, query: {} }),
       ),
     ]).catch(constVoid)
   },

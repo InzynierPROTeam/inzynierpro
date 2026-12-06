@@ -8,6 +8,7 @@ const buttonVariants = tv({
   variants: {
     variant: {
       primary: 'bg-primary text-primary-foreground hover:bg-primary/80',
+      'primary-foreground': 'bg-primary-foreground text-primary hover:bg-primary-foreground/90',
       secondary:
         'bg-secondary text-secondary-foreground hover:bg-secondary/90 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
       outline:

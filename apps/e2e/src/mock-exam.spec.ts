@@ -10,9 +10,10 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   const mockExamTile = page.getByRole('region', { name: 'Egzamin próbny' })
 
   await page.goto('/nauka')
-  await expect(mockExamTile).toContainText('Przed Tobą pierwszy egzamin')
-  await expect(mockExamTile).toContainText('10 pytań • 10 min')
-  await mockExamTile.getByRole('button', { name: 'Zacznij pierwszy egzamin' }).click()
+  await mockExamTile.getByRole('link', { name: 'Przejdź do egzaminów' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Egzamin próbny' })).toBeVisible()
+  await expect(page.getByText('Przed Tobą pierwszy egzamin')).toBeVisible()
+  await page.getByRole('link', { name: 'Zacznij nowy egzamin' }).click()
 
   await expect(page.getByText('6 z 10 poprawnych odpowiedzi')).toBeVisible()
   await expect(page.getByText('Prawo budowlane: 5 pytań')).toBeVisible()
@@ -94,11 +95,6 @@ test.describe('on a path without a blueprint', () => {
   test.use({ pathConfiguration: smallPathConfiguration })
 
   test('the mock exam is shown as unavailable', async ({ onboarded: { page } }) => {
-    await page.goto('/nauka')
-    await expect(page.getByRole('region', { name: 'Egzamin próbny' })).toContainText(
-      'Egzamin próbny nie jest jeszcze dostępny na Twojej ścieżce.',
-    )
-
     await page.goto('/egzamin-probny/start')
     await expect(page.getByRole('heading', { level: 1, name: 'Egzamin próbny' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Rozpocznij egzamin' })).toBeHidden()
