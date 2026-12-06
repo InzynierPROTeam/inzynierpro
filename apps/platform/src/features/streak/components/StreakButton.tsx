@@ -9,8 +9,7 @@ import {
   PopoverTrigger,
 } from '@inzpro/ui/components/popover'
 import { useQuery } from '@tanstack/react-query'
-import { Flame } from 'lucide-react'
-import { cx } from 'tailwind-variants'
+import { StreakIcon } from '~platform/components/StreakIcon'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -41,13 +40,9 @@ export const StreakButton = () => {
           />
         }
       >
-        <Flame
-          className={cx(
-            'size-5 max-lg:size-4',
-            streak.todayQualifies && 'fill-orange-500 text-orange-500',
-            !streak.todayQualifies && streak.pendingBridgeCount > 0 && 'text-orange-500/60',
-            !streak.todayQualifies && streak.pendingBridgeCount === 0 && 'text-muted-foreground',
-          )}
+        <StreakIcon
+          streak={streak}
+          className="size-5 max-lg:size-4"
         />
         {streak.currentStreak}
       </PopoverTrigger>

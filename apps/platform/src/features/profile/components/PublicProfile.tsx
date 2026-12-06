@@ -15,8 +15,9 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { formatDate } from '@inzpro/utils/date'
-import { BrickWall, Flame } from 'lucide-react'
+import { BrickWall } from 'lucide-react'
 import type React from 'react'
+import { StreakIcon } from '~platform/components/StreakIcon'
 import { UserAvatar } from '~platform/components/UserAvatar'
 import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
 import { formatDays } from '~platform/features/streak/utils'
@@ -62,7 +63,7 @@ export const PublicProfile: React.FC<PublicProfileProps> = ({ userId, profile })
             variant="background"
             size="sm"
           >
-            <Flame />
+            <StreakIcon />
           </IconWrapper>
         </ItemMedia>
         <ItemContent className="gap-1">

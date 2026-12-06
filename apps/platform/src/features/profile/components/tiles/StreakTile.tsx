@@ -9,9 +9,9 @@ import {
 } from '@inzpro/ui/components/card'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { Flame } from 'lucide-react'
 import type React from 'react'
 import { cn } from 'tailwind-variants'
+import { StreakIcon } from '~platform/components/StreakIcon'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
@@ -34,7 +34,7 @@ export const StreakTile: React.FC<StreakTileProps> = ({ className }) => {
     >
       <CardHeader className="flex items-center gap-3">
         <IconWrapper variant="primary-soft">
-          <Flame />
+          <StreakIcon />
         </IconWrapper>
         <div className="flex flex-col">
           <CardTitle className="font-semibold">
