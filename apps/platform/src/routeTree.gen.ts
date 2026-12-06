@@ -14,6 +14,7 @@ import { Route as appAuthenticatedRouteImport } from './routes/(app)/_authentica
 import { Route as publicLayoutRouteImport } from './routes/(public)/_layout'
 import { Route as appAuthenticatedOnboardedRouteImport } from './routes/(app)/_authenticated/_onboarded'
 import { Route as appAuthenticatedPierwszeKrokiRouteImport } from './routes/(app)/_authenticated/pierwsze-kroki'
+import { Route as appAuthenticatedPowiadomieniaRouteImport } from './routes/(app)/_authenticated/powiadomienia'
 import { Route as appAuthenticatedPytaniaZEgzaminuRouteImport } from './routes/(app)/_authenticated/pytania-z-egzaminu'
 import { Route as publicLayoutNotauthenticatedRouteImport } from './routes/(public)/_layout/_notauthenticated'
 import { Route as publicLayoutZacznijRouteImport } from './routes/(public)/_layout/zacznij'
@@ -91,6 +92,12 @@ const appAuthenticatedPierwszeKrokiRoute =
   appAuthenticatedPierwszeKrokiRouteImport.update({
     id: '/pierwsze-kroki',
     path: '/pierwsze-kroki',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedPowiadomieniaRoute =
+  appAuthenticatedPowiadomieniaRouteImport.update({
+    id: '/powiadomienia',
+    path: '/powiadomienia',
     getParentRoute: () => appAuthenticatedRoute,
   } as any)
 const appAuthenticatedPytaniaZEgzaminuRoute =
@@ -436,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/health-check': typeof HealthCheckRoute
   '/': typeof publicLayoutNotauthenticatedIndexRoute
   '/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
+  '/powiadomienia': typeof appAuthenticatedPowiadomieniaRoute
   '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
@@ -491,6 +499,7 @@ export interface FileRoutesByTo {
   '/health-check': typeof HealthCheckRoute
   '/': typeof publicLayoutNotauthenticatedIndexRoute
   '/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
+  '/powiadomienia': typeof appAuthenticatedPowiadomieniaRoute
   '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
@@ -549,6 +558,7 @@ export interface FileRoutesById {
   '/(public)/_layout': typeof publicLayoutRouteWithChildren
   '/(app)/_authenticated/_onboarded': typeof appAuthenticatedOnboardedRouteWithChildren
   '/(app)/_authenticated/pierwsze-kroki': typeof appAuthenticatedPierwszeKrokiRoute
+  '/(app)/_authenticated/powiadomienia': typeof appAuthenticatedPowiadomieniaRoute
   '/(app)/_authenticated/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/(public)/_layout/_notauthenticated': typeof publicLayoutNotauthenticatedRouteWithChildren
   '/(public)/_layout/zacznij': typeof publicLayoutZacznijRoute
@@ -610,6 +620,7 @@ export interface FileRouteTypes {
     | '/health-check'
     | '/'
     | '/pierwsze-kroki'
+    | '/powiadomienia'
     | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
@@ -665,6 +676,7 @@ export interface FileRouteTypes {
     | '/health-check'
     | '/'
     | '/pierwsze-kroki'
+    | '/powiadomienia'
     | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
@@ -722,6 +734,7 @@ export interface FileRouteTypes {
     | '/(public)/_layout'
     | '/(app)/_authenticated/_onboarded'
     | '/(app)/_authenticated/pierwsze-kroki'
+    | '/(app)/_authenticated/powiadomienia'
     | '/(app)/_authenticated/pytania-z-egzaminu'
     | '/(public)/_layout/_notauthenticated'
     | '/(public)/_layout/zacznij'
@@ -819,6 +832,13 @@ declare module '@tanstack/react-router' {
       path: '/pierwsze-kroki'
       fullPath: '/pierwsze-kroki'
       preLoaderRoute: typeof appAuthenticatedPierwszeKrokiRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/powiadomienia': {
+      id: '/(app)/_authenticated/powiadomienia'
+      path: '/powiadomienia'
+      fullPath: '/powiadomienia'
+      preLoaderRoute: typeof appAuthenticatedPowiadomieniaRouteImport
       parentRoute: typeof appAuthenticatedRoute
     }
     '/(app)/_authenticated/pytania-z-egzaminu': {
@@ -1366,6 +1386,7 @@ const appAuthenticatedOnboardedRouteWithChildren =
 interface appAuthenticatedRouteChildren {
   appAuthenticatedOnboardedRoute: typeof appAuthenticatedOnboardedRouteWithChildren
   appAuthenticatedPierwszeKrokiRoute: typeof appAuthenticatedPierwszeKrokiRoute
+  appAuthenticatedPowiadomieniaRoute: typeof appAuthenticatedPowiadomieniaRoute
   appAuthenticatedPytaniaZEgzaminuRoute: typeof appAuthenticatedPytaniaZEgzaminuRoute
   appAuthenticatedProfilOdznakiRoute: typeof appAuthenticatedProfilOdznakiRoute
   appAuthenticatedProfilSciezkiRoute: typeof appAuthenticatedProfilSciezkiRoute
@@ -1378,6 +1399,7 @@ interface appAuthenticatedRouteChildren {
 const appAuthenticatedRouteChildren: appAuthenticatedRouteChildren = {
   appAuthenticatedOnboardedRoute: appAuthenticatedOnboardedRouteWithChildren,
   appAuthenticatedPierwszeKrokiRoute: appAuthenticatedPierwszeKrokiRoute,
+  appAuthenticatedPowiadomieniaRoute: appAuthenticatedPowiadomieniaRoute,
   appAuthenticatedPytaniaZEgzaminuRoute: appAuthenticatedPytaniaZEgzaminuRoute,
   appAuthenticatedProfilOdznakiRoute: appAuthenticatedProfilOdznakiRoute,
   appAuthenticatedProfilSciezkiRoute: appAuthenticatedProfilSciezkiRoute,

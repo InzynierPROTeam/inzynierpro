@@ -10,11 +10,13 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
+import type React from 'react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { NotificationsPanel } from './NotificationsPanel'
+import { NotificationsSection } from './NotificationsSection'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 
@@ -76,7 +78,17 @@ beforeEach(() => {
       return Response.json({ unreadCount: unreadCount() })
     }
 
-    return Response.json({ data: notifications, meta: { hasMore: false } })
+    const { searchParams } = new URL(request.url)
+    const limit = Number(searchParams.get('limit') ?? notifications.length)
+
+    const ordered =
+      searchParams.get('priority') === 'unread'
+        ? [...notifications].sort(
+            (left, right) => Number(left.readAt !== null) - Number(right.readAt !== null),
+          )
+        : notifications
+
+    return Response.json({ data: ordered.slice(0, limit), meta: { hasMore: false } })
   })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('scrollTo', () => undefined)
@@ -93,7 +105,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const renderPanel = async () => {
+const renderPanel = async (component: React.FC = NotificationsPanel) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
 
@@ -101,7 +113,7 @@ const renderPanel = async () => {
     getParentRoute: () => app,
     id: '_authenticated',
     beforeLoad: () => ({ session: { user: { id: userId } } }),
-    component: NotificationsPanel,
+    component,
   })
 
   const index = createRoute({ getParentRoute: () => authenticated, path: '/' })
@@ -128,6 +140,9 @@ const buttonsNamed = (name: string) =>
     button => (button.getAttribute('aria-label') ?? button.textContent) === name,
   )
 
+const linksNamed = (name: string) =>
+  [...container.querySelectorAll('a')].filter(link => link.textContent === name)
+
 const markAllButton = () => buttonsNamed('Oznacz wszystkie jako przeczytane')[0]
 
 const badgeNotification = (id: string, code: string, readAt: string | null) => ({
@@ -142,8 +157,58 @@ test('a learner with no notifications is told so and has nothing to mark', async
   notifications = []
   await renderPanel()
 
-  await vi.waitFor(() => expect(container.textContent).toContain('Nie masz jeszcze powiadomień.'))
-  expect(markAllButton()?.disabled).toBe(true)
+  await vi.waitFor(() => expect(container.textContent).toContain('Nie masz jeszcze powiadomień'))
+})
+
+test('the panel offers no bulk action and links to every notification', async () => {
+  notifications = [badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', null)]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
+  expect(markAllButton()).toBeUndefined()
+  expect(linksNamed('Zobacz wszystkie powiadomienia')[0]?.getAttribute('href')).toBe(
+    '/powiadomienia',
+  )
+})
+
+test('the panel lists unread notifications first and fills the rest with the newest read ones', async () => {
+  notifications = [
+    badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', readTime),
+    badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6f', 'xp_1000', null),
+    badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6e', 'streak_30', readTime),
+    badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6d', 'xp_10000', readTime),
+  ]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.querySelectorAll('li')).toHaveLength(3))
+  const titles = [...container.querySelectorAll('li')].map(item => item.textContent)
+  expect(titles[0]).toContain('1000 cegiełek')
+  expect(titles[1]).toContain('Seria 7 dni nauki')
+  expect(titles[2]).toContain('Seria 30 dni nauki')
+})
+
+test('marking a notification read in the panel brings the next unread one in', async () => {
+  notifications = ['70', '6f', '6e', '6d'].map(suffix =>
+    badgeNotification(`0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b${suffix}`, 'streak_7', null),
+  )
+  await renderPanel()
+
+  await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(3))
+
+  await act(async () => buttonsNamed('Oznacz jako przeczytane')[0]!.click())
+
+  await vi.waitFor(() => expect(writes).toHaveLength(1))
+  await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(3))
+  expect(container.querySelectorAll('li')).toHaveLength(3)
+})
+
+test('the panel shows only the newest notifications', async () => {
+  notifications = ['70', '6f', '6e', '6d'].map(suffix =>
+    badgeNotification(`0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b${suffix}`, 'streak_7', readTime),
+  )
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.querySelectorAll('li')).toHaveLength(3))
 })
 
 test('only unread notifications can be marked read, one at a time', async () => {
@@ -161,7 +226,14 @@ test('only unread notifications can be marked read, one at a time', async () => 
 
   await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(0))
   expect(writes).toEqual(['/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70/read'])
-  await vi.waitFor(() => expect(markAllButton()?.disabled).toBe(true))
+})
+
+test('the page can mark every notification read, and only when some are unread', async () => {
+  notifications = [badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', readTime)]
+  await renderPanel(NotificationsSection)
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
+  expect(markAllButton()?.disabled).toBe(true)
 })
 
 test('marking all read clears every unread notification at once', async () => {
@@ -169,7 +241,7 @@ test('marking all read clears every unread notification at once', async () => {
     badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', null),
     badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6f', 'xp_1000', null),
   ]
-  await renderPanel()
+  await renderPanel(NotificationsSection)
 
   await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(2))
   await vi.waitFor(() => expect(markAllButton()?.disabled).toBe(false))
@@ -240,9 +312,6 @@ const reportResolvedNotification = {
   createdAt: '2026-12-03T06:00:00.000Z',
   readAt: null,
 }
-
-const linksNamed = (name: string) =>
-  [...container.querySelectorAll('a')].filter(link => link.textContent === name)
 
 test('a resolved report notice shows the outcome and the editor reply and links to My reports', async () => {
   notifications = [reportResolvedNotification]

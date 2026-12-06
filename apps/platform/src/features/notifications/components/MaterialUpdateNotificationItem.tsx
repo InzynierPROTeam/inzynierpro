@@ -35,15 +35,16 @@ export const MaterialUpdateNotificationItem: React.FC<MaterialUpdateNotification
       icon={<RefreshCw />}
       title="Aktualizacja materiału"
       description={materialUpdateSummary(notification.materialUpdate)}
-    >
-      <Button
-        variant="link"
-        size="sm"
-        className="h-auto self-start p-0"
-        onClick={() => void openChanges()}
-      >
-        Zobacz zmiany
-      </Button>
-    </NotificationItem>
+      action={
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto p-0"
+          onClick={() => void openChanges()}
+        >
+          Zobacz zmiany
+        </Button>
+      }
+    />
   )
 }

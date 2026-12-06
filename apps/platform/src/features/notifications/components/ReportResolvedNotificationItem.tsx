@@ -37,22 +37,24 @@ export const ReportResolvedNotificationItem: React.FC<ReportResolvedNotification
       icon={<MessageSquareReply />}
       title={submissionResolutionTitles[submission.status]}
       description={submissionTypeLabels[submission.type]}
+      action={
+        <Button
+          nativeButton={false}
+          variant="link"
+          size="sm"
+          className="h-auto p-0"
+          render={
+            <Link
+              to="/profil/zgloszenia"
+              onClick={markReadOnOpen}
+            />
+          }
+        >
+          Zobacz w Moich zgłoszeniach
+        </Button>
+      }
     >
       <EditorReply reply={submission.editorReply} />
-      <Button
-        nativeButton={false}
-        variant="link"
-        size="sm"
-        className="h-auto self-start p-0"
-        render={
-          <Link
-            to="/profil/zgloszenia"
-            onClick={markReadOnOpen}
-          />
-        }
-      >
-        Zobacz w Moich zgłoszeniach
-      </Button>
     </NotificationItem>
   )
 }

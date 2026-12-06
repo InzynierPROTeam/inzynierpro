@@ -24,7 +24,7 @@ export const useMarkNotificationRead = (userId: UserId) => {
       }),
     onSettled: () =>
       client.invalidateQueries({
-        queryKey: notificationKeys.getNotificationsInfinite(userId, { query: {} }),
+        queryKey: notificationKeys.lists(userId),
       }),
   })
 }
