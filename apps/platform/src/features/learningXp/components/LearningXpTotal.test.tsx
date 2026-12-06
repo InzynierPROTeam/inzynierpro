@@ -82,7 +82,31 @@ test('the shell shows the current account total and refreshes when the cache cha
   await vi.waitFor(() => expect(container.textContent).toBe('11 cegiełek'))
 })
 
-test('the shell waits for the account total instead of showing an invented zero', async () => {
+test('the shell shows a disabled placeholder while the account total loads', async () => {
+  const options = learningXpQueryOptions(apiHttpClient, userId)
+  void queryClient
+    .query({ ...options, queryFn: () => new Promise<never>(() => undefined) })
+    .catch(() => undefined)
   await renderTotal()
+
+  const placeholder = container.querySelector<HTMLButtonElement>(
+    '[aria-label="Wczytywanie cegiełek"]',
+  )
+
+  expect(placeholder?.disabled).toBe(true)
   expect(container.textContent).toBe('')
+})
+
+test('the shell marks the account total as unavailable when it fails to load', async () => {
+  const options = learningXpQueryOptions(apiHttpClient, userId)
+  await queryClient
+    .query({ ...options, queryFn: () => Promise.reject(new Error('unavailable')) })
+    .catch(() => undefined)
+  await renderTotal()
+
+  const unavailable = container.querySelector<HTMLButtonElement>(
+    '[aria-label="Nie udało się wczytać cegiełek"]',
+  )
+
+  expect(unavailable?.disabled).toBe(true)
 })

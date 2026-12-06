@@ -8,8 +8,11 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@inzpro/ui/components/popover'
-import { useQuery } from '@tanstack/react-query'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import type React from 'react'
+import { cx } from 'tailwind-variants'
 import { StreakIcon } from '~platform/components/StreakIcon'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { StreakShareButton } from '~platform/features/sharePoster/components/StreakShareButton'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -17,17 +20,58 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { formatDays } from '../utils'
 import { BridgesHelp } from './BridgesHelp'
 
+const streakButtonClassName = 'max-lg:h-8 max-lg:gap-0.5 max-lg:px-2.5'
+const streakIconClassName = 'size-5 max-lg:size-4'
+
 export const StreakButton = () => {
   const {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const { data: streak } = useQuery(streakQueryOptions(apiHttpClient, user.id))
+  return (
+    <SuspenseQueryWrapper
+      fallback={<StreakButtonSkeleton />}
+      errorFallback={() => <StreakButtonError />}
+    >
+      <SuspenseQuery
+        options={streakQueryOptions(apiHttpClient, user.id)}
+        isDataEmpty={() => false}
+      >
+        {streak => <StreakPopover streak={streak} />}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
+  )
+}
 
-  if (streak === undefined) {
-    return null
-  }
+const StreakButtonSkeleton = () => (
+  <Button
+    variant="outline"
+    size="lg"
+    disabled
+    className={streakButtonClassName}
+    aria-label="Wczytywanie serii dni nauki"
+  >
+    <StreakIcon className={cx(streakIconClassName, 'animate-pulse')} />
+    <TextSkeleton className="w-3" />
+  </Button>
+)
 
+const StreakButtonError = () => (
+  <Button
+    variant="outline"
+    size="lg"
+    disabled
+    className={streakButtonClassName}
+    aria-label="Nie udało się wczytać serii dni nauki"
+  >
+    <StreakIcon className={streakIconClassName} />
+    <span aria-hidden>–</span>
+  </Button>
+)
+
+type StreakPopoverProps = { streak: Streak }
+
+const StreakPopover: React.FC<StreakPopoverProps> = ({ streak }) => {
   return (
     <Popover>
       <PopoverTrigger
@@ -35,14 +79,14 @@ export const StreakButton = () => {
           <Button
             variant="outline"
             size="lg"
-            className="max-lg:h-8 max-lg:gap-1 max-lg:px-2.5"
+            className={streakButtonClassName}
             aria-label={`Seria dni nauki: ${formatDays(streak.currentStreak)}`}
           />
         }
       >
         <StreakIcon
           streak={streak}
-          className="size-5 max-lg:size-4"
+          className={streakIconClassName}
         />
         {streak.currentStreak}
       </PopoverTrigger>

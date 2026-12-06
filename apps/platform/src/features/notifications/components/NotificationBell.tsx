@@ -6,22 +6,56 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@inzpro/ui/components/popover'
-import { useQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
+import type React from 'react'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { formatUnreadCount, unreadNotificationsLabel } from '../utils'
 import { NotificationsPanel } from './NotificationsPanel'
 
+const bellButtonClassName = 'relative max-lg:size-8'
+const bellIconClassName = 'size-5 max-lg:size-4'
+
 export const NotificationBell = () => {
   const {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const { data } = useQuery(unreadNotificationCountQueryOptions(apiHttpClient, user.id))
-  const unreadCount = data?.unreadCount ?? 0
+  return (
+    <SuspenseQueryWrapper
+      fallback={<NotificationBellSkeleton />}
+      errorFallback={() => <NotificationBellError />}
+    >
+      <SuspenseQuery
+        options={unreadNotificationCountQueryOptions(apiHttpClient, user.id)}
+        isDataEmpty={() => false}
+      >
+        {({ unreadCount }) => <NotificationBellPopover unreadCount={unreadCount} />}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
+  )
+}
+
+const NotificationBellSkeleton = () => (
+  <Button
+    variant="outline"
+    size="icon-lg"
+    disabled
+    className={bellButtonClassName}
+    aria-label="Wczytywanie powiadomień"
+  >
+    <Bell className={bellIconClassName} />
+  </Button>
+)
+
+const NotificationBellError = () => <NotificationBellPopover unreadCount={0} />
+
+type NotificationBellPopoverProps = { unreadCount: number }
+
+const NotificationBellPopover: React.FC<NotificationBellPopoverProps> = ({ unreadCount }) => {
   const pathname = useLocation({ select: location => location.pathname })
 
   return (
@@ -31,12 +65,12 @@ export const NotificationBell = () => {
           <Button
             variant="outline"
             size="icon-lg"
-            className="relative max-lg:size-8"
+            className={bellButtonClassName}
             aria-label={unreadNotificationsLabel(unreadCount)}
           />
         }
       >
-        <Bell className="size-5 max-lg:size-4" />
+        <Bell className={bellIconClassName} />
         {unreadCount > 0 && (
           <span
             aria-hidden
