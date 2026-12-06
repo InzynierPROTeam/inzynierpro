@@ -24,6 +24,7 @@ export const StudySession = Schema.Struct({
   id: StudySessionId,
   kind: StudySessionKind,
   documentId: Schema.OptionFromNullOr(ReferenceDocumentId),
+  documentAbbreviation: Schema.OptionFromNullOr(Schema.NonEmptyString),
   documentTitle: Schema.OptionFromNullOr(Schema.NonEmptyString),
   goalVersion: UserExamGoalVersion,
   questionCount: QuestionCount,

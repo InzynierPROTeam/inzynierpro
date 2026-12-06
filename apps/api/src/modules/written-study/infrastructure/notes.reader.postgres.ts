@@ -14,6 +14,7 @@ const QuestionNoteRow = Schema.Struct({
   questionId: WrittenQuestionId,
   body: Schema.NonEmptyString,
   documentId: ReferenceDocumentId,
+  documentAbbreviation: Schema.NonEmptyString,
   documentTitle: Schema.NonEmptyString,
   noteText: QuestionNoteText,
   noteUpdatedAt: DateTimeUtc,
@@ -43,7 +44,7 @@ export const writtenNotesReader = Effect.gen(function* () {
         const page = yield* questionNotesPage(
           request,
           window =>
-            sql`SELECT q.id AS question_id,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,d.id AS document_id,d.title AS document_title,
+            sql`SELECT q.id AS question_id,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,d.id AS document_id,d.abbreviation AS document_abbreviation,d.title AS document_title,
  n.body AS note_text,n.updated_at AS note_updated_at,
  coalesce(nr.substantive_revision_id<>r.substantive_revision_id,false) AS note_refers_to_earlier_wording
  FROM written_question_notes n
@@ -68,7 +69,11 @@ export const writtenNotesReader = Effect.gen(function* () {
             questionId: row.questionId,
             isWithdrawn: row.isWithdrawn,
             body: row.body,
-            document: { id: row.documentId, title: row.documentTitle },
+            document: {
+              id: row.documentId,
+              abbreviation: row.documentAbbreviation,
+              title: row.documentTitle,
+            },
             note: {
               text: row.noteText,
               updatedAt: row.noteUpdatedAt,

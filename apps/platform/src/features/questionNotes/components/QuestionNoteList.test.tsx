@@ -18,7 +18,13 @@ import { QuestionNoteList } from './QuestionNoteList'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 const pathId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b60'
-const statute = { id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c01', title: 'Prawo budowlane' }
+
+const statute = {
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c01',
+  abbreviation: 'PB',
+  title: 'Prawo budowlane',
+}
+
 const firstQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01'
 const secondQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b02'
 

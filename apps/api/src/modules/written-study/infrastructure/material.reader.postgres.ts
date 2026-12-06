@@ -166,7 +166,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
     pathDocument: Effect.fn('StudyReader.pathDocument')(
       function* (pathId, documentId) {
         const rows =
-          yield* sql`SELECT d.id,d.title FROM path_documents pd JOIN reference_documents d ON d.id=pd.document_id
+          yield* sql`SELECT d.id,d.abbreviation,d.title FROM path_documents pd JOIN reference_documents d ON d.id=pd.document_id
  WHERE pd.qualification_path_id=${pathId} AND pd.document_id=${documentId} LIMIT 1`
 
         return Arr.head(yield* Schema.decodeUnknownEffect(Schema.Array(SessionDocument))(rows))

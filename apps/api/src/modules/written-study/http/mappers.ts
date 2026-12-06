@@ -65,7 +65,11 @@ export const toStudySessionDto = (session: StudySession): StudySessionDto => ({
 })
 
 const sessionDocument = (session: StudySession): Option.Option<SessionDocument> =>
-  Option.all({ id: session.documentId, title: session.documentTitle })
+  Option.all({
+    id: session.documentId,
+    abbreviation: session.documentAbbreviation,
+    title: session.documentTitle,
+  })
 
 export const toLatestStudySessionDto = (session: StudySession): Option.Option<LatestStudySession> =>
   Option.map(sessionDocument(session), document => ({ ...toStudySessionDto(session), document }))

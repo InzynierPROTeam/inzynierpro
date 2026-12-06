@@ -16,6 +16,7 @@ export type DocumentQuestionPool = typeof DocumentQuestionPool.Type
 
 export const SessionDocument = Schema.Struct({
   id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
 })
 

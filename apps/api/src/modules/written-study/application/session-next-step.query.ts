@@ -46,7 +46,11 @@ export const getSessionNextStep = Effect.fn('Study.getSessionNextStep')(function
     return Option.some<SessionNextStep>({
       type: reviewNextStep,
       document: inDocument
-        ? Option.all({ id: session.documentId, title: session.documentTitle })
+        ? Option.all({
+            id: session.documentId,
+            abbreviation: session.documentAbbreviation,
+            title: session.documentTitle,
+          })
         : Option.none(),
       dueCount: inDocument ? scopeQueue.dueCount : pathQueue.dueCount,
     })

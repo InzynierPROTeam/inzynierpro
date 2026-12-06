@@ -90,7 +90,15 @@ test('starting a session from the preview shows its first question and restores 
   expect(answerIdentities(first.answers)).toEqual(answerIdentities(pinned?.answers ?? []))
   expect(await decodeQuestion(await request(`/sessions/${session.id}/questions/1`))).toEqual(first)
   expect(await decodeSession(await request(`/sessions/${session.id}`))).toEqual(session)
-  const latest = { ...session, document: { id: fixture.documentId, title: expect.any(String) } }
+
+  const latest = {
+    ...session,
+    document: {
+      id: fixture.documentId,
+      abbreviation: expect.any(String),
+      title: expect.any(String),
+    },
+  }
 
   expect(
     await decodeLatest(await request(`/latest-session?documentId=${fixture.documentId}`)),

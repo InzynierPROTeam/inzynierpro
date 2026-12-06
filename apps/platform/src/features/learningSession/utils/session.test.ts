@@ -159,6 +159,7 @@ describe('session scope label', () => {
     id: Schema.decodeSync(SessionPreview.fields.document.fields.id)(
       '20000000-0000-4000-8000-000000000001',
     ),
+    abbreviation: 'PB',
     title: 'Prawo budowlane',
   }
 

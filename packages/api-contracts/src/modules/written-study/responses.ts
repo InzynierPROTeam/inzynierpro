@@ -51,6 +51,7 @@ export const DocumentsResponse = CursorPaginatedResponse(DocumentQuestionPool)
 
 export const SessionDocument = Schema.Struct({
   id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
 })
 

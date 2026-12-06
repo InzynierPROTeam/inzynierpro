@@ -102,12 +102,20 @@ describe('the favourites list', () => {
         {
           questionId: second.id,
           body: 'Test-only question',
-          document: { id: learner.other.documentId, title: 'Test-only threshold document' },
+          document: {
+            id: learner.other.documentId,
+            abbreviation: 'TEST',
+            title: 'Test-only threshold document',
+          },
         },
         {
           questionId: first.id,
           body: 'Test-only question',
-          document: { id: learner.fixture.documentId, title: 'Test-only threshold document' },
+          document: {
+            id: learner.fixture.documentId,
+            abbreviation: 'TEST',
+            title: 'Test-only threshold document',
+          },
         },
       ],
       meta: { hasMore: false, nextCursor: null },
