@@ -13,6 +13,17 @@ import {
 
 import { notificationKeys } from './keys.js'
 
+export const notificationsQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetNotificationsRequest,
+) =>
+  effectQueryOptions(
+    notificationKeys.getNotifications(userId, req),
+    getNotifications(req),
+    httpClient,
+  )
+
 export const notificationsInfiniteQueryOptions = (
   httpClient: HttpClient.HttpClient,
   userId: UserId,

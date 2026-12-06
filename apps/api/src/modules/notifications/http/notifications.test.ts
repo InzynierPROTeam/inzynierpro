@@ -101,6 +101,27 @@ describe('notification centre', () => {
     expect(await unreadCountOf(learner)).toBe(3)
   })
 
+  test('unread notifications can be prioritised ahead of newer read ones across pages', async () => {
+    const learner = await learnerWithBadgeNotifications()
+    const [newest] = (await notificationsOf(learner)).data
+
+    await markRead(learner, newest!.id)
+
+    const first = await notificationsOf(learner, '?priority=unread&limit=2')
+
+    expect(first.data.map(({ readAt }) => readAt === null)).toEqual([true, true])
+    expect(first.data.map(({ id }) => id)).not.toContain(newest!.id)
+    expect(first.meta.hasMore).toBe(true)
+
+    const second = await notificationsOf(
+      learner,
+      `?priority=unread&limit=2&cursor=${first.meta.nextCursor}`,
+    )
+
+    expect(second.data.map(({ id }) => id)).toEqual([newest!.id])
+    expect(second.meta.hasMore).toBe(false)
+  })
+
   test('marking a notification read lowers the unread count and keeps the first read time', async () => {
     const learner = await learnerWithBadgeNotifications()
     const [newest] = (await notificationsOf(learner)).data

@@ -7,6 +7,7 @@ import {
   materialUpdateNotification,
   NotificationId,
   reportResolvedNotification,
+  unreadNotificationPriority,
   UnreadNotificationCount,
 } from '@inzpro/domain/modules/notifications/notification'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -22,7 +23,7 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { makeCursorPaginator } from '~api/lib/cursor-pagination.js'
+import { type KeysetWindow, makeCursorPaginator } from '~api/lib/cursor-pagination.js'
 
 import { NotificationsReadError } from '../application/errors.js'
 import { NotificationsReader } from '../application/notifications.reader.js'
@@ -105,7 +106,7 @@ export const NotificationsReaderLive = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
 
-    const notificationsPage = makeCursorPaginator(
+    const newestFirstPage = makeCursorPaginator(
       sql,
       Schema.Struct({ createdAt: DateTimeUtc, id: NotificationId }),
       [
@@ -114,18 +115,35 @@ export const NotificationsReaderLive = Layer.effect(
       ],
     )
 
+    const unreadFirstPage = makeCursorPaginator(
+      sql,
+      Schema.Struct({ isRead: Schema.Int, createdAt: DateTimeUtc, id: NotificationId }),
+      [
+        ['isRead', sql`(read_at IS NOT NULL)::int`, 'asc'],
+        ['createdAt', sql`created_at`, 'desc'],
+        ['id', sql`id`, 'desc'],
+      ],
+    )
+
     return NotificationsReader.of({
       notifications: Effect.fn('NotificationsReader.notifications')(
         function* (userId, request) {
-          const page = yield* notificationsPage(
-            request,
-            window =>
-              sql`SELECT id,kind,payload,created_at,read_at FROM notifications
+          const selectNotifications = (window: KeysetWindow) =>
+            sql`SELECT id,kind,payload,created_at,read_at FROM notifications
  WHERE user_id=${userId} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
-                Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(NotificationRow))),
-              ),
-            row => ({ createdAt: row.createdAt, id: row.id }),
-          )
+              Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(NotificationRow))),
+            )
+
+          const page = yield* request.priority === unreadNotificationPriority
+            ? unreadFirstPage(request, selectNotifications, row => ({
+                isRead: row.readAt === null ? 0 : 1,
+                createdAt: row.createdAt,
+                id: row.id,
+              }))
+            : newestFirstPage(request, selectNotifications, row => ({
+                createdAt: row.createdAt,
+                id: row.id,
+              }))
 
           return { ...page, data: page.data.map(notificationFromRow) }
         },

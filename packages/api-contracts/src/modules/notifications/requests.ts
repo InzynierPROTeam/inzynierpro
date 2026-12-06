@@ -1,8 +1,14 @@
-import { NotificationId } from '@inzpro/domain/modules/notifications/notification'
+import {
+  NotificationId,
+  NotificationPriority,
+} from '@inzpro/domain/modules/notifications/notification'
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
-export const NotificationsQuery = CursorPagination
+export const NotificationsQuery = Schema.Struct({
+  ...CursorPagination.fields,
+  priority: Schema.optional(NotificationPriority),
+})
 
 export type NotificationsQuery = typeof NotificationsQuery.Type
 
