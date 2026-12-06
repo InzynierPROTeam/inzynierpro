@@ -194,13 +194,25 @@ test('an edited note shows its new text at the top of the list', async () => {
   })
 })
 
-test('a note deleted after confirmation leaves the list', async () => {
+test('saving an empty text deletes the note and removes it from the list', async () => {
   await renderList()
   await vi.waitFor(() => expect(listedNotes()).toHaveLength(2))
 
-  await act(async () => firstItemButton('Usuń notatkę')?.click())
-  await vi.waitFor(() => expect(dialogButton('Usuń notatkę')).toBeDefined())
-  await act(async () => dialogButton('Usuń notatkę')?.click())
+  await act(async () => firstItemButton('Edytuj')?.click())
+
+  const textarea = await vi.waitFor(() => {
+    const field = document.body.querySelector('textarea')
+
+    expect(field).not.toBeNull()
+
+    return field!
+  })
+
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(textarea, '')
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await act(async () => dialogButton('Zapisz notatkę')?.click())
 
   await vi.waitFor(() =>
     expect(listedNotes()).toEqual([
@@ -230,4 +242,21 @@ test('a note on a withdrawn question opens no card and cannot be edited, but can
   await act(async () => dialogButton('Usuń notatkę')?.click())
 
   await vi.waitFor(() => expect(container.textContent).toContain('Brak notatek'))
+})
+
+test('a failed load offers a retry that brings the notes back', async () => {
+  const working = fetch
+
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
+  await renderList()
+  await vi.waitFor(() => expect(container.textContent).toContain('Nie udało się wczytać notatek'))
+
+  vi.stubGlobal('fetch', working)
+
+  const retry = [...container.querySelectorAll('button')].find(
+    button => button.textContent === 'Spróbuj ponownie',
+  )
+
+  await act(async () => retry?.click())
+  await vi.waitFor(() => expect(listedNotes()).toHaveLength(2))
 })

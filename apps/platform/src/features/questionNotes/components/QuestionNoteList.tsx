@@ -1,6 +1,17 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { questionNotesInfiniteQueryOptions } from '@inzpro/queries/modules/written-study/queries'
+import { Button } from '@inzpro/ui/components/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@inzpro/ui/components/empty'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { ItemGroup } from '@inzpro/ui/components/item'
+import { CircleAlert } from 'lucide-react'
 import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
@@ -11,47 +22,79 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { NoQuestionNotes } from './NoQuestionNotes'
-import { QuestionNoteListItem } from './QuestionNoteListItem'
+import { QuestionNoteListItem, QuestionNoteListItemSkeleton } from './QuestionNoteListItem'
 
 type QuestionNoteListProps = { documentId?: ReferenceDocumentId }
 
-export const QuestionNoteList: React.FC<QuestionNoteListProps> = ({ documentId }) => {
+export const QuestionNoteList: React.FC<QuestionNoteListProps> = ({ documentId }) => (
+  <SuspenseQueryWrapper
+    fallback={<QuestionNoteListSkeleton />}
+    errorFallback={({ reset }) => <QuestionNoteListError reset={reset} />}
+  >
+    <QuestionNoteListContent documentId={documentId} />
+  </SuspenseQueryWrapper>
+)
+
+const QuestionNoteListContent: React.FC<QuestionNoteListProps> = ({ documentId }) => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper>
-      <SuspenseInfiniteQuery
-        options={questionNotesInfiniteQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id },
-          query: { documentId },
-        })}
-        isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-        noDataFallback={<NoQuestionNotes isCategory={documentId !== undefined} />}
-      >
-        {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
-          <div className="flex flex-col gap-4">
-            <ItemGroup render={<ul />}>
-              {data.pages
-                .flatMap(page => page.data)
-                .map(question => (
-                  <QuestionNoteListItem
-                    key={question.questionId}
-                    question={question}
-                  />
-                ))}
-            </ItemGroup>
-            <InfiniteQueryFooter
-              hasNextPage={hasNextPage}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              fetchNextPage={fetchNextPage}
-            />
-          </div>
-        )}
-      </SuspenseInfiniteQuery>
-    </SuspenseQueryWrapper>
+    <SuspenseInfiniteQuery
+      options={questionNotesInfiniteQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: { documentId },
+      })}
+      isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+      noDataFallback={<NoQuestionNotes isCategory={documentId !== undefined} />}
+    >
+      {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
+        <ItemGroup render={<ul />}>
+          {data.pages
+            .flatMap(page => page.data)
+            .map(question => (
+              <QuestionNoteListItem
+                key={question.questionId}
+                question={question}
+              />
+            ))}
+          <InfiniteQueryFooter
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
+        </ItemGroup>
+      )}
+    </SuspenseInfiniteQuery>
   )
 }
+
+const QuestionNoteListSkeleton = () => (
+  <ItemGroup render={<ul />}>
+    <QuestionNoteListItemSkeleton />
+    <QuestionNoteListItemSkeleton />
+    <QuestionNoteListItemSkeleton />
+  </ItemGroup>
+)
+
+type QuestionNoteListErrorProps = { reset: () => void }
+
+const QuestionNoteListError: React.FC<QuestionNoteListErrorProps> = ({ reset }) => (
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać notatek</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
+)

@@ -17,11 +17,13 @@ import type React from 'react'
 import { useState } from 'react'
 
 type DeleteQuestionNoteDialogProps = {
+  trigger?: React.ReactElement
   isDeleting: boolean
   onDelete: () => Promise<{ readonly note: QuestionNote | null }>
 }
 
 export const DeleteQuestionNoteDialog: React.FC<DeleteQuestionNoteDialogProps> = ({
+  trigger,
   isDeleting,
   onDelete,
 }) => {
@@ -43,15 +45,17 @@ export const DeleteQuestionNoteDialog: React.FC<DeleteQuestionNoteDialogProps> =
     >
       <DialogTrigger
         render={
-          <Button
-            variant="outline"
-            size="icon-md"
-          />
+          trigger ?? (
+            <Button
+              variant="outline"
+              size="icon-md"
+            >
+              <Trash2 />
+              <span className="sr-only">Usuń notatkę</span>
+            </Button>
+          )
         }
-      >
-        <Trash2 />
-        <span className="sr-only">Usuń notatkę</span>
-      </DialogTrigger>
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Usunąć notatkę?</DialogTitle>

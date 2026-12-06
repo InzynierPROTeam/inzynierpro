@@ -17,12 +17,14 @@ import { cx } from 'tailwind-variants'
 import { QuestionDetailsNoteForm } from './QuestionDetailsNoteForm'
 
 type QuestionDetailsNoteDialogProps = {
+  trigger?: React.ReactElement
   note: QuestionNote | null
   isSaving: boolean
   onSave: (text: string) => Promise<{ readonly note: QuestionNote | null }>
 }
 
 export const QuestionDetailsNoteDialog: React.FC<QuestionDetailsNoteDialogProps> = ({
+  trigger,
   note,
   isSaving,
   onSave,
@@ -36,15 +38,17 @@ export const QuestionDetailsNoteDialog: React.FC<QuestionDetailsNoteDialogProps>
     >
       <DialogTrigger
         render={
-          <Button
-            variant="outline"
-            size="icon-md"
-          />
+          trigger ?? (
+            <Button
+              variant="outline"
+              size="icon-md"
+            >
+              <NotebookPen className={cx(note !== null && 'text-primary')} />
+              <span className="sr-only">{note === null ? 'Dodaj notatkę' : 'Edytuj notatkę'}</span>
+            </Button>
+          )
         }
-      >
-        <NotebookPen className={cx(note !== null && 'text-primary')} />
-        <span className="sr-only">{note === null ? 'Dodaj notatkę' : 'Edytuj notatkę'}</span>
-      </DialogTrigger>
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Twoja notatka</DialogTitle>
