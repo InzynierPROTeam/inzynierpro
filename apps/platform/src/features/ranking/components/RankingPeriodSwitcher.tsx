@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { rankingRouteApi } from '../utils'
 import {
   allTimeOption,
+  defaultRankingPeriodOption,
   examSessionOption,
   lastMonthOption,
   lastWeekOption,
@@ -13,16 +14,16 @@ import {
 } from '../validation'
 
 const periods: ReadonlyArray<{ readonly label: string; readonly option: RankingPeriodOption }> = [
+  { label: 'Moja sesja', option: examSessionOption },
   { label: 'Ten tydzień', option: thisWeekOption },
   { label: 'Poprzedni tydzień', option: lastWeekOption },
   { label: 'Ten miesiąc', option: thisMonthOption },
   { label: 'Poprzedni miesiąc', option: lastMonthOption },
-  { label: 'Moja sesja', option: examSessionOption },
   { label: 'Od początku', option: allTimeOption },
 ]
 
 export const RankingPeriodSwitcher = () => {
-  const { okres = thisWeekOption } = rankingRouteApi.useSearch()
+  const { okres = defaultRankingPeriodOption } = rankingRouteApi.useSearch()
 
   return (
     <nav

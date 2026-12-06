@@ -14,7 +14,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { rankingPeriodOf, rankingRouteApi } from '../utils'
-import { examSessionOption, thisWeekOption } from '../validation'
+import { defaultRankingPeriodOption, examSessionOption } from '../validation'
 import { RankingList } from './RankingList'
 import { RankingPeriodSwitcher } from './RankingPeriodSwitcher'
 
@@ -26,7 +26,7 @@ export const RankingSection = () => {
     selectedPath: { goal },
   } = onboardedRouteApi.useRouteContext()
 
-  const { okres = thisWeekOption } = rankingRouteApi.useSearch()
+  const { okres = defaultRankingPeriodOption } = rankingRouteApi.useSearch()
 
   return (
     <section className="app-layout-section gap-8">

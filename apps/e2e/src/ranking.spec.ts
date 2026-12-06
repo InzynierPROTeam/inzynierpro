@@ -22,7 +22,7 @@ test('XP earned while studying places the learner in the ranking with a link to 
   await expect(page.getByRole('heading', { level: 1, name: 'Ranking' })).toBeVisible()
 
   const periods = page.getByRole('navigation', { name: 'Okres rankingu' })
-  await expect(periods.getByRole('link', { name: 'Ten tydzień' })).toHaveAttribute(
+  await expect(periods.getByRole('link', { name: 'Moja sesja' })).toHaveAttribute(
     'aria-current',
     'true',
   )
@@ -32,8 +32,8 @@ test('XP earned while studying places the learner in the ranking with a link to 
   await expect(ownRow).toBeVisible()
   await expect(summary).toContainText(/Twoje miejsce: \d+\./)
 
-  await periods.getByRole('link', { name: 'Moja sesja' }).click()
-  await expect(page).toHaveURL(/okres=sesja/)
+  await periods.getByRole('link', { name: 'Ten tydzień' }).click()
+  await expect(page).toHaveURL(/okres=tydzien/)
   await expect(ownRow).toBeVisible()
 
   await periods.getByRole('link', { name: 'Poprzedni miesiąc' }).click()

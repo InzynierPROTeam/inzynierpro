@@ -9,15 +9,15 @@ import { seo } from '~platform/config/app'
 import { RankingPage } from '~platform/features/ranking/RankingPage'
 import { rankingPeriodOf } from '~platform/features/ranking/utils'
 import {
+  defaultRankingPeriodOption,
   examSessionOption,
   RankingSearch,
-  thisWeekOption,
 } from '~platform/features/ranking/validation'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute('/(app)/_authenticated/_onboarded/ranking')({
   validateSearch: Schema.toStandardSchemaV1(RankingSearch),
-  loaderDeps: ({ search }) => ({ okres: search.okres ?? thisWeekOption }),
+  loaderDeps: ({ search }) => ({ okres: search.okres ?? defaultRankingPeriodOption }),
   loader: ({ context: { queryClient, session, selectedPath }, deps: { okres } }) => {
     const ranking =
       okres === examSessionOption

@@ -8,13 +8,15 @@ export const examSessionOption = 'sesja'
 export const allTimeOption = 'od-poczatku'
 
 export const rankingPeriodOptionValues = [
+  examSessionOption,
   thisWeekOption,
   lastWeekOption,
   thisMonthOption,
   lastMonthOption,
-  examSessionOption,
   allTimeOption,
 ] as const
+
+export const defaultRankingPeriodOption = examSessionOption
 
 export const RankingPeriodOption = Schema.Literals(rankingPeriodOptionValues)
 
