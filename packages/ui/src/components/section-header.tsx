@@ -32,7 +32,7 @@ function SectionHeaderContent({ className, ...props }: React.ComponentProps<'div
     <div
       data-slot="section-header-content"
       className={cn(
-        'flex min-w-0 flex-1 flex-col gap-0.5 group-data-[size=lg]/section-header:gap-1 group-data-[size=sm]/section-header:gap-0',
+        'flex min-w-0 grow basis-72 flex-col gap-0.5 group-data-[size=lg]/section-header:gap-1 group-data-[size=sm]/section-header:gap-0',
         className,
       )}
       {...props}
