@@ -10,6 +10,10 @@ const cardVariants = tv({
       'background-soft': 'bg-background/50 text-foreground',
       primary: 'bg-primary text-primary-foreground',
       secondary: 'bg-secondary text-secondary-foreground',
+      'gradient-brand': 'gradient-brand bg-linear-to-br text-primary-foreground',
+      'gradient-brand-blue': 'gradient-brand-blue bg-linear-to-br text-primary-foreground',
+      'gradient-brand-blue-light':
+        'bg-linear-to-br from-blue-400 to-blue-500 text-primary-foreground',
     },
   },
   defaultVariants: { background: 'card' },

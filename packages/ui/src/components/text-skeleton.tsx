@@ -1,6 +1,6 @@
 import { cx, tv, type VariantProps } from 'tailwind-variants'
 
-import { Skeleton } from './skeleton.js'
+import { Skeleton, type SkeletonProps } from './skeleton.js'
 
 const textSkeletonVariants = tv({
   slots: {
@@ -34,6 +34,7 @@ const textSkeletonVariants = tv({
 type TextSkeletonProps = Omit<React.ComponentProps<'div'>, 'children'> &
   VariantProps<typeof textSkeletonVariants> & {
     lines?: number
+    variant?: SkeletonProps['variant']
     lineClassName?: string
   }
 
@@ -43,6 +44,7 @@ function TextSkeleton({
   size,
   leading,
   lines = 1,
+  variant,
   ...props
 }: TextSkeletonProps) {
   const styles = textSkeletonVariants({ size, leading })
@@ -57,6 +59,7 @@ function TextSkeleton({
       {Array.from({ length: lines }, (_, index) => (
         <Skeleton
           key={index}
+          variant={variant}
           className={styles.line({
             className: cx(lines > 1 && index === lines - 1 && 'w-3/5', lineClassName),
           })}
