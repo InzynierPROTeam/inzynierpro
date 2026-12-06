@@ -13,7 +13,7 @@ const writtenPlan = (page: Page) =>
   })
 
 const dailyTarget = async (page: Page) => {
-  await page.goto('/start')
+  await page.goto('/cel-dzienny')
   const label = writtenPlan(page).getByText(/Pytania na dziś: \d+ \/ \d+/)
   await expect(label).toBeVisible()
   const [, target] = /\/ (\d+)/.exec((await label.textContent()) ?? '') ?? []
@@ -50,7 +50,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
 
   await answerQuestions(page, answered)
 
-  await page.goto('/start')
+  await page.goto('/cel-dzienny')
   await expect(writtenPlan(page)).toContainText(`Pytania na dziś: ${answered} / ${target}`)
 
   const learningXp = page.getByLabel(/Zebrane cegiełki: [1-9]\d*/)
@@ -74,7 +74,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
   await expect(page.getByText('Postęp ścieżki został zresetowany.')).toBeVisible()
   await expect(dialog).toBeHidden()
 
-  await page.goto('/start')
+  await page.goto('/cel-dzienny')
   await expect(writtenPlan(page)).toContainText(`Pytania na dziś: 0 / ${target}`)
   await expect(page.getByLabel(earned ?? '')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Seria dni nauki: 1 dzień' })).toBeVisible()

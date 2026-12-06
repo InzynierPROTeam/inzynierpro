@@ -20,11 +20,13 @@ import { Route as publicLayoutZacznijRouteImport } from './routes/(public)/_layo
 import { Route as appAuthenticatedOnboardedOralValidRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid'
 import { Route as appAuthenticatedOnboardedWrittenValidRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid'
 import { Route as appAuthenticatedOnboardedAnkietaPoEgzaminieRouteImport } from './routes/(app)/_authenticated/_onboarded/ankieta-po-egzaminie'
+import { Route as appAuthenticatedOnboardedCelDziennyRouteImport } from './routes/(app)/_authenticated/_onboarded/cel-dzienny'
 import { Route as appAuthenticatedOnboardedMojaIzbaRouteImport } from './routes/(app)/_authenticated/_onboarded/moja-izba'
 import { Route as appAuthenticatedOnboardedPrzewodnikRouteImport } from './routes/(app)/_authenticated/_onboarded/przewodnik'
 import { Route as appAuthenticatedOnboardedRankingRouteImport } from './routes/(app)/_authenticated/_onboarded/ranking'
 import { Route as appAuthenticatedOnboardedRozszerzDostepRouteImport } from './routes/(app)/_authenticated/_onboarded/rozszerz-dostep'
 import { Route as appAuthenticatedOnboardedStartRouteImport } from './routes/(app)/_authenticated/_onboarded/start'
+import { Route as appAuthenticatedOnboardedTwojaSesjaRouteImport } from './routes/(app)/_authenticated/_onboarded/twoja-sesja'
 import { Route as appAuthenticatedProfilIndexRouteImport } from './routes/(app)/_authenticated/profil/index'
 import { Route as appAuthenticatedProfilOdznakiRouteImport } from './routes/(app)/_authenticated/profil/odznaki'
 import { Route as appAuthenticatedProfilSciezkiRouteImport } from './routes/(app)/_authenticated/profil/sciezki'
@@ -123,6 +125,12 @@ const appAuthenticatedOnboardedAnkietaPoEgzaminieRoute =
     path: '/ankieta-po-egzaminie',
     getParentRoute: () => appAuthenticatedOnboardedRoute,
   } as any)
+const appAuthenticatedOnboardedCelDziennyRoute =
+  appAuthenticatedOnboardedCelDziennyRouteImport.update({
+    id: '/cel-dzienny',
+    path: '/cel-dzienny',
+    getParentRoute: () => appAuthenticatedOnboardedRoute,
+  } as any)
 const appAuthenticatedOnboardedMojaIzbaRoute =
   appAuthenticatedOnboardedMojaIzbaRouteImport.update({
     id: '/moja-izba',
@@ -151,6 +159,12 @@ const appAuthenticatedOnboardedStartRoute =
   appAuthenticatedOnboardedStartRouteImport.update({
     id: '/start',
     path: '/start',
+    getParentRoute: () => appAuthenticatedOnboardedRoute,
+  } as any)
+const appAuthenticatedOnboardedTwojaSesjaRoute =
+  appAuthenticatedOnboardedTwojaSesjaRouteImport.update({
+    id: '/twoja-sesja',
+    path: '/twoja-sesja',
     getParentRoute: () => appAuthenticatedOnboardedRoute,
   } as any)
 const appAuthenticatedProfilIndexRoute =
@@ -425,11 +439,13 @@ export interface FileRoutesByFullPath {
   '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
+  '/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
   '/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
+  '/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
   '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
@@ -478,11 +494,13 @@ export interface FileRoutesByTo {
   '/pytania-z-egzaminu': typeof appAuthenticatedPytaniaZEgzaminuRoute
   '/zacznij': typeof publicLayoutZacznijRoute
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
+  '/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
   '/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
+  '/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
   '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
@@ -537,11 +555,13 @@ export interface FileRoutesById {
   '/(app)/_authenticated/_onboarded/_oralValid': typeof appAuthenticatedOnboardedOralValidRouteWithChildren
   '/(app)/_authenticated/_onboarded/_writtenValid': typeof appAuthenticatedOnboardedWrittenValidRouteWithChildren
   '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
+  '/(app)/_authenticated/_onboarded/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/(app)/_authenticated/_onboarded/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
   '/(app)/_authenticated/_onboarded/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/(app)/_authenticated/_onboarded/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/(app)/_authenticated/_onboarded/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/(app)/_authenticated/_onboarded/start': typeof appAuthenticatedOnboardedStartRoute
+  '/(app)/_authenticated/_onboarded/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/(app)/_authenticated/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/(app)/_authenticated/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
   '/(app)/_authenticated/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
@@ -593,11 +613,13 @@ export interface FileRouteTypes {
     | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
+    | '/cel-dzienny'
     | '/moja-izba'
     | '/przewodnik'
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
+    | '/twoja-sesja'
     | '/profil/odznaki'
     | '/profil/sciezki'
     | '/profil/usun-konto'
@@ -646,11 +668,13 @@ export interface FileRouteTypes {
     | '/pytania-z-egzaminu'
     | '/zacznij'
     | '/ankieta-po-egzaminie'
+    | '/cel-dzienny'
     | '/moja-izba'
     | '/przewodnik'
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
+    | '/twoja-sesja'
     | '/profil/odznaki'
     | '/profil/sciezki'
     | '/profil/usun-konto'
@@ -704,11 +728,13 @@ export interface FileRouteTypes {
     | '/(app)/_authenticated/_onboarded/_oralValid'
     | '/(app)/_authenticated/_onboarded/_writtenValid'
     | '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie'
+    | '/(app)/_authenticated/_onboarded/cel-dzienny'
     | '/(app)/_authenticated/_onboarded/moja-izba'
     | '/(app)/_authenticated/_onboarded/przewodnik'
     | '/(app)/_authenticated/_onboarded/ranking'
     | '/(app)/_authenticated/_onboarded/rozszerz-dostep'
     | '/(app)/_authenticated/_onboarded/start'
+    | '/(app)/_authenticated/_onboarded/twoja-sesja'
     | '/(app)/_authenticated/profil/odznaki'
     | '/(app)/_authenticated/profil/sciezki'
     | '/(app)/_authenticated/profil/usun-konto'
@@ -837,6 +863,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRouteImport
       parentRoute: typeof appAuthenticatedOnboardedRoute
     }
+    '/(app)/_authenticated/_onboarded/cel-dzienny': {
+      id: '/(app)/_authenticated/_onboarded/cel-dzienny'
+      path: '/cel-dzienny'
+      fullPath: '/cel-dzienny'
+      preLoaderRoute: typeof appAuthenticatedOnboardedCelDziennyRouteImport
+      parentRoute: typeof appAuthenticatedOnboardedRoute
+    }
     '/(app)/_authenticated/_onboarded/moja-izba': {
       id: '/(app)/_authenticated/_onboarded/moja-izba'
       path: '/moja-izba'
@@ -870,6 +903,13 @@ declare module '@tanstack/react-router' {
       path: '/start'
       fullPath: '/start'
       preLoaderRoute: typeof appAuthenticatedOnboardedStartRouteImport
+      parentRoute: typeof appAuthenticatedOnboardedRoute
+    }
+    '/(app)/_authenticated/_onboarded/twoja-sesja': {
+      id: '/(app)/_authenticated/_onboarded/twoja-sesja'
+      path: '/twoja-sesja'
+      fullPath: '/twoja-sesja'
+      preLoaderRoute: typeof appAuthenticatedOnboardedTwojaSesjaRouteImport
       parentRoute: typeof appAuthenticatedOnboardedRoute
     }
     '/(app)/_authenticated/profil/': {
@@ -1274,11 +1314,13 @@ interface appAuthenticatedOnboardedRouteChildren {
   appAuthenticatedOnboardedOralValidRoute: typeof appAuthenticatedOnboardedOralValidRouteWithChildren
   appAuthenticatedOnboardedWrittenValidRoute: typeof appAuthenticatedOnboardedWrittenValidRouteWithChildren
   appAuthenticatedOnboardedAnkietaPoEgzaminieRoute: typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
+  appAuthenticatedOnboardedCelDziennyRoute: typeof appAuthenticatedOnboardedCelDziennyRoute
   appAuthenticatedOnboardedMojaIzbaRoute: typeof appAuthenticatedOnboardedMojaIzbaRoute
   appAuthenticatedOnboardedPrzewodnikRoute: typeof appAuthenticatedOnboardedPrzewodnikRoute
   appAuthenticatedOnboardedRankingRoute: typeof appAuthenticatedOnboardedRankingRoute
   appAuthenticatedOnboardedRozszerzDostepRoute: typeof appAuthenticatedOnboardedRozszerzDostepRoute
   appAuthenticatedOnboardedStartRoute: typeof appAuthenticatedOnboardedStartRoute
+  appAuthenticatedOnboardedTwojaSesjaRoute: typeof appAuthenticatedOnboardedTwojaSesjaRoute
   appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute: typeof appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute
   appAuthenticatedOnboardedZrodlaCodeRoute: typeof appAuthenticatedOnboardedZrodlaCodeRoute
   appAuthenticatedOnboardedZrodlaPakietRoute: typeof appAuthenticatedOnboardedZrodlaPakietRoute
@@ -1293,6 +1335,8 @@ const appAuthenticatedOnboardedRouteChildren: appAuthenticatedOnboardedRouteChil
       appAuthenticatedOnboardedWrittenValidRouteWithChildren,
     appAuthenticatedOnboardedAnkietaPoEgzaminieRoute:
       appAuthenticatedOnboardedAnkietaPoEgzaminieRoute,
+    appAuthenticatedOnboardedCelDziennyRoute:
+      appAuthenticatedOnboardedCelDziennyRoute,
     appAuthenticatedOnboardedMojaIzbaRoute:
       appAuthenticatedOnboardedMojaIzbaRoute,
     appAuthenticatedOnboardedPrzewodnikRoute:
@@ -1302,6 +1346,8 @@ const appAuthenticatedOnboardedRouteChildren: appAuthenticatedOnboardedRouteChil
     appAuthenticatedOnboardedRozszerzDostepRoute:
       appAuthenticatedOnboardedRozszerzDostepRoute,
     appAuthenticatedOnboardedStartRoute: appAuthenticatedOnboardedStartRoute,
+    appAuthenticatedOnboardedTwojaSesjaRoute:
+      appAuthenticatedOnboardedTwojaSesjaRoute,
     appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute:
       appAuthenticatedOnboardedAktualizacjeMaterialUpdateIdRoute,
     appAuthenticatedOnboardedZrodlaCodeRoute:

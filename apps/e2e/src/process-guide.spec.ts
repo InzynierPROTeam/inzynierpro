@@ -121,10 +121,11 @@ test('a learner ticks checklist items, changes the target session and finds only
   await expect(previous.getByText('Zrobione: 2 z 7', { exact: true })).toBeVisible()
 })
 
-test('Start shows the next stage with its date and the checklist progress and leads to the guide', async ({
+test('the session page opened from Start shows the next stage with its date and the checklist progress and leads to the guide', async ({
   onboarded: { page },
 }) => {
   await page.goto('/start')
+  await page.getByRole('link', { name: 'Sesja Wiosenna', exact: true }).click()
 
   const nextStep = page.getByRole('region', { name: 'Następny krok', exact: true })
 

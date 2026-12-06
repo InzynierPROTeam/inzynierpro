@@ -5,7 +5,6 @@ export const NextStepTile = () => (
   <Card
     role="region"
     aria-label="Następny krok"
-    className="col-span-full"
   >
     <CardHeader>
       <CardTitle>

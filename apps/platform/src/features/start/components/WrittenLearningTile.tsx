@@ -6,11 +6,11 @@ export const WrittenLearningTile = () => {
     <Card
       role="region"
       aria-label="Nauka do egzaminu pisemnego"
-      className="col-span-8 @max-3xl:col-span-full"
+      className="col-span-2 @max-3xl:col-span-1"
     >
       <CardHeader>
         <CardTitle>
-          <h2>Nauka do egzaminu pisemnego</h2>
+          <h3>Nauka do egzaminu pisemnego</h3>
         </CardTitle>
       </CardHeader>
       <LatestSessionContent />

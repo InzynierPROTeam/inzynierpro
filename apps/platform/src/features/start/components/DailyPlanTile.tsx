@@ -13,7 +13,6 @@ export const DailyPlanTile = () => {
     <Card
       role="region"
       aria-label="Plan na dziś"
-      className="col-span-full"
     >
       <CardHeader>
         <CardTitle>

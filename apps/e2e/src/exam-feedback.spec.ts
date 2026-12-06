@@ -82,7 +82,7 @@ test('a hidden survey tile stays hidden and the survey stays open from the profi
   await expect(tile).toBeHidden()
 
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Następny krok' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cel dzienny', exact: true })).toBeVisible()
   await expect(tile).toBeHidden()
 
   await page.goto('/profil')
