@@ -52,6 +52,7 @@ const toCandidates = (
 
 const DocumentPoolRow = Schema.Struct({
   id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   availableQuestionCount: QuestionCount,
   completedQuestionCount: QuestionCount,
@@ -65,7 +66,7 @@ const toDocumentPool = ({
 
 export const writtenMaterialReader = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-  const columns = sql`d.id,d.title,count(r.id)::integer AS available_question_count,count(cr.id)::integer AS completed_question_count`
+  const columns = sql`d.id,d.abbreviation,d.title,count(r.id)::integer AS available_question_count,count(cr.id)::integer AS completed_question_count`
 
   const roundCoverage = (userId: UserId, round: LearningRoundNumber | Statement.Fragment) =>
     sql`LEFT JOIN written_question_coverage c ON c.user_id=${userId} AND c.qualification_path_id=pq.qualification_path_id AND c.question_id=q.id AND c.round_number=${round}
@@ -110,7 +111,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
         return yield* documentsPage(
           req,
           page =>
-            sql`SELECT ${columns},pd.position ${documentPools(userId, pathId, round)} AND ${page.after} GROUP BY d.id,d.title,pd.position HAVING count(pq.question_id)>0 ORDER BY ${page.orderBy} LIMIT ${page.limit}`.pipe(
+            sql`SELECT ${columns},pd.position ${documentPools(userId, pathId, round)} AND ${page.after} GROUP BY d.id,d.abbreviation,d.title,pd.position HAVING count(pq.question_id)>0 ORDER BY ${page.orderBy} LIMIT ${page.limit}`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(DocumentPoolRow))),
             ),
           row => ({ position: row.position }),
@@ -143,7 +144,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
         ])
 
         const rows =
-          yield* sql`SELECT ${columns} ${documentPools(userId, pathId, round)} GROUP BY d.id,d.title,pd.position HAVING count(r.id)>0 ORDER BY ${order} LIMIT 1`
+          yield* sql`SELECT ${columns} ${documentPools(userId, pathId, round)} GROUP BY d.id,d.abbreviation,d.title,pd.position HAVING count(r.id)>0 ORDER BY ${order} LIMIT 1`
 
         const data = yield* Schema.decodeUnknownEffect(Schema.Array(DocumentQuestionPool))(rows)
 
@@ -154,7 +155,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
     document: Effect.fn('StudyReader.document')(
       function* (userId, pathId, round, documentId) {
         const rows =
-          yield* sql`SELECT ${columns} ${documentPools(userId, pathId, round)} AND d.id=${documentId} GROUP BY d.id,d.title LIMIT 1`
+          yield* sql`SELECT ${columns} ${documentPools(userId, pathId, round)} AND d.id=${documentId} GROUP BY d.id,d.abbreviation,d.title LIMIT 1`
 
         const data = yield* Schema.decodeUnknownEffect(Schema.Array(DocumentQuestionPool))(rows)
 

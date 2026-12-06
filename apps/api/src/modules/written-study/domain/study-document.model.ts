@@ -6,6 +6,7 @@ import { Schema } from 'effect'
 
 export const DocumentQuestionPool = Schema.Struct({
   id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   availableQuestionCount: QuestionCount,
   completedQuestionCount: QuestionCount,

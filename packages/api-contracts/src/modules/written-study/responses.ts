@@ -36,6 +36,7 @@ import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 export const DocumentQuestionPool = Schema.Struct({
   id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   availableQuestionCount: QuestionCount,
   // CONTRACT: completedQuestionCount measures coverage in the current learning round.

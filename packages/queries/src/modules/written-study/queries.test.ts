@@ -38,6 +38,7 @@ const userId = Schema.decodeSync(UserId)('a0000000-0000-4000-8000-000000000001')
 
 const document = {
   id: documentId,
+  abbreviation: 'TD',
   title: 'Test document',
   availableQuestionCount: 2,
   completedQuestionCount: 0,
