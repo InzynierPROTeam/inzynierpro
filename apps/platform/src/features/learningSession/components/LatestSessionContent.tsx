@@ -48,7 +48,7 @@ const FirstSessionContent = () => (
     <CardContent>
       <p>Czas rozpocząć naukę do egzaminu pisemnego!</p>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
         render={<Link to="/nauka/start" />}
@@ -67,7 +67,7 @@ const ActiveSessionContent: React.FC<SessionContentProps> = ({ session }) => (
       <CardDescription className="line-clamp-2">{session.document.title}</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <ContinueSessionButton session={session}>Kontynuuj</ContinueSessionButton>
     </CardFooter>
   </>
@@ -83,7 +83,7 @@ const EndedSessionContent: React.FC<SessionContentProps> = ({ session }) => (
       <CardDescription className="line-clamp-2">{session.document.title}</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
         render={
@@ -126,7 +126,7 @@ export const SessionTileContentSkeleton: React.FC<SessionTileContentSkeletonProp
         <ProgressSkeleton size="sm" />
       </div>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button disabled>{actionLabel}</Button>
     </CardFooter>
   </>

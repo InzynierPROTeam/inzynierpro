@@ -1,7 +1,7 @@
 import type { StartOralReviewSessionError } from '@inzpro/api-client/modules/oral-study'
 import { OralSessionAlreadyStarted } from '@inzpro/api-contracts/modules/oral-study/errors'
 import type { OralReviewPreview } from '@inzpro/api-contracts/modules/oral-study/responses'
-import { formatDateTime } from '@inzpro/utils/date'
+import { formatDateTime, formatRelativeDate } from '@inzpro/utils/date'
 import { getRouteApi } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 
@@ -36,3 +36,8 @@ export const getOralReviewStartError = (error: StartOralReviewSessionError) => {
     continuation: null,
   }
 }
+
+export const shortNoDueReviewsMessage = (nextDueAt: OralReviewPreview['nextDueAt']): string =>
+  nextDueAt === null
+    ? 'Brak zaplanowanych powtórek.'
+    : `Następna powtórka: ${formatRelativeDate(nextDueAt)}.`

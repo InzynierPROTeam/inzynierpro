@@ -45,7 +45,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   )
   await page.goto('/start')
   const tile = page.getByRole('region', { name: 'Powtórka ustna', exact: true })
-  await expect(tile).toContainText('Pytania do powtórki: 4')
+  await expect(tile).toContainText('Do powtórki: 4')
   await tile.getByRole('button', { name: 'Powtórz pytania' }).click()
   await expect(page.getByRole('heading', { name: 'Zacznij powtórkę', exact: true })).toBeVisible()
   await page.goto('/ustny')
@@ -73,7 +73,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await expect(page.getByRole('listitem').filter({ hasText: /^Łatwe/ })).toContainText('4 z 4')
   await expect(page.getByRole('heading', { name: 'Co dalej?', exact: true })).toBeVisible()
   await page.goto('/start')
-  await expect(tile).toContainText('Najbliższa powtórka:')
+  await expect(tile).toContainText('Następna powtórka:')
 
   await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')

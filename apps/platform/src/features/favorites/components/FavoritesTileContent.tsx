@@ -15,8 +15,6 @@ import { SessionProgress } from '~platform/features/learningSession/components/S
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { noFavoritesMessage } from '../utils'
-
 type FavoritesTileContentProps = {
   documentId?: ReferenceDocumentId
 }
@@ -52,7 +50,7 @@ export const FavoritesTileContent: React.FC<FavoritesTileContentProps> = ({ docu
               <CardDescription>Dokończ sesję ulubionych</CardDescription>
               <SessionProgress progress={session.progress} />
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto *:flex-1">
               <ContinueSessionButton session={session}>Kontynuuj sesję</ContinueSessionButton>
             </CardFooter>
           </>
@@ -69,9 +67,8 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
     <>
       <CardContent className="flex flex-col gap-2">
         <p>Ulubione pytania: {preview.favoriteQuestionCount}</p>
-        <CardDescription>Wróć do pytań oznaczonych gwiazdką.</CardDescription>
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
           render={
@@ -86,13 +83,23 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
       </CardFooter>
     </>
   ) : (
-    <CardContent>
-      <CardDescription>{noFavoritesMessage}</CardDescription>
-    </CardContent>
+    <>
+      <CardContent>
+        <CardDescription>Oznacz pytanie gwiazdką, aby tu wróciło.</CardDescription>
+      </CardContent>
+      <CardFooter className="mt-auto *:flex-1">
+        <Button disabled>Ucz się ulubionych</Button>
+      </CardFooter>
+    </>
   )
 
 const NoFavoritesContent = () => (
-  <CardContent>
-    <CardDescription>Ulubione z tej kategorii nie są dostępne.</CardDescription>
-  </CardContent>
+  <>
+    <CardContent>
+      <CardDescription>Ulubione niedostępne.</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button disabled>Ucz się ulubionych</Button>
+    </CardFooter>
+  </>
 )

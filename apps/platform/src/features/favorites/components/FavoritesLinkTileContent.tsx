@@ -45,7 +45,7 @@ export const FavoritesLinkTileContent: React.FC<FavoritesLinkTileContentProps> =
                   : noFavoritesMessage}
               </CardDescription>
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto *:flex-1">
               <Button
                 nativeButton={false}
                 render={

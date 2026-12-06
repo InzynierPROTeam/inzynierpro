@@ -41,7 +41,7 @@ export const NextStepTileContent = () => {
           </SuspenseQuery>
         </SuspenseQueryWrapper>
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
           variant="outline"

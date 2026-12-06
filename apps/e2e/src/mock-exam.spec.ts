@@ -4,17 +4,16 @@ import { Schema } from 'effect'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
 import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
-test('a learner starts the seeded mock exam from Start, browses its questions and resumes it', async ({
+test('a learner starts the seeded mock exam from the study panel, browses its questions and resumes it', async ({
   onboarded: { page },
 }) => {
   const mockExamTile = page.getByRole('region', { name: 'Egzamin próbny' })
 
-  await page.goto('/start')
+  await page.goto('/nauka')
+  await expect(mockExamTile).toContainText('Przed Tobą pierwszy egzamin')
   await expect(mockExamTile).toContainText('10 pytań • 10 min')
-  await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminu' }).click()
+  await mockExamTile.getByRole('button', { name: 'Zacznij pierwszy egzamin' }).click()
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Egzamin próbny' })).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij nowy egzamin' }).click()
   await expect(page.getByText('6 z 10 poprawnych odpowiedzi')).toBeVisible()
   await expect(page.getByText('Prawo budowlane: 5 pytań')).toBeVisible()
   await expect(page.getByText('Warunki techniczne: 5 pytań')).toBeVisible()
@@ -39,8 +38,8 @@ test('a learner starts the seeded mock exam from Start, browses its questions an
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 7 z 10' })).toBeVisible()
   await expect(page.getByText(/^(Prawo budowlane|Warunki techniczne)$/)).toBeVisible()
 
-  await page.goto('/start')
-  await expect(mockExamTile).toContainText('Masz rozpoczęty egzamin próbny.')
+  await page.goto('/nauka')
+  await expect(mockExamTile).toContainText('Egzamin w trakcie')
   await mockExamTile.getByRole('button', { name: 'Wróć do egzaminu' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 })
@@ -95,7 +94,7 @@ test.describe('on a path without a blueprint', () => {
   test.use({ pathConfiguration: smallPathConfiguration })
 
   test('the mock exam is shown as unavailable', async ({ onboarded: { page } }) => {
-    await page.goto('/start')
+    await page.goto('/nauka')
     await expect(page.getByRole('region', { name: 'Egzamin próbny' })).toContainText(
       'Egzamin próbny nie jest jeszcze dostępny na Twojej ścieżce.',
     )
@@ -256,14 +255,6 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   expect(
     reads.filter(path => /\/attempts\/[^/]+$/.test(path) || path.endsWith('/review')),
   ).toStrictEqual([])
-  await page.goto('/start')
-  const historyPrefetched = page.waitForResponse(response => response.url().endsWith('/history'))
-  await page
-    .getByRole('region', { name: 'Egzamin próbny' })
-    .getByRole('button', { name: 'Przejdź do egzaminu' })
-    .hover()
-  await historyPrefetched
-  await expect(page).toHaveURL(/\/start$/)
   await page.goto('/egzamin-probny')
 
   const summaryPrefetched = page.waitForResponse(response =>

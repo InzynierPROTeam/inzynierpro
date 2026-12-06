@@ -23,7 +23,7 @@ export const OralFavoritesLinkTileContent: React.FC<OralFavoritesLinkTileContent
       <CardContent>
         <CardDescription>Przejrzyj pytania z tej kategorii oznaczone gwiazdką.</CardDescription>
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
           render={
@@ -63,7 +63,7 @@ const PathOralFavoritesLinkTileContent = () => {
                   : noOralFavoritesMessage}
               </CardDescription>
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto *:flex-1">
               <Button
                 nativeButton={false}
                 render={<Link to="/ustny/ulubione" />}

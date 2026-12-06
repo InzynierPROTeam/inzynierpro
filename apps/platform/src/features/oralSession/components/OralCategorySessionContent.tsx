@@ -72,7 +72,7 @@ const FirstOralCategorySessionContent: React.FC<OralCategorySessionContentProps>
           : 'Przejdź do szczegółów sesji, aby przygotować się do odpowiedzi z tej kategorii.'}
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <StartOralCategorySessionButton
         categoryId={categoryId}
         disabled={availableQuestionCount === 0}
@@ -93,7 +93,7 @@ const ActiveOralCategorySessionContent: React.FC<ActiveOralCategorySessionConten
       <CardDescription>Dokończ swoją sesję</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <ContinueOralSessionButton session={session}>Kontynuuj</ContinueOralSessionButton>
     </CardFooter>
   </>
@@ -128,7 +128,7 @@ const EndedOralCategorySessionContent: React.FC<EndedOralCategorySessionContentP
       </div>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <StartOralCategorySessionButton categoryId={categoryId}>
         Zacznij nową sesję
       </StartOralCategorySessionButton>

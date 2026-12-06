@@ -17,6 +17,7 @@ test.describe('a path with seeded oral material', () => {
 
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Kontynuuj naukę',
+      'Powtórka ustna',
       'Ulubione pytania ustne',
       'Notatki',
       ...categories,

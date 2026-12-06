@@ -8,10 +8,9 @@ test('a learner marks a favourite, completes a favourites session and sees its s
 }) => {
   const favoritesTile = page.getByRole('region', { name: 'Ulubione pytania', exact: true })
 
-  await page.goto('/start')
+  await page.goto('/nauka')
   await expect(favoritesTile).toContainText('Nie masz jeszcze ulubionych pytań.')
 
-  await page.goto('/nauka')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
@@ -37,9 +36,10 @@ test('a learner marks a favourite, completes a favourites session and sees its s
     page.getByRole('region', { name: 'Lista ulubionych' }).getByRole('listitem'),
   ).toHaveCount(1)
 
-  await page.goto('/start')
-  await expect(favoritesTile).toContainText('Ulubione pytania: 1')
-  await favoritesTile.getByRole('button', { name: 'Ucz się ulubionych' }).click()
+  await page.goto('/nauka/ulubione')
+  const favoritesSession = page.getByRole('region', { name: 'Sesja ulubionych' })
+  await expect(favoritesSession).toContainText('Ulubione pytania: 1')
+  await favoritesSession.getByRole('button', { name: 'Ucz się ulubionych' }).click()
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Zacznij sesję ulubionych' }),

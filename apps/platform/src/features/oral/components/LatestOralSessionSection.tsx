@@ -1,6 +1,7 @@
 import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import { OralFavoritesLinkTileContent } from '~platform/features/oralFavorites/components/OralFavoritesLinkTileContent'
 import { OralQuestionNotesLinkTileContent } from '~platform/features/oralQuestionNotes/components/OralQuestionNotesLinkTileContent'
+import { OralReviewTileContent } from '~platform/features/oralReviews/components/OralReviewTileContent'
 import { LatestOralSessionContent } from '~platform/features/oralSession/components/LatestOralSessionContent'
 
 export const LatestOralSessionSection = () => (
@@ -8,8 +9,8 @@ export const LatestOralSessionSection = () => (
     aria-label="Kontynuuj naukę"
     className="app-layout-section @container"
   >
-    <div className="grid grid-cols-12 gap-8">
-      <Card className="col-span-4 @max-3xl:col-span-full">
+    <div className="grid grid-cols-12 gap-8 @max-sm:gap-4">
+      <Card className="col-span-6 @max-3xl:col-span-full">
         <CardHeader>
           <CardTitle>
             <h2>Kontynuuj naukę</h2>
@@ -19,8 +20,22 @@ export const LatestOralSessionSection = () => (
       </Card>
       <Card
         role="region"
+        aria-label="Powtórka ustna"
+        className="col-span-6 @max-3xl:col-span-full"
+      >
+        <CardHeader>
+          <CardTitle>
+            <h2>Powtórka ustna</h2>
+          </CardTitle>
+        </CardHeader>
+        <OralReviewTileContent />
+      </Card>
+      <Card
+        role="region"
         aria-label="Ulubione pytania ustne"
-        className="col-span-4 @max-3xl:col-span-full"
+        size="sm"
+        background="background-soft"
+        className="col-span-6 @max-3xl:col-span-full"
       >
         <CardHeader>
           <CardTitle>
@@ -32,7 +47,9 @@ export const LatestOralSessionSection = () => (
       <Card
         role="region"
         aria-label="Notatki"
-        className="col-span-4 @max-3xl:col-span-full"
+        size="sm"
+        background="background-soft"
+        className="col-span-6 @max-3xl:col-span-full"
       >
         <CardHeader>
           <CardTitle>

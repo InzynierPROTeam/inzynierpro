@@ -46,7 +46,7 @@ const FirstOralSessionContent = () => (
     <CardContent>
       <p>Przygotuj się do odpowiedzi przed komisją egzaminacyjną.</p>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
         render={<Link to="/ustny" />}
@@ -67,7 +67,7 @@ const ActiveOralSessionContent: React.FC<OralSessionContentProps> = ({ session }
       </CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <ContinueOralSessionButton session={session}>Kontynuuj</ContinueOralSessionButton>
     </CardFooter>
   </>
@@ -97,7 +97,7 @@ const EndedOralSessionContent: React.FC<OralSessionContentProps> = ({ session })
       </CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
         render={

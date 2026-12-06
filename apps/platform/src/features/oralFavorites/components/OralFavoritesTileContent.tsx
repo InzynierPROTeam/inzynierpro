@@ -11,7 +11,6 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { SessionTileContentSkeleton } from '~platform/features/learningSession/components/LatestSessionContent'
 import { SessionProgress } from '~platform/features/learningSession/components/SessionProgress'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { noOralFavoritesMessage } from '~platform/features/oralFavorites/utils'
 import { ContinueOralSessionButton } from '~platform/features/oralSession/components/ContinueOralSessionButton'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -46,7 +45,7 @@ export const OralFavoritesTileContent = () => {
               <CardDescription>Dokończ sesję ulubionych</CardDescription>
               <SessionProgress progress={session.progress} />
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto *:flex-1">
               <ContinueOralSessionButton session={session}>
                 Kontynuuj sesję
               </ContinueOralSessionButton>
@@ -65,9 +64,8 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
     <>
       <CardContent className="flex flex-col gap-2">
         <p>Ulubione pytania: {preview.favoriteQuestionCount}</p>
-        <CardDescription>Wróć do pytań oznaczonych gwiazdką.</CardDescription>
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
           render={<Link to="/ustny/ulubione/start" />}
@@ -77,13 +75,23 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
       </CardFooter>
     </>
   ) : (
-    <CardContent>
-      <CardDescription>{noOralFavoritesMessage}</CardDescription>
-    </CardContent>
+    <>
+      <CardContent>
+        <CardDescription>Oznacz pytanie gwiazdką, aby tu wróciło.</CardDescription>
+      </CardContent>
+      <CardFooter className="mt-auto *:flex-1">
+        <Button disabled>Ucz się ulubionych</Button>
+      </CardFooter>
+    </>
   )
 
 const NoOralFavoritesContent = () => (
-  <CardContent>
-    <CardDescription>Ulubione z tej kategorii nie są dostępne.</CardDescription>
-  </CardContent>
+  <>
+    <CardContent>
+      <CardDescription>Ulubione niedostępne.</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button disabled>Ucz się ulubionych</Button>
+    </CardFooter>
+  </>
 )

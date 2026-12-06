@@ -13,7 +13,7 @@ export const OralQuestionNotesLinkTileContent: React.FC<OralQuestionNotesLinkTil
     <CardContent>
       <CardDescription>Przejrzyj, popraw albo usuń swoje notatki do pytań.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
         render={

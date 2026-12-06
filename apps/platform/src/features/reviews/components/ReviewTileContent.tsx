@@ -15,7 +15,7 @@ import { SessionProgress } from '~platform/features/learningSession/components/S
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { noDueReviewsMessage } from '../utils'
+import { shortNoDueReviewsMessage } from '../utils'
 
 type ReviewTileContentProps = {
   documentId?: ReferenceDocumentId
@@ -50,7 +50,7 @@ export const ReviewTileContent: React.FC<ReviewTileContentProps> = ({ documentId
               <CardDescription>Dokończ swoją powtórkę</CardDescription>
               <SessionProgress progress={session.progress} />
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto *:flex-1">
               <ContinueSessionButton session={session}>Kontynuuj powtórkę</ContinueSessionButton>
             </CardFooter>
           </>
@@ -66,12 +66,9 @@ const ReviewPreviewContent: React.FC<ReviewPreviewContentProps> = ({ preview }) 
   preview.dueQuestionCount > 0 ? (
     <>
       <CardContent className="flex flex-col gap-2">
-        <p>Pytania do powtórki: {preview.dueQuestionCount}</p>
-        <CardDescription>
-          Powtórz pytania, które zaplanowaliśmy na podstawie Twoich odpowiedzi.
-        </CardDescription>
+        <p>Do powtórki: {preview.dueQuestionCount}</p>
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
           render={
@@ -86,13 +83,23 @@ const ReviewPreviewContent: React.FC<ReviewPreviewContentProps> = ({ preview }) 
       </CardFooter>
     </>
   ) : (
-    <CardContent>
-      <CardDescription>{noDueReviewsMessage(preview.nextDueAt)}</CardDescription>
-    </CardContent>
+    <>
+      <CardContent>
+        <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
+      </CardContent>
+      <CardFooter className="mt-auto *:flex-1">
+        <Button disabled>Powtórz pytania</Button>
+      </CardFooter>
+    </>
   )
 
 const NoReviewsContent = () => (
-  <CardContent>
-    <CardDescription>Powtórka z tej kategorii nie jest dostępna.</CardDescription>
-  </CardContent>
+  <>
+    <CardContent>
+      <CardDescription>Powtórka niedostępna.</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button disabled>Powtórz pytania</Button>
+    </CardFooter>
+  </>
 )

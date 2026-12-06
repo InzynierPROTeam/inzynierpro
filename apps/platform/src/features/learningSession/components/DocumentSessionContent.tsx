@@ -75,7 +75,7 @@ const FirstDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({
           : 'Przejdź do szczegółów sesji, aby przygotować się do nauki z tej kategorii.'}
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <StartDocumentSessionButton
         documentId={documentId}
         disabled={availableQuestionCount === 0}
@@ -94,7 +94,7 @@ const ActiveDocumentSessionContent: React.FC<ActiveDocumentSessionContentProps> 
       <CardDescription>Dokończ swoją sesję</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <ContinueSessionButton session={session}>Kontynuuj</ContinueSessionButton>
     </CardFooter>
   </>
@@ -117,7 +117,7 @@ const EndedDocumentSessionContent: React.FC<EndedDocumentSessionContentProps> = 
       </div>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto">
+    <CardFooter className="mt-auto *:flex-1">
       <StartDocumentSessionButton documentId={documentId}>
         Zacznij nową sesję
       </StartDocumentSessionButton>

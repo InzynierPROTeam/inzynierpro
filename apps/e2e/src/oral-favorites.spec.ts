@@ -7,10 +7,10 @@ test.use({ pathConfiguration: smallPathConfiguration })
 test('a learner marks an oral favourite, keeps a note, completes favourites and edits the note from results', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/start')
-  const tile = page.getByRole('region', { name: 'Ulubione pytania ustne', exact: true })
-  await expect(tile).toContainText('Nie masz jeszcze ulubionych pytań ustnych.')
   await page.goto('/ustny')
+  await expect(
+    page.getByRole('region', { name: 'Ulubione pytania ustne', exact: true }),
+  ).toContainText('Nie masz jeszcze ulubionych pytań ustnych.')
   await page
     .getByRole('region', { name: 'Proces inwestycyjny i pozwolenie na budowę', exact: true })
     .getByRole('link')
@@ -31,9 +31,10 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await dialog.getByRole('button', { name: 'Zapisz notatkę' }).click()
   await expect(dialog.getByText('Pamiętaj o uczestnikach procesu.')).toBeVisible()
   await dialog.getByRole('button', { name: 'Zamknij' }).first().click()
-  await page.goto('/start')
-  await expect(tile).toContainText('Ulubione pytania: 1')
-  await tile.getByRole('button', { name: 'Ucz się ulubionych' }).click()
+  await page.goto('/ustny/ulubione')
+  const favoritesSession = page.getByRole('region', { name: 'Sesja ulubionych' })
+  await expect(favoritesSession).toContainText('Ulubione pytania: 1')
+  await favoritesSession.getByRole('button', { name: 'Ucz się ulubionych' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję ulubionych', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 1 z 1', exact: true })).toBeVisible()
   await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
