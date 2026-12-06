@@ -201,6 +201,15 @@ export const examFeedbackRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie',
 )
 
+export const isExamFeedbackOffered = (feedback: ExamFeedback) =>
+  feedback.isAfterExam && !feedback.isDismissed
+
+export const offeredExamFeedbacks = ({ parts }: PathExamFeedbackResponse) =>
+  parts.filter(isExamFeedbackOffered)
+
+export const firstOfferedExamFeedback = ({ parts }: PathExamFeedbackResponse) =>
+  parts.find(isExamFeedbackOffered)
+
 export const examFeedbackPartOf = (
   parts: ReadonlyArray<ExamFeedback>,
   requested: ExamPart | undefined,

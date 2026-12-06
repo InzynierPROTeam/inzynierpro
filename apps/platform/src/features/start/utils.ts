@@ -34,5 +34,8 @@ export const examDatesOf = (path: UserQualificationPath): ReadonlyArray<ExamDate
     : []),
 ]
 
+export const hasPassedExam = (path: UserQualificationPath) =>
+  examDatesOf(path).some(({ date }) => getDaysUntil(date) < 0)
+
 export const nextExamDateOf = (path: UserQualificationPath) =>
   examDatesOf(path).find(({ date }) => getDaysUntil(date) >= 0)

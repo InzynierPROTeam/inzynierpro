@@ -2,7 +2,8 @@ import { CardContent, CardDescription } from '@inzpro/ui/components/card'
 import { formatDate, formatRelativeDate } from '@inzpro/utils/date'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { nextExamDateOf } from '../utils'
+import { hasPassedExam, nextExamDateOf } from '../utils'
+import { ExamFeedbackHint } from './ExamFeedbackHint'
 import { StartLinkTile } from './StartLinkTile'
 
 export const ExamSessionTile = () => {
@@ -12,17 +13,12 @@ export const ExamSessionTile = () => {
   return (
     <StartLinkTile
       title={selectedPath.goal.sessionName}
-      gradient="brand"
+      background="gradient-brand"
       to="/twoja-sesja"
     >
       <CardContent className="flex flex-col gap-1">
         {nextExam === undefined ? (
-          <>
-            <p className="text-lg font-semibold">Egzamin za Tobą!</p>
-            <CardDescription className="text-xs text-current/70">
-              Daj nam znać, jak Ci poszło
-            </CardDescription>
-          </>
+          <p className="text-lg font-semibold">Egzamin za Tobą!</p>
         ) : (
           <>
             <p className="text-lg font-semibold">
@@ -34,6 +30,7 @@ export const ExamSessionTile = () => {
             </CardDescription>
           </>
         )}
+        {hasPassedExam(selectedPath) && <ExamFeedbackHint />}
       </CardContent>
     </StartLinkTile>
   )

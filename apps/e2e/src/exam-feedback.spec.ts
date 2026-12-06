@@ -31,8 +31,8 @@ test('after the written exam a learner reports an error, fills part of the surve
   await expect(reports.getByRole('listitem').filter({ hasText: 'Niejasna treść' })).toBeVisible()
 
   await page.goto('/start')
-  const tile = page.getByRole('region', { name: 'Jak poszedł Ci egzamin pisemny?' })
-  await tile.getByRole('button', { name: 'Wypełnij ankietę' }).click()
+  const prompt = page.getByRole('dialog', { name: 'Jak poszedł Ci egzamin pisemny?' })
+  await prompt.getByRole('button', { name: 'Wypełnij ankietę' }).click()
   await expect(page).toHaveURL(/\/ankieta-po-egzaminie/)
 
   const difficulty = page
@@ -46,7 +46,8 @@ test('after the written exam a learner reports an error, fills part of the surve
   await expect(page.getByText('Krok 3 z 4')).toBeVisible()
 
   await page.goto('/start')
-  await tile.getByRole('button', { name: 'Wróć do ankiety' }).click()
+  await expect(prompt).toBeHidden()
+  await page.getByRole('link', { name: /Egzamin pisemny za Tobą — wróć do ankiety/ }).click()
   await expect(page.getByRole('radio', { name: 'Jeszcze nie wiem' })).toBeChecked()
   await page.getByRole('button', { name: 'Dalej' }).click()
   await expect(difficulty).toBeChecked()
@@ -73,17 +74,20 @@ test('after the written exam a learner reports an error, fills part of the surve
   await expect(recalledSet).toContainText('Sesja Nadzwyczajna')
 })
 
-test('a hidden survey tile stays hidden and the survey stays open from the profile', async ({
+test('a dismissed survey prompt stays closed, the session tile keeps the link and the survey stays open from the profile', async ({
   onboarded: { page },
 }) => {
   await page.goto('/start')
-  const tile = page.getByRole('region', { name: 'Jak poszedł Ci egzamin pisemny?' })
-  await tile.getByRole('button', { name: 'Ukryj ankietę' }).click()
-  await expect(tile).toBeHidden()
+  const prompt = page.getByRole('dialog', { name: 'Jak poszedł Ci egzamin pisemny?' })
+  await prompt.getByRole('button', { name: 'Nie teraz' }).click()
+  await expect(prompt).toBeHidden()
 
   await page.reload()
   await expect(page.getByRole('link', { name: 'Cel dzienny', exact: true })).toBeVisible()
-  await expect(tile).toBeHidden()
+  await expect(
+    page.getByRole('link', { name: /Egzamin pisemny za Tobą — wypełnij ankietę/ }),
+  ).toBeVisible()
+  await expect(prompt).toBeHidden()
 
   await page.goto('/profil')
   await page.getByRole('link', { name: 'Ankieta po egzaminie' }).click()
