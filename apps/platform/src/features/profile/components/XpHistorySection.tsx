@@ -21,7 +21,6 @@ import {
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { BricksHelp } from '~platform/features/learningXp/components/BricksHelp'
 import { XpHistoryItem } from '~platform/features/learningXp/components/XpHistoryItem'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -37,15 +36,12 @@ export const XpHistorySection = () => {
     >
       <SectionHeader size="sm">
         <SectionHeaderContent>
-          <div className="flex items-center gap-1">
-            <SectionHeaderTitle
-              id="xp-history-title"
-              render={<h2 />}
-            >
-              Historia cegiełek
-            </SectionHeaderTitle>
-            <BricksHelp />
-          </div>
+          <SectionHeaderTitle
+            id="xp-history-title"
+            render={<h2 />}
+          >
+            Historia cegiełek
+          </SectionHeaderTitle>
           <SectionHeaderDescription>
             Cegiełki zebrane każdego dnia, od najnowszych.
           </SectionHeaderDescription>
