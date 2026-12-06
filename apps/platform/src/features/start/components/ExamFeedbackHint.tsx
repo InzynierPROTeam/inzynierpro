@@ -1,6 +1,8 @@
+import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
 import { examFeedbackQueryOptions } from '@inzpro/queries/modules/submissions/queries'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Link } from '@tanstack/react-router'
+import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import {
@@ -15,14 +17,8 @@ export const ExamFeedbackHint = () => {
 
   return (
     <SuspenseQueryWrapper
-      fallback={
-        <TextSkeleton
-          size="xs"
-          className="w-40"
-          variant="primary-foreground"
-        />
-      }
-      errorFallback={() => <p className="text-xs text-current/70">Błąd wczytywania ankiety</p>}
+      fallback={<ExamFeedbackHintSkeleton />}
+      errorFallback={() => <ExamFeedbackHintError />}
     >
       <SuspenseQuery
         options={{
@@ -36,18 +32,38 @@ export const ExamFeedbackHint = () => {
       >
         {offered =>
           offered.map(feedback => (
-            <Link
+            <ExamFeedbackHintLink
               key={feedback.examPart}
-              to="/ankieta-po-egzaminie"
-              search={{ egzamin: feedback.examPart }}
-              className="relative z-10 w-fit text-xs font-medium underline underline-offset-2"
-            >
-              {examPartLabels[feedback.examPart]} za Tobą -{' '}
-              {hasExamFeedbackAnswers(feedback) ? 'wróć do ankiety' : 'wypełnij ankietę'}
-            </Link>
+              feedback={feedback}
+            />
           ))
         }
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
+
+type ExamFeedbackHintLinkProps = { feedback: ExamFeedback }
+
+const ExamFeedbackHintLink: React.FC<ExamFeedbackHintLinkProps> = ({ feedback }) => (
+  <Link
+    to="/ankieta-po-egzaminie"
+    search={{ egzamin: feedback.examPart }}
+    className="relative z-10 w-fit text-xs font-medium underline underline-offset-2"
+  >
+    {examPartLabels[feedback.examPart]} za Tobą —{' '}
+    {hasExamFeedbackAnswers(feedback) ? 'wróć do ankiety' : 'wypełnij ankietę'}
+  </Link>
+)
+
+const ExamFeedbackHintSkeleton = () => (
+  <TextSkeleton
+    size="xs"
+    className="w-40"
+    variant="primary-foreground"
+  />
+)
+
+const ExamFeedbackHintError = () => (
+  <p className="text-xs text-current/70">Błąd wczytywania ankiety</p>
+)

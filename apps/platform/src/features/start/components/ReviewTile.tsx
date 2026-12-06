@@ -10,6 +10,7 @@ export const ReviewTile = () => {
       aria-label="Powtórka pisemna"
       size="sm"
       background="background-soft"
+      className="@3xl:flex-1"
     >
       <CardHeader className="flex items-center gap-3">
         <IconWrapper size="sm">

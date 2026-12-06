@@ -1,4 +1,7 @@
-import type { OralReviewPreview } from '@inzpro/api-contracts/modules/oral-study/responses'
+import type {
+  OralReviewPreview,
+  OralStudySession,
+} from '@inzpro/api-contracts/modules/oral-study/responses'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   oralReviewPreviewQueryOptions,
@@ -9,7 +12,10 @@ import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { SessionTileContentSkeleton } from '~platform/features/learningSession/components/LatestSessionContent'
+import {
+  SessionTileContentError,
+  SessionTileContentSkeleton,
+} from '~platform/features/learningSession/components/LatestSessionContent'
 import { SessionProgress } from '~platform/features/learningSession/components/SessionProgress'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { ContinueOralSessionButton } from '~platform/features/oralSession/components/ContinueOralSessionButton'
@@ -30,70 +36,94 @@ export const OralReviewTileContent: React.FC<OralReviewTileContentProps> = ({ ca
   const req = { params: { qualificationPathId: selectedPath.id }, query: { categoryId } }
 
   return (
-    <SuspenseQueryWrapper fallback={<SessionTileContentSkeleton actionLabel="Powtórz pytania" />}>
+    <SuspenseQueryWrapper
+      fallback={<SessionTileContentSkeleton actionLabel="Powtórz pytania" />}
+      errorFallback={({ reset }) => <SessionTileContentError reset={reset} />}
+    >
       <SuspenseQuery
         options={oralReviewSessionQueryOptions(apiHttpClient, user.id, req)}
         isDataEmpty={session => session === null}
-        noDataFallback={
-          <SuspenseQuery
-            options={oralReviewPreviewQueryOptions(apiHttpClient, user.id, req)}
-            isDataEmpty={preview => preview === null}
-            noDataFallback={<NoReviewsContent />}
-          >
-            {preview => <OralReviewPreviewContent preview={preview} />}
-          </SuspenseQuery>
-        }
+        noDataFallback={<OralReviewPreviewContent categoryId={categoryId} />}
       >
-        {session => (
-          <>
-            <CardContent className="flex flex-col gap-2">
-              <CardDescription>Dokończ swoją powtórkę</CardDescription>
-              <SessionProgress progress={session.progress} />
-            </CardContent>
-            <CardFooter className="mt-auto *:flex-1">
-              <ContinueOralSessionButton session={session}>
-                Kontynuuj powtórkę
-              </ContinueOralSessionButton>
-            </CardFooter>
-          </>
-        )}
+        {session => <ActiveOralReviewContent session={session} />}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
 
-type OralReviewPreviewContentProps = { preview: OralReviewPreview }
+type ActiveOralReviewContentProps = { session: OralStudySession }
 
-const OralReviewPreviewContent: React.FC<OralReviewPreviewContentProps> = ({ preview }) =>
-  preview.dueQuestionCount > 0 ? (
-    <>
-      <CardContent className="flex flex-col gap-2">
-        <p>Do powtórki: {preview.dueQuestionCount}</p>
-      </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
-        <Button
-          nativeButton={false}
-          render={
-            <Link
-              to="/ustny/powtorka"
-              search={{ kategoria: preview.category?.id }}
-            />
-          }
-        >
-          Powtórz pytania
-        </Button>
-      </CardFooter>
-    </>
-  ) : (
-    <>
-      <CardContent>
-        <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
-      </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
-        <Button disabled>Powtórz pytania</Button>
-      </CardFooter>
-    </>
+const ActiveOralReviewContent: React.FC<ActiveOralReviewContentProps> = ({ session }) => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <CardDescription>Dokończ swoją powtórkę</CardDescription>
+      <SessionProgress progress={session.progress} />
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <ContinueOralSessionButton session={session}>Kontynuuj powtórkę</ContinueOralSessionButton>
+    </CardFooter>
+  </>
+)
+
+const OralReviewPreviewContent: React.FC<OralReviewTileContentProps> = ({ categoryId }) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQuery
+      options={oralReviewPreviewQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: { categoryId },
+      })}
+      isDataEmpty={preview => preview === null}
+      noDataFallback={<NoReviewsContent />}
+    >
+      {preview =>
+        preview.dueQuestionCount > 0 ? (
+          <DueOralReviewsContent preview={preview} />
+        ) : (
+          <NoDueOralReviewsContent preview={preview} />
+        )
+      }
+    </SuspenseQuery>
   )
+}
+
+type OralReviewPreviewProps = { preview: OralReviewPreview }
+
+const DueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <p>Do powtórki: {preview.dueQuestionCount}</p>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button
+        nativeButton={false}
+        render={
+          <Link
+            to="/ustny/powtorka"
+            search={{ kategoria: preview.category?.id }}
+          />
+        }
+      >
+        Powtórz pytania
+      </Button>
+    </CardFooter>
+  </>
+)
+
+const NoDueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => (
+  <>
+    <CardContent>
+      <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button disabled>Powtórz pytania</Button>
+    </CardFooter>
+  </>
+)
 
 const NoReviewsContent = () => (
   <>

@@ -6,7 +6,10 @@ import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { SessionTileContentSkeleton } from '~platform/features/learningSession/components/LatestSessionContent'
+import {
+  SessionTileContentError,
+  SessionTileContentSkeleton,
+} from '~platform/features/learningSession/components/LatestSessionContent'
 import { SessionProgress } from '~platform/features/learningSession/components/SessionProgress'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -20,7 +23,10 @@ export const LatestOralSessionContent = () => {
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<SessionTileContentSkeleton />}>
+    <SuspenseQueryWrapper
+      fallback={<SessionTileContentSkeleton />}
+      errorFallback={({ reset }) => <SessionTileContentError reset={reset} />}
+    >
       <SuspenseQuery
         options={latestOralSessionQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id },
@@ -49,7 +55,7 @@ const FirstOralSessionContent = () => (
     <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
-        render={<Link to="/ustny" />}
+        render={<Link to="/ustny/start" />}
       >
         Zacznij naukę
       </Button>

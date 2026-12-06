@@ -1,5 +1,12 @@
-import type { ReviewPreview } from '@inzpro/api-contracts/modules/written-study/responses'
+import type {
+  ReviewPreview,
+  StudySession,
+} from '@inzpro/api-contracts/modules/written-study/responses'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  activeStudySession,
+  endedStudySession,
+} from '@inzpro/domain/modules/learning/study-session'
 import {
   reviewPreviewQueryOptions,
   reviewSessionQueryOptions,
@@ -7,10 +14,14 @@ import {
 import { Button } from '@inzpro/ui/components/button'
 import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/card'
 import { Link } from '@tanstack/react-router'
+import { Match } from 'effect'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { ContinueSessionButton } from '~platform/features/learningSession/components/ContinueSessionButton'
-import { SessionTileContentSkeleton } from '~platform/features/learningSession/components/LatestSessionContent'
+import {
+  SessionTileContentError,
+  SessionTileContentSkeleton,
+} from '~platform/features/learningSession/components/LatestSessionContent'
 import { SessionProgress } from '~platform/features/learningSession/components/SessionProgress'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -30,68 +41,101 @@ export const ReviewTileContent: React.FC<ReviewTileContentProps> = ({ documentId
   const req = { params: { qualificationPathId: selectedPath.id }, query: { documentId } }
 
   return (
-    <SuspenseQueryWrapper fallback={<SessionTileContentSkeleton actionLabel="Powtórz pytania" />}>
+    <SuspenseQueryWrapper
+      fallback={<SessionTileContentSkeleton actionLabel="Powtórz pytania" />}
+      errorFallback={({ reset }) => <SessionTileContentError reset={reset} />}
+    >
       <SuspenseQuery
         options={reviewSessionQueryOptions(apiHttpClient, user.id, req)}
         isDataEmpty={session => session === null}
-        noDataFallback={
-          <SuspenseQuery
-            options={reviewPreviewQueryOptions(apiHttpClient, user.id, req)}
-            isDataEmpty={preview => preview === null}
-            noDataFallback={<NoReviewsContent />}
-          >
-            {preview => <ReviewPreviewContent preview={preview} />}
-          </SuspenseQuery>
-        }
+        noDataFallback={<ReviewPreviewContent documentId={documentId} />}
       >
-        {session => (
-          <>
-            <CardContent className="flex flex-col gap-2">
-              <CardDescription>Dokończ swoją powtórkę</CardDescription>
-              <SessionProgress progress={session.progress} />
-            </CardContent>
-            <CardFooter className="mt-auto *:flex-1">
-              <ContinueSessionButton session={session}>Kontynuuj powtórkę</ContinueSessionButton>
-            </CardFooter>
-          </>
-        )}
+        {session =>
+          Match.value(session).pipe(
+            Match.discriminatorsExhaustive('status')({
+              [activeStudySession]: active => <ActiveReviewContent session={active} />,
+              [endedStudySession]: () => <ReviewPreviewContent documentId={documentId} />,
+            }),
+          )
+        }
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
 
-type ReviewPreviewContentProps = { preview: ReviewPreview }
+type ActiveReviewContentProps = { session: StudySession }
 
-const ReviewPreviewContent: React.FC<ReviewPreviewContentProps> = ({ preview }) =>
-  preview.dueQuestionCount > 0 ? (
-    <>
-      <CardContent className="flex flex-col gap-2">
-        <p>Do powtórki: {preview.dueQuestionCount}</p>
-      </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
-        <Button
-          nativeButton={false}
-          render={
-            <Link
-              to="/nauka/powtorka"
-              search={{ 'akt-prawny': preview.document?.id }}
-            />
-          }
-        >
-          Powtórz pytania
-        </Button>
-      </CardFooter>
-    </>
-  ) : (
-    <>
-      <CardContent>
-        <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
-      </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
-        <Button disabled>Powtórz pytania</Button>
-      </CardFooter>
-    </>
+const ActiveReviewContent: React.FC<ActiveReviewContentProps> = ({ session }) => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <CardDescription>Dokończ swoją powtórkę</CardDescription>
+      <SessionProgress progress={session.progress} />
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <ContinueSessionButton session={session}>Kontynuuj powtórkę</ContinueSessionButton>
+    </CardFooter>
+  </>
+)
+
+const ReviewPreviewContent: React.FC<ReviewTileContentProps> = ({ documentId }) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQuery
+      options={reviewPreviewQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: { documentId },
+      })}
+      isDataEmpty={preview => preview === null}
+      noDataFallback={<NoReviewsContent />}
+    >
+      {preview =>
+        preview.dueQuestionCount > 0 ? (
+          <DueReviewsContent preview={preview} />
+        ) : (
+          <NoDueReviewsContent preview={preview} />
+        )
+      }
+    </SuspenseQuery>
   )
+}
+
+type ReviewPreviewProps = { preview: ReviewPreview }
+
+const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <p>Do powtórki: {preview.dueQuestionCount}</p>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button
+        nativeButton={false}
+        render={
+          <Link
+            to="/nauka/powtorka"
+            search={{ 'akt-prawny': preview.document?.id }}
+          />
+        }
+      >
+        Powtórz pytania
+      </Button>
+    </CardFooter>
+  </>
+)
+
+const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
+  <>
+    <CardContent>
+      <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button disabled>Powtórz pytania</Button>
+    </CardFooter>
+  </>
+)
 
 const NoReviewsContent = () => (
   <>

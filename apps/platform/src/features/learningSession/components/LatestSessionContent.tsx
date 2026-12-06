@@ -22,7 +22,10 @@ export const LatestSessionContent = () => {
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<SessionTileContentSkeleton />}>
+    <SuspenseQueryWrapper
+      fallback={<SessionTileContentSkeleton />}
+      errorFallback={({ reset }) => <SessionTileContentError reset={reset} />}
+    >
       <SuspenseQuery
         options={latestSessionQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id },
@@ -128,6 +131,24 @@ export const SessionTileContentSkeleton: React.FC<SessionTileContentSkeletonProp
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <Button disabled>{actionLabel}</Button>
+    </CardFooter>
+  </>
+)
+
+type SessionTileContentErrorProps = { reset: () => void }
+
+export const SessionTileContentError: React.FC<SessionTileContentErrorProps> = ({ reset }) => (
+  <>
+    <CardContent>
+      <CardDescription role="alert">Nie udało się wczytać danych.</CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button
+        variant="outline"
+        onClick={reset}
+      >
+        Spróbuj ponownie
+      </Button>
     </CardFooter>
   </>
 )

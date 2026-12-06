@@ -44,7 +44,7 @@ const DailyGoalProgress = () => {
   return (
     <SuspenseQueryWrapper
       fallback={<DailyGoalProgressSkeleton />}
-      errorFallback={() => <p className="text-sm font-semibold">Błąd wczytywania</p>}
+      errorFallback={() => <DailyGoalProgressError />}
     >
       {hasExamAccess(selectedPath.accessScope, writtenExamAccess) ? (
         <SuspenseQuery
@@ -64,6 +64,8 @@ const DailyGoalProgress = () => {
     </SuspenseQueryWrapper>
   )
 }
+
+const DailyGoalProgressError = () => <p className="text-sm font-semibold">Błąd wczytywania</p>
 
 type PlanProgressProps = { plan: DailyPlan }
 

@@ -103,7 +103,7 @@ const MobileAppTile = () => (
       <CardContent className="flex items-center gap-3">
         <IconWrapper
           size="sm"
-          className="bg-background/20 text-current"
+          variant="primary-foreground-soft"
         >
           <Smartphone />
         </IconWrapper>

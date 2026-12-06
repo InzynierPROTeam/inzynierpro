@@ -1,3 +1,4 @@
+import type { Streak } from '@inzpro/api-contracts/modules/streak/responses'
 import { streakQueryOptions } from '@inzpro/queries/modules/streak/queries'
 import { Badge } from '@inzpro/ui/components/badge'
 import {
@@ -9,6 +10,7 @@ import {
 } from '@inzpro/ui/components/card'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
+import type React from 'react'
 import { StreakIcon } from '~platform/components/StreakIcon'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -20,10 +22,7 @@ import { StreakWarning } from '~platform/features/streak/components/StreakWarnin
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const SelectedPathTile = () => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
+  const { selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
     <Card className="col-span-6 justify-between @max-3xl:col-span-full">
@@ -45,36 +44,52 @@ export const SelectedPathTile = () => {
       </CardHeader>
       <CardContent className="flex items-center gap-2">
         <span className="text-muted-foreground text-base font-semibold">Dni z rzędu:</span>
-        <SuspenseQueryWrapper
-          fallback={<StreakSummarySkeleton />}
-          errorFallback={() => (
-            <span className="text-destructive text-sm font-medium">Błąd wczytywania</span>
-          )}
-        >
-          <SuspenseQuery
-            options={streakQueryOptions(apiHttpClient, user.id)}
-            isDataEmpty={() => false}
-          >
-            {streak => (
-              <>
-                <span className="text-3xl font-bold tabular-nums">{streak.currentStreak}</span>
-                <StreakIcon
-                  streak={streak}
-                  className="size-6"
-                />
-                <StreakShareButton
-                  streak={streak.currentStreak}
-                  className="ml-auto"
-                />
-              </>
-            )}
-          </SuspenseQuery>
-        </SuspenseQueryWrapper>
+        <StreakSummary />
       </CardContent>
       <StreakWarning />
     </Card>
   )
 }
+
+const StreakSummary = () => {
+  const {
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQueryWrapper
+      fallback={<StreakSummarySkeleton />}
+      errorFallback={() => <StreakSummaryError />}
+    >
+      <SuspenseQuery
+        options={streakQueryOptions(apiHttpClient, user.id)}
+        isDataEmpty={() => false}
+      >
+        {streak => <StreakSummaryContent streak={streak} />}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
+  )
+}
+
+type StreakSummaryContentProps = { streak: Streak }
+
+const StreakSummaryContent: React.FC<StreakSummaryContentProps> = ({ streak }) => (
+  <>
+    <span className="text-3xl font-bold tabular-nums">{streak.currentStreak}</span>
+    <StreakIcon
+      streak={streak}
+      className="size-6"
+    />
+    <StreakShareButton
+      streak={streak.currentStreak}
+      className="ml-auto"
+    />
+  </>
+)
+
+const StreakSummaryError = () => (
+  <span className="text-destructive text-sm font-medium">Błąd wczytywania</span>
+)
 
 const StreakSummarySkeleton = () => (
   <>
@@ -82,7 +97,7 @@ const StreakSummarySkeleton = () => (
       size="3xl"
       className="w-8"
     />
-    <StreakIcon className="text-muted size-6 animate-pulse" />
+    <StreakIcon className="size-6 animate-pulse" />
     <StreakShareButtonSkeleton className="ml-auto" />
   </>
 )
