@@ -15,6 +15,7 @@ export const QuestionNotesLinkTileContent: React.FC<QuestionNotesLinkTileContent
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <Button
+        variant="border-primary"
         nativeButton={false}
         render={
           documentId === undefined ? (

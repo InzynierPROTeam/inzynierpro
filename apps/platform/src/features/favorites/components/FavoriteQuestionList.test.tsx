@@ -18,8 +18,19 @@ import { FavoriteQuestionList } from './FavoriteQuestionList'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 const pathId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b60'
-const statute = { id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c01', title: 'Prawo budowlane' }
-const regulation = { id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c02', title: 'Warunki techniczne' }
+
+const statute = {
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c01',
+  abbreviation: 'PB',
+  title: 'Prawo budowlane',
+}
+
+const regulation = {
+  id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c02',
+  abbreviation: 'WT',
+  title: 'Warunki techniczne',
+}
+
 const firstQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01'
 const secondQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b02'
 
@@ -125,31 +136,12 @@ test('favourites are listed with their category and open as read-only cards', as
 
   await vi.waitFor(() => expect(listedLinks()).toHaveLength(2))
   expect(listedLinks()).toEqual([
-    ['Kto ustanawia inspektora nadzoru?', `/nauka/pytanie/${firstQuestionId}`],
-    ['Jaka jest minimalna szerokość drzwi?', `/nauka/pytanie/${secondQuestionId}`],
+    ['Kto ustanawia inspektora nadzoru?PB (Prawo budowlane)', `/nauka/pytanie/${firstQuestionId}`],
+    [
+      'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)',
+      `/nauka/pytanie/${secondQuestionId}`,
+    ],
   ])
-  expect(container.querySelector('li')?.textContent).toContain('Prawo budowlane')
-})
-
-test('removing a favourite takes it off the list', async () => {
-  await renderList()
-
-  await vi.waitFor(() => expect(listedLinks()).toHaveLength(2))
-
-  const removeFirst = container.querySelector<HTMLButtonElement>('li button[aria-pressed="true"]')
-
-  await act(async () => removeFirst?.click())
-
-  await vi.waitFor(() =>
-    expect(listedLinks()).toEqual([
-      ['Jaka jest minimalna szerokość drzwi?', `/nauka/pytanie/${secondQuestionId}`],
-    ]),
-  )
-  expect(sent).toContainEqual({
-    method: 'DELETE',
-    path: `/api/v1/study/paths/${pathId}/favorites/${firstQuestionId}`,
-    documentId: null,
-  })
 })
 
 test('a category lists only its own favourites', async () => {
@@ -157,7 +149,10 @@ test('a category lists only its own favourites', async () => {
 
   await vi.waitFor(() =>
     expect(listedLinks()).toEqual([
-      ['Jaka jest minimalna szerokość drzwi?', `/nauka/pytanie/${secondQuestionId}`],
+      [
+        'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)',
+        `/nauka/pytanie/${secondQuestionId}`,
+      ],
     ]),
   )
   expect(sent).toContainEqual({

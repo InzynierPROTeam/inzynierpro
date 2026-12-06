@@ -83,43 +83,39 @@ const DocumentsSkeleton = () => (
 )
 
 const DocumentsEmpty = () => (
-  <li>
-    <Empty className="w-full max-w-2xl self-center">
-      <EmptyHeader>
-        <EmptyMedia>
-          <IconWrapper>
-            <BookOpen />
-          </IconWrapper>
-        </EmptyMedia>
-        <EmptyTitle>Brak dokumentów</EmptyTitle>
-        <EmptyDescription>
-          Dokumenty dla Twojej ścieżki nauki nie są jeszcze dostępne.
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-  </li>
+  <Empty className="w-full max-w-2xl self-center">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <BookOpen />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Brak dokumentów</EmptyTitle>
+      <EmptyDescription>
+        Dokumenty dla Twojej ścieżki nauki nie są jeszcze dostępne.
+      </EmptyDescription>
+    </EmptyHeader>
+  </Empty>
 )
 
 type DocumentsErrorProps = { reset: () => void }
 
 const DocumentsError: React.FC<DocumentsErrorProps> = ({ reset }) => (
-  <li>
-    <Empty
-      role="alert"
-      className="w-full max-w-2xl self-center"
-    >
-      <EmptyHeader>
-        <EmptyMedia>
-          <IconWrapper>
-            <CircleAlert />
-          </IconWrapper>
-        </EmptyMedia>
-        <EmptyTitle>Nie udało się wczytać dokumentów</EmptyTitle>
-        <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button onClick={reset}>Spróbuj ponownie</Button>
-      </EmptyContent>
-    </Empty>
-  </li>
+  <Empty
+    role="alert"
+    className="w-full max-w-2xl self-center"
+  >
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać dokumentów</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
 )

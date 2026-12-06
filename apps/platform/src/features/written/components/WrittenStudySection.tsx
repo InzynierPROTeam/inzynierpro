@@ -11,7 +11,7 @@ export const WrittenStudySection = () => (
   <section className="app-layout-section @container gap-8">
     <SectionHeader>
       <SectionHeaderContent>
-        <SectionHeaderTitle render={<h1 />}>Kategorie</SectionHeaderTitle>
+        <SectionHeaderTitle render={<h2 />}>Kategorie</SectionHeaderTitle>
         <SectionHeaderDescription>
           Poniżej znajdują się dokumenty dla Twojej specjalności wraz z postępem w każdym z nich.
         </SectionHeaderDescription>

@@ -112,6 +112,7 @@ const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <Button
+        variant="border-primary"
         nativeButton={false}
         render={
           <Link
@@ -132,7 +133,12 @@ const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
       <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
-      <Button disabled>Powtórz pytania</Button>
+      <Button
+        variant="border-primary"
+        disabled
+      >
+        Powtórz pytania
+      </Button>
     </CardFooter>
   </>
 )
@@ -143,7 +149,12 @@ const NoReviewsContent = () => (
       <CardDescription>Powtórka niedostępna.</CardDescription>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
-      <Button disabled>Powtórz pytania</Button>
+      <Button
+        variant="border-primary"
+        disabled
+      >
+        Powtórz pytania
+      </Button>
     </CardFooter>
   </>
 )
