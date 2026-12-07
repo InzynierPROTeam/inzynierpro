@@ -11,7 +11,7 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { DailyPlanSummary } from './DailyPlanSummary'
+import { DailyPlanDetails } from './DailyPlanDetails'
 
 let root: Root
 let container: HTMLDivElement
@@ -45,7 +45,7 @@ const renderPlan = async (plan: typeof DailyPlan.Encoded) => {
   const decoded = Schema.decodeSync(DailyPlan)(plan)
 
   const router = createRouter({
-    routeTree: createRootRoute({ component: () => <DailyPlanSummary plan={decoded} /> }),
+    routeTree: createRootRoute({ component: () => <DailyPlanDetails plan={decoded} /> }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
 
@@ -55,13 +55,19 @@ const renderPlan = async (plan: typeof DailyPlan.Encoded) => {
   return container.textContent ?? ''
 }
 
+const detail = (label: string) =>
+  [...container.querySelectorAll('li')]
+    .find(item => item.querySelector('[data-slot=item-description]')?.textContent === label)
+    ?.querySelector('[data-slot=item-title]')?.textContent
+
 test("shows today's progress, the days until the exam and that the learner is on pace", async () => {
   const text = await renderPlan({ status: 'planned', ...scheduled })
 
   expect(text).toContain('Pytania na dziś: 1 / 4')
   expect(text).toContain('25%')
-  expect(text).toContain('Dni do egzaminu: 7')
-  expect(text).toContain('Jesteś na bieżąco z planem.')
+  expect(detail('Dni do egzaminu')).toBe('7')
+  expect(detail('Koniec materiału')).toBe('19 listopada 2026')
+  expect(detail('Pytania do nadrobienia')).toBe('Jesteś na bieżąco z planem')
   expect(text).not.toContain('Ponad plan')
 })
 
@@ -75,7 +81,7 @@ test('shows surplus above the target and the questions behind a linear pace', as
 
   expect(text).toContain('Pytania na dziś: 6 / 4')
   expect(text).toContain('Ponad plan: +2')
-  expect(text).toContain('Pytania do nadrobienia: 3')
+  expect(detail('Pytania do nadrobienia')).toBe('3')
 })
 
 test('explains the final days before the exam', async () =>
@@ -99,14 +105,15 @@ test('marks the day done once the round closes', async () => {
   const text = await renderPlan({ status: 'round_completed', ...scheduled, targetQuestionCount: 0 })
 
   expect(text).toContain('Runda nauki ukończona')
-  expect(text).toContain('Odpowiedzi dziś: 1')
+  expect(detail('Odpowiedzi dziś')).toBe('1')
   expect(text).not.toContain('Pytania na dziś')
 })
 
 test('asks to update the goal once the exam date has passed', async () => {
   await renderPlan({ status: 'exam_passed', examDate: '2026-11-19T23:00:00.000Z', settings })
 
-  expect(container.textContent).toContain('Termin egzaminu (20 listopada 2026) minął')
+  expect(container.textContent).toContain('Termin egzaminu minął')
+  expect(container.textContent).toContain('Egzamin był 20 listopada 2026.')
   expect(container.querySelector('a')?.getAttribute('href')).toBe('/profil/sciezki')
 })
 

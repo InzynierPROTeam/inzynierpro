@@ -8,9 +8,7 @@ const streakDailyAnswers = 5
 const pathOptions = /Opcje ścieżki: Konstrukcyjno-budowlana/
 
 const writtenPlan = (page: Page) =>
-  page.getByRole('region', { name: 'Plan na dziś' }).getByRole('region', {
-    name: 'Egzamin pisemny',
-  })
+  page.getByRole('region', { name: 'Egzamin pisemny', exact: true })
 
 const dailyTarget = async (page: Page) => {
   await page.goto('/cel-dzienny')

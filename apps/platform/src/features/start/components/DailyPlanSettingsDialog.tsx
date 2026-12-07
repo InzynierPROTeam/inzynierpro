@@ -38,7 +38,6 @@ import { Slider } from '@inzpro/ui/components/slider'
 import { toast } from '@inzpro/ui/components/toast'
 import {
   addWarsawDays,
-  formatDate,
   getCurrentDate,
   pickedDayToUtcIsoDateTime,
   toPickerDate,
@@ -49,6 +48,7 @@ import { constVoid } from 'effect/Function'
 import type React from 'react'
 import { useState } from 'react'
 
+import { planPreferenceDescription } from '../utils'
 import { PlanSettingsValues } from '../validation'
 
 type DailyPlanSettingsDialogProps = {
@@ -63,17 +63,6 @@ const settingsErrorMessage = (error: ChangeDailyPlanSettingsError | Error) =>
     : Predicate.isTagged(error, 'InvalidDailyPlanSettings')
       ? 'Wybierz dzień od dziś do dnia przed egzaminem.'
       : 'Nie udało się zapisać ustawień planu. Spróbuj ponownie.'
-
-const currentSettingsDescription = ({ preference }: DailyPlanSettings) => {
-  switch (preference.mode) {
-    case defaultPlanPreference:
-      return 'Plan domyślny: materiał kończysz tydzień przed egzaminem.'
-    case targetDatePlanPreference:
-      return `Własny termin: materiał kończysz ${formatDate(preference.targetDate)}.`
-    case dailyCountPlanPreference:
-      return `Stała liczba pytań: ${preference.dailyQuestionCount} dziennie.`
-  }
-}
 
 export const DailyPlanSettingsDialog: React.FC<DailyPlanSettingsDialogProps> = props => {
   const [open, setOpen] = useState(false)
@@ -97,7 +86,7 @@ export const DailyPlanSettingsDialog: React.FC<DailyPlanSettingsDialogProps> = p
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Ustawienia planu</DialogTitle>
-          <DialogDescription>{currentSettingsDescription(props.settings)}</DialogDescription>
+          <DialogDescription>{planPreferenceDescription(props.settings)}</DialogDescription>
         </DialogHeader>
         <DailyPlanSettingsForm
           key={props.settings.version}

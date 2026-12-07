@@ -1,7 +1,13 @@
+import type { DailyPlanSettings } from '@inzpro/api-contracts/modules/daily-plan/responses'
 import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
 import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import {
+  dailyCountPlanPreference,
+  defaultPlanPreference,
+  targetDatePlanPreference,
+} from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
-import { getDaysUntil } from '@inzpro/utils/date'
+import { formatDate, getDaysUntil } from '@inzpro/utils/date'
 import { hasExamAccess } from '@inzpro/utils/exam-access'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -39,3 +45,14 @@ export const hasPassedExam = (path: UserQualificationPath) =>
 
 export const nextExamDateOf = (path: UserQualificationPath) =>
   examDatesOf(path).find(({ date }) => getDaysUntil(date) >= 0)
+
+export const planPreferenceDescription = ({ preference }: DailyPlanSettings) => {
+  switch (preference.mode) {
+    case defaultPlanPreference:
+      return 'Plan domyślny: materiał kończysz tydzień przed egzaminem.'
+    case targetDatePlanPreference:
+      return `Własny termin: materiał kończysz ${formatDate(preference.targetDate)}.`
+    case dailyCountPlanPreference:
+      return `Stała liczba pytań: ${preference.dailyQuestionCount} dziennie.`
+  }
+}
