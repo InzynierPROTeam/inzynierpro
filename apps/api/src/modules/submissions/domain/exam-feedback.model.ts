@@ -4,11 +4,12 @@ import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
+  ExamFeedbackStep,
   ExamFeedbackSuggestions,
   NpsScore,
   PlatformUsefulness,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
-import { Option, Schema } from 'effect'
+import { type DateTime, Option, Schema } from 'effect'
 import type { ExamSessionSummary } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 
 export const ExamFeedbackAnswers = Schema.Struct({
@@ -37,15 +38,24 @@ export const ExamFeedbackRecord = Schema.Struct({
   examSessionId: ExamSessionId,
   examPart: ExamPart,
   answers: ExamFeedbackAnswers,
+  nextStep: ExamFeedbackStep,
+  isCompleted: Schema.Boolean,
   isDismissed: Schema.Boolean,
 })
 
 export type ExamFeedbackRecord = typeof ExamFeedbackRecord.Type
+
+export type ExamFeedbackProgress = {
+  readonly nextStep: ExamFeedbackStep
+  readonly completedAt: Option.Option<DateTime.Utc>
+}
 
 export type ExamFeedback = {
   readonly examPart: ExamPart
   readonly examSession: ExamSessionSummary
   readonly isAfterExam: boolean
   readonly isDismissed: boolean
+  readonly isCompleted: boolean
+  readonly nextStep: ExamFeedbackStep
   readonly answers: ExamFeedbackAnswers
 }

@@ -23,6 +23,7 @@ import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
+  ExamFeedbackStep,
   ExamFeedbackSuggestions,
   NpsScore,
   PlatformUsefulness,
@@ -179,6 +180,8 @@ const ExamFeedbackRow = Schema.Struct({
   opinion: Schema.NullOr(ExamFeedbackOpinion),
   opinionQuoteConsent: Schema.Boolean,
   suggestions: Schema.NullOr(ExamFeedbackSuggestions),
+  nextStep: ExamFeedbackStep,
+  isCompleted: Schema.Boolean,
   isDismissed: Schema.Boolean,
 })
 
@@ -194,6 +197,8 @@ const examFeedbackFromRow = (row: typeof ExamFeedbackRow.Type): ExamFeedbackReco
     opinionQuoteConsent: row.opinionQuoteConsent,
     suggestions: Option.fromNullOr(row.suggestions),
   },
+  nextStep: row.nextStep,
+  isCompleted: row.isCompleted,
   isDismissed: row.isDismissed,
 })
 
@@ -327,7 +332,7 @@ export const SubmissionsReaderLive = Layer.effect(
       examFeedback: Effect.fn('SubmissionsReader.examFeedback')(
         function* (userId, pathId, examSessionId) {
           const rows =
-            yield* sql`SELECT exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed
+            yield* sql`SELECT exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,next_step,completed_at IS NOT NULL AS is_completed,dismissed_at IS NOT NULL AS is_dismissed
  FROM exam_feedback WHERE user_id=${userId} AND qualification_path_id=${pathId} AND exam_session_id=${examSessionId} LIMIT ${examPartValues.length}`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExamFeedbackRow))),
             )

@@ -16,6 +16,8 @@ export default Effect.gen(function* () {
     opinion text CHECK (char_length(opinion) <= 2000 AND opinion ~ '[^[:space:]]'),
     opinion_quote_consent boolean NOT NULL DEFAULT false,
     suggestions text CHECK (char_length(suggestions) <= 2000 AND suggestions ~ '[^[:space:]]'),
+    next_step text NOT NULL DEFAULT 'result' CHECK (next_step IN ('result','difficulty','usefulness','nps','opinion')),
+    completed_at timestamptz(3),
     dismissed_at timestamptz(3),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now(),

@@ -5,8 +5,12 @@ import {
   includesExamPart,
   writtenExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
+import {
+  type ExamFeedbackStep,
+  examFeedbackStepValues,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import { addWarsawDays, warsawStartOfDay } from '@inzpro/utils/date'
-import { DateTime, Option } from 'effect'
+import { Array as Arr, DateTime, Option } from 'effect'
 
 export type ExamFeedbackDates = {
   readonly writtenAt: DateTime.Utc
@@ -34,3 +38,9 @@ export const examPartsAfterExam = (
         firstDay => !DateTime.isLessThan(warsawStartOfDay(now), firstDay),
       ),
   )
+
+export const isLastExamFeedbackStep = (step: ExamFeedbackStep) =>
+  step === Arr.lastNonEmpty(examFeedbackStepValues)
+
+export const examFeedbackStepAfter = (step: ExamFeedbackStep): ExamFeedbackStep =>
+  examFeedbackStepValues[examFeedbackStepValues.indexOf(step) + 1] ?? examFeedbackStepValues[0]

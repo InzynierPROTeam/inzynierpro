@@ -7,6 +7,7 @@ import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { AppReport, NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
 import type {
   ExamFeedbackAnswers,
+  ExamFeedbackProgress,
   ExamFeedbackRecord,
 } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import type {
@@ -50,6 +51,7 @@ export class SubmissionsRepository extends Context.Service<
       examSessionId: ExamSessionId,
       examPart: ExamPart,
       answers: ExamFeedbackAnswers,
+      progress: ExamFeedbackProgress,
     ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
     readonly dismissExamFeedback: (
       userId: UserId,

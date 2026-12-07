@@ -54,3 +54,21 @@ export const ExamFeedbackSuggestions = examFeedbackText.pipe(
 )
 
 export type ExamFeedbackSuggestions = typeof ExamFeedbackSuggestions.Type
+
+export const resultExamFeedbackStep = 'result'
+export const difficultyExamFeedbackStep = 'difficulty'
+export const usefulnessExamFeedbackStep = 'usefulness'
+export const npsExamFeedbackStep = 'nps'
+export const opinionExamFeedbackStep = 'opinion'
+
+export const examFeedbackStepValues = [
+  resultExamFeedbackStep,
+  difficultyExamFeedbackStep,
+  usefulnessExamFeedbackStep,
+  npsExamFeedbackStep,
+  opinionExamFeedbackStep,
+] as const
+
+export const ExamFeedbackStep = Schema.Literals(examFeedbackStepValues)
+
+export type ExamFeedbackStep = typeof ExamFeedbackStep.Type

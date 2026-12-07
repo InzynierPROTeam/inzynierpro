@@ -90,6 +90,8 @@ const writtenFeedback = {
   examSession: { id: '90000000-0000-4000-8000-000000000017', name: 'Sesja Nadzwyczajna' },
   isAfterExam: true,
   isDismissed: false,
+  isCompleted: false,
+  nextStep: 'difficulty',
   answers: {
     declaredResult: 'pending',
     difficulty: null,

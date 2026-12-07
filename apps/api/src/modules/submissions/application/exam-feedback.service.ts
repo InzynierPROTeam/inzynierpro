@@ -4,6 +4,7 @@ import {
   includesExamPart,
   oralExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
+import { resultExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
 import { ProcessScheduleReader } from '~api/modules/qualification-process/application/process-schedule.reader.js'
@@ -60,6 +61,11 @@ export const examFeedbackLookup = Effect.fn('Submissions.examFeedbackLookup')(fu
     examSession: { id: goal.examSessionId, name: goal.sessionName },
     isAfterExam: afterExam.includes(examPart),
     isDismissed: Option.exists(record, found => found.isDismissed),
+    isCompleted: Option.exists(record, found => found.isCompleted),
+    nextStep: Option.match(record, {
+      onNone: () => resultExamFeedbackStep,
+      onSome: found => found.nextStep,
+    }),
     answers: Option.match(record, {
       onNone: () => unansweredExamFeedback,
       onSome: found => found.answers,

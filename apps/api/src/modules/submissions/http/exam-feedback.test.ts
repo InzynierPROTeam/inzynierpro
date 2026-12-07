@@ -143,6 +143,8 @@ describe('post-exam feedback on a path', () => {
         examSession: { id: examSessionId, name: 'Test-only feedback session' },
         isAfterExam: true,
         isDismissed: false,
+        isCompleted: false,
+        nextStep: 'result',
         answers: unanswered,
       },
       {
@@ -150,6 +152,8 @@ describe('post-exam feedback on a path', () => {
         examSession: { id: examSessionId, name: 'Test-only feedback session' },
         isAfterExam: false,
         isDismissed: false,
+        isCompleted: false,
+        nextStep: 'result',
         answers: unanswered,
       },
     ])
@@ -173,7 +177,7 @@ describe('post-exam feedback on a path', () => {
     const { learner, examSessionId } = await learnerAfterExam()
     const answers = { ...unanswered, npsScore: 7 }
 
-    await saved(learner, 'written', { examSessionId, answers })
+    await saved(learner, 'written', { examSessionId, step: 'nps', answers })
 
     const response = await dismiss(learner, 'written', examSessionId)
     expect(response.status).toBe(200)
@@ -191,7 +195,13 @@ describe('post-exam feedback on a path', () => {
 
     const updated = { ...answers, declaredResult: 'passed' } as const
 
-    expect(await saved(learner, 'written', { examSessionId, answers: updated })).toMatchObject({
+    expect(
+      await saved(learner, 'written', {
+        examSessionId,
+        step: 'result',
+        answers: updated,
+      }),
+    ).toMatchObject({
       isDismissed: true,
       answers: updated,
     })
@@ -204,7 +214,9 @@ describe('saving post-exam feedback', () => {
 
     const partial = { ...unanswered, declaredResult: 'pending', difficulty: 4 } as const
 
-    expect(await saved(learner, 'written', { examSessionId, answers: partial })).toMatchObject({
+    expect(
+      await saved(learner, 'written', { examSessionId, step: 'difficulty', answers: partial }),
+    ).toMatchObject({
       examPart: 'written',
       answers: partial,
     })
@@ -220,13 +232,38 @@ describe('saving post-exam feedback', () => {
       suggestions: 'Więcej pytań z warunków technicznych.',
     } as const
 
-    await saved(learner, 'written', { examSessionId, answers: completed })
+    await saved(learner, 'written', { examSessionId, step: 'opinion', answers: completed })
 
     const updated = { ...completed, declaredResult: 'passed' } as const
 
-    await saved(learner, 'written', { examSessionId, answers: updated }, monthsLater)
+    await saved(
+      learner,
+      'written',
+      { examSessionId, step: 'result', answers: updated },
+      monthsLater,
+    )
 
     expect((await feedbackParts(learner))[0]?.answers).toEqual(updated)
+  })
+
+  test('each confirmed step moves the survey on and the last one starts it over', async () => {
+    const { learner, examSessionId } = await learnerAfterExam()
+
+    const progress = async (step: typeof SaveExamFeedbackPayload.Encoded.step) => {
+      const { nextStep, isCompleted } = await saved(learner, 'oral', {
+        examSessionId,
+        step,
+        answers: unanswered,
+      })
+
+      return { nextStep, isCompleted }
+    }
+
+    expect(await progress('result')).toEqual({ nextStep: 'difficulty', isCompleted: false })
+    expect(await progress('difficulty')).toEqual({ nextStep: 'usefulness', isCompleted: false })
+    expect((await feedbackParts(learner))[1]).toMatchObject({ nextStep: 'usefulness' })
+    expect(await progress('opinion')).toEqual({ nextStep: 'result', isCompleted: true })
+    expect(await progress('result')).toEqual({ nextStep: 'difficulty', isCompleted: true })
   })
 
   test('feedback can be saved at any time, even before the exam', async () => {
@@ -234,7 +271,14 @@ describe('saving post-exam feedback', () => {
     const answers = { ...unanswered, usefulness: 3 }
 
     expect(
-      (await save(learner, 'oral', { examSessionId, answers }, dayBeforeWrittenExam)).status,
+      (
+        await save(
+          learner,
+          'oral',
+          { examSessionId, step: 'usefulness', answers },
+          dayBeforeWrittenExam,
+        )
+      ).status,
     ).toBe(200)
     expect((await feedbackParts(learner))[1]?.answers).toEqual(answers)
   })
@@ -244,6 +288,7 @@ describe('saving post-exam feedback', () => {
 
     const otherSession = await save(learner, 'written', {
       examSessionId: technicalConfiguration.examSessionId,
+      step: 'result',
       answers: unanswered,
     })
 
@@ -261,8 +306,16 @@ describe('saving post-exam feedback', () => {
   test('one record per assignment, session and part', async () => {
     const { learner, examSessionId } = await learnerAfterExam()
 
-    await saved(learner, 'written', { examSessionId, answers: { ...unanswered, difficulty: 2 } })
-    await saved(learner, 'written', { examSessionId, answers: { ...unanswered, difficulty: 3 } })
+    await saved(learner, 'written', {
+      examSessionId,
+      step: 'difficulty',
+      answers: { ...unanswered, difficulty: 2 },
+    })
+    await saved(learner, 'written', {
+      examSessionId,
+      step: 'difficulty',
+      answers: { ...unanswered, difficulty: 3 },
+    })
 
     const parts = await feedbackParts(learner)
 
@@ -275,6 +328,7 @@ describe('saving post-exam feedback', () => {
 
     const response = await put(learner, '/written', {
       examSessionId,
+      step: 'nps',
       answers: { ...unanswered, npsScore: 11 },
     })
 

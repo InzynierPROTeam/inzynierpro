@@ -17,6 +17,7 @@ import {
   AppReportPageUrl,
   AppReportText,
 } from '@inzpro/domain/modules/submissions/app-report'
+import { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import {
   QuestionReportComment,
   QuestionReportId,
@@ -123,6 +124,8 @@ export const ExamFeedback = Schema.Struct({
   // CONTRACT: True from the start of the exam part's Warsaw calendar day, not only after the exam ends; false for an oral part whose date is still unknown.
   isAfterExam: Schema.Boolean,
   isDismissed: Schema.Boolean,
+  isCompleted: Schema.Boolean,
+  nextStep: ExamFeedbackStep,
   answers: ExamFeedbackAnswers,
 })
 

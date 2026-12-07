@@ -281,6 +281,7 @@ const prepareOnTechnicalPath = async (learner: TestVisitor) => {
   await decode(ExamFeedback)(
     await send(learner, 'PUT', `/submissions/paths/${technicalPathA}/exam-feedback/written`, {
       examSessionId: technicalConfiguration.examSessionId,
+      step: 'nps',
       answers: {
         declaredResult: null,
         difficulty: null,

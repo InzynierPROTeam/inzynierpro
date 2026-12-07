@@ -11,6 +11,7 @@ import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
+  ExamFeedbackStep,
   ExamFeedbackSuggestions,
   NpsScore,
   PlatformUsefulness,
@@ -60,6 +61,8 @@ const ExamFeedbackRow = Schema.Struct({
   opinion: Schema.NullOr(ExamFeedbackOpinion),
   opinionQuoteConsent: Schema.Boolean,
   suggestions: Schema.NullOr(ExamFeedbackSuggestions),
+  nextStep: ExamFeedbackStep,
+  isCompleted: Schema.Boolean,
   isDismissed: Schema.Boolean,
 })
 
@@ -75,6 +78,8 @@ const examFeedbackFromRow = (row: typeof ExamFeedbackRow.Type): ExamFeedbackReco
     opinionQuoteConsent: row.opinionQuoteConsent,
     suggestions: Option.fromNullOr(row.suggestions),
   },
+  nextStep: row.nextStep,
+  isCompleted: row.isCompleted,
   isDismissed: row.isDismissed,
 })
 
@@ -191,7 +196,8 @@ export const SubmissionsRepositoryLive = Layer.effect(
         Effect.mapError(cause => new SubmissionsWriteError({ cause })),
       ),
       saveExamFeedbackAnswers: Effect.fn('SubmissionsRepository.saveExamFeedbackAnswers')(
-        function* (userId, pathId, examSessionId, examPart, answers) {
+        function* (userId, pathId, examSessionId, examPart, answers, progress) {
+          const completedAt = Option.getOrNull(Option.map(progress.completedAt, DateTime.formatIso))
           const declaredResult = Option.getOrNull(answers.declaredResult)
           const difficulty = Option.getOrNull(answers.difficulty)
           const usefulness = Option.getOrNull(answers.usefulness)
@@ -200,10 +206,10 @@ export const SubmissionsRepositoryLive = Layer.effect(
           const suggestions = Option.getOrNull(answers.suggestions)
 
           const [saved] =
-            yield* sql`INSERT INTO exam_feedback (user_id,qualification_path_id,exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions)
- VALUES (${userId},${pathId},${examSessionId},${examPart},${declaredResult},${difficulty},${usefulness},${npsScore},${opinion},${answers.opinionQuoteConsent},${suggestions})
- ON CONFLICT (user_id,qualification_path_id,exam_session_id,exam_part) DO UPDATE SET declared_result=EXCLUDED.declared_result,difficulty=EXCLUDED.difficulty,usefulness=EXCLUDED.usefulness,nps_score=EXCLUDED.nps_score,opinion=EXCLUDED.opinion,opinion_quote_consent=EXCLUDED.opinion_quote_consent,suggestions=EXCLUDED.suggestions
- RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
+            yield* sql`INSERT INTO exam_feedback (user_id,qualification_path_id,exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,next_step,completed_at)
+ VALUES (${userId},${pathId},${examSessionId},${examPart},${declaredResult},${difficulty},${usefulness},${npsScore},${opinion},${answers.opinionQuoteConsent},${suggestions},${progress.nextStep},${completedAt})
+ ON CONFLICT (user_id,qualification_path_id,exam_session_id,exam_part) DO UPDATE SET declared_result=EXCLUDED.declared_result,difficulty=EXCLUDED.difficulty,usefulness=EXCLUDED.usefulness,nps_score=EXCLUDED.nps_score,opinion=EXCLUDED.opinion,opinion_quote_consent=EXCLUDED.opinion_quote_consent,suggestions=EXCLUDED.suggestions,next_step=EXCLUDED.next_step,completed_at=COALESCE(exam_feedback.completed_at,EXCLUDED.completed_at)
+ RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,next_step,completed_at IS NOT NULL AS is_completed,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(SavedExamFeedbackRows)),
             )
 
@@ -219,7 +225,7 @@ export const SubmissionsRepositoryLive = Layer.effect(
             yield* sql`INSERT INTO exam_feedback (user_id,qualification_path_id,exam_session_id,exam_part,dismissed_at)
  VALUES (${userId},${pathId},${examSessionId},${examPart},${dismissedAtIso})
  ON CONFLICT (user_id,qualification_path_id,exam_session_id,exam_part) DO UPDATE SET dismissed_at=COALESCE(exam_feedback.dismissed_at,EXCLUDED.dismissed_at)
- RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
+ RETURNING exam_session_id,exam_part,declared_result,difficulty,usefulness,nps_score,opinion,opinion_quote_consent,suggestions,next_step,completed_at IS NOT NULL AS is_completed,dismissed_at IS NOT NULL AS is_dismissed`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(SavedExamFeedbackRows)),
             )
 

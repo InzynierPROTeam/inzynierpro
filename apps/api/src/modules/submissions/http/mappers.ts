@@ -139,12 +139,16 @@ export const toExamFeedbackDto = ({
   examSession,
   isAfterExam,
   isDismissed,
+  isCompleted,
+  nextStep,
   answers,
 }: ExamFeedback): ExamFeedbackDto => ({
   examPart,
   examSession,
   isAfterExam,
   isDismissed,
+  isCompleted,
+  nextStep,
   answers: {
     declaredResult: Option.getOrNull(answers.declaredResult),
     difficulty: Option.getOrNull(answers.difficulty),

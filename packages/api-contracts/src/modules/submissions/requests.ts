@@ -21,6 +21,7 @@ import {
   DeclaredExamResult,
   ExamDifficulty,
   ExamFeedbackOpinion,
+  ExamFeedbackStep,
   ExamFeedbackSuggestions,
   NpsScore,
   PlatformUsefulness,
@@ -116,6 +117,7 @@ export type ExamFeedbackAnswers = typeof ExamFeedbackAnswers.Type
 
 export const SaveExamFeedbackPayload = Schema.Struct({
   examSessionId: ExamSessionId,
+  step: ExamFeedbackStep,
   answers: ExamFeedbackAnswers,
 })
 

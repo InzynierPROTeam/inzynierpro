@@ -146,6 +146,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
               params.qualificationPathId,
               payload.examSessionId,
               params.examPart,
+              payload.step,
               fromExamFeedbackAnswersDto(payload.answers),
             ),
           ),

@@ -227,6 +227,7 @@ test('my submissions are read as a cursor page', () =>
 
 const feedbackPayload = {
   examSessionId: '90000000-0000-4000-8000-000000000017',
+  step: 'difficulty',
   answers: {
     declaredResult: 'pending',
     difficulty: 4,
@@ -243,6 +244,8 @@ const feedback = {
   examSession: { id: feedbackPayload.examSessionId, name: 'Sesja Nadzwyczajna' },
   isAfterExam: true,
   isDismissed: false,
+  isCompleted: false,
+  nextStep: 'usefulness',
   answers: feedbackPayload.answers,
 }
 
