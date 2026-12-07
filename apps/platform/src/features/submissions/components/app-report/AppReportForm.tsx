@@ -1,9 +1,13 @@
 import type { SubmitAppReportError } from '@inzpro/api-client/modules/submissions'
 import {
+  type AppReportCategory,
   appReportCategoryValues,
   AppReportPageUrl,
   AppReportText,
   appReportTextMaxLength,
+  bugAppReport,
+  ideaAppReport,
+  otherAppReport,
 } from '@inzpro/domain/modules/submissions/app-report'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Button } from '@inzpro/ui/components/button'
@@ -15,13 +19,13 @@ import {
   FieldLegend,
   FieldSet,
 } from '@inzpro/ui/components/field'
-import { RadioGroup, RadioGroupItem } from '@inzpro/ui/components/radio-group'
+import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useRouterState } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
-import { LoaderCircle } from 'lucide-react'
+import { Bug, Lightbulb, LoaderCircle, type LucideIcon, MessageCircleMore } from 'lucide-react'
 import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { env } from '~platform/lib/env'
@@ -29,11 +33,18 @@ import { env } from '~platform/lib/env'
 import { useSubmitAppReport } from '../../hooks/useSubmitAppReport'
 import { appReportCategoryLabels } from '../../utils'
 import { AppReportFormValues } from '../../validation'
+import { RadioCard } from '../RadioCard'
 
 const reportErrorMessage = (error: SubmitAppReportError | Error) =>
   Predicate.isTagged(error, 'RateLimitExceeded')
     ? 'Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.'
     : 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'
+
+const appReportCategoryIcons = {
+  [bugAppReport]: Bug,
+  [ideaAppReport]: Lightbulb,
+  [otherAppReport]: MessageCircleMore,
+} satisfies Record<AppReportCategory, LucideIcon>
 
 const emptyValues: typeof AppReportFormValues.Encoded = { category: '', text: '' }
 
@@ -110,20 +121,15 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
                 value={field.state.value}
                 onValueChange={(value: string) => field.handleChange(value)}
                 disabled={mutation.isPending}
+                className="sm:grid-cols-3"
               >
                 {appReportCategoryValues.map(category => (
-                  <Field
+                  <RadioCard
                     key={category}
-                    orientation="horizontal"
-                  >
-                    <RadioGroupItem
-                      id={`${categoryFieldId}-${category}`}
-                      value={category}
-                    />
-                    <FieldLabel htmlFor={`${categoryFieldId}-${category}`}>
-                      {appReportCategoryLabels[category]}
-                    </FieldLabel>
-                  </Field>
+                    value={category}
+                    label={appReportCategoryLabels[category]}
+                    icon={appReportCategoryIcons[category]}
+                  />
                 ))}
               </RadioGroup>
               {isInvalid && <FieldError errors={field.state.meta.errors} />}

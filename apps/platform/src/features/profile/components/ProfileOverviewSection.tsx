@@ -4,8 +4,9 @@ import {
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { Award, ClipboardCheck, MessageSquarePlus, MessagesSquare, Milestone } from 'lucide-react'
+import { Award, MessageSquarePlus, MessagesSquare, Milestone } from 'lucide-react'
 
+import { AppReportTile } from './tiles/AppReportTile'
 import { ProfileLinkTile } from './tiles/ProfileLinkTile'
 import { StreakTile } from './tiles/StreakTile'
 
@@ -48,13 +49,7 @@ export const ProfileOverviewSection = () => (
           description="Status zgłoszeń i odpowiedzi redakcji"
           className="flex-1"
         />
-        <ProfileLinkTile
-          title="Ankieta po egzaminie"
-          icon={<ClipboardCheck />}
-          to="/ankieta-po-egzaminie"
-          description="Powiedz nam, jak poszedł Ci egzamin"
-          className="flex-1"
-        />
+        <AppReportTile className="flex-1" />
         <ProfileLinkTile
           title="Zgłoś pytania z egzaminu"
           icon={<MessageSquarePlus />}

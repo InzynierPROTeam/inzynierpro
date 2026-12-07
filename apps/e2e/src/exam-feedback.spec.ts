@@ -93,13 +93,11 @@ test('a dismissed survey prompt stays closed on every visit, the session tile ke
 
   await page.reload()
   await expect(page.getByRole('link', { name: 'Cel dzienny', exact: true })).toBeVisible()
-  await expect(
-    page.getByRole('link', { name: /Egzamin pisemny za Tobą - wypełnij ankietę/ }),
-  ).toBeVisible()
+  const surveyLink = page.getByRole('link', { name: /Egzamin pisemny za Tobą - wypełnij ankietę/ })
+  await expect(surveyLink).toBeVisible()
   await expect(prompt).toBeHidden()
 
-  await page.goto('/profil')
-  await page.getByRole('link', { name: 'Ankieta po egzaminie' }).click()
+  await surveyLink.click()
   await page.getByRole('radio', { name: 'Zdany', exact: true }).click()
   await page.getByRole('button', { name: 'Dalej' }).click()
   await expect(page.getByRole('heading', { name: 'Jak trudny był egzamin?' })).toBeVisible()

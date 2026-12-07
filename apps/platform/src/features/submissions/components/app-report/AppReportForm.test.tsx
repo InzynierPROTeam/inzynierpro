@@ -102,7 +102,7 @@ const renderForm = async () => {
 }
 
 const chooseCategory = async (label: string) => {
-  const option = [...container.querySelectorAll('label')].find(
+  const option = [...container.querySelectorAll<HTMLElement>('[role="radio"]')].find(
     candidate => candidate.textContent === label,
   )
 

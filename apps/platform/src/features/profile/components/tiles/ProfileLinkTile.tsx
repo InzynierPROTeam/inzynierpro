@@ -1,8 +1,7 @@
-import { Card, CardDescription, CardHeader, CardTitle } from '@inzpro/ui/components/card'
-import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Link, type RegisteredRouter, type ValidateLinkOptions } from '@tanstack/react-router'
 import type React from 'react'
-import { cx } from 'tailwind-variants'
+
+import { ProfileTile, profileTileActionClassName } from './ProfileTile'
 
 type ProfileLinkTileProps = {
   title: string
@@ -18,32 +17,17 @@ export const ProfileLinkTile: React.FC<ProfileLinkTileProps> = ({
   className,
   ...link
 }) => (
-  <Card
-    className={cx(
-      'group/hover hover:bg-muted/40 has-focus-visible:ring-ring/50 relative transition-colors has-focus-visible:ring-3',
-      className,
-    )}
-  >
-    <CardHeader className="flex flex-col gap-2">
-      <div className="flex items-center gap-2.5">
-        <IconWrapper
-          size="sm"
-          variant="muted"
-        >
-          {icon}
-        </IconWrapper>
-        <CardTitle className="font-semibold">
-          <h2>
-            <Link
-              {...link}
-              className="outline-none after:absolute after:inset-0"
-            >
-              {title}
-            </Link>
-          </h2>
-        </CardTitle>
-      </div>
-      <CardDescription className="text-sm">{description}</CardDescription>
-    </CardHeader>
-  </Card>
+  <ProfileTile
+    icon={icon}
+    description={description}
+    className={className}
+    action={
+      <Link
+        {...link}
+        className={profileTileActionClassName}
+      >
+        {title}
+      </Link>
+    }
+  />
 )
