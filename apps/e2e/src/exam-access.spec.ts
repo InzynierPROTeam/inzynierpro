@@ -16,12 +16,12 @@ test.describe('a path covering only the written exam', () => {
       .click()
 
     await expect(page).toHaveURL(/\/ustny/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Egzamin ustny' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Kategorie' })).toBeVisible()
   })
 
   test('keeps written study open', async ({ onboarded: { page } }) => {
     await page.goto('/nauka')
-    await expect(page.getByRole('heading', { level: 1, name: 'Kategorie' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Kategorie' })).toBeVisible()
   })
 })
 

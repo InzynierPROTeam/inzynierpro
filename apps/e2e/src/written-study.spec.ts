@@ -47,8 +47,8 @@ test('the start page leads to oral study', async ({ onboarded: { page } }) => {
     .getByRole('button', { name: 'Zacznij naukę' })
     .click()
 
-  await expect(page).toHaveURL(/\/ustny$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Egzamin ustny' })).toBeVisible()
+  await expect(page).toHaveURL(/\/ustny\/start$/)
+  await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki ustnej' })).toBeVisible()
 })
 
 test('a started session keeps its question and answer order and every entry point resumes it', async ({

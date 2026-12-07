@@ -17,9 +17,10 @@ test.describe('a path with seeded oral material', () => {
 
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Kontynuuj naukę',
-      'Powtórka ustna',
-      'Ulubione pytania ustne',
+      'Powtórka',
+      'Ulubione pytania',
       'Notatki',
+      'Kategorie',
       ...categories,
     ])
     await expect(page.getByText('Ukończone: 0 / 4 pytań')).toHaveCount(categories.length)

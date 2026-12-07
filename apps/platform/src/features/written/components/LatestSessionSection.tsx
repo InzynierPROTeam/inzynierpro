@@ -1,34 +1,11 @@
 import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
-import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { NotebookPen, Repeat, Star } from 'lucide-react'
-import type React from 'react'
+import { SectionCardHeader } from '~platform/components/SectionCardHeader'
 import { FavoritesLinkTileContent } from '~platform/features/favorites/components/FavoritesLinkTileContent'
 import { LatestSessionContent } from '~platform/features/learningSession/components/LatestSessionContent'
 import { MockExamTileContent } from '~platform/features/mockExam/components/MockExamTileContent'
 import { QuestionNotesLinkTileContent } from '~platform/features/questionNotes/components/QuestionNotesLinkTileContent'
 import { ReviewTileContent } from '~platform/features/reviews/components/ReviewTileContent'
-
-type SectionCardHeaderProps = {
-  icon?: React.ReactNode
-  title: string
-  inverted?: boolean
-}
-
-const SectionCardHeader: React.FC<SectionCardHeaderProps> = ({ icon, title, inverted }) => (
-  <CardHeader className="flex items-center gap-2.5">
-    {icon && (
-      <IconWrapper
-        size="sm"
-        variant={inverted === true ? 'primary-foreground-soft' : 'muted'}
-      >
-        {icon}
-      </IconWrapper>
-    )}
-    <CardTitle className="font-semibold">
-      <h2>{title}</h2>
-    </CardTitle>
-  </CardHeader>
-)
 
 export const LatestSessionSection = () => (
   <section
@@ -51,10 +28,7 @@ export const LatestSessionSection = () => (
           background="gradient-brand-blue-light"
           className="col-span-2 @max-3xl:col-span-full"
         >
-          <SectionCardHeader
-            title="Egzamin próbny"
-            inverted
-          />
+          <SectionCardHeader title="Egzamin próbny" />
           <MockExamTileContent />
         </Card>
       </div>

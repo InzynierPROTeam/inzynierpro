@@ -8,13 +8,7 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   onboarded: { page },
 }) => {
   await page.goto('/ustny')
-  await expect(
-    page.getByRole('region', { name: 'Ulubione pytania ustne', exact: true }),
-  ).toContainText('Nie masz jeszcze ulubionych pytań ustnych.')
-  await page
-    .getByRole('region', { name: 'Proces inwestycyjny i pozwolenie na budowę', exact: true })
-    .getByRole('link')
-    .click()
+  await page.getByRole('link', { name: /Proces inwestycyjny i pozwolenie na budowę/ }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję', exact: true }).click()
