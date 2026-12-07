@@ -14,7 +14,8 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { RankingList } from './RankingList'
+import { RankingListEntries } from './RankingList'
+import { ViewerSummary } from './RankingViewerSummary'
 
 let root: Root
 let container: HTMLDivElement
@@ -48,7 +49,17 @@ const entry = (
 })
 
 const renderRanking = async (ranking: Ranking) => {
-  const rootRoute = createRootRoute({ component: () => <RankingList ranking={ranking} /> })
+  const rootRoute = createRootRoute({
+    component: () => (
+      <>
+        <ViewerSummary viewer={ranking.viewer} />
+        <ol aria-label="Ranking">
+          <RankingListEntries ranking={ranking} />
+        </ol>
+      </>
+    ),
+  })
+
   const profile = createRoute({ getParentRoute: () => rootRoute, path: 'uzytkownik/$userId' })
 
   const router = createRouter({
@@ -62,8 +73,8 @@ const renderRanking = async (ranking: Ranking) => {
 
 const summary = () => container.querySelector('section[aria-label="Twój wynik"]')?.textContent
 
-const rowsOf = (label: string) =>
-  [...container.querySelectorAll(`ol[aria-label="${label}"] > li`)].map(row => ({
+const rows = () =>
+  [...container.querySelectorAll('ol[aria-label="Ranking"] > li:not([aria-hidden])')].map(row => ({
     text: row.textContent,
     link: row.querySelector('a')?.getAttribute('href') ?? null,
     own: row.getAttribute('aria-current') === 'true',
@@ -76,12 +87,11 @@ test('rows link to visible profiles only and mark the viewer inside the top', as
 
   await renderRanking({ entries: [visible, hidden, own], viewer: own })
 
-  expect(rowsOf('Ranking')).toEqual([
+  expect(rows()).toEqual([
     { text: '1.Anna Nowak640 cegiełek', link: `/uzytkownik/${visible.userId}`, own: false },
     { text: '2.Piotr Wiśniewski410 cegiełek', link: null, own: false },
     { text: '3.Jan Kowalski (Ty)120 cegiełek', link: `/uzytkownik/${own.userId}`, own: true },
   ])
-  expect(rowsOf('Twoje miejsce')).toEqual([])
   expect(summary()).toBe('Twoje miejsce: 3.120 cegiełek')
   expect(
     [...container.querySelectorAll('ol[aria-label="Ranking"] > li')].map(
@@ -90,12 +100,17 @@ test('rows link to visible profiles only and mark the viewer inside the top', as
   ).toEqual([false, true, false])
 })
 
-test('the viewer outside the top gets their position above the list and a row after it', async () => {
+test('the viewer outside the top gets their position above the list and a row after a gap', async () => {
   const own = entry(101, 'Jan Kowalski', 3)
 
   await renderRanking({ entries: [entry(1, 'Anna Nowak', 640)], viewer: own })
 
-  expect(rowsOf('Twoje miejsce')).toEqual([
+  expect(rows()).toEqual([
+    {
+      text: '1.Anna Nowak640 cegiełek',
+      link: expect.stringMatching(/^\/uzytkownik\//),
+      own: false,
+    },
     { text: '101.Jan Kowalski (Ty)3 cegiełki', link: `/uzytkownik/${own.userId}`, own: true },
   ])
   expect(summary()).toBe('Twoje miejsce: 101.3 cegiełki')
@@ -105,5 +120,5 @@ test('a viewer without XP is invited to earn points', async () => {
   await renderRanking({ entries: [entry(1, 'Anna Nowak', 640)], viewer: null })
 
   expect(summary()).toContain('Nie masz jeszcze cegiełek w tym okresie')
-  expect(rowsOf('Twoje miejsce')).toEqual([])
+  expect(rows().map(row => row.own)).toEqual([false])
 })

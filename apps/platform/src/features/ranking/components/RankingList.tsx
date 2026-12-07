@@ -1,164 +1,152 @@
-import type {
-  Ranking,
-  RankingEntry as RankingEntryData,
-} from '@inzpro/api-contracts/modules/rankings/responses'
+import type { Ranking } from '@inzpro/api-contracts/modules/rankings/responses'
+import {
+  examSessionRankingQueryOptions,
+  periodRankingQueryOptions,
+} from '@inzpro/queries/modules/rankings/queries'
+import { Button } from '@inzpro/ui/components/button'
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
-import { Link } from '@tanstack/react-router'
-import { EllipsisVertical, EyeOff, Trophy } from 'lucide-react'
+import { ItemGroup } from '@inzpro/ui/components/item'
+import { CircleAlert, EllipsisVertical, Trophy } from 'lucide-react'
 import type React from 'react'
-import { cx } from 'tailwind-variants'
-import { UserAvatar } from '~platform/components/UserAvatar'
-import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { apiHttpClient } from '~platform/lib/api-client'
 
-type RankingEntryProps = { entry: RankingEntryData; own: boolean }
+import { rankingPeriodOf, rankingRouteApi } from '../utils'
+import { defaultRankingPeriodOption, examSessionOption } from '../validation'
+import { RankingEntryItem, RankingEntryItemSkeleton } from './RankingEntryItem'
 
-const RankingEntry: React.FC<RankingEntryProps> = ({ entry, own }) => (
-  <Item
-    render={<li />}
-    size="xs"
-    variant="muted-soft"
-    aria-current={own ? 'true' : undefined}
-    className={cx(own && 'bg-primary/10')}
+export const RankingList = () => (
+  <ItemGroup
+    render={<ol />}
+    aria-label="Ranking"
   >
-    <ItemMedia className="text-muted-foreground w-8 justify-end text-sm font-medium tabular-nums">
-      {entry.position}.
-    </ItemMedia>
-    <ItemMedia>
-      <UserAvatar user={{ id: entry.userId, name: entry.name, image: entry.image }} />
-    </ItemMedia>
-    <ItemContent>
-      <ItemTitle className="block truncate">
-        {entry.profileVisible ? (
-          <Link
-            to="/uzytkownik/$userId"
-            params={{ userId: entry.userId }}
-            className="hover:underline"
-          >
-            {entry.name}
-          </Link>
-        ) : (
-          <>
-            {entry.name}
-            <EyeOff
-              role="img"
-              aria-label="Profil prywatny"
-              className="text-muted-foreground ml-1 inline size-3"
-            />
-          </>
-        )}
-        {own && <span className="text-muted-foreground font-normal"> (Ty)</span>}
-      </ItemTitle>
-    </ItemContent>
-    <ItemActions className="text-sm font-semibold">
-      <BricksAmount amount={entry.xp} />
-    </ItemActions>
-  </Item>
+    <SuspenseQueryWrapper
+      fallback={<RankingListSkeleton />}
+      errorFallback={({ reset }) => <RankingListError reset={reset} />}
+    >
+      <RankingListContent />
+    </SuspenseQueryWrapper>
+  </ItemGroup>
 )
 
-type ViewerSummaryProps = { viewer: RankingEntryData | null }
+const RankingListContent = () => {
+  const {
+    session: { user },
+    selectedPath: { goal },
+  } = onboardedRouteApi.useRouteContext()
 
-const ViewerSummary: React.FC<ViewerSummaryProps> = ({ viewer }) => (
-  <Item
-    render={<section />}
-    aria-label="Twój wynik"
-    variant="muted"
-  >
-    <ItemMedia>
-      <IconWrapper
-        variant="background"
-        size="sm"
-      >
-        <Trophy />
-      </IconWrapper>
-    </ItemMedia>
-    {viewer === null ? (
-      <ItemContent className="gap-1">
-        <ItemTitle>Nie masz jeszcze cegiełek w tym okresie</ItemTitle>
-        <ItemDescription>Zbieraj cegiełki za naukę, aby pojawić się w rankingu.</ItemDescription>
-      </ItemContent>
-    ) : (
-      <ItemContent className="gap-1">
-        <ItemTitle>Twoje miejsce: {viewer.position}.</ItemTitle>
-        <ItemDescription>
-          <BricksAmount amount={viewer.xp} />
-        </ItemDescription>
-      </ItemContent>
-    )}
-  </Item>
-)
+  const { okres = defaultRankingPeriodOption } = rankingRouteApi.useSearch()
 
-type RankingListProps = { ranking: Ranking }
+  return okres === examSessionOption ? (
+    <SuspenseQuery
+      options={examSessionRankingQueryOptions(apiHttpClient, user.id, {
+        params: { examSessionId: goal.examSessionId },
+      })}
+      isDataEmpty={ranking => ranking.entries.length === 0}
+      noDataFallback={<RankingListEmpty />}
+    >
+      {ranking => <RankingListEntries ranking={ranking} />}
+    </SuspenseQuery>
+  ) : (
+    <SuspenseQuery
+      options={periodRankingQueryOptions(apiHttpClient, user.id, {
+        params: { period: rankingPeriodOf[okres] },
+      })}
+      isDataEmpty={ranking => ranking.entries.length === 0}
+      noDataFallback={<RankingListEmpty />}
+    >
+      {ranking => <RankingListEntries ranking={ranking} />}
+    </SuspenseQuery>
+  )
+}
 
-export const RankingList: React.FC<RankingListProps> = ({ ranking: { entries, viewer } }) => {
-  if (entries.length === 0) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia>
-            <IconWrapper>
-              <Trophy />
-            </IconWrapper>
-          </EmptyMedia>
-          <EmptyTitle>Ranking jest jeszcze pusty</EmptyTitle>
-          <EmptyDescription>Nikt nie zebrał jeszcze cegiełek w tym okresie.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    )
-  }
+type RankingListEntriesProps = { ranking: Ranking }
 
+export const RankingListEntries: React.FC<RankingListEntriesProps> = ({
+  ranking: { entries, viewer },
+}) => {
   const ownEntryOutsideTop =
     viewer !== null && !entries.some(entry => entry.userId === viewer.userId) ? viewer : null
 
   return (
-    <div className="flex flex-col gap-4">
-      <ViewerSummary viewer={viewer} />
-      <ItemGroup
-        render={<ol />}
-        aria-label="Ranking"
-        className="gap-2"
-      >
-        {entries.map(entry => (
-          <RankingEntry
-            key={entry.userId}
-            entry={entry}
-            own={entry.userId === viewer?.userId}
-          />
-        ))}
-      </ItemGroup>
+    <>
+      {entries.map(entry => (
+        <RankingEntryItem
+          key={entry.userId}
+          entry={entry}
+          own={entry.userId === viewer?.userId}
+        />
+      ))}
       {ownEntryOutsideTop !== null && (
         <>
-          <EllipsisVertical
+          <li
             aria-hidden
-            className="text-muted-foreground mx-auto size-5"
-          />
-          <ItemGroup
-            render={<ol />}
-            aria-label="Twoje miejsce"
-            className="gap-2"
+            className="flex justify-center"
           >
-            <RankingEntry
-              entry={ownEntryOutsideTop}
-              own
-            />
-          </ItemGroup>
+            <EllipsisVertical className="text-muted-foreground size-5" />
+          </li>
+          <RankingEntryItem
+            entry={ownEntryOutsideTop}
+            own
+          />
         </>
       )}
-    </div>
+    </>
   )
 }
+
+const RankingListSkeleton = () => (
+  <>
+    <RankingEntryItemSkeleton />
+    <RankingEntryItemSkeleton />
+    <RankingEntryItemSkeleton />
+    <RankingEntryItemSkeleton />
+    <RankingEntryItemSkeleton />
+  </>
+)
+
+const RankingListEmpty = () => (
+  <li>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <Trophy />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Ranking jest jeszcze pusty</EmptyTitle>
+        <EmptyDescription>Nikt nie zebrał jeszcze cegiełek w tym okresie.</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  </li>
+)
+
+type RankingListErrorProps = { reset: () => void }
+
+const RankingListError: React.FC<RankingListErrorProps> = ({ reset }) => (
+  <li>
+    <Empty role="alert">
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <CircleAlert />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Nie udało się wczytać rankingu</EmptyTitle>
+        <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={reset}>Spróbuj ponownie</Button>
+      </EmptyContent>
+    </Empty>
+  </li>
+)
