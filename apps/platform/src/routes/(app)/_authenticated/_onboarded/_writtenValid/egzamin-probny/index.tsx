@@ -1,4 +1,7 @@
-import { mockExamHistoryInfiniteQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
+import {
+  latestMockExamAttemptQueryOptions,
+  mockExamHistoryInfiniteQueryOptions,
+} from '@inzpro/queries/modules/mock-exams/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { seo } from '~platform/config/app'
@@ -9,14 +12,19 @@ export const Route = createFileRoute(
   '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/',
 )({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
-    void queryClient
-      .infiniteQuery(
+    const params = { qualificationPathId: selectedPath.id }
+
+    void Promise.all([
+      queryClient.query(
+        latestMockExamAttemptQueryOptions(apiHttpClient, session.user.id, { params }),
+      ),
+      queryClient.infiniteQuery(
         mockExamHistoryInfiniteQueryOptions(apiHttpClient, session.user.id, {
-          params: { qualificationPathId: selectedPath.id },
+          params,
           query: {},
         }),
-      )
-      .catch(constVoid)
+      ),
+    ]).catch(constVoid)
   },
   staticData: { backLabel: 'Egzamin próbny' },
   component: MockExamPage,

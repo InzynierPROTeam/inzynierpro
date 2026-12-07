@@ -83,7 +83,11 @@ const AttemptHeaderContent: React.FC<AttemptHeaderContentProps> = ({ attempt }) 
           <PauseAttemptButton />
         </div>
       )}
-      {attempt.status === 'paused' && <PausedAttemptTimer attempt={attempt} />}
+      {attempt.status === 'paused' && (
+        <div className="flex justify-center">
+          <PausedAttemptTimer attempt={attempt} />
+        </div>
+      )}
       <p className="text-muted-foreground text-center text-sm">
         Czas: {attempt.durationMinutes} min • Próg zaliczenia: {attempt.passThreshold} z {total}
       </p>

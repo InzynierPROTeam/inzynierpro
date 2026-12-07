@@ -1,5 +1,5 @@
 import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
-import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
+import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { formatDuration, getRemainingDuration } from '@inzpro/utils/date'
 import { useQueryClient } from '@tanstack/react-query'
 import { Duration } from 'effect'
@@ -7,7 +7,6 @@ import { Pause, Timer } from 'lucide-react'
 import type React from 'react'
 import { Countdown } from '~platform/components/Countdown'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 type AttemptTimerProps = { attempt: MockExamAttempt }
 
@@ -20,17 +19,13 @@ export const AttemptTimer: React.FC<AttemptTimerProps> = ({ attempt }) => {
   const client = useQueryClient()
 
   const refreshAttempt = () =>
-    void client.invalidateQueries(
-      mockExamAttemptQueryOptions(apiHttpClient, user.id, {
-        params: { qualificationPathId: selectedPath.id, attemptId: attempt.id },
-      }),
-    )
+    void client.invalidateQueries({ queryKey: mockExamKeys.path(user.id, selectedPath.id) })
 
   return (
     <p
       role="timer"
       aria-label="Pozostały czas"
-      className="flex items-center justify-center gap-1.5 font-medium tabular-nums"
+      className="flex items-center gap-1.5 font-medium tabular-nums"
     >
       <Timer
         aria-hidden
@@ -48,7 +43,7 @@ export const PausedAttemptTimer: React.FC<AttemptTimerProps> = ({ attempt }) => 
   <p
     role="timer"
     aria-label="Pozostały czas, wstrzymany"
-    className="text-muted-foreground flex items-center justify-center gap-1.5 font-medium tabular-nums"
+    className="text-muted-foreground flex items-center gap-1.5 font-medium tabular-nums"
   >
     <Pause
       aria-hidden

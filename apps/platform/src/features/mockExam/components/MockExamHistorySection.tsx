@@ -1,12 +1,23 @@
-import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { mockExamHistoryInfiniteQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
-import { Card, CardContent, CardHeader, CardTitle } from '@inzpro/ui/components/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@inzpro/ui/components/empty'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { formatDateTime } from '@inzpro/utils/date'
-import { formatDuration } from '@inzpro/utils/date'
-import { Link } from '@tanstack/react-router'
-import { Duration } from 'effect'
+import { Button } from '@inzpro/ui/components/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@inzpro/ui/components/empty'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
+import { ItemGroup } from '@inzpro/ui/components/item'
+import {
+  SectionHeader,
+  SectionHeaderContent,
+  SectionHeaderDescription,
+  SectionHeaderTitle,
+} from '@inzpro/ui/components/section-header'
+import { CircleAlert, ClipboardList } from 'lucide-react'
+import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
   SuspenseInfiniteQuery,
@@ -15,96 +26,112 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-export const MockExamHistorySection = () => {
+import { MockExamAttemptItem, MockExamAttemptItemSkeleton } from './MockExamAttemptItem'
+
+export const MockExamHistorySection = () => (
+  <section
+    aria-labelledby="mock-exam-history-title"
+    className="app-layout-section @container gap-6"
+  >
+    <SectionHeader size="sm">
+      <SectionHeaderContent>
+        <SectionHeaderTitle
+          id="mock-exam-history-title"
+          render={<h2 />}
+        >
+          Historia podejść
+        </SectionHeaderTitle>
+        <SectionHeaderDescription>
+          Wszystkie Twoje podejścia do egzaminu próbnego, od najnowszego. Otwórz podejście, aby
+          zobaczyć jego podsumowanie.
+        </SectionHeaderDescription>
+      </SectionHeaderContent>
+    </SectionHeader>
+    <ItemGroup>
+      <SuspenseQueryWrapper
+        fallback={<MockExamHistorySkeleton />}
+        errorFallback={({ reset }) => <MockExamHistoryError reset={reset} />}
+      >
+        <MockExamHistoryList />
+      </SuspenseQueryWrapper>
+    </ItemGroup>
+  </section>
+)
+
+const MockExamHistoryList = () => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <section className="app-layout-section">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Historia podejść</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <SuspenseQueryWrapper fallback={<Skeleton className="h-32" />}>
-            <SuspenseInfiniteQuery
-              options={mockExamHistoryInfiniteQueryOptions(apiHttpClient, user.id, {
-                params: { qualificationPathId: selectedPath.id },
-                query: {},
-              })}
-              isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-              noDataFallback={
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyTitle>Brak podejść do egzaminu</EmptyTitle>
-                    <EmptyDescription>
-                      Nie masz jeszcze podejść do egzaminu na tej ścieżce.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              }
-            >
-              {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
-                <div className="flex flex-col gap-4">
-                  {data.pages
-                    .flatMap(page => page.data)
-                    .map(attempt => (
-                      <div
-                        key={attempt.id}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4"
-                      >
-                        <div className="flex flex-col gap-1">
-                          <span className="font-medium">{formatDateTime(attempt.startedAt)}</span>
-                          <p className="text-muted-foreground text-sm">
-                            {attempt.result === null
-                              ? attempt.status === 'abandoned'
-                                ? 'Porzucony'
-                                : 'W trakcie'
-                              : `${attempt.result.correct} poprawnych · ${attempt.result.percent}% · ${attempt.result.passed === null ? 'Wynik niepełny' : attempt.result.passed ? 'Zaliczony' : 'Niezaliczony'}`}
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            Przerwy: {attempt.pauseCount} ·{' '}
-                            {formatDuration(Duration.seconds(attempt.pauseSeconds))}
-                          </p>
-                        </div>
-                        {attempt.status === 'finished' ? (
-                          <Link
-                            className="text-primary text-sm underline-offset-4 hover:underline"
-                            to="/egzamin-probny/podejscie/$attemptId/podsumowanie"
-                            params={{ attemptId: attempt.id }}
-                            aria-label={`Zobacz podsumowanie z ${formatDateTime(attempt.startedAt)}`}
-                          >
-                            Zobacz podsumowanie
-                          </Link>
-                        ) : attempt.status === 'in-progress' || attempt.status === 'paused' ? (
-                          <Link
-                            to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
-                            params={{
-                              attemptId: attempt.id,
-                              questionNumber: AttemptQuestionPosition.make(1),
-                            }}
-                          >
-                            Wróć do egzaminu
-                          </Link>
-                        ) : null}
-                      </div>
-                    ))}
-                  <InfiniteQueryFooter
-                    hasNextPage={hasNextPage}
-                    isFetchingNextPage={isFetchingNextPage}
-                    isFetchNextPageError={isFetchNextPageError}
-                    fetchNextPage={fetchNextPage}
-                  />
-                </div>
-              )}
-            </SuspenseInfiniteQuery>
-          </SuspenseQueryWrapper>
-        </CardContent>
-      </Card>
-    </section>
+    <SuspenseInfiniteQuery
+      options={mockExamHistoryInfiniteQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: {},
+      })}
+      isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+      noDataFallback={<MockExamHistoryEmpty />}
+    >
+      {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
+        <>
+          {data.pages
+            .flatMap(page => page.data)
+            .map(attempt => (
+              <MockExamAttemptItem
+                key={attempt.id}
+                attempt={attempt}
+              />
+            ))}
+          <InfiniteQueryFooter
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
+        </>
+      )}
+    </SuspenseInfiniteQuery>
   )
 }
+
+const MockExamHistorySkeleton = () => (
+  <>
+    <MockExamAttemptItemSkeleton />
+    <MockExamAttemptItemSkeleton />
+    <MockExamAttemptItemSkeleton />
+  </>
+)
+
+const MockExamHistoryEmpty = () => (
+  <Empty>
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <ClipboardList />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Brak podejść do egzaminu</EmptyTitle>
+      <EmptyDescription>Nie masz jeszcze podejść do egzaminu na tej ścieżce.</EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+)
+
+type MockExamHistoryErrorProps = { reset: () => void }
+
+const MockExamHistoryError: React.FC<MockExamHistoryErrorProps> = ({ reset }) => (
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać historii</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
+)

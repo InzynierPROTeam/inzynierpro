@@ -60,6 +60,7 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
     correct: 1,
     incorrect: 1,
     unanswered: 1,
+    scored: 2,
     percent: 50,
     passed: null,
     activeSeconds: 60,
@@ -222,7 +223,8 @@ it('shows an incomplete result in attempt history without pass or fail', async (
     },
   )
   await renderRoute(MockExamHistorySection)
-  expect(container.textContent).toContain('1 poprawnych · 50% · Wynik niepełny')
-  expect(container.textContent).not.toMatch(/Zaliczony|Niezaliczony/)
-  expect(container.querySelector('a')?.textContent).toBe('Zobacz podsumowanie')
+  expect(container.textContent).toContain('Wynik niepełny')
+  expect(container.textContent).toContain('50%, poprawnych 1/2')
+  expect(container.textContent).not.toMatch(/Zdany|Niezdany/)
+  expect(container.querySelector('a')?.getAttribute('href')).toContain('/podsumowanie')
 })

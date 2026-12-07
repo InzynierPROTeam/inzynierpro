@@ -18,3 +18,6 @@ export const unavailableMessages = {
 export const attemptSummaryRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie',
 )
+
+export const examVerdictLabel = (passed: boolean | null) =>
+  passed === null ? 'Wynik niepełny' : passed ? 'Zdany' : 'Niezdany'
