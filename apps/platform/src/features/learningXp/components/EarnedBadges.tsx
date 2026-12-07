@@ -8,40 +8,82 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@inzpro/ui/components/item'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
 import { Award } from 'lucide-react'
+import type React from 'react'
 
 import { badgeNames } from '../config/badges'
 
-type EarnedBadgesProps = {
-  readonly badges: ReadonlyArray<Pick<EarnedBadge, 'code'> & Partial<Pick<EarnedBadge, 'earnedAt'>>>
-}
+type Badge = Pick<EarnedBadge, 'code'> & Partial<Pick<EarnedBadge, 'earnedAt'>>
 
-export const EarnedBadges = ({ badges }: EarnedBadgesProps) => (
-  <ItemGroup aria-label="Zdobyte odznaki">
+type EarnedBadgesProps = { readonly badges: ReadonlyArray<Badge> }
+
+export const EarnedBadges: React.FC<EarnedBadgesProps> = ({ badges }) => (
+  <EarnedBadgeList>
     {badges.map(badge => (
-      <Item
+      <EarnedBadgeItem
         key={badge.code}
-        variant="background-soft"
-        role="listitem"
-      >
-        <ItemMedia>
-          <IconWrapper
-            variant="background"
-            size="sm"
-          >
-            <Award />
-          </IconWrapper>
-        </ItemMedia>
-        <ItemContent className="gap-1">
-          <ItemTitle>{badgeNames[badge.code]}</ItemTitle>
-          {badge.earnedAt && (
-            <ItemDescription className="text-xs">
-              Zdobyta {formatDate(badge.earnedAt)}
-            </ItemDescription>
-          )}
-        </ItemContent>
-      </Item>
+        badge={badge}
+      />
     ))}
+  </EarnedBadgeList>
+)
+
+type EarnedBadgeListProps = { children: React.ReactNode }
+
+export const EarnedBadgeList: React.FC<EarnedBadgeListProps> = ({ children }) => (
+  <ItemGroup
+    render={<ul />}
+    aria-label="Zdobyte odznaki"
+  >
+    {children}
   </ItemGroup>
+)
+
+type EarnedBadgeItemProps = { badge: Badge }
+
+const EarnedBadgeItem: React.FC<EarnedBadgeItemProps> = ({ badge }) => (
+  <li>
+    <Item variant="background-soft">
+      <ItemMedia>
+        <IconWrapper
+          variant="background"
+          size="sm"
+        >
+          <Award />
+        </IconWrapper>
+      </ItemMedia>
+      <ItemContent className="gap-1">
+        <ItemTitle>{badgeNames[badge.code]}</ItemTitle>
+        {badge.earnedAt && (
+          <ItemDescription className="text-xs">
+            Zdobyta {formatDate(badge.earnedAt)}
+          </ItemDescription>
+        )}
+      </ItemContent>
+    </Item>
+  </li>
+)
+
+export const EarnedBadgeItemSkeleton = () => (
+  <li aria-hidden>
+    <Item variant="background-soft">
+      <ItemMedia>
+        <IconWrapper
+          variant="background"
+          size="sm"
+        >
+          <Award className="animate-pulse" />
+        </IconWrapper>
+      </ItemMedia>
+      <ItemContent className="gap-1">
+        <TextSkeleton
+          size="sm"
+          leading="snug"
+          className="w-32"
+        />
+      </ItemContent>
+    </Item>
+  </li>
 )

@@ -16,7 +16,7 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { PublicProfileSection } from './PublicProfileSection'
+import { PublicProfilePage } from './PublicProfilePage'
 
 const viewerId = UserId.make('10000000-0000-4000-8000-000000000001')
 const ownerId = UserId.make('10000000-0000-4000-8000-000000000002')
@@ -106,7 +106,7 @@ const renderPublicProfile = async () => {
   const profile = createRoute({
     getParentRoute: () => authenticated,
     path: 'uzytkownik/$userId',
-    component: PublicProfileSection,
+    component: PublicProfilePage,
   })
 
   const ownProfile = createRoute({ getParentRoute: () => authenticated, path: 'profil' })
@@ -153,4 +153,5 @@ test('a hidden or missing profile shows that it is unavailable', async () => {
 
   await vi.waitFor(() => expect(container.textContent).toContain('Profil jest niedostępny'))
   expect(container.querySelector('[role="alert"]')).toBeNull()
+  expect(container.querySelector('h2')).toBeNull()
 })

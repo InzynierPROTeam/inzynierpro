@@ -20,7 +20,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { publicProfileRouteApi } from '../utils'
-import { PublicProfile } from './PublicProfile'
+import { PublicProfile, PublicProfileSkeleton } from './PublicProfile'
 
 export const PublicProfileSection = () => {
   const {
@@ -33,6 +33,7 @@ export const PublicProfileSection = () => {
     <section className="app-layout-section gap-8">
       <BackLink fallback={{ to: '/profil' }} />
       <SuspenseQueryWrapper
+        fallback={<PublicProfileSkeleton />}
         errorFallback={props =>
           Schema.is(ProfileNotFound)(props.error) ? (
             <ProfileUnavailable />
