@@ -34,10 +34,13 @@ export const ReferenceDocumentItem: React.FC<ReferenceDocumentItemProps> = ({ do
       <ItemTitle>
         <h2>{document.title}</h2>
       </ItemTitle>
-      <ItemDescription>{document.editionLabel}</ItemDescription>
+      <ItemDescription className="text-xs">{document.editionLabel}</ItemDescription>
     </ItemContent>
     <ItemActions>
-      <ChevronRight aria-hidden="true" />
+      <ChevronRight
+        aria-hidden="true"
+        className="size-4 transition-transform group-hover/item:translate-x-0.5"
+      />
     </ItemActions>
   </Item>
 )
