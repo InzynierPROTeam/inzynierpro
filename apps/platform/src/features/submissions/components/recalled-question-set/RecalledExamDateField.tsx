@@ -1,7 +1,6 @@
 import { POLAND_TIME_ZONE } from '@inzpro/config/localization'
-import { Button } from '@inzpro/ui/components/button'
 import { DatePicker } from '@inzpro/ui/components/date-picker'
-import { Field, FieldDescription, FieldLabel } from '@inzpro/ui/components/field'
+import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import {
   addWarsawDays,
   getCurrentDate,
@@ -25,31 +24,16 @@ export const RecalledExamDateField: React.FC<RecalledExamDateFieldProps> = ({ fo
     {field => (
       <Field>
         <FieldLabel htmlFor="recalled-set-date">Data egzaminu</FieldLabel>
-        <div className="flex gap-2">
-          <DatePicker
-            id="recalled-set-date"
-            placeholder="Nie znam daty"
-            timeZone={POLAND_TIME_ZONE}
-            value={field.state.value === null ? null : toPickerDate(field.state.value)}
-            onChange={date => field.handleChange(pickedDayToUtcIsoDateTime(date))}
-            startMonth={firstPickerDay}
-            endMonth={lastPickerDay}
-            disabled={disabled}
-          />
-          {field.state.value !== null && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => field.handleChange(null)}
-              disabled={disabled}
-            >
-              Wyczyść datę
-            </Button>
-          )}
-        </div>
-        <FieldDescription>
-          Zmiany dotyczą tylko tego zgłoszenia. Twoje ustawienia ścieżki pozostaną bez zmian.
-        </FieldDescription>
+        <DatePicker
+          id="recalled-set-date"
+          placeholder="Nie znam daty"
+          timeZone={POLAND_TIME_ZONE}
+          value={field.state.value === null ? null : toPickerDate(field.state.value)}
+          onChange={date => field.handleChange(pickedDayToUtcIsoDateTime(date))}
+          startMonth={firstPickerDay}
+          endMonth={lastPickerDay}
+          disabled={disabled}
+        />
       </Field>
     )}
   </form.Field>

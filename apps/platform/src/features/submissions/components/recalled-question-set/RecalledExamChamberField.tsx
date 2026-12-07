@@ -1,5 +1,8 @@
 import type { DistrictChamber } from '@inzpro/api-contracts/modules/exam-calendar/responses'
-import { Field, FieldLabel } from '@inzpro/ui/components/field'
+import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
+import { maximumPageLimit, PageLimit } from '@inzpro/domain/common/pagination'
+import { districtChambersQueryOptions } from '@inzpro/queries/modules/exam-calendar/queries'
+import { Field, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import {
   Select,
   SelectContent,
@@ -7,17 +10,55 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@inzpro/ui/components/select'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
 import type React from 'react'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
+import { apiHttpClient } from '~platform/lib/api-client'
 
 import type { RecalledQuestionSetFormApi } from '../../hooks/useRecalledQuestionSetForm'
 
 type RecalledExamChamberFieldProps = {
   form: RecalledQuestionSetFormApi
-  chambers: ReadonlyArray<DistrictChamber>
+  generalChamberId: UserQualificationPath['generalChamberId']
   disabled: boolean
 }
 
 export const RecalledExamChamberField: React.FC<RecalledExamChamberFieldProps> = ({
+  form,
+  generalChamberId,
+  disabled,
+}) => (
+  <Field>
+    <FieldLabel htmlFor="recalled-set-chamber">Izba okręgowa</FieldLabel>
+    <SuspenseQueryWrapper
+      fallback={<Skeleton className="h-9 rounded-3xl" />}
+      errorFallback={() => <FieldError>Nie udało się wczytać izb.</FieldError>}
+    >
+      <SuspenseQuery
+        options={districtChambersQueryOptions(apiHttpClient, {
+          query: { generalChamberId, limit: PageLimit.make(maximumPageLimit) },
+        })}
+        isDataEmpty={() => false}
+      >
+        {chambers => (
+          <RecalledExamChamberSelect
+            form={form}
+            chambers={chambers.data}
+            disabled={disabled}
+          />
+        )}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
+  </Field>
+)
+
+type RecalledExamChamberSelectProps = {
+  form: RecalledQuestionSetFormApi
+  chambers: ReadonlyArray<DistrictChamber>
+  disabled: boolean
+}
+
+const RecalledExamChamberSelect: React.FC<RecalledExamChamberSelectProps> = ({
   form,
   chambers,
   disabled,
@@ -30,32 +71,29 @@ export const RecalledExamChamberField: React.FC<RecalledExamChamberFieldProps> =
   return (
     <form.Field name="districtChamberId">
       {field => (
-        <Field>
-          <FieldLabel htmlFor="recalled-set-chamber">Izba okręgowa</FieldLabel>
-          <Select
-            items={items}
-            value={field.state.value}
-            onValueChange={field.handleChange}
-            disabled={disabled}
+        <Select
+          items={items}
+          value={field.state.value}
+          onValueChange={field.handleChange}
+          disabled={disabled}
+        >
+          <SelectTrigger
+            id="recalled-set-chamber"
+            className="w-full"
           >
-            <SelectTrigger
-              id="recalled-set-chamber"
-              className="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map(item => (
-                <SelectItem
-                  key={item.value ?? 'none'}
-                  value={item.value}
-                >
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map(item => (
+              <SelectItem
+                key={item.value ?? 'none'}
+                value={item.value}
+              >
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )}
     </form.Field>
   )

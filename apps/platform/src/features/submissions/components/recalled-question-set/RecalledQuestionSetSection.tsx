@@ -2,7 +2,6 @@ import { PageLimit } from '@inzpro/domain/common/pagination'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { pathsQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { Card, CardContent } from '@inzpro/ui/components/card'
 import {
   Empty,
   EmptyContent,
@@ -64,15 +63,11 @@ export const RecalledQuestionSetSection = () => {
 
             return (
               initialPath !== undefined && (
-                <Card>
-                  <CardContent>
-                    <RecalledQuestionSetForm
-                      paths={activePaths}
-                      initialPath={initialPath}
-                      onDone={() => void navigate({ to: '/profil/zgloszenia' })}
-                    />
-                  </CardContent>
-                </Card>
+                <RecalledQuestionSetForm
+                  paths={activePaths}
+                  initialPath={initialPath}
+                  onDone={() => void navigate({ to: '/profil/zgloszenia' })}
+                />
               )
             )
           }}

@@ -61,7 +61,7 @@ test('after the written exam a learner reports an error, fills part of the surve
   const recalled = page.getByRole('dialog', { name: 'Pytania z Twojego egzaminu' })
   await expect(recalled.getByRole('radio', { name: 'Egzamin pisemny' })).toBeChecked()
   await recalled
-    .getByRole('textbox', { name: 'Treść pytania 1' })
+    .getByRole('textbox', { name: 'Treść pytania' })
     .fill('Jaka jest minimalna szerokość użytkowa schodów w budynku mieszkalnym?')
   await recalled.getByRole('radio', { name: 'Pamiętam sens' }).click()
   await recalled.getByRole('button', { name: 'Wyślij pytania' }).click()

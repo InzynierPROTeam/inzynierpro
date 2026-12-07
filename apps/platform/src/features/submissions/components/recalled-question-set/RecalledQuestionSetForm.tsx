@@ -1,27 +1,18 @@
 import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
-import { maximumPageLimit, PageLimit } from '@inzpro/domain/common/pagination'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
-import { districtChambersQueryOptions } from '@inzpro/queries/modules/exam-calendar/queries'
-import { goalHistoryInfiniteQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { FieldDescription, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
 import { useSelector } from '@tanstack/react-form'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
-import {
-  SuspenseInfiniteQuery,
-  SuspenseQuery,
-  SuspenseQueryWrapper,
-} from '~platform/components/SuspenseQueryBoundary'
-import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useRecalledQuestionSetForm } from '../../hooks/useRecalledQuestionSetForm'
-import { defaultRecalledExamPart, recalledExamSessionChoices } from '../../utils'
+import { defaultRecalledExamPart } from '../../utils'
 import { RecalledExamChamberField } from './RecalledExamChamberField'
 import { RecalledExamDateField } from './RecalledExamDateField'
+import { RecalledExamPartField } from './RecalledExamPartField'
 import { RecalledExamPathField } from './RecalledExamPathField'
-import { RecalledExamSessionFields } from './RecalledExamSessionFields'
+import { RecalledExamSessionField } from './RecalledExamSessionField'
 import { RecalledQuestionsField } from './RecalledQuestionsField'
 
 type RecalledQuestionSetFormProps = {
@@ -37,10 +28,6 @@ export const RecalledQuestionSetForm: React.FC<RecalledQuestionSetFormProps> = (
   initialExamPart = defaultRecalledExamPart(initialPath.accessScope),
   onDone,
 }) => {
-  const {
-    session: { user },
-  } = authenticatedRouteApi.useRouteContext()
-
   const form = useRecalledQuestionSetForm(initialPath, initialExamPart, onDone)
   const pathId = useSelector(form.store, state => state.values.qualificationPathId)
   const isSubmitting = useSelector(form.store, state => state.isSubmitting)
@@ -55,7 +42,7 @@ export const RecalledQuestionSetForm: React.FC<RecalledQuestionSetFormProps> = (
 
   return (
     <form
-      className="flex flex-col gap-6"
+      className="@container flex flex-col gap-12"
       onSubmit={submit}
       noValidate
     >
@@ -66,50 +53,40 @@ export const RecalledQuestionSetForm: React.FC<RecalledQuestionSetFormProps> = (
           disabled={isSubmitting}
         />
       )}
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-64" />}>
-        <SuspenseInfiniteQuery
-          options={goalHistoryInfiniteQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: path.id },
-            query: { limit: PageLimit.make(maximumPageLimit) },
-          })}
-          isDataEmpty={() => false}
-        >
-          {({ data }) => (
-            <RecalledExamSessionFields
-              form={form}
-              sessions={recalledExamSessionChoices(data.pages.flatMap(page => page.data))}
-              disabled={isSubmitting}
-            />
-          )}
-        </SuspenseInfiniteQuery>
-        <SuspenseQuery
-          options={districtChambersQueryOptions(apiHttpClient, {
-            query: {
-              generalChamberId: path.generalChamberId,
-              limit: PageLimit.make(maximumPageLimit),
-            },
-          })}
-          isDataEmpty={() => false}
-        >
-          {chambers => (
-            <RecalledExamChamberField
-              form={form}
-              chambers={chambers.data}
-              disabled={isSubmitting}
-            />
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-      <RecalledExamDateField
+      <RecalledExamPartField
         form={form}
+        pathId={path.id}
         disabled={isSubmitting}
       />
+      <FieldSet className="min-w-0">
+        <FieldLegend>Szczegóły egzaminu</FieldLegend>
+        <FieldDescription>
+          Zmiany dotyczą tylko tego zgłoszenia. Twoje ustawienia ścieżki pozostaną bez zmian.
+        </FieldDescription>
+        <div className="flex flex-col gap-4 @lg:flex-row @lg:*:min-w-0 @lg:*:flex-1">
+          <RecalledExamSessionField
+            form={form}
+            pathId={path.id}
+            disabled={isSubmitting}
+          />
+          <RecalledExamChamberField
+            form={form}
+            generalChamberId={path.generalChamberId}
+            disabled={isSubmitting}
+          />
+          <RecalledExamDateField
+            form={form}
+            disabled={isSubmitting}
+          />
+        </div>
+      </FieldSet>
       <RecalledQuestionsField
         form={form}
         disabled={isSubmitting}
       />
       <Button
         type="submit"
+        className="w-full max-w-xs self-center"
         disabled={isSubmitting}
       >
         {isSubmitting && <LoaderCircle className="animate-spin" />}

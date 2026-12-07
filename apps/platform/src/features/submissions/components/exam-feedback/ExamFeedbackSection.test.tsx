@@ -232,11 +232,10 @@ const typeInto = async (id: string, value: string) => {
   })
 }
 
-const isChecked = (id: string) => {
-  const radio = document.getElementById(id)
-
-  return radio instanceof HTMLInputElement ? radio.checked : radio?.hasAttribute('data-checked')
-}
+const isChecked = (label: string) =>
+  [...document.querySelectorAll('[role="radio"]')]
+    .find(radio => radio.textContent === label)
+    ?.getAttribute('aria-checked') === 'true'
 
 const stepShows = (text: string) =>
   vi.waitFor(() => expect(document.body.textContent).toContain(text))
@@ -295,6 +294,6 @@ it('ends with the recalled question form prefilled for the same exam part', asyn
   await click('Dodaj zapamiętane pytania')
 
   await stepShows('Pytania z Twojego egzaminu')
-  await vi.waitFor(() => expect(isChecked('recalled-set-part-oral')).toBe(true))
-  expect(isChecked('recalled-set-part-written')).toBe(false)
+  await vi.waitFor(() => expect(isChecked('Egzamin ustny')).toBe(true))
+  expect(isChecked('Egzamin pisemny')).toBe(false)
 })

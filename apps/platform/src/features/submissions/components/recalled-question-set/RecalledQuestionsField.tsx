@@ -1,5 +1,6 @@
 import { maxRecalledQuestionsPerSet } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Button } from '@inzpro/ui/components/button'
+import { FieldDescription, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
 import { Plus } from 'lucide-react'
 import type React from 'react'
 
@@ -24,7 +25,11 @@ export const RecalledQuestionsField: React.FC<RecalledQuestionsFieldProps> = ({
       const isFull = field.state.value.length >= maxRecalledQuestionsPerSet
 
       return (
-        <div className="flex flex-col gap-6">
+        <FieldSet>
+          <FieldLegend>Pytania</FieldLegend>
+          <FieldDescription>
+            Zapisz pytania tak, jak je pamiętasz. Odpowiedzi nie są potrzebne.
+          </FieldDescription>
           {field.state.value.map((_, index) => (
             <RecalledQuestionFields
               key={index}
@@ -42,7 +47,7 @@ export const RecalledQuestionsField: React.FC<RecalledQuestionsFieldProps> = ({
             disabled={disabled || isFull}
           >
             <Plus />
-            Dodaj pytanie
+            Kolejne pytanie
           </Button>
           {isFull && (
             <p className="text-muted-foreground text-sm">
@@ -50,7 +55,7 @@ export const RecalledQuestionsField: React.FC<RecalledQuestionsFieldProps> = ({
               możesz wysłać w nowym zestawie.
             </p>
           )}
-        </div>
+        </FieldSet>
       )
     }}
   </form.Field>

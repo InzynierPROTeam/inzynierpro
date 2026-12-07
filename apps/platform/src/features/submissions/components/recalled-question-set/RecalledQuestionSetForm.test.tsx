@@ -169,8 +169,8 @@ const buttonNamed = (name: string) => {
 
 const click = (name: string) => act(async () => buttonNamed(name).click())
 
-const chooseLabel = async (label: string, index = 0) => {
-  const options = [...container.querySelectorAll('label')].filter(
+const chooseOption = async (label: string, index = 0) => {
+  const options = [...container.querySelectorAll<HTMLElement>('[role="radio"]')].filter(
     candidate => candidate.textContent === label,
   )
 
@@ -233,10 +233,10 @@ it('sends the context prefilled from the path, goal and chamber with the trimmed
   respond = () => Response.json(created)
   await renderForm()
   await type(questionTexts()[0], '  Omów zasady odbioru robót zanikających.  ')
-  await chooseLabel('Pamiętam dosłownie')
-  await click('Dodaj pytanie')
+  await chooseOption('Pamiętam dosłownie')
+  await click('Kolejne pytanie')
   await type(questionTexts()[1], 'Jakie dokumenty wchodzą w skład dokumentacji budowy?')
-  await chooseLabel('Nie jestem pewien', 1)
+  await chooseOption('Nie jestem pewien', 1)
   await type([...container.querySelectorAll('input')].at(-1), '  Pytanie drugiego członka.  ')
   await click('Wyślij pytania')
 
@@ -263,22 +263,16 @@ it('sends the context prefilled from the path, goal and chamber with the trimmed
   ])
 })
 
-it('dates the oral part on the personal oral date and lets the learner clear it', async () => {
-  respond = () => Response.json({ ...created, examPart: 'oral', examDate: null })
+it('dates the oral part on the personal oral date', async () => {
+  respond = () => Response.json({ ...created, examPart: 'oral' })
   await renderForm()
-  await chooseLabel('Egzamin ustny')
+  await chooseOption('Egzamin ustny')
   await type(questionTexts()[0], 'Pytanie ustne.')
-  await chooseLabel('Pamiętam sens')
+  await chooseOption('Pamiętam sens')
   await click('Wyślij pytania')
 
   await vi.waitFor(() => expect(sent).toHaveLength(1))
   expect(sent[0]).toMatchObject({ examPart: 'oral', examDate: '2027-06-17T22:00:00.000Z' })
-
-  await click('Wyczyść datę')
-  await click('Wyślij pytania')
-
-  await vi.waitFor(() => expect(sent).toHaveLength(2))
-  expect(sent[1]).toMatchObject({ examPart: 'oral', examDate: null })
 })
 
 it('stops adding questions at 20 per set', async () => {
@@ -286,10 +280,10 @@ it('stops adding questions at 20 per set', async () => {
   await renderForm()
 
   for (let added = 1; added < 20; added++) {
-    await click('Dodaj pytanie')
+    await click('Kolejne pytanie')
   }
 
   expect(questionTexts()).toHaveLength(20)
-  expect(buttonNamed('Dodaj pytanie').disabled).toBe(true)
+  expect(buttonNamed('Kolejne pytanie').disabled).toBe(true)
   expect(container.textContent).toContain('Jeden zestaw może mieć maksymalnie 20 pytań.')
 })

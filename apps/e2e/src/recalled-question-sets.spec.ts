@@ -15,20 +15,20 @@ test('a learner reports questions from the exam from the profile and sees the se
   await form.getByRole('button', { name: 'Wyślij pytania' }).click()
   await expect(form.getByText('Wpisz treść zapamiętanego pytania.')).toBeVisible()
 
-  await form
-    .getByRole('textbox', { name: 'Treść pytania 1' })
+  const firstQuestion = form.getByRole('group', { name: 'Pytanie 1', exact: true })
+  const secondQuestion = form.getByRole('group', { name: 'Pytanie 2', exact: true })
+
+  await firstQuestion
+    .getByRole('textbox', { name: 'Treść pytania' })
     .fill('Omów obowiązki kierownika budowy przy przejmowaniu terenu budowy.')
   await form.getByRole('radio', { name: 'Pamiętam dosłownie' }).click()
-  await form.getByRole('button', { name: 'Dodaj pytanie' }).click()
-  await form
-    .getByRole('textbox', { name: 'Treść pytania 2' })
+  await form.getByRole('button', { name: 'Kolejne pytanie' }).click()
+  await secondQuestion
+    .getByRole('textbox', { name: 'Treść pytania' })
     .fill('Kiedy wymagane jest pozwolenie na użytkowanie?')
-  await form
-    .getByRole('radiogroup', { name: 'Jak dobrze pamiętasz pytanie 2?' })
-    .getByRole('radio', { name: 'Nie jestem pewien' })
-    .click()
-  await form
-    .getByRole('textbox', { name: 'Uwaga do pytania 2 (opcjonalnie)' })
+  await secondQuestion.getByRole('radio', { name: 'Nie jestem pewien' }).click()
+  await secondQuestion
+    .getByRole('textbox', { name: 'Uwaga (opcjonalnie)' })
     .fill('Pytanie zadał przewodniczący komisji.')
   await form.getByRole('button', { name: 'Wyślij pytania' }).click()
 

@@ -1,5 +1,6 @@
 import type { SaveExamFeedbackError } from '@inzpro/api-client/modules/submissions'
 import type {
+  GoalHistoryResponse,
   UserExamGoal,
   UserQualificationPath,
 } from '@inzpro/api-contracts/modules/preparation/responses'
@@ -8,6 +9,8 @@ import type {
   MySubmission,
   PathExamFeedbackResponse,
 } from '@inzpro/api-contracts/modules/submissions/responses'
+import { maximumPageLimit, PageLimit } from '@inzpro/domain/common/pagination'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
@@ -66,9 +69,12 @@ import {
   type SubmissionResolution,
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
+import { goalHistoryInfiniteQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
+import type { InfiniteData } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { Array as Arr, Predicate } from 'effect'
+import { apiHttpClient } from '~platform/lib/api-client'
 import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 export const questionReportKindLabels = {
@@ -159,6 +165,30 @@ export const recalledQuestionSetContextDefaults = (
 
 export const recalledExamSessionChoices = (goals: ReadonlyArray<UserExamGoal>) =>
   Arr.dedupeWith(goals, (goal, other) => goal.examSessionId === other.examSessionId)
+
+export const recalledExamSessions = ({ pages }: InfiniteData<typeof GoalHistoryResponse.Type>) =>
+  recalledExamSessionChoices(pages.flatMap(page => page.data))
+
+export const recalledExamSessionsQueryOptions = (
+  userId: UserId,
+  qualificationPathId: UserQualificationPath['id'],
+) => ({
+  ...goalHistoryInfiniteQueryOptions(apiHttpClient, userId, {
+    params: { qualificationPathId },
+    query: { limit: PageLimit.make(maximumPageLimit) },
+  }),
+  select: recalledExamSessions,
+})
+
+export const recalledExamDate = (
+  sessions: ReadonlyArray<UserExamGoal>,
+  examPart: ExamPart,
+  examSessionId: string,
+) => {
+  const goal = sessions.find(candidate => candidate.examSessionId === examSessionId)
+
+  return goal === undefined ? null : recalledQuestionSetExamDate(examPart, goal)
+}
 
 export const declaredExamResultLabels = {
   [passedExamResult]: 'Zdany',
