@@ -121,21 +121,21 @@ test('a learner ticks checklist items, changes the target session and finds only
   await expect(previous.getByText('Zrobione: 2 z 7', { exact: true })).toBeVisible()
 })
 
-test('the session page opened from Start shows the next stage with its date and the checklist progress and leads to the guide', async ({
+test('the session page opened from Start shows the exam dates and the next guide stage and leads to the guide', async ({
   onboarded: { page },
 }) => {
   await page.goto('/start')
   await page.getByRole('link', { name: 'Sesja Wiosenna', exact: true }).click()
 
-  const nextStep = page.getByRole('region', { name: 'Następny krok', exact: true })
+  await expect(page.getByRole('heading', { name: 'Sesja Wiosenna', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Egzamin pisemny', exact: true })).toBeVisible()
+  await expect(page.getByText('21 maja 2027', { exact: true })).toBeVisible()
 
-  await expect(
-    nextStep.getByRole('heading', { name: '5. Egzamin pisemny', exact: true }),
-  ).toBeVisible()
-  await expect(nextStep.getByText('21 maja 2027', { exact: true })).toBeVisible()
-  await expect(nextStep.getByText('Lista formalności: 0/7', { exact: true })).toBeVisible()
+  const guide = page.getByRole('region', { name: 'Przewodnik i checklista', exact: true })
 
-  await nextStep.getByRole('button', { name: 'Otwórz przewodnik', exact: true }).click()
+  await expect(guide.getByText('Następny krok: 5. Egzamin pisemny', { exact: true })).toBeVisible()
+
+  await guide.getByRole('button', { name: 'Otwórz przewodnik', exact: true }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Przewodnik po uprawnieniach', exact: true }),

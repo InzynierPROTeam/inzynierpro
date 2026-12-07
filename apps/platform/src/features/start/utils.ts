@@ -17,7 +17,7 @@ export const examDatesOf = (path: UserQualificationPath): ReadonlyArray<ExamDate
   ...(hasExamAccess(path.accessScope, writtenExamAccess)
     ? [
         {
-          label: 'Egzamin pisemny',
+          label: 'Pisemny',
           date: path.goal.writtenAt,
           confirmed: path.goal.sessionIsConfirmed,
         },
@@ -26,7 +26,7 @@ export const examDatesOf = (path: UserQualificationPath): ReadonlyArray<ExamDate
   ...(hasExamAccess(path.accessScope, oralExamAccess)
     ? [
         {
-          label: path.goal.oralExamDate === null ? 'Orientacyjny termin ustnego' : 'Egzamin ustny',
+          label: path.goal.oralExamDate === null ? 'Orientacyjny termin ustnego' : 'Ustny',
           date: path.goal.oralExamDate ?? path.goal.oralPlanningAt,
           confirmed: path.goal.oralExamDate !== null,
         },

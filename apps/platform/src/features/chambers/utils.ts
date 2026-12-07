@@ -29,3 +29,6 @@ export const generalChamberDetails = (data: typeof MyChamberResponse.Type) =>
 
 export const districtChamberDetails = (data: typeof MyChamberResponse.Type) =>
   data.districtChamber === null ? null : chamberDetails(data.districtChamber)
+
+export const districtChamberAddress = (data: typeof MyChamberResponse.Type) =>
+  districtChamberDetails(data)?.primaryOffice?.address ?? null
