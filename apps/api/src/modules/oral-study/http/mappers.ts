@@ -4,6 +4,7 @@ import type {
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type {
   OralFavoriteQuestionItem as OralFavoriteQuestionItemDto,
+  OralFavoritesPreview as OralFavoritesPreviewDto,
   OralQuestionDetails as OralQuestionDetailsDto,
   OralQuestionNoteItem as OralQuestionNoteItemDto,
   OralQuizCheck as OralQuizCheckDto,
@@ -32,6 +33,7 @@ import {
   studySessionStatus,
 } from '~api/modules/learning/domain/session-progress.rules.js'
 import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
+import type { OralFavoritesPreview } from '~api/modules/oral-study/domain/oral-favorites-session.model.js'
 import type {
   OralFavoriteQuestionItem,
   OralQuestionNoteItem,
@@ -223,4 +225,17 @@ export const toOralQuestionNoteItemDto = (
   ...item,
   body: toResolvedRichContentDto(body, addresses),
   note: toQuestionNoteDto(note),
+})
+
+export const toOralFavoritesPreviewDto = ({
+  category,
+  settings,
+  ...preview
+}: OralFavoritesPreview): OralFavoritesPreviewDto => ({
+  ...preview,
+  category: Option.match(category, {
+    onNone: () => null,
+    onSome: ({ id, name }) => ({ id, name }),
+  }),
+  settings: Option.getOrNull(settings),
 })

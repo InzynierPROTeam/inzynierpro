@@ -34,6 +34,7 @@ import {
   StartOralSessionQuizPayload,
   OralFavoriteQuestionParams,
   OralPersonalQuestionsQuery,
+  OralFavoritesScopeQuery,
   StartOralFavoritesSessionPayload,
   OralReviewPreviewQuery,
   OralReviewScopeQuery,
@@ -301,6 +302,7 @@ export const GetOralFavoritesPreviewEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/oral/favorites-preview',
   {
     params: OralPathParams,
+    query: OralFavoritesScopeQuery,
     success: OralFavoritesPreviewResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
   },
@@ -311,6 +313,7 @@ export const GetOralFavoritesSessionEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/oral/favorites-session',
   {
     params: OralPathParams,
+    query: OralFavoritesScopeQuery,
     success: OralStudySessionResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
   },
@@ -327,6 +330,7 @@ export const StartOralFavoritesSessionEndpoint = HttpApiEndpoint.post(
       InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
+      OralCategoryNotFound,
       StaleSessionPreview,
       OralSessionAlreadyStarted,
     ],

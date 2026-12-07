@@ -22,9 +22,13 @@ import {
 import { startOralFavoritesSession } from '~api/modules/oral-study/application/start-oral-favorites-session.command.js'
 import { unmarkOralFavorite } from '~api/modules/oral-study/application/unmark-oral-favorite.command.js'
 import type { OralFavoriteQuestionItem } from '~api/modules/oral-study/domain/oral-personal-question.model.js'
-import { oralSessionAlreadyStarted } from '~api/modules/oral-study/http/errors.js'
+import {
+  oralCategoryNotFound,
+  oralSessionAlreadyStarted,
+} from '~api/modules/oral-study/http/errors.js'
 import {
   toOralFavoriteQuestionItemDto,
+  toOralFavoritesPreviewDto,
   toOralStudySessionDto,
 } from '~api/modules/oral-study/http/mappers.js'
 import {
@@ -88,25 +92,34 @@ export const favoritesHandlers = {
         QuestionNotOnPath: () => questionNotFound,
       }),
     ),
-  GetOralFavoritesPreview: ({ params }) =>
+  GetOralFavoritesPreview: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
       Effect.andThen(
         Effect.flatMap(CurrentUser, user =>
-          getOralFavoritesPreview(user.id, params.qualificationPathId),
+          getOralFavoritesPreview(
+            user.id,
+            params.qualificationPathId,
+            Option.fromNullishOr(query.categoryId),
+          ),
         ),
       ),
-      Effect.map(result => ({ ...result, settings: Option.getOrNull(result.settings) })),
+      Effect.map(Option.map(toOralFavoritesPreviewDto)),
+      Effect.map(Option.getOrNull),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
       }),
     ),
-  GetOralFavoritesSession: ({ params }) =>
+  GetOralFavoritesSession: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
       Effect.andThen(
         Effect.flatMap(CurrentUser, user =>
-          getOralFavoritesSession(user.id, params.qualificationPathId),
+          getOralFavoritesSession(
+            user.id,
+            params.qualificationPathId,
+            Option.fromNullishOr(query.categoryId),
+          ),
         ),
       ),
       Effect.map(Option.map(toOralStudySessionDto)),
@@ -121,7 +134,12 @@ export const favoritesHandlers = {
     limitByUser(accountWriteLimit).pipe(
       Effect.andThen(
         Effect.flatMap(CurrentUser, user =>
-          startOralFavoritesSession(user.id, params.qualificationPathId, payload.questionCount),
+          startOralFavoritesSession(
+            user.id,
+            params.qualificationPathId,
+            Option.fromNullishOr(payload.categoryId),
+            payload.questionCount,
+          ),
         ),
       ),
       Effect.map(toOralStudySessionDto),
@@ -132,6 +150,7 @@ export const favoritesHandlers = {
         PreparationWriteError: failPreparationWrite,
         StudyWriteError: failStudyWrite,
         StaleSessionScope: () => staleSessionPreview,
+        OralCategoryNotOnPath: () => oralCategoryNotFound,
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
         TransactionError: failTransaction,
       }),

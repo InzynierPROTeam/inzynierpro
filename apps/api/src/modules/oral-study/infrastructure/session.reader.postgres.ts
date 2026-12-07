@@ -119,11 +119,14 @@ export const oralSessionReader = Effect.gen(function* () {
 
   return {
     unfinishedFavoritesSession: Effect.fn('OralStudyReader.unfinishedFavoritesSession')(
-      (userId, pathId) =>
+      (userId, pathId, categoryId) =>
         findSession(userId, pathId, [
           sql`s.kind='favourites'`,
-          sql`s.category_id IS NULL`,
           sql`s.ended_at IS NULL`,
+          Option.match(categoryId, {
+            onNone: () => sql`s.category_id IS NULL`,
+            onSome: id => sql`s.category_id=${id}`,
+          }),
         ]),
     ),
     unfinishedSession: Effect.fn('OralStudyReader.unfinishedSession')(

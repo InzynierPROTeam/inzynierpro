@@ -120,6 +120,7 @@ test('oral favourites and question queries isolate accounts and invalidate share
         `/api/v1/study/paths/${qualificationPathId}/oral/favorites-preview`,
         HttpServerResponse.jsonUnsafe({
           qualificationPathId,
+          category: null,
           favoriteQuestionCount: 0,
           settings: null,
         }),
@@ -145,9 +146,11 @@ test('oral favourites and question queries isolate accounts and invalidate share
         const queries = [pathA, pathB].map(qualificationPathId => ({
           preview: oralFavoritesPreviewQueryOptions(httpClient, userId, {
             params: { qualificationPathId },
+            query: {},
           }),
           unfinished: oralFavoritesSessionQueryOptions(httpClient, userId, {
             params: { qualificationPathId },
+            query: {},
           }),
           question: oralSessionQuestionQueryOptions(httpClient, userId, {
             params: { qualificationPathId, sessionId, position },
@@ -163,6 +166,7 @@ test('oral favourites and question queries isolate accounts and invalidate share
 
         const otherFavorites = oralFavoritesPreviewQueryOptions(httpClient, otherUserId, {
           params: { qualificationPathId: pathA },
+          query: {},
         })
 
         for (const scope of queries) {

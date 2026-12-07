@@ -33,6 +33,7 @@ export const useStartOralFavoritesSession = (userId: UserId) => {
           client.invalidateQueries({
             queryKey: oralStudyKeys.getOralFavoritesPreview(userId, {
               params: req.params,
+              query: { categoryId: req.payload.categoryId },
             }),
           }),
         ])

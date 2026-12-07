@@ -185,6 +185,7 @@ test('oral favourites and notes actions forward private question mutations, deco
 
   const favoritePreview = {
     qualificationPathId: preview.qualificationPathId,
+    category: null,
     favoriteQuestionCount: 2,
     settings: preview.settings,
   }
@@ -236,8 +237,10 @@ test('oral favourites and notes actions forward private question mutations, deco
     async ({ httpClient }) => {
       const params = { qualificationPathId: preview.qualificationPathId }
       const questionParams = { ...params, questionId }
-      expect(await runApi(getOralFavoritesPreview({ params }), httpClient)).toEqual(favoritePreview)
-      expect(await runApi(getOralFavoritesSession({ params }), httpClient)).toBeNull()
+      expect(await runApi(getOralFavoritesPreview({ params, query: {} }), httpClient)).toEqual(
+        favoritePreview,
+      )
+      expect(await runApi(getOralFavoritesSession({ params, query: {} }), httpClient)).toBeNull()
       expect(
         await runApi(
           startOralFavoritesSession({ params, payload: { questionCount: session.progress.total } }),

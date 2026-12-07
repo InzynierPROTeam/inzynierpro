@@ -14,8 +14,9 @@ export const Route = createFileRoute(
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/start',
 )({
   validateSearch: Schema.toStandardSchemaV1(OralFavoritesPreviewSearch),
-  loader: ({ context: { queryClient, session, selectedPath } }) => {
-    const req = { params: { qualificationPathId: selectedPath.id } }
+  loaderDeps: ({ search }) => ({ categoryId: search.kategoria }),
+  loader: ({ context: { queryClient, session, selectedPath }, deps }) => {
+    const req = { params: { qualificationPathId: selectedPath.id }, query: deps }
 
     void Promise.all([
       queryClient.query(oralFavoritesSessionQueryOptions(apiHttpClient, session.user.id, req)),

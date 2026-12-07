@@ -2,6 +2,8 @@ import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/
 import {
   oralCategoryQueryOptions,
   oralFavoriteQuestionsInfiniteQueryOptions,
+  oralFavoritesPreviewQueryOptions,
+  oralFavoritesSessionQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -17,17 +19,21 @@ export const Route = createFileRoute(
     parse: params => ({ id: Schema.decodeSync(OralQuestionCategoryId)(params.id) }),
   },
   loader: ({ context: { queryClient, session, selectedPath }, params }) => {
+    const req = {
+      params: { qualificationPathId: selectedPath.id },
+      query: { categoryId: params.id },
+    }
+
     void Promise.all([
       queryClient.query(
         oralCategoryQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id, categoryId: params.id },
         }),
       ),
+      queryClient.query(oralFavoritesSessionQueryOptions(apiHttpClient, session.user.id, req)),
+      queryClient.query(oralFavoritesPreviewQueryOptions(apiHttpClient, session.user.id, req)),
       queryClient.infiniteQuery(
-        oralFavoriteQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
-          params: { qualificationPathId: selectedPath.id },
-          query: { categoryId: params.id },
-        }),
+        oralFavoriteQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, req),
       ),
     ]).catch(constVoid)
   },

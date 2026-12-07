@@ -85,7 +85,15 @@ export const StartOralReviewSessionPayload = Schema.Struct({
   questionScope: Schema.optional(OralQuestionScope),
 })
 
-export const StartOralFavoritesSessionPayload = Schema.Struct({ questionCount: QuestionCount })
+// CONTRACT: Omitting categoryId selects favourites across the whole path.
+export const OralFavoritesScopeQuery = Schema.Struct({
+  categoryId: Schema.optional(OralQuestionCategoryId),
+})
+
+export const StartOralFavoritesSessionPayload = Schema.Struct({
+  categoryId: Schema.optional(OralQuestionCategoryId),
+  questionCount: QuestionCount,
+})
 
 // CONTRACT: Omitting categoryId lists the whole path.
 export const OralPersonalQuestionsQuery = Schema.Struct({

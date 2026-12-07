@@ -1,3 +1,9 @@
-import { OralCategoryFavoritesSection } from './components/OralCategoryFavoritesSection'
+import { OralCategoryFavoriteQuestionsSection } from './components/OralCategoryFavoriteQuestionsSection'
+import { OralCategoryFavoritesSessionSection } from './components/OralCategoryFavoritesSessionSection'
 
-export const OralCategoryFavoritesPage = () => <OralCategoryFavoritesSection />
+export const OralCategoryFavoritesPage = () => (
+  <>
+    <OralCategoryFavoritesSessionSection />
+    <OralCategoryFavoriteQuestionsSection />
+  </>
+)

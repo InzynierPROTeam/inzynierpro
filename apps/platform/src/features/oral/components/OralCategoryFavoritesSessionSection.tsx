@@ -1,3 +1,4 @@
+import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import {
   SectionHeader,
   SectionHeaderContent,
@@ -5,12 +6,12 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { BackLink } from '~platform/components/BackLink'
-import { OralFavoriteQuestionList } from '~platform/features/oralFavorites/components/OralFavoriteQuestionList'
+import { OralFavoritesTileContent } from '~platform/features/oralFavorites/components/OralFavoritesTileContent'
 
 import { oralCategoryFavoritesRouteApi } from '../utils'
 import { OralCategoryTitle } from './OralCategoryTitle'
 
-export const OralCategoryFavoritesSection = () => {
+export const OralCategoryFavoritesSessionSection = () => {
   const { id } = oralCategoryFavoritesRouteApi.useParams()
 
   return (
@@ -26,7 +27,17 @@ export const OralCategoryFavoritesSection = () => {
           </SectionHeaderContent>
         </SectionHeader>
       </div>
-      <OralFavoriteQuestionList categoryId={id} />
+      <Card
+        role="region"
+        aria-label="Sesja ulubionych"
+      >
+        <CardHeader>
+          <CardTitle>
+            <h2>Sesja ulubionych</h2>
+          </CardTitle>
+        </CardHeader>
+        <OralFavoritesTileContent categoryId={id} />
+      </Card>
     </section>
   )
 }

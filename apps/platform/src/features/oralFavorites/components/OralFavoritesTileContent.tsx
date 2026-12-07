@@ -1,4 +1,5 @@
 import type { OralFavoritesPreview } from '@inzpro/api-contracts/modules/oral-study/responses'
+import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   oralFavoritesPreviewQueryOptions,
   oralFavoritesSessionQueryOptions,
@@ -14,13 +15,19 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { ContinueOralSessionButton } from '~platform/features/oralSession/components/ContinueOralSessionButton'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-export const OralFavoritesTileContent = () => {
+type OralFavoritesTileContentProps = {
+  categoryId?: OralQuestionCategoryId
+}
+
+export const OralFavoritesTileContent: React.FC<OralFavoritesTileContentProps> = ({
+  categoryId,
+}) => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const req = { params: { qualificationPathId: selectedPath.id } }
+  const req = { params: { qualificationPathId: selectedPath.id }, query: { categoryId } }
 
   return (
     <SuspenseQueryWrapper
@@ -68,7 +75,12 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
       <CardFooter className="mt-auto *:flex-1">
         <Button
           nativeButton={false}
-          render={<Link to="/ustny/ulubione/start" />}
+          render={
+            <Link
+              to="/ustny/ulubione/start"
+              search={{ kategoria: preview.category?.id }}
+            />
+          }
         >
           Ucz się ulubionych
         </Button>

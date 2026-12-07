@@ -53,8 +53,11 @@ export const OralFavoritesPreviewSection = () => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const search = oralFavoritesPreviewRouteApi.useSearch()
+
   const req = {
     params: { qualificationPathId: selectedPath.id },
+    query: { categoryId: search.kategoria },
   }
 
   return (
@@ -121,7 +124,7 @@ const OralFavoritesPreviewCard: React.FC<OralFavoritesPreviewCardProps> = ({
             icon={<Scale />}
             label="Kategoria"
           >
-            Wszystkie kategorie
+            {preview.category?.name ?? 'Wszystkie kategorie'}
           </SessionDetail>
           <SessionDetail
             icon={<Star />}
@@ -150,7 +153,10 @@ const OralFavoritesPreviewCard: React.FC<OralFavoritesPreviewCardProps> = ({
         </SessionDetails>
       </CardContent>
       <CardFooter>
-        <StartOralFavoritesSessionButton questionCount={count} />
+        <StartOralFavoritesSessionButton
+          categoryId={preview.category?.id}
+          questionCount={count}
+        />
       </CardFooter>
     </Card>
   )

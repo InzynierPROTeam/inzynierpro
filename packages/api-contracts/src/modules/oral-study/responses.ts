@@ -210,13 +210,16 @@ export const OralReviewPreviewResponse = Schema.NullOr(OralReviewPreview)
 
 export const OralFavoritesPreview = Schema.Struct({
   qualificationPathId: QualificationPathId,
+  // CONTRACT: A null category means favourites span the whole path.
+  category: Schema.NullOr(OralSessionCategory),
   favoriteQuestionCount: QuestionCount,
   settings: Schema.NullOr(SessionCountSettings),
 })
 
 export type OralFavoritesPreview = typeof OralFavoritesPreview.Type
 
-export const OralFavoritesPreviewResponse = OralFavoritesPreview
+// CONTRACT: null means the requested category is outside the path.
+export const OralFavoritesPreviewResponse = Schema.NullOr(OralFavoritesPreview)
 
 export const OralFavoriteQuestion = Schema.Struct({
   questionId: OralQuestionId,

@@ -55,10 +55,12 @@ export class OralStudyReader extends Context.Service<
     readonly favoriteQuestionCount: (
       userId: UserId,
       pathId: QualificationPathId,
+      categoryId: Option.Option<OralQuestionCategoryId>,
     ) => Effect.Effect<QuestionCount, StudyReadError>
     readonly favoriteCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
+      categoryId: Option.Option<OralQuestionCategoryId>,
       limit: QuestionCount,
     ) => Effect.Effect<ReadonlyArray<OralSessionCandidate>, StudyReadError>
     readonly favoriteQuestions: (
@@ -76,6 +78,7 @@ export class OralStudyReader extends Context.Service<
     readonly unfinishedFavoritesSession: (
       userId: UserId,
       pathId: QualificationPathId,
+      categoryId: Option.Option<OralQuestionCategoryId>,
     ) => Effect.Effect<Option.Option<OralStudySession>, StudyReadError>
     readonly reviewQueue: (
       userId: UserId,

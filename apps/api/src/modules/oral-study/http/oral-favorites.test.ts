@@ -294,3 +294,80 @@ test('oral favourites default to ten, select catalogue order, share marks across
     type: 'start-study',
   })
 })
+
+test('oral favourites restricted to a category count, select and resume only that category beside the path session', async () => {
+  const visitor = await loginForPreparation(api)
+  const fixture = await createStudyFixture(studySessionSpecialization)
+  await learningRequest(
+    api,
+    visitor,
+    '/onboarding',
+    Schema.encodeSync(CompleteOnboardingPayload)(fixture.config),
+  )
+
+  const scoped = await addFixtureOralCategory('Scoped oral category')
+  const unrelated = await addFixtureOralCategory('Unrelated oral category')
+
+  const scopedQuestions = [
+    await addFixtureOralQuestion(fixture.pathId, scoped, 1),
+    await addFixtureOralQuestion(fixture.pathId, scoped, 2),
+  ]
+
+  const unrelatedQuestion = await addFixtureOralQuestion(fixture.pathId, unrelated, 1)
+  const base = `/paths/${fixture.pathId}/oral`
+
+  const request = <Body>(suffix: string, body?: Body) =>
+    learningRequest(api, visitor, `${base}${suffix}`, body)
+
+  for (const question of [...scopedQuestions, unrelatedQuestion]) {
+    expect(
+      (
+        await visitor.jar.fetch(
+          new URL(`/api/v1/study${base}/favorites/${question.id}`, api.baseUrl),
+          { method: 'PUT' },
+        )
+      ).status,
+    ).toBe(200)
+  }
+
+  expect(await (await request(`/favorites-preview?categoryId=${scoped}`)).json()).toMatchObject({
+    category: { id: scoped, name: 'Scoped oral category' },
+    favoriteQuestionCount: 2,
+  })
+  expect(await (await request('/favorites-preview')).json()).toMatchObject({
+    category: null,
+    favoriteQuestionCount: 3,
+  })
+
+  const outside = crypto.randomUUID()
+  expect(await (await request(`/favorites-preview?categoryId=${outside}`)).json()).toBeNull()
+  expect(
+    (await request('/favorites-sessions', { categoryId: outside, questionCount: 1 })).status,
+  ).toBe(404)
+
+  const session = Schema.decodeUnknownSync(OralStudySession)(
+    await (await request('/favorites-sessions', { categoryId: scoped, questionCount: 2 })).json(),
+  )
+
+  expect(session.category).toMatchObject({ id: scoped })
+
+  const selected = []
+
+  for (let position = 1; position <= 2; position++) {
+    selected.push(
+      Schema.decodeUnknownSync(OralSessionQuestion)(
+        await (await request(`/sessions/${session.id}/questions/${position}`)).json(),
+      ).questionId,
+    )
+  }
+
+  expect(selected).toEqual(scopedQuestions.map(question => question.id))
+  expect(await (await request(`/favorites-session?categoryId=${scoped}`)).json()).toMatchObject({
+    id: session.id,
+  })
+  expect(await (await request('/favorites-session')).json()).toBeNull()
+  expect(
+    (await request('/favorites-sessions', { categoryId: scoped, questionCount: 1 })).status,
+  ).toBe(409)
+  expect((await request('/favorites-sessions', { questionCount: 3 })).status).toBe(200)
+})

@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { favoritesStudySession } from '@inzpro/domain/modules/learning/study-session'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
@@ -6,10 +7,14 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { StaleSessionScope } from '~api/modules/learning/domain/errors.js'
+import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
 import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { UnfinishedOralSessionExists } from '~api/modules/oral-study/domain/errors.js'
+import {
+  OralCategoryNotOnPath,
+  UnfinishedOralSessionExists,
+} from '~api/modules/oral-study/domain/errors.js'
 import { oralReviewSettings } from '~api/modules/oral-study/domain/oral-review-session.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
@@ -17,6 +22,7 @@ import { PreparationRepository } from '~api/modules/preparation/application/prep
 export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSession')(function* (
   userId: UserId,
   pathId: QualificationPathId,
+  categoryId: Option.Option<OralQuestionCategoryId>,
   questionCount: QuestionCount,
 ) {
   const oralStudyReader = yield* OralStudyReader
@@ -29,7 +35,25 @@ export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSess
       yield* preparationRepository.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
 
-      const unfinished = yield* oralStudyReader.unfinishedFavoritesSession(userId, pathId)
+      if (Option.isSome(categoryId)) {
+        const category = yield* oralStudyReader.category(
+          userId,
+          pathId,
+          currentLearningRound(yield* oralStudyReader.learningRound(userId, pathId)),
+          categoryId.value,
+          Option.none(),
+        )
+
+        if (Option.isNone(category)) {
+          return yield* new OralCategoryNotOnPath()
+        }
+      }
+
+      const unfinished = yield* oralStudyReader.unfinishedFavoritesSession(
+        userId,
+        pathId,
+        categoryId,
+      )
 
       if (Option.isSome(unfinished)) {
         return yield* new UnfinishedOralSessionExists({
@@ -39,14 +63,19 @@ export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSess
       }
 
       const settings = oralReviewSettings(
-        yield* oralStudyReader.favoriteQuestionCount(userId, pathId),
+        yield* oralStudyReader.favoriteQuestionCount(userId, pathId, categoryId),
       )
 
       if (Option.isNone(settings) || !isAllowedQuestionCount(settings.value, questionCount)) {
         return yield* new StaleSessionScope()
       }
 
-      const candidates = yield* oralStudyReader.favoriteCandidates(userId, pathId, questionCount)
+      const candidates = yield* oralStudyReader.favoriteCandidates(
+        userId,
+        pathId,
+        categoryId,
+        questionCount,
+      )
 
       if (candidates.length !== questionCount) {
         return yield* new StaleSessionScope()
@@ -56,7 +85,7 @@ export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSess
         userId,
         qualificationPathId: pathId,
         kind: favoritesStudySession,
-        categoryId: Option.none(),
+        categoryId,
         goalVersion: assignment.goal.version,
         questions: candidates,
       })

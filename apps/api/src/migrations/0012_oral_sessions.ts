@@ -44,7 +44,6 @@ export default Effect.gen(function* () {
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id, qualification_path_id, user_exam_goal_version) REFERENCES user_exam_goals(user_id, qualification_path_id, version) ON DELETE CASCADE,
     CONSTRAINT oral_study_sessions_scope CHECK (kind <> 'study' OR category_id IS NOT NULL),
-    CONSTRAINT oral_favorites_scope CHECK (kind <> 'favourites' OR category_id IS NULL),
     UNIQUE (id, user_id, qualification_path_id, user_exam_goal_version)
   )`
   yield* sql`CREATE TRIGGER oral_study_sessions_updated_at BEFORE UPDATE ON oral_study_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`

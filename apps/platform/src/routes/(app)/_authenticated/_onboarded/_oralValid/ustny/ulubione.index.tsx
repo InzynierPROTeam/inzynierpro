@@ -12,16 +12,13 @@ import { apiHttpClient } from '~platform/lib/api-client'
 export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/')(
   {
     loader: ({ context: { queryClient, session, selectedPath } }) => {
-      const req = { params: { qualificationPathId: selectedPath.id } }
+      const req = { params: { qualificationPathId: selectedPath.id }, query: {} }
 
       void Promise.all([
         queryClient.query(oralFavoritesSessionQueryOptions(apiHttpClient, session.user.id, req)),
         queryClient.query(oralFavoritesPreviewQueryOptions(apiHttpClient, session.user.id, req)),
         queryClient.infiniteQuery(
-          oralFavoriteQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
-            ...req,
-            query: {},
-          }),
+          oralFavoriteQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, req),
         ),
       ]).catch(constVoid)
     },

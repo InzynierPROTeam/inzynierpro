@@ -1,4 +1,5 @@
 import { OralSessionAlreadyStarted } from '@inzpro/api-contracts/modules/oral-study/errors'
+import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
@@ -10,10 +11,12 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { useStartOralFavoritesSession } from '../hooks/useStartOralFavoritesSession'
 
 type StartOralFavoritesSessionButtonProps = {
+  categoryId: OralQuestionCategoryId | undefined
   questionCount: QuestionCount
 }
 
 export const StartOralFavoritesSessionButton: React.FC<StartOralFavoritesSessionButtonProps> = ({
+  categoryId,
   questionCount,
 }) => {
   const {
@@ -28,7 +31,7 @@ export const StartOralFavoritesSessionButton: React.FC<StartOralFavoritesSession
     toast.promise(
       mutation.mutateAsync({
         params: { qualificationPathId: selectedPath.id },
-        payload: { questionCount },
+        payload: { categoryId, questionCount },
       }),
       {
         loading: { title: 'Rozpoczynanie sesji ulubionych…' },
