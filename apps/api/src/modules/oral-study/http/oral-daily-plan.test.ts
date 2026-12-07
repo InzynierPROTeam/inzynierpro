@@ -173,7 +173,11 @@ test('oral self-assessments in regular study count towards the oral target', asy
 })
 
 test('a path without oral material has a distinct state', async () => {
-  const learner = await learnerOnPath({ ...technicalConfiguration, accessScope: 'oral' })
+  const learner = await learnerOnPath({
+    ...technicalConfiguration,
+    qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+    accessScope: 'oral',
+  })
 
   expect(await learner.plan()).toEqual({
     status: 'no_material',

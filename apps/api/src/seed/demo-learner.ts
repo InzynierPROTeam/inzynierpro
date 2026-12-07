@@ -26,9 +26,9 @@ import { seedDemoRecalledQuestionSet } from './recalled-question-sets.js'
 
 const demoLearnerName = 'Jan Kowalski'
 
-const writtenPath = catalogueId('10', 1)
+const demoPath = catalogueId('10', 1)
 
-const oralPath = catalogueId('10', 2)
+const oralOnlyPath = catalogueId('10', 2)
 
 const demoExamSession = catalogueId('90', 1)
 
@@ -76,7 +76,7 @@ const seedWrittenHistory = (userId: UserId, now: DateTime.Utc, writtenAt: DateTi
     const pool =
       yield* sql`SELECT q.id AS question_id,r.id AS revision_id FROM path_questions pq JOIN written_questions q ON q.id=pq.question_id
  JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
- WHERE pq.qualification_path_id=${writtenPath} ORDER BY q.id`.pipe(
+ WHERE pq.qualification_path_id=${demoPath} ORDER BY q.id`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PoolQuestion))),
       )
 
@@ -96,7 +96,7 @@ const seedWrittenHistory = (userId: UserId, now: DateTime.Utc, writtenAt: DateTi
           plan.value
 
         yield* sql`INSERT INTO written_daily_plans (user_id,qualification_path_id,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
- VALUES (${userId},${writtenPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
+ VALUES (${userId},${demoPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
       }
 
       for (const question of pool.slice(
@@ -104,7 +104,7 @@ const seedWrittenHistory = (userId: UserId, now: DateTime.Utc, writtenAt: DateTi
         progress.coveredQuestionCount + answers,
       )) {
         yield* sql`INSERT INTO written_question_coverage (user_id,qualification_path_id,question_id,question_revision_id,round_number,covered_at)
- VALUES (${userId},${writtenPath},${question.questionId},${question.revisionId},1,${DateTime.formatIso(day)})`
+ VALUES (${userId},${demoPath},${question.questionId},${question.revisionId},1,${DateTime.formatIso(day)})`
       }
     }
   })
@@ -114,7 +114,7 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
     const sql = yield* SqlClient.SqlClient
 
     const [history] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM oral_daily_plans WHERE user_id=${userId}) AS present`.pipe(
+      yield* sql`SELECT EXISTS (SELECT 1 FROM oral_daily_plans WHERE user_id=${userId} AND qualification_path_id=${demoPath}) AS present`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
       )
 
@@ -125,7 +125,7 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
     const pool =
       yield* sql`SELECT q.id AS question_id,r.id AS revision_id FROM path_oral_questions pq JOIN oral_questions q ON q.id=pq.question_id
  JOIN oral_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
- WHERE pq.qualification_path_id=${oralPath} ORDER BY q.id`.pipe(
+ WHERE pq.qualification_path_id=${demoPath} ORDER BY q.id`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PoolQuestion))),
       )
 
@@ -145,7 +145,7 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
           plan.value
 
         yield* sql`INSERT INTO oral_daily_plans (user_id,qualification_path_id,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
- VALUES (${userId},${oralPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
+ VALUES (${userId},${demoPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
       }
 
       for (const question of pool.slice(
@@ -153,7 +153,7 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
         progress.coveredQuestionCount + answers,
       )) {
         yield* sql`INSERT INTO oral_question_coverage (user_id,qualification_path_id,question_id,oral_revision_id,round_number,covered_at)
- VALUES (${userId},${oralPath},${question.questionId},${question.revisionId},1,${DateTime.formatIso(day)})`
+ VALUES (${userId},${demoPath},${question.questionId},${question.revisionId},1,${DateTime.formatIso(day)})`
       }
     }
   })
@@ -218,12 +218,14 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
       Effect.flatMap(Schema.decodeUnknownEffect(LearnerRow)),
     )
 
-  yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope) VALUES (${userId},${writtenPath},'written') ON CONFLICT DO NOTHING`
-  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${writtenPath},1,${demoExamSession},'written') ON CONFLICT DO NOTHING`
   yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope,district_chamber_id)
- SELECT ${userId},${oralPath},'oral',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${demoExamSession} ORDER BY dc.sort_order LIMIT 1)
+ SELECT ${userId},${demoPath},'both',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${demoExamSession} ORDER BY dc.sort_order LIMIT 1)
  ON CONFLICT DO NOTHING`
-  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${oralPath},1,${demoExamSession},'oral') ON CONFLICT DO NOTHING`
+  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${demoPath},1,${demoExamSession},'both') ON CONFLICT DO NOTHING`
+  yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope,district_chamber_id)
+ SELECT ${userId},${oralOnlyPath},'oral',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${demoExamSession} ORDER BY dc.sort_order LIMIT 1)
+ ON CONFLICT DO NOTHING`
+  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${oralOnlyPath},1,${demoExamSession},'oral') ON CONFLICT DO NOTHING`
 
   const [dates] =
     yield* sql`SELECT written_at,oral_planning_at FROM exam_sessions WHERE id=${demoExamSession}`.pipe(
@@ -233,13 +235,16 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedWrittenHistory(userId, now, dates.writtenAt)
   yield* seedOralHistory(userId, now, dates.oralPlanningAt)
   yield* seedStreakHistory(userId, now)
-  yield* seedDemoQuestionReports(userId, now, { written: writtenPath, oral: oralPath })
-  yield* seedDemoFavoritesAndNotes(userId, now, { written: writtenPath, oral: oralPath })
-  yield* seedDemoRecalledQuestionSet(userId, now, { oralPath, examSession: demoExamSession })
+  yield* seedDemoQuestionReports(userId, now, { written: demoPath, oral: demoPath })
+  yield* seedDemoFavoritesAndNotes(userId, now, { written: demoPath, oral: demoPath })
+  yield* seedDemoRecalledQuestionSet(userId, now, {
+    oralPath: demoPath,
+    examSession: demoExamSession,
+  })
   yield* seedDemoAppReports(userId, now)
   yield* seedLearnerXp(now, {
     userId,
-    pathId: yield* Schema.decodeEffect(QualificationPathId)(writtenPath),
+    pathId: yield* Schema.decodeEffect(QualificationPathId)(demoPath),
     examSessionId: yield* Schema.decodeEffect(ExamSessionId)(demoExamSession),
     dailyXp: [
       [0, 70],
@@ -255,7 +260,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
   yield* seedDemoReportResolvedNotifications(userId)
   yield* seedDemoMaterialUpdateNotice(
     userId,
-    yield* Schema.decodeEffect(QualificationPathId)(writtenPath),
+    yield* Schema.decodeEffect(QualificationPathId)(demoPath),
     now,
   )
 })

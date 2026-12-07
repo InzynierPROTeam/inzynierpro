@@ -24,7 +24,7 @@ const contentJson = (blocks: ReadonlyArray<Block>) =>
     doc: { type: 'doc', content: blocks },
   }).pipe(Effect.map(content => JSON.stringify(content)))
 
-const pathWithoutOralMaterial = catalogueId('10', 1)
+const pathWithoutOralMaterial = catalogueId('10', 3)
 
 const categories = [
   { id: catalogueId('32', 1), name: 'Proces inwestycyjny i pozwolenie na budowę' },

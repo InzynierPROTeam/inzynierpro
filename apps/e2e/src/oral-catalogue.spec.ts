@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { smallPathConfiguration, technicalConfiguration, test } from '~e2e/test/fixtures'
 
 test.describe('a path with seeded oral material', () => {
   test.use({ pathConfiguration: smallPathConfiguration })
@@ -33,10 +33,17 @@ test.describe('a path with seeded oral material', () => {
   })
 })
 
-test('a path without oral material shows that none is available yet', async ({
-  onboarded: { page },
-}) => {
-  await page.goto('/ustny')
+test.describe('a path without oral material', () => {
+  test.use({
+    pathConfiguration: {
+      ...technicalConfiguration,
+      qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+    },
+  })
 
-  await expect(page.getByText('Brak materiałów')).toBeVisible()
+  test('shows that none is available yet', async ({ onboarded: { page } }) => {
+    await page.goto('/ustny')
+
+    await expect(page.getByText('Brak materiałów')).toBeVisible()
+  })
 })
