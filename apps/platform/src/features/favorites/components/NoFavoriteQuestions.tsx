@@ -14,17 +14,19 @@ import { noFavoritesMessage } from '../utils'
 type NoFavoriteQuestionsProps = { isCategory: boolean }
 
 export const NoFavoriteQuestions: React.FC<NoFavoriteQuestionsProps> = ({ isCategory }) => (
-  <Empty>
-    <EmptyHeader>
-      <EmptyMedia>
-        <IconWrapper>
-          <Star />
-        </IconWrapper>
-      </EmptyMedia>
-      <EmptyTitle>Brak ulubionych pytań</EmptyTitle>
-      <EmptyDescription>
-        {isCategory ? 'W tej kategorii nie masz ulubionych pytań.' : noFavoritesMessage}
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <li>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <Star />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Brak ulubionych pytań</EmptyTitle>
+        <EmptyDescription>
+          {isCategory ? 'W tej kategorii nie masz ulubionych pytań.' : noFavoritesMessage}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  </li>
 )

@@ -23,19 +23,16 @@ export const OralFavoritesSessionSection = () => (
         </SectionHeaderContent>
       </SectionHeader>
     </div>
-    <div className="grid grid-cols-12 gap-8">
-      <Card
-        role="region"
-        aria-label="Sesja ulubionych"
-        className="col-span-4 @max-3xl:col-span-full"
-      >
-        <CardHeader>
-          <CardTitle>
-            <h2>Sesja ulubionych</h2>
-          </CardTitle>
-        </CardHeader>
-        <OralFavoritesTileContent />
-      </Card>
-    </div>
+    <Card
+      role="region"
+      aria-label="Sesja ulubionych"
+    >
+      <CardHeader>
+        <CardTitle>
+          <h2>Sesja ulubionych</h2>
+        </CardTitle>
+      </CardHeader>
+      <OralFavoritesTileContent />
+    </Card>
   </section>
 )

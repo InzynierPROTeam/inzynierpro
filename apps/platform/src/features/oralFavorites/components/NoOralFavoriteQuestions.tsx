@@ -14,17 +14,19 @@ import { noOralFavoritesMessage } from '../utils'
 type NoOralFavoriteQuestionsProps = { isCategory: boolean }
 
 export const NoOralFavoriteQuestions: React.FC<NoOralFavoriteQuestionsProps> = ({ isCategory }) => (
-  <Empty>
-    <EmptyHeader>
-      <EmptyMedia>
-        <IconWrapper>
-          <Star />
-        </IconWrapper>
-      </EmptyMedia>
-      <EmptyTitle>Brak ulubionych pytań ustnych</EmptyTitle>
-      <EmptyDescription>
-        {isCategory ? 'W tej kategorii nie masz ulubionych pytań.' : noOralFavoritesMessage}
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <li>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <Star />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Brak ulubionych pytań ustnych</EmptyTitle>
+        <EmptyDescription>
+          {isCategory ? 'W tej kategorii nie masz ulubionych pytań.' : noOralFavoritesMessage}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  </li>
 )

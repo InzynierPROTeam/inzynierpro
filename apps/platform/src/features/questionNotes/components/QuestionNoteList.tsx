@@ -27,12 +27,14 @@ import { QuestionNoteListItem, QuestionNoteListItemSkeleton } from './QuestionNo
 type QuestionNoteListProps = { documentId?: ReferenceDocumentId }
 
 export const QuestionNoteList: React.FC<QuestionNoteListProps> = ({ documentId }) => (
-  <SuspenseQueryWrapper
-    fallback={<QuestionNoteListSkeleton />}
-    errorFallback={({ reset }) => <QuestionNoteListError reset={reset} />}
-  >
-    <QuestionNoteListContent documentId={documentId} />
-  </SuspenseQueryWrapper>
+  <ItemGroup render={<ul />}>
+    <SuspenseQueryWrapper
+      fallback={<QuestionNoteListSkeleton />}
+      errorFallback={({ reset }) => <QuestionNoteListError reset={reset} />}
+    >
+      <QuestionNoteListContent documentId={documentId} />
+    </SuspenseQueryWrapper>
+  </ItemGroup>
 )
 
 const QuestionNoteListContent: React.FC<QuestionNoteListProps> = ({ documentId }) => {
@@ -51,7 +53,7 @@ const QuestionNoteListContent: React.FC<QuestionNoteListProps> = ({ documentId }
       noDataFallback={<NoQuestionNotes isCategory={documentId !== undefined} />}
     >
       {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
-        <ItemGroup render={<ul />}>
+        <>
           {data.pages
             .flatMap(page => page.data)
             .map(question => (
@@ -60,41 +62,47 @@ const QuestionNoteListContent: React.FC<QuestionNoteListProps> = ({ documentId }
                 question={question}
               />
             ))}
-          <InfiniteQueryFooter
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-            isFetchNextPageError={isFetchNextPageError}
-            fetchNextPage={fetchNextPage}
-          />
-        </ItemGroup>
+          {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
+            <li className="flex flex-col">
+              <InfiniteQueryFooter
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                fetchNextPage={fetchNextPage}
+              />
+            </li>
+          )}
+        </>
       )}
     </SuspenseInfiniteQuery>
   )
 }
 
 const QuestionNoteListSkeleton = () => (
-  <ItemGroup render={<ul />}>
+  <>
     <QuestionNoteListItemSkeleton />
     <QuestionNoteListItemSkeleton />
     <QuestionNoteListItemSkeleton />
-  </ItemGroup>
+  </>
 )
 
 type QuestionNoteListErrorProps = { reset: () => void }
 
 const QuestionNoteListError: React.FC<QuestionNoteListErrorProps> = ({ reset }) => (
-  <Empty role="alert">
-    <EmptyHeader>
-      <EmptyMedia>
-        <IconWrapper>
-          <CircleAlert />
-        </IconWrapper>
-      </EmptyMedia>
-      <EmptyTitle>Nie udało się wczytać notatek</EmptyTitle>
-      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
-      <Button onClick={reset}>Spróbuj ponownie</Button>
-    </EmptyContent>
-  </Empty>
+  <li>
+    <Empty role="alert">
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <CircleAlert />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Nie udało się wczytać notatek</EmptyTitle>
+        <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={reset}>Spróbuj ponownie</Button>
+      </EmptyContent>
+    </Empty>
+  </li>
 )
