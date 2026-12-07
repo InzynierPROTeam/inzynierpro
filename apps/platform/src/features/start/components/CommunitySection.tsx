@@ -31,7 +31,7 @@ export const CommunitySection = () => (
         </SectionHeaderDescription>
       </SectionHeaderContent>
     </SectionHeader>
-    <div className="grid grid-cols-6 gap-6 @max-sm:gap-x-4">
+    <div className="grid grid-cols-6 gap-6 @max-lg:gap-x-4">
       <SocialTile
         href={SocialsLinks.Instagram}
         label="Instagram"

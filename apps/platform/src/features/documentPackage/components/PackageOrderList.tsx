@@ -40,7 +40,6 @@ export const PackageOrderList: React.FC<PackageOrderListProps> = ({
       <ItemGroup
         render={<ol />}
         aria-label="Kolejność dokumentów w pakiecie"
-        className="gap-2"
       >
         {documents.map((document, index) => (
           <Item

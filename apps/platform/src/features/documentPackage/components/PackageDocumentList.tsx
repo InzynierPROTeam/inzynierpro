@@ -61,12 +61,7 @@ const PackageDocumentGroup: React.FC<PackageDocumentGroupProps> = ({ label, chil
       >
         {label}
       </h3>
-      <ItemGroup
-        aria-labelledby={labelId}
-        className="gap-2"
-      >
-        {children}
-      </ItemGroup>
+      <ItemGroup aria-labelledby={labelId}>{children}</ItemGroup>
     </div>
   )
 }

@@ -21,7 +21,6 @@ export const NotificationsList: React.FC<NotificationsListProps> = ({ children }
   <ItemGroup
     render={<ul />}
     aria-label="Lista powiadomień"
-    className="gap-2"
   >
     <SuspenseQueryWrapper
       fallback={<NotificationsListSkeleton />}
