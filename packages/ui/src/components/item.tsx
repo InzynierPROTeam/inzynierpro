@@ -40,6 +40,7 @@ const itemVariants = tv({
     variant: {
       transparent: 'border-transparent',
       outline: 'border-border',
+      dashed: 'border-dashed border-muted-foreground/30',
       muted: 'border-transparent bg-muted',
       'muted-soft': 'border-transparent bg-muted/50',
       background: 'border-transparent bg-background',
