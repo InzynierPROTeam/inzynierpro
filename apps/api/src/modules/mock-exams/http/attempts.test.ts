@@ -13,6 +13,7 @@ import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
 import {
   addFixtureDocument,
   assignFixtureBlueprint,
+  constructionKind,
   createMockExamFixture,
   fixtureBlueprintDraft,
   mockExamPathConfiguration,
@@ -32,7 +33,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000004')
+const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000004', constructionKind)
 
 const learnerOn = (
   configuration: typeof CompleteOnboardingPayload.Encoded,

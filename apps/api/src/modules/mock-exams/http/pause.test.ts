@@ -11,6 +11,7 @@ import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/att
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 import {
+  constructionKind,
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
@@ -22,7 +23,7 @@ import {
 } from '~api/test/mock-exam-learner.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000001')
+const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000001', constructionKind)
 
 const minutesIn = (minutes: number, seconds = 0) =>
   DateTime.add(catalogueTestTime, { minutes, seconds })

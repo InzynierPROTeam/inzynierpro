@@ -29,6 +29,7 @@ import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastr
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { catalogueTestTime } from '~api/test/clock.js'
 import {
+  constructionKind,
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
@@ -357,7 +358,10 @@ test('reaching a seven-day streak earns the streak badge with the answer that qu
 })
 
 test('the first passed mock exam earns its badge on the finishing request only', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000011')
+  const configuration = mockExamPathConfiguration(
+    '60000000-0000-4000-8000-000000000011',
+    constructionKind,
+  )
 
   await createMockExamFixture(
     await resolveFixturePath(configuration),

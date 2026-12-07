@@ -26,13 +26,17 @@ import { runFixture } from '~api/test/run-fixture.js'
 import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
 
 const combinedKind = '70000000-0000-4000-8000-000000000003'
+export const constructionKind = '70000000-0000-4000-8000-000000000001'
 const restrictedScope = '80000000-0000-4000-8000-000000000002'
 
-export const mockExamPathConfiguration = (specializationId: string) =>
+export const mockExamPathConfiguration = (
+  specializationId: string,
+  qualificationKindId = combinedKind,
+) =>
   ({
     ...technicalConfiguration,
     specializationId,
-    qualificationKindId: combinedKind,
+    qualificationKindId,
     qualificationScopeId: restrictedScope,
   }) satisfies typeof CompleteOnboardingPayload.Encoded
 
