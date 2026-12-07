@@ -1,3 +1,9 @@
-import { ChambersSection } from './components/ChambersSection'
+import { DistrictChamberSection } from './components/DistrictChamberSection'
+import { GeneralChamberSection } from './components/GeneralChamberSection'
 
-export const ChambersPage = () => <ChambersSection />
+export const ChambersPage = () => (
+  <>
+    <GeneralChamberSection />
+    <DistrictChamberSection />
+  </>
+)

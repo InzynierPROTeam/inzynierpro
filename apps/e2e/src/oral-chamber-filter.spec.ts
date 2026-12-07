@@ -24,9 +24,14 @@ test('a learner chooses a chamber, studies only questions reported there and see
   onboarded: { page },
 }) => {
   await page.goto('/moja-izba')
-  await page.getByRole('combobox', { name: 'Twoja izba okręgowa' }).click()
+  await page
+    .getByRole('region', { name: 'Izba okręgowa', exact: true })
+    .getByRole('button', { name: 'Wybierz izbę', exact: true })
+    .click()
+  const chooser = page.getByRole('dialog', { name: 'Wybierz izbę okręgową' })
+  await chooser.getByRole('combobox', { name: 'Twoja izba okręgowa' }).click()
   await page.getByRole('option', { name: mazowiecka, exact: true }).click()
-  await page.getByRole('button', { name: 'Zapisz izbę', exact: true }).click()
+  await chooser.getByRole('button', { name: 'Zapisz izbę', exact: true }).click()
   await expect(
     page
       .getByRole('region', { name: 'Izba okręgowa', exact: true })

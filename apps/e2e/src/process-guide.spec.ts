@@ -24,7 +24,7 @@ test('a learner opens the guide from My chamber, chooses a chamber from the bann
   onboarded: { page },
 }) => {
   await page.goto('/moja-izba')
-  await page.getByRole('link', { name: 'Etapy i terminy uzyskania uprawnień', exact: true }).click()
+  await page.getByRole('button', { name: 'Otwórz przewodnik', exact: true }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Przewodnik po uprawnieniach', exact: true }),
