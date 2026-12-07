@@ -1,18 +1,18 @@
 import type { ChamberOffice } from '@inzpro/api-contracts/modules/exam-calendar/responses'
 import { Clock, ExternalLinkIcon, Mail, MapPin, Phone } from 'lucide-react'
 import type React from 'react'
+import { DetailItem } from '~platform/components/DetailItem'
 import { ExternalLink } from '~platform/components/ExternalLink'
 
 import { getGoogleMapsSearchUrl } from '../utils'
 import { ContactGroup } from './ContactGroup'
-import { ContactItem } from './ContactItem'
 
 type ChamberOfficeContactsProps = { office: ChamberOffice }
 
 export const ChamberOfficeContacts: React.FC<ChamberOfficeContactsProps> = ({ office }) => (
   <div className="flex flex-col gap-5">
     <ContactGroup title="Adres">
-      <ContactItem
+      <DetailItem
         icon={<MapPin />}
         label={office.name}
         link={<ExternalLink href={getGoogleMapsSearchUrl(office.address)} />}
@@ -24,20 +24,20 @@ export const ChamberOfficeContacts: React.FC<ChamberOfficeContactsProps> = ({ of
         }
       >
         {office.address}
-      </ContactItem>
+      </DetailItem>
       {office.openingHours && (
-        <ContactItem
+        <DetailItem
           icon={<Clock />}
           label="Godziny otwarcia"
         >
           {office.openingHours}
-        </ContactItem>
+        </DetailItem>
       )}
     </ContactGroup>
     {office.phones.length > 0 && (
       <ContactGroup title="Telefon">
         {office.phones.map(phone => (
-          <ContactItem
+          <DetailItem
             key={phone.value}
             icon={<Phone />}
             label={phone.label}
@@ -49,14 +49,14 @@ export const ChamberOfficeContacts: React.FC<ChamberOfficeContactsProps> = ({ of
             }
           >
             {phone.value}
-          </ContactItem>
+          </DetailItem>
         ))}
       </ContactGroup>
     )}
     {office.emails.length > 0 && (
       <ContactGroup title="E-mail">
         {office.emails.map(email => (
-          <ContactItem
+          <DetailItem
             key={email.value}
             icon={<Mail />}
             label={email.label}
@@ -68,7 +68,7 @@ export const ChamberOfficeContacts: React.FC<ChamberOfficeContactsProps> = ({ of
             }
           >
             {email.value}
-          </ContactItem>
+          </DetailItem>
         ))}
       </ContactGroup>
     )}

@@ -4,11 +4,10 @@ import { ItemGroup } from '@inzpro/ui/components/item'
 import { formatDisplayUrl } from '@inzpro/utils/url'
 import { ExternalLinkIcon, Globe, Landmark, Link2 } from 'lucide-react'
 import type React from 'react'
+import { CardSubsection } from '~platform/components/CardSubsection'
+import { DetailItem } from '~platform/components/DetailItem'
 import { ExternalLink } from '~platform/components/ExternalLink'
 import { Icon } from '~platform/components/Icon'
-
-import { ChamberCardSubsection } from './ChamberCardSubsection'
-import { ContactItem } from './ContactItem'
 
 const websiteKinds = {
   website: { label: 'Strona internetowa', icon: <Globe /> },
@@ -37,10 +36,10 @@ const websiteKinds = {
 type ChamberWebsitesProps = { websites: ReadonlyArray<ChamberWebsite> }
 
 export const ChamberWebsites: React.FC<ChamberWebsitesProps> = ({ websites }) => (
-  <ChamberCardSubsection title="Strony internetowe">
+  <CardSubsection title="Strony internetowe">
     <ItemGroup render={<ul />}>
       {websites.map(website => (
-        <ContactItem
+        <DetailItem
           key={website.id}
           icon={websiteKinds[website.kind].icon}
           label={website.label ?? websiteKinds[website.kind].label}
@@ -53,8 +52,8 @@ export const ChamberWebsites: React.FC<ChamberWebsitesProps> = ({ websites }) =>
           }
         >
           {formatDisplayUrl(website.url)}
-        </ContactItem>
+        </DetailItem>
       ))}
     </ItemGroup>
-  </ChamberCardSubsection>
+  </CardSubsection>
 )

@@ -5,12 +5,9 @@ import {
 } from '@inzpro/ui/components/section-header'
 import type React from 'react'
 
-type ChamberCardSubsectionProps = { title: React.ReactNode; children: React.ReactNode }
+type CardSubsectionProps = { title: React.ReactNode; children: React.ReactNode }
 
-export const ChamberCardSubsection: React.FC<ChamberCardSubsectionProps> = ({
-  title,
-  children,
-}) => (
+export const CardSubsection: React.FC<CardSubsectionProps> = ({ title, children }) => (
   <div className="flex flex-col gap-4">
     <SectionHeader size="sm">
       <SectionHeaderContent>

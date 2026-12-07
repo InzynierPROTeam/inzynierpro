@@ -5,9 +5,9 @@ import {
   AccordionTrigger,
 } from '@inzpro/ui/components/accordion'
 import type React from 'react'
+import { CardSubsection } from '~platform/components/CardSubsection'
 
 import type { ChamberDetails } from '../utils'
-import { ChamberCardSubsection } from './ChamberCardSubsection'
 import { ChamberOfficeContacts } from './ChamberOfficeContacts'
 import { ContactGroupTitle } from './ContactGroup'
 
@@ -17,7 +17,7 @@ type ChamberOfficesProps = {
 }
 
 export const ChamberOffices: React.FC<ChamberOfficesProps> = ({ primaryOffice, otherOffices }) => (
-  <ChamberCardSubsection title="Kontakt">
+  <CardSubsection title="Kontakt">
     <ChamberOfficeContacts office={primaryOffice} />
     {otherOffices.length > 0 && (
       <div className="flex flex-col">
@@ -37,5 +37,5 @@ export const ChamberOffices: React.FC<ChamberOfficesProps> = ({ primaryOffice, o
         </Accordion>
       </div>
     )}
-  </ChamberCardSubsection>
+  </CardSubsection>
 )

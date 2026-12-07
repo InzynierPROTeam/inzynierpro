@@ -20,13 +20,13 @@ import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
 import { AtSign, ExternalLinkIcon } from 'lucide-react'
 import type React from 'react'
+import { CardSubsection } from '~platform/components/CardSubsection'
+import { DetailItemSkeleton } from '~platform/components/DetailItem'
 import { ExternalLink } from '~platform/components/ExternalLink'
 
 import type { ChamberDetails } from '../utils'
-import { ChamberCardSubsection } from './ChamberCardSubsection'
 import { ChamberOffices } from './ChamberOffices'
 import { ChamberWebsites } from './ChamberWebsites'
-import { ContactItemSkeleton } from './ContactItem'
 
 type ChamberCardProps = { chamber: ChamberDetails; action?: React.ReactElement }
 
@@ -80,7 +80,7 @@ export const ChamberCardSkeleton = () => (
       </CardDescription>
     </CardHeader>
     <CardContent className="flex flex-col gap-8">
-      <ChamberCardSubsection
+      <CardSubsection
         title={
           <TextSkeleton
             size="base"
@@ -90,11 +90,11 @@ export const ChamberCardSkeleton = () => (
         }
       >
         <ItemGroup render={<ul />}>
-          <ContactItemSkeleton />
-          <ContactItemSkeleton />
-          <ContactItemSkeleton />
+          <DetailItemSkeleton />
+          <DetailItemSkeleton />
+          <DetailItemSkeleton />
         </ItemGroup>
-      </ChamberCardSubsection>
+      </CardSubsection>
     </CardContent>
     <CardFooter>
       <TextSkeleton

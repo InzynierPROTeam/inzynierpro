@@ -11,7 +11,7 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import type React from 'react'
 
-type ContactItemProps = {
+type DetailItemProps = {
   icon: React.ReactNode
   label?: string | null
   link?: React.ReactElement
@@ -19,13 +19,7 @@ type ContactItemProps = {
   children: React.ReactNode
 }
 
-export const ContactItem: React.FC<ContactItemProps> = ({
-  icon,
-  label,
-  link,
-  action,
-  children,
-}) => (
+export const DetailItem: React.FC<DetailItemProps> = ({ icon, label, link, action, children }) => (
   <li>
     <Item
       variant="muted"
@@ -41,7 +35,7 @@ export const ContactItem: React.FC<ContactItemProps> = ({
         </IconWrapper>
       </ItemMedia>
       <ItemContent className="gap-0.5">
-        {label && <ItemDescription className="text-xs">{label}</ItemDescription>}
+        {label && <ItemDescription className="line-clamp-none text-xs">{label}</ItemDescription>}
         <ItemTitle className="line-clamp-none wrap-anywhere whitespace-pre-line">
           {children}
         </ItemTitle>
@@ -51,7 +45,7 @@ export const ContactItem: React.FC<ContactItemProps> = ({
   </li>
 )
 
-export const ContactItemSkeleton = () => (
+export const DetailItemSkeleton = () => (
   <li aria-hidden>
     <Item
       variant="muted"
