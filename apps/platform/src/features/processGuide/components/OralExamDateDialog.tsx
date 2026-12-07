@@ -19,6 +19,7 @@ import { addWarsawDays, pickedDayToUtcIsoDateTime, toPickerDate } from '@inzpro/
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Predicate, Schema } from 'effect'
 import { constVoid } from 'effect/Function'
+import type React from 'react'
 import { useState } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
@@ -32,7 +33,9 @@ const oralExamDateErrorMessage = (error: ChangeGoalError | Error) =>
     ? 'Twój cel zmienił się w międzyczasie. Sprawdź termin i zapisz ponownie.'
     : 'Nie udało się zapisać terminu. Spróbuj ponownie.'
 
-export const OralExamDateDialog = () => {
+type OralExamDateDialogProps = { trigger: React.ReactElement }
+
+export const OralExamDateDialog: React.FC<OralExamDateDialogProps> = ({ trigger }) => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
   const [open, setOpen] = useState(false)
 
@@ -41,19 +44,7 @@ export const OralExamDateDialog = () => {
       open={open}
       onOpenChange={setOpen}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            className="self-start"
-          />
-        }
-      >
-        {selectedPath.goal.oralExamDate === null
-          ? 'Ustaw swój termin egzaminu ustnego'
-          : 'Zmień swój termin egzaminu ustnego'}
-      </DialogTrigger>
+      <DialogTrigger render={trigger} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Twój termin egzaminu ustnego</DialogTitle>

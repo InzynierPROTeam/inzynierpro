@@ -4,11 +4,13 @@ import {
   passedStageDateTiming,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { Badge } from '@inzpro/ui/components/badge'
+import { Button } from '@inzpro/ui/components/button'
 import { Card, CardContent } from '@inzpro/ui/components/card'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { formatDate } from '@inzpro/utils/date'
 import { cx } from 'tailwind-variants'
 import { ExternalLink } from '~platform/components/ExternalLink'
+import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { processStagePhaseLabels } from '../utils'
 import { OralExamDateDialog } from './OralExamDateDialog'
@@ -33,7 +35,7 @@ export const ProcessStageCard = ({ stage, number }: ProcessStageCardProps) => (
           {number}. {stage.name}
         </h2>
         <StageDateDetails date={stage.date} />
-        {stage.code === oralExamProcessStageCode && <OralExamDateDialog />}
+        {stage.code === oralExamProcessStageCode && <OralExamDateAction />}
       </div>
       <RichText
         content={stage.description.content}
@@ -52,3 +54,23 @@ export const ProcessStageCard = ({ stage, number }: ProcessStageCardProps) => (
     </CardContent>
   </Card>
 )
+
+const OralExamDateAction = () => {
+  const { selectedPath } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <OralExamDateDialog
+      trigger={
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+        >
+          {selectedPath.goal.oralExamDate === null
+            ? 'Ustaw swój termin egzaminu ustnego'
+            : 'Zmień swój termin egzaminu ustnego'}
+        </Button>
+      }
+    />
+  )
+}
