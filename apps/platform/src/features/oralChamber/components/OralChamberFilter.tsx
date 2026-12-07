@@ -17,7 +17,6 @@ import {
 import { Switch } from '@inzpro/ui/components/switch'
 import type React from 'react'
 import { useId, useState } from 'react'
-import { SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { DistrictChamberChooser } from '~platform/features/chambers/components/DistrictChamberChooser'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
@@ -77,12 +76,10 @@ export const OralChamberFilter: React.FC<OralChamberFilterProps> = ({ reportedQu
               Pokażemy pytania zgłoszone w izbie, w której zdajesz egzamin.
             </DialogDescription>
           </DialogHeader>
-          <SuspenseQueryWrapper>
-            <DistrictChamberChooser
-              path={selectedPath}
-              onSaved={enableAfterChoosing}
-            />
-          </SuspenseQueryWrapper>
+          <DistrictChamberChooser
+            path={selectedPath}
+            onSaved={enableAfterChoosing}
+          />
         </DialogContent>
       </Dialog>
     </Item>

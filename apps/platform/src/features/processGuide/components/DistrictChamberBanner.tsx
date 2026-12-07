@@ -9,7 +9,6 @@ import {
 } from '@inzpro/ui/components/dialog'
 import { MapPinned } from 'lucide-react'
 import { useState } from 'react'
-import { SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { DistrictChamberChooser } from '~platform/features/chambers/components/DistrictChamberChooser'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
@@ -44,12 +43,10 @@ export const DistrictChamberBanner = () => {
               Pokażemy terminy izby, w której składasz wniosek i zdajesz egzamin.
             </DialogDescription>
           </DialogHeader>
-          <SuspenseQueryWrapper>
-            <DistrictChamberChooser
-              path={selectedPath}
-              onSaved={() => setIsChooserOpen(false)}
-            />
-          </SuspenseQueryWrapper>
+          <DistrictChamberChooser
+            path={selectedPath}
+            onSaved={() => setIsChooserOpen(false)}
+          />
         </DialogContent>
       </Dialog>
     </Alert>

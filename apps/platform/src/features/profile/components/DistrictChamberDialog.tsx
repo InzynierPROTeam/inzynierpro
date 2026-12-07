@@ -7,7 +7,6 @@ import {
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
 import type React from 'react'
-import { SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { DistrictChamberChooser } from '~platform/features/chambers/components/DistrictChamberChooser'
 
 type DistrictChamberDialogProps = {
@@ -33,12 +32,10 @@ export const DistrictChamberDialog: React.FC<DistrictChamberDialogProps> = ({
           {path.qualificationScope.name}
         </DialogDescription>
       </DialogHeader>
-      <SuspenseQueryWrapper>
-        <DistrictChamberChooser
-          path={path}
-          onSaved={() => onOpenChange(false)}
-        />
-      </SuspenseQueryWrapper>
+      <DistrictChamberChooser
+        path={path}
+        onSaved={() => onOpenChange(false)}
+      />
     </DialogContent>
   </Dialog>
 )

@@ -1,25 +1,15 @@
 import { SetDistrictChamberPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
-import { PageLimit } from '@inzpro/domain/common/pagination'
-import { districtChambersQueryOptions } from '@inzpro/queries/modules/exam-calendar/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { Field, FieldLabel, FieldDescription } from '@inzpro/ui/components/field'
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@inzpro/ui/components/select'
+import { Field, FieldDescription, FieldLabel } from '@inzpro/ui/components/field'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSetDistrictChamber } from '../hooks/useSetDistrictChamber'
+import { DistrictChamberSelect } from './DistrictChamberSelect'
 
 type DistrictChamberChooserProps = {
   path: UserQualificationPath
@@ -30,17 +20,6 @@ export const DistrictChamberChooser = ({ path, onSaved }: DistrictChamberChooser
   const { session } = authenticatedRouteApi.useRouteContext()
   const current = path.districtChamber
   const mutation = useSetDistrictChamber(session.user.id)
-
-  const { data } = useSuspenseQuery(
-    districtChambersQueryOptions(apiHttpClient, {
-      query: { generalChamberId: path.generalChamberId, limit: PageLimit.make(100) },
-    }),
-  )
-
-  const items = [
-    { value: null, label: 'Nie wybrano izby' },
-    ...data.data.map(chamber => ({ value: chamber.id, label: chamber.name })),
-  ]
 
   const defaultValues: typeof SetDistrictChamberPayload.Encoded = {
     districtChamberId: current?.id ?? null,
@@ -80,35 +59,13 @@ export const DistrictChamberChooser = ({ path, onSaved }: DistrictChamberChooser
         {field => (
           <Field>
             <FieldLabel htmlFor="district-chamber">Twoja izba okręgowa</FieldLabel>
-            <Select
-              items={items}
+            <DistrictChamberSelect
+              id="district-chamber"
+              path={path}
               value={field.state.value}
               onValueChange={field.handleChange}
               disabled={mutation.isPending}
-            >
-              <SelectTrigger
-                id="district-chamber"
-                className="w-full"
-              >
-                <SelectValue>
-                  {value =>
-                    items.find(item => item.value === value)?.label ??
-                    current?.name ??
-                    'Nie wybrano izby'
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {items.map(item => (
-                  <SelectItem
-                    key={item.value ?? 'none'}
-                    value={item.value}
-                  >
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
             <FieldDescription>
               Wybór dotyczy tylko tej ścieżki nauki. Możesz go zmienić lub usunąć.
             </FieldDescription>
