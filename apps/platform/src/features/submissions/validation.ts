@@ -9,10 +9,8 @@ import {
 } from '@inzpro/domain/modules/submissions/app-report'
 import {
   DeclaredExamResult,
-  ExamDifficulty,
+  examFeedbackStepValues,
   examFeedbackTextMaxLength,
-  NpsScore,
-  PlatformUsefulness,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
 import {
   questionReportCommentMaxLength,
@@ -112,21 +110,25 @@ const examFeedbackText = Schema.String.check(
   }),
 )
 
-export const ExamFeedbackFormValues = Schema.Struct({
+export const ExamFeedbackPartFormValues = Schema.Struct({
+  examPart: Schema.String.check(
+    Schema.makeFilter(Schema.is(ExamPart), { message: 'Wybierz egzamin.' }),
+  ).pipe(Schema.decodeTo(ExamPart)),
+})
+
+export const ExamFeedbackResultFormValues = Schema.Struct({
   declaredResult: Schema.NullOr(DeclaredExamResult),
-  difficulty: Schema.NullOr(ExamDifficulty),
-  usefulness: Schema.NullOr(PlatformUsefulness),
-  npsScore: Schema.NullOr(NpsScore),
+})
+
+export const ExamFeedbackScaleFormValues = Schema.Struct({ score: Schema.NullOr(Schema.Int) })
+
+export const ExamFeedbackOpinionFormValues = Schema.Struct({
   opinion: examFeedbackText,
   opinionQuoteConsent: Schema.Boolean,
   suggestions: examFeedbackText,
 })
 
-export type ExamFeedbackFormValues = typeof ExamFeedbackFormValues.Type
-
-export const examFeedbackQuestionStepCount = 4
-
-export const examFeedbackSummaryStep = examFeedbackQuestionStepCount + 1
+export const examFeedbackSummaryStep = examFeedbackStepValues.length + 1
 
 export const ExamFeedbackSearch = Schema.Struct({
   egzamin: Schema.optional(ExamPart),
@@ -136,3 +138,5 @@ export const ExamFeedbackSearch = Schema.Struct({
 })
 
 export type ExamFeedbackSearch = typeof ExamFeedbackSearch.Type
+
+export const RecalledQuestionSetSearch = Schema.Struct({ egzamin: Schema.optional(ExamPart) })

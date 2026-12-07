@@ -25,10 +25,15 @@ type RecalledQuestionSetFormProps = {
 export const RecalledQuestionSetForm: React.FC<RecalledQuestionSetFormProps> = ({
   paths,
   initialPath,
-  initialExamPart = defaultRecalledExamPart(initialPath.accessScope),
+  initialExamPart,
   onDone,
 }) => {
-  const form = useRecalledQuestionSetForm(initialPath, initialExamPart, onDone)
+  const form = useRecalledQuestionSetForm(
+    initialPath,
+    defaultRecalledExamPart(initialPath.accessScope, initialExamPart),
+    onDone,
+  )
+
   const pathId = useSelector(form.store, state => state.values.qualificationPathId)
   const isSubmitting = useSelector(form.store, state => state.isSubmitting)
   const path = paths.find(candidate => candidate.id === pathId) ?? initialPath

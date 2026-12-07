@@ -7,6 +7,10 @@ import type { SaveExamFeedbackPayload } from '@inzpro/api-contracts/modules/subm
 import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import {
+  type ExamFeedbackStep,
+  examFeedbackStepValues,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -77,20 +81,31 @@ const unanswered = {
   suggestions: null,
 }
 
-const partOf = (examPart: ExamPart, isAfterExam: boolean): typeof ExamFeedback.Encoded => ({
+const partOf = (
+  examPart: ExamPart,
+  overrides: Partial<typeof ExamFeedback.Encoded> = {},
+): typeof ExamFeedback.Encoded => ({
   examPart,
   examSession: { id: sessionId, name: 'Sesja Nadzwyczajna' },
-  isAfterExam,
+  isAfterExam: true,
   isDismissed: false,
+  isCompleted: false,
+  nextStep: 'result',
   answers: unanswered,
+  ...overrides,
 })
 
+const stepAfter = (step: ExamFeedbackStep) =>
+  examFeedbackStepValues[examFeedbackStepValues.indexOf(step) + 1] ?? 'result'
+
+let parts: Array<typeof ExamFeedback.Encoded>
 let saved: Array<{ readonly url: string; readonly body: typeof SaveExamFeedbackPayload.Encoded }>
 let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient
 
 beforeEach(() => {
+  parts = [partOf('written'), partOf('oral', { isAfterExam: false })]
   saved = []
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
@@ -100,18 +115,17 @@ beforeEach(() => {
       const body: typeof SaveExamFeedbackPayload.Encoded = await request.json()
       saved.push({ url: pathname, body })
 
-      return Response.json({
-        ...partOf(pathname.endsWith('/oral') ? 'oral' : 'written', true),
-        answers: body.answers,
-      })
+      return Response.json(
+        partOf(pathname.endsWith('/oral') ? 'oral' : 'written', {
+          answers: body.answers,
+          nextStep: stepAfter(body.step),
+          isCompleted: body.step === 'opinion',
+        }),
+      )
     }
 
     if (pathname.endsWith('/exam-feedback')) {
-      return Response.json({ parts: [partOf('written', false), partOf('oral', true)] })
-    }
-
-    if (pathname.endsWith('/goals')) {
-      return Response.json({ data: [goal], meta: { hasMore: false } })
+      return Response.json({ parts })
     }
 
     return Response.json({ data: [], meta: { hasMore: false } })
@@ -133,7 +147,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const openSurvey = async (url: string) => {
+const openSurvey = async (url: string, shows: string) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
 
@@ -149,7 +163,7 @@ const openSurvey = async (url: string) => {
     beforeLoad: () => ({ selectedPath }),
   })
 
-  const start = createRoute({ getParentRoute: () => onboarded, path: 'start' })
+  const recalled = createRoute({ getParentRoute: () => authenticated, path: 'pytania-z-egzaminu' })
 
   const page = createRoute({
     getParentRoute: () => onboarded,
@@ -164,7 +178,7 @@ const openSurvey = async (url: string) => {
 
   const router = createRouter({
     routeTree: rootRoute.addChildren([
-      app.addChildren([authenticated.addChildren([onboarded.addChildren([start, page])])]),
+      app.addChildren([authenticated.addChildren([recalled, onboarded.addChildren([page])])]),
     ]),
     history: createMemoryHistory({ initialEntries: [url] }),
   })
@@ -179,7 +193,7 @@ const openSurvey = async (url: string) => {
       </QueryClientProvider>,
     ),
   )
-  await vi.waitFor(() => expect(document.body.textContent).toMatch(/Krok \d z 4/))
+  await screenShows(shows)
 
   return router
 }
@@ -200,12 +214,12 @@ const click = async (name: string) => {
   await act(async () => buttonNamed(name).click())
 }
 
-const chooseLabel = async (label: string) => {
-  const option = [...document.body.querySelectorAll('label')].find(
-    candidate => candidate.textContent?.trim() === label,
+const chooseOption = async (label: string) => {
+  const option = [...document.body.querySelectorAll('[role="radio"]')].find(
+    candidate => candidate.textContent === label,
   )
 
-  if (option === undefined) {
+  if (!(option instanceof HTMLElement)) {
     throw new Error(`Missing option ${label}`)
   }
 
@@ -213,15 +227,11 @@ const chooseLabel = async (label: string) => {
 }
 
 const typeInto = async (id: string, value: string) => {
-  const element = await vi.waitFor(() => {
-    const found = document.getElementById(id)
+  const element = document.getElementById(id)
 
-    if (!(found instanceof HTMLTextAreaElement)) {
-      throw new Error(`Missing text area ${id}`)
-    }
-
-    return found
-  })
+  if (!(element instanceof HTMLTextAreaElement)) {
+    throw new Error(`Missing text area ${id}`)
+  }
 
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
@@ -232,68 +242,85 @@ const typeInto = async (id: string, value: string) => {
   })
 }
 
-const isChecked = (label: string) =>
-  [...document.querySelectorAll('[role="radio"]')]
-    .find(radio => radio.textContent === label)
-    ?.getAttribute('aria-checked') === 'true'
-
-const stepShows = (text: string) =>
+const screenShows = (text: string) =>
   vi.waitFor(() => expect(document.body.textContent).toContain(text))
 
-it('opens on the part whose exam has taken place', async () => {
-  await openSurvey('/ankieta-po-egzaminie')
+it('asks which exam the survey is about when both parts have taken place', async () => {
+  parts = [partOf('written', { isCompleted: true }), partOf('oral', { nextStep: 'nps' })]
+  const router = await openSurvey('/ankieta-po-egzaminie', 'Którego egzaminu dotyczy ankieta?')
 
-  expect(document.body.textContent).toContain('Egzamin ustny, Sesja Nadzwyczajna')
+  await click('Dalej')
+
+  await screenShows('Jak bardzo prawdopodobne jest, że polecisz InżynierPRO znajomemu?')
+  expect(router.state.location.search).toEqual({ egzamin: 'oral' })
 })
 
-it('saves the answers given so far as the learner goes and lets every question be skipped', async () => {
-  const router = await openSurvey('/ankieta-po-egzaminie?egzamin=written')
+it('opens the only part after the exam without asking and never offers a part still ahead', async () => {
+  await openSurvey('/ankieta-po-egzaminie?egzamin=oral', 'Jaki jest wynik Twojego egzaminu?')
 
-  await chooseLabel('Jeszcze nie wiem')
-  await vi.waitFor(() => expect(saved).toHaveLength(1))
-  expect(saved[0]).toEqual({
-    url: `/api/v1/submissions/paths/${pathId}/exam-feedback/written`,
-    body: { examSessionId: sessionId, answers: { ...unanswered, declaredResult: 'pending' } },
-  })
+  expect(document.body.textContent).toContain('Egzamin pisemny, Sesja Nadzwyczajna')
+})
+
+it('saves each step only once it is confirmed and lets a step be skipped', async () => {
+  const router = await openSurvey(
+    '/ankieta-po-egzaminie?egzamin=written',
+    'Jaki jest wynik Twojego egzaminu?',
+  )
+
+  buttonNamed('Pomiń')
+  await chooseOption('Jeszcze nie wiem')
+  expect(saved).toEqual([])
 
   await click('Dalej')
-  await stepShows('Krok 2 z 4')
+  await screenShows('Jak trudny był egzamin?')
+  expect(saved).toEqual([
+    {
+      url: `/api/v1/submissions/paths/${pathId}/exam-feedback/written`,
+      body: {
+        examSessionId: sessionId,
+        step: 'result',
+        answers: { ...unanswered, declaredResult: 'pending' },
+      },
+    },
+  ])
   expect(router.state.location.search).toEqual({ egzamin: 'written', krok: 2 })
-  await click('Dalej')
-  await stepShows('Krok 3 z 4')
-  await chooseLabel('9')
-  await click('Dalej')
+
+  await click('Pomiń')
+  await screenShows('Jak bardzo pomogła Ci platforma?')
+  expect(saved.at(-1)?.body).toMatchObject({
+    step: 'difficulty',
+    answers: { ...unanswered, declaredResult: 'pending' },
+  })
+})
+
+it('resumes on the step the backend says comes next', async () => {
+  parts = [partOf('written', { nextStep: 'opinion' })]
+  await openSurvey('/ankieta-po-egzaminie', 'Twoja opinia o platformie')
+
+  expect(document.body.textContent).toContain('Krok 5')
+})
+
+it('ends with a single link to the recalled questions of the same exam part', async () => {
+  parts = [partOf('oral', { nextStep: 'opinion' })]
+  await openSurvey('/ankieta-po-egzaminie', 'Twoja opinia o platformie')
+
   await typeInto('exam-feedback-opinion', '  Dobre opracowania pytań.  ')
   await click('Zakończ')
 
-  await stepShows('Dziękujemy za odpowiedzi!')
-  expect(saved.at(-1)?.body.answers).toEqual({
-    ...unanswered,
-    declaredResult: 'pending',
-    npsScore: 9,
-    opinion: 'Dobre opracowania pytań.',
+  await screenShows('Dziękujemy za odpowiedzi!')
+  expect(saved.at(-1)?.body).toMatchObject({
+    step: 'opinion',
+    answers: { ...unanswered, opinion: 'Dobre opracowania pytań.' },
   })
+
+  const links = [...document.querySelectorAll('main a, section a')].filter(link =>
+    link.textContent?.includes('Dodaj zapamiętane pytania'),
+  )
+
+  expect(links.map(link => link.getAttribute('href'))).toEqual(['/pytania-z-egzaminu?egzamin=oral'])
 })
 
-it('never saves unchanged answers again', async () => {
-  await openSurvey('/ankieta-po-egzaminie?egzamin=written')
-
-  await click('Dalej')
-  await stepShows('Krok 2 z 4')
-  await click('Wstecz')
-  await stepShows('Krok 1 z 4')
-
-  expect(saved).toEqual([])
-})
-
-it('ends with the recalled question form prefilled for the same exam part', async () => {
-  await openSurvey('/ankieta-po-egzaminie?egzamin=oral&krok=4')
-
-  await click('Zakończ')
-  await stepShows('Dziękujemy za odpowiedzi!')
-  await click('Dodaj zapamiętane pytania')
-
-  await stepShows('Pytania z Twojego egzaminu')
-  await vi.waitFor(() => expect(isChecked('Egzamin ustny')).toBe(true))
-  expect(isChecked('Egzamin pisemny')).toBe(false)
+it('tells the learner to come back after the exam when no part has taken place', async () => {
+  parts = [partOf('written', { isAfterExam: false })]
+  await openSurvey('/ankieta-po-egzaminie', 'Ankieta będzie dostępna po egzaminie')
 })

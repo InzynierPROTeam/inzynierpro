@@ -11,17 +11,16 @@ import {
 } from '@inzpro/ui/components/dialog'
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
+import { useState } from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useDismissExamFeedback } from '~platform/features/submissions/hooks/useDismissExamFeedback'
 import {
   examFeedbackTitles,
+  firstPromptedExamFeedback,
   hasExamFeedbackAnswers,
-  firstOfferedExamFeedback,
 } from '~platform/features/submissions/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
-
-import { useExamFeedbackPromptDismissed } from '../hooks/useExamFeedbackPromptDismissed'
-import { examFeedbackPromptStore } from '../stores'
 
 export const ExamFeedbackPrompt = () => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
@@ -36,7 +35,7 @@ export const ExamFeedbackPrompt = () => {
           ...examFeedbackQueryOptions(apiHttpClient, session.user.id, {
             params: { qualificationPathId: selectedPath.id },
           }),
-          select: firstOfferedExamFeedback,
+          select: firstPromptedExamFeedback,
         }}
         isDataEmpty={(feedback): feedback is undefined => feedback === undefined}
         noDataFallback={null}
@@ -52,20 +51,23 @@ type ExamFeedbackPromptDialogProps = { feedback: ExamFeedback }
 const ExamFeedbackPromptDialog: React.FC<ExamFeedbackPromptDialogProps> = ({ feedback }) => {
   const {
     session: { user },
+    selectedPath,
   } = onboardedRouteApi.useRouteContext()
 
-  const dismissed = useExamFeedbackPromptDismissed(
-    user.id,
-    feedback.examSession.id,
-    feedback.examPart,
-  )
+  const [isOpen, setIsOpen] = useState(true)
+  const mutation = useDismissExamFeedback(user.id)
 
-  const dismiss = () =>
-    examFeedbackPromptStore.dismiss(user.id, feedback.examSession.id, feedback.examPart)
+  const dismiss = () => {
+    setIsOpen(false)
+    mutation.mutate({
+      params: { qualificationPathId: selectedPath.id, examPart: feedback.examPart },
+      payload: { examSessionId: feedback.examSession.id },
+    })
+  }
 
   return (
     <Dialog
-      open={!dismissed}
+      open={isOpen}
       onOpenChange={open => !open && dismiss()}
     >
       <DialogContent>
@@ -73,7 +75,7 @@ const ExamFeedbackPromptDialog: React.FC<ExamFeedbackPromptDialogProps> = ({ fee
           <DialogTitle>{examFeedbackTitles[feedback.examPart]}</DialogTitle>
           <DialogDescription>
             {feedback.examSession.name}. Krótka ankieta o egzaminie i o tym, jak pomogła Ci
-            platforma. Każde pytanie możesz pominąć.
+            platforma.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

@@ -20,6 +20,7 @@ import {
 import {
   type ExamAccessScope,
   type ExamPart,
+  includesExamPart,
   oralExamAccess,
   writtenExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
@@ -31,6 +32,8 @@ import {
 } from '@inzpro/domain/modules/submissions/app-report'
 import {
   type DeclaredExamResult,
+  type ExamFeedbackStep,
+  examFeedbackStepValues,
   failedExamResult,
   passedExamResult,
   pendingExamResult,
@@ -144,8 +147,16 @@ export const examPartLabels = {
   [oralExamAccess]: 'Egzamin ustny',
 } satisfies Record<ExamPart, string>
 
-export const defaultRecalledExamPart = (accessScope: ExamAccessScope): ExamPart =>
-  accessScope === oralExamAccess ? oralExamAccess : writtenExamAccess
+export const defaultRecalledExamPart = (
+  accessScope: ExamAccessScope,
+  requested?: ExamPart,
+): ExamPart => {
+  if (requested !== undefined && includesExamPart(accessScope, requested)) {
+    return requested
+  }
+
+  return accessScope === oralExamAccess ? oralExamAccess : writtenExamAccess
+}
 
 export const recalledQuestionSetExamDate = (
   examPart: ExamPart,
@@ -232,22 +243,27 @@ export const examFeedbackRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie',
 )
 
-export const isExamFeedbackOffered = (feedback: ExamFeedback) =>
-  feedback.isAfterExam && !feedback.isDismissed
+export const recalledQuestionSetRouteApi = getRouteApi('/(app)/_authenticated/pytania-z-egzaminu')
 
-export const offeredExamFeedbacks = ({ parts }: PathExamFeedbackResponse) =>
-  parts.filter(isExamFeedbackOffered)
+export const isExamFeedbackPrompted = (feedback: ExamFeedback) =>
+  feedback.isAfterExam && !feedback.isDismissed && !feedback.isCompleted
 
-export const firstOfferedExamFeedback = ({ parts }: PathExamFeedbackResponse) =>
-  parts.find(isExamFeedbackOffered)
+export const firstPromptedExamFeedback = ({ parts }: PathExamFeedbackResponse) =>
+  parts.find(isExamFeedbackPrompted)
+
+export const examFeedbacksAfterExam = ({ parts }: PathExamFeedbackResponse) =>
+  parts.filter(part => part.isAfterExam)
+
+export const examFeedbackStepNumber = (step: ExamFeedbackStep) =>
+  examFeedbackStepValues.indexOf(step) + 1
 
 export const examFeedbackPartOf = (
   parts: ReadonlyArray<ExamFeedback>,
   requested: ExamPart | undefined,
-) =>
-  parts.find(part => part.examPart === requested) ??
-  parts.find(part => part.isAfterExam && !part.isDismissed) ??
-  parts[0]
+) => (parts.length === 1 ? parts[0] : parts.find(part => part.examPart === requested))
+
+export const defaultExamFeedbackPart = (parts: ReadonlyArray<ExamFeedback>) =>
+  (parts.find(part => !part.isCompleted) ?? parts[0])?.examPart
 
 const recalledQuestionNouns: Record<PolishPluralForm, string> = {
   one: 'pytanie',

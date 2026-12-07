@@ -1,131 +1,143 @@
+import type { ExamFeedbackAnswers } from '@inzpro/api-contracts/modules/submissions/requests'
 import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
 import {
+  difficultyExamFeedbackStep,
+  ExamDifficulty,
+  type ExamFeedbackStep,
+  examFeedbackStepValues,
   maxExamFeedbackRating,
   maxNpsScore,
   minExamFeedbackRating,
   minNpsScore,
+  NpsScore,
+  npsExamFeedbackStep,
+  opinionExamFeedbackStep,
+  PlatformUsefulness,
+  resultExamFeedbackStep,
+  usefulnessExamFeedbackStep,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
-import { Button } from '@inzpro/ui/components/button'
-import { Link } from '@tanstack/react-router'
+import { toast } from '@inzpro/ui/components/toast'
+import { Schema } from 'effect'
 import type React from 'react'
+import { Steps } from '~platform/components/Steps'
 
-import { useExamFeedbackForm } from '../../hooks/useExamFeedbackForm'
-import { examFeedbackRouteApi } from '../../utils'
-import { examFeedbackQuestionStepCount, examFeedbackSummaryStep } from '../../validation'
-import { DeclaredExamResultField } from './DeclaredExamResultField'
-import { ExamFeedbackOpinionFields } from './ExamFeedbackOpinionFields'
-import { ExamFeedbackScaleField } from './ExamFeedbackScaleField'
-import { RecalledQuestionsFromFeedbackDialog } from './RecalledQuestionsFromFeedbackDialog'
+import { useSaveExamFeedbackStep } from '../../hooks/useSaveExamFeedbackStep'
+import {
+  examFeedbackErrorMessage,
+  examFeedbackRouteApi,
+  examFeedbackStepNumber,
+  examPartLabels,
+} from '../../utils'
+import { examFeedbackSummaryStep } from '../../validation'
+import { ExamFeedbackOpinionStep } from './ExamFeedbackOpinionStep'
+import { ExamFeedbackResultStep } from './ExamFeedbackResultStep'
+import { ExamFeedbackScaleStep } from './ExamFeedbackScaleStep'
+import { ExamFeedbackSummary } from './ExamFeedbackSummary'
 
-type ExamFeedbackSurveyProps = {
-  feedback: ExamFeedback
-}
+const decodeDifficulty = Schema.decodeSync(Schema.NullOr(ExamDifficulty))
+const decodeUsefulness = Schema.decodeSync(Schema.NullOr(PlatformUsefulness))
+const decodeNpsScore = Schema.decodeSync(Schema.NullOr(NpsScore))
+
+type ExamFeedbackSurveyProps = { feedback: ExamFeedback }
 
 export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback }) => {
-  const { krok: step = 1 } = examFeedbackRouteApi.useSearch()
+  const { krok } = examFeedbackRouteApi.useSearch()
   const navigate = examFeedbackRouteApi.useNavigate()
-  const { form, saveAnswers } = useExamFeedbackForm(feedback)
+  const saveStep = useSaveExamFeedbackStep(feedback)
+  const step = krok ?? examFeedbackStepNumber(feedback.nextStep)
+  const examName = `${examPartLabels[feedback.examPart]}, ${feedback.examSession.name}`
 
-  const goToStep = (next: number) => {
-    saveAnswers()
+  const goToStep = (next: number) =>
     void navigate({ search: { egzamin: feedback.examPart, krok: next } })
-  }
 
-  const submitStep = (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    goToStep(step + 1)
-  }
+  const goBack = () => goToStep(step - 1)
 
-  if (step === examFeedbackSummaryStep) {
-    return (
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">Dziękujemy za odpowiedzi!</h2>
-          <p className="text-muted-foreground text-sm">
-            Odpowiedzi są zapisane. Do ankiety możesz wrócić w każdej chwili, na przykład gdy
-            poznasz wynik. Jeśli pamiętasz pytania z egzaminu, podziel się nimi teraz.
-          </p>
-        </div>
-        <div className="flex flex-wrap justify-between gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => goToStep(examFeedbackQuestionStepCount)}
-          >
-            Wstecz
-          </Button>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link to="/start" />}
-            >
-              Wróć na Start
-            </Button>
-            <RecalledQuestionsFromFeedbackDialog examPart={feedback.examPart} />
-          </div>
-        </div>
-      </div>
+  const confirm = (confirmed: ExamFeedbackStep) => (answers: Partial<ExamFeedbackAnswers>) =>
+    saveStep(confirmed, answers).then(
+      () => goToStep(examFeedbackStepNumber(confirmed) + 1),
+      (error: Error) =>
+        void toast.add({
+          type: 'error',
+          title: examFeedbackErrorMessage(
+            error,
+            'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
+          ),
+        }),
     )
-  }
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      noValidate
-      onSubmit={submitStep}
-    >
-      <p className="text-muted-foreground text-xs tracking-wider uppercase">
-        Krok {step} z {examFeedbackQuestionStepCount}
-      </p>
-      {step === 1 && <DeclaredExamResultField form={form} />}
-      {step === 2 && (
-        <>
-          <ExamFeedbackScaleField
-            form={form}
-            name="difficulty"
-            legend="Jak trudny był egzamin?"
-            min={minExamFeedbackRating}
-            max={maxExamFeedbackRating}
-            lowLabel="bardzo łatwy"
-            highLabel="bardzo trudny"
-          />
-          <ExamFeedbackScaleField
-            form={form}
-            name="usefulness"
-            legend="Jak bardzo pomogła Ci platforma?"
-            min={minExamFeedbackRating}
-            max={maxExamFeedbackRating}
-            lowLabel="wcale"
-            highLabel="bardzo"
-          />
-        </>
-      )}
-      {step === 3 && (
-        <ExamFeedbackScaleField
-          form={form}
-          name="npsScore"
-          legend="Jak bardzo prawdopodobne jest, że polecisz InżynierPRO znajomemu?"
-          min={minNpsScore}
-          max={maxNpsScore}
-          lowLabel="na pewno nie"
-          highLabel="na pewno tak"
+    <div className="flex flex-col gap-12">
+      <Steps
+        label="Kroki ankiety"
+        count={examFeedbackStepValues.length}
+        current={step}
+        onSelect={goToStep}
+      />
+      {step === examFeedbackStepNumber(resultExamFeedbackStep) && (
+        <ExamFeedbackResultStep
+          step={step}
+          examName={examName}
+          initialResult={feedback.answers.declaredResult}
+          onNext={confirm(resultExamFeedbackStep)}
         />
       )}
-      {step === 4 && <ExamFeedbackOpinionFields form={form} />}
-      <div className="flex justify-between gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={step === 1}
-          onClick={() => goToStep(step - 1)}
-        >
-          Wstecz
-        </Button>
-        <Button type="submit">
-          {step === examFeedbackQuestionStepCount ? 'Zakończ' : 'Dalej'}
-        </Button>
-      </div>
-    </form>
+      {step === examFeedbackStepNumber(difficultyExamFeedbackStep) && (
+        <ExamFeedbackScaleStep
+          key={step}
+          step={step}
+          title="Jak trudny był egzamin?"
+          description={examName}
+          initialScore={feedback.answers.difficulty}
+          min={minExamFeedbackRating}
+          max={maxExamFeedbackRating}
+          lowLabel="Bardzo łatwy"
+          highLabel="Bardzo trudny"
+          onBack={goBack}
+          onNext={score =>
+            confirm(difficultyExamFeedbackStep)({ difficulty: decodeDifficulty(score) })
+          }
+        />
+      )}
+      {step === examFeedbackStepNumber(usefulnessExamFeedbackStep) && (
+        <ExamFeedbackScaleStep
+          key={step}
+          step={step}
+          title="Jak bardzo pomogła Ci platforma?"
+          description="W przygotowaniach do tej części egzaminu."
+          initialScore={feedback.answers.usefulness}
+          min={minExamFeedbackRating}
+          max={maxExamFeedbackRating}
+          lowLabel="Wcale"
+          highLabel="Bardzo"
+          onBack={goBack}
+          onNext={score =>
+            confirm(usefulnessExamFeedbackStep)({ usefulness: decodeUsefulness(score) })
+          }
+        />
+      )}
+      {step === examFeedbackStepNumber(npsExamFeedbackStep) && (
+        <ExamFeedbackScaleStep
+          key={step}
+          step={step}
+          title="Jak bardzo prawdopodobne jest, że polecisz InżynierPRO znajomemu?"
+          initialScore={feedback.answers.npsScore}
+          min={minNpsScore}
+          max={maxNpsScore}
+          lowLabel="Na pewno nie"
+          highLabel="Na pewno tak"
+          onBack={goBack}
+          onNext={score => confirm(npsExamFeedbackStep)({ npsScore: decodeNpsScore(score) })}
+        />
+      )}
+      {step === examFeedbackStepNumber(opinionExamFeedbackStep) && (
+        <ExamFeedbackOpinionStep
+          step={step}
+          initialAnswers={feedback.answers}
+          onBack={goBack}
+          onNext={confirm(opinionExamFeedbackStep)}
+        />
+      )}
+      {step === examFeedbackSummaryStep && <ExamFeedbackSummary examPart={feedback.examPart} />}
+    </div>
   )
 }

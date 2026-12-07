@@ -1,6 +1,14 @@
+import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
+import { examFeedbackStepValues } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { examFeedbackQueryOptions } from '@inzpro/queries/modules/submissions/queries'
-import { buttonVariants } from '@inzpro/ui/components/button'
-import { Card, CardContent } from '@inzpro/ui/components/card'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@inzpro/ui/components/empty'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
   SectionHeader,
   SectionHeaderContent,
@@ -8,18 +16,20 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { Link } from '@tanstack/react-router'
+import { Array as Arr } from 'effect'
+import { CalendarClock } from 'lucide-react'
+import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { examFeedbackPartOf, examFeedbackRouteApi, examPartLabels } from '../../utils'
+import { examFeedbackPartOf, examFeedbackRouteApi, examFeedbacksAfterExam } from '../../utils'
+import { ExamFeedbackPartChoice } from './ExamFeedbackPartChoice'
 import { ExamFeedbackSurvey } from './ExamFeedbackSurvey'
 
 export const ExamFeedbackSection = () => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
-  const { egzamin } = examFeedbackRouteApi.useSearch()
 
   return (
     <section className="app-layout-section @container gap-8">
@@ -29,65 +39,73 @@ export const ExamFeedbackSection = () => {
           <SectionHeaderContent>
             <SectionHeaderTitle render={<h1 />}>Ankieta po egzaminie</SectionHeaderTitle>
             <SectionHeaderDescription>
-              Powiedz nam, jak poszedł Ci egzamin i jak pomogła Ci platforma. Każde pytanie możesz
-              pominąć, a odpowiedzi zapisują się na bieżąco.
+              Powiedz nam, jak poszedł Ci egzamin i jak pomogła Ci platforma.
             </SectionHeaderDescription>
           </SectionHeaderContent>
         </SectionHeader>
       </div>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-96" />}>
-        <SuspenseQuery
-          options={examFeedbackQueryOptions(apiHttpClient, session.user.id, {
-            params: { qualificationPathId: selectedPath.id },
-          })}
-          isDataEmpty={data => data.parts.length === 0}
-        >
-          {({ parts }) => {
-            const feedback = examFeedbackPartOf(parts, egzamin)
-
-            return (
-              feedback !== undefined && (
-                <div className="flex flex-col gap-6">
-                  {parts.length > 1 && (
-                    <nav
-                      aria-label="Część egzaminu"
-                      className="flex flex-wrap gap-2"
-                    >
-                      {parts.map(part => {
-                        const isCurrent = part.examPart === feedback.examPart
-                        const variant = isCurrent ? 'primary' : 'outline'
-
-                        return (
-                          <Link
-                            key={part.examPart}
-                            to="/ankieta-po-egzaminie"
-                            search={{ egzamin: part.examPart }}
-                            aria-current={isCurrent ? 'true' : undefined}
-                            className={buttonVariants({ size: 'sm', variant })}
-                          >
-                            {examPartLabels[part.examPart]}
-                          </Link>
-                        )
-                      })}
-                    </nav>
-                  )}
-                  <Card>
-                    <CardContent>
-                      <p className="text-muted-foreground mb-6 text-sm">
-                        {examPartLabels[feedback.examPart]}, {feedback.examSession.name}
-                      </p>
-                      <ExamFeedbackSurvey
-                        key={`${feedback.examSession.id}-${feedback.examPart}`}
-                        feedback={feedback}
-                      />
-                    </CardContent>
-                  </Card>
-                </div>
-              )
-            )
-          }}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
+      <div className="flex w-full max-w-2xl flex-col self-center">
+        <SuspenseQueryWrapper fallback={<ExamFeedbackSkeleton />}>
+          <SuspenseQuery
+            options={{
+              ...examFeedbackQueryOptions(apiHttpClient, session.user.id, {
+                params: { qualificationPathId: selectedPath.id },
+              }),
+              select: examFeedbacksAfterExam,
+            }}
+            isDataEmpty={parts => parts.length === 0}
+            noDataFallback={<ExamFeedbackNotYet />}
+          >
+            {parts => <ExamFeedbackParts parts={parts} />}
+          </SuspenseQuery>
+        </SuspenseQueryWrapper>
+      </div>
     </section>
   )
 }
+
+type ExamFeedbackPartsProps = { parts: ReadonlyArray<ExamFeedback> }
+
+const ExamFeedbackParts: React.FC<ExamFeedbackPartsProps> = ({ parts }) => {
+  const { egzamin } = examFeedbackRouteApi.useSearch()
+  const feedback = examFeedbackPartOf(parts, egzamin)
+
+  return feedback === undefined ? (
+    <ExamFeedbackPartChoice parts={parts} />
+  ) : (
+    <ExamFeedbackSurvey
+      key={`${feedback.examSession.id}-${feedback.examPart}`}
+      feedback={feedback}
+    />
+  )
+}
+
+const ExamFeedbackSkeleton = () => (
+  <div className="flex flex-col gap-12">
+    <div className="flex justify-center gap-8 max-sm:gap-4">
+      {Arr.makeBy(examFeedbackStepValues.length, index => (
+        <Skeleton
+          key={index}
+          className="size-8 rounded-full"
+        />
+      ))}
+    </div>
+    <Skeleton className="h-64 rounded-2xl" />
+  </div>
+)
+
+const ExamFeedbackNotYet = () => (
+  <Empty>
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CalendarClock />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Ankieta będzie dostępna po egzaminie</EmptyTitle>
+      <EmptyDescription>
+        Wróć tutaj, gdy Twój egzamin pisemny lub ustny będzie za Tobą.
+      </EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+)

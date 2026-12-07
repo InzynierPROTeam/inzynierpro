@@ -26,6 +26,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { resolveSelectedPath } from '~platform/features/examPaths/stores'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+import { recalledQuestionSetRouteApi } from '../../utils'
 import { RecalledQuestionSetForm } from './RecalledQuestionSetForm'
 
 export const RecalledQuestionSetSection = () => {
@@ -34,6 +35,7 @@ export const RecalledQuestionSetSection = () => {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
+  const { egzamin } = recalledQuestionSetRouteApi.useSearch()
   const navigate = useNavigate()
 
   return (
@@ -66,6 +68,7 @@ export const RecalledQuestionSetSection = () => {
                 <RecalledQuestionSetForm
                   paths={activePaths}
                   initialPath={initialPath}
+                  initialExamPart={egzamin}
                   onDone={() => void navigate({ to: '/profil/zgloszenia' })}
                 />
               )

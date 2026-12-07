@@ -1,5 +1,7 @@
 import { runApi } from '@inzpro/api-client/lib/run-api'
 import {
+  dismissExamFeedback,
+  type DismissExamFeedbackRequest,
   reportQuestion,
   type ReportQuestionRequest,
   saveExamFeedback,
@@ -22,3 +24,6 @@ export const sendAppReport = (req: SubmitAppReportRequest) =>
 
 export const sendExamFeedback = (req: SaveExamFeedbackRequest) =>
   runApi(saveExamFeedback(req), apiHttpClient)
+
+export const sendExamFeedbackDismissal = (req: DismissExamFeedbackRequest) =>
+  runApi(dismissExamFeedback(req), apiHttpClient)

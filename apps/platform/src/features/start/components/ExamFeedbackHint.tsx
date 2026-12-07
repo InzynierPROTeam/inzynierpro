@@ -8,7 +8,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import {
   examPartLabels,
   hasExamFeedbackAnswers,
-  offeredExamFeedbacks,
+  examFeedbacksAfterExam,
 } from '~platform/features/submissions/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -25,7 +25,7 @@ export const ExamFeedbackHint = () => {
           ...examFeedbackQueryOptions(apiHttpClient, session.user.id, {
             params: { qualificationPathId: selectedPath.id },
           }),
-          select: offeredExamFeedbacks,
+          select: examFeedbacksAfterExam,
         }}
         isDataEmpty={offered => offered.length === 0}
         noDataFallback={null}
@@ -51,7 +51,7 @@ const ExamFeedbackHintLink: React.FC<ExamFeedbackHintLinkProps> = ({ feedback })
     search={{ egzamin: feedback.examPart }}
     className="relative z-10 w-fit text-xs font-medium underline underline-offset-2"
   >
-    {examPartLabels[feedback.examPart]} za Tobą —{' '}
+    {examPartLabels[feedback.examPart]} za Tobą -{' '}
     {hasExamFeedbackAnswers(feedback) ? 'wróć do ankiety' : 'wypełnij ankietę'}
   </Link>
 )
