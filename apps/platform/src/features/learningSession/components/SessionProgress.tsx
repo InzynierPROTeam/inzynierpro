@@ -2,12 +2,16 @@ import type { StudySessionProgress } from '@inzpro/api-contracts/modules/learnin
 import { Progress, ProgressLabel, ProgressValue } from '@inzpro/ui/components/progress'
 import type React from 'react'
 
-type SessionProgressProps = { progress: StudySessionProgress }
+type SessionProgressProps = {
+  progress: StudySessionProgress
+  variant?: React.ComponentProps<typeof Progress>['variant']
+}
 
-export const SessionProgress: React.FC<SessionProgressProps> = ({ progress }) => (
+export const SessionProgress: React.FC<SessionProgressProps> = ({ progress, variant }) => (
   <Progress
     value={progress.percent}
     size="sm"
+    variant={variant}
   >
     <ProgressLabel>
       Odpowiedziano {progress.answered} / {progress.total}

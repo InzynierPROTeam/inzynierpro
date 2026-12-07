@@ -5,14 +5,17 @@ import type React from 'react'
 
 type ContinueOralSessionButtonProps = {
   session: OralStudySession
+  variant?: React.ComponentProps<typeof Button>['variant']
   children: React.ReactNode
 }
 
 export const ContinueOralSessionButton: React.FC<ContinueOralSessionButtonProps> = ({
   session,
+  variant,
   children,
 }) => (
   <Button
+    variant={variant}
     nativeButton={false}
     render={
       <Link

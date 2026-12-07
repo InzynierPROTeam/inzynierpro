@@ -3,12 +3,16 @@ import { Button } from '@inzpro/ui/components/button'
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 
-type SessionSummaryLinkProps = { sessionId: StudySessionId }
+type SessionSummaryLinkProps = {
+  sessionId: StudySessionId
+  className?: string
+}
 
-export const SessionSummaryLink: React.FC<SessionSummaryLinkProps> = ({ sessionId }) => (
+export const SessionSummaryLink: React.FC<SessionSummaryLinkProps> = ({ sessionId, className }) => (
   <Button
     variant="link"
     size="empty"
+    className={className}
     nativeButton={false}
     render={
       <Link

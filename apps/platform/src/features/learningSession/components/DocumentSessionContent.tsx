@@ -1,12 +1,17 @@
-import type { StudySession } from '@inzpro/api-contracts/modules/written-study/responses'
 import type {
-  QuestionCount,
-  ReferenceDocumentId,
-} from '@inzpro/domain/modules/learning-content/reference-document'
+  DocumentResponse,
+  StudySession,
+} from '@inzpro/api-contracts/modules/written-study/responses'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { activeStudySession } from '@inzpro/domain/modules/learning/study-session'
-import { latestSessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
+import {
+  documentQueryOptions,
+  latestSessionQueryOptions,
+} from '@inzpro/queries/modules/written-study/queries'
 import { Button } from '@inzpro/ui/components/button'
 import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/card'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -14,38 +19,29 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { ContinueSessionButton } from './ContinueSessionButton'
-import { SessionTileContentSkeleton } from './LatestSessionContent'
 import { SessionProgress } from './SessionProgress'
 import { SessionSummaryLink } from './SessionSummaryLink'
 
-type DocumentSessionContentProps = {
-  documentId: ReferenceDocumentId
-  availableQuestionCount: QuestionCount
-}
+const availableQuestionCountOf = ({ document }: typeof DocumentResponse.Type) =>
+  document.availableQuestionCount
 
-export const DocumentSessionContent: React.FC<DocumentSessionContentProps> = ({
-  documentId,
-  availableQuestionCount,
-}) => {
+type DocumentSessionContentProps = { documentId: ReferenceDocumentId }
+
+export const DocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ documentId }) => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<SessionTileContentSkeleton />}>
+    <SuspenseQueryWrapper fallback={<DocumentSessionContentSkeleton />}>
       <SuspenseQuery
         options={latestSessionQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id },
           query: { documentId },
         })}
         isDataEmpty={session => session === null}
-        noDataFallback={
-          <FirstDocumentSessionContent
-            documentId={documentId}
-            availableQuestionCount={availableQuestionCount}
-          />
-        }
+        noDataFallback={<FirstDocumentSessionContent documentId={documentId} />}
       >
         {session =>
           session.status === activeStudySession ? (
@@ -62,26 +58,57 @@ export const DocumentSessionContent: React.FC<DocumentSessionContentProps> = ({
   )
 }
 
-const FirstDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({
-  documentId,
-  availableQuestionCount,
-}) => (
+const FirstDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ documentId }) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQuery
+      options={{
+        ...documentQueryOptions(apiHttpClient, user.id, {
+          params: { qualificationPathId: selectedPath.id, documentId },
+        }),
+        select: availableQuestionCountOf,
+      }}
+      isDataEmpty={availableQuestionCount => availableQuestionCount === 0}
+      noDataFallback={<UnavailableDocumentSessionContent />}
+    >
+      {() => <NewDocumentSessionContent documentId={documentId} />}
+    </SuspenseQuery>
+  )
+}
+
+const NewDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ documentId }) => (
   <>
     <CardContent className="flex flex-col gap-2">
       <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
-      <CardDescription>
-        {availableQuestionCount === 0
-          ? 'Pytania dla tej kategorii nie są jeszcze dostępne.'
-          : 'Przejdź do szczegółów sesji, aby przygotować się do nauki z tej kategorii.'}
+      <CardDescription className="text-current/80">
+        Przejdź do szczegółów sesji, aby przygotować się do nauki z tej kategorii.
       </CardDescription>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
-      <StartDocumentSessionButton
-        documentId={documentId}
-        disabled={availableQuestionCount === 0}
+      <StartDocumentSessionButton documentId={documentId}>Zacznij naukę</StartDocumentSessionButton>
+    </CardFooter>
+  </>
+)
+
+const UnavailableDocumentSessionContent = () => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
+      <CardDescription className="text-current/80">
+        Pytania dla tej kategorii nie są jeszcze dostępne.
+      </CardDescription>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button
+        variant="primary-foreground"
+        disabled
       >
         Zacznij naukę
-      </StartDocumentSessionButton>
+      </Button>
     </CardFooter>
   </>
 )
@@ -91,11 +118,19 @@ type ActiveDocumentSessionContentProps = { session: StudySession }
 const ActiveDocumentSessionContent: React.FC<ActiveDocumentSessionContentProps> = ({ session }) => (
   <>
     <CardContent className="flex flex-col gap-2">
-      <CardDescription>Dokończ swoją sesję</CardDescription>
-      <SessionProgress progress={session.progress} />
+      <CardDescription className="text-current/80">Dokończ swoją sesję</CardDescription>
+      <SessionProgress
+        progress={session.progress}
+        variant="primary-foreground"
+      />
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
-      <ContinueSessionButton session={session}>Kontynuuj</ContinueSessionButton>
+      <ContinueSessionButton
+        session={session}
+        variant="primary-foreground"
+      >
+        Kontynuuj
+      </ContinueSessionButton>
     </CardFooter>
   </>
 )
@@ -112,10 +147,16 @@ const EndedDocumentSessionContent: React.FC<EndedDocumentSessionContentProps> = 
   <>
     <CardContent className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <CardDescription>Sesja zakończona</CardDescription>
-        <SessionSummaryLink sessionId={session.id} />
+        <CardDescription className="text-current/80">Sesja zakończona</CardDescription>
+        <SessionSummaryLink
+          sessionId={session.id}
+          className="text-current"
+        />
       </div>
-      <SessionProgress progress={session.progress} />
+      <SessionProgress
+        progress={session.progress}
+        variant="primary-foreground"
+      />
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <StartDocumentSessionButton documentId={documentId}>
@@ -127,18 +168,16 @@ const EndedDocumentSessionContent: React.FC<EndedDocumentSessionContentProps> = 
 
 type StartDocumentSessionButtonProps = {
   documentId: ReferenceDocumentId
-  disabled?: boolean
   children: React.ReactNode
 }
 
 const StartDocumentSessionButton: React.FC<StartDocumentSessionButtonProps> = ({
   documentId,
-  disabled,
   children,
 }) => (
   <Button
+    variant="primary-foreground"
     nativeButton={false}
-    disabled={disabled}
     render={
       <Link
         to="/nauka/start"
@@ -148,4 +187,42 @@ const StartDocumentSessionButton: React.FC<StartDocumentSessionButtonProps> = ({
   >
     {children}
   </Button>
+)
+
+const DocumentSessionContentSkeleton = () => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <TextSkeleton
+        size="sm"
+        variant="primary-foreground"
+        className="max-w-60"
+      />
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between">
+          <TextSkeleton
+            size="sm"
+            variant="primary-foreground"
+            className="w-28"
+          />
+          <TextSkeleton
+            size="sm"
+            variant="primary-foreground"
+            className="w-10"
+          />
+        </div>
+        <Skeleton
+          variant="primary-foreground"
+          className="h-2 rounded-full"
+        />
+      </div>
+    </CardContent>
+    <CardFooter className="mt-auto *:flex-1">
+      <Button
+        variant="primary-foreground"
+        disabled
+      >
+        Kontynuuj
+      </Button>
+    </CardFooter>
+  </>
 )

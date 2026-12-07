@@ -1,99 +1,78 @@
-import { oralCategoryQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
-import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
+import { Card } from '@inzpro/ui/components/card'
+import { NotebookPen, Repeat, Star } from 'lucide-react'
 import { BackLink } from '~platform/components/BackLink'
-import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import {
-  CategorySummaryCard,
-  CategorySummaryCardSkeleton,
-} from '~platform/features/learningSession/components/CategorySummaryCard'
-import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { SectionCardHeader } from '~platform/components/SectionCardHeader'
 import { OralFavoritesLinkTileContent } from '~platform/features/oralFavorites/components/OralFavoritesLinkTileContent'
 import { OralQuestionNotesLinkTileContent } from '~platform/features/oralQuestionNotes/components/OralQuestionNotesLinkTileContent'
 import { OralReviewTileContent } from '~platform/features/oralReviews/components/OralReviewTileContent'
 import { OralCategorySessionContent } from '~platform/features/oralSession/components/OralCategorySessionContent'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralCategoryRouteApi } from '../utils'
+import { OralCategorySummaryContent } from './OralCategorySummaryContent'
 
 export const OralCategorySummarySection = () => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
   const { id } = oralCategoryRouteApi.useParams()
 
   return (
     <section className="app-layout-section @container gap-8">
       <BackLink fallback={{ to: '/ustny' }} />
-      <SuspenseQueryWrapper fallback={<CategorySummaryCardSkeleton />}>
-        <SuspenseQuery
-          options={oralCategoryQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, categoryId: id },
-          })}
-          isDataEmpty={() => false}
-        >
-          {({ category }) => (
-            <div className="flex gap-8 @max-3xl:flex-col">
-              <CategorySummaryCard
-                title={category.name}
-                description="Pytania do egzaminu ustnego"
-                completedQuestionCount={category.completedQuestionCount}
-                availableQuestionCount={category.availableQuestionCount}
-              />
-              <div className="flex flex-1 flex-col gap-8">
-                <Card className="flex-1">
-                  <CardHeader>
-                    <CardTitle>
-                      <h2>Sesja nauki</h2>
-                    </CardTitle>
-                  </CardHeader>
-                  <OralCategorySessionContent
-                    categoryId={category.id}
-                    availableQuestionCount={category.availableQuestionCount}
-                  />
-                </Card>
-                <Card
-                  role="region"
-                  aria-label="Powtórka z kategorii"
-                  className="flex-1"
-                >
-                  <CardHeader>
-                    <CardTitle>
-                      <h2>Powtórka z kategorii</h2>
-                    </CardTitle>
-                  </CardHeader>
-                  <OralReviewTileContent categoryId={category.id} />
-                </Card>
-                <Card
-                  role="region"
-                  aria-label="Ulubione z kategorii"
-                  className="flex-1"
-                >
-                  <CardHeader>
-                    <CardTitle>
-                      <h2>Ulubione z kategorii</h2>
-                    </CardTitle>
-                  </CardHeader>
-                  <OralFavoritesLinkTileContent categoryId={category.id} />
-                </Card>
-                <Card
-                  role="region"
-                  aria-label="Notatki z kategorii"
-                  className="flex-1"
-                >
-                  <CardHeader>
-                    <CardTitle>
-                      <h2>Notatki z kategorii</h2>
-                    </CardTitle>
-                  </CardHeader>
-                  <OralQuestionNotesLinkTileContent categoryId={category.id} />
-                </Card>
-              </div>
-            </div>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
+      <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-5 gap-6">
+          <Card className="@container col-span-3 @max-3xl:col-span-full">
+            <OralCategorySummaryContent />
+          </Card>
+          <Card
+            role="region"
+            aria-label="Sesja nauki"
+            background="gradient-brand-blue-light"
+            className="col-span-2 @max-3xl:col-span-full"
+          >
+            <SectionCardHeader title="Sesja nauki" />
+            <OralCategorySessionContent categoryId={id} />
+          </Card>
+        </div>
+        <div className="grid grid-cols-12 gap-6">
+          <Card
+            role="region"
+            aria-label="Powtórka z kategorii"
+            size="sm"
+            background="background-soft"
+            className="col-span-4 @max-2xl:col-span-full"
+          >
+            <SectionCardHeader
+              icon={<Repeat />}
+              title="Powtórka z kategorii"
+            />
+            <OralReviewTileContent categoryId={id} />
+          </Card>
+          <Card
+            role="region"
+            aria-label="Ulubione z kategorii"
+            size="sm"
+            background="background-soft"
+            className="col-span-4 @max-2xl:col-span-full"
+          >
+            <SectionCardHeader
+              icon={<Star />}
+              title="Ulubione z kategorii"
+            />
+            <OralFavoritesLinkTileContent categoryId={id} />
+          </Card>
+          <Card
+            role="region"
+            aria-label="Notatki z kategorii"
+            size="sm"
+            background="background-soft"
+            className="col-span-4 @max-2xl:col-span-full"
+          >
+            <SectionCardHeader
+              icon={<NotebookPen />}
+              title="Notatki z kategorii"
+            />
+            <OralQuestionNotesLinkTileContent categoryId={id} />
+          </Card>
+        </div>
+      </div>
     </section>
   )
 }

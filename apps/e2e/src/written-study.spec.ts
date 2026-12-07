@@ -21,7 +21,8 @@ test('a category leads to the details of a study session for it', async ({
   await page.goto('/nauka')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
 
-  await expect(page.getByRole('heading', { level: 1, name: buildingLaw })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'PB', exact: true })).toBeVisible()
+  await expect(page.getByText(buildingLaw)).toBeVisible()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
 
   await expect(page).toHaveURL(/\/nauka\/start/)
