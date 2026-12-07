@@ -16,14 +16,15 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
+import { StepFooter } from '~platform/components/StepFooter'
+import { StepHeader } from '~platform/components/StepHeader'
 
+import { maxOnboardingStep } from '../config'
 import { getExamTypeIcon } from '../utils/icons'
 import { ExamStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchExamSessions } from './PrefetchExamSessions'
 import { SelectItem } from './SelectItem'
-import { StepFooter } from './StepFooter'
-import { StepHeader } from './StepHeader'
 
 type ExamStepProps = {
   initialValue: ExamAccessScope | undefined
@@ -59,6 +60,7 @@ export const ExamStep: React.FC<ExamStepProps> = ({
     >
       <StepHeader
         step={4}
+        count={maxOnboardingStep}
         onBack={onBack}
       />
       <PrefetchExamSessions specializationId={specializationId} />

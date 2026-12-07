@@ -10,13 +10,14 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
+import { StepFooter } from '~platform/components/StepFooter'
+import { StepHeader } from '~platform/components/StepHeader'
 
+import { maxOnboardingStep } from '../config'
 import { SpecializationStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchQualificationKinds } from './PrefetchQualificationKinds'
 import { SpecializationChoices } from './SpecializationChoices'
-import { StepFooter } from './StepFooter'
-import { StepHeader } from './StepHeader'
 
 type SpecializationStepProps = {
   initialValue: SpecializationId | undefined
@@ -43,7 +44,10 @@ export const SpecializationStep: React.FC<SpecializationStepProps> = ({ initialV
         void form.handleSubmit()
       }}
     >
-      <StepHeader step={1} />
+      <StepHeader
+        step={1}
+        count={maxOnboardingStep}
+      />
 
       <FieldGroup>
         <form.Field name="specializationId">

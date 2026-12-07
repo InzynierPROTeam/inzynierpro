@@ -12,12 +12,13 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
+import { StepFooter } from '~platform/components/StepFooter'
+import { StepHeader } from '~platform/components/StepHeader'
 
+import { maxOnboardingStep } from '../config'
 import { ScopeStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { ScopeChoices } from './ScopeChoices'
-import { StepFooter } from './StepFooter'
-import { StepHeader } from './StepHeader'
 
 type ScopeStepProps = {
   initialValue: QualificationScopeId | undefined
@@ -55,6 +56,7 @@ export const ScopeStep: React.FC<ScopeStepProps> = ({
     >
       <StepHeader
         step={3}
+        count={maxOnboardingStep}
         onBack={onBack}
       />
 

@@ -11,13 +11,14 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
+import { StepFooter } from '~platform/components/StepFooter'
+import { StepHeader } from '~platform/components/StepHeader'
 
+import { maxOnboardingStep } from '../config'
 import { KindStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { KindChoices } from './KindChoices'
 import { PrefetchScopes } from './PrefetchScopes'
-import { StepFooter } from './StepFooter'
-import { StepHeader } from './StepHeader'
 
 type KindStepProps = {
   initialValue: QualificationKindId | undefined
@@ -53,6 +54,7 @@ export const KindStep: React.FC<KindStepProps> = ({
     >
       <StepHeader
         step={2}
+        count={maxOnboardingStep}
         onBack={onBack}
       />
 

@@ -10,12 +10,13 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Option, Schema } from 'effect'
 import type React from 'react'
+import { StepFooter } from '~platform/components/StepFooter'
+import { StepHeader } from '~platform/components/StepHeader'
 
+import { maxOnboardingStep } from '../config'
 import { SessionStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { SessionChoices } from './SessionChoices'
-import { StepFooter } from './StepFooter'
-import { StepHeader } from './StepHeader'
 
 export type SessionStepSubmit = (
   onConfirm: (value: SessionStepValues) => Promise<void>,
@@ -61,6 +62,7 @@ export const SessionStep: React.FC<SessionStepProps> = ({
     >
       <StepHeader
         step={5}
+        count={maxOnboardingStep}
         onBack={onBack}
       />
 

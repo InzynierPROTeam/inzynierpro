@@ -3,17 +3,20 @@ import { Array } from 'effect'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
-import { maxOnboardingStep } from '../config'
+type StepsProps = {
+  label: string
+  count: number
+  current: number
+  onSelect: (step: number) => void
+}
 
-type StepsProps = { current: number; onSelect: (step: number) => void }
-
-export const Steps: React.FC<StepsProps> = ({ current, onSelect }) => (
+export const Steps: React.FC<StepsProps> = ({ label, count, current, onSelect }) => (
   <nav
-    aria-label="Kroki wyboru ścieżki"
+    aria-label={label}
     className="self-center"
   >
     <ol className="flex items-center gap-8 max-sm:gap-4">
-      {Array.range(1, maxOnboardingStep).map(number => (
+      {Array.range(1, count).map(number => (
         <li key={number}>
           <Button
             type="button"

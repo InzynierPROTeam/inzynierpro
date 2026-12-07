@@ -1,5 +1,7 @@
 import { BackLink } from '~platform/components/BackLink'
+import { Steps } from '~platform/components/Steps'
 
+import { maxOnboardingStep } from '../config'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
 import { AppSessionStep } from './AppSessionStep'
@@ -8,7 +10,6 @@ import { KindStep } from './KindStep'
 import { OnboardingWizard } from './OnboardingWizard'
 import { ScopeStep } from './ScopeStep'
 import { SpecializationStep } from './SpecializationStep'
-import { Steps } from './Steps'
 
 export const OnboardingSection = () => {
   const draft = onboardingRouteApi.useSearch()
@@ -20,6 +21,8 @@ export const OnboardingSection = () => {
       <BackLink />
       <OnboardingWizard>
         <Steps
+          label="Kroki wyboru ścieżki"
+          count={maxOnboardingStep}
           current={step}
           onSelect={krok => void navigate({ search: updateOnboardingSearch(draft, { krok }) })}
         />

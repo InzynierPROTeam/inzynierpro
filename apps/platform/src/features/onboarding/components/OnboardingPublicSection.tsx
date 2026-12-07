@@ -1,3 +1,6 @@
+import { Steps } from '~platform/components/Steps'
+
+import { maxOnboardingStep } from '../config'
 import { publicOnboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
 import { ExamStep } from './ExamStep'
@@ -6,7 +9,6 @@ import { OnboardingWizard } from './OnboardingWizard'
 import { PublicSessionStep } from './PublicSessionStep'
 import { ScopeStep } from './ScopeStep'
 import { SpecializationStep } from './SpecializationStep'
-import { Steps } from './Steps'
 
 export const OnboardingPublicSection = () => {
   const draft = publicOnboardingRouteApi.useSearch()
@@ -17,6 +19,8 @@ export const OnboardingPublicSection = () => {
     <section className="layout-section @container max-md:pb-40!">
       <OnboardingWizard>
         <Steps
+          label="Kroki wyboru ścieżki"
+          count={maxOnboardingStep}
           current={step}
           onSelect={krok => void navigate({ search: updateOnboardingSearch(draft, { krok }) })}
         />
