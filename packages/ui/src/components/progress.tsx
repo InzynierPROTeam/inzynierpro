@@ -46,6 +46,7 @@ function Progress({ className, children, variant, size = 'md', ...props }: Progr
     <ProgressPrimitive.Root
       data-slot="progress"
       data-size={size}
+      data-variant={variant}
       className={styles.root({ className })}
       {...props}
     >
@@ -79,7 +80,11 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
 function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   return (
     <ProgressPrimitive.Value
-      className={cn('text-muted-foreground ms-auto tabular-nums', progressTextSizes, className)}
+      className={cn(
+        'text-muted-foreground group-data-[variant=primary-foreground]/progress:text-primary-foreground/80 ms-auto tabular-nums',
+        progressTextSizes,
+        className,
+      )}
       data-slot="progress-value"
       {...props}
     />
