@@ -12,7 +12,7 @@ export const Sidebar = () => (
       <nav aria-label="Nawigacja boczna">
         <NavLinks />
       </nav>
-      <div className="mt-8 flex gap-x-4 self-center">
+      <div className="flex gap-x-4 self-center">
         <SocialIcon
           href={SocialsLinks.Instagram}
           icon={

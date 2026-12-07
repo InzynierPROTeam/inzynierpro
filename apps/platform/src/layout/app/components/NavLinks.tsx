@@ -30,7 +30,7 @@ const links = [
   { to: '/profil', label: 'Konto', icon: User2 },
 ] as const
 
-const itemClassName = (mobile: boolean) => cx(!mobile && 'py-4 first:pt-0 last:pb-0')
+const itemClassName = (mobile: boolean) => cx(!mobile && 'py-2.5 first:pt-0 last:pb-0')
 
 type NavLinksProps = {
   onNavigate?: () => void
