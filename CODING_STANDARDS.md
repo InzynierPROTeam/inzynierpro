@@ -13,11 +13,27 @@ Place code with its business owner. Feature-owned helpers and controls may be im
 The [architecture guide](docs/architecture.md#file-roles) describes feature/global roles, recursive grouping, page placement and role extension. The executable role policy and regression cases own mechanical path restrictions. Create only roles with content.
 Components read route state (search params, route context) through the feature's route API constant at the place that uses it. Props carry component inputs, not route state passed down the tree.
 
-A query or mutation hook runs in the lowest component that renders its data or triggers it, and that component owns the branches the data decides (an ended session's menu item, a footer action). A parent renders such a child without props when the child can read its inputs from the route itself.
-
 An event handler longer than a single call goes in a named `const` in the component body (`const startSession = () => toast.promise(...)`), and the JSX passes it by name (`onClick={startSession}`). A one-line arrow such as `onClick={() => void selectPath(path.id)}` may stay inline.
 
 Compose conditional classes inside `cx`. Within `cx`, prefer ternaries or logical expressions (`condition && className`, `!condition && className`); this argument style is a review preference, and other supported forms, including objects, remain allowed by lint.
+
+## Frontend UI
+
+Build new UI from what already exists. Look at how other pages solve the same shape (the written counterpart of an oral page, another list, another tile), reuse the global components in `apps/platform/src/components` and `@inzpro/ui`, and when none fits, check whether a shadcn/ui component does before writing one by hand.
+
+Compose components from pieces, the shadcn/ui way: a component takes children or element slots (`trigger?: React.ReactElement`) and the caller assembles the whole, rather than mode props that switch between variants inside it.
+
+Layout is flex first: stacks and rows use flex with `gap`, including vertical spacing. Use grid where the layout is genuinely two-dimensional or a fixed column split.
+
+Each view has one primary action, the one the view exists for. Other actions use quieter variants so they keep the hierarchy instead of competing with it.
+
+Every state of the data (loading, loaded, empty, error, and each status of a loaded entity) is its own component, and a status switch is an exhaustive `Match`. A component's skeleton and error live in its file. The skeleton reproduces the loaded layout's elements and classes, so nothing shifts when the data arrives. Empty and error states use `Empty`.
+
+A wrapper shared by every state (a list's `ItemGroup`, a scroll container) renders once above `SuspenseQueryWrapper`, and each state renders only its children; list states render `li` elements. `features/written/components/Documents.tsx` is the reference shape.
+
+Boundaries go as low as they can. A query or mutation hook runs in the lowest component that renders its data or triggers it, and that component owns the branches the data decides (an ended session's menu item, a footer action). `SuspenseQuery` and state hooks wrap only the elements that depend on them; static labels and headings stay outside, so a load or state change re-renders the least. A parent renders such a child without props when the child can read its inputs from the route itself.
+
+Derive values from query data in the query's `select`, so the render and `isDataEmpty` read the same result instead of checking the data twice.
 
 ## Forms
 

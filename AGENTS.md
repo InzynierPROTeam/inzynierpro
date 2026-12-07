@@ -6,7 +6,9 @@ Write self-describing code without narrative comments. Before changing code or d
 
 ### Review workflow
 
-Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. Run `pnpm check` before handing back completed code changes.
+Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. While iterating, check only the touched workspace (`pnpm --filter <package> type-check`, `pnpm --filter <package> exec vitest run <path>`); `pnpm check` is the final gate before handing back completed code changes.
+
+After changing how a page looks, open it in the browser preview on the running dev server (`http://localhost:8001`), check it at 375 px and at desktop width, and close the tab before handing back.
 
 Before handing back code changes, use [no-comments](.agents/skills/no-comments/SKILL.md) for an independent review of comments in the change, including staged, unstaged and new files. Address verified findings before handoff.
 

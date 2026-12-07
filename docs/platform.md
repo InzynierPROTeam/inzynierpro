@@ -47,5 +47,6 @@ Only routes with `staticData.backLabel` are back targets, and the label names th
 ## Loading data
 
 - `@inzpro/ui` owns the generic Suspense and error-reset containers. `components/SuspenseQueryBoundary.tsx` supplies the platform's loading, error and empty states; a feature may replace any of them, as the sidebar does.
+- A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
 - Ordinary catalogue queries cache one page per key; infinite queries use their own keys.
 - Assignment responses carry the structured specialization, qualification kind and scope, so the sidebar titles a path without parsing its name.
