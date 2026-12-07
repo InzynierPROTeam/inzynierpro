@@ -28,46 +28,48 @@ export const LinkedWrittenQuestionList: React.FC<LinkedWrittenQuestionListProps>
   const { code } = referenceDocumentRouteApi.useParams()
 
   return (
-    <SuspenseQueryWrapper fallback={<LinkedQuestionListSkeleton />}>
-      <SuspenseInfiniteQuery
-        options={linkedWrittenQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, code },
-          query: { address },
-        })}
-        isDataEmpty={() => false}
-      >
-        {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
-          <ItemGroup>
-            {data.pages
-              .flatMap(page => page.data)
-              .map(question => (
-                <Item
-                  key={question.questionId}
-                  variant="background-soft"
-                  render={
-                    <Link
-                      to="/nauka/pytanie/$questionId"
-                      params={{ questionId: question.questionId }}
-                    />
-                  }
-                >
-                  <ItemContent>
-                    <ItemTitle className="line-clamp-3">{question.body}</ItemTitle>
-                  </ItemContent>
-                  <ItemActions>
-                    <ChevronRight aria-hidden="true" />
-                  </ItemActions>
-                </Item>
-              ))}
-            <InfiniteQueryFooter
-              hasNextPage={hasNextPage}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              fetchNextPage={() => void fetchNextPage()}
-            />
-          </ItemGroup>
-        )}
-      </SuspenseInfiniteQuery>
-    </SuspenseQueryWrapper>
+    <ItemGroup>
+      <SuspenseQueryWrapper fallback={<LinkedQuestionListSkeleton />}>
+        <SuspenseInfiniteQuery
+          options={linkedWrittenQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id, code },
+            query: { address },
+          })}
+          isDataEmpty={() => false}
+        >
+          {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
+            <>
+              {data.pages
+                .flatMap(page => page.data)
+                .map(question => (
+                  <Item
+                    key={question.questionId}
+                    variant="background-soft"
+                    render={
+                      <Link
+                        to="/nauka/pytanie/$questionId"
+                        params={{ questionId: question.questionId }}
+                      />
+                    }
+                  >
+                    <ItemContent>
+                      <ItemTitle className="line-clamp-3">{question.body}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      <ChevronRight aria-hidden="true" />
+                    </ItemActions>
+                  </Item>
+                ))}
+              <InfiniteQueryFooter
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                fetchNextPage={() => void fetchNextPage()}
+              />
+            </>
+          )}
+        </SuspenseInfiniteQuery>
+      </SuspenseQueryWrapper>
+    </ItemGroup>
   )
 }

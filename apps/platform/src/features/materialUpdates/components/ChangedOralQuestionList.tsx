@@ -32,18 +32,20 @@ export const ChangedOralQuestionList = () => {
       >
         Pytania ustne
       </h2>
-      <SuspenseQueryWrapper>
-        <SuspenseInfiniteQuery
-          options={changedOralQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, materialUpdateId },
-            query: {},
-          })}
-          isDataEmpty={questions => questions.pages.every(page => page.data.length === 0)}
-          noDataFallback={<p className="text-muted-foreground">Brak zmian w pytaniach ustnych.</p>}
-        >
-          {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
-            <div className="flex flex-col gap-6">
-              <ItemGroup>
+      <ItemGroup>
+        <SuspenseQueryWrapper>
+          <SuspenseInfiniteQuery
+            options={changedOralQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
+              params: { qualificationPathId: selectedPath.id, materialUpdateId },
+              query: {},
+            })}
+            isDataEmpty={questions => questions.pages.every(page => page.data.length === 0)}
+            noDataFallback={
+              <p className="text-muted-foreground">Brak zmian w pytaniach ustnych.</p>
+            }
+          >
+            {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
+              <>
                 {data.pages
                   .flatMap(page => page.data)
                   .map(question => (
@@ -66,17 +68,17 @@ export const ChangedOralQuestionList = () => {
                       />
                     </ChangedQuestionItem>
                   ))}
-              </ItemGroup>
-              <InfiniteQueryFooter
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                fetchNextPage={() => void fetchNextPage()}
-              />
-            </div>
-          )}
-        </SuspenseInfiniteQuery>
-      </SuspenseQueryWrapper>
+                <InfiniteQueryFooter
+                  hasNextPage={hasNextPage}
+                  isFetchingNextPage={isFetchingNextPage}
+                  isFetchNextPageError={isFetchNextPageError}
+                  fetchNextPage={() => void fetchNextPage()}
+                />
+              </>
+            )}
+          </SuspenseInfiniteQuery>
+        </SuspenseQueryWrapper>
+      </ItemGroup>
     </section>
   )
 }

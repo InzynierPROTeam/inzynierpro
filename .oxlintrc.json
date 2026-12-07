@@ -70,6 +70,7 @@
     "conventions/prefer-gap": "error",
     "conventions/prefer-cx": "error",
     "conventions/page-sections": "error",
+    "conventions/list-wrapper-above-suspense": "error",
     "conventions/queries-read-only": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",

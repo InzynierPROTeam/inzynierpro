@@ -26,43 +26,45 @@ export const ReferenceDocuments = () => {
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper
-      fallback={
-        <ItemGroup>
-          <ReferenceDocumentItemSkeleton />
-          <ReferenceDocumentItemSkeleton />
-          <ReferenceDocumentItemSkeleton />
-        </ItemGroup>
-      }
-    >
-      <SuspenseInfiniteQuery
-        options={referenceDocumentsInfiniteQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id },
-          query: {},
-        })}
-        isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-        noDataFallback={<EmptyReferenceDocuments />}
+    <ItemGroup>
+      <SuspenseQueryWrapper
+        fallback={
+          <>
+            <ReferenceDocumentItemSkeleton />
+            <ReferenceDocumentItemSkeleton />
+            <ReferenceDocumentItemSkeleton />
+          </>
+        }
       >
-        {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
-          <ItemGroup>
-            {data.pages
-              .flatMap(page => page.data)
-              .map(document => (
-                <ReferenceDocumentItem
-                  key={document.id}
-                  document={document}
-                />
-              ))}
-            <InfiniteQueryFooter
-              hasNextPage={hasNextPage}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              fetchNextPage={() => void fetchNextPage()}
-            />
-          </ItemGroup>
-        )}
-      </SuspenseInfiniteQuery>
-    </SuspenseQueryWrapper>
+        <SuspenseInfiniteQuery
+          options={referenceDocumentsInfiniteQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id },
+            query: {},
+          })}
+          isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+          noDataFallback={<EmptyReferenceDocuments />}
+        >
+          {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
+            <>
+              {data.pages
+                .flatMap(page => page.data)
+                .map(document => (
+                  <ReferenceDocumentItem
+                    key={document.id}
+                    document={document}
+                  />
+                ))}
+              <InfiniteQueryFooter
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                fetchNextPage={() => void fetchNextPage()}
+              />
+            </>
+          )}
+        </SuspenseInfiniteQuery>
+      </SuspenseQueryWrapper>
+    </ItemGroup>
   )
 }
 

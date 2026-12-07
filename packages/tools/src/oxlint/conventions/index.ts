@@ -10,6 +10,7 @@ import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
+import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { noFeaturePrefixRule } from './rules/no-feature-prefix.ts'
@@ -36,6 +37,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'prefer-gap': preferGapRule,
     'prefer-cx': preferCxRule,
     'page-sections': pageSectionsRule,
+    'list-wrapper-above-suspense': listWrapperAboveSuspenseRule,
     'queries-read-only': queriesReadOnlyRule,
     'api-client-contracts': apiClientContractsRule,
     'backend-boundaries': backendBoundariesRule,

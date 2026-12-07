@@ -9,6 +9,7 @@ import {
 import { BackLink } from '~platform/components/BackLink'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
+  DefaultErrorFallback,
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
@@ -45,15 +46,21 @@ export const ProfileReportsSection = () => {
           </SectionHeaderContent>
         </SectionHeader>
       </div>
-      <SuspenseQueryWrapper>
-        <SuspenseInfiniteQuery
-          options={mySubmissionsInfiniteQueryOptions(apiHttpClient, user.id, { query: {} })}
-          isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-          noDataFallback={<NoReports />}
+      <ItemGroup render={<ul />}>
+        <SuspenseQueryWrapper
+          errorFallback={props => (
+            <li>
+              <DefaultErrorFallback {...props} />
+            </li>
+          )}
         >
-          {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
-            <div className="flex flex-col gap-4">
-              <ItemGroup render={<ul />}>
+          <SuspenseInfiniteQuery
+            options={mySubmissionsInfiniteQueryOptions(apiHttpClient, user.id, { query: {} })}
+            isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+            noDataFallback={<NoReports />}
+          >
+            {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
+              <>
                 {data.pages
                   .flatMap(page => page.data)
                   .map(submission => (
@@ -62,17 +69,21 @@ export const ProfileReportsSection = () => {
                       submission={submission}
                     />
                   ))}
-              </ItemGroup>
-              <InfiniteQueryFooter
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                fetchNextPage={fetchNextPage}
-              />
-            </div>
-          )}
-        </SuspenseInfiniteQuery>
-      </SuspenseQueryWrapper>
+                {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
+                  <li className="flex flex-col">
+                    <InfiniteQueryFooter
+                      hasNextPage={hasNextPage}
+                      isFetchingNextPage={isFetchingNextPage}
+                      isFetchNextPageError={isFetchNextPageError}
+                      fetchNextPage={fetchNextPage}
+                    />
+                  </li>
+                )}
+              </>
+            )}
+          </SuspenseInfiniteQuery>
+        </SuspenseQueryWrapper>
+      </ItemGroup>
     </section>
   )
 }

@@ -17,6 +17,7 @@ import {
 import { BrickWall } from 'lucide-react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
+  DefaultErrorFallback,
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
@@ -47,15 +48,21 @@ export const XpHistorySection = () => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper>
-        <SuspenseInfiniteQuery
-          options={xpHistoryInfiniteQueryOptions(apiHttpClient, user.id, { query: {} })}
-          isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-          noDataFallback={<NoBricks />}
+      <ItemGroup render={<ul />}>
+        <SuspenseQueryWrapper
+          errorFallback={props => (
+            <li>
+              <DefaultErrorFallback {...props} />
+            </li>
+          )}
         >
-          {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
-            <div className="flex flex-col gap-4">
-              <ItemGroup render={<ul />}>
+          <SuspenseInfiniteQuery
+            options={xpHistoryInfiniteQueryOptions(apiHttpClient, user.id, { query: {} })}
+            isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+            noDataFallback={<NoBricks />}
+          >
+            {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
+              <>
                 {data.pages
                   .flatMap(page => page.data)
                   .map((entry, index) => (
@@ -64,33 +71,39 @@ export const XpHistorySection = () => {
                       entry={entry}
                     />
                   ))}
-              </ItemGroup>
-              <InfiniteQueryFooter
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                fetchNextPage={fetchNextPage}
-              />
-            </div>
-          )}
-        </SuspenseInfiniteQuery>
-      </SuspenseQueryWrapper>
+                {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
+                  <li className="flex flex-col">
+                    <InfiniteQueryFooter
+                      hasNextPage={hasNextPage}
+                      isFetchingNextPage={isFetchingNextPage}
+                      isFetchNextPageError={isFetchNextPageError}
+                      fetchNextPage={fetchNextPage}
+                    />
+                  </li>
+                )}
+              </>
+            )}
+          </SuspenseInfiniteQuery>
+        </SuspenseQueryWrapper>
+      </ItemGroup>
     </section>
   )
 }
 
 const NoBricks = () => (
-  <Empty>
-    <EmptyHeader>
-      <EmptyMedia>
-        <IconWrapper>
-          <BrickWall />
-        </IconWrapper>
-      </EmptyMedia>
-      <EmptyTitle>Nie masz jeszcze cegiełek</EmptyTitle>
-      <EmptyDescription>
-        Cegiełki zbierasz za odpowiedzi w nauce, mini-quizy i egzaminy próbne.
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <li>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <BrickWall />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>Nie masz jeszcze cegiełek</EmptyTitle>
+        <EmptyDescription>
+          Cegiełki zbierasz za odpowiedzi w nauce, mini-quizy i egzaminy próbne.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  </li>
 )
