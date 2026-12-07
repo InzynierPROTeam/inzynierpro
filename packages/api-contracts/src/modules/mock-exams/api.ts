@@ -25,6 +25,7 @@ import {
   AttemptQuestionResponse,
   FlagAttemptQuestionResponse,
   FinishMockExamAttemptResponse,
+  LatestMockExamAttemptResponse,
   MockExamAttemptResponse,
   MockExamPreviewResponse,
   SaveAttemptAnswerResponse,
@@ -51,6 +52,16 @@ export const StartMockExamAttemptEndpoint = HttpApiEndpoint.post(
     params: MockExamPathParams,
     success: StartMockExamAttemptResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamUnavailable],
+  },
+)
+
+export const GetLatestMockExamAttemptEndpoint = HttpApiEndpoint.get(
+  'GetLatestMockExamAttempt',
+  '/paths/:qualificationPathId/latest-attempt',
+  {
+    params: MockExamPathParams,
+    success: LatestMockExamAttemptResponse,
+    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -191,5 +202,6 @@ export const MockExamsApi = HttpApiGroup.make('MockExams')
   .add(AbandonMockExamAttemptEndpoint)
   .add(GetAttemptReviewEndpoint)
   .add(GetMockExamHistoryEndpoint)
+  .add(GetLatestMockExamAttemptEndpoint)
   .middleware(Authentication)
   .prefix('/mock-exams')

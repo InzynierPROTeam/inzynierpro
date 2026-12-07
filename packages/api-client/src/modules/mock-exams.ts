@@ -5,6 +5,7 @@ import type {
   GetMockExamHistoryEndpoint,
   FlagAttemptQuestionEndpoint,
   GetAttemptQuestionEndpoint,
+  GetLatestMockExamAttemptEndpoint,
   GetMockExamAttemptEndpoint,
   GetMockExamPreviewEndpoint,
   PauseMockExamAttemptEndpoint,
@@ -42,6 +43,21 @@ export type GetMockExamAttemptRequest = InferEndpointRequest<typeof GetMockExamA
 export type GetMockExamAttemptRes = Effect.Success<ReturnType<typeof getMockExamAttempt>>
 
 export type GetMockExamAttemptError = Effect.Error<ReturnType<typeof getMockExamAttempt>>
+
+export const getLatestMockExamAttempt = (req: GetLatestMockExamAttemptRequest) =>
+  apiAction(api => api.MockExams.GetLatestMockExamAttempt(req))
+
+export type GetLatestMockExamAttemptRequest = InferEndpointRequest<
+  typeof GetLatestMockExamAttemptEndpoint
+>
+
+export type GetLatestMockExamAttemptRes = Effect.Success<
+  ReturnType<typeof getLatestMockExamAttempt>
+>
+
+export type GetLatestMockExamAttemptError = Effect.Error<
+  ReturnType<typeof getLatestMockExamAttempt>
+>
 
 export const getAttemptQuestion = (req: GetAttemptQuestionRequest) =>
   apiAction(api => api.MockExams.GetAttemptQuestion(req))

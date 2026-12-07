@@ -25,6 +25,7 @@ import {
 import {
   AttemptQuestionPosition,
   AttemptQuestionVersion,
+  finishedAttempt,
   MockExamAttemptId,
   MockExamAttemptStatus,
   MockExamEndReason,
@@ -278,6 +279,7 @@ export const MockExamReaderLive = Layer.effect(
               correct: row.correctCount,
               incorrect: row.incorrectCount,
               unanswered: row.unansweredCount,
+              scored: QuestionCount.make(row.correctCount + row.incorrectCount),
               percent: row.percent,
               passed: row.passed,
               activeSeconds: row.activeSeconds,
@@ -390,7 +392,7 @@ export const MockExamReaderLive = Layer.effect(
             page,
             window =>
               sql`SELECT ${summaryColumns} FROM mock_exam_attempts a
- WHERE a.user_id=${userId} AND a.qualification_path_id=${pathId} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
+ WHERE a.user_id=${userId} AND a.qualification_path_id=${pathId} AND a.status=${finishedAttempt} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(AttemptSummaryRow))),
               ),
             row => ({ startedAt: row.startedAt, id: row.id }),
@@ -553,6 +555,19 @@ export const MockExamReaderLive = Layer.effect(
           const attempts = yield* Schema.decodeUnknownEffect(Schema.Array(AttemptSummaryRow))(rows)
 
           return Option.map(Arr.head(attempts), row => readSummary(row, []))
+        },
+        Effect.mapError(cause => new MockExamReadError({ cause })),
+      ),
+      latestAttemptId: Effect.fn('MockExamReader.latestAttemptId')(
+        function* (userId, pathId) {
+          const rows = yield* sql`SELECT a.id FROM mock_exam_attempts a
+ WHERE a.user_id=${userId} AND a.qualification_path_id=${pathId} ORDER BY a.started_at DESC,a.id DESC LIMIT 1`
+
+          const attempts = yield* Schema.decodeUnknownEffect(
+            Schema.Array(Schema.Struct({ id: MockExamAttemptId })),
+          )(rows)
+
+          return Option.map(Arr.head(attempts), attempt => attempt.id)
         },
         Effect.mapError(cause => new MockExamReadError({ cause })),
       ),

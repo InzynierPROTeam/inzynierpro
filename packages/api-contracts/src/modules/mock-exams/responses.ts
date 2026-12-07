@@ -69,6 +69,7 @@ export const MockExamResult = Schema.Struct({
   correct: QuestionCount,
   incorrect: QuestionCount,
   unanswered: QuestionCount,
+  scored: QuestionCount,
   percent: Percent,
   passed: Schema.NullOr(Schema.Boolean),
   activeSeconds: ExamActiveSeconds,
@@ -158,6 +159,9 @@ export const StartMockExamAttemptResponse = MockExamAttempt
 
 // CONTRACT: null when the attempt does not exist on this path or belongs to another account.
 export const MockExamAttemptResponse = Schema.NullOr(MockExamAttempt)
+
+// CONTRACT: null when the learner has no attempt on this path yet.
+export const LatestMockExamAttemptResponse = Schema.NullOr(MockExamAttempt)
 
 // CONTRACT: null when the attempt does not exist on this path or belongs to another account.
 export const FinishMockExamAttemptResponse = Schema.NullOr(

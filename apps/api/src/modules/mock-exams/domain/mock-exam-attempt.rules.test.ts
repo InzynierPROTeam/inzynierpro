@@ -44,6 +44,7 @@ describe('mock exam scoring', () => {
     expect(scoreAttempt(counts(6), timing)).toMatchObject({
       correct: 6,
       incorrect: 4,
+      scored: 10,
       percent: 60,
       passed: Option.some(true),
       activeSeconds: 180,

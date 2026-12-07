@@ -2,6 +2,7 @@ import type {
   GetAttemptReviewRequest,
   GetMockExamHistoryRequest,
   GetAttemptQuestionRequest,
+  GetLatestMockExamAttemptRequest,
   GetMockExamAttemptRequest,
   GetMockExamPreviewRequest,
 } from '@inzpro/api-client/modules/mock-exams'
@@ -36,6 +37,12 @@ export const mockExamKeys = {
     [
       ...mockExamKeys.path(userId, req.params.qualificationPathId),
       'getMockExamPreview',
+      req,
+    ] as const,
+  getLatestMockExamAttempt: (userId: UserId, req: GetLatestMockExamAttemptRequest) =>
+    [
+      ...mockExamKeys.path(userId, req.params.qualificationPathId),
+      'getLatestMockExamAttempt',
       req,
     ] as const,
   getMockExamAttempt: (userId: UserId, req: GetMockExamAttemptRequest) =>

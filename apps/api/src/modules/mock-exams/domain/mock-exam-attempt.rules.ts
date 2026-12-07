@@ -15,6 +15,7 @@ export const scoreAttempt = (
   correct: counts.correct,
   incorrect: QuestionCount.make(counts.total - counts.correct),
   unanswered: counts.unanswered,
+  scored: counts.total,
   percent: ratioToPercent(calculateCompletionRatio(counts.correct, counts.total)),
   passed:
     counts.withdrawn > 0 ? Option.none() : Option.some(counts.correct >= counts.passThreshold),

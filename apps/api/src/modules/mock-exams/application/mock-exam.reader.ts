@@ -86,6 +86,10 @@ export class MockExamReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<Option.Option<MockExamAttemptSummary>, MockExamReadError>
+    readonly latestAttemptId: (
+      userId: UserId,
+      pathId: QualificationPathId,
+    ) => Effect.Effect<Option.Option<MockExamAttemptId>, MockExamReadError>
     readonly attempt: (
       userId: UserId,
       pathId: QualificationPathId,

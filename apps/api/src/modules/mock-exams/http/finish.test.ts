@@ -279,6 +279,7 @@ it('scores only valid questions and freezes incomplete results in history and re
     correct: 1,
     incorrect: 1,
     unanswered: 1,
+    scored: 2,
     percent: 50,
     passed: null,
     sections: [
@@ -327,6 +328,7 @@ it('finishes with no scored questions when every question was withdrawn', async 
     correct: 0,
     incorrect: 0,
     unanswered: 0,
+    scored: 0,
     percent: 0,
     passed: null,
     sections: [{ questionCount: 0, correct: 0 }],

@@ -22,6 +22,7 @@ import {
 } from '~api/modules/mock-exams/application/expire-attempt.command.js'
 import { finishAttempt } from '~api/modules/mock-exams/application/finish-attempt.command.js'
 import { flagAttemptQuestion } from '~api/modules/mock-exams/application/flag-attempt-question.command.js'
+import { getLatestMockExamAttempt } from '~api/modules/mock-exams/application/latest-mock-exam-attempt.query.js'
 import { getMockExamAttempt } from '~api/modules/mock-exams/application/mock-exam-attempt.query.js'
 import { getMockExamPreview } from '~api/modules/mock-exams/application/mock-exam-preview.query.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
@@ -311,6 +312,33 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
               Effect.andThen(
                 getMockExamAttempt(user.id, params.qualificationPathId, params.attemptId),
               ),
+            ),
+          ),
+        ),
+        Effect.flatMap(toNullableMockExamAttemptResponse),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          PathPermissionDenied: () => pathAccessDenied,
+          MockExamReadError: failMockExamRead,
+          MockExamWriteError: failMockExamWrite,
+          TransactionError: failTransaction,
+          PreparationWriteError: failPreparationWrite,
+          StudyReadError: failStudyRead,
+          StudyWriteError: failStudyWrite,
+          StreakReadError: failStreakRead,
+          StreakWriteError: failStreakWrite,
+          XpReadError: failXpRead,
+          XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
+        }),
+      ),
+    )
+    .handle('GetLatestMockExamAttempt', ({ params }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user =>
+            expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId).pipe(
+              Effect.andThen(getLatestMockExamAttempt(user.id, params.qualificationPathId)),
             ),
           ),
         ),

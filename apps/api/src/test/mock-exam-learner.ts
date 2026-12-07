@@ -7,6 +7,7 @@ import {
   AttemptQuestion,
   AttemptQuestionResponse,
   FinishMockExamAttemptResponse,
+  LatestMockExamAttemptResponse,
   MockExamAttempt,
   MockExamAttemptResponse,
   MockExamPreview,
@@ -86,6 +87,8 @@ const learnerRequests = (baseUrl: string, visitor: TestVisitor, pathId: Qualific
     started: async () => decodeResponse(MockExamAttempt)(await request('/attempts', 'POST')),
     attempt: async (attemptId: string) =>
       decodeResponse(MockExamAttemptResponse)(await request(`/attempts/${attemptId}`)),
+    latestAttempt: async () =>
+      decodeResponse(LatestMockExamAttemptResponse)(await request('/latest-attempt')),
     question: async (attemptId: string, position: number) =>
       decodeResponse(AttemptQuestionResponse)(await request(questionPath(attemptId, position))),
     questions: async (attempt: MockExamAttempt) => {

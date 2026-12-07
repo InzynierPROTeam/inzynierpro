@@ -14,7 +14,7 @@ Each section draws its questions at random from the path's published, non-withdr
 
 ## Ending an attempt
 
-An attempt ends when the user finishes it, when time runs out, or when the user abandons it. A finished attempt counts unanswered questions as wrong and is scored against the threshold. Its final answers feed written SRS as exam-mode learning events. Unanswered questions create no events. An abandoned attempt keeps no score and creates no learning events, so starting by mistake costs nothing. It stays in history as abandoned. An attempt containing a withdrawn question is incomplete and gets no pass/fail (ADR-0003).
+An attempt ends when the user finishes it, when time runs out, or when the user abandons it. A finished attempt counts unanswered questions as wrong and is scored against the threshold. Its final answers feed written SRS as exam-mode learning events. Unanswered questions create no events. An abandoned attempt keeps no score and creates no learning events, so starting by mistake costs nothing. It is left out of the exam history, which lists finished attempts only. An attempt containing a withdrawn question is incomplete and gets no pass/fail (ADR-0003).
 
 Time-out finishing does not depend on the user returning. The first read or write after the deadline finishes the attempt, and a worker job scheduled for the deadline finishes it otherwise. Both paths are idempotent.
 

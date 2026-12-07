@@ -5,6 +5,8 @@ import {
   type GetMockExamHistoryRequest,
   getAttemptQuestion,
   type GetAttemptQuestionRequest,
+  getLatestMockExamAttempt,
+  type GetLatestMockExamAttemptRequest,
   getMockExamAttempt,
   type GetMockExamAttemptRequest,
   getMockExamPreview,
@@ -27,6 +29,17 @@ export const mockExamPreviewQueryOptions = (
   effectQueryOptions(
     mockExamKeys.getMockExamPreview(userId, req),
     getMockExamPreview(req),
+    httpClient,
+  )
+
+export const latestMockExamAttemptQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetLatestMockExamAttemptRequest,
+) =>
+  effectQueryOptions(
+    mockExamKeys.getLatestMockExamAttempt(userId, req),
+    getLatestMockExamAttempt(req),
     httpClient,
   )
 

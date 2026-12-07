@@ -38,7 +38,7 @@ const startedExam = async () => {
   return { learner, attempt: await learner.started() }
 }
 
-it('abandons an attempt without a result, keeps it in history and allows a new attempt', async () => {
+it('abandons an attempt without a result, leaves it out of history and allows a new attempt', async () => {
   const { learner, attempt } = await startedExam()
 
   const abandoned = await decodeResponse(MockExamAttempt)(
@@ -54,9 +54,24 @@ it('abandons an attempt without a result, keeps it in history and allows a new a
     data: [],
   })
   const history = await decodeResponse(MockExamHistoryResponse)(await learner.request('/history'))
-  expect(history.data).toMatchObject([{ id: attempt.id, status: 'abandoned', result: null }])
+  expect(history.data).toStrictEqual([])
   expect((await learner.preview()).unfinishedAttempt).toBeNull()
   expect((await learner.started()).id).not.toBe(attempt.id)
+})
+
+it('lists only finished attempts in history', async () => {
+  const { learner, attempt } = await startedExam()
+  await learner.request(`/attempts/${attempt.id}/abandon`, 'POST')
+  const finished = await learner.started()
+  await learner.request(`/attempts/${finished.id}/finish`, 'POST')
+  const running = await learner.started()
+  expect((await learner.request(`/attempts/${running.id}/pause`, 'POST')).status).toBe(200)
+
+  const history = await decodeResponse(MockExamHistoryResponse)(await learner.request('/history'))
+
+  expect(history.data.map(row => ({ id: row.id, status: row.status }))).toStrictEqual([
+    { id: finished.id, status: 'finished' },
+  ])
 })
 
 it('allows abandoning while paused and refuses every further write', async () => {
@@ -164,14 +179,13 @@ it('keeps abandonment idempotent under concurrent requests and after the origina
   })
 })
 
-it('retains pause counts and time in abandoned history without creating a score', async () => {
+it('retains pause counts and time on an abandoned attempt without creating a score', async () => {
   const { learner, attempt } = await startedExam()
   expect((await learner.request(`/attempts/${attempt.id}/pause`, 'POST')).status).toBe(200)
   expect(
     (await learner.on(lateApi).request(`/attempts/${attempt.id}/abandon`, 'POST')).status,
   ).toBe(200)
-  const history = await decodeResponse(MockExamHistoryResponse)(await learner.request('/history'))
-  expect(history.data[0]).toMatchObject({
+  expect(await learner.attempt(attempt.id)).toMatchObject({
     status: 'abandoned',
     result: null,
     pauseCount: 1,

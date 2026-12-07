@@ -162,6 +162,7 @@ test('finishing an attempt decodes the saved score, dates, nullable pass result 
       correct: 1,
       incorrect: 1,
       unanswered: 1,
+      scored: 2,
       percent: 50,
       passed: null,
       activeSeconds: 180,

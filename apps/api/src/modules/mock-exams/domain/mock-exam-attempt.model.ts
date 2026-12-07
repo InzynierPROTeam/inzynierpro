@@ -36,6 +36,7 @@ export type MockExamResult = {
   readonly correct: QuestionCount
   readonly incorrect: QuestionCount
   readonly unanswered: QuestionCount
+  readonly scored: QuestionCount
   readonly percent: Percent
   readonly passed: Option.Option<boolean>
   readonly activeSeconds: ExamActiveSeconds

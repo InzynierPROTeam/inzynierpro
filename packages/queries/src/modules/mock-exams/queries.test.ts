@@ -12,6 +12,7 @@ import {
   attemptReviewInfiniteQueryOptions,
   mockExamHistoryInfiniteQueryOptions,
   attemptQuestionQueryOptions,
+  latestMockExamAttemptQueryOptions,
   mockExamAttemptQueryOptions,
   mockExamPreviewQueryOptions,
 } from '~queries/modules/mock-exams/queries.js'
@@ -40,6 +41,11 @@ test('mock exam reads refresh with their path group while other accounts and pat
       ),
       HttpRouter.route(
         'GET',
+        `/api/v1/mock-exams/paths/${qualificationPathId}/latest-attempt`,
+        HttpServerResponse.jsonUnsafe(null),
+      ),
+      HttpRouter.route(
+        'GET',
         `/api/v1/mock-exams/paths/${qualificationPathId}/attempts/${attemptId}`,
         HttpServerResponse.jsonUnsafe(null),
       ),
@@ -57,6 +63,10 @@ test('mock exam reads refresh with their path group while other accounts and pat
 
         const attempt = mockExamAttemptQueryOptions(httpClient, userId, {
           params: { qualificationPathId: pathA, attemptId },
+        })
+
+        const latestAttempt = latestMockExamAttemptQueryOptions(httpClient, userId, {
+          params: { qualificationPathId: pathA },
         })
 
         const question = attemptQuestionQueryOptions(httpClient, userId, {
@@ -77,6 +87,7 @@ test('mock exam reads refresh with their path group while other accounts and pat
 
         expect(await client.query(preview)).toMatchObject({ unavailableReason: 'no-blueprint' })
         expect(await client.query(attempt)).toBeNull()
+        expect(await client.query(latestAttempt)).toBeNull()
         expect(await client.query(question)).toBeNull()
         await client.query(otherAccount)
         await client.query(otherPath)
@@ -88,6 +99,7 @@ test('mock exam reads refresh with their path group while other accounts and pat
 
         expect(client.getQueryState(preview.queryKey)?.isInvalidated).toBe(true)
         expect(client.getQueryState(attempt.queryKey)?.isInvalidated).toBe(true)
+        expect(client.getQueryState(latestAttempt.queryKey)?.isInvalidated).toBe(true)
         expect(client.getQueryState(question.queryKey)?.isInvalidated).toBe(true)
         expect(client.getQueryState(otherAccount.queryKey)?.isInvalidated).toBe(false)
         expect(client.getQueryState(otherPath.queryKey)?.isInvalidated).toBe(false)
