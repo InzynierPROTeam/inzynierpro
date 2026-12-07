@@ -69,6 +69,7 @@ import {
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
 import { getRouteApi } from '@tanstack/react-router'
 import { Array as Arr, Predicate } from 'effect'
+import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 export const questionReportKindLabels = {
   [wrongAnswerReport]: 'Błędna odpowiedź',
@@ -217,3 +218,12 @@ export const examFeedbackPartOf = (
   parts.find(part => part.examPart === requested) ??
   parts.find(part => part.isAfterExam && !part.isDismissed) ??
   parts[0]
+
+const recalledQuestionNouns: Record<PolishPluralForm, string> = {
+  one: 'pytanie',
+  few: 'pytania',
+  many: 'pytań',
+}
+
+export const recalledQuestionCount = (count: number) =>
+  `${count} ${recalledQuestionNouns[polishPluralForm(count)]}`

@@ -1,13 +1,5 @@
 import type { QuestionReportSubmission } from '@inzpro/api-contracts/modules/submissions/responses'
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemHeader,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
-import { formatDate } from '@inzpro/utils/date'
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@inzpro/ui/components/item'
 import type React from 'react'
 import {
   questionReportKindLabels,
@@ -16,34 +8,35 @@ import {
 } from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
-import { SubmissionStatusBadge } from './SubmissionStatusBadge'
+import { SubmissionItemFooter, SubmissionItemHeader, SubmissionNote } from './SubmissionItemParts'
 
 type QuestionReportItemProps = { report: QuestionReportSubmission }
 
 export const QuestionReportItem: React.FC<QuestionReportItemProps> = ({ report }) => (
   <Item
     render={<li />}
-    variant="outline"
+    variant="background-soft"
   >
-    <ItemHeader>
-      <ItemTitle>{questionReportKindLabels[report.kind]}</ItemTitle>
-      <SubmissionStatusBadge status={report.status} />
-    </ItemHeader>
-    <ItemContent>
-      <ItemDescription className="line-clamp-2">
-        {reportedQuestionKindLabels[report.question.kind]}
-        {report.question.text !== null && `: ${report.question.text}`}
-      </ItemDescription>
+    <SubmissionItemHeader
+      label={questionReportKindLabels[report.kind]}
+      status={report.status}
+    />
+    <ItemContent className="gap-3">
+      <div className="flex flex-col gap-0.5">
+        <ItemDescription className="text-xs">
+          {reportedQuestionKindLabels[report.question.kind]}
+        </ItemDescription>
+        {report.question.text !== null && (
+          <ItemTitle className="line-clamp-2">{report.question.text}</ItemTitle>
+        )}
+      </div>
       {report.comment !== null && (
-        <p className="text-sm">
-          <span className="font-medium">Twój komentarz:</span> {report.comment}
-        </p>
+        <SubmissionNote label="Twój komentarz">{report.comment}</SubmissionNote>
       )}
       <EditorReply reply={report.editorReply} />
     </ItemContent>
-    <ItemFooter className="text-muted-foreground text-xs">
-      <span>{questionReportLocationLabels[report.location]}</span>
-      <time dateTime={report.createdAt}>{formatDate(report.createdAt)}</time>
-    </ItemFooter>
+    <SubmissionItemFooter createdAt={report.createdAt}>
+      {questionReportLocationLabels[report.location]}
+    </SubmissionItemFooter>
   </Item>
 )

@@ -27,5 +27,5 @@ test('a learner reports an idea about the app from the account menu and sees it 
 
   await expect(report).toContainText('Pomysł')
   await expect(report).toContainText('Przyjęte')
-  await expect(report).toContainText('Strona: /ranking')
+  await expect(report).toContainText('strona /ranking')
 })

@@ -40,6 +40,6 @@ test('a learner reports questions from the exam from the profile and sees the se
 
   await expect(recalledSet).toContainText('Egzamin ustny')
   await expect(recalledSet).toContainText('Przyjęte')
-  await expect(recalledSet).toContainText('Liczba pytań: 2')
+  await expect(recalledSet).toContainText('2 pytania')
   await expect(recalledSet).toContainText('Pytanie zadał przewodniczący komisji.')
 })

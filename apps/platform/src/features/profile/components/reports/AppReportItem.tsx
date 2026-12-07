@@ -1,18 +1,10 @@
 import type { AppReportSubmission } from '@inzpro/api-contracts/modules/submissions/responses'
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemHeader,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
-import { formatDate } from '@inzpro/utils/date'
+import { Item, ItemContent, ItemTitle } from '@inzpro/ui/components/item'
 import type React from 'react'
 import { appReportCategoryLabels } from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
-import { SubmissionStatusBadge } from './SubmissionStatusBadge'
+import { SubmissionItemFooter, SubmissionItemHeader } from './SubmissionItemParts'
 
 type AppReportItemProps = { report: AppReportSubmission }
 
@@ -22,23 +14,22 @@ export const AppReportItem: React.FC<AppReportItemProps> = ({ report }) => {
   return (
     <Item
       render={<li />}
-      variant="outline"
+      variant="background-soft"
     >
-      <ItemHeader>
-        <ItemTitle>{appReportCategoryLabels[report.category]}</ItemTitle>
-        <SubmissionStatusBadge status={report.status} />
-      </ItemHeader>
-      <ItemContent>
-        <ItemDescription className="line-clamp-3">{report.text}</ItemDescription>
+      <SubmissionItemHeader
+        label={appReportCategoryLabels[report.category]}
+        status={report.status}
+      />
+      <ItemContent className="gap-3">
+        <ItemTitle className="line-clamp-3">{report.text}</ItemTitle>
         <EditorReply reply={report.editorReply} />
       </ItemContent>
-      <ItemFooter className="text-muted-foreground text-xs">
-        <span className="truncate">
-          Strona: {pathname}
+      <SubmissionItemFooter createdAt={report.createdAt}>
+        <span className="wrap-anywhere">
+          strona {pathname}
           {search}
         </span>
-        <time dateTime={report.createdAt}>{formatDate(report.createdAt)}</time>
-      </ItemFooter>
+      </SubmissionItemFooter>
     </Item>
   )
 }

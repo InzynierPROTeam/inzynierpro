@@ -319,9 +319,8 @@ test('a resolved report notice shows the outcome and the editor reply and links 
 
   await vi.waitFor(() => expect(container.textContent).toContain('Zgłoszenie rozwiązane'))
   expect(container.textContent).toContain('Zgłoszenie problemu lub pomysłu')
-  expect(container.textContent).toContain(
-    'Odpowiedź redakcji: Poprawiliśmy układ sesji na małych ekranach.',
-  )
+  expect(container.textContent).toContain('Odpowiedź redakcji')
+  expect(container.textContent).toContain('Poprawiliśmy układ sesji na małych ekranach.')
   expect(linksNamed('Zobacz w Moich zgłoszeniach')[0]?.getAttribute('href')).toBe(
     '/profil/zgloszenia',
   )
