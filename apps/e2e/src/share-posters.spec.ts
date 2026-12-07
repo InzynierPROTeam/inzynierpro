@@ -32,7 +32,10 @@ test('a learner downloads the streak poster from the streak in the app shell', a
   await withoutFileSharing(page)
   await page.goto('/start')
   await page.getByRole('button', { name: /^Seria dni nauki/ }).click()
-  await page.getByRole('button', { name: 'Udostępnij', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Seria dni nauki' })
+    .getByRole('button', { name: 'Udostępnij', exact: true })
+    .click()
   const dialog = page.getByRole('dialog', { name: 'Pokaż swoją serię' })
   await expect(dialog).toContainText('Dzisiaj zaczynam')
 

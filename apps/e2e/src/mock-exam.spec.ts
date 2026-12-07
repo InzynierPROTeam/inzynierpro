@@ -40,8 +40,9 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await expect(page.getByText(/^(Prawo budowlane|Warunki techniczne)$/)).toBeVisible()
 
   await page.goto('/nauka')
-  await expect(mockExamTile).toContainText('Egzamin w trakcie')
-  await mockExamTile.getByRole('button', { name: 'Wróć do egzaminu' }).click()
+  await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
+  await expect(page.getByText('Egzamin trwa')).toBeVisible()
+  await page.getByRole('button', { name: 'Wróć do egzaminu' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 })
 

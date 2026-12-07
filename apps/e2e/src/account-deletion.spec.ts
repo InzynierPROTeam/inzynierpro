@@ -51,7 +51,7 @@ test('a learner reviews a material update, shares a mock exam result and deletes
   const deletion = page.getByRole('main')
 
   await expect(deletion.getByRole('heading', { level: 1, name: 'Usuń konto' })).toBeVisible()
-  await expect(deletion).toContainText('notatki i ulubione pytania')
+  await expect(deletion).toContainText('notatki, ulubione pytania')
   await deletion.getByRole('button', { name: 'Usuń konto' }).click()
 
   await expect(page.getByText('Konto zostało usunięte.')).toBeVisible()
