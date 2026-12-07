@@ -84,7 +84,7 @@ Oral session reads sit in `studyKeys.oralSession(userId, pathId, sessionId)` and
 
 ## Seed
 
-The technical seed has three oral categories with four questions each, assigned to every catalogue path except the first technical path, which keeps the empty state. Answers use headings, lists and tables, and the question on the expiry of a building permit has a substantive second revision. Regional links report several questions in the Mazowiecka and Małopolska engineers' chambers and in the Mazowiecka and Śląska architects' chambers.
+The technical seed has three oral categories with four questions each, assigned to every catalogue path except the technical path with the restricted scope, which keeps the empty state; the demo learner's path, the first technical path, has both parts. Answers use headings, lists and tables, and the question on the expiry of a building permit has a substantive second revision. Regional links report several questions in the Mazowiecka and Małopolska engineers' chambers and in the Mazowiecka and Śląska architects' chambers.
 
 ## SRS
 
