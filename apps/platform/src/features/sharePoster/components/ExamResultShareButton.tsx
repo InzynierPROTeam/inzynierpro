@@ -26,6 +26,7 @@ export const ExamResultShareButton: React.FC<ExamResultShareButtonProps> = ({ at
       <SharePosterDialog
         copy={sharePosterDialogCopy.examResult}
         filename={SHARE_POSTER_FILENAMES.examResult}
+        triggerVariant="primary"
         triggerClassName="self-center"
         poster={
           <ExamResultSharePoster

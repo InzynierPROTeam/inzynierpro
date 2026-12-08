@@ -117,7 +117,16 @@ const renderRoute = async (component: () => React.JSX.Element) => {
   const onboarded = createRoute({
     getParentRoute: () => authenticated,
     id: '_onboarded',
-    beforeLoad: () => ({ selectedPath: { id: pathId }, session: { user: { id: userId } } }),
+    beforeLoad: () => ({
+      selectedPath: {
+        id: pathId,
+        specialization: { name: 'Architektoniczna' },
+        qualificationKind: { name: 'Do projektowania' },
+        qualificationScope: { name: 'Bez ograniczeń' },
+        goal: { sessionName: 'Sesja jesienna' },
+      },
+      session: { user: { id: userId } },
+    }),
   })
 
   const written = createRoute({ getParentRoute: () => onboarded, id: '_writtenValid' })
@@ -191,14 +200,12 @@ it('explains an incomplete result and uses only valid questions in summary total
     throw new Error('Missing fixture result')
   }
 
-  await act(async () =>
-    root.render(
-      <AttemptResultCard
-        attempt={attempt}
-        result={result}
-      />,
-    ),
-  )
+  await renderRoute(() => (
+    <AttemptResultCard
+      attempt={attempt}
+      result={result}
+    />
+  ))
   expect(container.textContent).toContain('Wynik: niepełny')
   expect(container.textContent).toContain('12 cegiełek')
   expect(container.textContent).toContain(

@@ -1,4 +1,7 @@
-import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import type {
+  MockExamAttempt,
+  MockExamResult,
+} from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -8,6 +11,7 @@ import {
   tooFewExamQuestions,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import {
+  abandonedAttempt,
   inProgressAttempt,
   pausedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
@@ -49,3 +53,30 @@ export const openQuestionsOf = (attempt: MockExamAttempt | null) => ({
   unanswered: attempt?.questions.filter(({ isAnswered }) => !isAnswered).length ?? 0,
   flagged: attempt?.questions.filter(({ isFlagged }) => isFlagged).length ?? 0,
 })
+
+export const scoredAttemptSummary = 'scored'
+export const abandonedAttemptSummary = 'abandoned'
+export const unfinishedAttemptSummary = 'unfinished'
+
+export type AttemptSummary =
+  | {
+      readonly kind: typeof scoredAttemptSummary
+      readonly attempt: MockExamAttempt
+      readonly result: MockExamResult
+    }
+  | { readonly kind: typeof abandonedAttemptSummary }
+  | { readonly kind: typeof unfinishedAttemptSummary }
+
+export const attemptSummaryOf = (attempt: MockExamAttempt | null): AttemptSummary | null => {
+  if (attempt === null) {
+    return null
+  }
+
+  if (attempt.result !== null) {
+    return { kind: scoredAttemptSummary, attempt, result: attempt.result }
+  }
+
+  return attempt.status === abandonedAttempt
+    ? { kind: abandonedAttemptSummary }
+    : { kind: unfinishedAttemptSummary }
+}

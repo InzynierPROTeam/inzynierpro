@@ -11,7 +11,11 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import type { CursorPage } from '~api/lib/cursor-pagination.js'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.service.js'
+import {
+  toQuestionReferenceDto,
+  toResolvedRichContentDto,
+} from '~api/modules/learning-content/http/mappers.js'
 import type { LearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
 import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
@@ -108,12 +112,13 @@ export const toAttemptQuestionDto = (question: AttemptQuestion): AttemptQuestion
 })
 
 export const toAttemptReviewQuestionDto = (
-  question: AttemptReviewQuestion,
+  { question, references }: WithQuestionReferences<AttemptReviewQuestion>,
   addresses: ContentAssetAddresses,
 ): AttemptReviewQuestionDto => ({
   ...toAttemptQuestionDto(question),
   correctAnswerId: question.correctAnswerId,
   explanation: toResolvedRichContentDto(question.explanation, addresses),
+  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
   isFavorite: question.isFavorite,
   note: Option.match(question.note, { onNone: () => null, onSome: toQuestionNoteDto }),
 })

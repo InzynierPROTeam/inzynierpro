@@ -135,9 +135,9 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
     .fill('Wrócić do tego przepisu przed egzaminem.')
   await note.getByRole('button', { name: 'Zapisz notatkę' }).click()
   await expect(note).toBeHidden()
-  await expect(review.getByRole('article').first()).toContainText(
-    'Wrócić do tego przepisu przed egzaminem.',
-  )
+  await expect(
+    review.getByRole('article').first().getByRole('button', { name: 'Edytuj notatkę' }),
+  ).toBeVisible()
   await review.getByRole('article').last().scrollIntoViewIfNeeded()
   await expect(review.getByRole('article')).toHaveCount(10)
   const summaryUrl = page.url()
@@ -255,7 +255,7 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   await note.getByRole('textbox', { name: 'Treść notatki' }).fill('Notatka bez odświeżania wyniku.')
   await note.getByRole('button', { name: 'Zapisz notatkę' }).click()
   await expect(note).toBeHidden()
-  await expect(first).toContainText('Notatka bez odświeżania wyniku.')
+  await expect(first.getByRole('button', { name: 'Edytuj notatkę' })).toBeVisible()
   await first.getByRole('button', { name: 'Edytuj notatkę' }).click()
   await note.getByRole('textbox', { name: 'Treść notatki' }).fill('')
   await note.getByRole('button', { name: 'Zapisz notatkę' }).click()

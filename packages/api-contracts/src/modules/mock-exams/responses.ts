@@ -29,7 +29,10 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
-import { ResolvedRichContent } from '~api-contracts/modules/learning-content/responses.js'
+import {
+  QuestionReference,
+  ResolvedRichContent,
+} from '~api-contracts/modules/learning-content/responses.js'
 import { LearningRewards } from '~api-contracts/modules/learning-xp/responses.js'
 import { QuestionNote } from '~api-contracts/modules/learning/responses.js'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
@@ -181,6 +184,7 @@ export const AttemptReviewQuestion = Schema.Struct({
   ...AttemptQuestion.fields,
   correctAnswerId: QuestionAnswerId,
   explanation: ResolvedRichContent,
+  references: Schema.Array(QuestionReference),
   isFavorite: Schema.Boolean,
   note: Schema.NullOr(QuestionNote),
 })

@@ -1,5 +1,6 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import type { CursorPage } from '~api/lib/cursor-pagination.js'
@@ -7,7 +8,14 @@ import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
 import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import {
+  type WithQuestionReferences,
+  withWrittenQuestionReferences,
+} from '~api/modules/learning-content/application/question-references.service.js'
+import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
+import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
 import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
+import { QuestionReferenceReaderLive } from '~api/modules/learning-content/infrastructure/question-reference.reader.postgres.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
@@ -73,10 +81,20 @@ import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study
 import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 
 const signedAttemptReviewPage = withContentAssetAddresses(
-  (page: CursorPage<AttemptReviewQuestion>) => page.data.map(question => question.explanation),
+  (page: CursorPage<WithQuestionReferences<AttemptReviewQuestion>>) =>
+    page.data.flatMap(({ question, references }) => [
+      question.explanation,
+      ...questionReferenceContents(references),
+    ]),
   (page, addresses) =>
     toMockExamPageDto(page, question => toAttemptReviewQuestionDto(question, addresses)),
 )
+
+const attemptReviewPageDto =
+  (pathId: QualificationPathId) => (page: CursorPage<AttemptReviewQuestion>) =>
+    Effect.forEach(page.data, withWrittenQuestionReferences(pathId)).pipe(
+      Effect.flatMap(data => signedAttemptReviewPage({ ...page, data })),
+    )
 
 export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
   handlers
@@ -224,7 +242,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
             yield* expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId)
             const mockExamReader = yield* MockExamReader
 
-            return yield* signedAttemptReviewPage(
+            return yield* attemptReviewPageDto(params.qualificationPathId)(
               yield* mockExamReader.review(
                 user.id,
                 params.qualificationPathId,
@@ -238,6 +256,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
           MockExamReadError: failMockExamRead,
+          LearningContentReadError: failLearningContentRead,
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
           InvalidCursor: () => invalidCursor,
@@ -472,6 +491,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
 
 export const MockExamsRequestServices = Layer.mergeAll(
   ContentAssetReaderLive,
+  QuestionReferenceReaderLive,
   TransactionLive,
   PreparationReaderLive,
   PreparationRepositoryLive,

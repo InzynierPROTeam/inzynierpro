@@ -2,16 +2,9 @@ import type { MockExamResult } from '@inzpro/api-contracts/modules/mock-exams/re
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import { Progress, ProgressLabel } from '@inzpro/ui/components/progress'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import type React from 'react'
-import { cx } from 'tailwind-variants'
-
-const sectionColors = [
-  'bg-primary',
-  'bg-violet-500',
-  'bg-amber-500',
-  'bg-cyan-500',
-  'bg-rose-500',
-] as const
 
 type AttemptSectionResultsProps = { result: MockExamResult }
 
@@ -26,58 +19,51 @@ export const AttemptSectionResults: React.FC<AttemptSectionResultsProps> = ({ re
     >
       Wyniki poszczególnych części
     </h3>
-    <div className="flex flex-col gap-3">
-      <div
-        className="flex h-4 gap-1 overflow-hidden rounded-full"
-        role="img"
-        aria-label={result.sections
-          .map(section => `${section.name}: ${section.questionCount} pytań`)
-          .join(', ')}
-      >
-        {result.sections.map((section, index) => (
-          <div
-            key={section.position}
-            className={sectionColors[index % sectionColors.length]}
-            style={{ flexGrow: section.questionCount, flexBasis: 0 }}
-          />
-        ))}
-      </div>
-      <div
-        className="flex gap-1"
-        aria-hidden
-      >
-        {result.sections.map((section, index) => (
-          <div
-            key={section.position}
-            className="min-w-0 text-center text-xs"
-            style={{ flexGrow: section.questionCount, flexBasis: 0 }}
-          >
-            <span
-              className={cx(
-                'mr-1 inline-block size-2 rounded-full',
-                sectionColors[index % sectionColors.length],
-              )}
-            />
-            <span>{section.name}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-wrap gap-x-8 gap-y-5">
       {result.sections.map(section => (
         <Progress
           key={section.position}
-          variant="success"
+          variant="primary"
           size="sm"
+          className="grow basis-64 content-between items-center gap-x-3 *:data-[slot=progress-track]:w-auto *:data-[slot=progress-track]:flex-1"
           value={ratioToPercent(calculateCompletionRatio(section.correct, section.questionCount))}
           aria-label={`Wynik części ${section.name}`}
         >
-          <ProgressLabel>{section.name}</ProgressLabel>
-          <span className="ml-auto text-sm tabular-nums">
+          <ProgressLabel className="basis-full">{section.name}</ProgressLabel>
+          <span className="text-muted-foreground order-last text-xs tabular-nums">
             {section.correct} / {section.questionCount}
           </span>
         </Progress>
       ))}
     </div>
   </section>
+)
+
+export const AttemptSectionResultsSkeleton = () => (
+  <div className="flex flex-col gap-6">
+    <TextSkeleton
+      size="base"
+      className="w-56"
+    />
+    <div className="flex flex-wrap gap-x-8 gap-y-5">
+      {[0, 1].map(section => (
+        <div
+          key={section}
+          className="flex grow basis-64 flex-col gap-2"
+        >
+          <TextSkeleton
+            size="sm"
+            className="w-36"
+          />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-2 flex-1 rounded-full" />
+            <TextSkeleton
+              size="xs"
+              className="w-8"
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
 )

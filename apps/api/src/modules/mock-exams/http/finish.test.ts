@@ -5,6 +5,7 @@ import {
   MockExamAttempt,
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { firstExamBlueprintVersion } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
@@ -12,6 +13,7 @@ import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime } from '~api/test/clock.js'
 import {
   addFixtureAsset,
+  addFixtureReferenceDocument,
   contentWithImage,
   expectStoredImageAddress,
 } from '~api/test/content-fixtures.js'
@@ -516,4 +518,28 @@ it('reviews a finished attempt with a signed address for each explanation image'
   )
 
   await expectStoredImageAddress(review.data[0]!.explanation, assetId)
+})
+
+it('reviews a finished attempt with the source references of each question', async () => {
+  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const pathId = await resolveFixturePath(configuration)
+
+  const source = await addFixtureReferenceDocument(pathId, {
+    sections: [{ address: 'art:5', content: paragraphs('Podstawa odpowiedzi') }],
+  })
+
+  await createMockExamFixture(pathId, [{ questionCount: 1, eligibleQuestions: 1 }], 1, undefined, [
+    { documentId: source.id, address: 'art:5', page: null, kind: 'direct_basis', isCritical: true },
+  ])
+  const learner = await mockExamLearner(api, configuration)
+  const attempt = await learner.started()
+  await learner.request(`/attempts/${attempt.id}/finish`, 'POST')
+
+  const review = await decodeResponse(AttemptReviewResponse)(
+    await learner.request(`/attempts/${attempt.id}/review`),
+  )
+
+  expect(review.data[0]?.references).toMatchObject([
+    { kind: 'direct_basis', address: 'art:5', document: { code: source.code } },
+  ])
 })

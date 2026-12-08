@@ -22,11 +22,11 @@ export const AttemptReviewActions: React.FC<AttemptReviewActionsProps> = ({ ques
       <QuestionReportDialog
         trigger={
           <Button
-            variant="ghost"
-            size="sm"
+            variant="outline"
+            size="icon-md"
           >
             <Flag />
-            Zgłoś błąd
+            <span className="sr-only">Zgłoś błąd</span>
           </Button>
         }
         target={{ kind: writtenQuestionRevision, revisionId: question.questionRevisionId }}
