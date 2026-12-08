@@ -12,7 +12,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { planPreferenceDescription } from '../utils'
 import { DailyPlanCard, DailyPlanHeaderSkeleton } from './DailyPlanCard'
-import { DailyPlanDetails, DailyPlanDetailsSkeleton } from './DailyPlanDetails'
+import { DailyPlanDetails, DailyPlanDetailsSkeleton, GoalExamPassedPlan } from './DailyPlanDetails'
 import { DueReviewsFooter } from './DueReviewsFooter'
 import { WrittenDailyPlanSettings } from './WrittenDailyPlanSettings'
 
@@ -60,7 +60,12 @@ export const WrittenDailyPlanCard = () => {
             options={planOptions}
             isDataEmpty={() => false}
           >
-            {plan => <DailyPlanDetails plan={plan} />}
+            {plan => (
+              <DailyPlanDetails
+                plan={plan}
+                examPassed={examDate => <GoalExamPassedPlan examDate={examDate} />}
+              />
+            )}
           </SuspenseQuery>
         </SuspenseQueryWrapper>
       </CardContent>

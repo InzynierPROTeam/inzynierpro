@@ -11,7 +11,7 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { DailyPlanDetails } from './DailyPlanDetails'
+import { DailyPlanDetails, GoalExamPassedPlan } from './DailyPlanDetails'
 
 let root: Root
 let container: HTMLDivElement
@@ -45,7 +45,14 @@ const renderPlan = async (plan: typeof DailyPlan.Encoded) => {
   const decoded = Schema.decodeSync(DailyPlan)(plan)
 
   const router = createRouter({
-    routeTree: createRootRoute({ component: () => <DailyPlanDetails plan={decoded} /> }),
+    routeTree: createRootRoute({
+      component: () => (
+        <DailyPlanDetails
+          plan={decoded}
+          examPassed={examDate => <GoalExamPassedPlan examDate={examDate} />}
+        />
+      ),
+    }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
 

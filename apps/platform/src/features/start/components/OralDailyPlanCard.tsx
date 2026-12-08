@@ -11,8 +11,9 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { planPreferenceDescription } from '../utils'
+import { ApproximateOralExamPassedPlan } from './ApproximateOralExamPassedPlan'
 import { DailyPlanCard, DailyPlanHeaderSkeleton } from './DailyPlanCard'
-import { DailyPlanDetails, DailyPlanDetailsSkeleton } from './DailyPlanDetails'
+import { DailyPlanDetails, DailyPlanDetailsSkeleton, GoalExamPassedPlan } from './DailyPlanDetails'
 import { DueReviewsFooter } from './DueReviewsFooter'
 import { OralDailyPlanSettings } from './OralDailyPlanSettings'
 
@@ -60,7 +61,18 @@ export const OralDailyPlanCard = () => {
             options={planOptions}
             isDataEmpty={() => false}
           >
-            {plan => <DailyPlanDetails plan={plan} />}
+            {plan => (
+              <DailyPlanDetails
+                plan={plan}
+                examPassed={examDate =>
+                  selectedPath.goal.oralExamDate === null ? (
+                    <ApproximateOralExamPassedPlan examDate={examDate} />
+                  ) : (
+                    <GoalExamPassedPlan examDate={examDate} />
+                  )
+                }
+              />
+            )}
           </SuspenseQuery>
         </SuspenseQueryWrapper>
       </CardContent>

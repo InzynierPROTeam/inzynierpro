@@ -32,13 +32,16 @@ import { DetailItem, DetailItemSkeleton } from '~platform/components/DetailItem'
 
 type ScheduledDailyPlan = Extract<DailyPlan, { daysUntilExam: unknown }>
 
-type DailyPlanDetailsProps = { plan: DailyPlan }
+type DailyPlanDetailsProps = {
+  plan: DailyPlan
+  examPassed: (examDate: UtcIsoDateTime) => React.ReactNode
+}
 
-export const DailyPlanDetails: React.FC<DailyPlanDetailsProps> = ({ plan }) =>
+export const DailyPlanDetails: React.FC<DailyPlanDetailsProps> = ({ plan, examPassed }) =>
   Match.value(plan).pipe(
     Match.discriminatorsExhaustive('status')({
       [noMaterialDailyPlan]: () => <NoMaterialPlan />,
-      [examPassedDailyPlan]: passed => <ExamPassedPlan examDate={passed.examDate} />,
+      [examPassedDailyPlan]: passed => examPassed(passed.examDate),
       [roundCompletedDailyPlan]: completed => <RoundCompletedPlan plan={completed} />,
       [plannedDailyPlan]: scheduled => <ScheduledPlan plan={scheduled} />,
       [finalDaysDailyPlan]: scheduled => <ScheduledPlan plan={scheduled} />,
@@ -113,9 +116,13 @@ const ExamDayPlan: React.FC<ScheduledPlanProps> = ({ plan }) => (
   </>
 )
 
-type ExamPassedPlanProps = { examDate: UtcIsoDateTime }
+type ExamPassedPlanProps = {
+  title: string
+  description: React.ReactNode
+  action: React.ReactNode
+}
 
-const ExamPassedPlan: React.FC<ExamPassedPlanProps> = ({ examDate }) => (
+export const ExamPassedPlan: React.FC<ExamPassedPlanProps> = ({ title, description, action }) => (
   <Empty>
     <EmptyHeader>
       <EmptyMedia>
@@ -123,12 +130,20 @@ const ExamPassedPlan: React.FC<ExamPassedPlanProps> = ({ examDate }) => (
           <CalendarX />
         </IconWrapper>
       </EmptyMedia>
-      <EmptyTitle>Termin egzaminu minął</EmptyTitle>
-      <EmptyDescription>
-        Egzamin był {formatDate(examDate)}. Zaktualizuj cel przygotowań, a zaplanujemy dalszą naukę.
-      </EmptyDescription>
+      <EmptyTitle>{title}</EmptyTitle>
+      <EmptyDescription>{description}</EmptyDescription>
     </EmptyHeader>
-    <EmptyContent>
+    <EmptyContent>{action}</EmptyContent>
+  </Empty>
+)
+
+type GoalExamPassedPlanProps = { examDate: UtcIsoDateTime }
+
+export const GoalExamPassedPlan: React.FC<GoalExamPassedPlanProps> = ({ examDate }) => (
+  <ExamPassedPlan
+    title="Termin egzaminu minął"
+    description={`Egzamin był ${formatDate(examDate)}. Zaktualizuj cel przygotowań, a zaplanujemy dalszą naukę.`}
+    action={
       <Button
         variant="outline"
         size="sm"
@@ -137,8 +152,8 @@ const ExamPassedPlan: React.FC<ExamPassedPlanProps> = ({ examDate }) => (
       >
         Zaktualizuj cel
       </Button>
-    </EmptyContent>
-  </Empty>
+    }
+  />
 )
 
 const NoMaterialPlan = () => (
