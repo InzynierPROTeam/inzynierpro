@@ -1,27 +1,18 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { Predicate } from 'effect'
+import { useEnterStartedSession } from '~platform/features/learningSession/hooks/useEnterStartedSession'
 
 import { startStudyFavoritesSession } from '../actions'
 
 export const useStartFavoritesSession = (userId: UserId) => {
   const client = useQueryClient()
-  const navigate = useNavigate()
+  const enterSession = useEnterStartedSession(userId)
 
   return useMutation({
     mutationFn: startStudyFavoritesSession,
-    onSuccess: async (session, req) => {
-      await client.invalidateQueries({
-        queryKey: writtenStudyKeys.path(userId, req.params.qualificationPathId),
-      })
-      await navigate({
-        to: '/nauka/sesja/$sessionId/$questionNumber',
-        params: { sessionId: session.id, questionNumber: session.progress.currentQuestion },
-        replace: true,
-      })
-    },
+    onSuccess: (session, req) => enterSession(session, req.params.qualificationPathId),
     onError: async (error, req) => {
       if (
         Predicate.isTagged(error, 'StaleSessionPreview') ||
