@@ -18,12 +18,15 @@ import {
 } from '../validation'
 import { useSubmitRecalledQuestionSet } from './useSubmitRecalledQuestionSet'
 
-const submitErrorMessage = (error: SubmitRecalledQuestionSetError | Error) =>
-  Predicate.isTagged(error, 'RateLimitExceeded')
-    ? 'Wysłano dziś zbyt wiele zestawów pytań. Spróbuj ponownie jutro.'
-    : Predicate.isTagged(error, 'RecalledQuestionSetContextInvalid')
-      ? 'Wybrana sesja lub izba nie pasuje do ścieżki. Sprawdź dane egzaminu.'
-      : 'Nie udało się wysłać pytań. Spróbuj ponownie.'
+const submitErrorMessage = (error: SubmitRecalledQuestionSetError | Error) => {
+  if (Predicate.isTagged(error, 'RateLimitExceeded')) {
+    return 'Wysłano dziś zbyt wiele zestawów pytań. Spróbuj ponownie jutro.'
+  }
+
+  return Predicate.isTagged(error, 'RecalledQuestionSetContextInvalid')
+    ? 'Wybrana sesja lub izba nie pasuje do ścieżki. Sprawdź dane egzaminu.'
+    : 'Nie udało się wysłać pytań. Spróbuj ponownie.'
+}
 
 const toRecalledQuestion = ({ text, wordingCertainty, note }: RecalledQuestionFormValues) => ({
   text: RecalledQuestionText.make(text.trim()),

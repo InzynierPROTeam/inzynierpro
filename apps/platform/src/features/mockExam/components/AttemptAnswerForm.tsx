@@ -131,23 +131,7 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
         <form.Subscribe selector={state => state.values.answerId === question.selectedAnswerId}>
           {isSaved =>
             isSaved ? (
-              nextPosition === null ? (
-                <FinishAttemptButton />
-              ) : (
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link
-                      to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
-                      params={{ attemptId, questionNumber: nextPosition }}
-                      resetScroll={false}
-                      replace
-                    />
-                  }
-                >
-                  Następne pytanie
-                </Button>
-              )
+              <SavedAnswerAction nextPosition={nextPosition} />
             ) : (
               <Button type="submit">Zapisz odpowiedź</Button>
             )
@@ -155,5 +139,31 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
         </form.Subscribe>
       )}
     </form>
+  )
+}
+
+type SavedAnswerActionProps = { nextPosition: AttemptQuestionPosition | null }
+
+const SavedAnswerAction: React.FC<SavedAnswerActionProps> = ({ nextPosition }) => {
+  const { attemptId } = attemptQuestionRouteApi.useParams()
+
+  if (nextPosition === null) {
+    return <FinishAttemptButton />
+  }
+
+  return (
+    <Button
+      nativeButton={false}
+      render={
+        <Link
+          to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
+          params={{ attemptId, questionNumber: nextPosition }}
+          resetScroll={false}
+          replace
+        />
+      }
+    >
+      Następne pytanie
+    </Button>
   )
 }

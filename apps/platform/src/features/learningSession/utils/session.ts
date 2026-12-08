@@ -40,12 +40,13 @@ export const sessionSummaryRouteApi = getRouteApi(
 export const sessionNextStep = (
   position: SessionQuestionPosition,
   session: Pick<StudySession, 'status' | 'progress'>,
-): 'summary' | 'end' | 'next' =>
-  session.status === endedStudySession
-    ? 'summary'
-    : position >= session.progress.total || !hasOpenQuestions(session.progress)
-      ? 'end'
-      : 'next'
+): 'summary' | 'end' | 'next' => {
+  if (session.status === endedStudySession) {
+    return 'summary'
+  }
+
+  return position >= session.progress.total || !hasOpenQuestions(session.progress) ? 'end' : 'next'
+}
 
 export const sessionWithdrawalNotice = (
   question: Pick<SessionQuestion, 'position' | 'isWithdrawn' | 'answer'>,

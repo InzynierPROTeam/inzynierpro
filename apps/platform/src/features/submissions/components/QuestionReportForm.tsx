@@ -48,12 +48,15 @@ import { questionReportKindLabels } from '../utils'
 import { QuestionReportFormValues } from '../validation'
 import { RadioCard } from './RadioCard'
 
-const reportErrorMessage = (error: ReportQuestionError | Error) =>
-  Predicate.isTagged(error, 'QuestionAlreadyReported')
-    ? 'Ten problem z pytaniem został już przez Ciebie zgłoszony.'
-    : Predicate.isTagged(error, 'RateLimitExceeded')
-      ? 'Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.'
-      : 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'
+const reportErrorMessage = (error: ReportQuestionError | Error) => {
+  if (Predicate.isTagged(error, 'QuestionAlreadyReported')) {
+    return 'Ten problem z pytaniem został już przez Ciebie zgłoszony.'
+  }
+
+  return Predicate.isTagged(error, 'RateLimitExceeded')
+    ? 'Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.'
+    : 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'
+}
 
 const questionReportKindIcons = {
   [wrongAnswerReport]: CircleX,

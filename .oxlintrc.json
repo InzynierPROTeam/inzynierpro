@@ -25,6 +25,7 @@
     "architecture/workspace-imports": "error",
     "architecture/no-reexports": "error",
     "typescript/no-deprecated": "error",
+    "eslint/no-nested-ternary": "error",
     "import/no-cycle": ["error", { "ignoreTypes": false }],
     "import/first": "error",
     "oxc/no-accumulating-spread": "error",

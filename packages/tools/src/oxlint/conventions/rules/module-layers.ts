@@ -57,11 +57,13 @@ const targetOf = (filename: string, source: string): Target => {
     return { kind: 'transport' }
   }
 
+  const relativePath = source.startsWith('.')
+    ? resolveRelative(filename.slice(0, filename.lastIndexOf('/')), source)
+    : undefined
+
   const path = source.startsWith('~api/')
     ? `/apps/api/src/${source.slice('~api/'.length)}`
-    : source.startsWith('.')
-      ? resolveRelative(filename.slice(0, filename.lastIndexOf('/')), source)
-      : undefined
+    : relativePath
 
   if (path === undefined) {
     return undefined

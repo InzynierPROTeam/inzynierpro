@@ -57,16 +57,16 @@ function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): bool
 
   const property = callee.property
 
-  const method = callee.computed
-    ? property.type === 'Literal' &&
-      (property.value === 'doMock' ||
-        property.value === 'mock' ||
-        property.value === 'unstable_mockModule')
+  const literalMethod =
+    property.type === 'Literal' &&
+    (property.value === 'doMock' ||
+      property.value === 'mock' ||
+      property.value === 'unstable_mockModule')
       ? property.value
       : null
-    : property.type === 'Identifier'
-      ? property.name
-      : null
+
+  const identifierMethod = property.type === 'Identifier' ? property.name : null
+  const method = callee.computed ? literalMethod : identifierMethod
 
   return method !== null && moduleMockMethods.has(method)
 }

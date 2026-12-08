@@ -256,6 +256,14 @@ type DailyPlanInput = Omit<DraftInput, 'progress'> & {
   readonly paceStart: Option.Option<DailyPlanRecord>
 }
 
+const dailyPlanStatus = (isRoundCompleted: boolean, isInFinalDays: boolean) => {
+  if (isRoundCompleted) {
+    return roundCompletedDailyPlan
+  }
+
+  return isInFinalDays ? finalDaysDailyPlan : plannedDailyPlan
+}
+
 export const dailyPlanOf = ({
   now,
   examAt,
@@ -278,11 +286,7 @@ export const dailyPlanOf = ({
   const hasNoPace = isRoundCompleted || dates.isExamDay
 
   return {
-    status: isRoundCompleted
-      ? roundCompletedDailyPlan
-      : isFinalDays(dates, settings.preference)
-        ? finalDaysDailyPlan
-        : plannedDailyPlan,
+    status: dailyPlanStatus(isRoundCompleted, isFinalDays(dates, settings.preference)),
     settings,
     examDay: dates.examDay,
     targetDate: today.targetDate,

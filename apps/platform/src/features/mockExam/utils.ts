@@ -31,8 +31,21 @@ export const attemptSummaryRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie',
 )
 
-export const examVerdictLabel = (passed: boolean | null) =>
-  passed === null ? 'Wynik niepełny' : passed ? 'Zdany' : 'Niezdany'
+export const examVerdictLabel = (passed: boolean | null) => {
+  if (passed === null) {
+    return 'Wynik niepełny'
+  }
+
+  return passed ? 'Zdany' : 'Niezdany'
+}
+
+export const examVerdictBadgeVariant = (passed: boolean | null) => {
+  if (passed === null) {
+    return 'outline'
+  }
+
+  return passed ? 'outline-success' : 'outline-destructive'
+}
 
 export const isUnfinishedAttempt = (attempt: MockExamAttempt | null) =>
   attempt?.status === inProgressAttempt || attempt?.status === pausedAttempt

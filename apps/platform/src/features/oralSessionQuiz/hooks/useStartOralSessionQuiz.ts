@@ -1,4 +1,7 @@
-import type { StartOralSessionQuizRequest } from '@inzpro/api-client/modules/oral-study'
+import type {
+  StartOralSessionQuizError,
+  StartOralSessionQuizRequest,
+} from '@inzpro/api-client/modules/oral-study'
 import type { OralSessionQuizState } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralSessionQuizQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
@@ -10,6 +13,16 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 const quizQuery = (userId: UserId, { params }: StartOralSessionQuizRequest) =>
   oralSessionQuizQueryOptions(apiHttpClient, userId, { params })
+
+const startQuizErrorMessage = (error: StartOralSessionQuizError | Error) => {
+  if (Predicate.isTagged(error, 'OralQuizFormatUnsupported')) {
+    return 'Ta wersja aplikacji nie obsługuje wszystkich pytań tego mini-quizu. Zaktualizuj aplikację.'
+  }
+
+  return Predicate.isTagged(error, 'OralQuizUnavailable')
+    ? 'Mini-quiz nie jest dostępny dla tej sesji.'
+    : 'Nie udało się rozpocząć mini-quizu. Spróbuj ponownie.'
+}
 
 export const useStartOralSessionQuiz = (userId: UserId) => {
   const client = useQueryClient()
@@ -24,11 +37,7 @@ export const useStartOralSessionQuiz = (userId: UserId) => {
     onError: async (error, req) => {
       toast.add({
         type: 'error',
-        title: Predicate.isTagged(error, 'OralQuizFormatUnsupported')
-          ? 'Ta wersja aplikacji nie obsługuje wszystkich pytań tego mini-quizu. Zaktualizuj aplikację.'
-          : Predicate.isTagged(error, 'OralQuizUnavailable')
-            ? 'Mini-quiz nie jest dostępny dla tej sesji.'
-            : 'Nie udało się rozpocząć mini-quizu. Spróbuj ponownie.',
+        title: startQuizErrorMessage(error),
       })
       await client.invalidateQueries(quizQuery(userId, req))
     },

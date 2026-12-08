@@ -57,12 +57,15 @@ type DailyPlanSettingsDialogProps = {
   save: (payload: ChangeDailyPlanSettingsPayload) => Promise<DailyPlan>
 }
 
-const settingsErrorMessage = (error: ChangeDailyPlanSettingsError | Error) =>
-  Predicate.isTagged(error, 'DailyPlanSettingsConflict')
-    ? 'Ustawienia planu zmieniły się w międzyczasie. Sprawdź je i zapisz ponownie.'
-    : Predicate.isTagged(error, 'InvalidDailyPlanSettings')
-      ? 'Wybierz dzień od dziś do dnia przed egzaminem.'
-      : 'Nie udało się zapisać ustawień planu. Spróbuj ponownie.'
+const settingsErrorMessage = (error: ChangeDailyPlanSettingsError | Error) => {
+  if (Predicate.isTagged(error, 'DailyPlanSettingsConflict')) {
+    return 'Ustawienia planu zmieniły się w międzyczasie. Sprawdź je i zapisz ponownie.'
+  }
+
+  return Predicate.isTagged(error, 'InvalidDailyPlanSettings')
+    ? 'Wybierz dzień od dziś do dnia przed egzaminem.'
+    : 'Nie udało się zapisać ustawień planu. Spróbuj ponownie.'
+}
 
 export const DailyPlanSettingsDialog: React.FC<DailyPlanSettingsDialogProps> = props => {
   const [open, setOpen] = useState(false)

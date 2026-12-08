@@ -33,15 +33,13 @@ export function DefaultCatchBoundary({
     <Empty className="max-w-xl self-center">
       <EmptyHeader>
         <EmptyMedia>
-          {media !== null ? (
-            media ? (
-              media
-            ) : (
-              <IconWrapper>
-                <AlertCircleIcon />
-              </IconWrapper>
-            )
-          ) : null}
+          {media === undefined ? (
+            <IconWrapper>
+              <AlertCircleIcon />
+            </IconWrapper>
+          ) : (
+            media
+          )}
         </EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>

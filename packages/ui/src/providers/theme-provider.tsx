@@ -35,12 +35,10 @@ export function ThemeProvider({
   const resolvedTheme = useSyncResolvedTheme(theme)
 
   useEffect(() => {
-    const resolved =
-      theme === 'system'
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light'
-        : theme
+    const systemTheme = () =>
+      window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+
+    const resolved = theme === 'system' ? systemTheme() : theme
 
     const root = document.documentElement
     root.classList.remove('light', 'dark')
@@ -74,12 +72,10 @@ export function ThemeProvider({
           const saved = getCookieValue(storageKey)
           const theme = saved === 'light' || saved === 'dark' ? saved : 'system'
 
-          const resolved =
-            theme === 'system'
-              ? window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-              : theme
+          const systemTheme = () =>
+            window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+
+          const resolved = theme === 'system' ? systemTheme() : theme
 
           const root = document.documentElement
 

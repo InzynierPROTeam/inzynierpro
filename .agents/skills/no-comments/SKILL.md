@@ -11,6 +11,10 @@ Use the files or diff requested by the user. By default review `git diff HEAD` (
 
 Read every comment in the selected source files, with surrounding code and callers as needed. In a diff review also check meaningful information lost by deletions. Keep findings and edits within those files. Exclude generated and vendored sources; preserve comment-shaped fixture data.
 
+## Fast path
+
+For the default scope or a base ref, run [`comment-lines.sh`](comment-lines.sh), passing the resolved merge-base for a base ref. It prints every added, removed or untracked line that could hold a comment. When it prints nothing, report the review as clean with no comments in scope and skip the independent review.
+
 ## Independent review
 
 Start a reviewer subagent in a fresh context, using the host's native delegation tool. Give it the scope, the standards path and this brief:

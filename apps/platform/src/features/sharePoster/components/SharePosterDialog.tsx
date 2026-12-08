@@ -68,6 +68,7 @@ const SharePosterExport: React.FC<SharePosterExportProps> = ({ filename, poster 
   const posterRef = useRef<HTMLDivElement>(null)
   const exportMutation = useSharePosterExport({ elementRef: posterRef, filename })
   const canShareFiles = canSharePosterFiles(new File([], filename, { type: 'image/png' }))
+  const ExportIcon = canShareFiles ? Share2 : Download
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -88,10 +89,8 @@ const SharePosterExport: React.FC<SharePosterExportProps> = ({ filename, poster 
             aria-hidden="true"
             className="animate-spin"
           />
-        ) : canShareFiles ? (
-          <Share2 aria-hidden="true" />
         ) : (
-          <Download aria-hidden="true" />
+          <ExportIcon aria-hidden="true" />
         )}
         {canShareFiles ? 'Udostępnij' : 'Pobierz'}
       </Button>

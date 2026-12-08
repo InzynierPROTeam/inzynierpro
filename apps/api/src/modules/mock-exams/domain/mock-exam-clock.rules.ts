@@ -70,10 +70,13 @@ export const deadlineJobAction = (
   clock: AttemptClock,
   scheduledDeadline: DateTime.Utc,
   now: DateTime.Utc,
-): DeadlineJobAction =>
-  clock.status !== inProgressAttempt ||
-  DateTime.isGreaterThan(attemptDeadline(clock, now), scheduledDeadline)
-    ? skipDeadlineJob
-    : isPastDeadline(clock, now)
-      ? finishAtDeadline
-      : retryBeforeDeadline
+): DeadlineJobAction => {
+  if (
+    clock.status !== inProgressAttempt ||
+    DateTime.isGreaterThan(attemptDeadline(clock, now), scheduledDeadline)
+  ) {
+    return skipDeadlineJob
+  }
+
+  return isPastDeadline(clock, now) ? finishAtDeadline : retryBeforeDeadline
+}

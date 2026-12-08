@@ -88,14 +88,13 @@ const QuestionResults = () => {
   )
 }
 
-const resultLabel = (result: SessionQuestionResult) =>
-  result.answer === null
-    ? result.isWithdrawn
-      ? 'pytanie wycofane'
-      : 'bez odpowiedzi'
-    : result.answer.isCorrect
-      ? 'poprawna odpowiedź'
-      : 'błędna odpowiedź'
+const resultLabel = ({ answer, isWithdrawn }: SessionQuestionResult) => {
+  if (answer === null) {
+    return isWithdrawn ? 'pytanie wycofane' : 'bez odpowiedzi'
+  }
+
+  return answer.isCorrect ? 'poprawna odpowiedź' : 'błędna odpowiedź'
+}
 
 type QuestionResultLinkProps = { sessionId: StudySessionId; result: SessionQuestionResult }
 

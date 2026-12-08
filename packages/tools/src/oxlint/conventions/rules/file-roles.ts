@@ -98,12 +98,8 @@ const collisionFor = (filename: string) => {
   const subject = feature ?? contracts ?? queries
 
   if (subject !== null) {
-    const roles =
-      feature !== null
-        ? featureFileRoles
-        : contracts !== null
-          ? contractFolderRoles
-          : queryFolderRoles
+    const folderRoles = contracts !== null ? contractFolderRoles : queryFolderRoles
+    const roles = feature !== null ? featureFileRoles : folderRoles
 
     const role = sourceName(subject[2]?.split('/')[0] ?? '').replace(/\.ts$/, '')
 

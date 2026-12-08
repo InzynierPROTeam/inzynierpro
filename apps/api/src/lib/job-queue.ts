@@ -93,13 +93,15 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
         .take(({ payload, trace }, job) => {
           const run = handler(payload, job).pipe(
             Effect.tap(() => Effect.logInfo('Background job completed')),
-            Effect.tapCause(cause =>
-              Cause.hasInterruptsOnly(cause)
-                ? Effect.logInfo('Background job released by a stopping worker')
-                : job.attempts >= options.maxAttempts
-                  ? Effect.logError('Background job failed permanently', cause)
-                  : Effect.logWarning('Background job failed and will be retried', cause),
-            ),
+            Effect.tapCause(cause => {
+              if (Cause.hasInterruptsOnly(cause)) {
+                return Effect.logInfo('Background job released by a stopping worker')
+              }
+
+              return job.attempts >= options.maxAttempts
+                ? Effect.logError('Background job failed permanently', cause)
+                : Effect.logWarning('Background job failed and will be retried', cause)
+            }),
             Effect.annotateLogs(annotations(job)),
             Effect.withSpan('JobQueue.process', { kind: 'consumer', attributes: annotations(job) }),
           )
@@ -110,10 +112,10 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
           })
         })
         .pipe(
-          Effect.catchCause(cause =>
-            Cause.hasInterruptsOnly(cause)
-              ? Effect.failCause(cause)
-              : isStoreFailure(cause)
+          Effect.catchCauseIf(
+            cause => !Cause.hasInterruptsOnly(cause),
+            cause =>
+              isStoreFailure(cause)
                 ? Effect.logWarning('Background job queue is unavailable', cause).pipe(
                     Effect.annotateLogs('app.job.queue', options.name),
                     Effect.andThen(Effect.sleep(Duration.seconds(1))),

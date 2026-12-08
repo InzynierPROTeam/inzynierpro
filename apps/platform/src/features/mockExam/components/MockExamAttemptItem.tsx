@@ -18,7 +18,7 @@ import { Duration } from 'effect'
 import { ChevronRight } from 'lucide-react'
 import type React from 'react'
 
-import { examVerdictLabel } from '../utils'
+import { examVerdictBadgeVariant, examVerdictLabel } from '../utils'
 
 type MockExamAttemptItemProps = { attempt: MockExamAttemptSummary }
 
@@ -56,13 +56,7 @@ const AttemptResult: React.FC<AttemptResultProps> = ({ result }) => (
   <>
     <Badge
       size="sm"
-      variant={
-        result.passed === null
-          ? 'outline'
-          : result.passed
-            ? 'outline-success'
-            : 'outline-destructive'
-      }
+      variant={examVerdictBadgeVariant(result.passed)}
     >
       {examVerdictLabel(result.passed)}
     </Badge>

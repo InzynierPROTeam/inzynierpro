@@ -10,11 +10,8 @@ function Slider({
   getAriaValueText,
   ...props
 }: SliderPrimitive.Root.Props & Pick<SliderPrimitive.Thumb.Props, 'getAriaValueText'>) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+  const fallbackValues = Array.isArray(defaultValue) ? defaultValue : [min, max]
+  const _values = Array.isArray(value) ? value : fallbackValues
 
   return (
     <SliderPrimitive.Root

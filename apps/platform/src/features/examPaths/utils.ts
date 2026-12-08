@@ -18,9 +18,9 @@ export const accessExtensionRouteApi = getRouteApi(
 export const getAccessReturnPath = (value: string | undefined, part: ExamPart) => {
   const target = safeRedirectPath(value)
 
-  return value === undefined || target.startsWith('/rozszerz-dostep')
-    ? part === writtenExamAccess
-      ? '/nauka'
-      : '/ustny'
-    : target
+  if (value !== undefined && !target.startsWith('/rozszerz-dostep')) {
+    return target
+  }
+
+  return part === writtenExamAccess ? '/nauka' : '/ustny'
 }

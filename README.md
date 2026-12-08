@@ -61,7 +61,7 @@ pnpm check
 `pnpm test` (and so `pnpm check`) starts fresh test PostgreSQL, Redis and MinIO, applies migrations, runs the tests and removes the services, even when a test fails. Test data lives only in memory, so every run starts from an empty database. To run a single file, wrap the command the same way:
 
 ```sh
-scripts/with-test-services.sh pnpm --filter @inzpro/api exec vitest run src/modules/study/http.test.ts
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- src/modules/study/http.test.ts
 ```
 
 Stop applications with Ctrl+C. Stop development services with `pnpm --filter @inzpro/api services:down`; it preserves volumes.
@@ -109,8 +109,8 @@ The backend uses CQRS in one PostgreSQL database. Query/command operations depen
 Run this slice in the separate test environment:
 
 ```sh
-scripts/with-test-services.sh pnpm --filter @inzpro/api exec vitest run src/modules/study/http.test.ts src/modules/preparation/onboarding.http.test.ts
-pnpm --filter @inzpro/platform exec vitest run src/features/learning src/features/onboarding
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- src/modules/study/http.test.ts src/modules/preparation/onboarding.http.test.ts
+pnpm exec turbo test --filter=@inzpro/platform -- src/features/learning src/features/onboarding
 pnpm check
 ```
 

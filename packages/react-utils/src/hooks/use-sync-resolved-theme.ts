@@ -16,5 +16,7 @@ export function useSyncResolvedTheme(theme: Theme): ResolvedTheme {
     () => false,
   )
 
-  return theme === 'system' ? (systemTheme ? 'dark' : 'light') : theme
+  const systemResolvedTheme = systemTheme ? 'dark' : 'light'
+
+  return theme === 'system' ? systemResolvedTheme : theme
 }

@@ -48,14 +48,17 @@ const answerLabelId = 'session-answer-label'
 const answerTone = (
   answer: SessionQuestion['answers'][number],
   submitted: SessionAnswer | null,
-): AnswerOptionTone =>
-  submitted === null
-    ? 'neutral'
-    : answer.isCorrect
-      ? 'correct'
-      : answer.id === submitted.answerId
-        ? 'incorrect'
-        : 'neutral'
+): AnswerOptionTone => {
+  if (submitted === null) {
+    return 'neutral'
+  }
+
+  if (answer.isCorrect) {
+    return 'correct'
+  }
+
+  return answer.id === submitted.answerId ? 'incorrect' : 'neutral'
+}
 
 type SessionAnswerFormProps = { question: SessionQuestion }
 
