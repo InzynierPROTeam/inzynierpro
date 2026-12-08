@@ -75,6 +75,7 @@ beforeEach(() => {
         isWithdrawn: note.isWithdrawn ?? false,
         body: `Pytanie ${note.questionId.slice(-2)}`,
         document: statute,
+        isFavorite: note.questionId === firstQuestionId,
         note: noteOf(note.text),
       })),
       meta: { hasMore: false },
@@ -145,7 +146,7 @@ const dialogButton = (name: string) =>
     button => button.textContent === name,
   )
 
-test('notes are listed with their question and text', async () => {
+test('notes are listed with their question, favourite mark and text', async () => {
   await renderList()
 
   await vi.waitFor(() =>
@@ -154,6 +155,7 @@ test('notes are listed with their question and text', async () => {
       ['Pytanie 02', expect.stringContaining('Wypisać wyjątki na fiszkę.')],
     ]),
   )
+  expect(listedNotes().map(([, text]) => text?.includes('W ulubionych'))).toEqual([true, false])
 })
 
 test('an edited note shows its new text at the top of the list', async () => {

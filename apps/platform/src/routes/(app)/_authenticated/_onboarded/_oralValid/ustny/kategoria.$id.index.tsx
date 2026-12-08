@@ -2,6 +2,7 @@ import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/
 import {
   latestOralSessionQueryOptions,
   oralCategoryQueryOptions,
+  oralCategoryQuestionsInfiniteQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -27,6 +28,12 @@ export const Route = createFileRoute(
         latestOralSessionQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id },
           query: { categoryId: params.id },
+        }),
+      ),
+      queryClient.infiniteQuery(
+        oralCategoryQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
+          params: { qualificationPathId: selectedPath.id, categoryId: params.id },
+          query: {},
         }),
       ),
     ]).catch(constVoid)

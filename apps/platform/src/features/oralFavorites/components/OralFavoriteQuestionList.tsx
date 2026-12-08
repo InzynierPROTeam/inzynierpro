@@ -11,9 +11,13 @@ import {
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { ItemGroup } from '@inzpro/ui/components/item'
+import { RichText } from '@inzpro/ui/components/rich-text'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { Link } from '@tanstack/react-router'
 import { CircleAlert } from 'lucide-react'
 import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
+import { QuestionListItem, QuestionListItemSkeleton } from '~platform/components/QuestionListItem'
 import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
@@ -22,10 +26,6 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { NoOralFavoriteQuestions } from './NoOralFavoriteQuestions'
-import {
-  OralFavoriteQuestionItem,
-  OralFavoriteQuestionItemSkeleton,
-} from './OralFavoriteQuestionItem'
 
 type OralFavoriteQuestionListProps = { categoryId?: OralQuestionCategoryId }
 
@@ -34,7 +34,7 @@ export const OralFavoriteQuestionList: React.FC<OralFavoriteQuestionListProps> =
 }) => (
   <ItemGroup render={<ul />}>
     <SuspenseQueryWrapper
-      fallback={<OralFavoriteQuestionListSkeleton />}
+      fallback={<OralFavoriteQuestionListSkeleton categoryId={categoryId} />}
       errorFallback={({ reset }) => <OralFavoriteQuestionListError reset={reset} />}
     >
       <OralFavoriteQuestionListContent categoryId={categoryId} />
@@ -64,10 +64,23 @@ const OralFavoriteQuestionListContent: React.FC<OralFavoriteQuestionListProps> =
           {data.pages
             .flatMap(page => page.data)
             .map(question => (
-              <OralFavoriteQuestionItem
+              <QuestionListItem
                 key={question.questionId}
-                question={question}
-              />
+                link={
+                  <Link
+                    to="/ustny/pytanie/$questionId"
+                    params={{ questionId: question.questionId }}
+                  />
+                }
+                isFavorite
+                hasNote={question.hasNote}
+                description={categoryId === undefined && question.category.name}
+              >
+                <RichText
+                  content={question.body.content}
+                  assets={question.body.assets}
+                />
+              </QuestionListItem>
             ))}
           {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
             <li className="flex flex-col">
@@ -85,13 +98,24 @@ const OralFavoriteQuestionListContent: React.FC<OralFavoriteQuestionListProps> =
   )
 }
 
-const OralFavoriteQuestionListSkeleton = () => (
-  <>
-    <OralFavoriteQuestionItemSkeleton />
-    <OralFavoriteQuestionItemSkeleton />
-    <OralFavoriteQuestionItemSkeleton />
-  </>
-)
+const OralFavoriteQuestionListSkeleton: React.FC<OralFavoriteQuestionListProps> = ({
+  categoryId,
+}) => {
+  const description = categoryId === undefined && (
+    <TextSkeleton
+      size="xs"
+      className="max-w-48"
+    />
+  )
+
+  return (
+    <>
+      <QuestionListItemSkeleton description={description} />
+      <QuestionListItemSkeleton description={description} />
+      <QuestionListItemSkeleton description={description} />
+    </>
+  )
+}
 
 type OralFavoriteQuestionListErrorProps = { reset: () => void }
 

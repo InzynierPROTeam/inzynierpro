@@ -11,28 +11,28 @@ import {
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { ItemGroup } from '@inzpro/ui/components/item'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { CircleAlert } from 'lucide-react'
 import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
+import { QuestionListItemSkeleton } from '~platform/components/QuestionListItem'
 import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { NoQuestionNotes } from '~platform/features/questionNotes/components/NoQuestionNotes'
+import { QuestionNoteListItemFooterSkeleton } from '~platform/features/questionNotes/components/QuestionNoteListItemFooter'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import {
-  OralQuestionNoteListItem,
-  OralQuestionNoteListItemSkeleton,
-} from './OralQuestionNoteListItem'
+import { OralQuestionNoteListItem } from './OralQuestionNoteListItem'
 
 type OralQuestionNoteListProps = { categoryId?: OralQuestionCategoryId }
 
 export const OralQuestionNoteList: React.FC<OralQuestionNoteListProps> = ({ categoryId }) => (
   <ItemGroup render={<ul />}>
     <SuspenseQueryWrapper
-      fallback={<OralQuestionNoteListSkeleton />}
+      fallback={<OralQuestionNoteListSkeleton categoryId={categoryId} />}
       errorFallback={({ reset }) => <OralQuestionNoteListError reset={reset} />}
     >
       <OralQuestionNoteListContent categoryId={categoryId} />
@@ -63,6 +63,7 @@ const OralQuestionNoteListContent: React.FC<OralQuestionNoteListProps> = ({ cate
               <OralQuestionNoteListItem
                 key={question.questionId}
                 question={question}
+                description={categoryId === undefined && question.category.name}
               />
             ))}
           {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
@@ -81,13 +82,31 @@ const OralQuestionNoteListContent: React.FC<OralQuestionNoteListProps> = ({ cate
   )
 }
 
-const OralQuestionNoteListSkeleton = () => (
-  <>
-    <OralQuestionNoteListItemSkeleton />
-    <OralQuestionNoteListItemSkeleton />
-    <OralQuestionNoteListItemSkeleton />
-  </>
-)
+const OralQuestionNoteListSkeleton: React.FC<OralQuestionNoteListProps> = ({ categoryId }) => {
+  const description = categoryId === undefined && (
+    <TextSkeleton
+      size="xs"
+      className="max-w-48"
+    />
+  )
+
+  return (
+    <>
+      <QuestionListItemSkeleton
+        description={description}
+        footer={<QuestionNoteListItemFooterSkeleton />}
+      />
+      <QuestionListItemSkeleton
+        description={description}
+        footer={<QuestionNoteListItemFooterSkeleton />}
+      />
+      <QuestionListItemSkeleton
+        description={description}
+        footer={<QuestionNoteListItemFooterSkeleton />}
+      />
+    </>
+  )
+}
 
 type OralQuestionNoteListErrorProps = { reset: () => void }
 

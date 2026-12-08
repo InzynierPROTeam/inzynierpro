@@ -11,9 +11,13 @@ import {
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { ItemGroup } from '@inzpro/ui/components/item'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { Link } from '@tanstack/react-router'
 import { CircleAlert } from 'lucide-react'
 import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
+import { QuestionDocumentLabel } from '~platform/components/QuestionDocumentLabel'
+import { QuestionListItem, QuestionListItemSkeleton } from '~platform/components/QuestionListItem'
 import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
@@ -21,7 +25,6 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { FavoriteQuestionItem, FavoriteQuestionItemSkeleton } from './FavoriteQuestionItem'
 import { NoFavoriteQuestions } from './NoFavoriteQuestions'
 
 type FavoriteQuestionListProps = { documentId?: ReferenceDocumentId }
@@ -29,7 +32,7 @@ type FavoriteQuestionListProps = { documentId?: ReferenceDocumentId }
 export const FavoriteQuestionList: React.FC<FavoriteQuestionListProps> = ({ documentId }) => (
   <ItemGroup render={<ul />}>
     <SuspenseQueryWrapper
-      fallback={<FavoriteQuestionListSkeleton />}
+      fallback={<FavoriteQuestionListSkeleton documentId={documentId} />}
       errorFallback={({ reset }) => <FavoriteQuestionListError reset={reset} />}
     >
       <FavoriteQuestionListContent documentId={documentId} />
@@ -57,10 +60,22 @@ const FavoriteQuestionListContent: React.FC<FavoriteQuestionListProps> = ({ docu
           {data.pages
             .flatMap(page => page.data)
             .map(question => (
-              <FavoriteQuestionItem
+              <QuestionListItem
                 key={question.questionId}
-                question={question}
-              />
+                link={
+                  <Link
+                    to="/nauka/pytanie/$questionId"
+                    params={{ questionId: question.questionId }}
+                  />
+                }
+                isFavorite
+                hasNote={question.hasNote}
+                description={
+                  documentId === undefined && <QuestionDocumentLabel document={question.document} />
+                }
+              >
+                {question.body}
+              </QuestionListItem>
             ))}
           {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
             <li className="flex flex-col">
@@ -78,13 +93,22 @@ const FavoriteQuestionListContent: React.FC<FavoriteQuestionListProps> = ({ docu
   )
 }
 
-const FavoriteQuestionListSkeleton = () => (
-  <>
-    <FavoriteQuestionItemSkeleton />
-    <FavoriteQuestionItemSkeleton />
-    <FavoriteQuestionItemSkeleton />
-  </>
-)
+const FavoriteQuestionListSkeleton: React.FC<FavoriteQuestionListProps> = ({ documentId }) => {
+  const description = documentId === undefined && (
+    <TextSkeleton
+      size="xs"
+      className="max-w-xs"
+    />
+  )
+
+  return (
+    <>
+      <QuestionListItemSkeleton description={description} />
+      <QuestionListItemSkeleton description={description} />
+      <QuestionListItemSkeleton description={description} />
+    </>
+  )
+}
 
 type FavoriteQuestionListErrorProps = { reset: () => void }
 

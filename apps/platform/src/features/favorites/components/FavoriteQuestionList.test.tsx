@@ -34,7 +34,13 @@ const regulation = {
 const firstQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01'
 const secondQuestionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b02'
 
-let favorites: Array<{ questionId: string; body: string; document: typeof statute }>
+let favorites: Array<{
+  questionId: string
+  body: string
+  document: typeof statute
+  hasNote: boolean
+}>
+
 let sent: Array<{ method: string; path: string; documentId: string | null }>
 let root: Root
 let container: HTMLDivElement
@@ -42,11 +48,17 @@ let queryClient: QueryClient
 
 beforeEach(() => {
   favorites = [
-    { questionId: firstQuestionId, body: 'Kto ustanawia inspektora nadzoru?', document: statute },
+    {
+      questionId: firstQuestionId,
+      body: 'Kto ustanawia inspektora nadzoru?',
+      document: statute,
+      hasNote: true,
+    },
     {
       questionId: secondQuestionId,
       body: 'Jaka jest minimalna szerokość drzwi?',
       document: regulation,
+      hasNote: false,
     },
   ]
   sent = []
@@ -128,30 +140,40 @@ const renderList = async (documentId?: ReferenceDocumentId) => {
   )
 }
 
-const listedLinks = () =>
-  [...container.querySelectorAll('li a')].map(link => [link.textContent, link.getAttribute('href')])
+const listedQuestions = () =>
+  [...container.querySelectorAll('li')].flatMap(item => {
+    const link = item.querySelector('a')
 
-test('favourites are listed with their category and open as read-only cards', async () => {
+    return link === null ? [] : [[link.textContent, link.getAttribute('href'), item.textContent]]
+  })
+
+test('favourites are listed with their category and marks and open as read-only cards', async () => {
   await renderList()
 
-  await vi.waitFor(() => expect(listedLinks()).toHaveLength(2))
-  expect(listedLinks()).toEqual([
-    ['Kto ustanawia inspektora nadzoru?PB (Prawo budowlane)', `/nauka/pytanie/${firstQuestionId}`],
+  await vi.waitFor(() => expect(listedQuestions()).toHaveLength(2))
+  expect(listedQuestions()).toEqual([
     [
-      'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)',
+      'Kto ustanawia inspektora nadzoru?',
+      `/nauka/pytanie/${firstQuestionId}`,
+      'Kto ustanawia inspektora nadzoru?PB (Prawo budowlane)W ulubionychMa notatkę',
+    ],
+    [
+      'Jaka jest minimalna szerokość drzwi?',
       `/nauka/pytanie/${secondQuestionId}`,
+      'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)W ulubionychBez notatki',
     ],
   ])
 })
 
-test('a category lists only its own favourites', async () => {
+test('a category lists only its own favourites, without repeating the category', async () => {
   await renderList(ReferenceDocumentId.make(regulation.id))
 
   await vi.waitFor(() =>
-    expect(listedLinks()).toEqual([
+    expect(listedQuestions()).toEqual([
       [
-        'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)',
+        'Jaka jest minimalna szerokość drzwi?',
         `/nauka/pytanie/${secondQuestionId}`,
+        'Jaka jest minimalna szerokość drzwi?W ulubionychBez notatki',
       ],
     ]),
   )

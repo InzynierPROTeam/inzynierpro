@@ -22,6 +22,10 @@ export const useSaveListedQuestionNote = (userId: UserId, req: ClearQuestionNote
       Promise.all([
         client.invalidateQueries({ queryKey: writtenStudyKeys.questions(userId) }),
         client.invalidateQueries({
+          queryKey: writtenStudyKeys.favorites(userId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
           queryKey: mockExamKeys.reviewQuestions(userId),
           refetchType: 'none',
         }),

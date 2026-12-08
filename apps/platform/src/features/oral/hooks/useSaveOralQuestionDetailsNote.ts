@@ -30,9 +30,15 @@ export const useSaveOralQuestionDetailsNote = (
       )
     },
     onSettled: () =>
-      client.invalidateQueries({
-        queryKey: oralStudyKeys.oralQuestions(userId),
-        refetchType: 'none',
-      }),
+      Promise.all([
+        client.invalidateQueries({
+          queryKey: oralStudyKeys.oralQuestions(userId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
+          queryKey: oralStudyKeys.oralFavorites(userId),
+          refetchType: 'none',
+        }),
+      ]),
   })
 }

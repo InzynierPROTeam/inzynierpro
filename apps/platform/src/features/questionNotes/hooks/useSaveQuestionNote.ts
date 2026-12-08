@@ -40,6 +40,10 @@ export const useSaveQuestionNote = (userId: UserId, req: GetSessionQuestionReque
           queryKey: writtenStudyKeys.questions(userId),
           refetchType: 'none',
         }),
+        client.invalidateQueries({
+          queryKey: writtenStudyKeys.favorites(userId),
+          refetchType: 'none',
+        }),
       ]),
   })
 }

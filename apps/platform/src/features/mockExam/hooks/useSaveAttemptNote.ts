@@ -42,9 +42,15 @@ export const useSaveAttemptNote = (userId: UserId, qualificationPathId: Qualific
               },
       ),
     onSettled: () =>
-      client.invalidateQueries({
-        queryKey: writtenStudyKeys.questions(userId),
-        refetchType: 'none',
-      }),
+      Promise.all([
+        client.invalidateQueries({
+          queryKey: writtenStudyKeys.questions(userId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
+          queryKey: writtenStudyKeys.favorites(userId),
+          refetchType: 'none',
+        }),
+      ]),
   })
 }

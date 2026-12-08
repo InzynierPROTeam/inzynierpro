@@ -1,6 +1,7 @@
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   documentQueryOptions,
+  documentQuestionsInfiniteQueryOptions,
   latestSessionQueryOptions,
 } from '@inzpro/queries/modules/written-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
@@ -27,6 +28,12 @@ export const Route = createFileRoute(
         latestSessionQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id },
           query: { documentId: params.id },
+        }),
+      ),
+      queryClient.infiniteQuery(
+        documentQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
+          params: { qualificationPathId: selectedPath.id, documentId: params.id },
+          query: {},
         }),
       ),
     ]).catch(constVoid)

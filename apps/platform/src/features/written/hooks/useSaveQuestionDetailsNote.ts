@@ -37,6 +37,10 @@ export const useSaveQuestionDetailsNote = (userId: UserId, req: GetQuestionDetai
           queryKey: writtenStudyKeys.questions(userId),
           refetchType: 'none',
         }),
+        client.invalidateQueries({
+          queryKey: writtenStudyKeys.favorites(userId),
+          refetchType: 'none',
+        }),
       ]),
   })
 }

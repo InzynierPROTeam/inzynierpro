@@ -20,6 +20,13 @@ export const useSaveListedOralQuestionNote = (
         ? saveOralNote({ params: req.params, payload: { text: trimmed } })
         : clearOralNote({ params: req.params })
     },
-    onSettled: () => client.invalidateQueries({ queryKey: oralStudyKeys.oralQuestions(userId) }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: oralStudyKeys.oralQuestions(userId) }),
+        client.invalidateQueries({
+          queryKey: oralStudyKeys.oralFavorites(userId),
+          refetchType: 'none',
+        }),
+      ]),
   })
 }
