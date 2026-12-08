@@ -3,7 +3,6 @@ import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { formatDuration, getRemainingDuration } from '@inzpro/utils/date'
 import { useQueryClient } from '@tanstack/react-query'
 import { Duration } from 'effect'
-import { Pause, Timer } from 'lucide-react'
 import type React from 'react'
 import { Countdown } from '~platform/components/Countdown'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -25,12 +24,8 @@ export const AttemptTimer: React.FC<AttemptTimerProps> = ({ attempt }) => {
     <p
       role="timer"
       aria-label="Pozostały czas"
-      className="flex items-center gap-1.5 font-medium tabular-nums"
+      className="text-muted-foreground text-sm tabular-nums"
     >
-      <Timer
-        aria-hidden
-        className="size-4"
-      />
       <Countdown
         remaining={getRemainingDuration(attempt.deadline, attempt.serverTime)}
         onFinish={refreshAttempt}
@@ -43,12 +38,8 @@ export const PausedAttemptTimer: React.FC<AttemptTimerProps> = ({ attempt }) => 
   <p
     role="timer"
     aria-label="Pozostały czas, wstrzymany"
-    className="text-muted-foreground flex items-center gap-1.5 font-medium tabular-nums"
+    className="text-muted-foreground text-sm tabular-nums"
   >
-    <Pause
-      aria-hidden
-      className="size-4"
-    />
     {formatDuration(
       Duration.seconds(
         Math.ceil(Duration.toSeconds(getRemainingDuration(attempt.deadline, attempt.serverTime))),

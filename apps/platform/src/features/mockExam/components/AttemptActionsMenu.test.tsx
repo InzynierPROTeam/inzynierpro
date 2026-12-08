@@ -25,7 +25,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { AbandonAttemptButton } from './AbandonAttemptButton'
+import { AttemptActionsMenu } from './AttemptActionsMenu'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
@@ -135,12 +135,32 @@ const button = (name: string) => {
   return element
 }
 
+const menuItem = (name: string) => {
+  const element = [...document.querySelectorAll('[role="menuitem"]')].find(
+    item => item.textContent === name,
+  )
+
+  if (element === undefined) {
+    throw new Error(`Missing menu item: ${name}`)
+  }
+
+  return element
+}
+
+const chooseMenuItem = async (name: string) => {
+  await act(async () =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Opcje egzaminu"]')?.click(),
+  )
+  await vi.waitFor(() => expect(menuItem(name)).toBeDefined())
+  await act(async () => menuItem(name).dispatchEvent(new MouseEvent('click', { bubbles: true })))
+}
+
 it('prevents duplicate abandonment while pending and allows retry after a failed request', async () => {
   queryClient.setQueryData(attemptOptions.queryKey, attempt)
   const response = Promise.withResolvers<Response>()
   respond = () => response.promise
-  await renderRoute(AbandonAttemptButton)
-  await act(async () => button('Porzuć egzamin').click())
+  await renderRoute(AttemptActionsMenu)
+  await chooseMenuItem('Porzuć egzamin')
   await act(async () => button('Porzuć bez wyniku').click())
   await vi.waitFor(() => expect(button('Porzuć bez wyniku').disabled).toBe(true))
 
@@ -157,11 +177,10 @@ it('prevents duplicate abandonment while pending and allows retry after a failed
   await act(async () => {
     await vi.waitFor(() => expect(button('Porzuć bez wyniku').disabled).toBe(false))
   })
-  expect(button('Porzuć egzamin')).toBeDefined()
   expect(document.body.textContent).toContain('Nie udało się porzucić egzaminu. Spróbuj ponownie.')
 })
 
-it('reconciles a finish conflict and removes the abandonment action after refetching', async () => {
+it('reconciles a finish conflict and disables the abandonment action after refetching', async () => {
   queryClient.setQueryData(attemptOptions.queryKey, attempt)
   respond = (_input, init) =>
     Promise.resolve(
@@ -177,10 +196,19 @@ it('reconciles a finish conflict and removes the abandonment action after refetc
           )
         : Response.json({ ...attempt, status: 'finished' }),
     )
-  await renderRoute(AbandonAttemptButton)
-  await act(async () => button('Porzuć egzamin').click())
+  await renderRoute(AttemptActionsMenu)
+  await chooseMenuItem('Porzuć egzamin')
   await act(async () => button('Porzuć bez wyniku').click())
   await act(async () => {
-    await vi.waitFor(() => expect(container.textContent).not.toContain('Porzuć egzamin'))
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(attemptOptions.queryKey)?.status).toBe('finished'),
+    )
   })
+  await act(async () => button('Wróć do egzaminu').click())
+  await act(async () =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Opcje egzaminu"]')?.click(),
+  )
+  await vi.waitFor(() =>
+    expect(menuItem('Porzuć egzamin').hasAttribute('data-disabled')).toBe(true),
+  )
 })

@@ -3,7 +3,7 @@ import { Progress, ProgressLabel, ProgressValue } from '@inzpro/ui/components/pr
 import type React from 'react'
 
 type SessionProgressProps = {
-  progress: StudySessionProgress
+  progress: Pick<StudySessionProgress, 'answered' | 'total' | 'percent'>
   variant?: React.ComponentProps<typeof Progress>['variant']
 }
 

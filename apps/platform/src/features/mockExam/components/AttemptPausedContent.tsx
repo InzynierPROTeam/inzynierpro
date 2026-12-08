@@ -31,8 +31,7 @@ export const AttemptPausedContent = () => {
             <h2>Egzamin wstrzymany</h2>
           </EmptyTitle>
           <EmptyDescription>
-            Czas jest zatrzymany, a pytania ukryte do wznowienia. Przerwa nie obniża wyniku, ale
-            podsumowanie pokaże liczbę i łączny czas przerw.
+            Zegar stoi, możesz spokojnie odpocząć. Pytania wrócą, gdy wznowisz egzamin.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>

@@ -1,7 +1,7 @@
 import { Button } from '@inzpro/ui/components/button'
-import { Pause } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 
-import { usePauseAttempt } from '../hooks/useChangeAttemptPause'
+import { usePauseAttempt, useResumeAttempt } from '../hooks/useChangeAttemptPause'
 import { attemptQuestionRouteApi } from '../utils'
 
 export const PauseAttemptButton = () => {
@@ -10,13 +10,30 @@ export const PauseAttemptButton = () => {
 
   return (
     <Button
-      variant="outline"
-      size="sm"
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Wstrzymaj egzamin"
       disabled={pause.isPending}
       onClick={pause.change}
     >
-      <Pause aria-hidden />
-      Wstrzymaj egzamin
+      <Pause />
+    </Button>
+  )
+}
+
+export const ResumeAttemptButton = () => {
+  const { attemptId } = attemptQuestionRouteApi.useParams()
+  const resume = useResumeAttempt(attemptId)
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Wznów egzamin"
+      disabled={resume.isPending}
+      onClick={resume.change}
+    >
+      <Play />
     </Button>
   )
 }

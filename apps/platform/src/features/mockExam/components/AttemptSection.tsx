@@ -1,20 +1,20 @@
 import { BackLink } from '~platform/components/BackLink'
 
-import { AbandonAttemptButton } from './AbandonAttemptButton'
+import { AttemptActionsMenu } from './AttemptActionsMenu'
 import { AttemptHeader } from './AttemptHeader'
 import { AttemptQuestionCard } from './AttemptQuestionCard'
-import { AttemptQuestionNavigation } from './AttemptQuestionNavigation'
-import { FinishAttemptButton } from './FinishAttemptButton'
 
 export const AttemptSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/egzamin-probny' }} />
-    <AttemptHeader />
-    <AttemptQuestionCard />
-    <AttemptQuestionNavigation />
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <FinishAttemptButton />
-      <AbandonAttemptButton />
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <BackLink fallback={{ to: '/egzamin-probny' }} />
+        <div className="max-lg:-mt-8">
+          <AttemptActionsMenu />
+        </div>
+      </div>
+      <AttemptHeader />
     </div>
+    <AttemptQuestionCard />
   </section>
 )

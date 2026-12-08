@@ -4,13 +4,7 @@ import {
   mockExamAttemptQueryOptions,
 } from '@inzpro/queries/modules/mock-exams/queries'
 import { Button } from '@inzpro/ui/components/button'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from '@inzpro/ui/components/card'
+import { Card, CardAction, CardContent, CardHeader } from '@inzpro/ui/components/card'
 import {
   Empty,
   EmptyContent,
@@ -33,6 +27,7 @@ import { attemptQuestionRouteApi } from '../utils'
 import { AttemptAnswerForm } from './AttemptAnswerForm'
 import { AttemptFlagButton } from './AttemptFlagButton'
 import { AttemptPausedContent } from './AttemptPausedContent'
+import { AttemptQuestionMapDialog } from './AttemptQuestionMapDialog'
 
 export const AttemptQuestionCard = () => {
   const {
@@ -86,11 +81,11 @@ type AttemptQuestionContentProps = { question: AttemptQuestion }
 
 const AttemptQuestionContent: React.FC<AttemptQuestionContentProps> = ({ question }) => (
   <>
-    <CardHeader>
-      <AttemptSectionName section={question.section} />
-      <h2 className="text-base leading-relaxed font-medium">{question.body}</h2>
-      <CardAction>
+    <CardHeader className="@max-md:gap-4 @max-md:has-data-[slot=card-action]:grid-cols-1">
+      <h2 className="text-base leading-relaxed font-medium @max-md:row-start-2">{question.body}</h2>
+      <CardAction className="flex gap-2 @max-md:col-start-1 @max-md:row-span-1">
         <AttemptFlagButton question={question} />
+        <AttemptQuestionMapDialog />
       </CardAction>
     </CardHeader>
     <CardContent>
@@ -101,35 +96,6 @@ const AttemptQuestionContent: React.FC<AttemptQuestionContentProps> = ({ questio
     </CardContent>
   </>
 )
-
-type AttemptSectionNameProps = { section: AttemptQuestion['section'] }
-
-const AttemptSectionName: React.FC<AttemptSectionNameProps> = ({ section }) => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
-  const { attemptId } = attemptQuestionRouteApi.useParams()
-
-  return (
-    <SuspenseQueryWrapper fallback={null}>
-      <SuspenseQuery
-        options={mockExamAttemptQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, attemptId },
-        })}
-        isDataEmpty={attempt => attempt === null}
-        noDataFallback={null}
-      >
-        {attempt => (
-          <CardDescription>
-            {attempt.sections.find(({ position }) => position === section)?.name}
-          </CardDescription>
-        )}
-      </SuspenseQuery>
-    </SuspenseQueryWrapper>
-  )
-}
 
 const AttemptQuestionSkeleton = () => (
   <>

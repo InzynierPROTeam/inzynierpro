@@ -21,6 +21,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSaveAttemptAnswer } from '../hooks/useSaveAttemptAnswer'
 import { attemptQuestionRouteApi } from '../utils'
+import { FinishAttemptButton } from './FinishAttemptButton'
 
 const answerSchema = Schema.Struct({
   answerId: QuestionAnswerId.annotate({ message: 'Wybierz odpowiedź.' }),
@@ -130,7 +131,9 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
         <form.Subscribe selector={state => state.values.answerId === question.selectedAnswerId}>
           {isSaved =>
             isSaved ? (
-              nextPosition !== null && (
+              nextPosition === null ? (
+                <FinishAttemptButton />
+              ) : (
                 <Button
                   nativeButton={false}
                   render={
@@ -141,18 +144,12 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
                       replace
                     />
                   }
-                  className="self-start"
                 >
                   Następne pytanie
                 </Button>
               )
             ) : (
-              <Button
-                type="submit"
-                className="self-start"
-              >
-                Zapisz odpowiedź
-              </Button>
+              <Button type="submit">Zapisz odpowiedź</Button>
             )
           }
         </form.Subscribe>

@@ -1,8 +1,16 @@
+import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import { ratioToPercent } from '@inzpro/domain/common/percent'
+import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   type MockExamUnavailableReason,
   noExamBlueprint,
   tooFewExamQuestions,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import {
+  inProgressAttempt,
+  pausedAttempt,
+} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { getRouteApi } from '@tanstack/react-router'
 
 export const attemptQuestionRouteApi = getRouteApi(
@@ -21,3 +29,23 @@ export const attemptSummaryRouteApi = getRouteApi(
 
 export const examVerdictLabel = (passed: boolean | null) =>
   passed === null ? 'Wynik niepełny' : passed ? 'Zdany' : 'Niezdany'
+
+export const isUnfinishedAttempt = (attempt: MockExamAttempt | null) =>
+  attempt?.status === inProgressAttempt || attempt?.status === pausedAttempt
+
+export const attemptProgressOf = (attempt: MockExamAttempt) => {
+  const answered = QuestionCount.make(
+    attempt.questions.filter(({ isAnswered }) => isAnswered).length,
+  )
+
+  return {
+    answered,
+    total: attempt.questionCount,
+    percent: ratioToPercent(calculateCompletionRatio(answered, attempt.questionCount)),
+  }
+}
+
+export const openQuestionsOf = (attempt: MockExamAttempt | null) => ({
+  unanswered: attempt?.questions.filter(({ isAnswered }) => !isAnswered).length ?? 0,
+  flagged: attempt?.questions.filter(({ isFlagged }) => isFlagged).length ?? 0,
+})

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { materialUpdateEmailDomain, test } from '~e2e/test/fixtures'
+import { finishMockExam } from '~e2e/test/mock-exam'
 import { downloadPoster, withoutFileSharing } from '~e2e/test/posters'
 
 test.use({ emailDomain: materialUpdateEmailDomain })
@@ -35,8 +36,7 @@ test('a learner reviews a material update, shares a mock exam result and deletes
 
   await page.goto('/egzamin-probny/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
-  await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
-  await page.getByRole('button', { name: 'Zakończ i zobacz wynik' }).click()
+  await finishMockExam(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
   await page.getByRole('button', { name: 'Udostępnij wynik' }).click()
 

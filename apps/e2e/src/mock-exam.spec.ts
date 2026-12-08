@@ -2,6 +2,7 @@ import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
 import { expect } from '@playwright/test'
 import { Schema } from 'effect'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { chooseExamOption, finishMockExam, openQuestionMap } from '~e2e/test/mock-exam'
 import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 test('a learner starts the seeded mock exam from the study panel, browses its questions and resumes it', async ({
@@ -19,7 +20,7 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
-  await expect(page.getByText(/^(Prawo budowlane|Warunki techniczne)$/)).toBeVisible()
+  await expect(page.getByText('Odpowiedziano 0 / 10')).toBeVisible()
   await expect(page.getByRole('timer', { name: 'Pozostały czas' })).toHaveText(
     /^00:(10:00|09:\d{2})$/,
   )
@@ -30,12 +31,9 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await answers.first().click()
   await expect(answers.first()).toBeChecked()
 
-  await page
-    .getByRole('navigation', { name: 'Pytania egzaminu' })
-    .getByRole('link', { name: 'Pytanie 7' })
-    .click()
+  await (await openQuestionMap(page)).getByRole('link', { name: 'Pytanie 7' }).click()
+  await expect(page.getByRole('dialog', { name: 'Mapa pytań' })).toBeHidden()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 7 z 10' })).toBeVisible()
-  await expect(page.getByText(/^(Prawo budowlane|Warunki techniczne)$/)).toBeVisible()
 
   await page.goto('/nauka')
   await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
@@ -52,7 +50,6 @@ test('a learner saves, changes and flags answers that survive a reload', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 
   const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
-  const navigator = page.getByRole('navigation', { name: 'Pytania egzaminu' })
   const save = page.getByRole('button', { name: 'Zapisz odpowiedź' })
   const next = page.getByRole('button', { name: 'Następne pytanie' })
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
@@ -60,20 +57,19 @@ test('a learner saves, changes and flags answers that survive a reload', async (
   await answers.first().click()
   await save.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 10' })).toBeVisible()
-  await expect(navigator.getByRole('link', { name: 'Pytanie 1, z odpowiedzią' })).toBeVisible()
+  await expect(page.getByText('Odpowiedziano 1 / 10')).toBeVisible()
 
   await flag.click()
   await expect(page.getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
   await expect(flag).toHaveAttribute('aria-pressed', 'true')
-  await expect(
-    navigator.getByRole('link', { name: 'Pytanie 2, bez odpowiedzi, do powrotu' }),
-  ).toBeVisible()
 
   await page.reload()
+  await expect(flag).toHaveAttribute('aria-pressed', 'true')
+  const navigator = await openQuestionMap(page)
+  await expect(navigator.getByRole('link', { name: 'Pytanie 1, z odpowiedzią' })).toBeVisible()
   await expect(
     navigator.getByRole('link', { name: 'Pytanie 2, bez odpowiedzi, do powrotu' }),
   ).toBeVisible()
-  await expect(flag).toHaveAttribute('aria-pressed', 'true')
 
   await navigator.getByRole('link', { name: 'Pytanie 1,' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
@@ -86,7 +82,7 @@ test('a learner saves, changes and flags answers that survive a reload', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 10' })).toBeVisible()
 
   await page.reload()
-  await navigator.getByRole('link', { name: 'Pytanie 1,' }).click()
+  await (await openQuestionMap(page)).getByRole('link', { name: 'Pytanie 1,' }).click()
   await expect(answers.nth(1)).toBeChecked()
 })
 
@@ -108,7 +104,7 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   await page.getByRole('button', { name: 'Wróć do tego pytania później' }).click()
   await expect(page.getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Zgłoś błąd' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
+  await chooseExamOption(page, 'Zakończ egzamin')
   const confirmation = page.getByRole('dialog', { name: 'Zakończyć egzamin?' })
   await expect(confirmation).toContainText('Bez odpowiedzi: 10')
   await expect(confirmation).toContainText('Do powrotu: 1')
@@ -157,6 +153,28 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   await expect(report).toContainText('Pytanie pisemne')
 })
 
+test('a learner who answered every question finishes the exam from the last question without a confirmation', async ({
+  onboarded: { page },
+}) => {
+  await page.goto('/egzamin-probny/start')
+  await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
+
+  const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
+
+  for (const position of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Pytanie ${position} z 10` }),
+    ).toBeVisible()
+    await answers.first().click()
+    await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
+  }
+
+  await expect(page.getByText('Odpowiedziano 10 / 10')).toBeVisible()
+  await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
+  await expect(page.getByRole('dialog', { name: 'Zakończyć egzamin?' })).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
+})
+
 test('exam writes reconcile their own state without refetching unrelated reads', async ({
   onboarded: { page },
 }) => {
@@ -194,7 +212,7 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   await saved
   await attemptRefreshed
   await expect(page.getByRole('heading', { name: 'Pytanie 2 z 10' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Pytanie 1, z odpowiedzią' })).toBeVisible()
+  await expect(page.getByText('Odpowiedziano 1 / 10')).toBeVisible()
   expect(reads.filter(path => /\/attempts\/[^/]+$/.test(path))).toHaveLength(1)
   expect(reads.filter(path => path.endsWith('/questions/2'))).toHaveLength(0)
   reads.length = 0
@@ -221,8 +239,7 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   expect(reads.filter(path => path.endsWith('/questions/2'))).toHaveLength(1)
   await expect(page.getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
   reads.length = 0
-  await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
-  await page.getByRole('button', { name: 'Zakończ i zobacz wynik' }).click()
+  await finishMockExam(page)
   await expect(
     page.getByRole('heading', { name: 'Podsumowanie egzaminu', exact: true }),
   ).toBeVisible()
@@ -279,8 +296,11 @@ test('failed exam answer and flag writes restore the saved question and navigato
   await page.getByRole('radio').first().click()
   await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
   await expect(page.getByText('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.')).toBeVisible()
-  const navigator = page.getByRole('navigation', { name: 'Pytania egzaminu' })
-  await navigator.getByRole('link', { name: 'Pytanie 1, bez odpowiedzi', exact: true }).click()
+  await (
+    await openQuestionMap(page)
+  )
+    .getByRole('link', { name: 'Pytanie 1, bez odpowiedzi', exact: true })
+    .click()
   await expect(page.getByRole('radio').first()).not.toBeChecked()
   await page.route('**/questions/1/flag', route =>
     route.fulfill({
@@ -295,7 +315,10 @@ test('failed exam answer and flag writes restore the saved question and navigato
   await expect(page.getByText('Nie udało się oznaczyć pytania. Spróbuj ponownie.')).toBeVisible()
   await expect(flag).toHaveAttribute('aria-pressed', 'false')
   await expect(
-    navigator.getByRole('link', { name: 'Pytanie 1, bez odpowiedzi', exact: true }),
+    (await openQuestionMap(page)).getByRole('link', {
+      name: 'Pytanie 1, bez odpowiedzi',
+      exact: true,
+    }),
   ).toBeVisible()
 })
 
@@ -316,8 +339,9 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
   await page.getByRole('radio').first().click()
   await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
   await saved.promise
-  await page
-    .getByRole('navigation', { name: 'Pytania egzaminu' })
+  await (
+    await openQuestionMap(page)
+  )
     .getByRole('link', { name: 'Pytanie 1, z odpowiedzią', exact: true })
     .click()
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
@@ -338,7 +362,10 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
   await reconciled
   await expect(flag).toHaveAttribute('aria-pressed', 'true')
   await expect(
-    page.getByRole('link', { name: 'Pytanie 1, z odpowiedzią, do powrotu', exact: true }),
+    (await openQuestionMap(page)).getByRole('link', {
+      name: 'Pytanie 1, z odpowiedzią, do powrotu',
+      exact: true,
+    }),
   ).toBeVisible()
 })
 
@@ -350,8 +377,8 @@ test('a learner answers and flags questions, pauses and resumes the exam, then f
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 
   const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
-  const navigator = page.getByRole('navigation', { name: 'Pytania egzaminu' })
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
+  const questionMap = page.getByRole('button', { name: 'Mapa pytań' })
   const paused = page.getByRole('heading', { name: 'Egzamin wstrzymany' })
 
   await answers.first().click()
@@ -364,20 +391,23 @@ test('a learner answers and flags questions, pauses and resumes the exam, then f
   await expect(paused).toBeVisible()
   await expect(page.getByRole('timer', { name: 'Pozostały czas, wstrzymany' })).toBeVisible()
   await expect(answers).toHaveCount(0)
-  await expect(navigator).toBeHidden()
+  await expect(questionMap).toBeHidden()
 
   await page.reload()
   await expect(paused).toBeVisible()
   await expect(answers).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Wznów egzamin' }).click()
+  await page.getByRole('button', { name: 'Wznów egzamin' }).last().click()
   await expect(paused).toBeHidden()
   await expect(page.getByRole('timer', { name: 'Pozostały czas' })).toBeVisible()
   await expect(answers).toHaveCount(3)
   await expect(flag).toHaveAttribute('aria-pressed', 'true')
-  await expect(navigator.getByRole('link', { name: 'Pytanie 1, z odpowiedzią' })).toBeVisible()
+  await expect(
+    (await openQuestionMap(page)).getByRole('link', { name: 'Pytanie 1, z odpowiedzią' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: 'Zakończ egzamin' }).click()
+  await chooseExamOption(page, 'Zakończ egzamin')
   const confirmation = page.getByRole('dialog', { name: 'Zakończyć egzamin?' })
   await expect(confirmation).toContainText('Bez odpowiedzi: 9')
   await expect(confirmation).toContainText('Do powrotu: 1')
@@ -397,16 +427,16 @@ test('a learner confirms abandoning a paused exam, sees it in history and starts
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
   const abandonedUrl = page.url()
-  await page.getByRole('button', { name: 'Porzuć egzamin', exact: true }).click()
+  await chooseExamOption(page, 'Porzuć egzamin')
   const confirmation = page.getByRole('dialog', { name: 'Porzucić egzamin?' })
-  await expect(confirmation).toContainText('bez wyniku')
+  await expect(confirmation).toContainText('nie zostanie oceniony')
   await confirmation.getByRole('button', { name: 'Wróć do egzaminu' }).click()
   await expect(confirmation).toBeHidden()
   await expect(page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Wstrzymaj egzamin' }).click()
   await expect(page.getByRole('heading', { name: 'Egzamin wstrzymany' })).toBeVisible()
-  await page.getByRole('button', { name: 'Porzuć egzamin', exact: true }).click()
+  await chooseExamOption(page, 'Porzuć egzamin')
   await confirmation.getByRole('button', { name: 'Porzuć bez wyniku' }).click()
   await expect(page).toHaveURL(/\/egzamin-probny$/)
   await expect(page.getByText('Egzamin porzucony', { exact: true })).toBeVisible()
