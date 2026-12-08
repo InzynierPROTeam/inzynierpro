@@ -1,6 +1,5 @@
 import type { SubmitOralSelfAssessmentRequest } from '@inzpro/api-client/modules/oral-study'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { learningXpKeys } from '@inzpro/queries/modules/learning-xp/keys'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import {
   oralSessionQueryOptions,
@@ -10,7 +9,7 @@ import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
-import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
+import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { submitOralStudySelfAssessment } from '../actions'
@@ -24,7 +23,7 @@ const sessionQueries = (userId: UserId, { params }: SubmitOralSelfAssessmentRequ
 
 export const useSubmitOralSelfAssessment = (userId: UserId) => {
   const client = useQueryClient()
-  const showRewards = useShowLearningRewards(userId)
+  const collectRewards = useCollectLearningRewards(userId)
 
   return useMutation({
     mutationFn: submitOralStudySelfAssessment,
@@ -33,7 +32,7 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
 
       client.setQueryData(question.queryKey, result.question)
       client.setQueryData(session.queryKey, result.session)
-      showRewards(result.rewards)
+      collectRewards(result)
     },
     onError: async (error, req) => {
       const { question, session } = sessionQueries(userId, req)
@@ -61,7 +60,6 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
           queryKey: oralStudyKeys.oralProgress(userId, params.qualificationPathId),
         }),
         client.invalidateQueries({ queryKey: streakKeys.account(userId) }),
-        client.invalidateQueries({ queryKey: learningXpKeys.account(userId) }),
       ]),
   })
 }

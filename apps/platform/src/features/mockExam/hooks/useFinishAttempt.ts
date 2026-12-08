@@ -4,7 +4,7 @@ import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { constVoid } from 'effect/Function'
-import { useShowLearningRewards } from '~platform/features/learningXp/hooks/useShowLearningRewards'
+import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -18,7 +18,7 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
   } = onboardedRouteApi.useRouteContext()
 
   const client = useQueryClient()
-  const showRewards = useShowLearningRewards(user.id)
+  const collectRewards = useCollectLearningRewards(user.id)
   const params = { qualificationPathId: selectedPath.id, attemptId }
 
   const { data: needsConfirmation = false } = useQuery({
@@ -42,7 +42,7 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
       }
 
       client.setQueryData(attemptKey, result.attempt)
-      showRewards(result.rewards)
+      collectRewards({ awardedXp: result.attempt.earnedXp, rewards: result.rewards })
     },
   })
 
