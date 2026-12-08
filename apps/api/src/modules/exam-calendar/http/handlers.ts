@@ -15,7 +15,9 @@ export const ExamCalendarLive = HttpApiBuilder.group(Api, 'ExamCalendar', handle
     .handle('ListExamSessions', ({ query }) =>
       limitByClient(publicReadLimit).pipe(
         Effect.andThen(
-          ExamCalendarReader.use(reader => reader.sessions(query.specializationId, query)),
+          ExamCalendarReader.use(reader =>
+            reader.sessions(query.specializationId, query.accessScope, query),
+          ),
         ),
         Effect.map(page => mapCursorPage(page, toExamSessionOptionDto)),
         Effect.catchTags({

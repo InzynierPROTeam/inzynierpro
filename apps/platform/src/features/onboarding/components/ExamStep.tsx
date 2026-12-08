@@ -1,5 +1,5 @@
-import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import {
+  ExamAccessScope,
   writtenExamAccess,
   oralExamAccess,
   bothExamAccess,
@@ -63,7 +63,16 @@ export const ExamStep: React.FC<ExamStepProps> = ({
         count={maxOnboardingStep}
         onBack={onBack}
       />
-      <PrefetchExamSessions specializationId={specializationId} />
+      <form.Subscribe selector={state => state.values.accessScope}>
+        {accessScope =>
+          Schema.is(ExamAccessScope)(accessScope) && (
+            <PrefetchExamSessions
+              specializationId={specializationId}
+              accessScope={accessScope}
+            />
+          )
+        }
+      </form.Subscribe>
       <FieldGroup>
         <form.Field name="accessScope">
           {field => {

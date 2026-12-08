@@ -11,9 +11,8 @@ export const getGoalOptions = Effect.fn('Preparation.getGoalOptions')(function* 
   pathId: QualificationPathId,
   page: CursorPageRequest,
 ) {
-  yield* requirePathAccess(userId, pathId)
-
+  const assignment = yield* requirePathAccess(userId, pathId)
   const examCalendarReader = yield* ExamCalendarReader
 
-  return yield* examCalendarReader.sessionsForPath(pathId, page)
+  return yield* examCalendarReader.sessionsForPath(pathId, assignment.accessScope, page)
 })

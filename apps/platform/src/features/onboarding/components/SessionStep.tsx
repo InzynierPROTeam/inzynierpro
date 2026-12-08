@@ -1,4 +1,5 @@
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import {
   Field,
@@ -25,6 +26,7 @@ export type SessionStepSubmit = (
 type SessionStepProps = {
   initialSessionId: ExamSessionId | undefined
   specializationId: SpecializationId
+  accessScope: ExamAccessScope
   onBack: () => void
   submitButton: (submit: SessionStepSubmit, sessionId: ExamSessionId | undefined) => React.ReactNode
 }
@@ -32,6 +34,7 @@ type SessionStepProps = {
 export const SessionStep: React.FC<SessionStepProps> = ({
   initialSessionId,
   specializationId,
+  accessScope,
   onBack,
   submitButton,
 }) => {
@@ -96,7 +99,10 @@ export const SessionStep: React.FC<SessionStepProps> = ({
                     invalid={invalid}
                     labelId={`${field.name}-label`}
                   >
-                    <SessionChoices specializationId={specializationId} />
+                    <SessionChoices
+                      specializationId={specializationId}
+                      accessScope={accessScope}
+                    />
                   </ChoiceGrid>
 
                   {invalid && <FieldError errors={field.state.meta.errors} />}

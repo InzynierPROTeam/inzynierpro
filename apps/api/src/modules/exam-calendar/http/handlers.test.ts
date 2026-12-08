@@ -25,12 +25,35 @@ const cases = [
     id: crypto.randomUUID(),
     generalChamberId: '50000000-0000-4000-8000-000000000001',
     name: `Clock boundary: ${entry.name}`,
-    writtenAt: '2089-12-01T00:00:00.000Z',
-    oralPlanningAt: '2089-12-15T00:00:00.000Z',
+    writtenAt: '2090-01-01T00:00:00.000Z',
+    oralPlanningAt: '2090-01-01T06:00:00.000Z',
     selectionClosesAt: DateTime.formatIso(DateTime.add(now, { milliseconds: entry.offset })),
     isConfirmed: true,
   }),
 }))
+
+const scopeSession = (name: string, writtenAt: string, oralPlanningAt: string) =>
+  Schema.decodeSync(CalendarSession)({
+    id: crypto.randomUUID(),
+    generalChamberId: '50000000-0000-4000-8000-000000000001',
+    name: `Exam scope: ${name}`,
+    writtenAt,
+    oralPlanningAt,
+    selectionClosesAt: '2090-03-01T00:00:00.000Z',
+    isConfirmed: true,
+  })
+
+const writtenPassedOralToday = scopeSession(
+  'written passed, oral today',
+  '2089-12-31T08:00:00.000Z',
+  '2090-01-01T00:00:00.000Z',
+)
+
+const bothPassed = scopeSession(
+  'written and oral passed',
+  '2089-12-01T08:00:00.000Z',
+  '2089-12-31T08:00:00.000Z',
+)
 
 let api: TestApi
 
@@ -39,8 +62,12 @@ beforeAll(async () => {
     Effect.gen(function* () {
       const examCalendarRepository = yield* ExamCalendarRepository
 
-      for (const entry of cases) {
-        yield* examCalendarRepository.create(entry.session)
+      for (const session of [
+        ...cases.map(entry => entry.session),
+        writtenPassedOralToday,
+        bothPassed,
+      ]) {
+        yield* examCalendarRepository.create(session)
       }
     }),
   )
@@ -56,7 +83,7 @@ test('public and personal session lists use the injected clock with an exclusive
     .visitor()
     .jar.fetch(
       new URL(
-        `/api/v1/exam-calendar/sessions?specializationId=${technicalConfiguration.specializationId}`,
+        `/api/v1/exam-calendar/sessions?specializationId=${technicalConfiguration.specializationId}&accessScope=both`,
         api.baseUrl,
       ),
     )
@@ -110,4 +137,45 @@ test.each(cases)('onboarding validates eligibility $name using the same clock', 
   })
 
   expect(response.status).toBe(entry.available ? 200 : 400)
+})
+
+const listedScopeSessions = async (accessScope: string) => {
+  const response = await api
+    .visitor()
+    .jar.fetch(
+      new URL(
+        `/api/v1/exam-calendar/sessions?specializationId=${technicalConfiguration.specializationId}&accessScope=${accessScope}`,
+        api.baseUrl,
+      ),
+    )
+
+  expect(response.status).toBe(200)
+
+  const page = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
+    await response.json(),
+  )
+
+  return page.data
+    .map(session => session.id)
+    .filter(id => id === writtenPassedOralToday.id || id === bothPassed.id)
+}
+
+test('a session stays selectable until the first exam of the access scope, that day included', async () => {
+  expect(await listedScopeSessions('written')).toEqual([])
+  expect(await listedScopeSessions('both')).toEqual([])
+  expect(await listedScopeSessions('oral')).toEqual([writtenPassedOralToday.id])
+})
+
+test('onboarding accepts a session only within the window of its access scope', async () => {
+  const onboard = async (accessScope: string) =>
+    (
+      await learningRequest(api, await loginForPreparation(api), '/onboarding', {
+        ...technicalConfiguration,
+        accessScope,
+        examSessionId: writtenPassedOralToday.id,
+      })
+    ).status
+
+  expect(await onboard('both')).toBe(400)
+  expect(await onboard('oral')).toBe(200)
 })

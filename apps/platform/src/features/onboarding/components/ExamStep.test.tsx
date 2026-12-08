@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import {
+  examAccessScopeValues,
+  oralExamAccess,
+  writtenExamAccess,
+} from '@inzpro/domain/modules/preparation/exam-access'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { examSessionsQueryOptions } from '@inzpro/queries/modules/exam-calendar/queries'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -24,12 +28,15 @@ beforeEach(() => {
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
-  queryClient.setQueryData(
-    examSessionsQueryOptions(apiHttpClient, {
-      query: { specializationId, limit: onboardingSessionsLimit },
-    }).queryKey,
-    { data: [], meta: { hasMore: false } },
-  )
+
+  for (const accessScope of examAccessScopeValues) {
+    queryClient.setQueryData(
+      examSessionsQueryOptions(apiHttpClient, {
+        query: { specializationId, accessScope, limit: onboardingSessionsLimit },
+      }).queryKey,
+      { data: [], meta: { hasMore: false } },
+    )
+  }
 })
 
 afterEach(async () => {

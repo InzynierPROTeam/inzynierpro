@@ -1,6 +1,7 @@
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect } from 'effect'
@@ -18,15 +19,18 @@ export class ExamCalendarReader extends Context.Service<
   {
     readonly sessions: (
       specializationId: SpecializationId,
+      accessScope: ExamAccessScope,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<ExamSessionOption>, ExamCalendarReadError | InvalidCursor>
     readonly sessionsForPath: (
       pathId: QualificationPathId,
+      accessScope: ExamAccessScope,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<ExamSessionOption>, ExamCalendarReadError | InvalidCursor>
     readonly isEligible: (
       pathId: QualificationPathId,
       sessionId: ExamSessionId,
+      accessScope: ExamAccessScope,
     ) => Effect.Effect<boolean, ExamCalendarReadError>
     readonly isPublishedPathSession: (
       pathId: QualificationPathId,

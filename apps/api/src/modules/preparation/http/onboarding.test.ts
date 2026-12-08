@@ -90,7 +90,9 @@ test('guest onboarding uses separate cursor catalogues and only persistence requ
   })
   expect(
     await (
-      await publicRequest(`/exam-calendar/sessions?specializationId=${config.specializationId}`)
+      await publicRequest(
+        `/exam-calendar/sessions?specializationId=${config.specializationId}&accessScope=${config.accessScope}`,
+      )
     ).json(),
   ).toMatchObject({
     data: expect.arrayContaining([expect.objectContaining({ id: config.examSessionId })]),
@@ -260,8 +262,8 @@ test('closing the selection window does not revoke access or break idempotent co
     generalChamberId: '50000000-0000-4000-8000-000000000001',
     name: 'Test session window',
     isConfirmed: true,
-    writtenAt: '2000-01-01T00:00:00.000Z',
-    oralPlanningAt: '2000-01-02T00:00:00.000Z',
+    writtenAt: '2026-11-13T00:00:00.000Z',
+    oralPlanningAt: '2026-11-13T03:00:00.000Z',
     selectionClosesAt: '2090-01-01T00:00:00.000Z',
   })
 
@@ -278,7 +280,7 @@ test('closing the selection window does not revoke access or break idempotent co
       const examCalendarRepository = yield* ExamCalendarRepository
       yield* examCalendarRepository.closeSelection(
         session.id,
-        yield* Schema.decodeEffect(DateTimeUtc)('2001-01-01T00:00:00.000Z'),
+        yield* Schema.decodeEffect(DateTimeUtc)('2026-11-13T06:00:00.000Z'),
       )
     }),
   )
@@ -458,7 +460,9 @@ test('the full catalogue has stable codes, demolition restrictions and dated cha
   ]) {
     const result = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
       await (
-        await publicRequest(`/exam-calendar/sessions?specializationId=${specializationId}&limit=15`)
+        await publicRequest(
+          `/exam-calendar/sessions?specializationId=${specializationId}&accessScope=both&limit=15`,
+        )
       ).json(),
     )
 
@@ -479,7 +483,9 @@ test('the full catalogue has stable codes, demolition restrictions and dated cha
 
     const nearest = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
       await (
-        await publicRequest(`/exam-calendar/sessions?specializationId=${specializationId}&limit=2`)
+        await publicRequest(
+          `/exam-calendar/sessions?specializationId=${specializationId}&accessScope=both&limit=2`,
+        )
       ).json(),
     )
 
@@ -488,14 +494,16 @@ test('the full catalogue has stable codes, demolition restrictions and dated cha
 
     const first = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
       await (
-        await publicRequest(`/exam-calendar/sessions?specializationId=${specializationId}&limit=1`)
+        await publicRequest(
+          `/exam-calendar/sessions?specializationId=${specializationId}&accessScope=both&limit=1`,
+        )
       ).json(),
     )
 
     const next = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
       await (
         await publicRequest(
-          `/exam-calendar/sessions?specializationId=${specializationId}&limit=1&cursor=${encodeURIComponent(first.meta.nextCursor ?? '')}`,
+          `/exam-calendar/sessions?specializationId=${specializationId}&accessScope=both&limit=1&cursor=${encodeURIComponent(first.meta.nextCursor ?? '')}`,
         )
       ).json(),
     )

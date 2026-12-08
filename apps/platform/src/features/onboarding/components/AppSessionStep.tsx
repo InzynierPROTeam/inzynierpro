@@ -33,6 +33,7 @@ export const AppSessionStep = () => {
   return (
     <SessionStep
       specializationId={draft.specjalnosc}
+      accessScope={draft.egzamin}
       initialSessionId={draft.sesja}
       onBack={() => void navigate({ search: updateOnboardingSearch(draft, { krok: 4 }) })}
       submitButton={submit => (

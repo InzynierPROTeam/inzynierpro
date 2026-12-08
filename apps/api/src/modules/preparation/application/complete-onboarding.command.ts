@@ -54,7 +54,7 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
       if (
         Option.isNone(current) ||
         current.value.id !== path.id ||
-        !(yield* examCalendarReader.isEligible(path.id, config.examSessionId))
+        !(yield* examCalendarReader.isEligible(path.id, config.examSessionId, config.accessScope))
       ) {
         return yield* new StalePathConfiguration()
       }

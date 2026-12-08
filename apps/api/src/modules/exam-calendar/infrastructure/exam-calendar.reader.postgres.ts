@@ -4,6 +4,12 @@ import {
   DistrictChamberId,
 } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import {
+  type ExamAccessScope,
+  includesExamPart,
+  writtenExamAccess,
+} from '@inzpro/domain/modules/preparation/exam-access'
+import { warsawStartOfDay } from '@inzpro/utils/date'
 import { DateTime, Effect, Layer, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { makeCursorPaginator, mapCursorPage } from '~api/lib/cursor-pagination.js'
@@ -35,6 +41,20 @@ export const ExamCalendarReaderLive = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
 
+    const selectableFor = Effect.fn('ExamCalendarReader.selectableFor')(function* (
+      accessScope: ExamAccessScope,
+    ) {
+      const now = yield* DateTime.now
+      const nowIso = DateTime.formatIso(now)
+      const today = DateTime.formatIso(warsawStartOfDay(now))
+
+      const firstExamAt = includesExamPart(accessScope, writtenExamAccess)
+        ? sql`e.written_at`
+        : sql`e.oral_planning_at`
+
+      return sql`e.published AND e.selection_closes_at>${nowIso} AND ${firstExamAt}>=${today}`
+    })
+
     const sessionsPage = makeCursorPaginator(
       sql,
       Schema.Struct({ writtenAt: DateTimeUtc, id: ExamSessionId }),
@@ -55,13 +75,13 @@ export const ExamCalendarReaderLive = Layer.effect(
 
     return ExamCalendarReader.of({
       sessions: Effect.fn('ExamCalendarReader.sessions')(
-        function* (specializationId, req) {
-          const now = DateTime.formatIso(yield* DateTime.now)
+        function* (specializationId, accessScope, req) {
+          const selectable = yield* selectableFor(accessScope)
 
           return yield* sessionsPage(
             req,
             window =>
-              sql`SELECT e.id,e.name,e.written_at,e.is_confirmed FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id WHERE s.id=${specializationId} AND e.published AND e.selection_closes_at>${now} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
+              sql`SELECT e.id,e.name,e.written_at,e.is_confirmed FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id WHERE s.id=${specializationId} AND ${selectable} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExamSessionOption))),
               ),
             row => ({ writtenAt: row.writtenAt, id: row.id }),
@@ -73,13 +93,13 @@ export const ExamCalendarReaderLive = Layer.effect(
         }),
       ),
       sessionsForPath: Effect.fn('ExamCalendarReader.sessionsForPath')(
-        function* (pathId, req) {
-          const now = DateTime.formatIso(yield* DateTime.now)
+        function* (pathId, accessScope, req) {
+          const selectable = yield* selectableFor(accessScope)
 
           return yield* sessionsPage(
             req,
             window =>
-              sql`SELECT e.id,e.name,e.written_at,e.is_confirmed FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND e.published AND e.selection_closes_at>${now} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
+              sql`SELECT e.id,e.name,e.written_at,e.is_confirmed FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND ${selectable} AND ${window.after} ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExamSessionOption))),
               ),
             row => ({ writtenAt: row.writtenAt, id: row.id }),
@@ -90,14 +110,16 @@ export const ExamCalendarReaderLive = Layer.effect(
           SchemaError: cause => Effect.fail(new ExamCalendarReadError({ cause })),
         }),
       ),
-      isEligible: Effect.fn('ExamCalendarReader.isEligible')(function* (pathId, sessionId) {
-        const now = DateTime.formatIso(yield* DateTime.now)
+      isEligible: Effect.fn('ExamCalendarReader.isEligible')(
+        function* (pathId, sessionId, accessScope) {
+          const selectable = yield* selectableFor(accessScope)
 
-        return yield* sql`SELECT e.id FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND e.id=${sessionId} AND e.published AND e.selection_closes_at>${now} LIMIT 1`.pipe(
-          Effect.map(rows => rows.length > 0),
-          Effect.mapError(cause => new ExamCalendarReadError({ cause })),
-        )
-      }),
+          return yield* sql`SELECT e.id FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND e.id=${sessionId} AND ${selectable} LIMIT 1`.pipe(
+            Effect.map(rows => rows.length > 0),
+            Effect.mapError(cause => new ExamCalendarReadError({ cause })),
+          )
+        },
+      ),
       isPublishedPathSession: Effect.fn('ExamCalendarReader.isPublishedPathSession')(
         function* (pathId, sessionId) {
           return yield* sql`SELECT e.id FROM exam_sessions e JOIN specializations s ON s.general_chamber_id=e.general_chamber_id JOIN qualification_paths p ON p.specialization_id=s.id WHERE p.id=${pathId} AND e.id=${sessionId} AND e.published LIMIT 1`.pipe(

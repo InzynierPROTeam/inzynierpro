@@ -1,3 +1,4 @@
+import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { examSessionsQueryOptions } from '@inzpro/queries/modules/exam-calendar/queries'
 import { formatDate } from '@inzpro/utils/date'
@@ -10,13 +11,19 @@ import { getExamCycleIcon } from '../utils/icons'
 import { ChoiceGridSkeleton, EmptyChoices } from './ChoiceGrid'
 import { SelectItem } from './SelectItem'
 
-type SessionChoicesProps = { specializationId: SpecializationId }
+type SessionChoicesProps = {
+  specializationId: SpecializationId
+  accessScope: ExamAccessScope
+}
 
-export const SessionChoices: React.FC<SessionChoicesProps> = ({ specializationId }) => (
+export const SessionChoices: React.FC<SessionChoicesProps> = ({
+  specializationId,
+  accessScope,
+}) => (
   <SuspenseQueryWrapper fallback={<ChoiceGridSkeleton count={2} />}>
     <SuspenseQuery
       options={examSessionsQueryOptions(apiHttpClient, {
-        query: { specializationId, limit: onboardingSessionsLimit },
+        query: { specializationId, accessScope, limit: onboardingSessionsLimit },
       })}
       isDataEmpty={data => data.data.length === 0}
       noDataFallback={<EmptyChoices />}

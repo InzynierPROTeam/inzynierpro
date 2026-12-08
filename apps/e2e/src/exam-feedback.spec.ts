@@ -1,4 +1,7 @@
+import { QualificationPathsResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { expect } from '@playwright/test'
+import { Schema } from 'effect'
+import { apiUrl } from '~e2e/environment'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
 import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
@@ -8,7 +11,19 @@ const recentExamSession = '90000000-0000-4000-8000-000000000017'
 
 test.use({
   pathConfiguration: { ...smallPathConfiguration, examSessionId: recentExamSession },
-  accessScope: 'written',
+  accessScope: 'oral',
+})
+
+test.beforeEach(async ({ onboarded: { page } }) => {
+  const paths = Schema.decodeUnknownSync(Schema.toCodecJson(QualificationPathsResponse))(
+    await (await page.request.get(`${apiUrl}/api/v1/preparation/paths`)).json(),
+  )
+
+  const response = await page.request.post(
+    `${apiUrl}/api/v1/preparation/paths/${paths.data[0]!.id}/extend`,
+  )
+
+  expect(response.ok()).toBe(true)
 })
 
 test('after the written exam a learner reports an error, fills part of the survey and sends recalled questions from its last step', async ({

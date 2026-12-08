@@ -45,7 +45,7 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
 
       if (
         change.examSessionId !== path.goal.examSessionId &&
-        !(yield* examCalendarReader.isEligible(pathId, change.examSessionId))
+        !(yield* examCalendarReader.isEligible(pathId, change.examSessionId, path.accessScope))
       ) {
         return yield* new StalePathConfiguration()
       }
