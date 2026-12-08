@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
+import { BricksFlightLayer } from '~platform/features/learningXp/components/BricksFlightLayer'
 
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -12,5 +13,6 @@ export const AppLayout = () => (
       </main>
     </div>
     <Footer />
+    <BricksFlightLayer />
   </>
 )

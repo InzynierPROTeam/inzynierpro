@@ -18,6 +18,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { useId } from 'react'
+import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { oralScaleExplainedStore } from '~platform/features/oralSession/stores'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -46,6 +47,7 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
 
   const navigate = useNavigate()
   const submission = useSubmitOralSelfAssessment(user.id)
+  const bricks = useLaunchBricks(user.id)
   const ending = useEndOralSession(user.id)
 
   const params = {
@@ -66,11 +68,17 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
           params: { qualificationPathId: selectedPath.id, sessionId: session.id },
         })
 
-  const assess = (selfAssessment: OralSelfAssessment) => {
+  const assess = (selfAssessment: OralSelfAssessment, button: Element) => {
     oralScaleExplainedStore.markExplained()
+    bricks.captureOrigin(button)
     submission.mutate(
       { params, payload: { oralRevisionId: question.oralRevisionId, selfAssessment } },
-      { onSuccess: result => moveOn(result.session) },
+      {
+        onSuccess: result => {
+          bricks.launch(result)
+          moveOn(result.session)
+        },
+      },
     )
   }
 
@@ -102,7 +110,7 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
             className="disabled:aria-pressed:opacity-100"
             aria-pressed={stored === value}
             disabled={stored !== undefined || question.isWithdrawn || isPending}
-            onClick={() => assess(value)}
+            onClick={event => assess(value, event.currentTarget)}
           >
             {submission.isPending && submission.variables.payload.selfAssessment === value && (
               <LoaderCircle className="animate-spin" />

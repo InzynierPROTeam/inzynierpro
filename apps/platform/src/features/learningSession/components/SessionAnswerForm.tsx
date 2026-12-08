@@ -22,7 +22,8 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { Reveal } from '~platform/components/Reveal'
 import { sessionWithdrawalNotice } from '~platform/features/learningSession/utils/session'
-import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
+import { EarnedBricksStatus } from '~platform/features/learningXp/components/EarnedBricksStatus'
+import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -69,6 +70,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
   } = onboardedRouteApi.useRouteContext()
 
   const submission = useSubmitSessionAnswer(user.id)
+  const bricks = useLaunchBricks(user.id)
 
   const params = {
     qualificationPathId: selectedPath.id,
@@ -81,13 +83,16 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(answerSchema) },
     onSubmit: ({ value }) =>
-      submission.mutate({
-        params,
-        payload: {
-          questionRevisionId: question.questionRevisionId,
-          answerId: QuestionAnswerId.make(value.answerId),
+      submission.mutate(
+        {
+          params,
+          payload: {
+            questionRevisionId: question.questionRevisionId,
+            answerId: QuestionAnswerId.make(value.answerId),
+          },
         },
-      }),
+        { onSuccess: bricks.launch },
+      ),
   })
 
   const submitted = question.answer
@@ -101,15 +106,18 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
   const isClosed =
     submitted !== null || question.isWithdrawn || session?.status === endedStudySession
 
+  const submitAnswer = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    bricks.captureSubmitter(event.nativeEvent)
+
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
-      onSubmit={event => {
-        event.preventDefault()
-        event.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitAnswer}
       noValidate
     >
       <form.Field name="answerId">
@@ -154,14 +162,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
         }}
       </form.Field>
 
-      {submission.isSuccess && submission.data.awardedXp > 0 && (
-        <p
-          role="status"
-          className="text-muted-foreground text-sm"
-        >
-          +<BricksAmount amount={submission.data.awardedXp} />
-        </p>
-      )}
+      {submission.isSuccess && <EarnedBricksStatus amount={submission.data.awardedXp} />}
       {submitted !== null && (
         <Reveal className={cx(submission.isIdle && 'transition-none')}>
           <SessionAnswerExplanation>

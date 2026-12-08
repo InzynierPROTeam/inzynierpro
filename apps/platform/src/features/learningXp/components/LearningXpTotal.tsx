@@ -16,7 +16,9 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+import { useBricksFlight } from '../hooks/useBricksFlight'
 import { formatBricks } from '../utils/bricks'
+import { bricksTotalTarget } from '../utils/bricks-target'
 import { BricksAmount } from './BricksAmount'
 import { BricksExplanation } from './BricksExplanation'
 
@@ -84,6 +86,8 @@ type LearningXpTotalPopoverProps = LearningXpTotalProps & { data: LearningXpResp
 
 const LearningXpTotalPopover: React.FC<LearningXpTotalPopoverProps> = ({ data, className }) => {
   const pathname = useLocation({ select: location => location.pathname })
+  const { heldTotal } = useBricksFlight()
+  const total = heldTotal ?? data.total
 
   return (
     <Popover key={pathname}>
@@ -93,28 +97,29 @@ const LearningXpTotalPopover: React.FC<LearningXpTotalPopoverProps> = ({ data, c
             variant="ghost"
             size="lg"
             className={className}
-            aria-label={`Zebrane cegiełki: ${data.total}`}
+            aria-label={`Zebrane cegiełki: ${total}`}
+            data-bricks-target={bricksTotalTarget}
           />
         }
       >
-        <BricksAmount amount={data.total} />
+        <BricksAmount amount={total} />
       </PopoverTrigger>
       <PopoverContent
         align="end"
         className="w-80"
       >
-        <PopoverTitle>Masz {formatBricks(data.total)}</PopoverTitle>
+        <PopoverTitle>Masz {formatBricks(total)}</PopoverTitle>
         <BricksExplanation />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2">
           <Link
             to="/ranking"
-            className={buttonVariants({ variant: 'primary', size: 'sm' })}
+            className={buttonVariants({ variant: 'primary', size: 'sm', className: 'flex-1' })}
           >
             Zobacz ranking
           </Link>
           <Link
             to="/profil/odznaki"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            className={buttonVariants({ variant: 'outline', size: 'sm', className: 'flex-1' })}
           >
             Historia cegiełek
           </Link>

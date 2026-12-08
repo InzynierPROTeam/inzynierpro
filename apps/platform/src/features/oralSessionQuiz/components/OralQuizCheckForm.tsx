@@ -25,6 +25,8 @@ import {
   SessionAnswerExplanation,
   SessionAnswerExplanationContent,
 } from '~platform/features/learningSession/components/SessionAnswerExplanation'
+import { EarnedBricksStatus } from '~platform/features/learningXp/components/EarnedBricksStatus'
+import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useAnswerOralQuizCheck } from '../hooks/useAnswerOralQuizCheck'
@@ -68,6 +70,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
   } = onboardedRouteApi.useRouteContext()
 
   const answer = useAnswerOralQuizCheck(user.id)
+  const bricks = useLaunchBricks(user.id)
 
   const params = {
     qualificationPathId: selectedPath.id,
@@ -82,15 +85,26 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(selectionSchema) },
     onSubmit: ({ value }) =>
-      answer.mutate({
-        params,
-        payload: { optionIds: value.optionIds.map(id => OralKnowledgeCheckOptionId.make(id)) },
-      }),
+      answer.mutate(
+        {
+          params,
+          payload: { optionIds: value.optionIds.map(id => OralKnowledgeCheckOptionId.make(id)) },
+        },
+        { onSuccess: bricks.launch },
+      ),
   })
 
   const isChecked = check.result !== null
   const severalOptions = allowsSeveralOptions(check.format)
   const selectionLabelId = `oral-quiz-check-${check.position}-label`
+
+  const submitSelection = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    bricks.captureSubmitter(event.nativeEvent)
+
+    void form.handleSubmit()
+  }
 
   const options = check.options.map((option, index) => {
     const tone = optionTone(option.id, check)
@@ -119,12 +133,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
     <form
       aria-label={`Pytanie ${check.position}`}
       className="flex flex-col gap-6"
-      onSubmit={event => {
-        event.preventDefault()
-        event.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitSelection}
       noValidate
     >
       <form.Field name="optionIds">
@@ -165,6 +174,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
         }}
       </form.Field>
 
+      {answer.isSuccess && <EarnedBricksStatus amount={answer.data.awardedXp} />}
       {check.result !== null && (
         <SessionAnswerExplanation>
           <SessionAnswerExplanationContent explanation={check.result.explanation} />

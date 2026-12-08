@@ -15,6 +15,7 @@ import { UserAvatar } from '~platform/components/UserAvatar'
 import { useSignOutMutation } from '~platform/features/auth/hooks/useSignOutMutation'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { LearningXpMenuItem } from '~platform/features/learningXp/components/LearningXpMenuItem'
+import { bricksProfileTarget } from '~platform/features/learningXp/utils/bricks-target'
 import { AppReportDialog } from '~platform/features/submissions/components/app-report/AppReportDialog'
 
 export const ProfileButton = () => {
@@ -34,6 +35,7 @@ export const ProfileButton = () => {
               size="icon-lg"
               aria-label="Menu konta"
               className="max-lg:size-8"
+              data-bricks-target={bricksProfileTarget}
             />
           }
         >
