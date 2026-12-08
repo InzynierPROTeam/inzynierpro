@@ -16,8 +16,6 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await page.getByRole('button', { name: 'Zacznij pierwszy egzamin' }).click()
 
   await expect(page.getByText('6 z 10 poprawnych odpowiedzi')).toBeVisible()
-  await expect(page.getByText('Prawo budowlane: 5 pytań')).toBeVisible()
-  await expect(page.getByText('Warunki techniczne: 5 pytań')).toBeVisible()
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()

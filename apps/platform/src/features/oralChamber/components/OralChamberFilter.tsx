@@ -7,17 +7,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
+import { ItemActions, ItemDescription, ItemTitle } from '@inzpro/ui/components/item'
 import { Switch } from '@inzpro/ui/components/switch'
+import { Landmark } from 'lucide-react'
 import type React from 'react'
 import { useId, useState } from 'react'
 import { DistrictChamberChooser } from '~platform/features/chambers/components/DistrictChamberChooser'
+import {
+  SessionDetail,
+  SessionDetailContent,
+  SessionDetailIcon,
+} from '~platform/features/learningSession/components/SessionDetails'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useOralQuestionScope } from '../hooks/useOralQuestionScope'
@@ -42,22 +42,22 @@ export const OralChamberFilter: React.FC<OralChamberFilterProps> = ({ reportedQu
   }
 
   return (
-    <Item
-      variant="background-soft"
-      className="w-full"
-    >
-      <ItemContent className="gap-1">
+    <SessionDetail>
+      <SessionDetailIcon>
+        <Landmark />
+      </SessionDetailIcon>
+      <SessionDetailContent>
         <ItemTitle
           id={labelId}
-          className="line-clamp-none"
+          className="line-clamp-none text-base font-normal"
         >
           Tylko pytania zgłoszone w mojej izbie
           {reportedQuestionCount !== null && ` (${reportedQuestionCount})`}
         </ItemTitle>
-        <ItemDescription className="line-clamp-none text-xs">
+        <ItemDescription className="line-clamp-none">
           Na egzaminie mogą pojawić się także inne pytania z Twojej ścieżki.
         </ItemDescription>
-      </ItemContent>
+      </SessionDetailContent>
       <ItemActions>
         <Switch
           aria-labelledby={labelId}
@@ -82,6 +82,6 @@ export const OralChamberFilter: React.FC<OralChamberFilterProps> = ({ reportedQu
           />
         </DialogContent>
       </Dialog>
-    </Item>
+    </SessionDetail>
   )
 }

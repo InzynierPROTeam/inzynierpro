@@ -1,10 +1,9 @@
-import type { OralStudySession } from '@inzpro/api-contracts/modules/oral-study/responses'
+import type {
+  OralSessionPreview,
+  OralStudySession,
+} from '@inzpro/api-contracts/modules/oral-study/responses'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { activeStudySession } from '@inzpro/domain/modules/learning/study-session'
-import {
-  type OralQuestionScope,
-  reportedInMyChamberOralQuestionScope,
-} from '@inzpro/domain/modules/oral-study/oral-study-session'
+import { reportedInMyChamberOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import {
   latestOralSessionQueryOptions,
   oralSessionPreviewQueryOptions,
@@ -31,16 +30,53 @@ import { Mic2 } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { SessionPreviewCardSkeleton } from '~platform/features/learningSession/components/SessionPreviewCardSkeleton'
+import {
+  SessionCountDetail,
+  SessionDetail,
+  SessionDetailContent,
+  SessionDetailIcon,
+  SessionDetailLabel,
+  SessionDetails,
+  SessionDetailSkeleton,
+  SessionDetailValue,
+  SessionPathDetail,
+} from '~platform/features/learningSession/components/SessionDetails'
+import { SessionPreviewFooter } from '~platform/features/learningSession/components/SessionPreviewFooter'
+import {
+  activeSessionOf,
+  continueFromQuestionMessage,
+} from '~platform/features/learningSession/utils/session'
+import { getSessionQuestionCount } from '~platform/features/learningSession/utils/session-question-count'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { OralChamberFilter } from '~platform/features/oralChamber/components/OralChamberFilter'
 import { useOralQuestionScope } from '~platform/features/oralChamber/hooks/useOralQuestionScope'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralSessionPreviewRouteApi } from '../utils'
-import { OralSessionPreviewCard } from './OralSessionPreviewCard'
+import { ContinueOralSessionButton } from './ContinueOralSessionButton'
+import { StartOralSessionButton } from './StartOralSessionButton'
 
-export const StartOralSessionSection = () => {
+export const StartOralSessionSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/ustny' }} />
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h1>Zacznij sesję nauki ustnej</h1>
+        </CardTitle>
+        <CardDescription>
+          Odpowiedz na pytanie samodzielnie, odsłoń opracowanie i oceń, czy umiesz odpowiedzieć.
+          Możesz przerwać sesję w dowolnym momencie i wrócić do niej później.
+        </CardDescription>
+      </CardHeader>
+      <SuspenseQueryWrapper fallback={<OralStudyPreviewSkeleton />}>
+        <OralStudyPreview />
+      </SuspenseQueryWrapper>
+    </Card>
+  </section>
+)
+
+const OralStudyPreview = () => {
   const {
     selectedPath,
     session: { user },
@@ -50,128 +86,179 @@ export const StartOralSessionSection = () => {
   const questionScope = useOralQuestionScope()
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/ustny' }} />
-      <SuspenseQueryWrapper fallback={<SessionPreviewCardSkeleton />}>
+    <SuspenseQuery
+      options={oralSessionPreviewQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: {
+          categoryId: search.kategoria,
+          fromCategoryId: search['obecna-kategoria'],
+          questionScope,
+        },
+      })}
+      isDataEmpty={preview => preview === null}
+      noDataFallback={
+        questionScope === reportedInMyChamberOralQuestionScope ? (
+          <NoReportedQuestions />
+        ) : (
+          <NoOralStudyPreview />
+        )
+      }
+    >
+      {preview => (
         <SuspenseQuery
-          options={oralSessionPreviewQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id },
-            query: {
-              categoryId: search.kategoria,
-              fromCategoryId: search['obecna-kategoria'],
-              questionScope,
-            },
-          })}
-          isDataEmpty={preview => preview === null}
-          noDataFallback={<EmptyOralSessionPreview questionScope={questionScope} />}
+          options={{
+            ...latestOralSessionQueryOptions(apiHttpClient, user.id, {
+              params: { qualificationPathId: selectedPath.id },
+              query: { categoryId: preview.category.id },
+            }),
+            select: activeSessionOf,
+          }}
+          isDataEmpty={session => session === null}
+          noDataFallback={<OralStudyPreviewDetails preview={preview} />}
         >
-          {preview => (
-            <SuspenseQuery
-              options={latestOralSessionQueryOptions(apiHttpClient, user.id, {
-                params: { qualificationPathId: selectedPath.id },
-                query: { categoryId: preview.category.id },
-              })}
-              isDataEmpty={session => session === null}
-              noDataFallback={<OralSessionPreviewCard preview={preview} />}
-            >
-              {session =>
-                session.status === activeStudySession ? (
-                  <ActiveOralSessionNotice session={session} />
-                ) : (
-                  <OralSessionPreviewCard preview={preview} />
-                )
-              }
-            </SuspenseQuery>
-          )}
+          {session => <ActiveOralSession session={session} />}
         </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+      )}
+    </SuspenseQuery>
   )
 }
 
-type ActiveOralSessionNoticeProps = { session: OralStudySession }
+type ActiveOralSessionProps = { session: OralStudySession }
 
-const ActiveOralSessionNotice: React.FC<ActiveOralSessionNoticeProps> = ({ session }) => (
-  <Card>
-    <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia>
-            <IconWrapper>
-              <Mic2 />
-            </IconWrapper>
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1>Masz trwającą sesję</h1>
-          </EmptyTitle>
-          <EmptyDescription>
-            Sesja z kategorii „{session.category?.name ?? 'Wszystkie kategorie'}” jest w toku. Wróć
-            do niej, aby kontynuować od pytania {session.progress.currentQuestion} z{' '}
-            {session.progress.total}.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                to="/ustny/sesja/$sessionId/$questionNumber"
-                params={{
-                  sessionId: session.id,
-                  questionNumber: session.progress.currentQuestion,
-                }}
-                replace
-              />
-            }
-          >
-            Przejdź do sesji
-          </Button>
-        </EmptyContent>
-      </Empty>
-    </CardContent>
-  </Card>
+const ActiveOralSession: React.FC<ActiveOralSessionProps> = ({ session }) => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <Mic2 />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>
+          <h2>Masz trwającą sesję</h2>
+        </EmptyTitle>
+        <EmptyDescription>
+          Sesja z kategorii „{session.category?.name ?? 'Wszystkie kategorie'}” jest w toku.{' '}
+          {continueFromQuestionMessage(session.progress)}
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ContinueOralSessionButton
+          session={session}
+          replace
+        >
+          Przejdź do sesji
+        </ContinueOralSessionButton>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
 )
 
-type EmptyOralSessionPreviewProps = { questionScope: OralQuestionScope }
+type OralStudyPreviewDetailsProps = { preview: OralSessionPreview }
 
-const EmptyOralSessionPreview: React.FC<EmptyOralSessionPreviewProps> = ({ questionScope }) => {
-  const isReportedInMyChamber = questionScope === reportedInMyChamberOralQuestionScope
+const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ preview }) => {
+  const search = oralSessionPreviewRouteApi.useSearch()
+  const navigate = oralSessionPreviewRouteApi.useNavigate()
+
+  const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1>Zacznij sesję nauki ustnej</h1>
-        </CardTitle>
-        <CardDescription>Wybierz kategorię, z której chcesz się uczyć.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        {isReportedInMyChamber && (
-          <OralChamberFilter reportedQuestionCount={QuestionCount.make(0)} />
-        )}
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>
-              {isReportedInMyChamber
-                ? 'Brak pytań zgłoszonych w Twojej izbie'
-                : 'Brak dostępnych pytań'}
-            </EmptyTitle>
-            <EmptyDescription>
-              {isReportedInMyChamber
-                ? 'Nie ma tu pytań zgłoszonych w Twojej izbie okręgowej. Wyłącz filtr, aby uczyć się ze wszystkich pytań ścieżki.'
-                : 'Wybrana kategoria jest niedostępna lub na Twojej ścieżce nie ma jeszcze pytań ustnych.'}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button
-              nativeButton={false}
-              render={<Link to="/ustny" />}
-            >
-              Wróć do kategorii
-            </Button>
-          </EmptyContent>
-        </Empty>
+    <>
+      <CardContent className="flex flex-col gap-8">
+        <SessionDetails>
+          <SessionPathDetail />
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Mic2 />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Kategoria</SessionDetailLabel>
+              <SessionDetailValue>{preview.category.name}</SessionDetailValue>
+            </SessionDetailContent>
+          </SessionDetail>
+          <SessionCountDetail
+            settings={preview.settings}
+            count={count}
+            onCountChange={questionCount =>
+              navigate({
+                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+                replace: true,
+              })
+            }
+          />
+        </SessionDetails>
+        <OralChamberFilter reportedQuestionCount={preview.reportedInMyChamberQuestionCount} />
       </CardContent>
-    </Card>
+      <SessionPreviewFooter>
+        <StartOralSessionButton
+          categoryId={preview.category.id}
+          questionCount={count}
+          questionScope={preview.questionScope}
+        />
+      </SessionPreviewFooter>
+    </>
   )
 }
+
+const OralStudyPreviewSkeleton = () => (
+  <>
+    <CardContent className="flex flex-col gap-8">
+      <SessionDetails>
+        <SessionPathDetail />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+      </SessionDetails>
+      <SessionDetailSkeleton />
+    </CardContent>
+    <SessionPreviewFooter>
+      <Button disabled>Zacznij sesję</Button>
+    </SessionPreviewFooter>
+  </>
+)
+
+const NoReportedQuestions = () => (
+  <CardContent className="flex flex-col gap-8">
+    <OralChamberFilter reportedQuestionCount={QuestionCount.make(0)} />
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>
+          <h2>Brak pytań zgłoszonych w Twojej izbie</h2>
+        </EmptyTitle>
+        <EmptyDescription>
+          Nie ma tu pytań zgłoszonych w Twojej izbie okręgowej. Wyłącz filtr, aby uczyć się ze
+          wszystkich pytań ścieżki.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <BackToOralCategoriesButton />
+      </EmptyContent>
+    </Empty>
+  </CardContent>
+)
+
+const NoOralStudyPreview = () => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>
+          <h2>Brak dostępnych pytań</h2>
+        </EmptyTitle>
+        <EmptyDescription>
+          Wybrana kategoria jest niedostępna lub na Twojej ścieżce nie ma jeszcze pytań ustnych.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <BackToOralCategoriesButton />
+      </EmptyContent>
+    </Empty>
+  </CardContent>
+)
+
+const BackToOralCategoriesButton = () => (
+  <Button
+    nativeButton={false}
+    render={<Link to="/ustny" />}
+  >
+    Wróć do kategorii
+  </Button>
+)

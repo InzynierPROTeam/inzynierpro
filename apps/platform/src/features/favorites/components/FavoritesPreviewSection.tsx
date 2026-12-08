@@ -12,7 +12,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@inzpro/ui/components/card'
@@ -26,17 +25,24 @@ import {
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Link } from '@tanstack/react-router'
-import { BookOpenCheck, List, Scale, Star } from 'lucide-react'
+import { BookOpenCheck, Scale, Star } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { QuestionCountDialog } from '~platform/features/learningSession/components/QuestionCountDialog'
+import { ContinueSessionButton } from '~platform/features/learningSession/components/ContinueSessionButton'
 import {
+  SessionCountDetail,
   SessionDetail,
+  SessionDetailContent,
+  SessionDetailIcon,
+  SessionDetailLabel,
   SessionDetails,
+  SessionDetailSkeleton,
+  SessionDetailValue,
   SessionPathDetail,
 } from '~platform/features/learningSession/components/SessionDetails'
-import { SessionPreviewCardSkeleton } from '~platform/features/learningSession/components/SessionPreviewCardSkeleton'
+import { SessionPreviewFooter } from '~platform/features/learningSession/components/SessionPreviewFooter'
+import { continueFromQuestionMessage } from '~platform/features/learningSession/utils/session'
 import { getSessionQuestionCount } from '~platform/features/learningSession/utils/session-question-count'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -44,7 +50,27 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { favoritesPreviewRouteApi, noFavoritesMessage } from '../utils'
 import { StartFavoritesSessionButton } from './StartFavoritesSessionButton'
 
-export const FavoritesPreviewSection = () => {
+export const FavoritesPreviewSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/start' }} />
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h1>Zacznij sesję ulubionych</h1>
+        </CardTitle>
+        <CardDescription>
+          Sesja obejmuje pytania oznaczone przez Ciebie jako ulubione z wybranego zakresu, w
+          kolejności katalogu. Możesz ją przerwać w dowolnym momencie i wrócić do niej później.
+        </CardDescription>
+      </CardHeader>
+      <SuspenseQueryWrapper fallback={<FavoritesPreviewSkeleton />}>
+        <FavoritesPreviewContent />
+      </SuspenseQueryWrapper>
+    </Card>
+  </section>
+)
+
+const FavoritesPreviewContent = () => {
   const {
     selectedPath,
     session: { user },
@@ -58,190 +84,175 @@ export const FavoritesPreviewSection = () => {
   }
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/start' }} />
-      <SuspenseQueryWrapper fallback={<SessionPreviewCardSkeleton />}>
+    <SuspenseQuery
+      options={favoritesSessionQueryOptions(apiHttpClient, user.id, req)}
+      isDataEmpty={session => session === null}
+      noDataFallback={
         <SuspenseQuery
-          options={favoritesSessionQueryOptions(apiHttpClient, user.id, req)}
-          isDataEmpty={session => session === null}
-          noDataFallback={
-            <SuspenseQuery
-              options={favoritesPreviewQueryOptions(apiHttpClient, user.id, req)}
-              isDataEmpty={preview => preview === null}
-              noDataFallback={<UnavailableFavorites />}
-            >
-              {preview =>
-                preview.settings === null ? (
-                  <NoFavorites />
-                ) : (
-                  <FavoritesPreviewCard
-                    preview={preview}
-                    settings={preview.settings}
-                  />
-                )
-              }
-            </SuspenseQuery>
-          }
+          options={favoritesPreviewQueryOptions(apiHttpClient, user.id, req)}
+          isDataEmpty={preview => preview === null}
+          noDataFallback={<UnavailableFavorites />}
         >
-          {session => <ActiveFavoritesNotice session={session} />}
+          {preview =>
+            preview.settings === null ? (
+              <NoFavorites />
+            ) : (
+              <FavoritesPreviewDetails
+                preview={preview}
+                settings={preview.settings}
+              />
+            )
+          }
         </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+      }
+    >
+      {session => <ActiveFavoritesSession session={session} />}
+    </SuspenseQuery>
   )
 }
 
-type FavoritesPreviewCardProps = { preview: FavoritesPreview; settings: SessionCountSettings }
+type FavoritesPreviewDetailsProps = { preview: FavoritesPreview; settings: SessionCountSettings }
 
-const FavoritesPreviewCard: React.FC<FavoritesPreviewCardProps> = ({ preview, settings }) => {
+const FavoritesPreviewDetails: React.FC<FavoritesPreviewDetailsProps> = ({ preview, settings }) => {
   const search = favoritesPreviewRouteApi.useSearch()
   const navigate = favoritesPreviewRouteApi.useNavigate()
+
   const count = getSessionQuestionCount(settings, search['liczba-pytan'])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1>Zacznij sesję ulubionych</h1>
-        </CardTitle>
-        <CardDescription>
-          Sesja obejmuje pytania oznaczone przez Ciebie jako ulubione z wybranego zakresu, w
-          kolejności katalogu. Możesz ją przerwać w dowolnym momencie i wrócić do niej później.
-        </CardDescription>
-      </CardHeader>
+    <>
       <CardContent>
         <SessionDetails>
           <SessionPathDetail />
-          <SessionDetail
-            icon={<Scale />}
-            label="Kategoria"
-          >
-            {preview.document?.title ?? 'Wszystkie kategorie'}
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Scale />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Kategoria</SessionDetailLabel>
+              <SessionDetailValue>
+                {preview.document?.title ?? 'Wszystkie kategorie'}
+              </SessionDetailValue>
+            </SessionDetailContent>
           </SessionDetail>
-          <SessionDetail
-            icon={<Star />}
-            label="Ulubione pytania"
-          >
-            {preview.favoriteQuestionCount}
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Star />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Ulubione pytania</SessionDetailLabel>
+              <SessionDetailValue>{preview.favoriteQuestionCount}</SessionDetailValue>
+            </SessionDetailContent>
           </SessionDetail>
-          <SessionDetail
-            icon={<List />}
-            label="Liczba pytań"
-          >
-            {count}
-            {settings.canChangeQuestionCount && (
-              <QuestionCountDialog
-                settings={settings}
-                count={count}
-                onCountChange={questionCount =>
-                  navigate({
-                    search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                    replace: true,
-                  })
-                }
-              />
-            )}
-          </SessionDetail>
+          <SessionCountDetail
+            settings={settings}
+            count={count}
+            onCountChange={questionCount =>
+              navigate({
+                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+                replace: true,
+              })
+            }
+          />
         </SessionDetails>
       </CardContent>
-      <CardFooter>
+      <SessionPreviewFooter>
         <StartFavoritesSessionButton
           documentId={preview.document?.id}
           questionCount={count}
         />
-      </CardFooter>
-    </Card>
+      </SessionPreviewFooter>
+    </>
   )
 }
 
-const NoFavorites = () => (
-  <Card>
+const FavoritesPreviewSkeleton = () => (
+  <>
     <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia>
-            <IconWrapper>
-              <Star />
-            </IconWrapper>
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1>Brak ulubionych pytań</h1>
-          </EmptyTitle>
-          <EmptyDescription>{noFavoritesMessage}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={<Link to="/nauka/start" />}
-          >
-            Ucz się dalej
-          </Button>
-        </EmptyContent>
-      </Empty>
+      <SessionDetails>
+        <SessionPathDetail />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+      </SessionDetails>
     </CardContent>
-  </Card>
+    <SessionPreviewFooter>
+      <Button disabled>Zacznij sesję ulubionych</Button>
+    </SessionPreviewFooter>
+  </>
 )
 
-type ActiveFavoritesNoticeProps = { session: StudySession }
+type ActiveFavoritesSessionProps = { session: StudySession }
 
-const ActiveFavoritesNotice: React.FC<ActiveFavoritesNoticeProps> = ({ session }) => (
-  <Card>
-    <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia>
-            <IconWrapper>
-              <BookOpenCheck />
-            </IconWrapper>
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1>Masz trwającą sesję ulubionych</h1>
-          </EmptyTitle>
-          <EmptyDescription>
-            Wróć do niej, aby kontynuować od pytania {session.progress.currentQuestion} z{' '}
-            {session.progress.total}.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                to="/nauka/sesja/$sessionId/$questionNumber"
-                params={{
-                  sessionId: session.id,
-                  questionNumber: session.progress.currentQuestion,
-                }}
-                replace
-              />
-            }
-          >
-            Przejdź do sesji
-          </Button>
-        </EmptyContent>
-      </Empty>
-    </CardContent>
-  </Card>
+const ActiveFavoritesSession: React.FC<ActiveFavoritesSessionProps> = ({ session }) => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <BookOpenCheck />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>
+          <h2>Masz trwającą sesję ulubionych</h2>
+        </EmptyTitle>
+        <EmptyDescription>{continueFromQuestionMessage(session.progress)}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ContinueSessionButton
+          session={session}
+          replace
+        >
+          Przejdź do sesji
+        </ContinueSessionButton>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
+)
+
+const NoFavorites = () => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <Star />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>
+          <h2>Brak ulubionych pytań</h2>
+        </EmptyTitle>
+        <EmptyDescription>{noFavoritesMessage}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button
+          nativeButton={false}
+          render={<Link to="/nauka/start" />}
+        >
+          Ucz się dalej
+        </Button>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
 )
 
 const UnavailableFavorites = () => (
-  <Card>
-    <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>
-            <h1>Ulubione niedostępne</h1>
-          </EmptyTitle>
-          <EmptyDescription>Wybrana kategoria nie należy do Twojej ścieżki.</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={<Link to="/nauka" />}
-          >
-            Wróć do kategorii
-          </Button>
-        </EmptyContent>
-      </Empty>
-    </CardContent>
-  </Card>
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>
+          <h2>Ulubione niedostępne</h2>
+        </EmptyTitle>
+        <EmptyDescription>Wybrana kategoria nie należy do Twojej ścieżki.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button
+          nativeButton={false}
+          render={<Link to="/nauka" />}
+        >
+          Wróć do kategorii
+        </Button>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
 )

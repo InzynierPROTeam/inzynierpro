@@ -53,7 +53,7 @@ test('after an answer the reviews tile, the category and the review preview say 
 
   await page.goto('/nauka/powtorka')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Brak pytań do powtórki' }),
+    page.getByRole('heading', { level: 2, name: 'Brak pytań do powtórki' }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Ucz się dalej' }).click()
   await expect(page).toHaveURL(/\/nauka\/start/)

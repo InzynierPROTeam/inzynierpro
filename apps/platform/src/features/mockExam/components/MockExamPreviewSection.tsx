@@ -1,23 +1,30 @@
 import type { MockExamPreview } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { mockExamPreviewQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
+import { Button } from '@inzpro/ui/components/button'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@inzpro/ui/components/card'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@inzpro/ui/components/empty'
 import { Clock, List, Target } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import {
   SessionDetail,
+  SessionDetailContent,
+  SessionDetailIcon,
+  SessionDetailLabel,
   SessionDetails,
+  SessionDetailSkeleton,
+  SessionDetailValue,
   SessionPathDetail,
 } from '~platform/features/learningSession/components/SessionDetails'
-import { SessionPreviewCardSkeleton } from '~platform/features/learningSession/components/SessionPreviewCardSkeleton'
+import { SessionPreviewFooter } from '~platform/features/learningSession/components/SessionPreviewFooter'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -25,106 +32,129 @@ import { unavailableMessages } from '../utils'
 import { ResumeMockExamButton } from './ResumeMockExamButton'
 import { StartMockExamButton } from './StartMockExamButton'
 
-export const MockExamPreviewSection = () => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
-  return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/egzamin-probny' }} />
-      <SuspenseQueryWrapper fallback={<SessionPreviewCardSkeleton />}>
-        <SuspenseQuery
-          options={mockExamPreviewQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id },
-          })}
-          isDataEmpty={() => false}
-        >
-          {preview => <MockExamPreviewCard preview={preview} />}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
-  )
-}
-
-type MockExamPreviewCardProps = { preview: MockExamPreview }
-
-const MockExamPreviewCard: React.FC<MockExamPreviewCardProps> = ({ preview }) => {
-  const { blueprint, unavailableReason, unfinishedAttempt } = preview
-
-  return (
+export const MockExamPreviewSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/egzamin-probny' }} />
     <Card>
       <CardHeader>
         <CardTitle>
           <h1>Egzamin próbny</h1>
         </CardTitle>
         <CardDescription>
-          {unavailableReason === null
-            ? 'Pytania losujemy z dokumentów każdej części egzaminu. Poprawne odpowiedzi zobaczysz dopiero po zakończeniu.'
-            : unavailableMessages[unavailableReason]}
+          Pytania losujemy z dokumentów każdej części egzaminu. Poprawne odpowiedzi zobaczysz
+          dopiero po zakończeniu.
         </CardDescription>
       </CardHeader>
-      {blueprint !== null && (
-        <CardContent className="flex flex-col gap-8">
-          <SessionDetails>
-            <SessionPathDetail />
-            <SessionDetail
-              icon={<Clock />}
-              label="Czas"
-            >
-              {blueprint.durationMinutes} min
-            </SessionDetail>
-            <SessionDetail
-              icon={<List />}
-              label="Liczba pytań"
-            >
-              {blueprint.questionCount}
-            </SessionDetail>
-            <SessionDetail
-              icon={<Target />}
-              label="Próg zaliczenia"
-            >
-              {blueprint.passThreshold} z {blueprint.questionCount} poprawnych odpowiedzi
-            </SessionDetail>
-          </SessionDetails>
-          <section
-            aria-labelledby="mock-exam-sections"
-            className="flex flex-col gap-4"
-          >
-            <h2
-              id="mock-exam-sections"
-              className="font-medium"
-            >
-              Części egzaminu
-            </h2>
-            <ol className="flex flex-col gap-3">
-              {blueprint.sections.map(section => (
-                <li
-                  key={section.position}
-                  className="flex flex-col gap-1"
-                >
-                  <span>
-                    {section.name}: {section.questionCount} pytań
-                  </span>
-                  <span className="text-muted-foreground text-sm">
-                    {section.documents.map(document => document.title).join(', ')}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </CardContent>
-      )}
-      {(unfinishedAttempt !== null || unavailableReason === null) && (
-        <CardFooter>
-          {unfinishedAttempt === null ? (
-            <StartMockExamButton />
-          ) : (
-            <ResumeMockExamButton attemptId={unfinishedAttempt.id} />
-          )}
-        </CardFooter>
-      )}
+      <SuspenseQueryWrapper fallback={<MockExamPreviewSkeleton />}>
+        <MockExamPreviewContent />
+      </SuspenseQueryWrapper>
     </Card>
+  </section>
+)
+
+const MockExamPreviewContent = () => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQuery
+      options={mockExamPreviewQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+      })}
+      isDataEmpty={() => false}
+    >
+      {preview =>
+        preview.unfinishedAttempt === null && preview.unavailableReason !== null ? (
+          <MockExamUnavailable reason={preview.unavailableReason} />
+        ) : (
+          <MockExamPreviewDetails preview={preview} />
+        )
+      }
+    </SuspenseQuery>
   )
 }
+
+type MockExamPreviewDetailsProps = { preview: MockExamPreview }
+
+const MockExamPreviewDetails: React.FC<MockExamPreviewDetailsProps> = ({
+  preview: { blueprint, unfinishedAttempt },
+}) => (
+  <>
+    {blueprint !== null && (
+      <CardContent>
+        <SessionDetails>
+          <SessionPathDetail />
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Clock />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Czas</SessionDetailLabel>
+              <SessionDetailValue>{blueprint.durationMinutes} min</SessionDetailValue>
+            </SessionDetailContent>
+          </SessionDetail>
+          <SessionDetail>
+            <SessionDetailIcon>
+              <List />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Liczba pytań</SessionDetailLabel>
+              <SessionDetailValue>{blueprint.questionCount}</SessionDetailValue>
+            </SessionDetailContent>
+          </SessionDetail>
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Target />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Próg zaliczenia</SessionDetailLabel>
+              <SessionDetailValue>
+                {blueprint.passThreshold} z {blueprint.questionCount} poprawnych odpowiedzi
+              </SessionDetailValue>
+            </SessionDetailContent>
+          </SessionDetail>
+        </SessionDetails>
+      </CardContent>
+    )}
+    <SessionPreviewFooter>
+      {unfinishedAttempt === null ? (
+        <StartMockExamButton />
+      ) : (
+        <ResumeMockExamButton attemptId={unfinishedAttempt.id} />
+      )}
+    </SessionPreviewFooter>
+  </>
+)
+
+const MockExamPreviewSkeleton = () => (
+  <>
+    <CardContent>
+      <SessionDetails>
+        <SessionPathDetail />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+      </SessionDetails>
+    </CardContent>
+    <SessionPreviewFooter>
+      <Button disabled>Rozpocznij egzamin</Button>
+    </SessionPreviewFooter>
+  </>
+)
+
+type MockExamUnavailableProps = { reason: MockExamUnavailableReason }
+
+const MockExamUnavailable: React.FC<MockExamUnavailableProps> = ({ reason }) => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>
+          <h2>Egzamin niedostępny</h2>
+        </EmptyTitle>
+        <EmptyDescription>{unavailableMessages[reason]}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  </CardContent>
+)

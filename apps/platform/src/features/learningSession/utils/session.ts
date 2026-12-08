@@ -4,6 +4,7 @@ import type {
   StudySessionSummary,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import {
+  activeStudySession,
   endedStudySession,
   favoritesStudySession,
   hasOpenQuestions,
@@ -11,6 +12,7 @@ import {
   reviewStudySession,
   type SessionQuestionPosition,
   type StudySessionKind,
+  type StudySessionStatus,
 } from '@inzpro/domain/modules/learning/study-session'
 import {
   favouritesLocation,
@@ -91,3 +93,10 @@ export const sessionReportLocation = (
   regularLocation: typeof writtenSessionLocation | typeof oralSessionLocation,
 ): QuestionReportLocation =>
   kind === regularStudySession ? regularLocation : sessionReportLocations[kind]
+
+export const continueFromQuestionMessage = (progress: StudySession['progress']) =>
+  `Wróć do niej, aby kontynuować od pytania ${progress.currentQuestion} z ${progress.total}.`
+
+export const activeSessionOf = <Session extends { status: StudySessionStatus }>(
+  session: Session | null,
+) => (session?.status === activeStudySession ? session : null)

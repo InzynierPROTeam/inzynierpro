@@ -1,5 +1,5 @@
+import type { GetSessionPreviewRes } from '@inzpro/api-client/modules/written-study'
 import type { StudySession } from '@inzpro/api-contracts/modules/written-study/responses'
-import { activeStudySession } from '@inzpro/domain/modules/learning/study-session'
 import {
   latestSessionQueryOptions,
   sessionPreviewQueryOptions,
@@ -7,144 +7,220 @@ import {
 import { Button } from '@inzpro/ui/components/button'
 import {
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
 } from '@inzpro/ui/components/card'
 import {
   Empty,
+  EmptyContent,
+  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
 } from '@inzpro/ui/components/empty'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Link } from '@tanstack/react-router'
-import { BookOpenCheck } from 'lucide-react'
+import { BookOpenCheck, Scale } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { SessionPreviewCardSkeleton } from '~platform/features/learningSession/components/SessionPreviewCardSkeleton'
-import { sessionPreviewRouteApi } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { SessionPreviewCard } from './SessionPreviewCard'
+import {
+  activeSessionOf,
+  continueFromQuestionMessage,
+  sessionPreviewRouteApi,
+} from '../utils/session'
+import { getSessionQuestionCount } from '../utils/session-question-count'
+import { ContinueSessionButton } from './ContinueSessionButton'
+import {
+  SessionCountDetail,
+  SessionDetail,
+  SessionDetailContent,
+  SessionDetailIcon,
+  SessionDetailLabel,
+  SessionDetails,
+  SessionDetailSkeleton,
+  SessionDetailValue,
+  SessionPathDetail,
+} from './SessionDetails'
+import { SessionPreviewFooter } from './SessionPreviewFooter'
+import { StartSessionButton } from './StartSessionButton'
 
-export const StartLearningSessionSection = () => {
+export const StartLearningSessionSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/nauka' }} />
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h1>Zacznij sesję nauki</h1>
+        </CardTitle>
+        <CardDescription>
+          Poniżej znajdziesz szczegóły sesji nauki. Możesz ją przerwać w dowolnym momencie i wrócić
+          do niej później.
+        </CardDescription>
+      </CardHeader>
+      <SuspenseQueryWrapper fallback={<StudyPreviewSkeleton />}>
+        <StudyPreview />
+      </SuspenseQueryWrapper>
+    </Card>
+  </section>
+)
+
+const StudyPreview = () => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
   const search = sessionPreviewRouteApi.useSearch()
-  const categoryId = search['akt-prawny']
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/nauka' }} />
-      <SuspenseQueryWrapper fallback={<SessionPreviewCardSkeleton />}>
+    <SuspenseQuery
+      options={sessionPreviewQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id },
+        query: { documentId: search['akt-prawny'], fromDocumentId: search['obecny-akt-prawny'] },
+      })}
+      isDataEmpty={preview => preview === null}
+      noDataFallback={<NoStudyPreview />}
+    >
+      {preview => (
         <SuspenseQuery
-          options={sessionPreviewQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id },
-            query: { documentId: categoryId, fromDocumentId: search['obecny-akt-prawny'] },
-          })}
-          isDataEmpty={preview => preview === null}
-          noDataFallback={<EmptySessionPreview />}
+          options={{
+            ...latestSessionQueryOptions(apiHttpClient, user.id, {
+              params: { qualificationPathId: selectedPath.id },
+              query: { documentId: preview.document.id },
+            }),
+            select: activeSessionOf,
+          }}
+          isDataEmpty={session => session === null}
+          noDataFallback={<StudyPreviewDetails preview={preview} />}
         >
-          {preview => (
-            <SuspenseQuery
-              options={latestSessionQueryOptions(apiHttpClient, user.id, {
-                params: { qualificationPathId: selectedPath.id },
-                query: { documentId: preview.document.id },
-              })}
-              isDataEmpty={session => session === null}
-              noDataFallback={<SessionPreviewCard preview={preview} />}
-            >
-              {session =>
-                session.status === activeStudySession ? (
-                  <ActiveSessionNotice session={session} />
-                ) : (
-                  <SessionPreviewCard preview={preview} />
-                )
-              }
-            </SuspenseQuery>
-          )}
+          {session => <ActiveStudySession session={session} />}
         </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+      )}
+    </SuspenseQuery>
   )
 }
 
-type ActiveSessionNoticeProps = { session: StudySession }
+type ActiveStudySessionProps = { session: StudySession }
 
-const ActiveSessionNotice: React.FC<ActiveSessionNoticeProps> = ({ session }) => (
-  <Card>
-    <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia>
-            <IconWrapper>
-              <BookOpenCheck />
-            </IconWrapper>
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1>Masz trwającą sesję</h1>
-          </EmptyTitle>
-          <EmptyDescription>
-            Sesja z tej kategorii jest w toku. Wróć do niej, aby kontynuować od pytania{' '}
-            {session.progress.currentQuestion} z {session.progress.total}.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                to="/nauka/sesja/$sessionId/$questionNumber"
-                params={{
-                  sessionId: session.id,
-                  questionNumber: session.progress.currentQuestion,
-                }}
-                replace
-              />
-            }
-          >
-            Przejdź do sesji
-          </Button>
-        </EmptyContent>
-      </Empty>
-    </CardContent>
-  </Card>
+const ActiveStudySession: React.FC<ActiveStudySessionProps> = ({ session }) => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <IconWrapper>
+            <BookOpenCheck />
+          </IconWrapper>
+        </EmptyMedia>
+        <EmptyTitle>
+          <h2>Masz trwającą sesję</h2>
+        </EmptyTitle>
+        <EmptyDescription>
+          Sesja z tej kategorii jest w toku. {continueFromQuestionMessage(session.progress)}
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ContinueSessionButton
+          session={session}
+          replace
+        >
+          Przejdź do sesji
+        </ContinueSessionButton>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
 )
 
-const EmptySessionPreview = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle>
-        <h1>Zacznij sesję nauki</h1>
-      </CardTitle>
-      <CardDescription>Wybierz kategorię, z której chcesz się uczyć.</CardDescription>
-    </CardHeader>
+type StudyPreviewDetailsProps = { preview: NonNullable<GetSessionPreviewRes> }
+
+const StudyPreviewDetails: React.FC<StudyPreviewDetailsProps> = ({ preview }) => {
+  const search = sessionPreviewRouteApi.useSearch()
+  const navigate = sessionPreviewRouteApi.useNavigate()
+
+  const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
+
+  return (
+    <>
+      <CardContent>
+        <SessionDetails>
+          <SessionPathDetail />
+          <SessionDetail>
+            <SessionDetailIcon>
+              <Scale />
+            </SessionDetailIcon>
+            <SessionDetailContent>
+              <SessionDetailLabel>Kategoria</SessionDetailLabel>
+              <SessionDetailValue>{preview.document.title}</SessionDetailValue>
+            </SessionDetailContent>
+          </SessionDetail>
+          <SessionCountDetail
+            settings={preview.settings}
+            count={count}
+            onCountChange={questionCount =>
+              navigate({
+                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+                replace: true,
+              })
+            }
+          />
+        </SessionDetails>
+      </CardContent>
+      <SessionPreviewFooter>
+        <StartSessionButton
+          documentId={preview.document.id}
+          questionCount={count}
+          questionSelection={preview.questionSelection}
+          disabled={preview.availableQuestionCount === 0}
+        />
+        {preview.availableQuestionCount === 0 && (
+          <p className="text-muted-foreground text-xs">
+            Pytania dla tej kategorii nie są jeszcze dostępne.
+          </p>
+        )}
+      </SessionPreviewFooter>
+    </>
+  )
+}
+
+const StudyPreviewSkeleton = () => (
+  <>
     <CardContent>
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>Brak dostępnych pytań</EmptyTitle>
-          <EmptyDescription>
-            Wybrana kategoria jest niedostępna lub nie ma kolejnej kategorii do nauki.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={<Link to="/nauka" />}
-          >
-            Wróć do kategorii
-          </Button>
-        </EmptyContent>
-      </Empty>
+      <SessionDetails>
+        <SessionPathDetail />
+        <SessionDetailSkeleton />
+        <SessionDetailSkeleton />
+      </SessionDetails>
     </CardContent>
-  </Card>
+    <SessionPreviewFooter>
+      <Button disabled>Zacznij sesję</Button>
+    </SessionPreviewFooter>
+  </>
+)
+
+const NoStudyPreview = () => (
+  <CardContent>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>
+          <h2>Brak dostępnych pytań</h2>
+        </EmptyTitle>
+        <EmptyDescription>
+          Wybrana kategoria jest niedostępna lub nie ma kolejnej kategorii do nauki.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button
+          nativeButton={false}
+          render={<Link to="/nauka" />}
+        >
+          Wróć do kategorii
+        </Button>
+      </EmptyContent>
+    </Empty>
+  </CardContent>
 )

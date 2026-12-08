@@ -6,12 +6,14 @@ import type React from 'react'
 type ContinueOralSessionButtonProps = {
   session: OralStudySession
   variant?: React.ComponentProps<typeof Button>['variant']
+  replace?: boolean
   children: React.ReactNode
 }
 
 export const ContinueOralSessionButton: React.FC<ContinueOralSessionButtonProps> = ({
   session,
   variant,
+  replace,
   children,
 }) => (
   <Button
@@ -21,6 +23,7 @@ export const ContinueOralSessionButton: React.FC<ContinueOralSessionButtonProps>
       <Link
         to="/ustny/sesja/$sessionId/$questionNumber"
         params={{ sessionId: session.id, questionNumber: session.progress.currentQuestion }}
+        replace={replace}
       />
     }
   >
