@@ -13,7 +13,7 @@ const cardVariants = tv({
       'gradient-brand': 'gradient-brand bg-linear-to-br text-primary-foreground',
       'gradient-brand-blue': 'gradient-brand-blue bg-linear-to-br text-primary-foreground',
       'gradient-brand-blue-light':
-        'bg-linear-to-br from-blue-400 to-blue-500 text-primary-foreground',
+        'bg-linear-to-br from-brand-blue-light to-brand-blue text-primary-foreground',
     },
   },
   defaultVariants: { background: 'card' },

@@ -12,11 +12,11 @@ export const StreakIcon: React.FC<StreakIconProps> = ({ streak, className }) => 
   <Flame
     aria-hidden
     className={cx(
-      streak?.todayQualifies && 'fill-orange-500 text-orange-500',
+      streak?.todayQualifies && 'fill-streak text-streak',
       streak !== undefined &&
         !streak.todayQualifies &&
         streak.pendingBridgeCount > 0 &&
-        'text-orange-500/60',
+        'text-streak/60',
       streak !== undefined &&
         !streak.todayQualifies &&
         streak.pendingBridgeCount === 0 &&

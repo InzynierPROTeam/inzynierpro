@@ -46,19 +46,19 @@
     --typeset-flow: 1.25em;
   }
   .gradient-page {
-    @apply from-primary/10 to-indigo-500/10;
+    @apply from-primary/10 to-brand-indigo/10;
   }
   .gradient-text-brand {
-    @apply from-primary bg-linear-to-r to-indigo-500 bg-clip-text text-transparent;
+    @apply from-primary to-brand-indigo bg-linear-to-r bg-clip-text text-transparent;
   }
   .gradient-brand {
-    @apply from-primary to-indigo-500;
+    @apply from-primary to-brand-indigo;
   }
   .gradient-brand-blue {
     @apply from-primary to-blue-700;
   }
   .gradient-brand-blue-light {
-    @apply from-blue-400 to-blue-500;
+    @apply from-brand-blue-light to-brand-blue;
   }
 }
 

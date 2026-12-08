@@ -9,6 +9,7 @@ type IconProps = SVGProps<SVGSVGElement> & {
 export function Icon({ name, ...props }: IconProps) {
   return (
     <svg {...props}>
+      {/* oxlint-disable shadcn/no-raw-colors -- Safari needs local gradient and clip-path definitions for the external SVG sprite. */}
       <defs>
         <linearGradient
           id="paint0_linear_2220_2"
@@ -33,6 +34,7 @@ export function Icon({ name, ...props }: IconProps) {
           />
         </clipPath>
       </defs>
+      {/* oxlint-enable shadcn/no-raw-colors */}
       <use href={`${sprite}#${name}`} />
     </svg>
   )

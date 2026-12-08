@@ -34,6 +34,7 @@
     "@effect/tsgo": "catalog:",
     "@inzpro/tools": "workspace:*",
     "@oxlint/plugins": "catalog:",
+    "@shadcn/lint": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-router-devtools": "catalog:",
     "@total-typescript/tsconfig": "catalog:",

@@ -15,7 +15,7 @@ const progressVariants = tv({
       primary: { track: 'bg-primary/15', indicator: 'bg-primary' },
       gradient: {
         track: 'bg-primary/15',
-        indicator: 'from-primary bg-linear-to-r to-indigo-500',
+        indicator: 'from-primary bg-linear-to-r to-brand-indigo',
       },
       success: { track: 'bg-success/15', indicator: 'bg-success' },
       foreground: { track: 'bg-foreground/10', indicator: 'bg-foreground' },

@@ -2,6 +2,7 @@
   "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
   "extends": ["./node_modules/@effect/tsgo/oxlint-presets/recommended.json"],
   "jsPlugins": [
+    "@shadcn/lint",
     {
       "name": "architecture",
       "specifier": "./packages/tools/src/oxlint/architecture.ts"
@@ -226,6 +227,13 @@
     ]
   },
   "overrides": [
+    {
+      "files": ["apps/platform/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+      "rules": {
+        "shadcn/no-unknown-classes": "error",
+        "shadcn/no-raw-colors": "warn"
+      }
+    },
     {
       "files": ["apps/**/*.ts", "apps/**/*.tsx"],
       "rules": {

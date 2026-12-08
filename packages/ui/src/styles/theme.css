@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
+  --font-main: var(--font-sans);
   --font-sans: 'Nunito Sans Variable', sans-serif;
 
   --color-background: var(--background);
@@ -9,6 +10,9 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand-indigo: oklch(58.5% 0.233 277.117);
+  --color-brand-blue-light: oklch(70.7% 0.165 254.624);
+  --color-brand-blue: oklch(62.3% 0.214 259.815);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -24,6 +28,7 @@
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-streak: oklch(70.5% 0.213 47.604);
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
