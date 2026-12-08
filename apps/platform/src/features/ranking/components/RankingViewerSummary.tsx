@@ -6,13 +6,15 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
 } from '@inzpro/ui/components/item'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
-import { Trophy } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRight, Trophy } from 'lucide-react'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
@@ -70,21 +72,28 @@ export const ViewerSummary: React.FC<ViewerSummaryProps> = ({ viewer }) =>
 type ViewerSummaryCardProps = { children: React.ReactNode }
 
 const ViewerSummaryCard: React.FC<ViewerSummaryCardProps> = ({ children }) => (
-  <Item
-    render={<section />}
-    aria-label="Twój wynik"
-    variant="background"
-  >
-    <ItemMedia>
-      <IconWrapper
-        variant="background"
-        size="sm"
-      >
-        <Trophy />
-      </IconWrapper>
-    </ItemMedia>
-    <ItemContent className="gap-1">{children}</ItemContent>
-  </Item>
+  <section aria-label="Twój wynik">
+    <Item
+      variant="background"
+      render={<Link to="/profil/odznaki" />}
+    >
+      <ItemMedia>
+        <IconWrapper
+          variant="background"
+          size="sm"
+        >
+          <Trophy />
+        </IconWrapper>
+      </ItemMedia>
+      <ItemContent className="gap-1">{children}</ItemContent>
+      <ItemActions>
+        <ChevronRight
+          aria-hidden="true"
+          className="text-muted-foreground size-4 transition-transform group-hover/item:translate-x-0.5"
+        />
+      </ItemActions>
+    </Item>
+  </section>
 )
 
 type ViewerPlacementProps = { viewer: RankingEntry }
@@ -129,5 +138,8 @@ const RankingViewerSummarySkeleton = () => (
         className="w-16"
       />
     </ItemContent>
+    <ItemActions>
+      <ChevronRight className="text-muted-foreground size-4 animate-pulse" />
+    </ItemActions>
   </Item>
 )

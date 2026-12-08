@@ -93,6 +93,9 @@ test('rows link to visible profiles only and mark the viewer inside the top', as
     { text: '3.Jan Kowalski (Ty)120 cegiełek', link: `/uzytkownik/${own.userId}`, own: true },
   ])
   expect(summary()).toBe('Twoje miejsce: 3.120 cegiełek')
+  expect(container.querySelector('section[aria-label="Twój wynik"] a')?.getAttribute('href')).toBe(
+    '/profil/odznaki',
+  )
   expect(
     [...container.querySelectorAll('ol[aria-label="Ranking"] > li')].map(
       row => row.querySelector('[aria-label="Profil prywatny"]') !== null,

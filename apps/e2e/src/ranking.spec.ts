@@ -43,4 +43,11 @@ test('XP earned while studying places the learner in the ranking with a link to 
   await periods.getByRole('link', { name: 'Ten miesiąc' }).click()
   await ownRow.getByRole('link').click()
   await expect(page).toHaveURL(/\/uzytkownik\//)
+
+  await page.goBack()
+  await summary.getByRole('link', { name: /Twoje miejsce/ }).click()
+  await expect(page).toHaveURL(/\/profil\/odznaki/)
+
+  await page.getByRole('link', { name: /Rywalizuj z innymi/ }).click()
+  await expect(page).toHaveURL(/\/ranking/)
 })

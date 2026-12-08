@@ -20,7 +20,8 @@ import {
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { Award, BrickWall } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Award, BrickWall, ChevronRight, Trophy } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -51,7 +52,10 @@ export const ProfileBadgesSection = () => {
         >
           {data => (
             <div className="flex flex-col gap-6">
-              <BricksTotal total={data.total} />
+              <div className="flex flex-col gap-3">
+                <BricksTotal total={data.total} />
+                <RankingLink />
+              </div>
               {data.badges.length === 0 ? <NoBadges /> : <EarnedBadges badges={data.badges} />}
             </div>
           )}
@@ -83,6 +87,32 @@ const BricksTotal: React.FC<BricksTotalProps> = ({ total }) => (
     </ItemContent>
     <ItemActions>
       <BricksHelp />
+    </ItemActions>
+  </Item>
+)
+
+const RankingLink = () => (
+  <Item
+    variant="background-soft"
+    render={<Link to="/ranking" />}
+  >
+    <ItemMedia>
+      <IconWrapper
+        variant="background"
+        size="sm"
+      >
+        <Trophy />
+      </IconWrapper>
+    </ItemMedia>
+    <ItemContent className="gap-1">
+      <ItemTitle>Rywalizuj z innymi</ItemTitle>
+      <ItemDescription>Zobacz swoją pozycję w rankingu.</ItemDescription>
+    </ItemContent>
+    <ItemActions>
+      <ChevronRight
+        aria-hidden="true"
+        className="text-muted-foreground size-4 transition-transform group-hover/item:translate-x-0.5"
+      />
     </ItemActions>
   </Item>
 )
