@@ -15,15 +15,25 @@ export const CategoryTitle: React.FC<CategoryTitleProps> = ({ categoryId }) => {
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<TextSkeleton className="max-w-sm" />}>
+    <SuspenseQueryWrapper
+      fallback={<CategoryTitleSkeleton />}
+      errorFallback={() => <CategoryTitleError />}
+    >
       <SuspenseQuery
-        options={documentQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, documentId: categoryId },
-        })}
+        options={{
+          ...documentQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id, documentId: categoryId },
+          }),
+          select: ({ document }) => document.title,
+        }}
         isDataEmpty={() => false}
       >
-        {({ document }) => document.title}
+        {title => title}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
+
+const CategoryTitleSkeleton = () => <TextSkeleton className="max-w-sm" />
+
+const CategoryTitleError = () => 'Dokument'

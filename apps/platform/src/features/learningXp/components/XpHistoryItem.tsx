@@ -18,9 +18,11 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@inzpro/ui/components/item'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
 import {
   Award,
+  BrickWall,
   ClipboardCheck,
   Flag,
   ListChecks,
@@ -75,3 +77,29 @@ export const XpHistoryItem: React.FC<XpHistoryItemProps> = ({ entry }) => {
     </Item>
   )
 }
+
+export const XpHistoryItemSkeleton = () => (
+  <Item
+    render={<li aria-hidden />}
+    variant="outline"
+  >
+    <ItemMedia>
+      <IconWrapper
+        variant="muted"
+        size="sm"
+      >
+        <BrickWall className="animate-pulse" />
+      </IconWrapper>
+    </ItemMedia>
+    <ItemContent className="gap-1">
+      <TextSkeleton
+        size="sm"
+        className="w-40"
+      />
+      <TextSkeleton
+        size="xs"
+        className="w-24"
+      />
+    </ItemContent>
+  </Item>
+)

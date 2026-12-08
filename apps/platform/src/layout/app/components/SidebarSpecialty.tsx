@@ -1,5 +1,7 @@
+import type { GetPathsRes } from '@inzpro/api-client/modules/preparation'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { pathsQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Link } from '@tanstack/react-router'
@@ -47,32 +49,37 @@ const OptionalSpecialty = () => {
 
   return (
     <SuspenseQueryWrapper
-      fallback={
-        <TextSkeleton
-          leading="tight"
-          lines={1}
-        />
-      }
-      errorFallback={() => (
-        <p className="text-destructive line-clamp-2 font-semibold">Wystąpił błąd</p>
-      )}
+      fallback={<OptionalSpecialtySkeleton />}
+      errorFallback={() => <OptionalSpecialtyError />}
     >
       <SuspenseQuery
-        options={pathsQueryOptions(apiHttpClient, user.id, {
-          query: { limit: PageLimit.make(maxUserQualificationPaths) },
-        })}
-        isDataEmpty={() => false}
-      >
-        {response => {
-          const path = response.data.find(path => !path.archived && path.id === selectedPathId)
-
-          return path === undefined ? (
-            <SelectSpecialty />
-          ) : (
-            <p className="line-clamp-2 leading-tight font-semibold">{path.specialization.name}</p>
-          )
+        options={{
+          ...pathsQueryOptions(apiHttpClient, user.id, {
+            query: { limit: PageLimit.make(maxUserQualificationPaths) },
+          }),
+          select: selectSpecialtyName(selectedPathId),
         }}
+        isDataEmpty={(specialtyName): specialtyName is undefined => specialtyName === undefined}
+        noDataFallback={<SelectSpecialty />}
+      >
+        {specialtyName => (
+          <p className="line-clamp-2 leading-tight font-semibold">{specialtyName}</p>
+        )}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
+
+const selectSpecialtyName = (selectedPathId: QualificationPathId) => (paths: GetPathsRes) =>
+  paths.data.find(path => !path.archived && path.id === selectedPathId)?.specialization.name
+
+const OptionalSpecialtySkeleton = () => (
+  <TextSkeleton
+    leading="tight"
+    lines={1}
+  />
+)
+
+const OptionalSpecialtyError = () => (
+  <p className="text-destructive line-clamp-2 font-semibold">Wystąpił błąd</p>
+)

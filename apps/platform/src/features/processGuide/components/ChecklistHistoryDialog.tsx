@@ -8,10 +8,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@inzpro/ui/components/dialog'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@inzpro/ui/components/empty'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@inzpro/ui/components/empty'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
-import { Check, Circle } from 'lucide-react'
+import { Check, Circle, CircleAlert, History } from 'lucide-react'
+import type React from 'react'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
 import {
   SuspenseInfiniteQuery,
@@ -20,7 +29,7 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { ChecklistProgress } from './ChecklistProgress'
+import { ChecklistProgress, ChecklistProgressSkeleton } from './ChecklistProgress'
 
 export const ChecklistHistoryDialog = () => (
   <Dialog>
@@ -51,23 +60,17 @@ const ChecklistHistory = () => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-32" />}>
+    <SuspenseQueryWrapper
+      fallback={<ChecklistHistorySkeleton />}
+      errorFallback={({ reset }) => <ChecklistHistoryError reset={reset} />}
+    >
       <SuspenseInfiniteQuery
         options={checklistHistoryInfiniteQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id },
           query: {},
         })}
         isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-        noDataFallback={
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>Brak poprzednich list</EmptyTitle>
-              <EmptyDescription>
-                Poprzednia lista pojawi się tu po zmianie sesji egzaminacyjnej.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        }
+        noDataFallback={<ChecklistHistoryEmpty />}
       >
         {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
           <div className="flex flex-col gap-6">
@@ -120,3 +123,56 @@ const ChecklistHistory = () => {
     </SuspenseQueryWrapper>
   )
 }
+
+const ChecklistHistorySkeleton = () => (
+  <div
+    aria-hidden
+    className="flex flex-col gap-3"
+  >
+    <TextSkeleton className="w-48" />
+    <TextSkeleton
+      size="xs"
+      className="w-24"
+    />
+    <ChecklistProgressSkeleton />
+    <TextSkeleton
+      size="sm"
+      lines={4}
+    />
+  </div>
+)
+
+const ChecklistHistoryEmpty = () => (
+  <Empty>
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <History />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Brak poprzednich list</EmptyTitle>
+      <EmptyDescription>
+        Poprzednia lista pojawi się tu po zmianie sesji egzaminacyjnej.
+      </EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+)
+
+type ChecklistHistoryErrorProps = { reset: () => void }
+
+const ChecklistHistoryError: React.FC<ChecklistHistoryErrorProps> = ({ reset }) => (
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać poprzednich list</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
+)

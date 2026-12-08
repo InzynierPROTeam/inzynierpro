@@ -22,7 +22,10 @@ import {
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { XpHistoryItem } from '~platform/features/learningXp/components/XpHistoryItem'
+import {
+  XpHistoryItem,
+  XpHistoryItemSkeleton,
+} from '~platform/features/learningXp/components/XpHistoryItem'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const XpHistorySection = () => {
@@ -50,6 +53,7 @@ export const XpHistorySection = () => {
       </SectionHeader>
       <ItemGroup render={<ul />}>
         <SuspenseQueryWrapper
+          fallback={<XpHistorySkeleton />}
           errorFallback={props => (
             <li>
               <DefaultErrorFallback {...props} />
@@ -89,6 +93,14 @@ export const XpHistorySection = () => {
     </section>
   )
 }
+
+const XpHistorySkeleton = () => (
+  <>
+    <XpHistoryItemSkeleton />
+    <XpHistoryItemSkeleton />
+    <XpHistoryItemSkeleton />
+  </>
+)
 
 const NoBricks = () => (
   <li>

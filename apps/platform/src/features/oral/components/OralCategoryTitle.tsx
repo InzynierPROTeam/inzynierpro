@@ -15,15 +15,25 @@ export const OralCategoryTitle: React.FC<OralCategoryTitleProps> = ({ categoryId
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<TextSkeleton className="max-w-sm" />}>
+    <SuspenseQueryWrapper
+      fallback={<OralCategoryTitleSkeleton />}
+      errorFallback={() => <OralCategoryTitleError />}
+    >
       <SuspenseQuery
-        options={oralCategoryQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, categoryId },
-        })}
+        options={{
+          ...oralCategoryQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id, categoryId },
+          }),
+          select: ({ category }) => category.name,
+        }}
         isDataEmpty={() => false}
       >
-        {({ category }) => category.name}
+        {title => title}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
 }
+
+const OralCategoryTitleSkeleton = () => <TextSkeleton className="max-w-sm" />
+
+const OralCategoryTitleError = () => 'Kategoria pytań ustnych'

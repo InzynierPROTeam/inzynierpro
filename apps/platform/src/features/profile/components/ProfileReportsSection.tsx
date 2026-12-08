@@ -17,7 +17,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { NoReports } from './reports/NoReports'
-import { SubmissionItem } from './reports/SubmissionItem'
+import { SubmissionItem, SubmissionItemSkeleton } from './reports/SubmissionItem'
 
 export const ProfileReportsSection = () => {
   const {
@@ -48,6 +48,7 @@ export const ProfileReportsSection = () => {
       </div>
       <ItemGroup render={<ul />}>
         <SuspenseQueryWrapper
+          fallback={<ProfileReportsSkeleton />}
           errorFallback={props => (
             <li>
               <DefaultErrorFallback {...props} />
@@ -87,3 +88,11 @@ export const ProfileReportsSection = () => {
     </section>
   )
 }
+
+const ProfileReportsSkeleton = () => (
+  <>
+    <SubmissionItemSkeleton />
+    <SubmissionItemSkeleton />
+    <SubmissionItemSkeleton />
+  </>
+)

@@ -2,6 +2,8 @@ import type { UserQualificationPath } from '@inzpro/api-contracts/modules/prepar
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldDescription, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { useSelector } from '@tanstack/react-form'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
@@ -100,3 +102,33 @@ export const RecalledQuestionSetForm: React.FC<RecalledQuestionSetFormProps> = (
     </form>
   )
 }
+
+export const RecalledQuestionSetFormSkeleton = () => (
+  <div
+    aria-hidden
+    className="flex flex-col gap-12"
+  >
+    <RecalledFieldSkeleton />
+    <RecalledFieldSkeleton />
+    <div className="flex flex-col gap-4">
+      <TextSkeleton className="w-40" />
+      <div className="flex flex-col gap-4 sm:flex-row sm:*:flex-1">
+        <RecalledFieldSkeleton />
+        <RecalledFieldSkeleton />
+        <RecalledFieldSkeleton />
+      </div>
+    </div>
+    <Skeleton className="h-40" />
+    <Skeleton className="h-9 w-full max-w-xs self-center rounded-3xl" />
+  </div>
+)
+
+const RecalledFieldSkeleton = () => (
+  <div className="flex flex-col gap-2">
+    <TextSkeleton
+      size="sm"
+      className="w-28"
+    />
+    <Skeleton className="h-9 rounded-3xl" />
+  </div>
+)

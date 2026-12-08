@@ -3,7 +3,7 @@ import { formatDate } from '@inzpro/utils/date'
 import { MapPin } from 'lucide-react'
 import { Fragment } from 'react'
 
-import { ProcessStageCard } from './ProcessStageCard'
+import { ProcessStageCard, ProcessStageCardSkeleton } from './ProcessStageCard'
 
 type ProcessGuideTimelineProps = Pick<ProcessGuideResponse, 'stages' | 'currentPosition' | 'today'>
 
@@ -40,5 +40,22 @@ export const ProcessGuideTimeline = ({
       </Fragment>
     ))}
     {currentPosition >= stages.length && <YouAreHere today={today} />}
+  </ol>
+)
+
+export const ProcessGuideTimelineSkeleton = () => (
+  <ol
+    aria-hidden
+    className="flex min-w-0 flex-1 flex-col gap-4"
+  >
+    <li>
+      <ProcessStageCardSkeleton />
+    </li>
+    <li>
+      <ProcessStageCardSkeleton />
+    </li>
+    <li>
+      <ProcessStageCardSkeleton />
+    </li>
   </ol>
 )

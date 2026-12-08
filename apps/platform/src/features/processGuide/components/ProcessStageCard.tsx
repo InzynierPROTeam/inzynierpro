@@ -7,6 +7,8 @@ import { Badge } from '@inzpro/ui/components/badge'
 import { Button } from '@inzpro/ui/components/button'
 import { Card, CardContent } from '@inzpro/ui/components/card'
 import { RichText } from '@inzpro/ui/components/rich-text'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
 import { cx } from 'tailwind-variants'
 import { ExternalLink } from '~platform/components/ExternalLink'
@@ -51,6 +53,25 @@ export const ProcessStageCard = ({ stage, number }: ProcessStageCardProps) => (
         {', sprawdzono '}
         <time dateTime={stage.checkedAt}>{formatDate(stage.checkedAt)}</time>
       </p>
+    </CardContent>
+  </Card>
+)
+
+export const ProcessStageCardSkeleton = () => (
+  <Card size="sm">
+    <CardContent className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <TextSkeleton
+          size="lg"
+          className="w-56 max-w-full"
+        />
+        <TextSkeleton
+          size="sm"
+          className="w-32"
+        />
+      </div>
+      <TextSkeleton lines={3} />
     </CardContent>
   </Card>
 )

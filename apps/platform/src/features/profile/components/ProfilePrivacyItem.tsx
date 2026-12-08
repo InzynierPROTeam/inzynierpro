@@ -1,4 +1,5 @@
 import { profileSettingsQueryOptions } from '@inzpro/queries/modules/profiles/queries'
+import { Button } from '@inzpro/ui/components/button'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
   Item,
@@ -8,11 +9,11 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@inzpro/ui/components/item'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { Switch } from '@inzpro/ui/components/switch'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { toast } from '@inzpro/ui/components/toast'
 import { Link } from '@tanstack/react-router'
-import { Eye, EyeOff } from 'lucide-react'
+import { CircleAlert, Eye, EyeOff } from 'lucide-react'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
@@ -27,8 +28,8 @@ export const ProfilePrivacyItem = () => {
 
   return (
     <SuspenseQueryWrapper
-      fallback={<Skeleton className="h-18 rounded-2xl" />}
-      errorFallback={() => null}
+      fallback={<ProfilePrivacyItemSkeleton />}
+      errorFallback={({ reset }) => <ProfilePrivacyItemError reset={reset} />}
     >
       <SuspenseQuery
         options={profileSettingsQueryOptions(apiHttpClient, user.id)}
@@ -39,6 +40,69 @@ export const ProfilePrivacyItem = () => {
     </SuspenseQueryWrapper>
   )
 }
+
+const ProfilePrivacyItemSkeleton = () => (
+  <Item
+    variant="background-soft"
+    role="listitem"
+    aria-hidden
+  >
+    <ItemMedia>
+      <IconWrapper
+        variant="background"
+        size="sm"
+      >
+        <Eye className="animate-pulse" />
+      </IconWrapper>
+    </ItemMedia>
+    <ItemContent className="gap-1">
+      <TextSkeleton
+        size="sm"
+        className="w-32"
+      />
+      <TextSkeleton
+        size="xs"
+        className="max-w-sm"
+      />
+    </ItemContent>
+  </Item>
+)
+
+type ProfilePrivacyItemErrorProps = { reset: () => void }
+
+const ProfilePrivacyItemError: React.FC<ProfilePrivacyItemErrorProps> = ({ reset }) => (
+  <Item
+    variant="background-soft"
+    role="listitem"
+  >
+    <ItemMedia>
+      <IconWrapper
+        variant="background"
+        size="sm"
+      >
+        <CircleAlert />
+      </IconWrapper>
+    </ItemMedia>
+    <ItemContent
+      role="alert"
+      className="gap-1"
+    >
+      <ItemTitle className="line-clamp-none">Widoczność profilu</ItemTitle>
+      <ItemDescription className="line-clamp-none text-xs">
+        Nie udało się wczytać ustawień widoczności.
+      </ItemDescription>
+    </ItemContent>
+    <ItemActions>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={reset}
+      >
+        Spróbuj ponownie
+      </Button>
+    </ItemActions>
+  </Item>
+)
 
 type ProfileVisibilityItemProps = { privateProfile: boolean }
 

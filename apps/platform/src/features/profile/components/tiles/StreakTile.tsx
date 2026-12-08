@@ -1,4 +1,5 @@
 import { streakQueryOptions } from '@inzpro/queries/modules/streak/queries'
+import { Button } from '@inzpro/ui/components/button'
 import {
   Card,
   CardContent,
@@ -44,12 +45,8 @@ export const StreakTile: React.FC<StreakTileProps> = ({ className }) => {
         </div>
       </CardHeader>
       <SuspenseQueryWrapper
-        fallback={
-          <CardContent>
-            <Skeleton className="h-24 w-48" />
-          </CardContent>
-        }
-        errorFallback={() => null}
+        fallback={<StreakTileContentSkeleton />}
+        errorFallback={({ reset }) => <StreakTileContentError reset={reset} />}
       >
         <SuspenseQuery
           options={streakQueryOptions(apiHttpClient, user.id)}
@@ -85,3 +82,27 @@ export const StreakTile: React.FC<StreakTileProps> = ({ className }) => {
     </Card>
   )
 }
+
+const StreakTileContentSkeleton = () => (
+  <CardContent>
+    <Skeleton className="h-24 w-48" />
+  </CardContent>
+)
+
+type StreakTileContentErrorProps = { reset: () => void }
+
+const StreakTileContentError: React.FC<StreakTileContentErrorProps> = ({ reset }) => (
+  <CardContent
+    role="alert"
+    className="flex flex-1 flex-col items-start justify-center gap-3"
+  >
+    <p className="text-muted-foreground text-sm">Nie udało się wczytać serii nauki.</p>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={reset}
+    >
+      Spróbuj ponownie
+    </Button>
+  </CardContent>
+)

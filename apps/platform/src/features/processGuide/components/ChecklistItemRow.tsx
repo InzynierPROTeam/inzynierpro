@@ -1,6 +1,8 @@
 import type { ChecklistEntry } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import type { UserQualificationChecklistId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
 import { useId } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -51,3 +53,16 @@ export const ChecklistItemRow = ({ checklistId, entry }: ChecklistItemRowProps) 
     </li>
   )
 }
+
+export const ChecklistItemRowSkeleton = () => (
+  <li
+    aria-hidden
+    className="flex items-start gap-3"
+  >
+    <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+    <TextSkeleton
+      size="sm"
+      className="max-w-60"
+    />
+  </li>
+)

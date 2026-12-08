@@ -1,6 +1,9 @@
+import type { LearningXpResponse } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import { learningXpQueryOptions } from '@inzpro/queries/modules/learning-xp/queries'
+import { Button } from '@inzpro/ui/components/button'
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -20,54 +23,104 @@ import {
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Link } from '@tanstack/react-router'
-import { Award, BrickWall, ChevronRight, Trophy } from 'lucide-react'
+import { Award, BrickWall, ChevronRight, CircleAlert, Trophy } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { BricksHelp } from '~platform/features/learningXp/components/BricksHelp'
-import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
+import {
+  EarnedBadgeItemSkeleton,
+  EarnedBadgeList,
+  EarnedBadges,
+} from '~platform/features/learningXp/components/EarnedBadges'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-export const ProfileBadgesSection = () => {
+export const ProfileBadgesSection = () => (
+  <section className="app-layout-section gap-8">
+    <div className="flex flex-col gap-3">
+      <BackLink fallback={{ to: '/profil' }} />
+      <SectionHeader>
+        <SectionHeaderContent>
+          <SectionHeaderTitle render={<h1 />}>Odznaki i cegiełki</SectionHeaderTitle>
+        </SectionHeaderContent>
+      </SectionHeader>
+    </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <SuspenseQueryWrapper
+          fallback={<BricksTotalSkeleton />}
+          errorFallback={({ reset }) => <BricksTotalError reset={reset} />}
+        >
+          <BricksTotal />
+        </SuspenseQueryWrapper>
+        <RankingLink />
+      </div>
+      <SuspenseQueryWrapper
+        fallback={<ProfileBadgesSkeleton />}
+        errorFallback={({ reset }) => <ProfileBadgesError reset={reset} />}
+      >
+        <ProfileBadges />
+      </SuspenseQueryWrapper>
+    </div>
+  </section>
+)
+
+const selectTotal = (learningXp: LearningXpResponse) => learningXp.total
+
+const selectBadges = (learningXp: LearningXpResponse) => learningXp.badges
+
+const BricksTotal = () => {
   const {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
   return (
-    <section className="app-layout-section gap-8">
-      <div className="flex flex-col gap-3">
-        <BackLink fallback={{ to: '/profil' }} />
-        <SectionHeader>
-          <SectionHeaderContent>
-            <SectionHeaderTitle render={<h1 />}>Odznaki i cegiełki</SectionHeaderTitle>
-          </SectionHeaderContent>
-        </SectionHeader>
-      </div>
-      <SuspenseQueryWrapper>
-        <SuspenseQuery
-          options={learningXpQueryOptions(apiHttpClient, user.id)}
-          isDataEmpty={() => false}
-        >
-          {data => (
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-3">
-                <BricksTotal total={data.total} />
-                <RankingLink />
-              </div>
-              {data.badges.length === 0 ? <NoBadges /> : <EarnedBadges badges={data.badges} />}
-            </div>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+    <SuspenseQuery
+      options={{ ...learningXpQueryOptions(apiHttpClient, user.id), select: selectTotal }}
+      isDataEmpty={() => false}
+    >
+      {total => (
+        <BricksTotalItem>
+          <ItemDescription className="tabular-nums">{total}</ItemDescription>
+        </BricksTotalItem>
+      )}
+    </SuspenseQuery>
   )
 }
 
-type BricksTotalProps = { total: number }
+const BricksTotalSkeleton = () => (
+  <BricksTotalItem>
+    <TextSkeleton
+      size="sm"
+      className="w-12"
+    />
+  </BricksTotalItem>
+)
 
-const BricksTotal: React.FC<BricksTotalProps> = ({ total }) => (
+type BricksTotalErrorProps = { reset: () => void }
+
+const BricksTotalError: React.FC<BricksTotalErrorProps> = ({ reset }) => (
+  <BricksTotalItem>
+    <ItemDescription role="alert">
+      Nie udało się wczytać cegiełek.{' '}
+      <Button
+        variant="link"
+        size="sm"
+        className="h-auto p-0"
+        onClick={reset}
+      >
+        Spróbuj ponownie
+      </Button>
+    </ItemDescription>
+  </BricksTotalItem>
+)
+
+type BricksTotalItemProps = { children: React.ReactNode }
+
+const BricksTotalItem: React.FC<BricksTotalItemProps> = ({ children }) => (
   <Item
     role="region"
     aria-label="Zebrane cegiełki"
@@ -83,12 +136,55 @@ const BricksTotal: React.FC<BricksTotalProps> = ({ total }) => (
     </ItemMedia>
     <ItemContent className="gap-1">
       <ItemTitle>Zebrane cegiełki</ItemTitle>
-      <ItemDescription className="tabular-nums">{total}</ItemDescription>
+      {children}
     </ItemContent>
     <ItemActions>
       <BricksHelp />
     </ItemActions>
   </Item>
+)
+
+const ProfileBadges = () => {
+  const {
+    session: { user },
+  } = authenticatedRouteApi.useRouteContext()
+
+  return (
+    <SuspenseQuery
+      options={{ ...learningXpQueryOptions(apiHttpClient, user.id), select: selectBadges }}
+      isDataEmpty={badges => badges.length === 0}
+      noDataFallback={<NoBadges />}
+    >
+      {badges => <EarnedBadges badges={badges} />}
+    </SuspenseQuery>
+  )
+}
+
+const ProfileBadgesSkeleton = () => (
+  <EarnedBadgeList>
+    <EarnedBadgeItemSkeleton />
+    <EarnedBadgeItemSkeleton />
+    <EarnedBadgeItemSkeleton />
+  </EarnedBadgeList>
+)
+
+type ProfileBadgesErrorProps = { reset: () => void }
+
+const ProfileBadgesError: React.FC<ProfileBadgesErrorProps> = ({ reset }) => (
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać odznak</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
 )
 
 const RankingLink = () => (

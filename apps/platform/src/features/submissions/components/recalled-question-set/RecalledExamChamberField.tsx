@@ -31,8 +31,8 @@ export const RecalledExamChamberField: React.FC<RecalledExamChamberFieldProps> =
   <Field>
     <FieldLabel htmlFor="recalled-set-chamber">Izba okręgowa</FieldLabel>
     <SuspenseQueryWrapper
-      fallback={<Skeleton className="h-9 rounded-3xl" />}
-      errorFallback={() => <FieldError>Nie udało się wczytać izb.</FieldError>}
+      fallback={<RecalledExamChamberSelectSkeleton />}
+      errorFallback={() => <RecalledExamChamberSelectError />}
     >
       <SuspenseQuery
         options={districtChambersQueryOptions(apiHttpClient, {
@@ -51,6 +51,10 @@ export const RecalledExamChamberField: React.FC<RecalledExamChamberFieldProps> =
     </SuspenseQueryWrapper>
   </Field>
 )
+
+const RecalledExamChamberSelectSkeleton = () => <Skeleton className="h-9 rounded-3xl" />
+
+const RecalledExamChamberSelectError = () => <FieldError>Nie udało się wczytać izb.</FieldError>
 
 type RecalledExamChamberSelectProps = {
   form: RecalledQuestionSetFormApi

@@ -7,6 +7,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from '@inzpro/ui/components/item'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
 import type React from 'react'
 
@@ -58,5 +59,28 @@ export const Path: React.FC<PathProps> = ({ path, isSelected }) => (
         isSelected={isSelected}
       />
     </ItemActions>
+  </Item>
+)
+
+export const PathSkeleton = () => (
+  <Item
+    role="listitem"
+    aria-hidden
+    variant="background-soft"
+  >
+    <ItemContent>
+      <TextSkeleton
+        size="sm"
+        className="w-48"
+      />
+      <TextSkeleton
+        size="xs"
+        className="w-64 max-w-full"
+      />
+      <TextSkeleton
+        size="xs"
+        className="w-40"
+      />
+    </ItemContent>
   </Item>
 )
