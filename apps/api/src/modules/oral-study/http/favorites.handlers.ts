@@ -2,11 +2,10 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import {
   questionNotFound,
   failStudyRead,
@@ -21,7 +20,6 @@ import {
 } from '~api/modules/oral-study/application/oral-favorites-preview.query.js'
 import { startOralFavoritesSession } from '~api/modules/oral-study/application/start-oral-favorites-session.command.js'
 import { unmarkOralFavorite } from '~api/modules/oral-study/application/unmark-oral-favorite.command.js'
-import type { OralFavoriteQuestionItem } from '~api/modules/oral-study/domain/oral-personal-question.model.js'
 import {
   oralCategoryNotFound,
   oralSessionAlreadyStarted,
@@ -37,12 +35,6 @@ import {
   pathAccessDenied,
 } from '~api/modules/preparation/http/errors.js'
 
-const signedFavoriteQuestionsDto = withContentAssetAddresses(
-  (page: CursorPage<OralFavoriteQuestionItem>) => page.data.map(question => question.body),
-  (page, addresses) =>
-    mapCursorPage(page, question => toOralFavoriteQuestionItemDto(question, addresses)),
-)
-
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
@@ -56,7 +48,9 @@ export const favoritesHandlers = {
           ),
         ),
       ),
-      Effect.flatMap(signedFavoriteQuestionsDto),
+      Effect.flatMap(
+        withPageContentAssetAddresses(question => [question.body], toOralFavoriteQuestionItemDto),
+      ),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,

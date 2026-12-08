@@ -2,10 +2,12 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Layer, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import {
+  withContentAssetAddresses,
+  withPageContentAssetAddresses,
+} from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import { getDocumentPackageCandidates } from '~api/modules/learning-content/application/document-package.query.js'
 import {
   getDocumentPdfDownloadUrl,
@@ -19,7 +21,6 @@ import {
 } from '~api/modules/learning-content/application/linked-questions.query.js'
 import { getReferenceDocument } from '~api/modules/learning-content/application/reference-document.query.js'
 import { getReferenceDocuments } from '~api/modules/learning-content/application/reference-documents.query.js'
-import type { LinkedOralQuestion } from '~api/modules/learning-content/domain/linked-question.model.js'
 import type { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
 import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
 import { LinkedQuestionReaderLive } from '~api/modules/learning-content/infrastructure/linked-question.reader.postgres.js'
@@ -44,12 +45,6 @@ const signedDocumentSectionDtos = withContentAssetAddresses(
   (sections: ReadonlyArray<DocumentSection>) =>
     sections.flatMap(section => Option.toArray(section.content)),
   toDocumentSectionDtos,
-)
-
-const signedLinkedOralQuestionsDto = withContentAssetAddresses(
-  (page: CursorPage<LinkedOralQuestion>) => page.data.map(question => question.body),
-  (page, addresses) =>
-    mapCursorPage(page, question => toLinkedOralQuestionDto(question, addresses)),
 )
 
 export const SourcesLive = HttpApiBuilder.group(Api, 'Sources', handlers =>
@@ -202,7 +197,9 @@ export const SourcesLive = HttpApiBuilder.group(Api, 'Sources', handlers =>
             getLinkedOralQuestions(user.id, params.qualificationPathId, params.code, address, page),
           ),
         ),
-        Effect.flatMap(signedLinkedOralQuestionsDto),
+        Effect.flatMap(
+          withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
+        ),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,

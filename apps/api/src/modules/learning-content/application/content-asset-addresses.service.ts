@@ -1,6 +1,7 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { imageAssetIds, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Duration, Effect } from 'effect'
+import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
 
 import { ContentAssetReader } from './content-asset.reader.js'
 import { FileStorage } from './file-storage.service.js'
@@ -41,3 +42,12 @@ export const withContentAssetAddresses =
   ) =>
   (value: A) =>
     Effect.map(signContentAssetAddresses(contentsOf(value)), addresses => toDto(value, addresses))
+
+export const withPageContentAssetAddresses = <A, B>(
+  contentsOf: (item: A) => ReadonlyArray<RichContent>,
+  toDto: (item: A, addresses: ContentAssetAddresses) => B,
+) =>
+  withContentAssetAddresses(
+    (page: CursorPage<A>) => page.data.flatMap(contentsOf),
+    (page, addresses) => mapCursorPage(page, item => toDto(item, addresses)),
+  )

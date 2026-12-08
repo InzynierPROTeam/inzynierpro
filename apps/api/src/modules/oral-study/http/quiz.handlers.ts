@@ -2,11 +2,13 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import {
+  withContentAssetAddresses,
+  withPageContentAssetAddresses,
+} from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
 import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
 import {
@@ -21,7 +23,6 @@ import {
   getOralSessionQuizState,
 } from '~api/modules/oral-study/application/oral-session-quiz.query.js'
 import { startOralSessionQuiz } from '~api/modules/oral-study/application/start-oral-session-quiz.command.js'
-import type { OralQuizCheck } from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
 import {
   invalidOralQuizSelection,
   oralQuizCheckAlreadyAnswered,
@@ -44,11 +45,6 @@ import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors
 const signedOralQuizCheckDto = withContentAssetAddresses(
   check => revealedQuizCheckContents([check]),
   toOralQuizCheckDto,
-)
-
-const signedOralQuizCheckPage = withContentAssetAddresses(
-  (page: CursorPage<OralQuizCheck>) => revealedQuizCheckContents(page.data),
-  (page, addresses) => mapCursorPage(page, check => toOralQuizCheckDto(check, addresses)),
 )
 
 export const quizHandlers = {
@@ -81,7 +77,12 @@ export const quizHandlers = {
           getOralQuizChecks(user.id, params.qualificationPathId, params.sessionId, query),
         ),
       ),
-      Effect.flatMap(signedOralQuizCheckPage),
+      Effect.flatMap(
+        withPageContentAssetAddresses(
+          check => revealedQuizCheckContents([check]),
+          toOralQuizCheckDto,
+        ),
+      ),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
