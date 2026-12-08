@@ -35,8 +35,9 @@ export const selfAssessmentLevels = {
     label: 'Trudne',
     description: 'nie potrafisz jeszcze odpowiedzieć samodzielnie',
     Icon: CircleAlert,
-    iconClassName: 'bg-warning/10 text-warning',
-    linkClassName: 'border-warning/50 bg-warning/10 text-warning group-hover/result:bg-warning/20',
+    iconClassName: 'border border-dashed border-foreground/40 bg-foreground/5 text-foreground',
+    linkClassName:
+      'border-dashed border-foreground/40 bg-foreground/5 text-foreground group-hover/result:bg-foreground/10',
   },
   [mediumSelfAssessment]: {
     label: 'Średnie',

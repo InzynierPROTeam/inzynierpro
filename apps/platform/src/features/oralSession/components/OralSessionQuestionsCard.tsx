@@ -11,6 +11,7 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { Link } from '@tanstack/react-router'
+import { Match } from 'effect'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { InfiniteQueryFooter } from '~platform/components/InfiniteQueryFooter'
@@ -21,74 +22,79 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { selfAssessmentLevels } from '../utils'
+import { oralSessionSummaryRouteApi, selfAssessmentLevels } from '../utils'
 
-type OralSessionQuestionsCardProps = { sessionId: OralStudySessionId }
+export const OralSessionQuestionsCard = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>
+        <h2>Pytania i Twoja samoocena</h2>
+      </CardTitle>
+      <CardDescription>Wybierz pytanie, aby wrócić do jego opracowania.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <ol
+        aria-label="Pytania sesji"
+        className="flex flex-wrap gap-3"
+      >
+        <SuspenseQueryWrapper fallback={<QuestionResultsSkeleton />}>
+          <QuestionResults />
+        </SuspenseQueryWrapper>
+      </ol>
+    </CardContent>
+  </Card>
+)
 
-export const OralSessionQuestionsCard: React.FC<OralSessionQuestionsCardProps> = ({
-  sessionId,
-}) => {
+const QuestionResults = () => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const { sessionId } = oralSessionSummaryRouteApi.useParams()
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Pytania i Twoja samoocena</h2>
-        </CardTitle>
-        <CardDescription>Wybierz pytanie, aby wrócić do jego opracowania.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SuspenseQueryWrapper fallback={<QuestionResultsSkeleton />}>
-          <SuspenseInfiniteQuery
-            options={oralSessionResultsInfiniteQueryOptions(apiHttpClient, user.id, {
-              params: { qualificationPathId: selectedPath.id, sessionId },
-              query: {},
-            })}
-            isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-            noDataFallback={null}
-          >
-            {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
-              <div className="flex flex-col gap-4">
-                <ol
-                  aria-label="Pytania sesji"
-                  className="flex flex-wrap gap-3"
-                >
-                  {data.pages
-                    .flatMap(page => page.data)
-                    .map(result => (
-                      <li key={result.position}>
-                        <QuestionResultLink
-                          sessionId={sessionId}
-                          result={result}
-                        />
-                      </li>
-                    ))}
-                </ol>
-                <InfiniteQueryFooter
-                  hasNextPage={hasNextPage}
-                  isFetchingNextPage={isFetchingNextPage}
-                  isFetchNextPageError={isFetchNextPageError}
-                  fetchNextPage={fetchNextPage}
+    <SuspenseInfiniteQuery
+      options={oralSessionResultsInfiniteQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id, sessionId },
+        query: {},
+      })}
+      isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+      noDataFallback={null}
+    >
+      {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
+        <>
+          {data.pages
+            .flatMap(page => page.data)
+            .map(result => (
+              <li key={result.position}>
+                <QuestionResultLink
+                  sessionId={sessionId}
+                  result={result}
                 />
-              </div>
-            )}
-          </SuspenseInfiniteQuery>
-        </SuspenseQueryWrapper>
-      </CardContent>
-    </Card>
+              </li>
+            ))}
+          {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
+            <li className="flex basis-full flex-col">
+              <InfiniteQueryFooter
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                fetchNextPage={fetchNextPage}
+              />
+            </li>
+          )}
+        </>
+      )}
+    </SuspenseInfiniteQuery>
   )
 }
 
-const resultLabel = (result: OralSessionQuestionResult) =>
-  result.selfAssessment === null
-    ? result.isWithdrawn
-      ? 'pytanie wycofane'
-      : 'bez samooceny'
-    : selfAssessmentLevels[result.selfAssessment].label
+const resultLabel = ({ selfAssessment, isWithdrawn }: OralSessionQuestionResult) =>
+  Match.value(selfAssessment).pipe(
+    Match.when(Match.null, () => (isWithdrawn ? 'pytanie wycofane' : 'bez samooceny')),
+    Match.orElse(value => selfAssessmentLevels[value].label),
+  )
 
 type QuestionResultLinkProps = {
   sessionId: OralStudySessionId
@@ -115,13 +121,9 @@ const QuestionResultLink: React.FC<QuestionResultLinkProps> = ({ sessionId, resu
   </Link>
 )
 
-const QuestionResultsSkeleton = () => (
-  <div className="flex flex-wrap gap-3">
-    {Array.from({ length: 10 }, (_, index) => (
-      <Skeleton
-        key={index}
-        className="size-10 rounded-full"
-      />
-    ))}
-  </div>
-)
+const QuestionResultsSkeleton = () =>
+  Array.from({ length: 10 }, (_, index) => (
+    <li key={index}>
+      <Skeleton className="size-10 rounded-full" />
+    </li>
+  ))

@@ -14,6 +14,7 @@ const answerOptionVariants = tv({
         'border-primary/10 bg-primary/2 data-checked:border-primary/30 data-checked:bg-primary/10 not-data-disabled:cursor-pointer',
       primary: 'border-primary/30 bg-primary/5',
       correct: 'border-success/30 bg-success/5',
+      missed: 'border-success/20 bg-success/2',
       incorrect: 'border-destructive/30 bg-destructive/5',
     },
   },
@@ -27,6 +28,7 @@ const answerOptionIndicatorStyles = cn(
   'group-[[data-tone=saved][data-checked]]/answer-option:bg-primary group-[[data-tone=saved][data-checked]]/answer-option:text-primary-foreground',
   'group-data-[tone=primary]/answer-option:bg-primary group-data-[tone=primary]/answer-option:text-primary-foreground',
   'group-data-[tone=correct]/answer-option:bg-success group-data-[tone=correct]/answer-option:text-success-foreground',
+  'group-data-[tone=missed]/answer-option:bg-success/15 group-data-[tone=missed]/answer-option:text-success',
   'group-data-[tone=incorrect]/answer-option:bg-destructive group-data-[tone=incorrect]/answer-option:text-destructive-foreground',
 )
 

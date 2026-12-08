@@ -7,20 +7,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@inzpro/ui/components/card'
-import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
+import { ItemGroup } from '@inzpro/ui/components/item'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { CircleSlash } from 'lucide-react'
 import type React from 'react'
+import { cx } from 'tailwind-variants'
+import { SessionResultRow } from '~platform/features/learningSession/components/SessionResultRow'
 import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
 import { selfAssessmentLevels } from '../utils'
+
+const resultRowsClassName = 'gap-5 @xl/oral-result:flex-row @xl/oral-result:*:flex-1'
 
 type OralSessionResultCardProps = { summary: OralStudySessionSummary }
 
@@ -28,7 +26,7 @@ export const OralSessionResultCard: React.FC<OralSessionResultCardProps> = ({ su
   const { result, progress } = summary
 
   return (
-    <Card>
+    <Card className="@container/oral-result">
       <CardHeader>
         <CardTitle>
           <h2>Twoja samoocena</h2>
@@ -37,32 +35,29 @@ export const OralSessionResultCard: React.FC<OralSessionResultCardProps> = ({ su
           {summary.category?.name ?? 'Wszystkie kategorie'}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <p className="mb-6 font-medium">
+      <CardContent className="flex flex-col gap-6">
+        <p className="font-medium">
           Zdobyte cegiełki: <BricksAmount amount={result.earnedXp} />
         </p>
-        <ItemGroup>
+        <ItemGroup className={resultRowsClassName}>
           {oralSelfAssessmentValues.map(value => {
             const { Icon, iconClassName, label } = selfAssessmentLevels[value]
 
             return (
-              <ResultRow
+              <SessionResultRow
                 key={value}
                 icon={<Icon />}
                 iconClassName={iconClassName}
                 label={label}
-                value={result[value]}
-                total={progress.total}
+                value={`${result[value]} z ${progress.total}`}
               />
             )
           })}
           {progress.skipped > 0 && (
-            <ResultRow
+            <SessionResultRow
               icon={<CircleSlash />}
-              iconClassName="bg-muted text-muted-foreground"
               label="Wycofane pytania"
-              value={progress.skipped}
-              total={progress.total}
+              value={`${progress.skipped} z ${progress.total}`}
             />
           )}
         </ItemGroup>
@@ -71,25 +66,43 @@ export const OralSessionResultCard: React.FC<OralSessionResultCardProps> = ({ su
   )
 }
 
-type ResultRowProps = {
-  icon: React.ReactNode
-  iconClassName: string
-  label: string
-  value: number
-  total: number
-}
-
-const ResultRow: React.FC<ResultRowProps> = ({ icon, iconClassName, label, value, total }) => (
-  <Item
-    role="listitem"
-    className="p-0"
-  >
-    <ItemMedia>
-      <IconWrapper className={iconClassName}>{icon}</IconWrapper>
-    </ItemMedia>
-    <ItemContent className="gap-1">
-      <ItemDescription>{label}</ItemDescription>
-      <ItemTitle className="text-base font-normal">{`${value} z ${total}`}</ItemTitle>
-    </ItemContent>
-  </Item>
+export const OralSessionResultCardSkeleton = () => (
+  <Card className="@container/oral-result">
+    <CardHeader>
+      <TextSkeleton
+        size="base"
+        className="w-36"
+      />
+      <TextSkeleton
+        size="sm"
+        className="max-w-80"
+      />
+    </CardHeader>
+    <CardContent className="flex flex-col gap-6">
+      <TextSkeleton
+        size="base"
+        className="w-44"
+      />
+      <div className={cx('flex flex-col', resultRowsClassName)}>
+        {oralSelfAssessmentValues.map(value => (
+          <div
+            key={value}
+            className="flex items-center gap-3.5"
+          >
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <div className="flex flex-col gap-1">
+              <TextSkeleton
+                size="sm"
+                className="w-16"
+              />
+              <TextSkeleton
+                size="base"
+                className="w-12"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </CardContent>
+  </Card>
 )

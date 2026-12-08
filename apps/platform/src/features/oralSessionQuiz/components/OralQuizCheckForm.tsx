@@ -6,9 +6,6 @@ import {
   allowsSeveralOptions,
   OralKnowledgeCheckOptionId,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
-import { knowledgeCheckRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
-import { quizLocation } from '@inzpro/domain/modules/submissions/question-report'
-import { Alert, AlertTitle } from '@inzpro/ui/components/alert'
 import {
   AnswerCheckboxOption,
   AnswerOption,
@@ -22,15 +19,13 @@ import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
-import { CheckIcon, CircleDashed, Flag, LoaderCircle, XIcon } from 'lucide-react'
+import { CheckIcon, LoaderCircle, XIcon } from 'lucide-react'
 import type React from 'react'
 import {
   SessionAnswerExplanation,
-  SessionAnswerExplanationActions,
   SessionAnswerExplanationContent,
 } from '~platform/features/learningSession/components/SessionAnswerExplanation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 
 import { useAnswerOralQuizCheck } from '../hooks/useAnswerOralQuizCheck'
 
@@ -42,31 +37,22 @@ const selectionSchema = Schema.Struct({
 
 type SelectionSchema = typeof selectionSchema.Encoded
 
-type OptionFeedback = 'none' | 'correct' | 'missed' | 'wrong'
-
-const optionFeedback = (
+const optionTone = (
   optionId: OralKnowledgeCheckOptionId,
   check: OralQuizCheck,
-): OptionFeedback => {
+): AnswerOptionTone => {
   if (check.result === null) {
-    return 'none'
+    return 'neutral'
   }
 
   const isSelected = check.result.selectedOptionIds.includes(optionId)
 
   if (check.result.correctOptionIds.includes(optionId)) {
-    return isSelected ? 'correct' : 'missed'
+    return isSelected || !allowsSeveralOptions(check.format) ? 'correct' : 'missed'
   }
 
-  return isSelected ? 'wrong' : 'none'
+  return isSelected ? 'incorrect' : 'neutral'
 }
-
-const feedbackTone = (feedback: OptionFeedback): AnswerOptionTone =>
-  Match.value(feedback).pipe(
-    Match.when('wrong', () => 'incorrect' as const),
-    Match.when('none', () => 'neutral' as const),
-    Match.orElse(() => 'correct' as const),
-  )
 
 const optionLetter = (index: number) => String.fromCharCode(65 + index)
 
@@ -107,23 +93,22 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
   const selectionLabelId = `oral-quiz-check-${check.position}-label`
 
   const options = check.options.map((option, index) => {
-    const feedback = optionFeedback(option.id, check)
+    const tone = optionTone(option.id, check)
 
     return (
       <OralQuizOption
         key={option.id}
         severalOptions={severalOptions}
         value={option.id}
-        tone={feedbackTone(feedback)}
-        indicator={Match.value(feedback).pipe(
+        tone={tone}
+        indicator={Match.value(tone).pipe(
           Match.when('correct', () => <CheckIcon aria-hidden />),
-          Match.when('missed', () => <CircleDashed aria-hidden />),
-          Match.when('wrong', () => <XIcon aria-hidden />),
+          Match.when('incorrect', () => <XIcon aria-hidden />),
           Match.orElse(() => optionLetter(index)),
         )}
       >
         {option.text}
-        {feedback === 'missed' && (
+        {tone === 'missed' && (
           <span className="text-muted-foreground block text-xs">Pominięta poprawna odpowiedź</span>
         )}
       </OralQuizOption>
@@ -181,41 +166,14 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
       </form.Field>
 
       {check.result !== null && (
-        <>
-          <Alert variant={check.result.isCorrect ? 'default' : 'destructive'}>
-            <AlertTitle>
-              {check.result.isCorrect ? 'Dobra odpowiedź' : 'Niepoprawna odpowiedź'}
-            </AlertTitle>
-          </Alert>
-          <SessionAnswerExplanation>
-            <SessionAnswerExplanationContent explanation={check.result.explanation} />
-            <SessionAnswerExplanationActions>
-              <QuestionReportDialog
-                trigger={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                  >
-                    <Flag />
-                    Zgłoś błąd
-                  </Button>
-                }
-                target={{
-                  kind: knowledgeCheckRevision,
-                  revisionId: check.result.knowledgeCheckRevisionId,
-                }}
-                location={quizLocation}
-                locationId={quiz.id}
-              />
-            </SessionAnswerExplanationActions>
-          </SessionAnswerExplanation>
-        </>
+        <SessionAnswerExplanation>
+          <SessionAnswerExplanationContent explanation={check.result.explanation} />
+        </SessionAnswerExplanation>
       )}
 
       {!isChecked && (
         <Button
           type="submit"
-          className="self-start"
           disabled={answer.isPending}
         >
           {answer.isPending && <LoaderCircle className="animate-spin" />}

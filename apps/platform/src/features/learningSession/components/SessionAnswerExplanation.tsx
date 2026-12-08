@@ -9,11 +9,10 @@ import {
   CollapsibleTrigger,
 } from '@inzpro/ui/components/collapsible'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
-import { Item, ItemActions, ItemContent, ItemMedia } from '@inzpro/ui/components/item'
+import { Item, ItemContent, ItemMedia } from '@inzpro/ui/components/item'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { ChevronDown, Lightbulb } from 'lucide-react'
 import type React from 'react'
-import { cn } from 'tailwind-variants'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 
 export const SessionAnswerExplanation: React.FC<React.ComponentProps<typeof Item>> = ({
@@ -44,15 +43,6 @@ export const SessionAnswerExplanationContent: React.FC<SessionAnswerExplanationC
       assets={explanation.assets}
     />
   </ItemContent>
-)
-
-export const SessionAnswerExplanationActions: React.FC<
-  React.ComponentProps<typeof ItemActions>
-> = ({ className, ...props }) => (
-  <ItemActions
-    className={cn('basis-full justify-end', className)}
-    {...props}
-  />
 )
 
 type SessionAnswerExplanationMoreProps = { references: ReadonlyArray<QuestionReference> }

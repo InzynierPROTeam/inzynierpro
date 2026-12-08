@@ -20,7 +20,6 @@ import { Link } from '@tanstack/react-router'
 import { FileQuestionMark } from 'lucide-react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { SessionResultCardSkeleton } from '~platform/features/learningSession/components/SessionResultCard'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { OralSessionQuizCard } from '~platform/features/oralSessionQuiz/components/OralSessionQuizCard'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -28,9 +27,28 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { oralSessionSummaryRouteApi } from '../utils'
 import { OralSessionNextStepCard } from './OralSessionNextStepCard'
 import { OralSessionQuestionsCard } from './OralSessionQuestionsCard'
-import { OralSessionResultCard } from './OralSessionResultCard'
+import { OralSessionResultCard, OralSessionResultCardSkeleton } from './OralSessionResultCard'
 
-export const OralSessionSummarySection = () => {
+export const OralSessionSummarySection = () => (
+  <section className="app-layout-section @container gap-8">
+    <div className="flex flex-col gap-3">
+      <BackLink fallback={{ to: '/ustny' }} />
+      <SectionHeader>
+        <SectionHeaderContent>
+          <SectionHeaderTitle render={<h1 />}>Podsumowanie sesji</SectionHeaderTitle>
+          <SectionHeaderDescription>
+            Zobacz, jak oceniłeś swoje odpowiedzi w tej sesji nauki ustnej.
+          </SectionHeaderDescription>
+        </SectionHeaderContent>
+      </SectionHeader>
+    </div>
+    <SuspenseQueryWrapper fallback={<OralSessionResultCardSkeleton />}>
+      <OralSessionSummaryContent />
+    </SuspenseQueryWrapper>
+  </section>
+)
+
+const OralSessionSummaryContent = () => {
   const {
     selectedPath,
     session: { user },
@@ -39,37 +57,22 @@ export const OralSessionSummarySection = () => {
   const { sessionId } = oralSessionSummaryRouteApi.useParams()
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <div className="flex flex-col gap-3">
-        <BackLink fallback={{ to: '/ustny' }} />
-        <SectionHeader>
-          <SectionHeaderContent>
-            <SectionHeaderTitle render={<h1 />}>Podsumowanie sesji</SectionHeaderTitle>
-            <SectionHeaderDescription>
-              Zobacz, jak oceniłeś swoje odpowiedzi w tej sesji nauki ustnej.
-            </SectionHeaderDescription>
-          </SectionHeaderContent>
-        </SectionHeader>
-      </div>
-      <SuspenseQueryWrapper fallback={<SessionResultCardSkeleton />}>
-        <SuspenseQuery
-          options={oralSessionSummaryQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, sessionId },
-          })}
-          isDataEmpty={summary => summary === null}
-          noDataFallback={<MissingOralSessionSummary />}
-        >
-          {summary => (
-            <>
-              <OralSessionResultCard summary={summary} />
-              <OralSessionQuestionsCard sessionId={summary.id} />
-              <OralSessionQuizCard />
-              <OralSessionNextStepCard />
-            </>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+    <SuspenseQuery
+      options={oralSessionSummaryQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id, sessionId },
+      })}
+      isDataEmpty={summary => summary === null}
+      noDataFallback={<MissingOralSessionSummary />}
+    >
+      {summary => (
+        <>
+          <OralSessionResultCard summary={summary} />
+          <OralSessionQuestionsCard />
+          <OralSessionQuizCard />
+          <OralSessionNextStepCard />
+        </>
+      )}
+    </SuspenseQuery>
   )
 }
 
