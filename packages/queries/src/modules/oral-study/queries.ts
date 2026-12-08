@@ -11,6 +11,8 @@ import {
   type GetOralReviewSessionRequest,
   getOralCategory,
   type GetOralCategoryRequest,
+  getOralCategoryQuestions,
+  type GetOralCategoryQuestionsRequest,
   getOralMaterials,
   type GetOralMaterialsRequest,
   getOralSessionPreview,
@@ -65,6 +67,18 @@ export const oralCategoryQueryOptions = (
   req: GetOralCategoryRequest,
 ) =>
   effectQueryOptions(oralStudyKeys.getOralCategory(userId, req), getOralCategory(req), httpClient)
+
+export const oralCategoryQuestionsInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetOralCategoryQuestionsRequest,
+) =>
+  effectInfiniteQueryOptions(
+    oralStudyKeys.getOralCategoryQuestionsInfinite(userId, req),
+    cursor => getOralCategoryQuestions({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
+  )
 
 export const oralSessionPreviewQueryOptions = (
   httpClient: HttpClient.HttpClient,

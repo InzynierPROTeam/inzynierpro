@@ -1,5 +1,6 @@
 import type {
   GetDocumentRequest,
+  GetDocumentQuestionsRequest,
   GetDocumentsRequest,
   GetSessionPreviewRequest,
   GetLatestSessionRequest,
@@ -44,6 +45,8 @@ export const writtenStudyKeys = {
       'getDocument',
       req,
     ] as const,
+  getDocumentQuestionsInfinite: (userId: UserId, req: GetDocumentQuestionsRequest) =>
+    [...writtenStudyKeys.questions(userId), 'getDocumentQuestionsInfinite', req] as const,
   getSessionPreview: (userId: UserId, req: GetSessionPreviewRequest) =>
     [
       ...writtenStudyKeys.progress(userId, req.params.qualificationPathId),

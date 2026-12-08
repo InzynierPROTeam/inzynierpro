@@ -1,6 +1,7 @@
 import type {
   GetDocumentsEndpoint,
   GetDocumentEndpoint,
+  GetDocumentQuestionsEndpoint,
   GetSessionPreviewEndpoint,
   StartSessionEndpoint,
   GetDailyPlanEndpoint,
@@ -57,6 +58,15 @@ export type GetDocumentRequest = InferEndpointRequest<typeof GetDocumentEndpoint
 export type GetDocumentRes = Effect.Success<ReturnType<typeof getDocument>>
 
 export type GetDocumentError = Effect.Error<ReturnType<typeof getDocument>>
+
+export const getDocumentQuestions = (req: GetDocumentQuestionsRequest) =>
+  apiAction(api => api.Study.GetDocumentQuestions(req))
+
+export type GetDocumentQuestionsRequest = InferEndpointRequest<typeof GetDocumentQuestionsEndpoint>
+
+export type GetDocumentQuestionsRes = Effect.Success<ReturnType<typeof getDocumentQuestions>>
+
+export type GetDocumentQuestionsError = Effect.Error<ReturnType<typeof getDocumentQuestions>>
 
 export const startSession = (req: StartSessionRequest) =>
   apiAction(api => api.Study.StartSession(req))

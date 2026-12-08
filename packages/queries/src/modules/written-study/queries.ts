@@ -2,6 +2,8 @@ import {
   getDocuments,
   getDocument,
   type GetDocumentRequest,
+  getDocumentQuestions,
+  type GetDocumentQuestionsRequest,
   type GetDocumentsRequest,
   getSessionPreview,
   type GetSessionPreviewRequest,
@@ -71,6 +73,18 @@ export const documentQueryOptions = (
   userId: UserId,
   req: GetDocumentRequest,
 ) => effectQueryOptions(writtenStudyKeys.getDocument(userId, req), getDocument(req), httpClient)
+
+export const documentQuestionsInfiniteQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetDocumentQuestionsRequest,
+) =>
+  effectInfiniteQueryOptions(
+    writtenStudyKeys.getDocumentQuestionsInfinite(userId, req),
+    cursor => getDocumentQuestions({ ...req, query: { ...req.query, cursor } }),
+    httpClient,
+    req.query.cursor,
+  )
 
 export const latestSessionQueryOptions = (
   httpClient: HttpClient.HttpClient,

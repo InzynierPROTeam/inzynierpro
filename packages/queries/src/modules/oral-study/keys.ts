@@ -8,6 +8,7 @@ import type {
   GetOralReviewPreviewRequest,
   GetOralReviewSessionRequest,
   GetOralCategoryRequest,
+  GetOralCategoryQuestionsRequest,
   GetOralMaterialsRequest,
   GetOralSessionPreviewRequest,
   GetLatestOralSessionRequest,
@@ -68,6 +69,8 @@ export const oralStudyKeys = {
       'getOralMaterials',
       req,
     ] as const,
+  getOralCategoryQuestionsInfinite: (userId: UserId, req: GetOralCategoryQuestionsRequest) =>
+    [...oralStudyKeys.oralQuestions(userId), 'getOralCategoryQuestionsInfinite', req] as const,
   getOralCategory: (userId: UserId, req: GetOralCategoryRequest) =>
     [
       ...oralStudyKeys.oralProgress(userId, req.params.qualificationPathId),
