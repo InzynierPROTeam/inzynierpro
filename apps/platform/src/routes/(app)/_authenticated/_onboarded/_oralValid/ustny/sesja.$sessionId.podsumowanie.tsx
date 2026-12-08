@@ -1,4 +1,5 @@
 import {
+  oralQuizChecksInfiniteQueryOptions,
   oralSessionNextStepQueryOptions,
   oralSessionQuizQueryOptions,
   oralSessionResultsInfiniteQueryOptions,
@@ -30,9 +31,20 @@ export const Route = createFileRoute(
           params: sessionParams,
         }),
       ),
-      queryClient.query(
-        oralSessionQuizQueryOptions(apiHttpClient, session.user.id, { params: sessionParams }),
-      ),
+      queryClient
+        .query(
+          oralSessionQuizQueryOptions(apiHttpClient, session.user.id, { params: sessionParams }),
+        )
+        .then(state =>
+          state === null || state.quiz === null
+            ? undefined
+            : queryClient.infiniteQuery(
+                oralQuizChecksInfiniteQueryOptions(apiHttpClient, session.user.id, {
+                  params: { qualificationPathId: selectedPath.id, sessionId: state.quiz.sessionId },
+                  query: {},
+                }),
+              ),
+        ),
       queryClient.infiniteQuery(
         oralSessionResultsInfiniteQueryOptions(apiHttpClient, session.user.id, {
           params: sessionParams,

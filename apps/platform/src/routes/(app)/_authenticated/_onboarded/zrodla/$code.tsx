@@ -5,6 +5,7 @@ import {
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   documentPdfQueryOptions,
+  documentQuestionCountsQueryOptions,
   documentSectionsQueryOptions,
   referenceDocumentQueryOptions,
 } from '@inzpro/queries/modules/learning-content/queries'
@@ -28,9 +29,12 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/zrodla/$c
       .query(referenceDocumentQueryOptions(apiHttpClient, session.user.id, req))
       .then(({ document }) => {
         if (document.edition.availability === fullContentAvailability) {
-          return queryClient
-            .query(documentSectionsQueryOptions(apiHttpClient, session.user.id, req))
-            .then(constVoid)
+          return Promise.all([
+            queryClient.query(documentSectionsQueryOptions(apiHttpClient, session.user.id, req)),
+            queryClient.query(
+              documentQuestionCountsQueryOptions(apiHttpClient, session.user.id, req),
+            ),
+          ]).then(constVoid)
         }
 
         if (document.edition.availability === pdfOnlyAvailability) {

@@ -3,6 +3,8 @@ import {
   documentQueryOptions,
   documentQuestionsInfiniteQueryOptions,
   latestSessionQueryOptions,
+  reviewPreviewQueryOptions,
+  reviewSessionQueryOptions,
 } from '@inzpro/queries/modules/written-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -18,6 +20,11 @@ export const Route = createFileRoute(
     parse: params => ({ id: Schema.decodeSync(ReferenceDocumentId)(params.id) }),
   },
   loader: ({ context: { queryClient, session, selectedPath }, params }) => {
+    const reviewReq = {
+      params: { qualificationPathId: selectedPath.id },
+      query: { documentId: params.id },
+    }
+
     void Promise.all([
       queryClient.query(
         documentQueryOptions(apiHttpClient, session.user.id, {
@@ -30,6 +37,8 @@ export const Route = createFileRoute(
           query: { documentId: params.id },
         }),
       ),
+      queryClient.query(reviewSessionQueryOptions(apiHttpClient, session.user.id, reviewReq)),
+      queryClient.query(reviewPreviewQueryOptions(apiHttpClient, session.user.id, reviewReq)),
       queryClient.infiniteQuery(
         documentQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id, documentId: params.id },

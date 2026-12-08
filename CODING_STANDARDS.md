@@ -35,6 +35,8 @@ Boundaries go as low as they can. A query or mutation hook runs in the lowest co
 
 Derive values from query data in the query's `select`, so the render and `isDataEmpty` read the same result instead of checking the data twice.
 
+A route loader prefetches every query its page renders on entry, with the exact request the component uses, following [Loading data](docs/platform.md#loading-data). Adding a query component to a page, including a shared tile, adds its options to that page's loader; a query whose request depends on another result is chained after it. Queries rendered only after interaction, such as in a dialog, popover or sheet, stay out of the loader.
+
 ## Forms
 
 Forms use TanStack `useForm` with `revalidateLogic()` and an Effect schema through `Schema.toStandardSchemaV1`, as in `features/auth/components/SignInForm.tsx`. Field state lives in the form, not in `useState`. Failed submissions surface through `toast.promise`; auth failures use `getAuthErrorMessage` from `@inzpro/auth-client/error`.

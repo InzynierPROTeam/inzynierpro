@@ -4,6 +4,7 @@ import {
 } from '@inzpro/queries/modules/mock-exams/queries'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Schema } from 'effect'
+import { constVoid } from 'effect/Function'
 import { seo } from '~platform/config/app'
 import { AttemptPage } from '~platform/features/mockExam/AttemptPage'
 import { AttemptQuestionRouteParams } from '~platform/features/mockExam/validation'
@@ -39,11 +40,13 @@ export const Route = createFileRoute(
     }
 
     if (attempt?.status !== 'paused') {
-      await queryClient.query(
-        attemptQuestionQueryOptions(apiHttpClient, session.user.id, {
-          params: { ...attemptParams, position: params.questionNumber },
-        }),
-      )
+      void queryClient
+        .query(
+          attemptQuestionQueryOptions(apiHttpClient, session.user.id, {
+            params: { ...attemptParams, position: params.questionNumber },
+          }),
+        )
+        .catch(constVoid)
     }
   },
   component: AttemptPage,

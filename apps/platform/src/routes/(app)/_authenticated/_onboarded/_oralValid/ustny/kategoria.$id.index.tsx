@@ -3,6 +3,8 @@ import {
   latestOralSessionQueryOptions,
   oralCategoryQueryOptions,
   oralCategoryQuestionsInfiniteQueryOptions,
+  oralReviewPreviewQueryOptions,
+  oralReviewSessionQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -18,6 +20,11 @@ export const Route = createFileRoute(
     parse: params => ({ id: Schema.decodeSync(OralQuestionCategoryId)(params.id) }),
   },
   loader: ({ context: { queryClient, session, selectedPath }, params }) => {
+    const reviewReq = {
+      params: { qualificationPathId: selectedPath.id },
+      query: { categoryId: params.id },
+    }
+
     void Promise.all([
       queryClient.query(
         oralCategoryQueryOptions(apiHttpClient, session.user.id, {
@@ -30,6 +37,8 @@ export const Route = createFileRoute(
           query: { categoryId: params.id },
         }),
       ),
+      queryClient.query(oralReviewSessionQueryOptions(apiHttpClient, session.user.id, reviewReq)),
+      queryClient.query(oralReviewPreviewQueryOptions(apiHttpClient, session.user.id, reviewReq)),
       queryClient.infiniteQuery(
         oralCategoryQuestionsInfiniteQueryOptions(apiHttpClient, session.user.id, {
           params: { qualificationPathId: selectedPath.id, categoryId: params.id },
