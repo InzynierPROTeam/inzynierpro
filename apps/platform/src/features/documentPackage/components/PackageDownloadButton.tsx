@@ -70,9 +70,8 @@ export const PackageDownloadButton: React.FC<PackageDownloadButtonProps> = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button
-          className="self-start"
           disabled={documents.length === 0 || mutation.isPending}
           onClick={downloadPackage}
         >

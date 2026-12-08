@@ -15,7 +15,7 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/zrodla/pa
       )
       .catch(constVoid)
   },
-  staticData: { backLabel: 'Pakiet PDF' },
+  staticData: { backLabel: 'Ujednolicone akty prawne' },
   component: DocumentPackagePage,
-  head: () => ({ meta: seo({ title: 'Pakiet PDF' }) }),
+  head: () => ({ meta: seo({ title: 'Ujednolicone akty prawne' }) }),
 })

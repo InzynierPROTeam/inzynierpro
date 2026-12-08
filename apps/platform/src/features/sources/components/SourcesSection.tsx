@@ -7,7 +7,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Link } from '@tanstack/react-router'
-import { FileDown } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { ReferenceDocuments } from './ReferenceDocuments'
 
@@ -26,8 +26,11 @@ export const SourcesSection = () => (
           nativeButton={false}
           render={<Link to="/zrodla/pakiet" />}
         >
-          <FileDown aria-hidden="true" />
-          Pobierz pakiet PDF
+          Ujednolicone akty prawne
+          <ChevronRight
+            aria-hidden="true"
+            data-icon="inline-end"
+          />
         </Button>
       </SectionHeaderActions>
     </SectionHeader>

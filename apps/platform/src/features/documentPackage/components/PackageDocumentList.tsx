@@ -1,7 +1,6 @@
 import type { DocumentPackageCandidate } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { includedInPackage } from '@inzpro/domain/modules/learning-content/document-package'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Badge } from '@inzpro/ui/components/badge'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import {
   Item,
@@ -9,7 +8,6 @@ import {
   ItemDescription,
   ItemGroup,
   ItemMedia,
-  ItemTitle,
 } from '@inzpro/ui/components/item'
 import type React from 'react'
 import { useId } from 'react'
@@ -17,6 +15,7 @@ import { cx } from 'tailwind-variants'
 import { documentKindGroupLabel } from '~platform/features/sources/utils'
 
 import { candidatesByKind, type PackageSelection, unavailabilityReason } from '../utils'
+import { PackageDocumentTitle } from './PackageDocumentTitle'
 
 type PackageDocumentListProps = {
   candidates: ReadonlyArray<DocumentPackageCandidate>
@@ -55,12 +54,12 @@ const PackageDocumentGroup: React.FC<PackageDocumentGroupProps> = ({ label, chil
 
   return (
     <div className="flex flex-col gap-3">
-      <h3
+      <h2
         id={labelId}
         className="text-muted-foreground text-sm font-semibold"
       >
         {label}
-      </h3>
+      </h2>
       <ItemGroup aria-labelledby={labelId}>{children}</ItemGroup>
     </div>
   )
@@ -89,7 +88,7 @@ const PackageDocumentItem: React.FC<PackageDocumentItemProps> = ({
       role="listitem"
       className={cx('items-start', !included && 'opacity-70')}
     >
-      <ItemMedia className="pt-0.5">
+      <ItemMedia className="h-lh self-start leading-snug">
         <Checkbox
           aria-labelledby={titleId}
           aria-describedby={included ? undefined : reasonId}
@@ -99,13 +98,11 @@ const PackageDocumentItem: React.FC<PackageDocumentItemProps> = ({
         />
       </ItemMedia>
       <ItemContent className="gap-1.5">
-        <Badge variant="outline-primary">{candidate.abbreviation}</Badge>
-        <ItemTitle
+        <PackageDocumentTitle
           id={titleId}
+          document={candidate}
           className="line-clamp-none"
-        >
-          {candidate.title}
-        </ItemTitle>
+        />
         <ItemDescription className="line-clamp-none">
           {candidate.editionLabel}
           {pdf !== null && ` · Liczba stron: ${pdf.pageCount}`}

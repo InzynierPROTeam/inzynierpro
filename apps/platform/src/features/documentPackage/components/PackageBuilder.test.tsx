@@ -167,9 +167,9 @@ const checkbox = (abbreviation: string) =>
 const packageOrder = () =>
   [
     ...container.querySelectorAll(
-      'ol[aria-label="Kolejność dokumentów w pakiecie"] [data-slot=badge]',
+      'ol[aria-label="Kolejność dokumentów w pakiecie"] button[aria-label^="Przesuń wyżej: "]',
     ),
-  ].map(badge => badge.textContent)
+  ].map(moveUp => moveUp.getAttribute('aria-label')?.replace('Przesuń wyżej: ', ''))
 
 const button = (name: string) =>
   [...container.querySelectorAll('button')].find(

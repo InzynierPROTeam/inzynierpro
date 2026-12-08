@@ -14,9 +14,10 @@ export const DocumentPackageSection = () => (
       <BackLink fallback={{ to: '/zrodla' }} />
       <SectionHeader>
         <SectionHeaderContent>
-          <SectionHeaderTitle render={<h1 />}>Pakiet PDF</SectionHeaderTitle>
+          <SectionHeaderTitle render={<h1 />}>Ujednolicone akty prawne</SectionHeaderTitle>
           <SectionHeaderDescription>
-            Wybierz dokumenty swojej ścieżki i ich kolejność, a pobierzesz je jako jeden plik PDF.
+            Pobierz ujednolicone teksty aktów prawnych ze swojej ścieżki w jednym pliku PDF, gotowym
+            do wygodnego wydruku.
           </SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>

@@ -1,6 +1,7 @@
 import type { DocumentPackageCandidate } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { effectQueryOptions } from '@inzpro/queries/lib/effect-query-options'
 import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate, getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
 import { ClientOnly } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
@@ -26,8 +27,8 @@ export const PackageSummary: React.FC<PackageSummaryProps> = ({ documents }) => 
   }
 
   return (
-    <ClientOnly fallback={<p className="text-sm">Obliczanie liczby stron…</p>}>
-      <SuspenseQueryWrapper fallback={<p className="text-sm">Obliczanie liczby stron…</p>}>
+    <ClientOnly fallback={<PackageSummarySkeleton />}>
+      <SuspenseQueryWrapper fallback={<PackageSummarySkeleton />}>
         <SuspenseQuery
           options={effectQueryOptions(
             ['document-package', user.id, selectedPath.id, documents, details],
@@ -62,3 +63,10 @@ export const PackageSummary: React.FC<PackageSummaryProps> = ({ documents }) => 
     </ClientOnly>
   )
 }
+
+export const PackageSummarySkeleton = () => (
+  <TextSkeleton
+    size="sm"
+    className="w-52"
+  />
+)

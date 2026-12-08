@@ -200,8 +200,10 @@ test('the PDF package selects the downloadable documents, keeps a reordering aft
   onboarded: { page },
 }) => {
   await page.goto('/zrodla')
-  await page.getByRole('button', { name: 'Pobierz pakiet PDF' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Pakiet PDF' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ujednolicone akty prawne' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Ujednolicone akty prawne' }),
+  ).toBeVisible()
 
   await expect(page.getByRole('checkbox', { name: /Prawo budowlane/ })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: /samorządach zawodowych/ })).toBeChecked()
