@@ -88,38 +88,38 @@ const OralStudyPreview = () => {
 
   return (
     <SuspenseQuery
-      options={oralSessionPreviewQueryOptions(apiHttpClient, user.id, {
-        params: { qualificationPathId: selectedPath.id },
-        query: {
-          categoryId: search.kategoria,
-          fromCategoryId: search['obecna-kategoria'],
-          questionScope,
-        },
-      })}
-      isDataEmpty={preview => preview === null}
+      options={{
+        ...latestOralSessionQueryOptions(apiHttpClient, user.id, {
+          params: { qualificationPathId: selectedPath.id },
+          query: { categoryId: search.kategoria },
+        }),
+        select: activeSessionOf,
+      }}
+      isDataEmpty={session => session === null}
       noDataFallback={
-        questionScope === reportedInMyChamberOralQuestionScope ? (
-          <NoReportedQuestions />
-        ) : (
-          <NoOralStudyPreview />
-        )
+        <SuspenseQuery
+          options={oralSessionPreviewQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id },
+            query: {
+              categoryId: search.kategoria,
+              fromCategoryId: search['obecna-kategoria'],
+              questionScope,
+            },
+          })}
+          isDataEmpty={preview => preview === null}
+          noDataFallback={
+            questionScope === reportedInMyChamberOralQuestionScope ? (
+              <NoReportedQuestions />
+            ) : (
+              <NoOralStudyPreview />
+            )
+          }
+        >
+          {preview => <OralStudyPreviewDetails preview={preview} />}
+        </SuspenseQuery>
       }
     >
-      {preview => (
-        <SuspenseQuery
-          options={{
-            ...latestOralSessionQueryOptions(apiHttpClient, user.id, {
-              params: { qualificationPathId: selectedPath.id },
-              query: { categoryId: preview.category.id },
-            }),
-            select: activeSessionOf,
-          }}
-          isDataEmpty={session => session === null}
-          noDataFallback={<OralStudyPreviewDetails preview={preview} />}
-        >
-          {session => <ActiveOralSession session={session} />}
-        </SuspenseQuery>
-      )}
+      {session => <ActiveOralSession session={session} />}
     </SuspenseQuery>
   )
 }

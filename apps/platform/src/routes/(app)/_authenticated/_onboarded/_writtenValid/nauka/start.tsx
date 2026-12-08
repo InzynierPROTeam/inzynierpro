@@ -17,23 +17,18 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenV
     fromDocumentId: search['obecny-akt-prawny'],
   }),
   loader: ({ context: { queryClient, session, selectedPath }, deps }) => {
+    const params = { qualificationPathId: selectedPath.id }
+
     void queryClient
       .query(
-        sessionPreviewQueryOptions(apiHttpClient, session.user.id, {
-          params: { qualificationPathId: selectedPath.id },
-          query: deps,
+        latestSessionQueryOptions(apiHttpClient, session.user.id, {
+          params,
+          query: { documentId: deps.documentId },
         }),
       )
-      .then(preview =>
-        preview === null
-          ? undefined
-          : queryClient.query(
-              latestSessionQueryOptions(apiHttpClient, session.user.id, {
-                params: { qualificationPathId: selectedPath.id },
-                query: { documentId: preview.document.id },
-              }),
-            ),
-      )
+      .catch(constVoid)
+    void queryClient
+      .query(sessionPreviewQueryOptions(apiHttpClient, session.user.id, { params, query: deps }))
       .catch(constVoid)
   },
   staticData: { backLabel: 'Sesja nauki' },

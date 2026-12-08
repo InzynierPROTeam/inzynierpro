@@ -18,10 +18,20 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_oralVali
     fromCategoryId: search['obecna-kategoria'],
   }),
   loader: ({ context: { queryClient, session, selectedPath }, deps }) => {
+    const params = { qualificationPathId: selectedPath.id }
+
+    void queryClient
+      .query(
+        latestOralSessionQueryOptions(apiHttpClient, session.user.id, {
+          params,
+          query: { categoryId: deps.categoryId },
+        }),
+      )
+      .catch(constVoid)
     void queryClient
       .query(
         oralSessionPreviewQueryOptions(apiHttpClient, session.user.id, {
-          params: { qualificationPathId: selectedPath.id },
+          params,
           query: {
             ...deps,
             questionScope: getOralQuestionScope(
@@ -30,16 +40,6 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_oralVali
             ),
           },
         }),
-      )
-      .then(preview =>
-        preview === null
-          ? undefined
-          : queryClient.query(
-              latestOralSessionQueryOptions(apiHttpClient, session.user.id, {
-                params: { qualificationPathId: selectedPath.id },
-                query: { categoryId: preview.category.id },
-              }),
-            ),
       )
       .catch(constVoid)
   },

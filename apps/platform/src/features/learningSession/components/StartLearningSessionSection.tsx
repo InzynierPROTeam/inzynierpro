@@ -80,28 +80,31 @@ const StudyPreview = () => {
 
   return (
     <SuspenseQuery
-      options={sessionPreviewQueryOptions(apiHttpClient, user.id, {
-        params: { qualificationPathId: selectedPath.id },
-        query: { documentId: search['akt-prawny'], fromDocumentId: search['obecny-akt-prawny'] },
-      })}
-      isDataEmpty={preview => preview === null}
-      noDataFallback={<NoStudyPreview />}
-    >
-      {preview => (
+      options={{
+        ...latestSessionQueryOptions(apiHttpClient, user.id, {
+          params: { qualificationPathId: selectedPath.id },
+          query: { documentId: search['akt-prawny'] },
+        }),
+        select: activeSessionOf,
+      }}
+      isDataEmpty={session => session === null}
+      noDataFallback={
         <SuspenseQuery
-          options={{
-            ...latestSessionQueryOptions(apiHttpClient, user.id, {
-              params: { qualificationPathId: selectedPath.id },
-              query: { documentId: preview.document.id },
-            }),
-            select: activeSessionOf,
-          }}
-          isDataEmpty={session => session === null}
-          noDataFallback={<StudyPreviewDetails preview={preview} />}
+          options={sessionPreviewQueryOptions(apiHttpClient, user.id, {
+            params: { qualificationPathId: selectedPath.id },
+            query: {
+              documentId: search['akt-prawny'],
+              fromDocumentId: search['obecny-akt-prawny'],
+            },
+          })}
+          isDataEmpty={preview => preview === null}
+          noDataFallback={<NoStudyPreview />}
         >
-          {session => <ActiveStudySession session={session} />}
+          {preview => <StudyPreviewDetails preview={preview} />}
         </SuspenseQuery>
-      )}
+      }
+    >
+      {session => <ActiveStudySession session={session} />}
     </SuspenseQuery>
   )
 }
@@ -121,7 +124,7 @@ const ActiveStudySession: React.FC<ActiveStudySessionProps> = ({ session }) => (
           <h2>Masz trwającą sesję</h2>
         </EmptyTitle>
         <EmptyDescription>
-          Sesja z tej kategorii jest w toku. {continueFromQuestionMessage(session.progress)}
+          Sesja nauki jest w toku. {continueFromQuestionMessage(session.progress)}
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
