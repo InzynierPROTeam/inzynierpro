@@ -23,22 +23,31 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { useOralQuestionScope } from '../hooks/useOralQuestionScope'
 import { oralChamberFilterStore } from '../utils'
 
-type OralChamberFilterProps = { reportedQuestionCount: QuestionCount | null }
+type OralChamberFilterProps = {
+  reportedQuestionCount: QuestionCount | null
+  beforeChange?: () => Promise<void>
+}
 
-export const OralChamberFilter: React.FC<OralChamberFilterProps> = ({ reportedQuestionCount }) => {
+export const OralChamberFilter: React.FC<OralChamberFilterProps> = ({
+  reportedQuestionCount,
+  beforeChange,
+}) => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
   const questionScope = useOralQuestionScope()
   const [isChooserOpen, setIsChooserOpen] = useState(false)
   const labelId = useId()
 
+  const applyFilter = async (enabled: boolean) => {
+    await beforeChange?.()
+    oralChamberFilterStore.set(selectedPath.id, enabled)
+  }
+
   const changeFilter = (enabled: boolean) =>
-    selectedPath.districtChamber === null
-      ? setIsChooserOpen(true)
-      : oralChamberFilterStore.set(selectedPath.id, enabled)
+    selectedPath.districtChamber === null ? setIsChooserOpen(true) : void applyFilter(enabled)
 
   const enableAfterChoosing = () => {
-    oralChamberFilterStore.set(selectedPath.id, true)
     setIsChooserOpen(false)
+    void applyFilter(true)
   }
 
   return (

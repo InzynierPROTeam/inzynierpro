@@ -52,6 +52,7 @@ import { OralChamberFilter } from '~platform/features/oralChamber/components/Ora
 import { useOralQuestionScope } from '~platform/features/oralChamber/hooks/useOralQuestionScope'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+import { usePinOralPreviewCategory } from '../hooks/usePinOralPreviewCategory'
 import { oralSessionPreviewRouteApi } from '../utils'
 import { ContinueOralSessionButton } from './ContinueOralSessionButton'
 import { StartOralSessionButton } from './StartOralSessionButton'
@@ -160,6 +161,8 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
   const search = oralSessionPreviewRouteApi.useSearch()
   const navigate = oralSessionPreviewRouteApi.useNavigate()
 
+  const pinCategory = usePinOralPreviewCategory(preview)
+
   const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
 
   return (
@@ -187,7 +190,10 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
             }
           />
         </SessionDetails>
-        <OralChamberFilter reportedQuestionCount={preview.reportedInMyChamberQuestionCount} />
+        <OralChamberFilter
+          reportedQuestionCount={preview.reportedInMyChamberQuestionCount}
+          beforeChange={pinCategory}
+        />
       </CardContent>
       <SessionPreviewFooter>
         <StartOralSessionButton
