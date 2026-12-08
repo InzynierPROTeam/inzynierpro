@@ -15,15 +15,17 @@ import { Array as Arr, DateTime, Option } from 'effect'
 export type ExamFeedbackDates = {
   readonly writtenAt: DateTime.Utc
   readonly oralExamDate: Option.Option<DateTime.Utc>
-  readonly oralWindowLastDay: Option.Option<DateTime.Utc>
+  readonly oralPlanningAt: DateTime.Utc
 }
 
-const firstDayAfterExam = (part: ExamPart, dates: ExamFeedbackDates): Option.Option<DateTime.Utc> =>
-  part === writtenExamAccess
-    ? Option.some(warsawStartOfDay(dates.writtenAt))
-    : Option.orElse(Option.map(dates.oralExamDate, warsawStartOfDay), () =>
-        Option.map(dates.oralWindowLastDay, lastDay => addWarsawDays(lastDay, 1)),
-      )
+const firstDayAfterOralExam = (dates: ExamFeedbackDates): DateTime.Utc =>
+  Option.match(dates.oralExamDate, {
+    onSome: warsawStartOfDay,
+    onNone: () => addWarsawDays(warsawStartOfDay(dates.oralPlanningAt), 1),
+  })
+
+const firstDayAfterExam = (part: ExamPart, dates: ExamFeedbackDates): DateTime.Utc =>
+  part === writtenExamAccess ? warsawStartOfDay(dates.writtenAt) : firstDayAfterOralExam(dates)
 
 export const examPartsAfterExam = (
   accessScope: ExamAccessScope,
@@ -33,10 +35,7 @@ export const examPartsAfterExam = (
   examPartValues.filter(
     part =>
       includesExamPart(accessScope, part) &&
-      Option.exists(
-        firstDayAfterExam(part, dates),
-        firstDay => !DateTime.isLessThan(warsawStartOfDay(now), firstDay),
-      ),
+      !DateTime.isLessThan(warsawStartOfDay(now), firstDayAfterExam(part, dates)),
   )
 
 export const isLastExamFeedbackStep = (step: ExamFeedbackStep) =>

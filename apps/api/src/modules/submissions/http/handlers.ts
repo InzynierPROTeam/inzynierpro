@@ -12,8 +12,6 @@ import { failLearningContentRead } from '~api/modules/learning-content/http/erro
 import { QuestionContentRevisionReaderLive } from '~api/modules/learning-content/infrastructure/question-content-revision.reader.postgres.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { failQualificationProcessRead } from '~api/modules/qualification-process/http/errors.js'
-import { ProcessScheduleReaderLive } from '~api/modules/qualification-process/infrastructure/process-schedule.reader.postgres.js'
 import { dismissExamFeedback } from '~api/modules/submissions/application/dismiss-exam-feedback.command.js'
 import { getExamFeedback } from '~api/modules/submissions/application/exam-feedback.query.js'
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
@@ -131,7 +129,6 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         Effect.map(parts => ({ parts: parts.map(toExamFeedbackDto) })),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
-          QualificationProcessReadError: failQualificationProcessRead,
           SubmissionsReadError: failSubmissionsRead,
           PathPermissionDenied: () => pathAccessDenied,
         }),
@@ -154,7 +151,6 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         Effect.map(toExamFeedbackDto),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
-          QualificationProcessReadError: failQualificationProcessRead,
           SubmissionsWriteError: failSubmissionsWrite,
           PathPermissionDenied: () => pathAccessDenied,
           ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
@@ -176,7 +172,6 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         Effect.map(toExamFeedbackDto),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
-          QualificationProcessReadError: failQualificationProcessRead,
           SubmissionsWriteError: failSubmissionsWrite,
           PathPermissionDenied: () => pathAccessDenied,
           ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
@@ -188,7 +183,6 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
 export const SubmissionsRequestServices = Layer.mergeAll(
   ExamCalendarReaderLive,
   PreparationReaderLive,
-  ProcessScheduleReaderLive,
   QuestionContentRevisionReaderLive,
   SubmissionsReaderLive,
   SubmissionsRepositoryLive,

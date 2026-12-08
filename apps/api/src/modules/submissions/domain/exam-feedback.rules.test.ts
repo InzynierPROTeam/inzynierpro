@@ -8,7 +8,7 @@ const at = (iso: string) => DateTime.makeUnsafe(iso)
 const writtenOnly: ExamFeedbackDates = {
   writtenAt: at('2026-11-20T08:00:00.000+01:00'),
   oralExamDate: Option.none(),
-  oralWindowLastDay: Option.none(),
+  oralPlanningAt: at('2026-12-04T00:00:00.000+01:00'),
 }
 
 describe('exam parts after the exam', () => {
@@ -24,7 +24,7 @@ describe('exam parts after the exam', () => {
     const dates: ExamFeedbackDates = {
       ...writtenOnly,
       oralExamDate: Option.some(at('2026-12-10T00:00:00.000+01:00')),
-      oralWindowLastDay: Option.some(at('2026-12-31T00:00:00.000+01:00')),
+      oralPlanningAt: at('2026-12-31T00:00:00.000+01:00'),
     }
 
     const afterExam = (now: string) => examPartsAfterExam('oral', dates, at(now))
@@ -33,22 +33,11 @@ describe('exam parts after the exam', () => {
     expect(afterExam('2026-12-10T12:00:00.000+01:00')).toEqual(['oral'])
   })
 
-  test('without a personal oral date the oral part counts after the oral window ends', () => {
-    const dates: ExamFeedbackDates = {
-      ...writtenOnly,
-      oralWindowLastDay: Option.some(at('2026-12-07T00:00:00.000+01:00')),
-    }
+  test('without a personal oral date the oral part counts from the day after the approximate oral date', () => {
+    const afterExam = (now: string) => examPartsAfterExam('oral', writtenOnly, at(now))
 
-    const afterExam = (now: string) => examPartsAfterExam('oral', dates, at(now))
-
-    expect(afterExam('2026-12-07T23:00:00.000+01:00')).toEqual([])
-    expect(afterExam('2026-12-08T00:00:00.000+01:00')).toEqual(['oral'])
-  })
-
-  test('the oral part never counts without a personal date or an oral window', () => {
-    expect(examPartsAfterExam('both', writtenOnly, at('2027-06-01T12:00:00.000+01:00'))).toEqual([
-      'written',
-    ])
+    expect(afterExam('2026-12-04T23:59:00.000+01:00')).toEqual([])
+    expect(afterExam('2026-12-05T00:00:00.000+01:00')).toEqual(['oral'])
   })
 
   test('only the parts of the exam access scope count', () => {

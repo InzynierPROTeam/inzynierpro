@@ -20,25 +20,22 @@ import {
 import { createExamFeedbackSessionFixture } from '~api/test/submissions-fixtures.js'
 
 let api: TestApi
-let dayAfterWrittenExam: TestApi
 let dayBeforeWrittenExam: TestApi
-let dayAfterOralWindow: TestApi
+let dayAfterApproximateOralExam: TestApi
 let monthsLater: TestApi
 
 beforeAll(async () => {
-  ;[api, dayAfterWrittenExam, dayBeforeWrittenExam, dayAfterOralWindow, monthsLater] =
-    await Promise.all([
-      startTestApi(),
-      startTestApi({ now: DateTime.makeUnsafe('2026-11-07T12:00:00.000Z') }),
-      startTestApi({ now: DateTime.makeUnsafe('2026-11-05T22:59:00.000Z') }),
-      startTestApi({ now: DateTime.makeUnsafe('2026-11-28T12:00:00.000Z') }),
-      startTestApi({ now: DateTime.makeUnsafe('2027-03-01T12:00:00.000Z') }),
-    ])
+  ;[api, dayBeforeWrittenExam, dayAfterApproximateOralExam, monthsLater] = await Promise.all([
+    startTestApi(),
+    startTestApi({ now: DateTime.makeUnsafe('2026-11-05T22:59:00.000Z') }),
+    startTestApi({ now: DateTime.makeUnsafe('2026-11-28T12:00:00.000Z') }),
+    startTestApi({ now: DateTime.makeUnsafe('2027-03-01T12:00:00.000Z') }),
+  ])
 })
 
 afterAll(() =>
   Promise.all(
-    [api, dayAfterWrittenExam, dayBeforeWrittenExam, dayAfterOralWindow, monthsLater].map(started =>
+    [api, dayBeforeWrittenExam, dayAfterApproximateOralExam, monthsLater].map(started =>
       started.close(),
     ),
   ),
@@ -46,10 +43,7 @@ afterAll(() =>
 
 const writtenExamDay = '2026-11-06T07:00:00.000Z'
 
-const oralWindow = {
-  startsAt: '2026-11-15T23:00:00.000Z',
-  endsAt: '2026-11-26T23:00:00.000Z',
-}
+const approximateOralExamDay = '2026-11-26T23:00:00.000Z'
 
 const decodePathFeedback = Schema.decodeUnknownSync(Schema.toCodecJson(PathExamFeedbackResponse))
 const decodeFeedback = Schema.decodeUnknownSync(Schema.toCodecJson(ExamFeedback))
@@ -69,12 +63,13 @@ const learnerAfterExam = async (
 ) => {
   const examSessionId = await createExamFeedbackSessionFixture({
     writtenAt: writtenExamDay,
-    oralWindow,
+    oralPlanningAt: approximateOralExamDay,
+    selectionClosesAt: '2026-12-31T00:00:00.000Z',
   })
 
   const learner = await loginForPreparation(api)
 
-  const onboarding = await learningRequest(dayAfterWrittenExam, learner, '/onboarding', {
+  const onboarding = await learningRequest(dayBeforeWrittenExam, learner, '/onboarding', {
     ...technicalConfiguration,
     examSessionId,
     ...overrides,
@@ -157,11 +152,14 @@ describe('post-exam feedback on a path', () => {
         answers: unanswered,
       },
     ])
-    expect(await afterExamFlags(learner, dayAfterOralWindow)).toEqual({ written: true, oral: true })
+    expect(await afterExamFlags(learner, dayAfterApproximateOralExam)).toEqual({
+      written: true,
+      oral: true,
+    })
     expect(await afterExamFlags(learner, monthsLater)).toEqual({ written: true, oral: true })
   })
 
-  test('the oral part counts from the personal oral date before the oral window ends', async () => {
+  test('the oral part counts from the personal oral date before the approximate oral date', async () => {
     const { learner } = await learnerAfterExam({ oralExamDate: '2026-11-09T23:00:00.000Z' })
 
     expect(await afterExamFlags(learner)).toEqual({ written: true, oral: true })

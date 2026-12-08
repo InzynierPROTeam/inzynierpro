@@ -1,14 +1,8 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
-import {
-  type ExamPart,
-  includesExamPart,
-  oralExamAccess,
-} from '@inzpro/domain/modules/preparation/exam-access'
+import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { resultExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
-import { ProcessScheduleReader } from '~api/modules/qualification-process/application/process-schedule.reader.js'
-import { publishedOralExamWindow } from '~api/modules/qualification-process/domain/process-guide.rules.js'
 import { ExamFeedbackSessionNotCurrent } from '~api/modules/submissions/domain/errors.js'
 import {
   type ExamFeedback,
@@ -16,30 +10,6 @@ import {
   unansweredExamFeedback,
 } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import { examPartsAfterExam } from '~api/modules/submissions/domain/exam-feedback.rules.js'
-
-const oralWindowLastDay = Effect.fn('Submissions.oralWindowLastDay')(function* (
-  assignment: UserQualificationPath,
-) {
-  if (
-    !includesExamPart(assignment.accessScope, oralExamAccess) ||
-    Option.isSome(assignment.goal.oralExamDate)
-  ) {
-    return Option.none<DateTime.Utc>()
-  }
-
-  const processScheduleReader = yield* ProcessScheduleReader
-  const districtChamberId = Option.map(assignment.districtChamber, chamber => chamber.id)
-
-  const schedule = yield* processScheduleReader.schedule(
-    assignment.generalChamberId,
-    assignment.goal.examSessionId,
-    districtChamberId,
-  )
-
-  return Option.map(publishedOralExamWindow(schedule, districtChamberId), window =>
-    Option.getOrElse(window.endsAt, () => window.startsAt),
-  )
-})
 
 export const examFeedbackLookup = Effect.fn('Submissions.examFeedbackLookup')(function* (
   assignment: UserQualificationPath,
@@ -51,7 +21,7 @@ export const examFeedbackLookup = Effect.fn('Submissions.examFeedbackLookup')(fu
     {
       writtenAt: goal.writtenAt,
       oralExamDate: goal.oralExamDate,
-      oralWindowLastDay: yield* oralWindowLastDay(assignment),
+      oralPlanningAt: goal.oralPlanningAt,
     },
     yield* DateTime.now,
   )

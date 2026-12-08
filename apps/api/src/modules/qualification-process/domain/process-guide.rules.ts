@@ -68,15 +68,6 @@ const publishedDateFor = (
   )
 }
 
-export const publishedOralExamWindow = (
-  schedule: ProcessSchedule,
-  districtChamberId: Option.Option<DistrictChamberId>,
-): Option.Option<PublishedStageDate> =>
-  Option.flatMap(
-    Arr.findFirst(schedule.stages, stage => stage.code === oralExamProcessStageCode),
-    stage => publishedDateFor(stage, schedule.dates, districtChamberId),
-  )
-
 type UndatedStageDate = Omit<StageDate, 'timing'>
 
 const publishedStageDateOf = (
