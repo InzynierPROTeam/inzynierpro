@@ -1,5 +1,7 @@
 import { appNameKebabCase } from '@inzpro/config/app'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { getCookie, setCookie } from '@inzpro/react-utils/tanstack-start/cookies'
+import { Duration } from 'effect'
 
 const chamberFilterKey = (pathId: QualificationPathId) =>
   `${appNameKebabCase}.oral-chamber-filter.${pathId}`
@@ -17,4 +19,9 @@ export const createOralChamberFilterStore = (cookies: ChamberFilterCookies) => (
     cookies.write(chamberFilterKey(pathId), String(enabled))
     window.dispatchEvent(new Event(ORAL_CHAMBER_FILTER_EVENT_NAME))
   },
+})
+
+export const oralChamberFilterStore = createOralChamberFilterStore({
+  read: getCookie,
+  write: (name, value) => setCookie(name, value, { maxAge: Duration.days(365) }),
 })

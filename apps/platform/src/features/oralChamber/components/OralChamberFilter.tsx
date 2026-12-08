@@ -21,7 +21,7 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useOralQuestionScope } from '../hooks/useOralQuestionScope'
-import { oralChamberFilterStore } from '../utils'
+import { oralChamberFilterStore } from '../stores'
 
 type OralChamberFilterProps = {
   reportedQuestionCount: QuestionCount | null

@@ -6,7 +6,7 @@ import { preparationKeys } from '@inzpro/queries/modules/preparation/keys'
 import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { selectedPathStore } from '~platform/features/examPaths/utils'
+import { selectedPathStore } from '~platform/features/examPaths/stores'
 
 import { submitOnboarding } from '../actions'
 

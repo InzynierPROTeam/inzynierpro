@@ -5,7 +5,7 @@ import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { pathsQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Effect, Option, Schema } from 'effect'
-import { selectedPathStore } from '~platform/features/examPaths/utils'
+import { selectedPathStore } from '~platform/features/examPaths/stores'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute('/(app)/_authenticated/_onboarded')({

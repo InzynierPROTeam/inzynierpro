@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { ORAL_CHAMBER_FILTER_EVENT_NAME } from '../stores'
-import { getOralQuestionScope, oralChamberFilterStore } from '../utils'
+import { ORAL_CHAMBER_FILTER_EVENT_NAME, oralChamberFilterStore } from '../stores'
+import { getOralQuestionScope } from '../utils'
 
 const subscribe = (callback: () => void) => {
   window.addEventListener(ORAL_CHAMBER_FILTER_EVENT_NAME, callback)

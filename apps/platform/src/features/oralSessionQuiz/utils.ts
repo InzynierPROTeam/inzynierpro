@@ -2,7 +2,14 @@ import type {
   OralSessionQuiz,
   OralSessionQuizState,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
-import { supportedKnowledgeCheckFormats } from '~platform/features/oralSession/utils'
+import { knowledgeCheckFormatValues } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import { getRouteApi } from '@tanstack/react-router'
+
+export const oralSessionQuizRouteApi = getRouteApi(
+  '/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja/$sessionId/podsumowanie',
+)
+
+export const supportedKnowledgeCheckFormats = knowledgeCheckFormatValues
 
 export const startedQuizOffer = 'started'
 export const availableQuizOffer = 'available'

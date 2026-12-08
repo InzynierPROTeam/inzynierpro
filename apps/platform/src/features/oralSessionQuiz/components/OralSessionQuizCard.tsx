@@ -29,15 +29,18 @@ import {
 } from '~platform/components/SuspenseQueryBoundary'
 import { SessionAnswerFormSkeleton } from '~platform/features/learningSession/components/SessionAnswerFormSkeleton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import {
-  oralSessionSummaryRouteApi,
-  supportedKnowledgeCheckFormats,
-} from '~platform/features/oralSession/utils'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useStartOralSessionQuiz } from '../hooks/useStartOralSessionQuiz'
-import { availableQuizOffer, type QuizOffer, quizOfferOf, startedQuizOffer } from '../utils'
+import {
+  availableQuizOffer,
+  oralSessionQuizRouteApi,
+  type QuizOffer,
+  quizOfferOf,
+  startedQuizOffer,
+  supportedKnowledgeCheckFormats,
+} from '../utils'
 import { OralQuizCheckForm } from './OralQuizCheckForm'
 
 export const OralSessionQuizCard = () => (
@@ -52,7 +55,7 @@ const OralSessionQuizContent = () => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const { sessionId } = oralSessionSummaryRouteApi.useParams()
+  const { sessionId } = oralSessionQuizRouteApi.useParams()
 
   return (
     <SuspenseQuery
@@ -102,7 +105,7 @@ const StartQuizButton = () => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const { sessionId } = oralSessionSummaryRouteApi.useParams()
+  const { sessionId } = oralSessionQuizRouteApi.useParams()
   const mutation = useStartOralSessionQuiz(user.id)
 
   const startQuiz = () =>

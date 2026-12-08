@@ -8,7 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 
 import { restoreQualificationPath } from '../actions'
-import { selectedPathStore } from '../utils'
+import { selectedPathStore } from '../stores'
 
 export const useRestorePath = (userId: UserId) => {
   const client = useQueryClient()

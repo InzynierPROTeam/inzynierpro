@@ -6,7 +6,6 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { useRouter } from '@tanstack/react-router'
 import { BackLink } from '~platform/components/BackLink'
-import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { accessExtensionRouteApi, getAccessReturnPath } from '../utils'
 import { AccessExtension } from './AccessExtension'
@@ -15,7 +14,7 @@ export const AccessExtensionSection = () => {
   const {
     selectedPath,
     session: { user },
-  } = onboardedRouteApi.useRouteContext()
+  } = accessExtensionRouteApi.useRouteContext()
 
   const { egzamin, redirect } = accessExtensionRouteApi.useSearch()
   const router = useRouter()

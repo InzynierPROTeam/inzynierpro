@@ -8,7 +8,7 @@ import { streakQueryOptions } from '@inzpro/queries/modules/streak/queries'
 import { canSsrWithCookies } from '@inzpro/react-utils/tanstack-start/cookies'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
-import { selectedPathStore } from '~platform/features/examPaths/utils'
+import { selectedPathStore } from '~platform/features/examPaths/stores'
 import { AppLayout } from '~platform/layout/app/AppLayout'
 import { apiHttpClient } from '~platform/lib/api-client'
 
