@@ -90,6 +90,7 @@ const QuestionTraverseLink: React.FC<QuestionTraverseLinkProps> = ({
   questionNumber,
 }) => (
   <SessionTraverseLink
+    key={questionNumber}
     direction={direction}
     to="/ustny/sesja/$sessionId/$questionNumber"
     params={{ sessionId, questionNumber }}

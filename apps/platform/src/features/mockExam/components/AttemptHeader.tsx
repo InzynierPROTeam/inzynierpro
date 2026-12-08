@@ -107,6 +107,7 @@ const AttemptTraverseLink: React.FC<AttemptTraverseLinkProps> = ({
   questionNumber,
 }) => (
   <SessionTraverseLink
+    key={questionNumber}
     direction={direction}
     to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
     params={{ attemptId, questionNumber }}
