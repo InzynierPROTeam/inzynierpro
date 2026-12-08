@@ -2,10 +2,17 @@ import type { ReportQuestionError } from '@inzpro/api-client/modules/submissions
 import type { QuestionReportTarget } from '@inzpro/api-contracts/modules/submissions/requests'
 import type { Uuid } from '@inzpro/domain/common/id'
 import {
+  explanationErrorReport,
+  languageErrorReport,
+  otherReport,
+  outdatedLegalBasisReport,
   QuestionReportComment,
   questionReportCommentMaxLength,
+  type QuestionReportKind,
   questionReportKindValues,
   type QuestionReportLocation,
+  unclearContentReport,
+  wrongAnswerReport,
 } from '@inzpro/domain/modules/submissions/question-report'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Button } from '@inzpro/ui/components/button'
@@ -17,12 +24,21 @@ import {
   FieldLegend,
   FieldSet,
 } from '@inzpro/ui/components/field'
-import { RadioGroup, RadioGroupItem } from '@inzpro/ui/components/radio-group'
+import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Predicate, Schema } from 'effect'
-import { LoaderCircle } from 'lucide-react'
+import {
+  CircleQuestionMark,
+  CircleX,
+  Lightbulb,
+  LoaderCircle,
+  type LucideIcon,
+  MessageCircleMore,
+  Scale,
+  SpellCheck,
+} from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { env } from '~platform/lib/env'
@@ -30,6 +46,7 @@ import { env } from '~platform/lib/env'
 import { useReportQuestion } from '../hooks/useReportQuestion'
 import { questionReportKindLabels } from '../utils'
 import { QuestionReportFormValues } from '../validation'
+import { RadioCard } from './RadioCard'
 
 const reportErrorMessage = (error: ReportQuestionError | Error) =>
   Predicate.isTagged(error, 'QuestionAlreadyReported')
@@ -37,6 +54,15 @@ const reportErrorMessage = (error: ReportQuestionError | Error) =>
     : Predicate.isTagged(error, 'RateLimitExceeded')
       ? 'Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.'
       : 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'
+
+const questionReportKindIcons = {
+  [wrongAnswerReport]: CircleX,
+  [unclearContentReport]: CircleQuestionMark,
+  [outdatedLegalBasisReport]: Scale,
+  [explanationErrorReport]: Lightbulb,
+  [languageErrorReport]: SpellCheck,
+  [otherReport]: MessageCircleMore,
+} satisfies Record<QuestionReportKind, LucideIcon>
 
 const emptyValues: typeof QuestionReportFormValues.Encoded = { kind: '', comment: '' }
 
@@ -125,20 +151,15 @@ export const QuestionReportForm: React.FC<QuestionReportFormProps> = ({
                 value={field.state.value}
                 onValueChange={(value: string) => field.handleChange(value)}
                 disabled={mutation.isPending}
+                className="sm:grid-cols-2"
               >
                 {questionReportKindValues.map(kind => (
-                  <Field
+                  <RadioCard
                     key={kind}
-                    orientation="horizontal"
-                  >
-                    <RadioGroupItem
-                      id={`${kindFieldId}-${kind}`}
-                      value={kind}
-                    />
-                    <FieldLabel htmlFor={`${kindFieldId}-${kind}`}>
-                      {questionReportKindLabels[kind]}
-                    </FieldLabel>
-                  </Field>
+                    value={kind}
+                    label={questionReportKindLabels[kind]}
+                    icon={questionReportKindIcons[kind]}
+                  />
                 ))}
               </RadioGroup>
               {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -162,6 +183,7 @@ export const QuestionReportForm: React.FC<QuestionReportFormProps> = ({
                 aria-invalid={isInvalid}
                 placeholder="Co jest nie tak? Przy „Inny problem” komentarz jest wymagany."
                 disabled={mutation.isPending}
+                className="min-h-32"
               />
               <FieldDescription className="text-2xs text-right">
                 {field.state.value.length}/{questionReportCommentMaxLength} znaków
