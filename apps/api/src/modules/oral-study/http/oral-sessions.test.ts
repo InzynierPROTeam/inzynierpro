@@ -264,12 +264,14 @@ test('a self-assessment is final: a retry returns it and a different one is refu
   const stored = await submit('medium')
   expect(stored.status).toBe(200)
   expect(await stored.json()).toMatchObject({
+    awardedXp: 2,
     question: { selfAssessment: { value: 'medium' } },
     session: { progress: { answered: 1, currentQuestion: 2 } },
   })
 
   const retry = await submit('medium')
   expect(retry.status).toBe(200)
+  expect(await retry.json()).toMatchObject({ awardedXp: 0, rewards: { badges: [] } })
 
   const different = await submit('easy')
   expect(different.status).toBe(409)

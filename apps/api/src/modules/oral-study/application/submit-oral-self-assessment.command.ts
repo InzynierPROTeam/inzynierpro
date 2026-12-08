@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { oralSelfAssessmentXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
@@ -107,7 +108,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
       if (Option.isSome(question.selfAssessment)) {
         if (question.selfAssessment.value.value === selfAssessment) {
-          return { question, session, rewards: noLearningRewards }
+          return { question, session, awardedXp: LearningXp.make(0), rewards: noLearningRewards }
         }
 
         return yield* new OralQuestionAlreadyAssessed()
@@ -204,6 +205,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       return {
         question: { ...question, selfAssessment: Option.some(stored) },
         session: moved,
+        awardedXp: earnedXp,
         rewards,
       }
     }),

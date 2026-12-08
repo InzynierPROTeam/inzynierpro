@@ -128,8 +128,9 @@ export const quizHandlers = {
           ),
         ),
       ),
-      Effect.flatMap(({ check, quiz, rewards }) =>
+      Effect.flatMap(({ check, quiz, awardedXp, rewards }) =>
         Effect.map(signedOralQuizCheckDto(check), checkDto => ({
+          awardedXp,
           rewards: toLearningRewardsDto(rewards),
           check: checkDto,
           quiz: toOralSessionQuizDto(quiz),

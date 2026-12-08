@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralKnowledgeCheckOptionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { quizCheckXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
@@ -104,6 +105,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 
       const check = found.value
       let rewards = noLearningRewards
+      let awardedXp = LearningXp.make(0)
 
       if (Option.isSome(check.answer)) {
         if (!sameSelection(check.answer.value.selectedOptionIds, optionIds)) {
@@ -117,7 +119,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         const isCorrect = isCorrectSelection(check.options, optionIds)
         const answeredAt = yield* DateTime.now
 
-        const earnedXp = yield* awardXp({
+        awardedXp = yield* awardXp({
           userId,
           pathId,
           examSessionId: goal.examSessionId,
@@ -128,7 +130,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         })
 
         yield* oralSessionQuizRepository.recordAnswer(check.quizId, position, {
-          earnedXp,
+          earnedXp: awardedXp,
           selectedOptionIds: optionIds,
           isCorrect,
           answeredAt,
@@ -156,7 +158,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         return yield* new OralQuizCheckMissing()
       }
 
-      return { ...result.value, rewards }
+      return { ...result.value, awardedXp, rewards }
     }),
   )
 })

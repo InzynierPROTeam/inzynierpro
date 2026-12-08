@@ -143,6 +143,7 @@ export type OralQuestionDetails = typeof OralQuestionDetails.Type
 export const OralQuestionDetailsResponse = OralQuestionDetails
 
 export const SubmitOralSelfAssessmentResponse = Schema.Struct({
+  awardedXp: LearningXp,
   rewards: LearningRewards,
   question: OralSessionQuestion,
   session: OralStudySession,
@@ -327,6 +328,7 @@ export const OralSessionQuizStateResponse = Schema.NullOr(OralSessionQuizState)
 export const StartOralSessionQuizResponse = OralSessionQuiz
 
 export const AnswerOralQuizCheckResponse = Schema.Struct({
+  awardedXp: LearningXp,
   rewards: LearningRewards,
   check: OralQuizCheck,
   quiz: OralSessionQuiz,

@@ -242,8 +242,9 @@ export const sessionHandlers = {
           ),
         ),
       ),
-      Effect.flatMap(({ question, session, rewards }) =>
+      Effect.flatMap(({ question, session, awardedXp, rewards }) =>
         Effect.map(oralSessionQuestionDto(params.qualificationPathId)(question), questionDto => ({
+          awardedXp,
           rewards: toLearningRewardsDto(rewards),
           question: questionDto,
           session: toOralStudySessionDto(session),
