@@ -23,6 +23,7 @@ import {
   StudySessionAlreadyStarted,
 } from '~api-contracts/modules/written-study/errors.js'
 import {
+  DocumentQuestionsQuery,
   DocumentsQuery,
   FavoriteQuestionParams,
   FavoritesScopeQuery,
@@ -44,6 +45,7 @@ import {
   QuestionDetailsParams,
 } from '~api-contracts/modules/written-study/requests.js'
 import {
+  DocumentQuestionsResponse,
   DocumentResponse,
   DocumentsResponse,
   EndSessionResponse,
@@ -97,6 +99,17 @@ export const GetDocumentEndpoint = HttpApiEndpoint.get(
     params: GetDocumentParams,
     success: DocumentResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, DocumentNotFound],
+  },
+)
+
+export const GetDocumentQuestionsEndpoint = HttpApiEndpoint.get(
+  'GetDocumentQuestions',
+  '/paths/:qualificationPathId/documents/:documentId/questions',
+  {
+    params: GetDocumentParams,
+    query: DocumentQuestionsQuery,
+    success: DocumentQuestionsResponse,
+    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -419,6 +432,7 @@ export const SubmitSessionAnswerEndpoint = HttpApiEndpoint.post(
 export const StudyApi = HttpApiGroup.make('Study')
   .add(GetDocumentsEndpoint)
   .add(GetDocumentEndpoint)
+  .add(GetDocumentQuestionsEndpoint)
   .add(GetSessionPreviewEndpoint)
   .add(StartSessionEndpoint)
   .add(GetDailyPlanEndpoint)

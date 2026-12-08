@@ -16,6 +16,7 @@ const QuestionNoteRow = Schema.Struct({
   body: RichContent,
   categoryId: OralQuestionCategoryId,
   categoryName: Schema.NonEmptyString,
+  isFavorite: Schema.Boolean,
   noteText: QuestionNoteText,
   noteUpdatedAt: DateTimeUtc,
   noteRefersToEarlierWording: Schema.Boolean,
@@ -45,6 +46,7 @@ export const oralNotesReader = Effect.gen(function* () {
           request,
           window =>
             sql`SELECT q.id AS question_id,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,c.id AS category_id,c.name AS category_name,
+ EXISTS (SELECT 1 FROM oral_favorite_questions f WHERE f.user_id=${userId} AND f.question_id=q.id) AS is_favorite,
  n.body AS note_text,n.updated_at AS note_updated_at,
  coalesce(nr.substantive_revision_id<>r.substantive_revision_id,false) AS note_refers_to_earlier_wording
  FROM oral_question_notes n
@@ -70,6 +72,7 @@ export const oralNotesReader = Effect.gen(function* () {
             isWithdrawn: row.isWithdrawn,
             body: row.body,
             category: { id: row.categoryId, name: row.categoryName },
+            isFavorite: row.isFavorite,
             note: {
               text: row.noteText,
               updatedAt: row.noteUpdatedAt,

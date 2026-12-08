@@ -3,13 +3,16 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
 
-export type OralFavoriteQuestionItem = {
+type ListedOralQuestion = {
   readonly questionId: OralQuestionId
   readonly body: RichContent
   readonly category: { readonly id: OralQuestionCategoryId; readonly name: string }
 }
 
-export type OralQuestionNoteItem = OralFavoriteQuestionItem & {
+export type OralFavoriteQuestionItem = ListedOralQuestion & { readonly hasNote: boolean }
+
+export type OralQuestionNoteItem = ListedOralQuestion & {
   readonly isWithdrawn: boolean
+  readonly isFavorite: boolean
   readonly note: QuestionNote
 }

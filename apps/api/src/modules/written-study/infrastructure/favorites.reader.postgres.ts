@@ -28,6 +28,7 @@ const FavoriteQuestionRow = Schema.Struct({
   documentId: ReferenceDocumentId,
   documentAbbreviation: Schema.NonEmptyString,
   documentTitle: Schema.NonEmptyString,
+  hasNote: Schema.Boolean,
   favoritedAt: DateTimeUtc,
 })
 
@@ -87,7 +88,9 @@ export const writtenFavoritesReader = Effect.gen(function* () {
         const page = yield* favoriteQuestionsPage(
           request,
           window =>
-            sql`SELECT q.id AS question_id,r.body,d.id AS document_id,d.abbreviation AS document_abbreviation,d.title AS document_title,f.created_at AS favorited_at
+            sql`SELECT q.id AS question_id,r.body,d.id AS document_id,d.abbreviation AS document_abbreviation,d.title AS document_title,
+ EXISTS (SELECT 1 FROM written_question_notes n WHERE n.user_id=${userId} AND n.question_id=q.id) AS has_note,
+ f.created_at AS favorited_at
  FROM written_favorite_questions f
  JOIN path_questions pq ON pq.qualification_path_id=${pathId} AND pq.question_id=f.question_id
  JOIN written_questions q ON q.id=f.question_id
@@ -113,6 +116,7 @@ export const writtenFavoritesReader = Effect.gen(function* () {
               abbreviation: row.documentAbbreviation,
               title: row.documentTitle,
             },
+            hasNote: row.hasNote,
           })),
         }
       },

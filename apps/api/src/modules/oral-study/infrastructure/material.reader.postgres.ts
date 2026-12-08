@@ -1,6 +1,7 @@
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
+  OralCategoryPosition,
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
@@ -10,6 +11,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Option, Schema } from 'effect'
 import { SqlClient, type Statement } from 'effect/sql'
 import { makeCursorPaginator, mapCursorPage } from '~api/lib/cursor-pagination.js'
@@ -18,7 +20,10 @@ import {
   LearningRoundProgress,
 } from '~api/modules/learning/domain/learning-round.model.js'
 import { StudyReadError } from '~api/modules/oral-study/application/errors.js'
-import type { OralCategoryQuestionPool } from '~api/modules/oral-study/domain/oral-category.model.js'
+import type {
+  OralCategoryQuestion,
+  OralCategoryQuestionPool,
+} from '~api/modules/oral-study/domain/oral-category.model.js'
 
 const OralCategoryRow = Schema.Struct({
   id: OralQuestionCategoryId,
@@ -32,6 +37,19 @@ const toCategoryPool = ({
   position: _position,
   ...pool
 }: typeof OralCategoryRow.Type): OralCategoryQuestionPool => pool
+
+const CategoryQuestionRow = Schema.Struct({
+  questionId: OralQuestionId,
+  body: RichContent,
+  isFavorite: Schema.Boolean,
+  hasNote: Schema.Boolean,
+  position: OralCategoryPosition,
+})
+
+const toCategoryQuestion = ({
+  position: _position,
+  ...question
+}: typeof CategoryQuestionRow.Type): OralCategoryQuestion => question
 
 const CandidateRow = Schema.Struct({ questionId: OralQuestionId, oralRevisionId: OralRevisionId })
 
@@ -69,6 +87,12 @@ export const oralMaterialReader = Effect.gen(function* () {
     sql,
     Schema.Struct({ position: PathOralCategoryPosition }),
     [['position', sql`pc.position`, 'asc']],
+  )
+
+  const categoryQuestionsPage = makeCursorPaginator(
+    sql,
+    Schema.Struct({ position: OralCategoryPosition }),
+    [['position', sql`q.category_position`, 'asc']],
   )
 
   return {
@@ -117,6 +141,32 @@ export const oralMaterialReader = Effect.gen(function* () {
         )
 
         return mapCursorPage(page, toCategoryPool)
+      },
+      Effect.catchTags({
+        SqlError: cause => Effect.fail(new StudyReadError({ cause })),
+        SchemaError: cause => Effect.fail(new StudyReadError({ cause })),
+      }),
+    ),
+    categoryQuestions: Effect.fn('OralStudyReader.categoryQuestions')(
+      function* (userId, pathId, categoryId, req) {
+        const page = yield* categoryQuestionsPage(
+          req,
+          window =>
+            sql`SELECT q.id AS question_id,r.body,
+ EXISTS (SELECT 1 FROM oral_favorite_questions f WHERE f.user_id=${userId} AND f.question_id=q.id) AS is_favorite,
+ EXISTS (SELECT 1 FROM oral_question_notes n WHERE n.user_id=${userId} AND n.question_id=q.id) AS has_note,
+ q.category_position AS position
+ FROM path_oral_questions pq
+ JOIN oral_questions q ON q.id=pq.question_id
+ JOIN oral_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+ WHERE ${sql.and([sql`pq.qualification_path_id=${pathId}`, sql`pq.category_id=${categoryId}`, window.after])}
+ ORDER BY ${window.orderBy} LIMIT ${window.limit}`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(CategoryQuestionRow))),
+            ),
+          row => ({ position: row.position }),
+        )
+
+        return mapCursorPage(page, toCategoryQuestion)
       },
       Effect.catchTags({
         SqlError: cause => Effect.fail(new StudyReadError({ cause })),

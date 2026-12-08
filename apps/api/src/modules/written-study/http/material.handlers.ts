@@ -6,6 +6,7 @@ import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failStudyRead } from '~api/modules/learning/http/errors.js'
 import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
+import { getDocumentQuestions } from '~api/modules/written-study/application/document-questions.query.js'
 import { getDocument } from '~api/modules/written-study/application/document.query.js'
 import { getDocuments } from '~api/modules/written-study/application/documents.query.js'
 import { getSessionPreview } from '~api/modules/written-study/application/session-preview.query.js'
@@ -40,6 +41,20 @@ export const materialHandlers = {
         StudyDocumentNotFound: () => documentNotFound,
       }),
     ),
+  GetDocumentQuestions: ({ params, query }) =>
+    limitByUser(accountReadLimit).pipe(
+      Effect.andThen(
+        Effect.flatMap(CurrentUser, user =>
+          getDocumentQuestions(user.id, params.qualificationPathId, params.documentId, query),
+        ),
+      ),
+      Effect.catchTags({
+        PreparationReadError: failPreparationRead,
+        PathPermissionDenied: () => pathAccessDenied,
+        StudyReadError: failStudyRead,
+        InvalidCursor: () => invalidCursor,
+      }),
+    ),
   GetSessionPreview: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
       Effect.andThen(
@@ -68,6 +83,11 @@ export const materialHandlers = {
   GetDocument: HttpApiEndpoint.Handler<
     typeof Api.groups.Study.endpoints.GetDocument,
     HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetDocument>,
+    unknown
+  >
+  GetDocumentQuestions: HttpApiEndpoint.Handler<
+    typeof Api.groups.Study.endpoints.GetDocumentQuestions,
+    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetDocumentQuestions>,
     unknown
   >
   GetSessionPreview: HttpApiEndpoint.Handler<

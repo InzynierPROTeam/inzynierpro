@@ -35,6 +35,7 @@ import type {
 } from '~api/modules/written-study/domain/personal-question.model.js'
 import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
 import type {
+  DocumentQuestion,
   DocumentQuestionPool,
   SessionDocument,
 } from '~api/modules/written-study/domain/study-document.model.js'
@@ -78,6 +79,12 @@ export class StudyReader extends Context.Service<
       round: LearningRoundNumber,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<DocumentQuestionPool>, StudyReadError | InvalidCursor>
+    readonly documentQuestions: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      documentId: ReferenceDocumentId,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<DocumentQuestion>, StudyReadError | InvalidCursor>
     readonly nextDocument: (
       userId: UserId,
       pathId: QualificationPathId,

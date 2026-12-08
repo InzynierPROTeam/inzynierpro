@@ -120,17 +120,30 @@ export const FavoriteQuestionItem = Schema.Struct({
   questionId: WrittenQuestionId,
   body: Schema.NonEmptyString,
   document: SessionDocument,
+  hasNote: Schema.Boolean,
 })
 
 export type FavoriteQuestionItem = typeof FavoriteQuestionItem.Type
 
 export const FavoriteQuestionsResponse = CursorPaginatedResponse(FavoriteQuestionItem)
 
+export const DocumentQuestionItem = Schema.Struct({
+  questionId: WrittenQuestionId,
+  body: Schema.NonEmptyString,
+  isFavorite: Schema.Boolean,
+  hasNote: Schema.Boolean,
+})
+
+export type DocumentQuestionItem = typeof DocumentQuestionItem.Type
+
+export const DocumentQuestionsResponse = CursorPaginatedResponse(DocumentQuestionItem)
+
 export const QuestionNoteItem = Schema.Struct({
   questionId: WrittenQuestionId,
   isWithdrawn: Schema.Boolean,
   body: Schema.NonEmptyString,
   document: SessionDocument,
+  isFavorite: Schema.Boolean,
   note: QuestionNote,
 })
 

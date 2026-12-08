@@ -20,6 +20,7 @@ const FavoriteQuestionRow = Schema.Struct({
   body: RichContent,
   categoryId: OralQuestionCategoryId,
   categoryName: Schema.NonEmptyString,
+  hasNote: Schema.Boolean,
   favoritedAt: DateTimeUtc,
 })
 
@@ -60,7 +61,9 @@ export const oralFavoritesReader = Effect.gen(function* () {
         const page = yield* favoriteQuestionsPage(
           request,
           window =>
-            sql`SELECT q.id AS question_id,r.body,c.id AS category_id,c.name AS category_name,f.created_at AS favorited_at
+            sql`SELECT q.id AS question_id,r.body,c.id AS category_id,c.name AS category_name,
+ EXISTS (SELECT 1 FROM oral_question_notes n WHERE n.user_id=${userId} AND n.question_id=q.id) AS has_note,
+ f.created_at AS favorited_at
  FROM oral_favorite_questions f
  JOIN path_oral_questions pq ON pq.question_id=f.question_id AND pq.qualification_path_id=${pathId}
  JOIN oral_questions q ON q.id=f.question_id
@@ -82,6 +85,7 @@ export const oralFavoritesReader = Effect.gen(function* () {
             questionId: row.questionId,
             body: row.body,
             category: { id: row.categoryId, name: row.categoryName },
+            hasNote: row.hasNote,
           })),
         }
       },

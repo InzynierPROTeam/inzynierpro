@@ -20,6 +20,7 @@ import {
 } from '~api/modules/learning/domain/learning-round.model.js'
 import { StudyReadError } from '~api/modules/written-study/application/errors.js'
 import {
+  DocumentQuestion,
   DocumentQuestionPool,
   SessionDocument,
 } from '~api/modules/written-study/domain/study-document.model.js'
@@ -86,6 +87,12 @@ export const writtenMaterialReader = Effect.gen(function* () {
     [['position', sql`pd.position`, 'asc']],
   )
 
+  const documentQuestionsPage = makeCursorPaginator(
+    sql,
+    Schema.Struct({ questionId: WrittenQuestionId }),
+    [['questionId', sql`q.id`, 'asc']],
+  )
+
   return {
     learningRound: Effect.fn('StudyReader.learningRound')(
       function* (userId, pathId) {
@@ -116,6 +123,29 @@ export const writtenMaterialReader = Effect.gen(function* () {
             ),
           row => ({ position: row.position }),
         ).pipe(Effect.map(page => mapCursorPage(page, toDocumentPool)))
+      },
+      Effect.catchTags({
+        SqlError: cause => Effect.fail(new StudyReadError({ cause })),
+        SchemaError: cause => Effect.fail(new StudyReadError({ cause })),
+      }),
+    ),
+    documentQuestions: Effect.fn('StudyReader.documentQuestions')(
+      function* (userId, pathId, documentId, req) {
+        return yield* documentQuestionsPage(
+          req,
+          page =>
+            sql`SELECT q.id AS question_id,r.body,
+ EXISTS (SELECT 1 FROM written_favorite_questions f WHERE f.user_id=${userId} AND f.question_id=q.id) AS is_favorite,
+ EXISTS (SELECT 1 FROM written_question_notes n WHERE n.user_id=${userId} AND n.question_id=q.id) AS has_note
+ FROM path_questions pq
+ JOIN written_questions q ON q.id=pq.question_id
+ JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+ WHERE ${sql.and([sql`pq.qualification_path_id=${pathId}`, sql`pq.document_id=${documentId}`, page.after])}
+ ORDER BY ${page.orderBy} LIMIT ${page.limit}`.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(DocumentQuestion))),
+            ),
+          row => ({ questionId: row.questionId }),
+        )
       },
       Effect.catchTags({
         SqlError: cause => Effect.fail(new StudyReadError({ cause })),

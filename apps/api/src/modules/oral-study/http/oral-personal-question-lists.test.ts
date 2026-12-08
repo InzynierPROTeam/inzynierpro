@@ -93,7 +93,7 @@ const oralLearner = async () => {
 }
 
 describe('the oral favourites list', () => {
-  test('lists favourites newest first with their text and category, filtered by category', async () => {
+  test('lists favourites newest first with their text, category and whether they have a note, filtered by category', async () => {
     const learner = await oralLearner()
     const firstCategory = await addFixtureOralCategory('Prawo budowlane')
     const secondCategory = await addFixtureOralCategory('Wiedza techniczna')
@@ -102,14 +102,20 @@ describe('the oral favourites list', () => {
 
     await learner.mark(first.id)
     await learner.mark(second.id)
+    await learner.saveNote(first.id, 'Notatka')
 
     expect((await learner.favorites()).data).toMatchObject([
       {
         questionId: second.id,
         body: { content: { version: 1, doc: { type: 'doc' } } },
         category: { id: secondCategory, name: 'Wiedza techniczna' },
+        hasNote: false,
       },
-      { questionId: first.id, category: { id: firstCategory, name: 'Prawo budowlane' } },
+      {
+        questionId: first.id,
+        category: { id: firstCategory, name: 'Prawo budowlane' },
+        hasNote: true,
+      },
     ])
 
     const filtered = await learner.favorites({ categoryId: firstCategory })
@@ -146,7 +152,7 @@ describe('the oral favourites list', () => {
 })
 
 describe('the oral notes list', () => {
-  test('lists notes last edited first with the category, filtered by category', async () => {
+  test('lists notes last edited first with the category and favourite mark, filtered by category', async () => {
     const learner = await oralLearner()
     const firstCategory = await addFixtureOralCategory()
     const secondCategory = await addFixtureOralCategory()
@@ -155,14 +161,16 @@ describe('the oral notes list', () => {
 
     await learner.saveNote(first.id, 'Pierwsza notatka')
     await learner.saveNote(second.id, 'Druga notatka')
+    await learner.mark(first.id)
 
     expect((await learner.notes()).data).toMatchObject([
       {
         questionId: second.id,
         category: { id: secondCategory },
+        isFavorite: false,
         note: { text: 'Druga notatka', refersToEarlierWording: false },
       },
-      { questionId: first.id, note: { text: 'Pierwsza notatka' } },
+      { questionId: first.id, isFavorite: true, note: { text: 'Pierwsza notatka' } },
     ])
 
     const filtered = await learner.notes({ categoryId: firstCategory })

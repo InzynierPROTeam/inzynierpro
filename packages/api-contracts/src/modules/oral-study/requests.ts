@@ -19,6 +19,8 @@ import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const OralMaterialsQuery = CursorPagination
 
+export const OralCategoryQuestionsQuery = CursorPagination
+
 export const OralPathParams = Schema.Struct({ qualificationPathId: QualificationPathId })
 
 export const OralCategoryParams = Schema.Struct({

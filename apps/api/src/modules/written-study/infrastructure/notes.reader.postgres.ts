@@ -16,6 +16,7 @@ const QuestionNoteRow = Schema.Struct({
   documentId: ReferenceDocumentId,
   documentAbbreviation: Schema.NonEmptyString,
   documentTitle: Schema.NonEmptyString,
+  isFavorite: Schema.Boolean,
   noteText: QuestionNoteText,
   noteUpdatedAt: DateTimeUtc,
   noteRefersToEarlierWording: Schema.Boolean,
@@ -45,6 +46,7 @@ export const writtenNotesReader = Effect.gen(function* () {
           request,
           window =>
             sql`SELECT q.id AS question_id,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,d.id AS document_id,d.abbreviation AS document_abbreviation,d.title AS document_title,
+ EXISTS (SELECT 1 FROM written_favorite_questions f WHERE f.user_id=${userId} AND f.question_id=q.id) AS is_favorite,
  n.body AS note_text,n.updated_at AS note_updated_at,
  coalesce(nr.substantive_revision_id<>r.substantive_revision_id,false) AS note_refers_to_earlier_wording
  FROM written_question_notes n
@@ -74,6 +76,7 @@ export const writtenNotesReader = Effect.gen(function* () {
               abbreviation: row.documentAbbreviation,
               title: row.documentTitle,
             },
+            isFavorite: row.isFavorite,
             note: {
               text: row.noteText,
               updatedAt: row.noteUpdatedAt,

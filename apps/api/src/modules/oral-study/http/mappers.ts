@@ -3,6 +3,7 @@ import type {
   OralSessionPreview as OralSessionPreviewDto,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type {
+  OralCategoryQuestionItem as OralCategoryQuestionItemDto,
   OralFavoriteQuestionItem as OralFavoriteQuestionItemDto,
   OralFavoritesPreview as OralFavoritesPreviewDto,
   OralQuestionDetails as OralQuestionDetailsDto,
@@ -33,6 +34,7 @@ import {
   studySessionStatus,
 } from '~api/modules/learning/domain/session-progress.rules.js'
 import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
+import type { OralCategoryQuestion } from '~api/modules/oral-study/domain/oral-category.model.js'
 import type { OralFavoritesPreview } from '~api/modules/oral-study/domain/oral-favorites-session.model.js'
 import type {
   OralFavoriteQuestionItem,
@@ -212,6 +214,11 @@ export const toOralSessionQuizDto = ({
   isCompleted: answeredCount === checkCount,
   earnedXp,
 })
+
+export const toOralCategoryQuestionItemDto = (
+  { body, ...question }: OralCategoryQuestion,
+  addresses: ContentAssetAddresses,
+): OralCategoryQuestionItemDto => ({ ...question, body: toResolvedRichContentDto(body, addresses) })
 
 export const toOralFavoriteQuestionItemDto = (
   { body, ...item }: OralFavoriteQuestionItem,

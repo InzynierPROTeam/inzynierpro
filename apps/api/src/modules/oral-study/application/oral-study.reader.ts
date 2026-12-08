@@ -24,7 +24,10 @@ import type {
 import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
 import type { ReviewCard, StudyDay } from '~api/modules/learning/domain/review-state.model.js'
 import type { StudyReadError } from '~api/modules/oral-study/application/errors.js'
-import type { OralCategoryQuestionPool } from '~api/modules/oral-study/domain/oral-category.model.js'
+import type {
+  OralCategoryQuestion,
+  OralCategoryQuestionPool,
+} from '~api/modules/oral-study/domain/oral-category.model.js'
 import type {
   OralFavoriteQuestionItem,
   OralQuestionNoteItem,
@@ -139,6 +142,12 @@ export class OralStudyReader extends Context.Service<
       round: LearningRoundNumber,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<OralCategoryQuestionPool>, StudyReadError | InvalidCursor>
+    readonly categoryQuestions: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      categoryId: OralQuestionCategoryId,
+      page: CursorPageRequest,
+    ) => Effect.Effect<CursorPage<OralCategoryQuestion>, StudyReadError | InvalidCursor>
     readonly category: (
       userId: UserId,
       pathId: QualificationPathId,

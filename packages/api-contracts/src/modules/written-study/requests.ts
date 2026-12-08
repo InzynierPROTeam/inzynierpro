@@ -26,6 +26,8 @@ export const GetDocumentParams = Schema.Struct({
 
 export const DocumentsQuery = CursorPagination
 
+export const DocumentQuestionsQuery = CursorPagination
+
 export const SessionResultsQuery = CursorPagination
 
 export const SessionPreviewQuery = Schema.Struct({

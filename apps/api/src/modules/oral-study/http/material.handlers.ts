@@ -5,7 +5,9 @@ import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import { failStudyRead } from '~api/modules/learning/http/errors.js'
+import { getOralCategoryQuestions } from '~api/modules/oral-study/application/oral-category-questions.query.js'
 import { getOralCategory } from '~api/modules/oral-study/application/oral-category.query.js'
 import { getOralMaterials } from '~api/modules/oral-study/application/oral-materials.query.js'
 import { getOralSessionPreview } from '~api/modules/oral-study/application/oral-session-preview.query.js'
@@ -13,7 +15,10 @@ import {
   districtChamberNotChosen,
   oralCategoryNotFound,
 } from '~api/modules/oral-study/http/errors.js'
-import { toOralSessionPreviewDto } from '~api/modules/oral-study/http/mappers.js'
+import {
+  toOralCategoryQuestionItemDto,
+  toOralSessionPreviewDto,
+} from '~api/modules/oral-study/http/mappers.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 
 export const materialHandlers = {
@@ -43,6 +48,23 @@ export const materialHandlers = {
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
+      }),
+    ),
+  GetOralCategoryQuestions: ({ params, query }) =>
+    limitByUser(accountReadLimit).pipe(
+      Effect.andThen(
+        Effect.flatMap(CurrentUser, user =>
+          getOralCategoryQuestions(user.id, params.qualificationPathId, params.categoryId, query),
+        ),
+      ),
+      Effect.flatMap(
+        withPageContentAssetAddresses(question => [question.body], toOralCategoryQuestionItemDto),
+      ),
+      Effect.catchTags({
+        PreparationReadError: failPreparationRead,
+        PathPermissionDenied: () => pathAccessDenied,
+        StudyReadError: failStudyRead,
+        InvalidCursor: () => invalidCursor,
       }),
     ),
   GetOralSessionPreview: ({ params, query }) =>
@@ -76,6 +98,11 @@ export const materialHandlers = {
   GetOralCategory: HttpApiEndpoint.Handler<
     typeof Api.groups.OralStudy.endpoints.GetOralCategory,
     HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralCategory>,
+    unknown
+  >
+  GetOralCategoryQuestions: HttpApiEndpoint.Handler<
+    typeof Api.groups.OralStudy.endpoints.GetOralCategoryQuestions,
+    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralCategoryQuestions>,
     unknown
   >
   GetOralSessionPreview: HttpApiEndpoint.Handler<

@@ -242,17 +242,30 @@ export const OralFavoriteQuestionItem = Schema.Struct({
   questionId: OralQuestionId,
   body: ResolvedRichContent,
   category: OralQuestionCategorySummary,
+  hasNote: Schema.Boolean,
 })
 
 export type OralFavoriteQuestionItem = typeof OralFavoriteQuestionItem.Type
 
 export const OralFavoriteQuestionsResponse = CursorPaginatedResponse(OralFavoriteQuestionItem)
 
+export const OralCategoryQuestionItem = Schema.Struct({
+  questionId: OralQuestionId,
+  body: ResolvedRichContent,
+  isFavorite: Schema.Boolean,
+  hasNote: Schema.Boolean,
+})
+
+export type OralCategoryQuestionItem = typeof OralCategoryQuestionItem.Type
+
+export const OralCategoryQuestionsResponse = CursorPaginatedResponse(OralCategoryQuestionItem)
+
 export const OralQuestionNoteItem = Schema.Struct({
   questionId: OralQuestionId,
   isWithdrawn: Schema.Boolean,
   body: ResolvedRichContent,
   category: OralQuestionCategorySummary,
+  isFavorite: Schema.Boolean,
   note: QuestionNote,
 })
 

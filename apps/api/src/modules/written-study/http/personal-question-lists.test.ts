@@ -89,13 +89,14 @@ const learnerOnTwoCategories = async () => {
 }
 
 describe('the favourites list', () => {
-  test('lists the path’s favourites newest first with their text and category', async () => {
+  test('lists the path’s favourites newest first with their text, category and whether they have a note', async () => {
     const learner = await learnerOnTwoCategories()
     const first = await addFixtureQuestion(learner.fixture.pathId, learner.fixture.documentId)
     const second = await addFixtureQuestion(learner.fixture.pathId, learner.other.documentId)
 
     await learner.mark(first.id)
     await learner.mark(second.id)
+    await learner.saveNote(first.id, 'Notatka')
 
     expect(await learner.favorites()).toEqual({
       data: [
@@ -107,6 +108,7 @@ describe('the favourites list', () => {
             abbreviation: 'TEST',
             title: 'Test-only threshold document',
           },
+          hasNote: false,
         },
         {
           questionId: first.id,
@@ -116,6 +118,7 @@ describe('the favourites list', () => {
             abbreviation: 'TEST',
             title: 'Test-only threshold document',
           },
+          hasNote: true,
         },
       ],
       meta: { hasMore: false, nextCursor: null },
@@ -200,13 +203,14 @@ describe('the favourites list', () => {
 })
 
 describe('the notes list', () => {
-  test('lists notes with their question, category and text, last edited first', async () => {
+  test('lists notes with their question, category, favourite mark and text, last edited first', async () => {
     const learner = await learnerOnTwoCategories()
     const first = await addFixtureQuestion(learner.fixture.pathId, learner.fixture.documentId)
     const second = await addFixtureQuestion(learner.fixture.pathId, learner.other.documentId)
 
     await learner.saveNote(first.id, 'Pierwsza notatka')
     await learner.saveNote(second.id, 'Druga notatka')
+    await learner.mark(first.id)
 
     const listed = await learner.notes()
 
@@ -217,11 +221,13 @@ describe('the notes list', () => {
         body: 'Test-only question',
         document: { id: learner.other.documentId },
         isWithdrawn: false,
+        isFavorite: false,
         note: { text: 'Druga notatka', refersToEarlierWording: false },
       },
       {
         questionId: first.id,
         document: { id: learner.fixture.documentId },
+        isFavorite: true,
         note: { text: 'Pierwsza notatka' },
       },
     ])
