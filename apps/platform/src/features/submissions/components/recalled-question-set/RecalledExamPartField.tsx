@@ -1,4 +1,7 @@
-import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
+import type {
+  UserExamGoal,
+  UserQualificationPath,
+} from '@inzpro/api-contracts/modules/preparation/responses'
 import { examPartValues, type ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { FieldError, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
@@ -42,36 +45,59 @@ export const RecalledExamPartField: React.FC<RecalledExamPartFieldProps> = ({
           isDataEmpty={() => false}
         >
           {({ data: sessions }) => (
-            <form.Field name="examPart">
-              {field => (
-                <RadioGroup
-                  aria-labelledby="recalled-set-part"
-                  className="grid-cols-2"
-                  value={field.state.value}
-                  onValueChange={(examPart: ExamPart) => {
-                    field.handleChange(examPart)
-                    form.setFieldValue(
-                      'examDate',
-                      recalledExamDate(sessions, examPart, form.getFieldValue('examSessionId')),
-                    )
-                  }}
-                  disabled={disabled}
-                >
-                  {examPartValues.map(part => (
-                    <RadioCard
-                      key={part}
-                      value={part}
-                      label={examPartLabels[part]}
-                      icon={getExamTypeIcon(part)}
-                    />
-                  ))}
-                </RadioGroup>
-              )}
-            </form.Field>
+            <RecalledExamPartChoice
+              form={form}
+              sessions={sessions}
+              disabled={disabled}
+            />
           )}
         </SuspenseInfiniteQuery>
       </SuspenseQueryWrapper>
     </FieldSet>
+  )
+}
+
+type RecalledExamPartChoiceProps = {
+  form: RecalledQuestionSetFormApi
+  sessions: ReadonlyArray<UserExamGoal>
+  disabled: boolean
+}
+
+const RecalledExamPartChoice: React.FC<RecalledExamPartChoiceProps> = ({
+  form,
+  sessions,
+  disabled,
+}) => {
+  const syncExamDate = ({ value }: { value: ExamPart }) =>
+    form.setFieldValue(
+      'examDate',
+      recalledExamDate(sessions, value, form.getFieldValue('examSessionId')),
+    )
+
+  return (
+    <form.Field
+      name="examPart"
+      listeners={{ onChange: syncExamDate }}
+    >
+      {field => (
+        <RadioGroup
+          aria-labelledby="recalled-set-part"
+          className="grid-cols-2"
+          value={field.state.value}
+          onValueChange={field.handleChange}
+          disabled={disabled}
+        >
+          {examPartValues.map(part => (
+            <RadioCard
+              key={part}
+              value={part}
+              label={examPartLabels[part]}
+              icon={getExamTypeIcon(part)}
+            />
+          ))}
+        </RadioGroup>
+      )}
+    </form.Field>
   )
 }
 

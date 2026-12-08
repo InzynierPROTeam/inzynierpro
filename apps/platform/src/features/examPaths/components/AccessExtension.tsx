@@ -14,6 +14,16 @@ type AccessExtensionProps = {
 export const AccessExtension = ({ pathId, userId, onExtended }: AccessExtensionProps) => {
   const mutation = useExtendPath(userId)
 
+  const extendAccess = () =>
+    toast.promise(
+      mutation.mutateAsync({ params: { qualificationPathId: pathId } }).then(onExtended),
+      {
+        loading: { title: 'Rozszerzanie dostępu…' },
+        success: { title: 'Dostęp został rozszerzony. Możesz kontynuować naukę.' },
+        error: { title: 'Nie udało się rozszerzyć dostępu. Spróbuj ponownie.' },
+      },
+    )
+
   return (
     <div className="border-border bg-card flex flex-col gap-5 rounded-4xl border p-8 max-sm:p-6">
       <p className="text-xl font-semibold">Twoja ścieżka nie obejmuje tej części egzaminu.</p>
@@ -23,16 +33,7 @@ export const AccessExtension = ({ pathId, userId, onExtended }: AccessExtensionP
       </p>
       <Button
         disabled={mutation.isPending}
-        onClick={() =>
-          toast.promise(
-            mutation.mutateAsync({ params: { qualificationPathId: pathId } }).then(onExtended),
-            {
-              loading: { title: 'Rozszerzanie dostępu…' },
-              success: { title: 'Dostęp został rozszerzony. Możesz kontynuować naukę.' },
-              error: { title: 'Nie udało się rozszerzyć dostępu. Spróbuj ponownie.' },
-            },
-          )
-        }
+        onClick={extendAccess}
       >
         Potwierdź dostęp do egzaminu pisemnego i ustnego
       </Button>

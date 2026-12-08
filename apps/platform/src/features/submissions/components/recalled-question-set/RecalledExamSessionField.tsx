@@ -1,4 +1,7 @@
-import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
+import type {
+  UserExamGoal,
+  UserQualificationPath,
+} from '@inzpro/api-contracts/modules/preparation/responses'
 import { Field, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import {
   Select,
@@ -45,52 +48,73 @@ export const RecalledExamSessionField: React.FC<RecalledExamSessionFieldProps> =
         noDataFallback={null}
       >
         {({ data: sessions }) => (
-          <form.Field name="examSessionId">
-            {field => (
-              <Field>
-                <FieldLabel htmlFor="recalled-set-session">Sesja egzaminacyjna</FieldLabel>
-                <Select
-                  items={sessions.map(goal => ({
-                    value: goal.examSessionId,
-                    label: goal.sessionName,
-                  }))}
-                  value={field.state.value}
-                  onValueChange={(examSessionId: string | null) => {
-                    if (examSessionId === null) {
-                      return
-                    }
-
-                    field.handleChange(examSessionId)
-                    form.setFieldValue(
-                      'examDate',
-                      recalledExamDate(sessions, form.getFieldValue('examPart'), examSessionId),
-                    )
-                  }}
-                  disabled={disabled}
-                >
-                  <SelectTrigger
-                    id="recalled-set-session"
-                    className="w-full"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sessions.map(goal => (
-                      <SelectItem
-                        key={goal.examSessionId}
-                        value={goal.examSessionId}
-                      >
-                        {goal.sessionName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            )}
-          </form.Field>
+          <RecalledExamSessionSelect
+            form={form}
+            sessions={sessions}
+            disabled={disabled}
+          />
         )}
       </SuspenseInfiniteQuery>
     </SuspenseQueryWrapper>
+  )
+}
+
+type RecalledExamSessionSelectProps = {
+  form: RecalledQuestionSetFormApi
+  sessions: ReadonlyArray<UserExamGoal>
+  disabled: boolean
+}
+
+const RecalledExamSessionSelect: React.FC<RecalledExamSessionSelectProps> = ({
+  form,
+  sessions,
+  disabled,
+}) => {
+  const syncExamDate = ({ value }: { value: string }) =>
+    form.setFieldValue(
+      'examDate',
+      recalledExamDate(sessions, form.getFieldValue('examPart'), value),
+    )
+
+  return (
+    <form.Field
+      name="examSessionId"
+      listeners={{ onChange: syncExamDate }}
+    >
+      {field => (
+        <Field>
+          <FieldLabel htmlFor="recalled-set-session">Sesja egzaminacyjna</FieldLabel>
+          <Select
+            items={sessions.map(goal => ({
+              value: goal.examSessionId,
+              label: goal.sessionName,
+            }))}
+            value={field.state.value}
+            onValueChange={(examSessionId: string | null) =>
+              examSessionId !== null && field.handleChange(examSessionId)
+            }
+            disabled={disabled}
+          >
+            <SelectTrigger
+              id="recalled-set-session"
+              className="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sessions.map(goal => (
+                <SelectItem
+                  key={goal.examSessionId}
+                  value={goal.examSessionId}
+                >
+                  {goal.sessionName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
+    </form.Field>
   )
 }
 

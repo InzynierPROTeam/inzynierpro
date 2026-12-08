@@ -65,6 +65,15 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
         }),
     )
 
+  const confirmDifficulty = (score: number | null) =>
+    confirm(difficultyExamFeedbackStep)({ difficulty: decodeDifficulty(score) })
+
+  const confirmUsefulness = (score: number | null) =>
+    confirm(usefulnessExamFeedbackStep)({ usefulness: decodeUsefulness(score) })
+
+  const confirmNpsScore = (score: number | null) =>
+    confirm(npsExamFeedbackStep)({ npsScore: decodeNpsScore(score) })
+
   return (
     <div className="flex flex-col gap-12">
       <Steps
@@ -93,9 +102,7 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
           lowLabel="Bardzo łatwy"
           highLabel="Bardzo trudny"
           onBack={goBack}
-          onNext={score =>
-            confirm(difficultyExamFeedbackStep)({ difficulty: decodeDifficulty(score) })
-          }
+          onNext={confirmDifficulty}
         />
       )}
       {step === examFeedbackStepNumber(usefulnessExamFeedbackStep) && (
@@ -110,9 +117,7 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
           lowLabel="Wcale"
           highLabel="Bardzo"
           onBack={goBack}
-          onNext={score =>
-            confirm(usefulnessExamFeedbackStep)({ usefulness: decodeUsefulness(score) })
-          }
+          onNext={confirmUsefulness}
         />
       )}
       {step === examFeedbackStepNumber(npsExamFeedbackStep) && (
@@ -126,7 +131,7 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
           lowLabel="Na pewno nie"
           highLabel="Na pewno tak"
           onBack={goBack}
-          onNext={score => confirm(npsExamFeedbackStep)({ npsScore: decodeNpsScore(score) })}
+          onNext={confirmNpsScore}
         />
       )}
       {step === examFeedbackStepNumber(opinionExamFeedbackStep) && (

@@ -1,4 +1,5 @@
 import type React from 'react'
+import { cx } from 'tailwind-variants'
 import { Icon } from '~platform/components/Icon'
 import { appName } from '~platform/config/app'
 
@@ -9,7 +10,7 @@ type LogoProps = {
 export const Logo: React.FC<LogoProps> = ({ className }) => (
   <Icon
     name="Logo"
-    className={`shrink-0 ${className}`}
+    className={cx('shrink-0', className)}
     aria-label={`${appName} logo`}
   />
 )

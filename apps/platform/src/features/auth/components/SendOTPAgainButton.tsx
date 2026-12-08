@@ -10,19 +10,20 @@ export const SendOTPAgainButton = () => {
   const { email } = verifyOTPPageRouteApi.useSearch()
   const mutation = useSendOTPMutation()
 
+  const sendAgain = () =>
+    toast.promise(mutation.mutateAsync({ email }), {
+      loading: { title: 'Wysyłanie kodu weryfikacyjnego...' },
+      success: { title: 'Kod został wysłany. Sprawdź swoją skrzynkę pocztową.' },
+      error: error => ({
+        title: 'Ups! Coś poszło nie tak.',
+        description: getAuthErrorMessage(error),
+      }),
+    })
+
   return (
     <span className="inline-flex items-center gap-1">
       <Button
-        onClick={() =>
-          toast.promise(mutation.mutateAsync({ email }), {
-            loading: { title: 'Wysyłanie kodu weryfikacyjnego...' },
-            success: { title: 'Kod został wysłany. Sprawdź swoją skrzynkę pocztową.' },
-            error: error => ({
-              title: 'Ups! Coś poszło nie tak.',
-              description: getAuthErrorMessage(error),
-            }),
-          })
-        }
+        onClick={sendAgain}
         variant="link"
         size="empty"
         disabled={mutation.isPending}

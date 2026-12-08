@@ -24,14 +24,8 @@ export const PublicStartButton: React.FC<PublicStartButtonProps> = ({
   onStart,
 }) => (
   <SuspenseQueryWrapper
-    fallback={
-      <Button
-        type="submit"
-        disabled
-      >
-        Rozpocznij
-      </Button>
-    }
+    fallback={<PublicStartButtonSkeleton />}
+    errorFallback={() => <SignInStartButton sessionId={sessionId} />}
   >
     <SuspenseQuery
       options={currentSessionQueryOptions(apiHttpClient)}
@@ -39,17 +33,46 @@ export const PublicStartButton: React.FC<PublicStartButtonProps> = ({
       noDataFallback={<SignInStartButton sessionId={sessionId} />}
     >
       {session => (
-        <Button
-          type="submit"
-          disabled={pending}
-          onClick={event => {
-            event.preventDefault()
-            void submit(selection => onStart(selection, session.user.id))
-          }}
-        >
-          Rozpocznij
-        </Button>
+        <SignedInStartButton
+          userId={session.user.id}
+          pending={pending}
+          submit={submit}
+          onStart={onStart}
+        />
       )}
     </SuspenseQuery>
   </SuspenseQueryWrapper>
 )
+
+const PublicStartButtonSkeleton = () => (
+  <Button
+    type="submit"
+    disabled
+  >
+    Rozpocznij
+  </Button>
+)
+
+type SignedInStartButtonProps = Omit<PublicStartButtonProps, 'sessionId'> & { userId: UserId }
+
+const SignedInStartButton: React.FC<SignedInStartButtonProps> = ({
+  userId,
+  pending,
+  submit,
+  onStart,
+}) => {
+  const start = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    void submit(selection => onStart(selection, userId))
+  }
+
+  return (
+    <Button
+      type="submit"
+      disabled={pending}
+      onClick={start}
+    >
+      Rozpocznij
+    </Button>
+  )
+}

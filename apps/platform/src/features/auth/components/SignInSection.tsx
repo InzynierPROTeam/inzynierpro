@@ -9,6 +9,7 @@ import {
 } from '@inzpro/ui/components/card'
 import { Separator } from '@inzpro/ui/components/separator'
 import { useNavigate } from '@tanstack/react-router'
+import { constVoid } from 'effect/Function'
 import { LoaderCircle } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { ExternalLink } from '~platform/components/ExternalLink'
@@ -52,6 +53,23 @@ export const SignInSection = () => {
 
   const disabled = sendSignInVerificationOtpMutation.isPending || signInWithGoogleMutation.isPending
 
+  const signInWithGoogle = () => {
+    const errorCallbackURL = new URL(getAppUrl('/logowanie'))
+    errorCallbackURL.searchParams.set('redirect', safeRedirectPath(redirect))
+
+    if (intent !== undefined) {
+      errorCallbackURL.searchParams.set('intent', intent)
+    }
+
+    signInWithGoogleMutation.mutate({
+      callbackURL: getAppUrl(safeRedirectPath(redirect)),
+      errorCallbackURL: errorCallbackURL.href,
+    })
+  }
+
+  const sendSignInCode = ({ email }: { email: string }) =>
+    sendSignInVerificationOtpMutation.mutateAsync({ email }).then(constVoid)
+
   return (
     <section className="layout-section flex-1 items-center justify-center gap-12">
       <Card className="w-full max-w-xl">
@@ -94,19 +112,7 @@ export const SignInSection = () => {
           <Button
             variant="outline"
             disabled={disabled || isInAppBrowser}
-            onClick={() => {
-              const errorCallbackURL = new URL(getAppUrl('/logowanie'))
-              errorCallbackURL.searchParams.set('redirect', safeRedirectPath(redirect))
-
-              if (intent !== undefined) {
-                errorCallbackURL.searchParams.set('intent', intent)
-              }
-
-              signInWithGoogleMutation.mutate({
-                callbackURL: getAppUrl(safeRedirectPath(redirect)),
-                errorCallbackURL: errorCallbackURL.href,
-              })
-            }}
+            onClick={signInWithGoogle}
           >
             {signInWithGoogleMutation.isPending ? (
               <LoaderCircle className="animate-spin" />
@@ -132,13 +138,7 @@ export const SignInSection = () => {
           <SignInForm
             disabled={disabled}
             isLoading={sendSignInVerificationOtpMutation.isPending}
-            onSubmit={data =>
-              sendSignInVerificationOtpMutation
-                .mutateAsync({
-                  email: data.email,
-                })
-                .then(() => undefined)
-            }
+            onSubmit={sendSignInCode}
             buttonLabel="Kontynuuj z Emailem"
           />
 

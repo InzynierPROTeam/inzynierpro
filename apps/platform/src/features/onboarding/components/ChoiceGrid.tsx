@@ -10,6 +10,7 @@ import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Array } from 'effect'
 import { ListFilter } from 'lucide-react'
 import type React from 'react'
+import { cx } from 'tailwind-variants'
 
 import { SelectItemSkeleton } from './SelectItem'
 
@@ -40,7 +41,7 @@ export const ChoiceGrid: React.FC<ChoiceGridProps> = ({
     value={value || null}
     onValueChange={onChange}
     onBlur={onBlur}
-    className={`group/choices ${gridClassName}`}
+    className={cx('group/choices', gridClassName)}
     aria-labelledby={labelId}
     aria-describedby={`${name}-description`}
     aria-invalid={invalid}
