@@ -34,11 +34,11 @@ import { StartMockExamButton } from './StartMockExamButton'
 
 export const MockExamPreviewSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/egzamin-probny' }} />
+    <BackLink fallback={{ to: '/pisemny/egzamin' }} />
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1>Egzamin próbny</h1>
+          <h1>Egzamin</h1>
         </CardTitle>
         <CardDescription>
           Pytania losujemy z dokumentów każdej części egzaminu. Poprawne odpowiedzi zobaczysz

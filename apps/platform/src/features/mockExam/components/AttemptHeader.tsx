@@ -168,7 +168,7 @@ const AttemptHeaderSkeleton = () => (
 
 const questionLink = (attemptId: MockExamAttemptId, questionNumber: number) =>
   ({
-    to: '/egzamin-probny/podejscie/$attemptId/$questionNumber',
+    to: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
     params: { attemptId, questionNumber: AttemptQuestionPosition.make(questionNumber) },
     resetScroll: false,
     replace: true,

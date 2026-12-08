@@ -78,7 +78,10 @@ const renderList = async () => {
 
   const writtenValid = createRoute({ getParentRoute: () => onboarded, id: '_writtenValid' })
 
-  const category = createRoute({ getParentRoute: () => writtenValid, path: 'nauka/kategoria/$id' })
+  const category = createRoute({
+    getParentRoute: () => writtenValid,
+    path: 'pisemny/kategoria/$id',
+  })
 
   const page = createRoute({
     getParentRoute: () => category,
@@ -94,7 +97,7 @@ const renderList = async () => {
         ]),
       ]),
     ]),
-    history: createMemoryHistory({ initialEntries: [`/nauka/kategoria/${documentId}`] }),
+    history: createMemoryHistory({ initialEntries: [`/pisemny/kategoria/${documentId}`] }),
   })
 
   await router.load()
@@ -121,12 +124,12 @@ test('the category’s questions are listed with their marks and open their deta
     expect(listedQuestions()).toEqual([
       [
         'Kto ustanawia inspektora nadzoru?',
-        `/nauka/pytanie/${firstQuestionId}`,
+        `/pisemny/pytanie/${firstQuestionId}`,
         'Kto ustanawia inspektora nadzoru?W ulubionychBez notatki',
       ],
       [
         'Jaka jest minimalna szerokość drzwi?',
-        `/nauka/pytanie/${secondQuestionId}`,
+        `/pisemny/pytanie/${secondQuestionId}`,
         'Jaka jest minimalna szerokość drzwi?Poza ulubionymiMa notatkę',
       ],
     ]),

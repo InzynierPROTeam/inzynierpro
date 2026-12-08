@@ -11,7 +11,7 @@ import { SessionQuestionRouteParams } from '~platform/features/learningSession/v
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber',
 )({
   params: {
     parse: params => Schema.decodeSync(SessionQuestionRouteParams)(params),

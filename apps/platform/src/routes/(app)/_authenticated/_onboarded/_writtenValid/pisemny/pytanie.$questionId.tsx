@@ -8,7 +8,7 @@ import { QuestionDetailsPage } from '~platform/features/written/QuestionDetailsP
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId',
 )({
   params: {
     parse: params => ({ questionId: Schema.decodeSync(WrittenQuestionId)(params.questionId) }),

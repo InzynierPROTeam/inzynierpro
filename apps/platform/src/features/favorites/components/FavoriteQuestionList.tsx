@@ -64,7 +64,7 @@ const FavoriteQuestionListContent: React.FC<FavoriteQuestionListProps> = ({ docu
                 key={question.questionId}
                 link={
                   <Link
-                    to="/nauka/pytanie/$questionId"
+                    to="/pisemny/pytanie/$questionId"
                     params={{ questionId: question.questionId }}
                   />
                 }

@@ -88,7 +88,7 @@ const renderRoute = async (component: () => React.JSX.Element | null) => {
 
   const page = createRoute({
     getParentRoute: () => written,
-    path: 'egzamin-probny/podejscie/$attemptId/$questionNumber',
+    path: 'pisemny/egzamin/podejscie/$attemptId/$questionNumber',
     component,
     params: {
       parse: params => ({
@@ -104,7 +104,9 @@ const renderRoute = async (component: () => React.JSX.Element | null) => {
         authenticated.addChildren([onboarded.addChildren([written.addChildren([page])])]),
       ]),
     ]),
-    history: createMemoryHistory({ initialEntries: [`/egzamin-probny/podejscie/${attempt.id}/1`] }),
+    history: createMemoryHistory({
+      initialEntries: [`/pisemny/egzamin/podejscie/${attempt.id}/1`],
+    }),
   })
 
   await router.load()

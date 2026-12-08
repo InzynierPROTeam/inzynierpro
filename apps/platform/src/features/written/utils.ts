@@ -1,17 +1,17 @@
 import { getRouteApi } from '@tanstack/react-router'
 
 export const categoryRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/',
 )
 
 export const questionDetailsRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId',
 )
 
 export const categoryFavoritesRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/ulubione',
 )
 
 export const categoryQuestionNotesRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/notatki',
 )

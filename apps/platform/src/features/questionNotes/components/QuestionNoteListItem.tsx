@@ -28,7 +28,7 @@ export const QuestionNoteListItem: React.FC<QuestionNoteListItemProps> = ({
       link={
         question.isWithdrawn ? undefined : (
           <Link
-            to="/nauka/pytanie/$questionId"
+            to="/pisemny/pytanie/$questionId"
             params={{ questionId: question.questionId }}
           />
         )

@@ -29,7 +29,7 @@ type AppReportBody = typeof SubmitAppReportPayload.Encoded
 const bugReport = (overrides: Partial<AppReportBody> = {}): AppReportBody => ({
   category: 'bug',
   text: 'Po zakończeniu sesji licznik pytań pokazuje zero.',
-  pageUrl: 'https://app.inzynierpro.pl/nauka/sesja?krok=3',
+  pageUrl: 'https://app.inzynierpro.pl/pisemny/sesja?krok=3',
   clientVersion: 'web-test',
   ...overrides,
 })
@@ -120,7 +120,7 @@ describe('app problem or idea reports', () => {
     for (const body of [
       bugReport({ text: '   ' }),
       bugReport({ text: 'x'.repeat(2001) }),
-      bugReport({ pageUrl: '/nauka' }),
+      bugReport({ pageUrl: '/pisemny' }),
       bugReport({ pageUrl: 'http://[nauka' }),
       bugReport({ clientVersion: '' }),
     ]) {

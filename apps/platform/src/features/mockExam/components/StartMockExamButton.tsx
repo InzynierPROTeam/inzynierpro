@@ -18,11 +18,11 @@ export const StartMockExamButton = () => {
   const startExam = () =>
     toast.promise(mutation.mutateAsync({ params: { qualificationPathId: selectedPath.id } }), {
       loading: { title: 'Losowanie pytań egzaminu…' },
-      success: { title: 'Egzamin próbny został rozpoczęty.' },
+      success: { title: 'Egzamin został rozpoczęty.' },
       error: (error: StartMockExamAttemptError) => ({
         title: Match.value(error).pipe(
           Match.tag('MockExamUnavailable', ({ reason }) => unavailableMessages[reason]),
-          Match.orElse(() => 'Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie.'),
+          Match.orElse(() => 'Nie udało się rozpocząć egzaminu. Spróbuj ponownie.'),
         ),
       }),
     })

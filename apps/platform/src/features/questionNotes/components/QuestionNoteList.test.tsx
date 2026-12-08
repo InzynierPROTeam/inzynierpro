@@ -109,7 +109,7 @@ const renderList = async () => {
 
   const page = createRoute({
     getParentRoute: () => onboarded,
-    path: 'nauka/notatki',
+    path: 'pisemny/notatki',
     component: QuestionNoteList,
   })
 
@@ -117,7 +117,7 @@ const renderList = async () => {
     routeTree: rootRoute.addChildren([
       app.addChildren([authenticated.addChildren([onboarded.addChildren([page])])]),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/nauka/notatki'] }),
+    history: createMemoryHistory({ initialEntries: ['/pisemny/notatki'] }),
   })
 
   await router.load()

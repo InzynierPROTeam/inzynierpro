@@ -116,7 +116,7 @@ const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
         nativeButton={false}
         render={
           <Link
-            to="/nauka/powtorka"
+            to="/pisemny/powtorka"
             search={{ 'akt-prawny': preview.document?.id }}
           />
         }

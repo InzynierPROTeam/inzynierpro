@@ -21,10 +21,10 @@ export const FavoritesLinkTileContent: React.FC<FavoritesLinkTileContentProps> =
         nativeButton={false}
         render={
           documentId === undefined ? (
-            <Link to="/nauka/ulubione" />
+            <Link to="/pisemny/ulubione" />
           ) : (
             <Link
-              to="/nauka/kategoria/$id/ulubione"
+              to="/pisemny/kategoria/$id/ulubione"
               params={{ id: documentId }}
             />
           )

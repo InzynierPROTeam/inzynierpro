@@ -51,7 +51,7 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
                 children: 'Przejdź do sesji',
                 onClick: () =>
                   void navigate({
-                    to: '/nauka/sesja/$sessionId/$questionNumber',
+                    to: '/pisemny/sesja/$sessionId/$questionNumber',
                     params: {
                       sessionId: error.sessionId,
                       questionNumber: error.currentPosition,

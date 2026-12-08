@@ -8,12 +8,12 @@ import { reportUnclearQuestion } from '~e2e/test/question-reports'
 test('a learner starts the seeded mock exam from the study panel, browses its questions and resumes it', async ({
   onboarded: { page },
 }) => {
-  const mockExamTile = page.getByRole('region', { name: 'Egzamin próbny' })
+  const mockExamTile = page.getByRole('region', { name: 'Egzamin' })
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ostatni egzamin' })).toBeVisible()
-  await expect(page.getByText('Przed Tobą pierwszy egzamin próbny.')).toBeVisible()
+  await expect(page.getByText('Przed Tobą pierwszy egzamin.')).toBeVisible()
   await page.getByRole('button', { name: 'Zacznij pierwszy egzamin' }).click()
 
   await expect(page.getByText('6 z 10 poprawnych odpowiedzi')).toBeVisible()
@@ -35,7 +35,7 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await expect(page.getByRole('dialog', { name: 'Mapa pytań' })).toBeHidden()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 7 z 10' })).toBeVisible()
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
   await expect(page.getByText('Egzamin trwa')).toBeVisible()
   await page.getByRole('button', { name: 'Wróć do egzaminu' }).click()
@@ -45,7 +45,7 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
 test('a learner saves, changes and flags answers that survive a reload', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 
@@ -90,8 +90,8 @@ test.describe('on a path without a blueprint', () => {
   test.use({ pathConfiguration: smallPathConfiguration })
 
   test('the mock exam is shown as unavailable', async ({ onboarded: { page } }) => {
-    await page.goto('/egzamin-probny/start')
-    await expect(page.getByRole('heading', { level: 1, name: 'Egzamin próbny' })).toBeVisible()
+    await page.goto('/pisemny/egzamin/start')
+    await expect(page.getByRole('heading', { level: 1, name: 'Egzamin' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Rozpocznij egzamin' })).toBeHidden()
   })
 })
@@ -99,7 +99,7 @@ test.describe('on a path without a blueprint', () => {
 test('a learner finishes an exam, reviews answers and opens its summary from history', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await page.getByRole('button', { name: 'Wróć do tego pytania później' }).click()
   await expect(page.getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
@@ -143,20 +143,20 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   const summaryUrl = page.url()
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
-  await page.goto('/egzamin-probny')
+  await page.goto('/pisemny/egzamin')
   await page.getByRole('region', { name: 'Historia podejść' }).getByRole('link').first().click()
   await expect(page).toHaveURL(summaryUrl)
 
   await page.goto('/profil/zgloszenia')
   const report = page.getByRole('region', { name: 'Moje zgłoszenia' }).getByRole('listitem')
-  await expect(report).toContainText('Przegląd egzaminu próbnego')
+  await expect(report).toContainText('Przegląd egzaminu')
   await expect(report).toContainText('Pytanie pisemne')
 })
 
 test('a learner who answered every question finishes the exam from the last question without a confirmation', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
 
   const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
@@ -178,7 +178,7 @@ test('a learner who answered every question finishes the exam from the last ques
 test('exam writes reconcile their own state without refetching unrelated reads', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await expect(page.getByRole('button', { name: 'Rozpocznij egzamin' })).toBeVisible()
   const reads: Array<string> = []
   page.on('request', request => {
@@ -264,7 +264,7 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   expect(
     reads.filter(path => /\/attempts\/[^/]+$/.test(path) || path.endsWith('/review')),
   ).toStrictEqual([])
-  await page.goto('/egzamin-probny')
+  await page.goto('/pisemny/egzamin')
 
   const summaryPrefetched = page.waitForResponse(response =>
     /\/attempts\/[^/]+$/.test(new URL(response.url()).pathname),
@@ -276,13 +276,13 @@ test('exam writes reconcile their own state without refetching unrelated reads',
 
   await page.getByRole('link', { name: 'Zobacz podsumowanie' }).hover()
   await Promise.all([summaryPrefetched, reviewPrefetched])
-  await expect(page).toHaveURL(/\/egzamin-probny$/)
+  await expect(page).toHaveURL(/\/pisemny\/egzamin$/)
 })
 
 test('failed exam answer and flag writes restore the saved question and navigator', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 1 z 10' })).toBeVisible()
   await page.route('**/questions/1/answer', route =>
@@ -325,7 +325,7 @@ test('failed exam answer and flag writes restore the saved question and navigato
 test('a delayed answer response preserves a newer flag after conflict reconciliation', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 1 z 10' })).toBeVisible()
   const saved = Promise.withResolvers<void>()
@@ -372,7 +372,7 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
 test('a learner answers and flags questions, pauses and resumes the exam, then finishes and sees the pause in the summary', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 
@@ -423,7 +423,7 @@ test('a learner answers and flags questions, pauses and resumes the exam, then f
 test('a learner confirms abandoning a paused exam, sees it in history and starts a new attempt', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
   const abandonedUrl = page.url()
@@ -438,7 +438,7 @@ test('a learner confirms abandoning a paused exam, sees it in history and starts
   await expect(page.getByRole('heading', { name: 'Egzamin wstrzymany' })).toBeVisible()
   await chooseExamOption(page, 'Porzuć egzamin')
   await confirmation.getByRole('button', { name: 'Porzuć bez wyniku' }).click()
-  await expect(page).toHaveURL(/\/egzamin-probny$/)
+  await expect(page).toHaveURL(/\/pisemny\/egzamin$/)
   await expect(page.getByText('Egzamin porzucony', { exact: true })).toBeVisible()
   await expect(
     page.getByRole('region', { name: 'Historia podejść' }).getByRole('link'),
@@ -446,7 +446,7 @@ test('a learner confirms abandoning a paused exam, sees it in history and starts
   await expect(page.getByRole('link', { name: 'Zobacz podsumowanie' })).toHaveCount(0)
 
   await page.goto(abandonedUrl)
-  await expect(page).toHaveURL(/\/egzamin-probny$/)
+  await expect(page).toHaveURL(/\/pisemny\/egzamin$/)
   await page.getByRole('button', { name: 'Zacznij nowy egzamin' }).click()
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()

@@ -127,8 +127,8 @@ test('changed written questions are listed with their source and open as cards u
   expect(container.textContent).toContain('Wycofane')
   expect(container.textContent).toContain('Nowe')
   expect([...container.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
-    '/nauka/pytanie/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01',
-    '/nauka/pytanie/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b03',
+    '/pisemny/pytanie/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01',
+    '/pisemny/pytanie/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b03',
   ])
 })
 

@@ -54,7 +54,7 @@ const FirstSessionContent = () => (
     <CardFooter className="mt-auto *:flex-1">
       <Button
         nativeButton={false}
-        render={<Link to="/nauka/start" />}
+        render={<Link to="/pisemny/start" />}
       >
         Zacznij naukę
       </Button>
@@ -91,7 +91,7 @@ const EndedSessionContent: React.FC<SessionContentProps> = ({ session }) => (
         nativeButton={false}
         render={
           <Link
-            to="/nauka/start"
+            to="/pisemny/start"
             search={{ 'obecny-akt-prawny': session.document.id }}
           />
         }

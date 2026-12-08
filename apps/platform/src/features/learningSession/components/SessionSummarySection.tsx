@@ -42,7 +42,7 @@ export const SessionSummarySection = () => {
   return (
     <section className="app-layout-section @container gap-8">
       <div className="flex flex-col gap-3">
-        <BackLink fallback={{ to: '/nauka' }} />
+        <BackLink fallback={{ to: '/pisemny' }} />
         <SectionHeader>
           <SectionHeaderContent>
             <SectionHeaderTitle render={<h1 />}>Podsumowanie sesji</SectionHeaderTitle>
@@ -96,7 +96,7 @@ const MissingSessionSummary = () => (
         <EmptyContent>
           <Button
             nativeButton={false}
-            render={<Link to="/nauka" />}
+            render={<Link to="/pisemny" />}
           >
             Wróć do nauki
           </Button>

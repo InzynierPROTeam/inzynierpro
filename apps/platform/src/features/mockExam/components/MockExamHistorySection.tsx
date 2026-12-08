@@ -42,8 +42,8 @@ export const MockExamHistorySection = () => (
           Historia podejść
         </SectionHeaderTitle>
         <SectionHeaderDescription>
-          Wszystkie Twoje podejścia do egzaminu próbnego, od najnowszego. Otwórz podejście, aby
-          zobaczyć jego podsumowanie.
+          Wszystkie Twoje podejścia do egzaminu, od najnowszego. Otwórz podejście, aby zobaczyć jego
+          podsumowanie.
         </SectionHeaderDescription>
       </SectionHeaderContent>
     </SectionHeader>

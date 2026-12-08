@@ -19,10 +19,10 @@ export const QuestionNotesLinkTileContent: React.FC<QuestionNotesLinkTileContent
         nativeButton={false}
         render={
           documentId === undefined ? (
-            <Link to="/nauka/notatki" />
+            <Link to="/pisemny/notatki" />
           ) : (
             <Link
-              to="/nauka/kategoria/$id/notatki"
+              to="/pisemny/kategoria/$id/notatki"
               params={{ id: documentId }}
             />
           )

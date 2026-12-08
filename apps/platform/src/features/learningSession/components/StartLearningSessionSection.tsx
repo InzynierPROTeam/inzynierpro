@@ -52,7 +52,7 @@ import { StartSessionButton } from './StartSessionButton'
 
 export const StartLearningSessionSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/nauka' }} />
+    <BackLink fallback={{ to: '/pisemny' }} />
     <Card>
       <CardHeader>
         <CardTitle>
@@ -219,7 +219,7 @@ const NoStudyPreview = () => (
       <EmptyContent>
         <Button
           nativeButton={false}
-          render={<Link to="/nauka" />}
+          render={<Link to="/pisemny" />}
         >
           Wróć do kategorii
         </Button>

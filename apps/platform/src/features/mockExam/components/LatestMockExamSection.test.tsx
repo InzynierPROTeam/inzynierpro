@@ -102,7 +102,7 @@ const renderLatestAttempt = async (latest: MockExamAttempt | null) => {
 
   const page = createRoute({
     getParentRoute: () => onboarded,
-    path: 'egzamin-probny',
+    path: 'pisemny/egzamin',
     component: LatestMockExamSection,
   })
 
@@ -110,7 +110,7 @@ const renderLatestAttempt = async (latest: MockExamAttempt | null) => {
     routeTree: rootRoute.addChildren([
       app.addChildren([authenticated.addChildren([onboarded.addChildren([page])])]),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/egzamin-probny'] }),
+    history: createMemoryHistory({ initialEntries: ['/pisemny/egzamin'] }),
   })
 
   await router.load()

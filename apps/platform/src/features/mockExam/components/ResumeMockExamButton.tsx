@@ -11,7 +11,7 @@ export const ResumeMockExamButton: React.FC<ResumeMockExamButtonProps> = ({ atte
     nativeButton={false}
     render={
       <Link
-        to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
+        to="/pisemny/egzamin/podejscie/$attemptId/$questionNumber"
         params={{ attemptId, questionNumber: AttemptQuestionPosition.make(1) }}
       />
     }

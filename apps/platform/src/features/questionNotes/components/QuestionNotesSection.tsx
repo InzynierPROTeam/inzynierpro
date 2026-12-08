@@ -11,7 +11,7 @@ import { QuestionNoteList } from './QuestionNoteList'
 export const QuestionNotesSection = () => (
   <section className="app-layout-section @container gap-8">
     <div className="flex flex-col gap-3">
-      <BackLink fallback={{ to: '/nauka' }} />
+      <BackLink fallback={{ to: '/pisemny' }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>Notatki</SectionHeaderTitle>

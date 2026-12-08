@@ -103,7 +103,7 @@ const MissingSessionQuestion = () => (
       <EmptyContent>
         <Button
           nativeButton={false}
-          render={<Link to="/nauka" />}
+          render={<Link to="/pisemny" />}
         >
           Wróć do kategorii
         </Button>

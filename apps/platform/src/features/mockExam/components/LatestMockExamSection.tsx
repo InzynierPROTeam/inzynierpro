@@ -83,7 +83,7 @@ const FirstMockExamContent = () => (
   <>
     <CardContent className="flex flex-col gap-2">
       <h3 className="font-medium">Brak egzaminu</h3>
-      <CardDescription>Przed Tobą pierwszy egzamin próbny.</CardDescription>
+      <CardDescription>Przed Tobą pierwszy egzamin.</CardDescription>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <StartMockExamLink>Zacznij pierwszy egzamin</StartMockExamLink>
@@ -151,7 +151,7 @@ const AbandonedMockExamContent = () => (
 
 const MockExamSummaryLink: React.FC<LatestAttemptProps> = ({ attempt }) => (
   <Link
-    to="/egzamin-probny/podejscie/$attemptId/podsumowanie"
+    to="/pisemny/egzamin/podejscie/$attemptId/podsumowanie"
     params={{ attemptId: attempt.id }}
     className="group text-muted-foreground flex items-center gap-1 text-sm whitespace-nowrap underline underline-offset-2"
   >
@@ -168,7 +168,7 @@ type StartMockExamLinkProps = { children: React.ReactNode }
 const StartMockExamLink: React.FC<StartMockExamLinkProps> = ({ children }) => (
   <Button
     nativeButton={false}
-    render={<Link to="/egzamin-probny/start" />}
+    render={<Link to="/pisemny/egzamin/start" />}
   >
     {children}
   </Button>

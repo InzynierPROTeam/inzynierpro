@@ -117,7 +117,7 @@ const renderList = async (documentId?: ReferenceDocumentId) => {
 
   const page = createRoute({
     getParentRoute: () => writtenValid,
-    path: 'nauka/ulubione',
+    path: 'pisemny/ulubione',
     component: () => <FavoriteQuestionList documentId={documentId} />,
   })
 
@@ -127,7 +127,7 @@ const renderList = async (documentId?: ReferenceDocumentId) => {
         authenticated.addChildren([onboarded.addChildren([writtenValid.addChildren([page])])]),
       ]),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/nauka/ulubione'] }),
+    history: createMemoryHistory({ initialEntries: ['/pisemny/ulubione'] }),
   })
 
   await router.load()
@@ -154,12 +154,12 @@ test('favourites are listed with their category and marks and open as read-only 
   expect(listedQuestions()).toEqual([
     [
       'Kto ustanawia inspektora nadzoru?',
-      `/nauka/pytanie/${firstQuestionId}`,
+      `/pisemny/pytanie/${firstQuestionId}`,
       'Kto ustanawia inspektora nadzoru?PB (Prawo budowlane)W ulubionychMa notatkę',
     ],
     [
       'Jaka jest minimalna szerokość drzwi?',
-      `/nauka/pytanie/${secondQuestionId}`,
+      `/pisemny/pytanie/${secondQuestionId}`,
       'Jaka jest minimalna szerokość drzwi?WT (Warunki techniczne)W ulubionychBez notatki',
     ],
   ])
@@ -172,7 +172,7 @@ test('a category lists only its own favourites, without repeating the category',
     expect(listedQuestions()).toEqual([
       [
         'Jaka jest minimalna szerokość drzwi?',
-        `/nauka/pytanie/${secondQuestionId}`,
+        `/pisemny/pytanie/${secondQuestionId}`,
         'Jaka jest minimalna szerokość drzwi?W ulubionychBez notatki',
       ],
     ]),

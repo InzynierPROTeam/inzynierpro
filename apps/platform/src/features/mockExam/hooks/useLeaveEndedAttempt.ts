@@ -34,13 +34,13 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
     ])
 
     if (attempt.status === 'abandoned') {
-      await navigate({ to: '/egzamin-probny', replace: true })
+      await navigate({ to: '/pisemny/egzamin', replace: true })
 
       return
     }
 
     await navigate({
-      to: '/egzamin-probny/podejscie/$attemptId/podsumowanie',
+      to: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
       params: { attemptId: attempt.id },
       replace: true,
     })

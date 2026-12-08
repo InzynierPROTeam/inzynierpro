@@ -31,7 +31,7 @@ import { ResumeMockExamButton } from './ResumeMockExamButton'
 
 export const AttemptSummarySection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/egzamin-probny' }} />
+    <BackLink fallback={{ to: '/pisemny/egzamin' }} />
     <div className="flex flex-col gap-2">
       <h1 className="text-2xl font-semibold">Podsumowanie egzaminu</h1>
       <p className="text-muted-foreground">

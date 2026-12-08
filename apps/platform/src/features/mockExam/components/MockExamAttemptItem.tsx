@@ -27,7 +27,7 @@ export const MockExamAttemptItem: React.FC<MockExamAttemptItemProps> = ({ attemp
     variant="background-soft"
     render={
       <Link
-        to="/egzamin-probny/podejscie/$attemptId/podsumowanie"
+        to="/pisemny/egzamin/podejscie/$attemptId/podsumowanie"
         params={{ attemptId: attempt.id }}
       />
     }

@@ -15,7 +15,7 @@ export const WrittenStartSection = () => {
       title="Egzamin pisemny"
       description="Wróć do pytań z testu i powtórz materiał z poprzednich sesji"
       actionLabel="Panel pisemny"
-      to="/nauka"
+      to="/pisemny"
     >
       <WrittenLearningTile />
       <ReviewTile />

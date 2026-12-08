@@ -22,5 +22,5 @@ export const getAccessReturnPath = (value: string | undefined, part: ExamPart) =
     return target
   }
 
-  return part === writtenExamAccess ? '/nauka' : '/ustny'
+  return part === writtenExamAccess ? '/pisemny' : '/ustny'
 }

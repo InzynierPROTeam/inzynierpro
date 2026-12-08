@@ -77,7 +77,7 @@ const NextStepItem: React.FC<NextStepItemProps> = ({ step }) =>
               className="max-sm:flex-1"
               render={
                 <Link
-                  to="/nauka/powtorka"
+                  to="/pisemny/powtorka"
                   search={{ 'akt-prawny': review.document?.id }}
                 />
               }
@@ -106,7 +106,7 @@ const NextStepItem: React.FC<NextStepItemProps> = ({ step }) =>
               className="max-sm:flex-1"
               render={
                 <Link
-                  to="/nauka/start"
+                  to="/pisemny/start"
                   search={{ 'akt-prawny': preview.document.id }}
                 />
               }
@@ -155,7 +155,7 @@ const NoNextStepItem = () => (
       <Button
         variant="outline"
         nativeButton={false}
-        render={<Link to="/nauka" />}
+        render={<Link to="/pisemny" />}
       >
         Wróć do kategorii
       </Button>

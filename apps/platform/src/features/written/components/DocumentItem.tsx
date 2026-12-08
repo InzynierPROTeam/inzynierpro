@@ -16,7 +16,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({ document }) => (
       variant="background-soft"
       render={
         <Link
-          to="/nauka/kategoria/$id"
+          to="/pisemny/kategoria/$id"
           params={{ id: document.id }}
         />
       }

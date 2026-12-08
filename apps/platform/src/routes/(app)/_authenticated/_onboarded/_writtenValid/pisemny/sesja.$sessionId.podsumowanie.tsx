@@ -12,7 +12,7 @@ import { SessionSummaryRouteParams } from '~platform/features/learningSession/va
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie',
 )({
   params: {
     parse: params => Schema.decodeSync(SessionSummaryRouteParams)(params),

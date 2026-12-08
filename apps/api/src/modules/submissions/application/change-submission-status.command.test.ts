@@ -67,7 +67,7 @@ const mySubmissionsOf = async (visitor: TestVisitor) =>
 const appReportBody: typeof SubmitAppReportPayload.Encoded = {
   category: 'bug',
   text: 'Licznik pytań pokazuje zero po zakończeniu sesji.',
-  pageUrl: 'https://app.inzynierpro.pl/nauka',
+  pageUrl: 'https://app.inzynierpro.pl/pisemny',
   clientVersion: 'web-test',
 }
 

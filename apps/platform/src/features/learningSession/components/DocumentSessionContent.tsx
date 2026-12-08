@@ -180,7 +180,7 @@ const StartDocumentSessionButton: React.FC<StartDocumentSessionButtonProps> = ({
     nativeButton={false}
     render={
       <Link
-        to="/nauka/start"
+        to="/pisemny/start"
         search={{ 'akt-prawny': documentId }}
       />
     }

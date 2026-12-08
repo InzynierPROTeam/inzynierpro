@@ -45,30 +45,30 @@ import { Route as appAuthenticatedOnboardedOralValidUstnyIndexRouteImport } from
 import { Route as appAuthenticatedOnboardedOralValidUstnyNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/notatki'
 import { Route as appAuthenticatedOnboardedOralValidUstnyPowtorkaRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/powtorka'
 import { Route as appAuthenticatedOnboardedOralValidUstnyStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/start'
-import { Route as appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/index'
-import { Route as appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/index'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/notatki'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/start'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/index'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/notatki'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start'
 import { Route as appAuthenticatedOnboardedOralValidUstnyPytanieQuestionIdRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/pytanie.$questionId'
 import { Route as appAuthenticatedOnboardedOralValidUstnyUlubioneIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione.index'
 import { Route as appAuthenticatedOnboardedOralValidUstnyUlubioneStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione.start'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie.$questionId'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione.index'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione.start'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/index'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie.$questionId'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione.index'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione.start'
 import { Route as appAuthenticatedOnboardedOralValidUstnyKategoriaIdIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria.$id.index'
 import { Route as appAuthenticatedOnboardedOralValidUstnyKategoriaIdNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria.$id.notatki'
 import { Route as appAuthenticatedOnboardedOralValidUstnyKategoriaIdUlubioneRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria.$id.ulubione'
 import { Route as appAuthenticatedOnboardedOralValidUstnySesjaSessionIdQuestionNumberRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja.$sessionId.$questionNumber'
 import { Route as appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRouteImport } from './routes/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja.$sessionId.podsumowanie'
-import { Route as appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie.$attemptId.$questionNumber'
-import { Route as appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie.$attemptId.podsumowanie'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria.$id.index'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria.$id.notatki'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria.$id.ulubione'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja.$sessionId.$questionNumber'
-import { Route as appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja.$sessionId.podsumowanie'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria.$id.index'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria.$id.notatki'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria.$id.ulubione'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja.$sessionId.$questionNumber'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja.$sessionId.podsumowanie'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie.$attemptId.$questionNumber'
+import { Route as appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRouteImport } from './routes/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie.$attemptId.podsumowanie'
 
 const HealthCheckRoute = HealthCheckRouteImport.update({
   id: '/health-check',
@@ -276,40 +276,28 @@ const appAuthenticatedOnboardedOralValidUstnyStartRoute =
     path: '/ustny/start',
     getParentRoute: () => appAuthenticatedOnboardedOralValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute =
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRouteImport.update({
-    id: '/egzamin-probny/',
-    path: '/egzamin-probny/',
+const appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyIndexRouteImport.update({
+    id: '/pisemny/',
+    path: '/pisemny/',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute =
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRouteImport.update({
-    id: '/egzamin-probny/start',
-    path: '/egzamin-probny/start',
+const appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRouteImport.update({
+    id: '/pisemny/notatki',
+    path: '/pisemny/notatki',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaIndexRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaIndexRouteImport.update({
-    id: '/nauka/',
-    path: '/nauka/',
+const appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRouteImport.update({
+    id: '/pisemny/powtorka',
+    path: '/pisemny/powtorka',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaNotatkiRouteImport.update({
-    id: '/nauka/notatki',
-    path: '/nauka/notatki',
-    getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
-  } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRouteImport.update({
-    id: '/nauka/powtorka',
-    path: '/nauka/powtorka',
-    getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
-  } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaStartRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaStartRouteImport.update({
-    id: '/nauka/start',
-    path: '/nauka/start',
+const appAuthenticatedOnboardedWrittenValidPisemnyStartRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyStartRouteImport.update({
+    id: '/pisemny/start',
+    path: '/pisemny/start',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
 const appAuthenticatedOnboardedOralValidUstnyPytanieQuestionIdRoute =
@@ -330,24 +318,36 @@ const appAuthenticatedOnboardedOralValidUstnyUlubioneStartRoute =
     path: '/ustny/ulubione/start',
     getParentRoute: () => appAuthenticatedOnboardedOralValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRouteImport.update({
+    id: '/pisemny/egzamin/',
+    path: '/pisemny/egzamin/',
+    getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
+  } as any)
+const appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRouteImport.update({
+    id: '/pisemny/egzamin/start',
+    path: '/pisemny/egzamin/start',
+    getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
+  } as any)
+const appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRouteImport.update(
     {
-      id: '/nauka/pytanie/$questionId',
-      path: '/nauka/pytanie/$questionId',
+      id: '/pisemny/pytanie/$questionId',
+      path: '/pisemny/pytanie/$questionId',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRouteImport.update({
-    id: '/nauka/ulubione/',
-    path: '/nauka/ulubione/',
+const appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRouteImport.update({
+    id: '/pisemny/ulubione/',
+    path: '/pisemny/ulubione/',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRouteImport.update({
-    id: '/nauka/ulubione/start',
-    path: '/nauka/ulubione/start',
+const appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRouteImport.update({
+    id: '/pisemny/ulubione/start',
+    path: '/pisemny/ulubione/start',
     getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
   } as any)
 const appAuthenticatedOnboardedOralValidUstnyKategoriaIdIndexRoute =
@@ -384,57 +384,59 @@ const appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRoute =
       getParentRoute: () => appAuthenticatedOnboardedOralValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute =
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRouteImport.update(
     {
-      id: '/egzamin-probny/podejscie/$attemptId/$questionNumber',
-      path: '/egzamin-probny/podejscie/$attemptId/$questionNumber',
+      id: '/pisemny/kategoria/$id/',
+      path: '/pisemny/kategoria/$id/',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute =
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRouteImport.update(
     {
-      id: '/egzamin-probny/podejscie/$attemptId/podsumowanie',
-      path: '/egzamin-probny/podejscie/$attemptId/podsumowanie',
+      id: '/pisemny/kategoria/$id/notatki',
+      path: '/pisemny/kategoria/$id/notatki',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRouteImport.update({
-    id: '/nauka/kategoria/$id/',
-    path: '/nauka/kategoria/$id/',
-    getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
-  } as any)
-const appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRouteImport.update(
     {
-      id: '/nauka/kategoria/$id/notatki',
-      path: '/nauka/kategoria/$id/notatki',
+      id: '/pisemny/kategoria/$id/ulubione',
+      path: '/pisemny/kategoria/$id/ulubione',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRouteImport.update(
     {
-      id: '/nauka/kategoria/$id/ulubione',
-      path: '/nauka/kategoria/$id/ulubione',
+      id: '/pisemny/sesja/$sessionId/$questionNumber',
+      path: '/pisemny/sesja/$sessionId/$questionNumber',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRouteImport.update(
     {
-      id: '/nauka/sesja/$sessionId/$questionNumber',
-      path: '/nauka/sesja/$sessionId/$questionNumber',
+      id: '/pisemny/sesja/$sessionId/podsumowanie',
+      path: '/pisemny/sesja/$sessionId/podsumowanie',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
-const appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute =
-  appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRouteImport.update(
+const appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRouteImport.update(
     {
-      id: '/nauka/sesja/$sessionId/podsumowanie',
-      path: '/nauka/sesja/$sessionId/podsumowanie',
+      id: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
+      path: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
+      getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
+    } as any,
+  )
+const appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute =
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRouteImport.update(
+    {
+      id: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
+      path: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
       getParentRoute: () => appAuthenticatedOnboardedWrittenValidRoute,
     } as any,
   )
@@ -469,31 +471,31 @@ export interface FileRoutesByFullPath {
   '/ustny/notatki': typeof appAuthenticatedOnboardedOralValidUstnyNotatkiRoute
   '/ustny/powtorka': typeof appAuthenticatedOnboardedOralValidUstnyPowtorkaRoute
   '/ustny/start': typeof appAuthenticatedOnboardedOralValidUstnyStartRoute
-  '/egzamin-probny/start': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute
-  '/nauka/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute
-  '/nauka/powtorka': typeof appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute
-  '/nauka/start': typeof appAuthenticatedOnboardedWrittenValidNaukaStartRoute
+  '/pisemny/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute
+  '/pisemny/powtorka': typeof appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute
+  '/pisemny/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyStartRoute
   '/ustny/': typeof appAuthenticatedOnboardedOralValidUstnyIndexRoute
-  '/egzamin-probny/': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute
-  '/nauka/': typeof appAuthenticatedOnboardedWrittenValidNaukaIndexRoute
+  '/pisemny/': typeof appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute
   '/ustny/pytanie/$questionId': typeof appAuthenticatedOnboardedOralValidUstnyPytanieQuestionIdRoute
   '/ustny/ulubione/start': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneStartRoute
-  '/nauka/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute
-  '/nauka/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute
+  '/pisemny/egzamin/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute
+  '/pisemny/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute
+  '/pisemny/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute
   '/ustny/ulubione/': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneIndexRoute
-  '/nauka/ulubione/': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute
+  '/pisemny/egzamin/': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute
+  '/pisemny/ulubione/': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute
   '/ustny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdNotatkiRoute
   '/ustny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdUlubioneRoute
   '/ustny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdQuestionNumberRoute
   '/ustny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRoute
-  '/egzamin-probny/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute
-  '/egzamin-probny/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute
-  '/nauka/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute
-  '/nauka/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute
-  '/nauka/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute
-  '/nauka/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute
+  '/pisemny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute
+  '/pisemny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute
+  '/pisemny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute
+  '/pisemny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute
   '/ustny/kategoria/$id/': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdIndexRoute
-  '/nauka/kategoria/$id/': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute
+  '/pisemny/kategoria/$id/': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute
+  '/pisemny/egzamin/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute
+  '/pisemny/egzamin/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute
 }
 export interface FileRoutesByTo {
   '/health-check': typeof HealthCheckRoute
@@ -525,31 +527,31 @@ export interface FileRoutesByTo {
   '/ustny/notatki': typeof appAuthenticatedOnboardedOralValidUstnyNotatkiRoute
   '/ustny/powtorka': typeof appAuthenticatedOnboardedOralValidUstnyPowtorkaRoute
   '/ustny/start': typeof appAuthenticatedOnboardedOralValidUstnyStartRoute
-  '/egzamin-probny/start': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute
-  '/nauka/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute
-  '/nauka/powtorka': typeof appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute
-  '/nauka/start': typeof appAuthenticatedOnboardedWrittenValidNaukaStartRoute
+  '/pisemny/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute
+  '/pisemny/powtorka': typeof appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute
+  '/pisemny/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyStartRoute
   '/ustny': typeof appAuthenticatedOnboardedOralValidUstnyIndexRoute
-  '/egzamin-probny': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute
-  '/nauka': typeof appAuthenticatedOnboardedWrittenValidNaukaIndexRoute
+  '/pisemny': typeof appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute
   '/ustny/pytanie/$questionId': typeof appAuthenticatedOnboardedOralValidUstnyPytanieQuestionIdRoute
   '/ustny/ulubione/start': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneStartRoute
-  '/nauka/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute
-  '/nauka/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute
+  '/pisemny/egzamin/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute
+  '/pisemny/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute
+  '/pisemny/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute
   '/ustny/ulubione': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneIndexRoute
-  '/nauka/ulubione': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute
+  '/pisemny/egzamin': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute
+  '/pisemny/ulubione': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute
   '/ustny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdNotatkiRoute
   '/ustny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdUlubioneRoute
   '/ustny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdQuestionNumberRoute
   '/ustny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRoute
-  '/egzamin-probny/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute
-  '/egzamin-probny/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute
-  '/nauka/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute
-  '/nauka/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute
-  '/nauka/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute
-  '/nauka/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute
+  '/pisemny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute
+  '/pisemny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute
+  '/pisemny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute
+  '/pisemny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute
   '/ustny/kategoria/$id': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdIndexRoute
-  '/nauka/kategoria/$id': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute
+  '/pisemny/kategoria/$id': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute
+  '/pisemny/egzamin/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute
+  '/pisemny/egzamin/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -588,31 +590,31 @@ export interface FileRoutesById {
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/notatki': typeof appAuthenticatedOnboardedOralValidUstnyNotatkiRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/powtorka': typeof appAuthenticatedOnboardedOralValidUstnyPowtorkaRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/start': typeof appAuthenticatedOnboardedOralValidUstnyStartRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka': typeof appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/start': typeof appAuthenticatedOnboardedWrittenValidNaukaStartRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka': typeof appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyStartRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/': typeof appAuthenticatedOnboardedOralValidUstnyIndexRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/': typeof appAuthenticatedOnboardedWrittenValidNaukaIndexRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/': typeof appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/pytanie/$questionId': typeof appAuthenticatedOnboardedOralValidUstnyPytanieQuestionIdRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/start': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneStartRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId': typeof appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/start': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/': typeof appAuthenticatedOnboardedOralValidUstnyUlubioneIndexRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/': typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/': typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdNotatkiRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdUlubioneRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdQuestionNumberRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/notatki': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/ulubione': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute
   '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/': typeof appAuthenticatedOnboardedOralValidUstnyKategoriaIdIndexRoute
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/': typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/': typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie': typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -646,31 +648,31 @@ export interface FileRouteTypes {
     | '/ustny/notatki'
     | '/ustny/powtorka'
     | '/ustny/start'
-    | '/egzamin-probny/start'
-    | '/nauka/notatki'
-    | '/nauka/powtorka'
-    | '/nauka/start'
+    | '/pisemny/notatki'
+    | '/pisemny/powtorka'
+    | '/pisemny/start'
     | '/ustny/'
-    | '/egzamin-probny/'
-    | '/nauka/'
+    | '/pisemny/'
     | '/ustny/pytanie/$questionId'
     | '/ustny/ulubione/start'
-    | '/nauka/pytanie/$questionId'
-    | '/nauka/ulubione/start'
+    | '/pisemny/egzamin/start'
+    | '/pisemny/pytanie/$questionId'
+    | '/pisemny/ulubione/start'
     | '/ustny/ulubione/'
-    | '/nauka/ulubione/'
+    | '/pisemny/egzamin/'
+    | '/pisemny/ulubione/'
     | '/ustny/kategoria/$id/notatki'
     | '/ustny/kategoria/$id/ulubione'
     | '/ustny/sesja/$sessionId/$questionNumber'
     | '/ustny/sesja/$sessionId/podsumowanie'
-    | '/egzamin-probny/podejscie/$attemptId/$questionNumber'
-    | '/egzamin-probny/podejscie/$attemptId/podsumowanie'
-    | '/nauka/kategoria/$id/notatki'
-    | '/nauka/kategoria/$id/ulubione'
-    | '/nauka/sesja/$sessionId/$questionNumber'
-    | '/nauka/sesja/$sessionId/podsumowanie'
+    | '/pisemny/kategoria/$id/notatki'
+    | '/pisemny/kategoria/$id/ulubione'
+    | '/pisemny/sesja/$sessionId/$questionNumber'
+    | '/pisemny/sesja/$sessionId/podsumowanie'
     | '/ustny/kategoria/$id/'
-    | '/nauka/kategoria/$id/'
+    | '/pisemny/kategoria/$id/'
+    | '/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+    | '/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/health-check'
@@ -702,31 +704,31 @@ export interface FileRouteTypes {
     | '/ustny/notatki'
     | '/ustny/powtorka'
     | '/ustny/start'
-    | '/egzamin-probny/start'
-    | '/nauka/notatki'
-    | '/nauka/powtorka'
-    | '/nauka/start'
+    | '/pisemny/notatki'
+    | '/pisemny/powtorka'
+    | '/pisemny/start'
     | '/ustny'
-    | '/egzamin-probny'
-    | '/nauka'
+    | '/pisemny'
     | '/ustny/pytanie/$questionId'
     | '/ustny/ulubione/start'
-    | '/nauka/pytanie/$questionId'
-    | '/nauka/ulubione/start'
+    | '/pisemny/egzamin/start'
+    | '/pisemny/pytanie/$questionId'
+    | '/pisemny/ulubione/start'
     | '/ustny/ulubione'
-    | '/nauka/ulubione'
+    | '/pisemny/egzamin'
+    | '/pisemny/ulubione'
     | '/ustny/kategoria/$id/notatki'
     | '/ustny/kategoria/$id/ulubione'
     | '/ustny/sesja/$sessionId/$questionNumber'
     | '/ustny/sesja/$sessionId/podsumowanie'
-    | '/egzamin-probny/podejscie/$attemptId/$questionNumber'
-    | '/egzamin-probny/podejscie/$attemptId/podsumowanie'
-    | '/nauka/kategoria/$id/notatki'
-    | '/nauka/kategoria/$id/ulubione'
-    | '/nauka/sesja/$sessionId/$questionNumber'
-    | '/nauka/sesja/$sessionId/podsumowanie'
+    | '/pisemny/kategoria/$id/notatki'
+    | '/pisemny/kategoria/$id/ulubione'
+    | '/pisemny/sesja/$sessionId/$questionNumber'
+    | '/pisemny/sesja/$sessionId/podsumowanie'
     | '/ustny/kategoria/$id'
-    | '/nauka/kategoria/$id'
+    | '/pisemny/kategoria/$id'
+    | '/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+    | '/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
   id:
     | '__root__'
     | '/health-check'
@@ -764,31 +766,31 @@ export interface FileRouteTypes {
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/notatki'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/powtorka'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/start'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/notatki'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/start'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/notatki'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/pytanie/$questionId'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/start'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/start'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/ulubione/'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/notatki'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/ulubione'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja/$sessionId/$questionNumber'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/sesja/$sessionId/podsumowanie'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/notatki'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/ulubione'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie'
     | '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/'
-    | '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+    | '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1051,46 +1053,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAuthenticatedOnboardedOralValidUstnyStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedOralValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/'
-      path: '/egzamin-probny'
-      fullPath: '/egzamin-probny/'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/'
+      path: '/pisemny'
+      fullPath: '/pisemny/'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyIndexRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start'
-      path: '/egzamin-probny/start'
-      fullPath: '/egzamin-probny/start'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/notatki': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/notatki'
+      path: '/pisemny/notatki'
+      fullPath: '/pisemny/notatki'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/'
-      path: '/nauka'
-      fullPath: '/nauka/'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaIndexRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka'
+      path: '/pisemny/powtorka'
+      fullPath: '/pisemny/powtorka'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/notatki': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/notatki'
-      path: '/nauka/notatki'
-      fullPath: '/nauka/notatki'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaNotatkiRouteImport
-      parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
-    }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka'
-      path: '/nauka/powtorka'
-      fullPath: '/nauka/powtorka'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRouteImport
-      parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
-    }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/start': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/start'
-      path: '/nauka/start'
-      fullPath: '/nauka/start'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaStartRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start'
+      path: '/pisemny/start'
+      fullPath: '/pisemny/start'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
     '/(app)/_authenticated/_onboarded/_oralValid/ustny/pytanie/$questionId': {
@@ -1114,25 +1102,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAuthenticatedOnboardedOralValidUstnyUlubioneStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedOralValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/pytanie/$questionId'
-      path: '/nauka/pytanie/$questionId'
-      fullPath: '/nauka/pytanie/$questionId'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/'
+      path: '/pisemny/egzamin'
+      fullPath: '/pisemny/egzamin/'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/'
-      path: '/nauka/ulubione'
-      fullPath: '/nauka/ulubione/'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start'
+      path: '/pisemny/egzamin/start'
+      fullPath: '/pisemny/egzamin/start'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/start'
-      path: '/nauka/ulubione/start'
-      fullPath: '/nauka/ulubione/start'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/pytanie/$questionId'
+      path: '/pisemny/pytanie/$questionId'
+      fullPath: '/pisemny/pytanie/$questionId'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRouteImport
+      parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
+    }
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/'
+      path: '/pisemny/ulubione'
+      fullPath: '/pisemny/ulubione/'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRouteImport
+      parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
+    }
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/start': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/start'
+      path: '/pisemny/ulubione/start'
+      fullPath: '/pisemny/ulubione/start'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
     '/(app)/_authenticated/_onboarded/_oralValid/ustny/kategoria/$id/': {
@@ -1170,53 +1172,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAuthenticatedOnboardedOralValidUstnySesjaSessionIdPodsumowanieRouteImport
       parentRoute: typeof appAuthenticatedOnboardedOralValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber'
-      path: '/egzamin-probny/podejscie/$attemptId/$questionNumber'
-      fullPath: '/egzamin-probny/podejscie/$attemptId/$questionNumber'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/'
+      path: '/pisemny/kategoria/$id'
+      fullPath: '/pisemny/kategoria/$id/'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie'
-      path: '/egzamin-probny/podejscie/$attemptId/podsumowanie'
-      fullPath: '/egzamin-probny/podejscie/$attemptId/podsumowanie'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/notatki': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/notatki'
+      path: '/pisemny/kategoria/$id/notatki'
+      fullPath: '/pisemny/kategoria/$id/notatki'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/'
-      path: '/nauka/kategoria/$id'
-      fullPath: '/nauka/kategoria/$id/'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/ulubione': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/kategoria/$id/ulubione'
+      path: '/pisemny/kategoria/$id/ulubione'
+      fullPath: '/pisemny/kategoria/$id/ulubione'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/notatki'
-      path: '/nauka/kategoria/$id/notatki'
-      fullPath: '/nauka/kategoria/$id/notatki'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber'
+      path: '/pisemny/sesja/$sessionId/$questionNumber'
+      fullPath: '/pisemny/sesja/$sessionId/$questionNumber'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/kategoria/$id/ulubione'
-      path: '/nauka/kategoria/$id/ulubione'
-      fullPath: '/nauka/kategoria/$id/ulubione'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie'
+      path: '/pisemny/sesja/$sessionId/podsumowanie'
+      fullPath: '/pisemny/sesja/$sessionId/podsumowanie'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber'
-      path: '/nauka/sesja/$sessionId/$questionNumber'
-      fullPath: '/nauka/sesja/$sessionId/$questionNumber'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+      path: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+      fullPath: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
-    '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie': {
-      id: '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie'
-      path: '/nauka/sesja/$sessionId/podsumowanie'
-      fullPath: '/nauka/sesja/$sessionId/podsumowanie'
-      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRouteImport
+    '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie': {
+      id: '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
+      path: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
+      fullPath: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie'
+      preLoaderRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRouteImport
       parentRoute: typeof appAuthenticatedOnboardedWrittenValidRoute
     }
   }
@@ -1271,58 +1273,58 @@ const appAuthenticatedOnboardedOralValidRouteWithChildren =
   )
 
 interface appAuthenticatedOnboardedWrittenValidRouteChildren {
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute
-  appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute
-  appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute
-  appAuthenticatedOnboardedWrittenValidNaukaStartRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaStartRoute
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute
-  appAuthenticatedOnboardedWrittenValidNaukaIndexRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaIndexRoute
-  appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute
-  appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute
-  appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute
-  appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute: typeof appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute
-  appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute
-  appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute
-  appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute: typeof appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyStartRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyStartRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute
+  appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute
+  appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute
+  appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute: typeof appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute
 }
 
 const appAuthenticatedOnboardedWrittenValidRouteChildren: appAuthenticatedOnboardedWrittenValidRouteChildren =
   {
-    appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute:
-      appAuthenticatedOnboardedWrittenValidEgzaminProbnyStartRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaNotatkiRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaPowtorkaRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaStartRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaStartRoute,
-    appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute:
-      appAuthenticatedOnboardedWrittenValidEgzaminProbnyIndexRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaIndexRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaIndexRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaPytanieQuestionIdRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaUlubioneStartRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaUlubioneIndexRoute,
-    appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute:
-      appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdQuestionNumberRoute,
-    appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute:
-      appAuthenticatedOnboardedWrittenValidEgzaminProbnyPodejscieAttemptIdPodsumowanieRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdNotatkiRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdUlubioneRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdQuestionNumberRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaSesjaSessionIdPodsumowanieRoute,
-    appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute:
-      appAuthenticatedOnboardedWrittenValidNaukaKategoriaIdIndexRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyNotatkiRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyPowtorkaRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyStartRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyStartRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyIndexRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyEgzaminStartRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyPytanieQuestionIdRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyUlubioneStartRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyEgzaminIndexRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyUlubioneIndexRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdNotatkiRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdUlubioneRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdQuestionNumberRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnySesjaSessionIdPodsumowanieRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyKategoriaIdIndexRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdQuestionNumberRoute,
+    appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute:
+      appAuthenticatedOnboardedWrittenValidPisemnyEgzaminPodejscieAttemptIdPodsumowanieRoute,
   }
 
 const appAuthenticatedOnboardedWrittenValidRouteWithChildren =

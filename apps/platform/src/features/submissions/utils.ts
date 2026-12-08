@@ -94,7 +94,7 @@ export const questionReportLocationLabels = {
   [oralSessionLocation]: 'Sesja nauki ustnej',
   [reviewLocation]: 'Powtórki',
   [favouritesLocation]: 'Ulubione pytania',
-  [mockExamReviewLocation]: 'Przegląd egzaminu próbnego',
+  [mockExamReviewLocation]: 'Przegląd egzaminu',
   [readOnlyCardLocation]: 'Karta pytania',
   [quizLocation]: 'Mini-quiz',
 } satisfies Record<QuestionReportLocation, string>

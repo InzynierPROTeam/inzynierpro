@@ -16,7 +16,7 @@ export const SessionSummaryLink: React.FC<SessionSummaryLinkProps> = ({ sessionI
     nativeButton={false}
     render={
       <Link
-        to="/nauka/sesja/$sessionId/podsumowanie"
+        to="/pisemny/sesja/$sessionId/podsumowanie"
         params={{ sessionId }}
       />
     }

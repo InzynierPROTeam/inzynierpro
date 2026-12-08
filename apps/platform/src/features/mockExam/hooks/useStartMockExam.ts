@@ -24,7 +24,7 @@ export const useStartMockExam = (userId: UserId) => {
         attempt,
       )
       await navigate({
-        to: '/egzamin-probny/podejscie/$attemptId/$questionNumber',
+        to: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
         params: { attemptId: attempt.id, questionNumber: AttemptQuestionPosition.make(1) },
         replace: true,
       })

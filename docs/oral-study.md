@@ -20,7 +20,7 @@ The `protect_published_oral_revision` trigger enforces ADR-0003: a draft may be 
 
 `GET /oral/categories/:categoryId` returns one such category with its counts, or `oral_category_not_found` when it is not available on the path.
 
-`/ustny` mirrors `/nauka`: tiles continuing the latest session and linking to the favourites and notes pages, then the categories with their counts and progress, each linking to its category page, and the empty state when the path has none. `/ustny/kategoria/$id` shows the category's summary with tiles for its regular session, its review and links to its favourites and notes.
+`/ustny` mirrors `/pisemny`: tiles continuing the latest session and linking to the favourites and notes pages, then the categories with their counts and progress, each linking to its category page, and the empty state when the path has none. `/ustny/kategoria/$id` shows the category's summary with tiles for its regular session, its review and links to its favourites and notes.
 
 ## Oral rounds
 

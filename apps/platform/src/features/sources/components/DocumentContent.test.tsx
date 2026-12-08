@@ -322,7 +322,7 @@ test('the questions of a unit open grouped into written and oral, each linking t
       [
         [
           'Kto ustanawia inspektora nadzoru inwestorskiego?',
-          '/nauka/pytanie/30000000-0000-4000-8000-000000000001',
+          '/pisemny/pytanie/30000000-0000-4000-8000-000000000001',
         ],
       ],
     ],

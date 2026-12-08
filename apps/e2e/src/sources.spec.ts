@@ -82,7 +82,7 @@ test('a PDF-only statute opens in the viewer at the requested page and downloads
 test('a checked answer leads from its basis to the fragment, a related question and back to another article', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: /Prawo budowlane/ }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
@@ -119,7 +119,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
     .getByRole('link')
     .first()
     .click()
-  await expect(page).toHaveURL(/\/nauka\/pytanie\//)
+  await expect(page).toHaveURL(/\/pisemny\/pytanie\//)
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 
   const answers = page.getByRole('radiogroup', { name: 'Odpowiedzi' }).getByRole('radio')

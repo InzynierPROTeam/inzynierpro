@@ -100,7 +100,7 @@ type QuestionResultLinkProps = { sessionId: StudySessionId; result: SessionQuest
 
 const QuestionResultLink: React.FC<QuestionResultLinkProps> = ({ sessionId, result }) => (
   <Link
-    to="/nauka/sesja/$sessionId/$questionNumber"
+    to="/pisemny/sesja/$sessionId/$questionNumber"
     params={{ sessionId, questionNumber: result.position }}
     aria-label={`Pytanie ${result.position}: ${resultLabel(result)}`}
     className="group/result block rounded-full"

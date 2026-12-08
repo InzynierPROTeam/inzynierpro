@@ -17,7 +17,7 @@ export const CategoryFavoritesSessionSection = () => {
   return (
     <section className="app-layout-section @container gap-8">
       <div className="flex flex-col gap-3">
-        <BackLink fallback={{ to: '/nauka/kategoria/$id', params: { id } }} />
+        <BackLink fallback={{ to: '/pisemny/kategoria/$id', params: { id } }} />
         <SectionHeader>
           <SectionHeaderContent>
             <SectionHeaderTitle render={<h1 />}>Ulubione z kategorii</SectionHeaderTitle>

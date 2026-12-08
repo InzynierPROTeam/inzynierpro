@@ -6,7 +6,7 @@ const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 test('XP earned while studying places the learner in the ranking with a link to their profile', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()

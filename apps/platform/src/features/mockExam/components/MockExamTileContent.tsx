@@ -6,14 +6,14 @@ export const MockExamTileContent = () => (
   <>
     <CardContent>
       <CardDescription className="text-current/80">
-        Sprawdź swoją wiedzę w egzaminie próbnym i przejrzyj historię podejść.
+        Sprawdź swoją wiedzę w egzaminie i przejrzyj historię podejść.
       </CardDescription>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <Button
         variant="primary-foreground"
         nativeButton={false}
-        render={<Link to="/egzamin-probny" />}
+        render={<Link to="/pisemny/egzamin" />}
       >
         Przejdź do egzaminów
       </Button>

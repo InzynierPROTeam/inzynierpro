@@ -115,7 +115,7 @@ const WrittenSessionHeaderContent: React.FC<WrittenSessionHeaderContentProps> = 
 
 const questionLink = (sessionId: NonNullable<GetSessionRes>['id'], questionNumber: number) =>
   ({
-    to: '/nauka/sesja/$sessionId/$questionNumber',
+    to: '/pisemny/sesja/$sessionId/$questionNumber',
     params: { sessionId, questionNumber: SessionQuestionPosition.make(questionNumber) },
     resetScroll: false,
     replace: true,

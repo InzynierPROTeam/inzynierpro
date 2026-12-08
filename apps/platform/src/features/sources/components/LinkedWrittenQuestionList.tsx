@@ -47,7 +47,7 @@ export const LinkedWrittenQuestionList: React.FC<LinkedWrittenQuestionListProps>
                     variant="background-soft"
                     render={
                       <Link
-                        to="/nauka/pytanie/$questionId"
+                        to="/pisemny/pytanie/$questionId"
                         params={{ questionId: question.questionId }}
                       />
                     }

@@ -13,7 +13,7 @@ beforeEach(() => {
   })
 })
 
-const startTracking = async (initialEntries = ['/nauka']) => {
+const startTracking = async (initialEntries = ['/pisemny']) => {
   const navigation = await import('./back-navigation')
   const history = createMemoryHistory({ initialEntries })
   navigation.trackBackNavigation(history)
@@ -37,29 +37,29 @@ it('has no origin on the entry page, so the fallback applies', async () => {
 
 it('returns to the page the user came from, one step back', async () => {
   const { history, origin, steps } = await startTracking()
-  history.push('/nauka/kategoria/a')
+  history.push('/pisemny/kategoria/a')
 
-  expect(origin()).toBe('/nauka')
+  expect(origin()).toBe('/pisemny')
   expect(steps()).toBe(-1)
 
-  history.push('/nauka/start?akt-prawny=a')
+  history.push('/pisemny/start?akt-prawny=a')
 
-  expect(origin()).toBe('/nauka/kategoria/a')
+  expect(origin()).toBe('/pisemny/kategoria/a')
 })
 
 it('follows the actual path, not the page hierarchy', async () => {
   const { history, origin } = await startTracking(['/start'])
-  history.push('/nauka/start')
+  history.push('/pisemny/start')
 
   expect(origin()).toBe('/start')
 })
 
 it('keeps the origin when only the search of the same page changes', async () => {
   const { history, origin, steps } = await startTracking()
-  history.push('/nauka/start?akt-prawny=a')
-  history.push('/nauka/start?akt-prawny=a&liczba-pytan=10')
+  history.push('/pisemny/start?akt-prawny=a')
+  history.push('/pisemny/start?akt-prawny=a&liczba-pytan=10')
 
-  expect(origin()).toBe('/nauka')
+  expect(origin()).toBe('/pisemny')
   expect(steps()).toBe(-2)
 })
 
@@ -68,30 +68,30 @@ it('keeps the origin through a redirect that replaces the entry', async () => {
   history.push('/ustny')
   history.replace('/rozszerz-dostep')
 
-  expect(origin()).toBe('/nauka')
+  expect(origin()).toBe('/pisemny')
 })
 
 it('restores each entry origin on back and forward', async () => {
   const { history, origin } = await startTracking()
-  history.push('/nauka/kategoria/a')
-  history.push('/nauka/start')
+  history.push('/pisemny/kategoria/a')
+  history.push('/pisemny/start')
   history.back()
 
-  expect(origin()).toBe('/nauka')
+  expect(origin()).toBe('/pisemny')
 
   history.forward()
 
-  expect(origin()).toBe('/nauka/kategoria/a')
+  expect(origin()).toBe('/pisemny/kategoria/a')
 })
 
 it('survives a reload of the tab', async () => {
   const first = await startTracking()
-  first.history.push('/nauka/kategoria/a')
+  first.history.push('/pisemny/kategoria/a')
   const entry = first.history.location
 
   vi.resetModules()
   const navigation = await import('./back-navigation')
   navigation.trackBackNavigation(createMemoryHistory())
 
-  expect(navigation.getBackOrigin(entry)?.href).toBe('/nauka')
+  expect(navigation.getBackOrigin(entry)?.href).toBe('/pisemny')
 })

@@ -6,7 +6,7 @@ import { MockExamPreviewPage } from '~platform/features/mockExam/MockExamPreview
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/start',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/start',
 )({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
     void queryClient
@@ -18,5 +18,5 @@ export const Route = createFileRoute(
       .catch(constVoid)
   },
   component: MockExamPreviewPage,
-  head: () => ({ meta: seo({ title: 'Zacznij egzamin próbny' }) }),
+  head: () => ({ meta: seo({ title: 'Zacznij egzamin' }) }),
 })

@@ -10,7 +10,7 @@ import { FavoritesPage } from '~platform/features/favorites/FavoritesPage'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/ulubione/',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/ulubione/',
 )({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
     const req = { params: { qualificationPathId: selectedPath.id }, query: {} }

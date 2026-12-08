@@ -20,7 +20,7 @@ const dailyTarget = async (page: Page) => {
 }
 
 const answerQuestions = async (page: Page, count: number) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()

@@ -78,7 +78,7 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
         nativeButton={false}
         render={
           <Link
-            to="/nauka/sesja/$sessionId/podsumowanie"
+            to="/pisemny/sesja/$sessionId/podsumowanie"
             params={{ sessionId: question.sessionId }}
             replace
           />
@@ -98,7 +98,7 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
       nativeButton={false}
       render={
         <Link
-          to="/nauka/sesja/$sessionId/$questionNumber"
+          to="/pisemny/sesja/$sessionId/$questionNumber"
           params={{
             sessionId: question.sessionId,
             questionNumber: nextQuestionPosition(question.position, session.progress.total),

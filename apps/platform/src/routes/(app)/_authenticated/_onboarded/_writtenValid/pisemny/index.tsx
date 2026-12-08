@@ -10,7 +10,7 @@ import { seo } from '~platform/config/app'
 import { WrittenStudyPage } from '~platform/features/written/WrittenStudyPage'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenValid/nauka/')({
+export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenValid/pisemny/')({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
     const params = { qualificationPathId: selectedPath.id }
 
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenV
       ),
     ]).catch(constVoid)
   },
-  staticData: { backLabel: 'Nauka' },
+  staticData: { backLabel: 'Egzamin pisemny' },
   component: WrittenStudyPage,
-  head: () => ({ meta: seo({ title: 'Nauka' }) }),
+  head: () => ({ meta: seo({ title: 'Przygotowanie do egzaminu pisemnego' }) }),
 })

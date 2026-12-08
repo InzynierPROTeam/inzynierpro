@@ -11,7 +11,7 @@ test('before any answer the reviews tile and a category explain how reviews get 
     'Brak zaplanowanych powtórek.',
   )
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toContainText(
     'Brak zaplanowanych powtórek.',
@@ -21,7 +21,7 @@ test('before any answer the reviews tile and a category explain how reviews get 
 test('after an answer the reviews tile, the category and the review preview say reviews come later', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
@@ -45,16 +45,16 @@ test('after an answer the reviews tile, the category and the review preview say 
       .getByRole('button', { name: 'Kontynuuj' }),
   ).toBeVisible()
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toContainText(
     'Następna powtórka:',
   )
 
-  await page.goto('/nauka/powtorka')
+  await page.goto('/pisemny/powtorka')
   await expect(
     page.getByRole('heading', { level: 2, name: 'Brak pytań do powtórki' }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Ucz się dalej' }).click()
-  await expect(page).toHaveURL(/\/nauka\/start/)
+  await expect(page).toHaveURL(/\/pisemny\/start/)
 })

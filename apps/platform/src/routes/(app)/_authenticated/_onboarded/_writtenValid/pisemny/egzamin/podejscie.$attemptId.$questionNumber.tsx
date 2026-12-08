@@ -10,7 +10,7 @@ import { AttemptQuestionRouteParams } from '~platform/features/mockExam/validati
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
 )({
   params: {
     parse: params => Schema.decodeSync(AttemptQuestionRouteParams)(params),
@@ -27,12 +27,12 @@ export const Route = createFileRoute(
     )
 
     if (attempt?.status === 'abandoned') {
-      throw redirect({ to: '/egzamin-probny', replace: true })
+      throw redirect({ to: '/pisemny/egzamin', replace: true })
     }
 
     if (attempt?.status === 'finished') {
       throw redirect({
-        to: '/egzamin-probny/podejscie/$attemptId/podsumowanie',
+        to: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
         params: { attemptId: params.attemptId },
         replace: true,
       })
@@ -48,6 +48,6 @@ export const Route = createFileRoute(
   },
   component: AttemptPage,
   head: ({ params }) => ({
-    meta: seo({ title: `Egzamin próbny – pytanie ${params.questionNumber}` }),
+    meta: seo({ title: `Egzamin – pytanie ${params.questionNumber}` }),
   }),
 })

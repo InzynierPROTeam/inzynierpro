@@ -22,7 +22,7 @@ export const seedDemoAppReports = Effect.fn('Seed.seedDemoAppReports')(function*
   const daysAgo = (days: number) => DateTime.formatIso(DateTime.subtract(now, { days }))
 
   yield* sql`INSERT INTO app_reports (user_id,category,text,page_url,client_version,status,editor_reply,created_at)
- VALUES (${userId},'bug','Na telefonie przycisk „Dalej” w sesji nauki chowa się pod paskiem przeglądarki.','http://localhost:8001/nauka','seed','resolved','Dziękujemy, poprawiliśmy układ sesji na małych ekranach.',${daysAgo(6)})`
+ VALUES (${userId},'bug','Na telefonie przycisk „Dalej” w sesji nauki chowa się pod paskiem przeglądarki.','http://localhost:8001/pisemny','seed','resolved','Dziękujemy, poprawiliśmy układ sesji na małych ekranach.',${daysAgo(6)})`
 
   yield* sql`INSERT INTO app_reports (user_id,category,text,page_url,client_version,created_at)
  VALUES (${userId},'idea','Przydałby się tryb ciemny w czytniku aktów prawnych.','http://localhost:8001/zrodla','seed',${daysAgo(2)})`

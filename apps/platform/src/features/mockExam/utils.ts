@@ -18,17 +18,17 @@ import {
 import { getRouteApi } from '@tanstack/react-router'
 
 export const attemptQuestionRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/$questionNumber',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
 )
 
 export const unavailableMessages = {
-  [noExamBlueprint]: 'Egzamin próbny nie jest jeszcze dostępny na Twojej ścieżce.',
+  [noExamBlueprint]: 'Egzamin nie jest jeszcze dostępny na Twojej ścieżce.',
   [tooFewExamQuestions]:
-    'Egzamin próbny jest chwilowo niedostępny: w jednej z części brakuje pytań do losowania.',
+    'Egzamin jest chwilowo niedostępny: w jednej z części brakuje pytań do losowania.',
 } satisfies Record<MockExamUnavailableReason, string>
 
 export const attemptSummaryRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
 )
 
 export const examVerdictLabel = (passed: boolean | null) => {

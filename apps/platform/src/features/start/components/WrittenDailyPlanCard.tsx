@@ -84,7 +84,7 @@ export const WrittenDailyPlanCard = () => {
           {count => (
             <DueReviewsFooter
               count={count}
-              link={<Link to="/nauka/powtorka" />}
+              link={<Link to="/pisemny/powtorka" />}
             />
           )}
         </SuspenseQuery>

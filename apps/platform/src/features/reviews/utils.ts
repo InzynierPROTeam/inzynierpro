@@ -3,7 +3,7 @@ import { formatRelativeDate } from '@inzpro/utils/date'
 import { getRouteApi } from '@tanstack/react-router'
 
 export const reviewPreviewRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka',
 )
 
 export const noDueReviewsMessage = (nextDueAt: ReviewPreview['nextDueAt']): string =>

@@ -2,10 +2,10 @@ import { Link } from '@tanstack/react-router'
 import {
   Building2,
   BookOpen,
-  Brain,
   Home,
   Library,
   Mic2,
+  PenLine,
   Smartphone,
   Trophy,
   User2,
@@ -22,7 +22,7 @@ const desktopLinkClassName =
 
 const links = [
   { to: '/start', label: 'Start', icon: Home },
-  { to: '/nauka', label: 'Nauka', icon: Brain },
+  { to: '/pisemny', label: 'Egzamin pisemny', icon: PenLine },
   { to: '/ustny', label: 'Egzamin ustny', icon: Mic2 },
   { to: '/zrodla', label: 'Źródła', icon: Library },
   { to: '/moja-izba', label: 'Moja izba', icon: Building2 },

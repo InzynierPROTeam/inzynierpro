@@ -100,7 +100,7 @@ const AttemptQuestionMapLinks: React.FC<AttemptQuestionMapLinksProps> = ({
   return attempt.questions.map(state => (
     <li key={state.position}>
       <Link
-        to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
+        to="/pisemny/egzamin/podejscie/$attemptId/$questionNumber"
         params={{ attemptId: attempt.id, questionNumber: state.position }}
         resetScroll={false}
         replace

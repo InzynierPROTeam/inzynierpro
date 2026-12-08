@@ -6,7 +6,7 @@ const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 test('a learner marks a favourite, completes a favourites session and sees its summary', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
@@ -18,7 +18,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
     'true',
   )
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page
     .getByRole('region', { name: 'Ulubione z kategorii' })
@@ -29,7 +29,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
     page.getByRole('region', { name: 'Lista ulubionych' }).getByRole('listitem'),
   ).toHaveCount(1)
 
-  await page.goto('/nauka/ulubione')
+  await page.goto('/pisemny/ulubione')
   const favoritesSession = page.getByRole('region', { name: 'Sesja ulubionych' })
   await expect(favoritesSession).toContainText('Ulubione pytania: 1')
   await favoritesSession.getByRole('button', { name: 'Ucz się ulubionych' }).click()

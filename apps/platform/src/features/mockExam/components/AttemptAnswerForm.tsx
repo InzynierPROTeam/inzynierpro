@@ -71,7 +71,7 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
 
       if (nextPosition !== null) {
         void navigate({
-          to: '/egzamin-probny/podejscie/$attemptId/$questionNumber',
+          to: '/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
           params: { attemptId, questionNumber: nextPosition },
           resetScroll: false,
           replace: true,
@@ -156,7 +156,7 @@ const SavedAnswerAction: React.FC<SavedAnswerActionProps> = ({ nextPosition }) =
       nativeButton={false}
       render={
         <Link
-          to="/egzamin-probny/podejscie/$attemptId/$questionNumber"
+          to="/pisemny/egzamin/podejscie/$attemptId/$questionNumber"
           params={{ attemptId, questionNumber: nextPosition }}
           resetScroll={false}
           replace

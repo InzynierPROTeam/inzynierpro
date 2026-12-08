@@ -219,7 +219,7 @@ const NothingDue: React.FC<NothingDueProps> = ({ nextDueAt }) => (
       <EmptyContent>
         <Button
           nativeButton={false}
-          render={<Link to="/nauka/start" />}
+          render={<Link to="/pisemny/start" />}
         >
           Ucz się dalej
         </Button>
@@ -240,7 +240,7 @@ const UnavailableReviews = () => (
       <EmptyContent>
         <Button
           nativeButton={false}
-          render={<Link to="/nauka" />}
+          render={<Link to="/pisemny" />}
         >
           Wróć do kategorii
         </Button>

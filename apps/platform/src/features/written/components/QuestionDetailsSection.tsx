@@ -45,7 +45,7 @@ import { questionDetailsRouteApi } from '../utils'
 
 export const QuestionDetailsSection = () => (
   <section className="app-layout-section @container gap-8">
-    <BackLink fallback={{ to: '/nauka' }} />
+    <BackLink fallback={{ to: '/pisemny' }} />
     <SuspenseQueryWrapper
       fallback={<QuestionDetailsSkeleton />}
       errorFallback={props =>

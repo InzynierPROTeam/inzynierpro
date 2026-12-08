@@ -26,15 +26,15 @@ import {
 import { getRouteApi } from '@tanstack/react-router'
 
 export const sessionPreviewRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/start',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start',
 )
 
 export const sessionQuestionRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/$questionNumber',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/$questionNumber',
 )
 
 export const sessionSummaryRouteApi = getRouteApi(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/sesja/$sessionId/podsumowanie',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/sesja/$sessionId/podsumowanie',
 )
 
 export const sessionNextStep = (

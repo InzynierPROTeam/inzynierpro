@@ -9,7 +9,7 @@ import { MockExamPage } from '~platform/features/mockExam/MockExamPage'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/',
 )({
   loader: ({ context: { queryClient, session, selectedPath } }) => {
     const params = { qualificationPathId: selectedPath.id }
@@ -26,7 +26,7 @@ export const Route = createFileRoute(
       ),
     ]).catch(constVoid)
   },
-  staticData: { backLabel: 'Egzamin próbny' },
+  staticData: { backLabel: 'Egzamin' },
   component: MockExamPage,
-  head: () => ({ meta: seo({ title: 'Egzamin próbny' }) }),
+  head: () => ({ meta: seo({ title: 'Egzamin' }) }),
 })

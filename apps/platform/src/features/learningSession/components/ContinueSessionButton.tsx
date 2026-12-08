@@ -21,7 +21,7 @@ export const ContinueSessionButton: React.FC<ContinueSessionButtonProps> = ({
     nativeButton={false}
     render={
       <Link
-        to="/nauka/sesja/$sessionId/$questionNumber"
+        to="/pisemny/sesja/$sessionId/$questionNumber"
         params={{ sessionId: session.id, questionNumber: session.progress.currentQuestion }}
         replace={replace}
       />

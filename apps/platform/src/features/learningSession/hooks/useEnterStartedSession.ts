@@ -17,7 +17,7 @@ export const useEnterStartedSession = (userId: UserId) => {
       session,
     )
     await navigate({
-      to: '/nauka/sesja/$sessionId/$questionNumber',
+      to: '/pisemny/sesja/$sessionId/$questionNumber',
       params: { sessionId: session.id, questionNumber: session.progress.currentQuestion },
       replace: true,
     })

@@ -132,9 +132,9 @@ const MissingAttemptQuestion = () => (
       <EmptyContent>
         <Button
           nativeButton={false}
-          render={<Link to="/egzamin-probny" />}
+          render={<Link to="/pisemny/egzamin" />}
         >
-          Wróć do egzaminu próbnego
+          Wróć do egzaminu
         </Button>
       </EmptyContent>
     </Empty>

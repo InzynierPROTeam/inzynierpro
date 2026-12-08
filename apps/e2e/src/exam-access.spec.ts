@@ -20,7 +20,7 @@ test.describe('a path covering only the written exam', () => {
   })
 
   test('keeps written study open', async ({ onboarded: { page } }) => {
-    await page.goto('/nauka')
+    await page.goto('/pisemny')
     await expect(page.getByRole('heading', { level: 2, name: 'Kategorie' })).toBeVisible()
   })
 })
@@ -29,7 +29,7 @@ test.describe('a path covering only the oral exam', () => {
   test.use({ accessScope: 'oral' })
 
   test('offers to extend access before written study', async ({ onboarded: { page } }) => {
-    await page.goto('/nauka')
+    await page.goto('/pisemny')
     await expect(page).toHaveURL(/\/rozszerz-dostep/)
     await expect(page.getByText('Twoja ścieżka nie obejmuje tej części egzaminu.')).toBeVisible()
   })

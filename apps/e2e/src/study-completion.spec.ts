@@ -34,7 +34,7 @@ const writtenStudyTile = (page: Page) =>
   page.getByRole('region', { name: 'Nauka do egzaminu pisemnego' })
 
 const startCategorySession = async (page: Page, title: string) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(title) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
@@ -135,7 +135,7 @@ test('an answered category can be started again', async ({ onboarded: { page } }
   await writtenStudyTile(page).getByRole('button', { name: 'Zobacz podsumowanie' }).click()
   await expect(page).toHaveURL(summaryUrl)
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await expect(page.getByRole('button', { name: 'Zobacz podsumowanie' })).toBeVisible()
   await page.getByRole('button', { name: 'Zacznij nową sesję' }).click()
@@ -182,7 +182,7 @@ test('continue opens the most recently used session and each category keeps its 
   await continueFromStart()
   await expect(page).toHaveURL(buildingLawSession.replace(/\/1$/, '/2'))
 
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(technicalConditions) }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'WT', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Kontynuuj' }).click()
@@ -225,7 +225,7 @@ test.describe('on the small seeded path', () => {
   test('completing the learning round starts the next one with every question to study again', async ({
     onboarded: { page },
   }) => {
-    await page.goto('/nauka')
+    await page.goto('/pisemny')
     await expect(buildingLawCategory(page)).toContainText(`Ukończone: 0 / ${roundQuestions} pytań`)
     await buildingLawCategory(page).click()
     await page.getByRole('button', { name: 'Zacznij naukę' }).click()
@@ -242,7 +242,7 @@ test.describe('on the small seeded path', () => {
     await expect(questionHeading(page, 1, roundQuestions)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Sprawdź' })).toBeVisible()
 
-    await page.goto('/nauka')
+    await page.goto('/pisemny')
     await expect(buildingLawCategory(page)).toContainText(`Ukończone: 0 / ${roundQuestions} pytań`)
   })
 })

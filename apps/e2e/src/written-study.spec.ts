@@ -6,7 +6,7 @@ const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 test('the written categories show the path documents and their progress', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
 
   const categories = page.getByRole('main').getByRole('list')
   await expect(categories.getByRole('link')).toHaveCount(2)
@@ -18,14 +18,14 @@ test('the written categories show the path documents and their progress', async 
 test('a category leads to the details of a study session for it', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'PB', exact: true })).toBeVisible()
   await expect(page.getByText(buildingLaw)).toBeVisible()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
 
-  await expect(page).toHaveURL(/\/nauka\/start/)
+  await expect(page).toHaveURL(/\/pisemny\/start/)
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki' })).toBeVisible()
   await expect(page.getByRole('definition').filter({ hasText: buildingLaw })).toBeVisible()
 })
@@ -37,7 +37,7 @@ test('the start page leads to the next written study session', async ({ onboarde
     .getByRole('button', { name: 'Zacznij naukę' })
     .click()
 
-  await expect(page).toHaveURL(/\/nauka\/start/)
+  await expect(page).toHaveURL(/\/pisemny\/start/)
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki' })).toBeVisible()
 })
 
@@ -55,7 +55,7 @@ test('the start page leads to oral study', async ({ onboarded: { page } }) => {
 test('a started session keeps its question and answer order and every entry point resumes it', async ({
   onboarded: { page },
 }) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   const categoryUrl = page.url()
   const categoryId = new URL(categoryUrl).pathname.split('/').at(-1)
@@ -63,7 +63,7 @@ test('a started session keeps its question and answer order and every entry poin
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
-  await expect(page).toHaveURL(/\/nauka\/sesja\/[^/]+\/1\/?$/)
+  await expect(page).toHaveURL(/\/pisemny\/sesja\/[^/]+\/1\/?$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 
   const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
@@ -95,7 +95,7 @@ test('a started session keeps its question and answer order and every entry poin
   await page.goBack()
   await expect(page).toHaveURL(categoryUrl)
 
-  await page.goto(`/nauka/start?akt-prawny=${categoryId}`)
+  await page.goto(`/pisemny/start?akt-prawny=${categoryId}`)
   await expect(page.getByRole('heading', { name: 'Masz trwającą sesję' })).toBeVisible()
   await page.getByRole('button', { name: 'Przejdź do sesji' }).click()
   await expect(page).toHaveURL(sessionUrl)
@@ -109,7 +109,7 @@ test('a started session keeps its question and answer order and every entry poin
 })
 
 const startBuildingLawSession = async (page: Page) => {
-  await page.goto('/nauka')
+  await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()

@@ -46,7 +46,7 @@ export const StartFavoritesSessionButton: React.FC<StartFavoritesSessionButtonPr
                 children: 'Przejdź do sesji',
                 onClick: () =>
                   void navigate({
-                    to: '/nauka/sesja/$sessionId/$questionNumber',
+                    to: '/pisemny/sesja/$sessionId/$questionNumber',
                     params: {
                       sessionId: error.sessionId,
                       questionNumber: error.currentPosition,

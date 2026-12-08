@@ -12,7 +12,7 @@ import { AttemptSummaryPage } from '~platform/features/mockExam/AttemptSummaryPa
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/egzamin-probny/podejscie/$attemptId/podsumowanie',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
 )({
   params: {
     parse: params => Schema.decodeSync(Schema.Struct({ attemptId: MockExamAttemptId }))(params),

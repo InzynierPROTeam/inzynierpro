@@ -37,7 +37,7 @@ export const AttemptNextStepCard = () => (
         <ItemActions>
           <Button
             nativeButton={false}
-            render={<Link to="/egzamin-probny/start" />}
+            render={<Link to="/pisemny/egzamin/start" />}
           >
             Zacznij kolejny egzamin
           </Button>
@@ -60,7 +60,7 @@ export const AttemptNextStepCard = () => (
           <Button
             variant="outline"
             nativeButton={false}
-            render={<Link to="/egzamin-probny" />}
+            render={<Link to="/pisemny/egzamin" />}
           >
             Przejdź do panelu egzaminów
           </Button>

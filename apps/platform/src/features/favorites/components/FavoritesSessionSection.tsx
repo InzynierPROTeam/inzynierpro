@@ -12,7 +12,7 @@ import { FavoritesTileContent } from './FavoritesTileContent'
 export const FavoritesSessionSection = () => (
   <section className="app-layout-section @container gap-8">
     <div className="flex flex-col gap-3">
-      <BackLink fallback={{ to: '/nauka' }} />
+      <BackLink fallback={{ to: '/pisemny' }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>Ulubione pytania</SectionHeaderTitle>

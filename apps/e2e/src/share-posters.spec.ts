@@ -7,7 +7,7 @@ test('a learner downloads the result poster of a finished mock exam', async ({
   onboarded: { page },
 }) => {
   await withoutFileSharing(page)
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await finishMockExam(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()

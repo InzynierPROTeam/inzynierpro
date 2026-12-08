@@ -121,7 +121,7 @@ const renderDetails = async () => {
 
   const page = createRoute({
     getParentRoute: () => writtenValid,
-    path: 'nauka/pytanie/$questionId',
+    path: 'pisemny/pytanie/$questionId',
     component: QuestionDetailsSection,
   })
 
@@ -131,7 +131,7 @@ const renderDetails = async () => {
         authenticated.addChildren([onboarded.addChildren([writtenValid.addChildren([page])])]),
       ]),
     ]),
-    history: createMemoryHistory({ initialEntries: [`/nauka/pytanie/${questionId}`] }),
+    history: createMemoryHistory({ initialEntries: [`/pisemny/pytanie/${questionId}`] }),
   })
 
   await router.load()

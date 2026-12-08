@@ -10,7 +10,9 @@ import { StartLearningSessionPage } from '~platform/features/learningSession/Sta
 import { LearningPreviewSearch } from '~platform/features/learningSession/validation'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-export const Route = createFileRoute('/(app)/_authenticated/_onboarded/_writtenValid/nauka/start')({
+export const Route = createFileRoute(
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start',
+)({
   validateSearch: Schema.toStandardSchemaV1(LearningPreviewSearch),
   loaderDeps: ({ search }) => ({
     documentId: search['akt-prawny'],

@@ -15,7 +15,7 @@ export const CategorySummarySection = () => {
 
   return (
     <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/nauka' }} />
+      <BackLink fallback={{ to: '/pisemny' }} />
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-5 gap-6">
           <Card className="@container col-span-3 @max-3xl:col-span-full">

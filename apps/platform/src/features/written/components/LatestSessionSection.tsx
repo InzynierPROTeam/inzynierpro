@@ -24,11 +24,11 @@ export const LatestSessionSection = () => (
         </Card>
         <Card
           role="region"
-          aria-label="Egzamin próbny"
+          aria-label="Egzamin"
           background="gradient-brand-blue-light"
           className="col-span-2 @max-3xl:col-span-full"
         >
-          <SectionCardHeader title="Egzamin próbny" />
+          <SectionCardHeader title="Egzamin" />
           <MockExamTileContent />
         </Card>
       </div>

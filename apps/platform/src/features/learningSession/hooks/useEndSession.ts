@@ -20,7 +20,7 @@ export const useEndSession = (userId: UserId) => {
         queryKey: writtenStudyKeys.path(userId, req.params.qualificationPathId),
       })
       await navigate({
-        to: '/nauka/sesja/$sessionId/podsumowanie',
+        to: '/pisemny/sesja/$sessionId/podsumowanie',
         params: { sessionId: session.id },
         replace: true,
       })

@@ -94,7 +94,7 @@ const renderForm = async () => {
 
   const page = createRoute({
     getParentRoute: () => onboarded,
-    path: 'nauka',
+    path: 'pisemny',
     component: () => (
       <QuestionReportForm
         target={{ kind: 'written_question', revisionId }}
@@ -109,7 +109,7 @@ const renderForm = async () => {
     routeTree: rootRoute.addChildren([
       app.addChildren([authenticated.addChildren([onboarded.addChildren([page])])]),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/nauka'] }),
+    history: createMemoryHistory({ initialEntries: ['/pisemny'] }),
   })
 
   await router.load()

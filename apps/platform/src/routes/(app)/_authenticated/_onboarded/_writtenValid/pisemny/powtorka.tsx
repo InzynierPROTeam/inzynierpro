@@ -11,7 +11,7 @@ import { ReviewPreviewSearch } from '~platform/features/reviews/validation'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
-  '/(app)/_authenticated/_onboarded/_writtenValid/nauka/powtorka',
+  '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/powtorka',
 )({
   validateSearch: Schema.toStandardSchemaV1(ReviewPreviewSearch),
   loaderDeps: ({ search }) => ({ documentId: search['akt-prawny'] }),

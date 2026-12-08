@@ -34,7 +34,7 @@ test('a learner reviews a material update, shares a mock exam result and deletes
   await expect(page.getByText('Pytanie pisemne')).toBeVisible()
   await expect(page.getByRole('radiogroup', { name: 'Odpowiedzi' })).toBeVisible()
 
-  await page.goto('/egzamin-probny/start')
+  await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await finishMockExam(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
