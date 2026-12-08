@@ -20,7 +20,7 @@ const openCategoryPreview = async (page: Page) => {
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki ustnej' })).toBeVisible()
 }
 
-test('a learner chooses a chamber, studies only questions reported there and sees the chamber badges', async ({
+test('a learner chooses a chamber, studies only questions reported there and sees the chamber badge', async ({
   onboarded: { page },
 }) => {
   await page.goto('/moja-izba')
@@ -57,8 +57,8 @@ test('a learner chooses a chamber, studies only questions reported there and see
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 2' })).toBeVisible()
-  const badges = page.getByRole('list', { name: 'Twoja izba okręgowa' })
-  await expect(badges).toHaveText('Zgłoszone w Twojej izbie')
+  const badge = page.getByText('Zgłoszone w Twojej izbie', { exact: true })
+  await expect(badge).toBeVisible()
 
   await page.getByRole('button', { name: /^Odpowiedź/ }).click()
   await page
@@ -67,7 +67,7 @@ test('a learner chooses a chamber, studies only questions reported there and see
     .click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 2' })).toBeVisible()
-  await expect(badges).toHaveText('Z oficjalnej puli Twojej izby')
+  await expect(badge).toBeVisible()
 })
 
 test('turning the filter on without a chamber lets the learner choose one inline', async ({

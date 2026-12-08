@@ -1,12 +1,7 @@
 import type { OralSessionQuestion } from '@inzpro/api-contracts/modules/oral-study/responses'
-import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
-import { oralSessionLocation } from '@inzpro/domain/modules/submissions/question-report'
-import {
-  oralSessionQueryOptions,
-  oralSessionQuestionQueryOptions,
-} from '@inzpro/queries/modules/oral-study/queries'
+import { oralSessionQuestionQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@inzpro/ui/components/card'
+import { Card, CardAction, CardContent, CardFooter, CardHeader } from '@inzpro/ui/components/card'
 import {
   Empty,
   EmptyContent,
@@ -18,17 +13,16 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { FileQuestionMark, Flag } from 'lucide-react'
+import { FileQuestionMark } from 'lucide-react'
+import type React from 'react'
+import { cn } from 'tailwind-variants'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { SessionQuestionWithdrawn } from '~platform/features/learningSession/components/SessionQuestionWithdrawn'
-import { sessionReportLocation } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { MyChamberSourceBadges } from '~platform/features/oralChamber/components/MyChamberSourceBadges'
+import { MyChamberSourceBadge } from '~platform/features/oralChamber/components/MyChamberSourceBadge'
 import { OralFavoriteToggleButton } from '~platform/features/oralFavorites/components/OralFavoriteToggleButton'
 import { OralQuestionNoteDialog } from '~platform/features/oralQuestionNotes/components/OralQuestionNoteDialog'
-import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralSessionQuestionRouteApi } from '../utils'
@@ -55,29 +49,7 @@ export const OralSessionQuestionCard = () => {
         >
           {question => (
             <>
-              <CardHeader>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <MyChamberSourceBadges sourceKinds={question.myChamberSourceKinds} />
-                  <div className="ml-auto flex flex-wrap justify-end gap-2">
-                    <OralFavoriteToggleButton question={question} />
-                    <OralQuestionNoteDialog
-                      key={question.questionId}
-                      question={question}
-                    />
-                    <OralSessionQuestionReport
-                      key={question.oralRevisionId}
-                      question={question}
-                    />
-                  </div>
-                </div>
-                <h2 className="sr-only">Treść pytania</h2>
-                <div className="text-base leading-relaxed font-medium">
-                  <RichText
-                    content={question.body.content}
-                    assets={question.body.assets}
-                  />
-                </div>
-              </CardHeader>
+              <OralSessionQuestionHeader question={question} />
               <CardContent className="flex flex-col gap-6">
                 {question.isWithdrawn && question.selfAssessment === null && (
                   <SessionQuestionWithdrawn />
@@ -101,43 +73,56 @@ export const OralSessionQuestionCard = () => {
   )
 }
 
-type OralSessionQuestionReportProps = {
-  question: Pick<OralSessionQuestion, 'sessionId' | 'oralRevisionId'>
-}
+type OralSessionQuestionHeaderProps = { question: OralSessionQuestion }
 
-const OralSessionQuestionReport: React.FC<OralSessionQuestionReportProps> = ({ question }) => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
-  const { data: session } = useQuery(
-    oralSessionQueryOptions(apiHttpClient, user.id, {
-      params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
-    }),
+const OralSessionQuestionHeader: React.FC<OralSessionQuestionHeaderProps> = ({ question }) =>
+  question.myChamberSourceKinds.length > 0 ? (
+    <CardHeader className="gap-0">
+      <div className="flex items-center justify-between gap-2">
+        <MyChamberSourceBadge sourceKinds={question.myChamberSourceKinds} />
+        <div className="flex gap-2">
+          <OralSessionQuestionActions question={question} />
+        </div>
+      </div>
+      <OralSessionQuestionBody question={question} />
+    </CardHeader>
+  ) : (
+    <CardHeader className="@max-md:gap-4 @max-md:has-data-[slot=card-action]:grid-cols-1">
+      <OralSessionQuestionBody
+        question={question}
+        className="@max-md:row-start-2"
+      />
+      <CardAction className="flex gap-2 @max-md:col-start-1 @max-md:row-span-1">
+        <OralSessionQuestionActions question={question} />
+      </CardAction>
+    </CardHeader>
   )
 
-  if (session === undefined || session === null) {
-    return null
-  }
+type OralSessionQuestionBodyProps = OralSessionQuestionHeaderProps &
+  Pick<React.ComponentProps<'div'>, 'className'>
 
-  return (
-    <QuestionReportDialog
-      trigger={
-        <Button
-          variant="ghost"
-          size="sm"
-        >
-          <Flag />
-          Zgłoś błąd
-        </Button>
-      }
-      target={{ kind: oralQuestionRevision, revisionId: question.oralRevisionId }}
-      location={sessionReportLocation(session.kind, oralSessionLocation)}
-      locationId={question.sessionId}
+const OralSessionQuestionBody: React.FC<OralSessionQuestionBodyProps> = ({
+  question,
+  className,
+}) => (
+  <div className={cn('text-base leading-relaxed font-medium', className)}>
+    <h2 className="sr-only">Treść pytania</h2>
+    <RichText
+      content={question.body.content}
+      assets={question.body.assets}
     />
-  )
-}
+  </div>
+)
+
+const OralSessionQuestionActions: React.FC<OralSessionQuestionHeaderProps> = ({ question }) => (
+  <>
+    <OralFavoriteToggleButton question={question} />
+    <OralQuestionNoteDialog
+      key={question.questionId}
+      question={question}
+    />
+  </>
+)
 
 const OralSessionQuestionSkeleton = () => (
   <>

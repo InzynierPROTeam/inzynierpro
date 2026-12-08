@@ -18,7 +18,7 @@ import {
 } from '~platform/components/SuspenseQueryBoundary'
 import { QuestionFavoriteButton } from '~platform/features/favorites/components/QuestionFavoriteButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { MyChamberSourceBadges } from '~platform/features/oralChamber/components/MyChamberSourceBadges'
+import { MyChamberSourceBadge } from '~platform/features/oralChamber/components/MyChamberSourceBadge'
 import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/components/QuestionDetailsNoteDialog'
 import {
   QuestionDetailsHeader,
@@ -70,7 +70,7 @@ const OralQuestionDetailsContent = () => {
         <article className="flex flex-col gap-6">
           <QuestionDetailsHeader
             label="Pytanie ustne"
-            badge={<MyChamberSourceBadges sourceKinds={details.myChamberSourceKinds} />}
+            badge={<MyChamberSourceBadge sourceKinds={details.myChamberSourceKinds} />}
             actions={<OralQuestionDetailsActions details={details} />}
           />
           <Card>

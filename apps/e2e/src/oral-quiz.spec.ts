@@ -15,7 +15,8 @@ test('a learner finishes an oral session and takes the mini-quiz in the summary 
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
-  await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
+  await page.getByRole('button', { name: 'Opcje sesji' }).click()
+  await reportUnclearQuestion(page.getByRole('menuitem', { name: 'Zgłoś błąd' }))
 
   for (let position = 1; position <= 4; position++) {
     await expect(

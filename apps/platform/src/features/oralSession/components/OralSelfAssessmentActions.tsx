@@ -4,11 +4,14 @@ import type {
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { endedStudySession, hasOpenQuestions } from '@inzpro/domain/modules/learning/study-session'
 import {
+  easySelfAssessment,
+  hardSelfAssessment,
+  mediumSelfAssessment,
   type OralSelfAssessment,
   oralSelfAssessmentValues,
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralSessionQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
-import { Button } from '@inzpro/ui/components/button'
+import { Button, type ButtonVariantProps } from '@inzpro/ui/components/button'
 import { Item, ItemContent } from '@inzpro/ui/components/item'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -24,6 +27,12 @@ import { useOralScaleExplained } from '../hooks/useOralScaleExplained'
 import { useSubmitOralSelfAssessment } from '../hooks/useSubmitOralSelfAssessment'
 import { selfAssessmentLevels } from '../utils'
 import { OralDifficultyScaleExplanation, OralDifficultyScaleHelp } from './OralDifficultyScale'
+
+const selfAssessmentButtonVariants: Record<OralSelfAssessment, ButtonVariantProps['variant']> = {
+  [hardSelfAssessment]: 'outline',
+  [mediumSelfAssessment]: 'border-primary',
+  [easySelfAssessment]: 'primary',
+}
 
 type OralSelfAssessmentActionsProps = { question: OralSessionQuestion }
 
@@ -72,7 +81,7 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-2">
         <h3
           id={headingId}
           className="font-medium"
@@ -84,13 +93,13 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
       <div
         role="group"
         aria-labelledby={headingId}
-        className="flex flex-wrap gap-2"
+        className="mx-auto grid w-full max-w-md grid-cols-3 gap-2"
       >
         {oralSelfAssessmentValues.map(value => (
           <Button
             key={value}
-            variant={stored === value ? 'primary' : 'outline'}
-            className="max-sm:flex-1"
+            variant={selfAssessmentButtonVariants[value]}
+            className="disabled:aria-pressed:opacity-100"
             aria-pressed={stored === value}
             disabled={stored !== undefined || question.isWithdrawn || isPending}
             onClick={() => assess(value)}
@@ -143,7 +152,7 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
   if (session.status === endedStudySession) {
     return (
       <Button
-        className="self-start"
+        className="w-full max-w-md self-center"
         nativeButton={false}
         render={
           <Link
@@ -161,7 +170,7 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
   if (!hasOpenQuestions(session.progress)) {
     return (
       <Button
-        className="self-start"
+        className="w-full max-w-md self-center"
         disabled={ending.isPending}
         onClick={() =>
           ending.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
@@ -175,7 +184,7 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
 
   return (
     <Button
-      className="self-start"
+      className="w-full max-w-md self-center"
       nativeButton={false}
       render={
         <Link
