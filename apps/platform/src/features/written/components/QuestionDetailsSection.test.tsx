@@ -149,6 +149,11 @@ const button = (name: string) =>
     candidate.textContent?.includes(name),
   )
 
+const sectionTitled = (title: string) =>
+  [...container.querySelectorAll('section[aria-labelledby]')].find(
+    element => element.querySelector('h2')?.textContent === title,
+  )
+
 test('question details show the question, every answer with the correct one marked, the explanation and the chips', async () => {
   await renderDetails()
 
@@ -161,17 +166,15 @@ test('question details show the question, every answer with the correct one mark
       option.getAttribute('data-tone'),
     ]),
   ).toEqual([
-    ['AKierownik budowy', 'neutral'],
+    ['Kierownik budowy', 'neutral'],
     ['Inwestor · Poprawna odpowiedź', 'correct'],
-    ['CProjektant', 'neutral'],
+    ['Projektant', 'neutral'],
   ])
-  expect(container.querySelector('[aria-label="Wyjaśnienie"]')?.textContent).toBe(
+  expect(sectionTitled('Wyjaśnienie')?.textContent).toBe(
     'WyjaśnienieInwestor zapewnia nadzór inwestorski.',
   )
   expect(
-    container
-      .querySelector('section[aria-label="Podstawa: PB art. 18 ust. 1 pkt 5"] a')
-      ?.getAttribute('href'),
+    sectionTitled('Podstawa: PB art. 18 ust. 1 pkt 5')?.querySelector('a')?.getAttribute('href'),
   ).toBe('/zrodla/prawo-budowlane?jednostka=art%3A18%2Fust%3A1%2Fpkt%3A5')
 })
 

@@ -1,6 +1,8 @@
 import type { AttemptReviewQuestion } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { mockExamReviewLocation } from '@inzpro/domain/modules/submissions/question-report'
+import { Button } from '@inzpro/ui/components/button'
+import { Flag } from 'lucide-react'
 import type React from 'react'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 
@@ -18,6 +20,15 @@ export const AttemptReviewActions: React.FC<AttemptReviewActionsProps> = ({ ques
       <AttemptFavoriteButton question={question} />
       <AttemptNoteDialog question={question} />
       <QuestionReportDialog
+        trigger={
+          <Button
+            variant="ghost"
+            size="sm"
+          >
+            <Flag />
+            Zgłoś błąd
+          </Button>
+        }
         target={{ kind: writtenQuestionRevision, revisionId: question.questionRevisionId }}
         location={mockExamReviewLocation}
         locationId={attemptId}

@@ -5,16 +5,23 @@ import { readOnlyCardLocation } from '@inzpro/domain/modules/submissions/questio
 import { questionDetailsQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
   AnswerOption,
-  AnswerOptionIndicator,
   AnswerOptionText,
+  answerOptionVariants,
 } from '@inzpro/ui/components/answer-option'
+import { Button } from '@inzpro/ui/components/button'
+import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { RichText } from '@inzpro/ui/components/rich-text'
-import { withAnswerLetters } from '@inzpro/utils/answer'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Schema } from 'effect'
-import { Check } from 'lucide-react'
+import { Check, Flag, Lightbulb } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
+import {
+  QuestionSectionItem,
+  QuestionSectionItemSkeleton,
+} from '~platform/components/QuestionSectionItem'
 import {
   DefaultErrorFallback,
   SuspenseQuery,
@@ -23,7 +30,10 @@ import {
 import { QuestionFavoriteButton } from '~platform/features/favorites/components/QuestionFavoriteButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/components/QuestionDetailsNoteDialog'
-import { QuestionDetailsSkeleton } from '~platform/features/sources/components/QuestionDetailsSkeleton'
+import {
+  QuestionDetailsHeader,
+  QuestionDetailsHeaderSkeleton,
+} from '~platform/features/sources/components/QuestionDetailsHeader'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
@@ -33,7 +43,25 @@ import { useSaveQuestionDetailsNote } from '../hooks/useSaveQuestionDetailsNote'
 import { useToggleQuestionDetailsFavorite } from '../hooks/useToggleQuestionDetailsFavorite'
 import { questionDetailsRouteApi } from '../utils'
 
-export const QuestionDetailsSection = () => {
+export const QuestionDetailsSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/nauka' }} />
+    <SuspenseQueryWrapper
+      fallback={<QuestionDetailsSkeleton />}
+      errorFallback={props =>
+        Schema.is(QuestionNotFound)(props.error) ? (
+          <QuestionUnavailable />
+        ) : (
+          <DefaultErrorFallback {...props} />
+        )
+      }
+    >
+      <QuestionDetailsContent />
+    </SuspenseQueryWrapper>
+  </section>
+)
+
+const QuestionDetailsContent = () => {
   const {
     selectedPath,
     session: { user },
@@ -42,71 +70,73 @@ export const QuestionDetailsSection = () => {
   const { questionId } = questionDetailsRouteApi.useParams()
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/nauka' }} />
-      <SuspenseQueryWrapper
-        fallback={<QuestionDetailsSkeleton />}
-        errorFallback={props =>
-          Schema.is(QuestionNotFound)(props.error) ? (
-            <QuestionUnavailable />
-          ) : (
-            <DefaultErrorFallback {...props} />
-          )
-        }
-      >
-        <SuspenseQuery
-          options={questionDetailsQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, questionId },
-          })}
-          isDataEmpty={() => false}
-        >
-          {details => (
-            <article className="flex flex-col gap-6">
-              <header className="flex items-start justify-between gap-4 max-sm:flex-col">
-                <div className="flex flex-col gap-2">
-                  <p className="text-muted-foreground text-sm">Pytanie pisemne</p>
-                  <h1 className="text-xl font-semibold">{details.body}</h1>
-                </div>
-                <QuestionDetailsActions details={details} />
-              </header>
+    <SuspenseQuery
+      options={questionDetailsQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id, questionId },
+      })}
+      isDataEmpty={() => false}
+    >
+      {details => (
+        <article className="flex flex-col gap-6">
+          <QuestionDetailsHeader
+            label="Pytanie pisemne"
+            actions={<QuestionDetailsActions details={details} />}
+          />
+          <Card>
+            <CardHeader>
+              <h1 className="text-lg leading-snug font-semibold">{details.body}</h1>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
               <RadioGroup
                 aria-label="Odpowiedzi"
                 value={details.answers.find(answer => answer.isCorrect)?.id ?? ''}
                 disabled
-                className="@container flex flex-col gap-3"
+                className="flex flex-col gap-3"
               >
-                {withAnswerLetters(details.answers).map(([answer, letter]) => (
+                {details.answers.map(answer => (
                   <AnswerOption
                     key={answer.id}
                     value={answer.id}
                     tone={answer.isCorrect ? 'correct' : 'neutral'}
                   >
-                    <AnswerOptionIndicator>
-                      {answer.isCorrect ? <Check aria-hidden /> : letter}
-                    </AnswerOptionIndicator>
                     <AnswerOptionText>
                       {answer.text}
                       {answer.isCorrect && <span className="sr-only"> · Poprawna odpowiedź</span>}
                     </AnswerOptionText>
+                    {answer.isCorrect && (
+                      <Check
+                        aria-hidden
+                        className="text-success size-4 shrink-0"
+                      />
+                    )}
                   </AnswerOption>
                 ))}
               </RadioGroup>
-              <section
-                aria-label="Wyjaśnienie"
-                className="flex flex-col gap-2"
+              <QuestionSectionItem
+                variant="outline"
+                title={
+                  <>
+                    <IconWrapper
+                      variant="primary-soft"
+                      size="xs"
+                    >
+                      <Lightbulb />
+                    </IconWrapper>
+                    Wyjaśnienie
+                  </>
+                }
               >
-                <h2 className="font-semibold">Wyjaśnienie</h2>
                 <RichText
                   content={details.explanation.content}
                   assets={details.explanation.assets}
                 />
-              </section>
-              <QuestionReferences references={details.references} />
-            </article>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+              </QuestionSectionItem>
+            </CardContent>
+          </Card>
+          <QuestionReferences references={details.references} />
+        </article>
+      )}
+    </SuspenseQuery>
   )
 }
 
@@ -135,6 +165,15 @@ const QuestionDetailsActions: React.FC<QuestionDetailsActionsProps> = ({ details
         onSave={note.mutateAsync}
       />
       <QuestionReportDialog
+        trigger={
+          <Button
+            variant="outline"
+            size="icon-md"
+          >
+            <Flag />
+            <span className="sr-only">Zgłoś błąd</span>
+          </Button>
+        }
         target={{ kind: writtenQuestionRevision, revisionId: details.questionRevisionId }}
         location={readOnlyCardLocation}
         locationId={details.questionId}
@@ -142,3 +181,53 @@ const QuestionDetailsActions: React.FC<QuestionDetailsActionsProps> = ({ details
     </div>
   )
 }
+
+const QuestionDetailsSkeleton = () => (
+  <div
+    aria-hidden
+    className="flex flex-col gap-6"
+  >
+    <QuestionDetailsHeaderSkeleton label="Pytanie pisemne" />
+    <Card>
+      <CardHeader>
+        <TextSkeleton
+          size="lg"
+          leading="snug"
+          lines={2}
+          className="max-w-xl"
+        />
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3">
+          <AnswerSkeleton />
+          <AnswerSkeleton />
+          <AnswerSkeleton />
+        </div>
+        <QuestionSectionItemSkeleton
+          variant="outline"
+          title={
+            <>
+              <IconWrapper
+                variant="primary-soft"
+                size="xs"
+              >
+                <Lightbulb />
+              </IconWrapper>
+              Wyjaśnienie
+            </>
+          }
+        />
+      </CardContent>
+    </Card>
+  </div>
+)
+
+const AnswerSkeleton = () => (
+  <div className={answerOptionVariants()}>
+    <TextSkeleton
+      size="sm"
+      leading="relaxed"
+      className="max-w-sm"
+    />
+  </div>
+)

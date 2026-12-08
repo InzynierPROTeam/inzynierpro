@@ -22,7 +22,7 @@ import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
-import { CheckIcon, CircleDashed, LoaderCircle, XIcon } from 'lucide-react'
+import { CheckIcon, CircleDashed, Flag, LoaderCircle, XIcon } from 'lucide-react'
 import type React from 'react'
 import { SessionAnswerExplanation } from '~platform/features/learningSession/components/SessionAnswerExplanation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -187,6 +187,15 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
             explanation={check.result.explanation}
             actions={
               <QuestionReportDialog
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                  >
+                    <Flag />
+                    Zgłoś błąd
+                  </Button>
+                }
                 target={{
                   kind: knowledgeCheckRevision,
                   revisionId: check.result.knowledgeCheckRevisionId,

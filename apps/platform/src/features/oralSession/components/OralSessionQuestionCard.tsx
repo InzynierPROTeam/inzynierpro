@@ -20,7 +20,7 @@ import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { FileQuestionMark } from 'lucide-react'
+import { FileQuestionMark, Flag } from 'lucide-react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { SessionQuestionWithdrawn } from '~platform/features/learningSession/components/SessionQuestionWithdrawn'
 import { sessionReportLocation } from '~platform/features/learningSession/utils/session'
@@ -123,6 +123,15 @@ const OralSessionQuestionReport: React.FC<OralSessionQuestionReportProps> = ({ q
 
   return (
     <QuestionReportDialog
+      trigger={
+        <Button
+          variant="ghost"
+          size="sm"
+        >
+          <Flag />
+          Zgłoś błąd
+        </Button>
+      }
       target={{ kind: oralQuestionRevision, revisionId: question.oralRevisionId }}
       location={sessionReportLocation(session.kind, oralSessionLocation)}
       locationId={question.sessionId}

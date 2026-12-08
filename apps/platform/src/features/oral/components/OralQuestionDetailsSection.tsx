@@ -3,8 +3,12 @@ import type { OralQuestionDetails } from '@inzpro/api-contracts/modules/oral-stu
 import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { readOnlyCardLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { oralQuestionDetailsQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
+import { Button } from '@inzpro/ui/components/button'
+import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
 import { RichText } from '@inzpro/ui/components/rich-text'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Schema } from 'effect'
+import { Flag } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import {
@@ -16,7 +20,10 @@ import { QuestionFavoriteButton } from '~platform/features/favorites/components/
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { MyChamberSourceBadges } from '~platform/features/oralChamber/components/MyChamberSourceBadges'
 import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/components/QuestionDetailsNoteDialog'
-import { QuestionDetailsSkeleton } from '~platform/features/sources/components/QuestionDetailsSkeleton'
+import {
+  QuestionDetailsHeader,
+  QuestionDetailsHeaderSkeleton,
+} from '~platform/features/sources/components/QuestionDetailsHeader'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
@@ -26,7 +33,25 @@ import { useSaveOralQuestionDetailsNote } from '../hooks/useSaveOralQuestionDeta
 import { useToggleOralQuestionDetailsFavorite } from '../hooks/useToggleOralQuestionDetailsFavorite'
 import { oralQuestionDetailsRouteApi } from '../utils'
 
-export const OralQuestionDetailsSection = () => {
+export const OralQuestionDetailsSection = () => (
+  <section className="app-layout-section @container gap-8">
+    <BackLink fallback={{ to: '/ustny' }} />
+    <SuspenseQueryWrapper
+      fallback={<OralQuestionDetailsSkeleton />}
+      errorFallback={props =>
+        Schema.is(QuestionNotFound)(props.error) ? (
+          <QuestionUnavailable />
+        ) : (
+          <DefaultErrorFallback {...props} />
+        )
+      }
+    >
+      <OralQuestionDetailsContent />
+    </SuspenseQueryWrapper>
+  </section>
+)
+
+const OralQuestionDetailsContent = () => {
   const {
     selectedPath,
     session: { user },
@@ -35,55 +60,40 @@ export const OralQuestionDetailsSection = () => {
   const { questionId } = oralQuestionDetailsRouteApi.useParams()
 
   return (
-    <section className="app-layout-section @container gap-8">
-      <BackLink fallback={{ to: '/ustny' }} />
-      <SuspenseQueryWrapper
-        fallback={<QuestionDetailsSkeleton />}
-        errorFallback={props =>
-          Schema.is(QuestionNotFound)(props.error) ? (
-            <QuestionUnavailable />
-          ) : (
-            <DefaultErrorFallback {...props} />
-          )
-        }
-      >
-        <SuspenseQuery
-          options={oralQuestionDetailsQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, questionId },
-          })}
-          isDataEmpty={() => false}
-        >
-          {details => (
-            <article className="flex flex-col gap-6">
-              <header className="flex items-start justify-between gap-4 max-sm:flex-col">
-                <div className="flex flex-col gap-2">
-                  <p className="text-muted-foreground text-sm">Pytanie ustne</p>
-                  <MyChamberSourceBadges sourceKinds={details.myChamberSourceKinds} />
-                  <h1 className="text-xl font-semibold">
-                    <RichText
-                      content={details.body.content}
-                      assets={details.body.assets}
-                    />
-                  </h1>
-                </div>
-                <OralQuestionDetailsActions details={details} />
-              </header>
-              <section
-                aria-label="Przygotowana odpowiedź"
-                className="flex flex-col gap-2"
-              >
-                <h2 className="font-semibold">Przygotowana odpowiedź</h2>
+    <SuspenseQuery
+      options={oralQuestionDetailsQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id, questionId },
+      })}
+      isDataEmpty={() => false}
+    >
+      {details => (
+        <article className="flex flex-col gap-6">
+          <QuestionDetailsHeader
+            label="Pytanie ustne"
+            badge={<MyChamberSourceBadges sourceKinds={details.myChamberSourceKinds} />}
+            actions={<OralQuestionDetailsActions details={details} />}
+          />
+          <Card>
+            <CardHeader>
+              <h1 className="text-lg leading-snug font-semibold">
                 <RichText
-                  content={details.answer.content}
-                  assets={details.answer.assets}
+                  content={details.body.content}
+                  assets={details.body.assets}
                 />
-              </section>
-              <QuestionReferences references={details.references} />
-            </article>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
-    </section>
+              </h1>
+            </CardHeader>
+            <CardContent className="*:text-current/70">
+              <h2 className="sr-only">Przygotowana odpowiedź</h2>
+              <RichText
+                content={details.answer.content}
+                assets={details.answer.assets}
+              />
+            </CardContent>
+          </Card>
+          <QuestionReferences references={details.references} />
+        </article>
+      )}
+    </SuspenseQuery>
   )
 }
 
@@ -112,6 +122,15 @@ const OralQuestionDetailsActions: React.FC<OralQuestionDetailsActionsProps> = ({
         onSave={note.mutateAsync}
       />
       <QuestionReportDialog
+        trigger={
+          <Button
+            variant="outline"
+            size="icon-md"
+          >
+            <Flag />
+            <span className="sr-only">Zgłoś błąd</span>
+          </Button>
+        }
         target={{ kind: oralQuestionRevision, revisionId: details.oralRevisionId }}
         location={readOnlyCardLocation}
         locationId={details.questionId}
@@ -119,3 +138,28 @@ const OralQuestionDetailsActions: React.FC<OralQuestionDetailsActionsProps> = ({
     </div>
   )
 }
+
+const OralQuestionDetailsSkeleton = () => (
+  <div
+    aria-hidden
+    className="flex flex-col gap-6"
+  >
+    <QuestionDetailsHeaderSkeleton label="Pytanie ustne" />
+    <Card>
+      <CardHeader>
+        <TextSkeleton
+          size="lg"
+          leading="snug"
+          lines={2}
+          className="max-w-xl"
+        />
+      </CardHeader>
+      <CardContent>
+        <TextSkeleton
+          lines={4}
+          className="max-w-xl"
+        />
+      </CardContent>
+    </Card>
+  </div>
+)

@@ -11,13 +11,9 @@ import { QuestionReferenceList } from './QuestionReferenceList'
 
 type QuestionReferencesProps = { references: ReadonlyArray<QuestionReference> }
 
-export const QuestionReferences: React.FC<QuestionReferencesProps> = ({ references }) => {
-  if (references.length === 0) {
-    return null
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
+export const QuestionReferences: React.FC<QuestionReferencesProps> = ({ references }) =>
+  references.length > 0 && (
+    <div className="flex flex-col gap-3">
       {references
         .filter(reference => reference.kind === directBasisReference)
         .map(reference => (
@@ -36,4 +32,3 @@ export const QuestionReferences: React.FC<QuestionReferencesProps> = ({ referenc
       />
     </div>
   )
-}

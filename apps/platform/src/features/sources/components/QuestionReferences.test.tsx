@@ -143,14 +143,12 @@ const renderReferences = async () => {
   )
 }
 
-const section = (name: string) => container.querySelector(`section[aria-label="${name}"]`)
-
-const list = (title: string) =>
+const section = (title: string) =>
   [...container.querySelectorAll('section[aria-labelledby]')].find(
-    element => element.querySelector('h3')?.textContent === title,
+    element => element.querySelector('h2')?.textContent === title,
   )
 
-const items = (title: string) => [...(list(title)?.querySelectorAll('li') ?? [])]
+const items = (title: string) => [...(section(title)?.querySelectorAll('li') ?? [])]
 
 test('each basis shows its linked label, the document title and the fragment text', async () => {
   await renderReferences()

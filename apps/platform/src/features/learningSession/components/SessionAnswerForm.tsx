@@ -13,13 +13,14 @@ import {
   AnswerOptionText,
   type AnswerOptionTone,
 } from '@inzpro/ui/components/answer-option'
+import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { withAnswerLetters } from '@inzpro/utils/answer'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { Match, Schema } from 'effect'
-import { CheckIcon, XIcon } from 'lucide-react'
+import { CheckIcon, Flag, XIcon } from 'lucide-react'
 import type React from 'react'
 import {
   sessionReportLocation,
@@ -167,6 +168,15 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
             actions={
               session === undefined || session === null ? undefined : (
                 <QuestionReportDialog
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                    >
+                      <Flag />
+                      Zgłoś błąd
+                    </Button>
+                  }
                   target={{
                     kind: writtenQuestionRevision,
                     revisionId: question.questionRevisionId,

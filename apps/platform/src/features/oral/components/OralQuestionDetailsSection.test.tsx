@@ -145,17 +145,24 @@ const button = (name: string) =>
     candidate.textContent?.includes(name),
   )
 
+const sectionTitled = (title: string) =>
+  [...container.querySelectorAll('section[aria-labelledby]')].find(
+    element => element.querySelector('h2')?.textContent === title,
+  )
+
 test('oral question details show the question, the prepared answer and the chips', async () => {
   await renderDetails()
 
   expect(container.querySelector('h1')?.textContent).toBe('Omów obowiązki kierownika budowy.')
   expect(button('Zgłoś błąd')).toBeDefined()
-  expect(container.querySelector('[aria-label="Przygotowana odpowiedź"]')?.textContent).toBe(
-    'Przygotowana odpowiedźKierownik budowy prowadzi dziennik budowy.',
-  )
   expect(
-    container.querySelector('section[aria-label="Podstawa: PB art. 22"] a')?.getAttribute('href'),
-  ).toBe('/zrodla/prawo-budowlane?jednostka=art%3A22')
+    [...container.querySelectorAll('h2')].find(
+      heading => heading.textContent === 'Przygotowana odpowiedź',
+    )?.nextElementSibling?.textContent,
+  ).toBe('Kierownik budowy prowadzi dziennik budowy.')
+  expect(sectionTitled('Podstawa: PB art. 22')?.querySelector('a')?.getAttribute('href')).toBe(
+    '/zrodla/prawo-budowlane?jednostka=art%3A22',
+  )
 })
 
 test('oral question details show a badge for each link to the learner’s chamber', async () => {
