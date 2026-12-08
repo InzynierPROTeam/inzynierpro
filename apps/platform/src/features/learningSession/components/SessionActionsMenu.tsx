@@ -1,6 +1,12 @@
+import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
-import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
+import { writtenSessionLocation } from '@inzpro/domain/modules/submissions/question-report'
+import {
+  sessionQueryOptions,
+  sessionQuestionQueryOptions,
+} from '@inzpro/queries/modules/written-study/queries'
 import { Button } from '@inzpro/ui/components/button'
+import { Dialog } from '@inzpro/ui/components/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,31 +15,126 @@ import {
 } from '@inzpro/ui/components/dropdown-menu'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { LoaderCircle, MoreVertical } from 'lucide-react'
-import { sessionQuestionRouteApi } from '~platform/features/learningSession/utils/session'
+import { Flag, LoaderCircle, MoreVertical } from 'lucide-react'
+import type React from 'react'
+import { useRef, useState } from 'react'
+import {
+  sessionQuestionRouteApi,
+  sessionReportLocation,
+} from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { QuestionReportDialogContent } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndSession } from '../hooks/useEndSession'
 
-export const SessionActionsMenu = () => (
-  <DropdownMenu>
-    <DropdownMenuTrigger
-      render={
-        <Button
-          variant="outline"
-          size="icon-md"
-          aria-label="Opcje sesji"
+export const SessionActionsMenu = () => {
+  const [isReportOpen, setIsReportOpen] = useState(false)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              ref={menuTrigger}
+              variant="outline"
+              size="icon-md"
+              aria-label="Opcje sesji"
+            />
+          }
+        >
+          <MoreVertical />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <ReportQuestionMenuItem onClick={() => setIsReportOpen(true)} />
+          <SessionMenuItem />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog
+        open={isReportOpen}
+        onOpenChange={setIsReportOpen}
+      >
+        <SessionQuestionReportDialogContent
+          finalFocus={menuTrigger}
+          onDone={() => setIsReportOpen(false)}
         />
-      }
+      </Dialog>
+    </>
+  )
+}
+
+type ReportQuestionMenuItemProps = { onClick: () => void }
+
+const ReportQuestionMenuItem: React.FC<ReportQuestionMenuItemProps> = ({ onClick }) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  const { sessionId, questionNumber } = sessionQuestionRouteApi.useParams()
+
+  const { data: hasQuestion = false } = useQuery({
+    ...sessionQuestionQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
+    }),
+    select: question => question !== null,
+  })
+
+  return (
+    <DropdownMenuItem
+      disabled={!hasQuestion}
+      onClick={onClick}
     >
-      <MoreVertical />
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      <SessionMenuItem />
-    </DropdownMenuContent>
-  </DropdownMenu>
-)
+      <Flag />
+      Zgłoś błąd
+    </DropdownMenuItem>
+  )
+}
+
+type SessionQuestionReportDialogContentProps = {
+  finalFocus: React.RefObject<HTMLButtonElement | null>
+  onDone: () => void
+}
+
+const SessionQuestionReportDialogContent: React.FC<SessionQuestionReportDialogContentProps> = ({
+  finalFocus,
+  onDone,
+}) => {
+  const {
+    selectedPath,
+    session: { user },
+  } = onboardedRouteApi.useRouteContext()
+
+  const { sessionId, questionNumber } = sessionQuestionRouteApi.useParams()
+
+  const { data: question } = useQuery(
+    sessionQuestionQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
+    }),
+  )
+
+  const { data: session } = useQuery(
+    sessionQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, sessionId },
+    }),
+  )
+
+  if (question === undefined || question === null || session === undefined || session === null) {
+    return null
+  }
+
+  return (
+    <QuestionReportDialogContent
+      finalFocus={finalFocus}
+      onDone={onDone}
+      target={{ kind: writtenQuestionRevision, revisionId: question.questionRevisionId }}
+      location={sessionReportLocation(session.kind, writtenSessionLocation)}
+      locationId={question.sessionId}
+    />
+  )
+}
 
 const SessionMenuItem = () => {
   const {
@@ -43,13 +144,14 @@ const SessionMenuItem = () => {
 
   const { sessionId } = sessionQuestionRouteApi.useParams()
 
-  const { data: session } = useQuery(
-    sessionQueryOptions(apiHttpClient, user.id, {
+  const { data: isEnded = false } = useQuery({
+    ...sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),
-  )
+    select: session => session?.status === endedStudySession,
+  })
 
-  if (session?.status === endedStudySession) {
+  if (isEnded) {
     return (
       <DropdownMenuItem
         render={

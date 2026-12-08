@@ -12,7 +12,10 @@ import { withAnswerLetters } from '@inzpro/utils/answer'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Check, X } from 'lucide-react'
 import type React from 'react'
-import { SessionAnswerExplanation } from '~platform/features/learningSession/components/SessionAnswerExplanation'
+import {
+  SessionAnswerExplanation,
+  SessionAnswerExplanationContent,
+} from '~platform/features/learningSession/components/SessionAnswerExplanation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -99,7 +102,9 @@ export const AttemptReviewQuestionCard: React.FC<AttemptReviewQuestionCardProps>
           </RadioGroup>
           <div className="flex flex-col gap-3">
             <h4 className="text-muted-foreground text-sm font-medium">Wyjaśnienie</h4>
-            <SessionAnswerExplanation explanation={question.explanation} />
+            <SessionAnswerExplanation>
+              <SessionAnswerExplanationContent explanation={question.explanation} />
+            </SessionAnswerExplanation>
           </div>
           {question.note && (
             <div className="bg-muted/40 rounded-xl p-4">

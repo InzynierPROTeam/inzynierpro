@@ -94,6 +94,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
     .first()
     .click()
   await page.getByRole('button', { name: 'Sprawdź' }).click()
+  await page.getByRole('button', { name: 'Pokaż więcej' }).click()
 
   await page
     .getByRole('region', { name: /^Podstawa: PB / })

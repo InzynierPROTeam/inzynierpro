@@ -44,9 +44,11 @@ export const SessionQuestionCard = () => {
         >
           {question => (
             <>
-              <CardHeader>
-                <h2 className="text-base leading-relaxed font-medium">{question.body}</h2>
-                <CardAction className="flex gap-2">
+              <CardHeader className="@max-md:gap-4 @max-md:has-data-[slot=card-action]:grid-cols-1">
+                <h2 className="text-base leading-relaxed font-medium @max-md:row-start-2">
+                  {question.body}
+                </h2>
+                <CardAction className="flex gap-2 @max-md:col-start-1 @max-md:row-span-1">
                   <FavoriteToggleButton question={question} />
                   <QuestionNoteDialog question={question} />
                   <SessionHintDialog question={question} />

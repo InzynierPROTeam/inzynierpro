@@ -24,7 +24,8 @@ test('after the written exam a learner reports an error, fills part of the surve
     .first()
     .click()
   await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await reportUnclearQuestion(page.getByRole('button', { name: 'Zgłoś błąd' }))
+  await page.getByRole('button', { name: 'Opcje sesji' }).click()
+  await reportUnclearQuestion(page.getByRole('menuitem', { name: 'Zgłoś błąd' }))
 
   await page.goto('/profil/zgloszenia')
   const reports = page.getByRole('region', { name: 'Moje zgłoszenia' })

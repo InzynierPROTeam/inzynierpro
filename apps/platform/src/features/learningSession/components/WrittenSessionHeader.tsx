@@ -7,13 +7,19 @@ import {
   SessionHeader,
   SessionHeaderNav,
   SessionHeaderNext,
+  SessionHeaderPinned,
+  SessionHeaderPinnedNext,
+  SessionHeaderPinnedPrevious,
+  SessionHeaderPinnedTitle,
   SessionHeaderPrevious,
   SessionHeaderSkeleton,
   SessionHeaderTitle,
+  SessionPinnedTraverseLink,
   SessionTraverseLink,
 } from '~platform/features/learningSession/components/SessionHeader'
 import { sessionQuestionRouteApi } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useIsScrolledUnderHeader } from '~platform/hooks/useIsScrolledUnderHeader'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { SessionProgress } from './SessionProgress'
@@ -45,55 +51,73 @@ type WrittenSessionHeaderContentProps = { session: NonNullable<GetSessionRes> }
 
 const WrittenSessionHeaderContent: React.FC<WrittenSessionHeaderContentProps> = ({ session }) => {
   const { questionNumber } = sessionQuestionRouteApi.useParams()
+  const [observeNav, isNavScrolledUnder] = useIsScrolledUnderHeader()
   const { total } = session.progress
+
+  const previous = questionNumber > 1 && questionLink(session.id, questionNumber - 1)
+  const next = questionNumber < total && questionLink(session.id, questionNumber + 1)
 
   return (
     <SessionHeader>
-      <SessionHeaderNav aria-label="Pytania sesji">
+      <SessionHeaderNav
+        ref={observeNav}
+        aria-label="Pytania sesji"
+      >
         <SessionHeaderTitle>
           Pytanie {questionNumber} <span className="text-muted-foreground">z {total}</span>
         </SessionHeaderTitle>
         <SessionHeaderPrevious>
-          {questionNumber > 1 && (
-            <QuestionTraverseLink
+          {previous && (
+            <SessionTraverseLink
+              key={previous.params.questionNumber}
               direction="previous"
-              sessionId={session.id}
-              questionNumber={SessionQuestionPosition.make(questionNumber - 1)}
+              {...previous}
             />
           )}
         </SessionHeaderPrevious>
         <SessionHeaderNext>
-          {questionNumber < total && (
-            <QuestionTraverseLink
+          {next && (
+            <SessionTraverseLink
+              key={next.params.questionNumber}
               direction="next"
-              sessionId={session.id}
-              questionNumber={SessionQuestionPosition.make(questionNumber + 1)}
+              {...next}
             />
           )}
         </SessionHeaderNext>
       </SessionHeaderNav>
       <SessionProgress progress={session.progress} />
+      <SessionHeaderPinned isShown={isNavScrolledUnder}>
+        <SessionHeaderPinnedTitle>
+          Pytanie {questionNumber} <span className="text-muted-foreground">z {total}</span>
+        </SessionHeaderPinnedTitle>
+        <SessionHeaderPinnedPrevious>
+          {previous && (
+            <SessionPinnedTraverseLink
+              key={previous.params.questionNumber}
+              direction="previous"
+              {...previous}
+            />
+          )}
+        </SessionHeaderPinnedPrevious>
+        <SessionHeaderPinnedNext>
+          {next && (
+            <SessionPinnedTraverseLink
+              key={next.params.questionNumber}
+              direction="next"
+              {...next}
+            />
+          )}
+        </SessionHeaderPinnedNext>
+      </SessionHeaderPinned>
     </SessionHeader>
   )
 }
 
-type QuestionTraverseLinkProps = {
-  direction: 'previous' | 'next'
-  sessionId: NonNullable<GetSessionRes>['id']
-  questionNumber: SessionQuestionPosition
-}
-
-const QuestionTraverseLink: React.FC<QuestionTraverseLinkProps> = ({
-  direction,
-  sessionId,
-  questionNumber,
-}) => (
-  <SessionTraverseLink
-    direction={direction}
-    to="/nauka/sesja/$sessionId/$questionNumber"
-    params={{ sessionId, questionNumber }}
-    resetScroll={false}
-    replace
-    preload="render"
-  />
-)
+const questionLink = (sessionId: NonNullable<GetSessionRes>['id'], questionNumber: number) =>
+  ({
+    to: '/nauka/sesja/$sessionId/$questionNumber',
+    params: { sessionId, questionNumber: SessionQuestionPosition.make(questionNumber) },
+    resetScroll: false,
+    replace: true,
+    preload: 'render',
+  }) as const

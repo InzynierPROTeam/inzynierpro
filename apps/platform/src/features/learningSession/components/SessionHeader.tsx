@@ -4,7 +4,8 @@ import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { createLink } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type React from 'react'
-import { cn } from 'tailwind-variants'
+import { cn, cx } from 'tailwind-variants'
+import { LayoutHeaderPortal } from '~platform/components/LayoutHeaderPortal'
 
 export const SessionHeader: React.FC<React.ComponentProps<'header'>> = ({
   className,
@@ -58,6 +59,96 @@ export const SessionHeaderNext: React.FC<React.ComponentProps<'div'>> = ({
     {...props}
   />
 )
+
+type SessionHeaderPinnedProps = React.ComponentProps<'div'> & { isShown: boolean }
+
+export const SessionHeaderPinned: React.FC<SessionHeaderPinnedProps> = ({
+  isShown,
+  className,
+  children,
+  ...props
+}) => (
+  <LayoutHeaderPortal>
+    <div
+      inert={!isShown}
+      className={cx(
+        'bg-primary/5 ease-out-strong absolute inset-x-[calc(--spacing(8)+var(--radius-3xl))] top-0 rounded-b-2xl px-4 pt-1 pb-2 backdrop-blur-lg transition-[opacity,translate] duration-180 motion-reduce:transition-none max-md:inset-x-[calc(--spacing(6)+var(--radius-3xl))] max-sm:inset-x-[calc(--spacing(4)+var(--radius-3xl))] lg:hidden',
+        !isShown && 'pointer-events-none -translate-y-5 opacity-0',
+        className,
+      )}
+      {...props}
+    >
+      <div className="grid grid-cols-[100px_1fr_100px] items-center gap-4 max-md:grid-cols-[20px_1fr_20px]">
+        {children}
+      </div>
+    </div>
+  </LayoutHeaderPortal>
+)
+
+export const SessionHeaderPinnedTitle: React.FC<React.ComponentProps<'p'>> = ({
+  className,
+  ...props
+}) => (
+  <p
+    className={cn(
+      'order-2 place-self-center text-center text-lg font-bold max-md:text-sm',
+      className,
+    )}
+    {...props}
+  />
+)
+
+export const SessionHeaderPinnedPrevious: React.FC<React.ComponentProps<'div'>> = ({
+  className,
+  ...props
+}) => (
+  <div
+    className={cn('order-1 flex', className)}
+    {...props}
+  />
+)
+
+export const SessionHeaderPinnedNext: React.FC<React.ComponentProps<'div'>> = ({
+  className,
+  ...props
+}) => (
+  <div
+    className={cn('order-3 flex justify-end', className)}
+    {...props}
+  />
+)
+
+type SessionPinnedTraverseAnchorProps = React.ComponentProps<'a'> & {
+  direction: 'previous' | 'next'
+}
+
+const SessionPinnedTraverseAnchor: React.FC<SessionPinnedTraverseAnchorProps> = ({
+  direction,
+  className,
+  ...props
+}) => (
+  <a
+    className={cn(
+      'text-foreground/50 hover:text-foreground/70 flex items-center gap-1 transition-colors',
+      className,
+    )}
+    {...props}
+  >
+    {direction === 'previous' ? (
+      <>
+        <ChevronLeft className="size-5 shrink-0" />
+        <span className="text-sm leading-none max-md:sr-only">Poprzednie</span>
+      </>
+    ) : (
+      <>
+        <span className="text-sm leading-none max-md:sr-only">Następne</span>
+        <ChevronRight className="size-5 shrink-0" />
+      </>
+    )}
+  </a>
+)
+
+export const SessionPinnedTraverseLink = createLink(SessionPinnedTraverseAnchor)
 
 type SessionTraverseAnchorProps = React.ComponentProps<'a'> & {
   direction: 'previous' | 'next'

@@ -11,7 +11,6 @@ test('a learner reports an error after answering, is told about a repeat and see
   await page.getByRole('button', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Zgłoś błąd' })).toHaveCount(0)
 
   await page
     .getByRole('radiogroup', { name: 'Wybierz odpowiedź' })
@@ -21,7 +20,8 @@ test('a learner reports an error after answering, is told about a repeat and see
   await page.getByRole('button', { name: 'Sprawdź' }).click()
 
   const report = async () => {
-    await page.getByRole('button', { name: 'Zgłoś błąd' }).click()
+    await page.getByRole('button', { name: 'Opcje sesji' }).click()
+    await page.getByRole('menuitem', { name: 'Zgłoś błąd' }).click()
     const dialog = page.getByRole('dialog', { name: 'Zgłoś błąd w pytaniu' })
     await dialog.getByRole('radio', { name: 'Inny problem' }).click()
     await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()

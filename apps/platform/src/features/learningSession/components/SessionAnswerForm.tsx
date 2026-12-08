@@ -3,9 +3,7 @@ import type {
   SessionQuestion,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
-import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
-import { writtenSessionLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
   AnswerOption,
@@ -13,28 +11,28 @@ import {
   AnswerOptionText,
   type AnswerOptionTone,
 } from '@inzpro/ui/components/answer-option'
-import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { withAnswerLetters } from '@inzpro/utils/answer'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { Match, Schema } from 'effect'
-import { CheckIcon, Flag, XIcon } from 'lucide-react'
+import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
-import {
-  sessionReportLocation,
-  sessionWithdrawalNotice,
-} from '~platform/features/learningSession/utils/session'
+import { cx } from 'tailwind-variants'
+import { Reveal } from '~platform/components/Reveal'
+import { sessionWithdrawalNotice } from '~platform/features/learningSession/utils/session'
 import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
-import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSubmitSessionAnswer } from '../hooks/useSubmitSessionAnswer'
 import { SessionAnswerActions } from './SessionAnswerActions'
-import { SessionAnswerExplanation } from './SessionAnswerExplanation'
+import {
+  SessionAnswerExplanation,
+  SessionAnswerExplanationContent,
+  SessionAnswerExplanationMore,
+} from './SessionAnswerExplanation'
 import { RemainingQuestionsWithdrawn, SessionQuestionWithdrawn } from './SessionQuestionWithdrawn'
 
 const answerSchema = Schema.Struct({
@@ -162,33 +160,12 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
         </p>
       )}
       {submitted !== null && (
-        <>
-          <SessionAnswerExplanation
-            explanation={question.explanation}
-            actions={
-              session === undefined || session === null ? undefined : (
-                <QuestionReportDialog
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                    >
-                      <Flag />
-                      Zgłoś błąd
-                    </Button>
-                  }
-                  target={{
-                    kind: writtenQuestionRevision,
-                    revisionId: question.questionRevisionId,
-                  }}
-                  location={sessionReportLocation(session.kind, writtenSessionLocation)}
-                  locationId={question.sessionId}
-                />
-              )
-            }
-          />
-          <QuestionReferences references={question.references} />
-        </>
+        <Reveal className={cx(submission.isIdle && 'transition-none')}>
+          <SessionAnswerExplanation>
+            <SessionAnswerExplanationContent explanation={question.explanation} />
+            <SessionAnswerExplanationMore references={question.references} />
+          </SessionAnswerExplanation>
+        </Reveal>
       )}
 
       {Match.value(sessionWithdrawalNotice(question, session)).pipe(

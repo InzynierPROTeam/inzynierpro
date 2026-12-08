@@ -24,7 +24,11 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { CheckIcon, CircleDashed, Flag, LoaderCircle, XIcon } from 'lucide-react'
 import type React from 'react'
-import { SessionAnswerExplanation } from '~platform/features/learningSession/components/SessionAnswerExplanation'
+import {
+  SessionAnswerExplanation,
+  SessionAnswerExplanationActions,
+  SessionAnswerExplanationContent,
+} from '~platform/features/learningSession/components/SessionAnswerExplanation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 
@@ -183,9 +187,9 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
               {check.result.isCorrect ? 'Dobra odpowiedź' : 'Niepoprawna odpowiedź'}
             </AlertTitle>
           </Alert>
-          <SessionAnswerExplanation
-            explanation={check.result.explanation}
-            actions={
+          <SessionAnswerExplanation>
+            <SessionAnswerExplanationContent explanation={check.result.explanation} />
+            <SessionAnswerExplanationActions>
               <QuestionReportDialog
                 trigger={
                   <Button
@@ -203,8 +207,8 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
                 location={quizLocation}
                 locationId={quiz.id}
               />
-            }
-          />
+            </SessionAnswerExplanationActions>
+          </SessionAnswerExplanation>
         </>
       )}
 

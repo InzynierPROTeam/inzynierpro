@@ -1,6 +1,7 @@
 import { ThemeSwitchButton } from '@inzpro/ui/components/theme-switch'
 import { Link } from '@tanstack/react-router'
 import { appName } from '~platform/config/app'
+import { layoutHeaderSlotId } from '~platform/config/layout'
 import { LearningXpTotal } from '~platform/features/learningXp/components/LearningXpTotal'
 import { NotificationBell } from '~platform/features/notifications/components/NotificationBell'
 import { StreakButton } from '~platform/features/streak/components/StreakButton'
@@ -53,5 +54,9 @@ export const Header = () => (
         </div>
       </div>
     </nav>
+    <div
+      id={layoutHeaderSlotId}
+      className="absolute inset-x-0 top-full -z-10"
+    />
   </header>
 )

@@ -1,6 +1,3 @@
-import type { QuestionReportTarget } from '@inzpro/api-contracts/modules/submissions/requests'
-import type { Uuid } from '@inzpro/domain/common/id'
-import type { QuestionReportLocation } from '@inzpro/domain/modules/submissions/question-report'
 import {
   Dialog,
   DialogContent,
@@ -14,11 +11,10 @@ import { useState } from 'react'
 
 import { QuestionReportForm } from './QuestionReportForm'
 
-type QuestionReportDialogProps = {
+type QuestionReportFormProps = React.ComponentProps<typeof QuestionReportForm>
+
+type QuestionReportDialogProps = Omit<QuestionReportFormProps, 'onDone'> & {
   trigger: React.ReactElement
-  target: QuestionReportTarget
-  location: QuestionReportLocation
-  locationId: Uuid | null
 }
 
 export const QuestionReportDialog: React.FC<QuestionReportDialogProps> = ({
@@ -33,18 +29,31 @@ export const QuestionReportDialog: React.FC<QuestionReportDialogProps> = ({
       onOpenChange={setIsOpen}
     >
       <DialogTrigger render={trigger} />
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Zgłoś błąd w pytaniu</DialogTitle>
-          <DialogDescription>
-            Wersję pytania, ścieżkę i miejsce zgłoszenia dołączymy automatycznie.
-          </DialogDescription>
-        </DialogHeader>
-        <QuestionReportForm
-          {...props}
-          onDone={() => setIsOpen(false)}
-        />
-      </DialogContent>
+      <QuestionReportDialogContent
+        {...props}
+        onDone={() => setIsOpen(false)}
+      />
     </Dialog>
   )
 }
+
+type QuestionReportDialogContentProps = QuestionReportFormProps &
+  Pick<React.ComponentProps<typeof DialogContent>, 'finalFocus'>
+
+export const QuestionReportDialogContent: React.FC<QuestionReportDialogContentProps> = ({
+  finalFocus,
+  ...props
+}) => (
+  <DialogContent
+    className="max-h-[85vh] overflow-y-auto"
+    finalFocus={finalFocus}
+  >
+    <DialogHeader>
+      <DialogTitle>Zgłoś błąd w pytaniu</DialogTitle>
+      <DialogDescription>
+        Wersję pytania, ścieżkę i miejsce zgłoszenia dołączymy automatycznie.
+      </DialogDescription>
+    </DialogHeader>
+    <QuestionReportForm {...props} />
+  </DialogContent>
+)

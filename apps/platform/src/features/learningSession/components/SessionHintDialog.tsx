@@ -1,5 +1,8 @@
 import type { SessionQuestion } from '@inzpro/api-contracts/modules/written-study/responses'
-import { explanationAssistanceKind } from '@inzpro/domain/modules/learning/study-session'
+import {
+  endedStudySession,
+  explanationAssistanceKind,
+} from '@inzpro/domain/modules/learning/study-session'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -48,7 +51,7 @@ export const SessionHintDialog: React.FC<SessionHintDialogProps> = ({ question }
     question.answer === null &&
     question.explanationOpenedAt === null &&
     !question.isWithdrawn &&
-    session?.status !== 'ended'
+    session?.status !== endedStudySession
 
   return (
     <Dialog
