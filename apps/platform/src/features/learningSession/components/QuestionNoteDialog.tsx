@@ -17,11 +17,11 @@ import { History, NotebookPen } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { cx } from 'tailwind-variants'
-import { useRecordSessionAssistance } from '~platform/features/learningSession/hooks/useRecordSessionAssistance'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { QuestionNoteForm } from '~platform/features/questionNotes/components/QuestionNoteForm'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { QuestionNoteForm } from './QuestionNoteForm'
+import { useRecordSessionAssistance } from '../hooks/useRecordSessionAssistance'
 
 type QuestionNoteDialogProps = { question: SessionQuestion }
 

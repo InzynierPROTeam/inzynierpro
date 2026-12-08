@@ -8,7 +8,7 @@ import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InfiniteData } from '@tanstack/react-query'
-import { markFavorite, unmarkFavorite } from '~platform/features/favorites/actions'
+import { markFavorite, unmarkFavorite } from '~platform/features/learningSession/actions'
 
 export const useToggleAttemptFavorite = (
   userId: UserId,

@@ -5,7 +5,7 @@ import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { questionDetailsQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { markFavorite, unmarkFavorite } from '~platform/features/favorites/actions'
+import { markFavorite, unmarkFavorite } from '~platform/features/learningSession/actions'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const useToggleQuestionDetailsFavorite = (

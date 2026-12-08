@@ -4,7 +4,7 @@ import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import { oralQuestionDetailsQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { markOralFavorite, unmarkOralFavorite } from '~platform/features/oralFavorites/actions'
+import { markOralFavorite, unmarkOralFavorite } from '~platform/features/oralSession/actions'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const useToggleOralQuestionDetailsFavorite = (

@@ -21,12 +21,12 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { SessionQuestionWithdrawn } from '~platform/features/learningSession/components/SessionQuestionWithdrawn'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { MyChamberSourceBadge } from '~platform/features/oralChamber/components/MyChamberSourceBadge'
-import { OralFavoriteToggleButton } from '~platform/features/oralFavorites/components/OralFavoriteToggleButton'
 import { OralQuestionNoteDialog } from '~platform/features/oralQuestionNotes/components/OralQuestionNoteDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralSessionQuestionRouteApi } from '../utils'
 import { OralAnswerReveal } from './OralAnswerReveal'
+import { OralFavoriteToggleButton } from './OralFavoriteToggleButton'
 import { OralSelfAssessmentActions } from './OralSelfAssessmentActions'
 
 export const OralSessionQuestionCard = () => {
