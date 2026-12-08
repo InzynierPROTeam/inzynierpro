@@ -2,11 +2,11 @@ import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/r
 import { learningXpKeys } from '@inzpro/queries/modules/learning-xp/keys'
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { notificationKeys } from '@inzpro/queries/modules/notifications/keys'
-import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useEffectEvent } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useRefreshStreak } from '~platform/features/streak/hooks/useRefreshStreak'
 
 export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
   const {
@@ -16,6 +16,7 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
 
   const client = useQueryClient()
   const navigate = useNavigate()
+  const refreshStreak = useRefreshStreak(user.id)
 
   const leaveAttempt = useEffectEvent(async () => {
     await Promise.all([
@@ -27,7 +28,7 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
         queryKey: mockExamKeys.review(user.id, selectedPath.id, attempt.id),
         refetchType: 'none',
       }),
-      client.invalidateQueries({ queryKey: streakKeys.account(user.id) }),
+      refreshStreak(),
       client.invalidateQueries({ queryKey: learningXpKeys.account(user.id) }),
       client.invalidateQueries({ queryKey: notificationKeys.account(user.id) }),
     ])

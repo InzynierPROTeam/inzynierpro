@@ -10,7 +10,6 @@ import {
   nextQuestionPosition,
   scoredQuestionCount,
 } from '@inzpro/domain/modules/learning/study-session'
-import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import {
   sessionQueryOptions,
@@ -22,6 +21,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
 import { withdrawnQuestion } from '~platform/features/learningSession/utils/session'
 import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
+import { useRefreshStreak } from '~platform/features/streak/hooks/useRefreshStreak'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { submitStudySessionAnswer } from '../actions'
@@ -41,6 +41,7 @@ const submitErrorMessage = (error: SubmitSessionAnswerError | Error) =>
 export const useSubmitSessionAnswer = (userId: UserId) => {
   const client = useQueryClient()
   const collectRewards = useCollectLearningRewards(userId)
+  const refreshStreak = useRefreshStreak(userId)
 
   return useMutation({
     mutationFn: submitStudySessionAnswer,
@@ -109,7 +110,7 @@ export const useSubmitSessionAnswer = (userId: UserId) => {
         client.invalidateQueries({
           queryKey: writtenStudyKeys.progress(userId, params.qualificationPathId),
         }),
-        client.invalidateQueries({ queryKey: streakKeys.account(userId) }),
+        refreshStreak(),
       ]),
   })
 }

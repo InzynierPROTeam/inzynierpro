@@ -6,12 +6,12 @@ import {
   oralQuizChecksInfiniteQueryOptions,
   oralSessionQuizQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
-import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
 import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
 import { checkOralQuizAnswer } from '~platform/features/oralSessionQuiz/actions'
+import { useRefreshStreak } from '~platform/features/streak/hooks/useRefreshStreak'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 const quizQueries = (userId: UserId, { params }: AnswerOralQuizCheckRequest) => {
@@ -32,6 +32,7 @@ const quizQueries = (userId: UserId, { params }: AnswerOralQuizCheckRequest) => 
 export const useAnswerOralQuizCheck = (userId: UserId) => {
   const client = useQueryClient()
   const collectRewards = useCollectLearningRewards(userId)
+  const refreshStreak = useRefreshStreak(userId)
 
   return useMutation({
     mutationFn: checkOralQuizAnswer,
@@ -71,7 +72,7 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
         client.invalidateQueries({
           queryKey: oralStudyKeys.oralProgress(userId, params.qualificationPathId),
         }),
-        client.invalidateQueries({ queryKey: streakKeys.account(userId) }),
+        refreshStreak(),
       ]),
   })
 }

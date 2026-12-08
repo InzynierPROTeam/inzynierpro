@@ -5,11 +5,11 @@ import {
   oralSessionQueryOptions,
   oralSessionQuestionQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
-import { streakKeys } from '@inzpro/queries/modules/streak/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Predicate } from 'effect'
 import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
+import { useRefreshStreak } from '~platform/features/streak/hooks/useRefreshStreak'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { submitOralStudySelfAssessment } from '../actions'
@@ -24,6 +24,7 @@ const sessionQueries = (userId: UserId, { params }: SubmitOralSelfAssessmentRequ
 export const useSubmitOralSelfAssessment = (userId: UserId) => {
   const client = useQueryClient()
   const collectRewards = useCollectLearningRewards(userId)
+  const refreshStreak = useRefreshStreak(userId)
 
   return useMutation({
     mutationFn: submitOralStudySelfAssessment,
@@ -59,7 +60,7 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
         client.invalidateQueries({
           queryKey: oralStudyKeys.oralProgress(userId, params.qualificationPathId),
         }),
-        client.invalidateQueries({ queryKey: streakKeys.account(userId) }),
+        refreshStreak(),
       ]),
   })
 }

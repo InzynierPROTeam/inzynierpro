@@ -1,5 +1,5 @@
 import type { Streak } from '@inzpro/api-contracts/modules/streak/responses'
-import { getWarsawHour, type DateInput } from '@inzpro/utils/date'
+import { formatWarsawIsoDate, getWarsawHour, type DateInput } from '@inzpro/utils/date'
 import { Option } from 'effect'
 import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
@@ -23,3 +23,6 @@ export const getStreakWarningAnswersLeft = (
   getWarsawHour(now) >= streakWarningStartHour && streak.currentStreak > 0 && !streak.todayQualifies
     ? Option.some(Math.max(streak.dailyAnswerThreshold - streak.todayAnswerCount, 1))
     : Option.none()
+
+export const isStreakSettledToday = (streak: Streak, fetchedAt: DateInput, now: DateInput) =>
+  streak.todayQualifies && formatWarsawIsoDate(fetchedAt) === formatWarsawIsoDate(now)
