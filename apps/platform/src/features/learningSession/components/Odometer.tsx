@@ -1,4 +1,5 @@
 import type React from 'react'
+import { cx } from 'tailwind-variants'
 
 const digits = Array.from({ length: 10 }, (_, digit) => digit)
 
@@ -12,7 +13,12 @@ export const Odometer: React.FC<OdometerProps> = ({ value, entered }) => {
       {columns.map((digit, index) => (
         <span
           key={columns.length - index}
-          className="inline-block h-[1lh] overflow-hidden"
+          className={cx(
+            'inline-block h-[1lh] overflow-hidden',
+            index < columns.length - 1 &&
+              'ease-out-strong transition-[width] duration-700 motion-reduce:transition-none',
+            index < columns.length - 1 && (entered ? 'w-[1ch]' : 'w-0'),
+          )}
         >
           <span
             className="ease-out-strong flex flex-col transition-transform motion-reduce:transition-none"

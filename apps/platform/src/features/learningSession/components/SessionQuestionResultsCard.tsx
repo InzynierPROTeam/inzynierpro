@@ -18,66 +18,73 @@ import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
 } from '~platform/components/SuspenseQueryBoundary'
+import { sessionSummaryRouteApi } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-type SessionQuestionResultsCardProps = { sessionId: StudySessionId }
+export const SessionQuestionResultsCard = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle>
+        <h2>Pytania i Twoje odpowiedzi</h2>
+      </CardTitle>
+      <CardDescription>Wybierz pytanie, aby zobaczyć odpowiedź i wyjaśnienie.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <ol
+        aria-label="Pytania sesji"
+        className="flex flex-wrap gap-3"
+      >
+        <SuspenseQueryWrapper fallback={<QuestionResultsSkeleton />}>
+          <QuestionResults />
+        </SuspenseQueryWrapper>
+      </ol>
+    </CardContent>
+  </Card>
+)
 
-export const SessionQuestionResultsCard: React.FC<SessionQuestionResultsCardProps> = ({
-  sessionId,
-}) => {
+const QuestionResults = () => {
   const {
     selectedPath,
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const { sessionId } = sessionSummaryRouteApi.useParams()
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Pytania i Twoje odpowiedzi</h2>
-        </CardTitle>
-        <CardDescription>Wybierz pytanie, aby zobaczyć odpowiedź i wyjaśnienie.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SuspenseQueryWrapper fallback={<QuestionResultsSkeleton />}>
-          <SuspenseInfiniteQuery
-            options={sessionResultsInfiniteQueryOptions(apiHttpClient, user.id, {
-              params: { qualificationPathId: selectedPath.id, sessionId },
-              query: {},
-            })}
-            isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
-            noDataFallback={null}
-          >
-            {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
-              <div className="flex flex-col gap-4">
-                <ol
-                  aria-label="Pytania sesji"
-                  className="flex flex-wrap gap-3"
-                >
-                  {data.pages
-                    .flatMap(page => page.data)
-                    .map(result => (
-                      <li key={result.position}>
-                        <QuestionResultLink
-                          sessionId={sessionId}
-                          result={result}
-                        />
-                      </li>
-                    ))}
-                </ol>
-                <InfiniteQueryFooter
-                  hasNextPage={hasNextPage}
-                  isFetchingNextPage={isFetchingNextPage}
-                  isFetchNextPageError={isFetchNextPageError}
-                  fetchNextPage={fetchNextPage}
+    <SuspenseInfiniteQuery
+      options={sessionResultsInfiniteQueryOptions(apiHttpClient, user.id, {
+        params: { qualificationPathId: selectedPath.id, sessionId },
+        query: {},
+      })}
+      isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+      noDataFallback={null}
+    >
+      {({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }) => (
+        <>
+          {data.pages
+            .flatMap(page => page.data)
+            .map(result => (
+              <li key={result.position}>
+                <QuestionResultLink
+                  sessionId={sessionId}
+                  result={result}
                 />
-              </div>
-            )}
-          </SuspenseInfiniteQuery>
-        </SuspenseQueryWrapper>
-      </CardContent>
-    </Card>
+              </li>
+            ))}
+          {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
+            <li className="flex basis-full flex-col">
+              <InfiniteQueryFooter
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                fetchNextPage={fetchNextPage}
+              />
+            </li>
+          )}
+        </>
+      )}
+    </SuspenseInfiniteQuery>
   )
 }
 
@@ -115,13 +122,9 @@ const QuestionResultLink: React.FC<QuestionResultLinkProps> = ({ sessionId, resu
   </Link>
 )
 
-const QuestionResultsSkeleton = () => (
-  <div className="flex flex-wrap gap-3">
-    {Array.from({ length: 10 }, (_, index) => (
-      <Skeleton
-        key={index}
-        className="size-10 rounded-full"
-      />
-    ))}
-  </div>
-)
+const QuestionResultsSkeleton = () =>
+  Array.from({ length: 10 }, (_, index) => (
+    <li key={index}>
+      <Skeleton className="size-10 rounded-full" />
+    </li>
+  ))

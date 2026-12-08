@@ -3,6 +3,7 @@ import type {
   StudySession,
   StudySessionSummary,
 } from '@inzpro/api-contracts/modules/written-study/responses'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   activeStudySession,
   endedStudySession,
@@ -10,6 +11,7 @@ import {
   hasOpenQuestions,
   regularStudySession,
   reviewStudySession,
+  scoredQuestionCount,
   type SessionQuestionPosition,
   type StudySessionKind,
   type StudySessionStatus,
@@ -82,6 +84,22 @@ const sessionScopeLabels = {
 
 export const sessionScopeLabel = (summary: SessionScope): string =>
   sessionScopeLabels[summary.kind](summary)
+
+const sessionResult = ({ result, progress, ...scope }: StudySessionSummary) => ({
+  scopeLabel: sessionScopeLabel(scope),
+  total: progress.total,
+  scored: scoredQuestionCount(progress),
+  answered: progress.answered,
+  skipped: progress.skipped,
+  correct: result.correct,
+  unassisted: QuestionCount.make(progress.answered - result.assisted),
+  percent: result.correctPercent,
+})
+
+export type SessionResult = ReturnType<typeof sessionResult>
+
+export const sessionResultOf = (summary: StudySessionSummary | null): SessionResult | null =>
+  summary === null ? null : sessionResult(summary)
 
 const sessionReportLocations = {
   [reviewStudySession]: reviewLocation,

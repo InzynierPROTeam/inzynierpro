@@ -2,12 +2,14 @@ import { StudySessionProgress } from '@inzpro/api-contracts/modules/learning/res
 import {
   SessionPreview,
   SessionQuestion,
+  StudySessionSummary,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import {
+  sessionResultOf,
   sessionScopeLabel,
   sessionNextStep,
   sessionWithdrawalNotice,
@@ -179,4 +181,25 @@ describe('session scope label', () => {
 
   it('names a favourites session of one category', () =>
     expect(sessionScopeLabel({ kind: 'favourites', document })).toBe('Ulubione: Prawo budowlane'))
+})
+
+describe('session result', () => {
+  const summary = Schema.decodeSync(StudySessionSummary)({
+    id: '01a25599-b58c-7d13-820d-2bc02a5fc641',
+    kind: 'study',
+    status: 'ended',
+    progress: { total: 10, answered: 7, skipped: 2, percent: 70, currentQuestion: 10 },
+    createdAt: '2026-12-08T10:00:00.000Z',
+    endedAt: '2026-12-08T10:20:00.000Z',
+    document: null,
+    result: { correct: 5, incorrect: 2, assisted: 3, correctPercent: 63 },
+  })
+
+  it('is absent while the session is unfinished', () => expect(sessionResultOf(null)).toBeNull())
+
+  it('scores only the questions that were not withdrawn', () =>
+    expect(sessionResultOf(summary)).toMatchObject({ total: 10, scored: 8, skipped: 2 }))
+
+  it('counts answers given without a hint', () =>
+    expect(sessionResultOf(summary)).toMatchObject({ answered: 7, unassisted: 4, correct: 5 }))
 })

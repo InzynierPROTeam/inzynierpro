@@ -5,49 +5,50 @@ import { cx } from 'tailwind-variants'
 import { useEntered } from '../hooks/useEntered'
 import { Odometer } from './Odometer'
 
-type SessionResultRingProps = {
+type SessionResultRingLabelInput = {
+  percent: Percent
+  correct: number
   total: number
   answered: number
-  correct: number
+}
+
+export const sessionResultRingLabel = ({
+  percent,
+  correct,
+  total,
+  answered,
+}: SessionResultRingLabelInput) =>
+  `Wynik ${percent}%: ${correct} poprawnych z ${total} pytań, odpowiedziano na ${answered}`
+
+type SessionResultRingProps = {
+  label: string
   percent: Percent
-  answeredTone?: 'primary' | 'muted'
+  children: React.ReactNode
 }
 
 export const SessionResultRing: React.FC<SessionResultRingProps> = ({
-  total,
-  answered,
-  correct,
+  label,
   percent,
-  answeredTone = 'primary',
+  children,
 }) => {
   const entered = useEntered()
 
   return (
     <div
       role="img"
-      aria-label={`Wynik ${percent}%: ${correct} poprawnych z ${total} pytań, odpowiedziano na ${answered}`}
-      className="relative grid size-48 place-items-center self-center"
+      aria-label={label}
+      className="relative grid size-48 shrink-0 place-items-center self-center"
     >
       <svg
         viewBox="0 0 120 120"
         className="absolute inset-0 -rotate-90"
         aria-hidden
       >
-        <RingArc
+        <RingCircle
           className="stroke-muted-foreground/15"
-          share={1}
-          entered
+          dashOffset={0}
         />
-        <RingArc
-          className={cx(answeredTone === 'muted' ? 'stroke-muted-foreground/20' : 'stroke-primary')}
-          share={total > 0 ? answered / total : 0}
-          entered={entered}
-        />
-        <RingArc
-          className="stroke-success delay-150"
-          share={total > 0 ? correct / total : 0}
-          entered={entered}
-        />
+        {children}
       </svg>
       <div
         className="flex flex-col items-center"
@@ -66,9 +67,30 @@ export const SessionResultRing: React.FC<SessionResultRingProps> = ({
   )
 }
 
-type RingArcProps = { className: string; share: number; entered: boolean }
+type SessionResultRingArcProps = { className: string; value: number; total: number }
 
-const RingArc: React.FC<RingArcProps> = ({ className, share, entered }) => (
+export const SessionResultRingArc: React.FC<SessionResultRingArcProps> = ({
+  className,
+  value,
+  total,
+}) => {
+  const entered = useEntered()
+  const share = total > 0 ? value / total : 0
+
+  return (
+    <RingCircle
+      className={cx(
+        'ease-out-strong transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none',
+        className,
+      )}
+      dashOffset={entered ? 100 - share * 100 : 100}
+    />
+  )
+}
+
+type RingCircleProps = { className: string; dashOffset: number }
+
+const RingCircle: React.FC<RingCircleProps> = ({ className, dashOffset }) => (
   <circle
     cx="60"
     cy="60"
@@ -77,10 +99,7 @@ const RingArc: React.FC<RingArcProps> = ({ className, share, entered }) => (
     strokeWidth="12"
     pathLength={100}
     strokeDasharray="100 100"
-    strokeDashoffset={entered ? 100 - share * 100 : 100}
-    className={cx(
-      'ease-out-strong transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none',
-      className,
-    )}
+    strokeDashoffset={dashOffset}
+    className={className}
   />
 )

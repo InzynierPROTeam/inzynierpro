@@ -20,7 +20,10 @@ import { Link } from '@tanstack/react-router'
 import { FileQuestionMark } from 'lucide-react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
-import { sessionSummaryRouteApi } from '~platform/features/learningSession/utils/session'
+import {
+  sessionResultOf,
+  sessionSummaryRouteApi,
+} from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -51,16 +54,19 @@ export const SessionSummarySection = () => {
       </div>
       <SuspenseQueryWrapper fallback={<SessionResultCardSkeleton />}>
         <SuspenseQuery
-          options={sessionSummaryQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, sessionId },
-          })}
-          isDataEmpty={summary => summary === null}
+          options={{
+            ...sessionSummaryQueryOptions(apiHttpClient, user.id, {
+              params: { qualificationPathId: selectedPath.id, sessionId },
+            }),
+            select: sessionResultOf,
+          }}
+          isDataEmpty={result => result === null}
           noDataFallback={<MissingSessionSummary />}
         >
-          {summary => (
+          {result => (
             <>
-              <SessionResultCard summary={summary} />
-              <SessionQuestionResultsCard sessionId={summary.id} />
+              <SessionResultCard result={result} />
+              <SessionQuestionResultsCard />
               <SessionNextStepCard />
             </>
           )}

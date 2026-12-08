@@ -15,7 +15,11 @@ import { Duration } from 'effect'
 import { CircleCheck, CircleX, CircleHelp, Clock, Pause, Timer } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
-import { SessionResultRing } from '~platform/features/learningSession/components/SessionResultRing'
+import {
+  SessionResultRing,
+  SessionResultRingArc,
+  sessionResultRingLabel,
+} from '~platform/features/learningSession/components/SessionResultRing'
 import { SessionResultRow } from '~platform/features/learningSession/components/SessionResultRow'
 import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
@@ -55,12 +59,25 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
         Zdobyte cegiełki: <BricksAmount amount={attempt.earnedXp} />
       </p>
       <SessionResultRing
-        total={result.scored}
-        answered={result.scored - result.unanswered}
-        correct={result.correct}
         percent={result.percent}
-        answeredTone="muted"
-      />
+        label={sessionResultRingLabel({
+          percent: result.percent,
+          correct: result.correct,
+          total: result.scored,
+          answered: result.scored - result.unanswered,
+        })}
+      >
+        <SessionResultRingArc
+          className="stroke-muted-foreground/20"
+          value={result.scored - result.unanswered}
+          total={result.scored}
+        />
+        <SessionResultRingArc
+          className="stroke-success delay-150"
+          value={result.correct}
+          total={result.scored}
+        />
+      </SessionResultRing>
       <ItemGroup className="gap-5">
         <SessionResultRow
           icon={<CircleCheck />}
