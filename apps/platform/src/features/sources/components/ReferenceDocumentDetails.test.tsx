@@ -50,6 +50,9 @@ test('a metadata-only standard shows its description and external link', async (
   expect(container.textContent).toContain(
     'Pełny tekst normy można nabyć w Polskim Komitecie Normalizacyjnym.',
   )
+  expect(container.querySelector('h1')?.textContent).toBe(
+    'PN-EN 1990 Eurokod. Podstawy projektowania konstrukcji',
+  )
   expect(container.textContent).toContain('Norma')
   expect(container.textContent).toContain('Tekst pierwotny')
   expect(container.textContent).toContain('1 listopada 2004')
