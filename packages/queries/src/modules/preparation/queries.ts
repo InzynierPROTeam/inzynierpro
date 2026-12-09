@@ -43,17 +43,12 @@ export const pathQueryOptions = (
   req: GetPathRequest,
 ) => effectQueryOptions(preparationKeys.getPath(userId, req), getPath(req), httpClient)
 
-export const goalOptionsInfiniteQueryOptions = (
+export const goalOptionsQueryOptions = (
   httpClient: HttpClient.HttpClient,
   userId: UserId,
   req: GetGoalOptionsRequest,
 ) =>
-  effectInfiniteQueryOptions(
-    preparationKeys.getGoalOptions(userId, req),
-    cursor => getGoalOptions({ ...req, query: { ...req.query, cursor } }),
-    httpClient,
-    req.query.cursor,
-  )
+  effectQueryOptions(preparationKeys.getGoalOptions(userId, req), getGoalOptions(req), httpClient)
 
 export const goalHistoryInfiniteQueryOptions = (
   httpClient: HttpClient.HttpClient,

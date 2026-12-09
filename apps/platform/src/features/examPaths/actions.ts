@@ -2,6 +2,8 @@ import { runApi } from '@inzpro/api-client/lib/run-api'
 import { resetPath, type ResetPathRequest } from '@inzpro/api-client/modules/path-reset'
 import {
   archivePath,
+  changeGoal,
+  type ChangeGoalRequest,
   restorePath,
   extendPath,
   type ArchivePathRequest,
@@ -21,3 +23,5 @@ export const extendQualificationPath = (req: ExtendPathRequest) =>
 
 export const resetQualificationPath = (req: ResetPathRequest) =>
   runApi(resetPath(req), apiHttpClient)
+
+export const updateGoal = (req: ChangeGoalRequest) => runApi(changeGoal(req), apiHttpClient)

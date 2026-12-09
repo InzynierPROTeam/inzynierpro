@@ -24,6 +24,8 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { OralExamDateDialog } from '~platform/features/processGuide/components/OralExamDateDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+import { WrittenExamDateDialog } from './WrittenExamDateDialog'
+
 export const ExamSessionCard = () => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
 
@@ -57,6 +59,19 @@ const WrittenExamDetails = () => {
             selectedPath.goal.sessionIsConfirmed ? 'Data egzaminu' : 'Orientacyjna data egzaminu'
           }
           date={selectedPath.goal.writtenAt}
+          action={
+            <WrittenExamDateDialog
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Zmień datę egzaminu pisemnego"
+                >
+                  Zmień
+                </Button>
+              }
+            />
+          }
         />
         <ExamPlaceItem />
       </ItemGroup>
