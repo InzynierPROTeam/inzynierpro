@@ -1,9 +1,9 @@
-import { Card, CardFooter, CardHeader, CardTitle } from '@inzpro/ui/components/card'
+import { Card, CardHeader, CardTitle } from '@inzpro/ui/components/card'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Link, type RegisteredRouter, type ValidateLinkOptions } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
+import { TileDetailsFooter } from '~platform/components/TileDetailsFooter'
 
 type StartLinkTileProps = {
   title: string
@@ -50,14 +50,6 @@ export const StartLinkTile: React.FC<StartLinkTileProps> = ({
       </CardTitle>
     </CardHeader>
     {children}
-    <CardFooter className="justify-end">
-      <span
-        aria-hidden
-        className="flex items-center gap-0.5 text-xs text-current/70"
-      >
-        Zobacz szczegóły
-        <ChevronRight className="size-4 transition-transform group-hover/card:translate-x-0.5" />
-      </span>
-    </CardFooter>
+    <TileDetailsFooter />
   </Card>
 )
