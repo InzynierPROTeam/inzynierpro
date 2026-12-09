@@ -1,31 +1,60 @@
 import { Option, Schema } from 'effect'
 
+const designationForms = {
+  number: /^[1-9][0-9]*[a-z]{0,3}$/,
+  division: /^(?:[1-9][0-9]*[a-z]{0,3}|[ivxlcdm]+)$/,
+  letter: /^[a-z]{1,3}$/,
+  ordinal: /^[1-9][0-9]*$/,
+} as const satisfies Record<string, RegExp>
+
+type DesignationForm = keyof typeof designationForms
+
 const unitKinds = {
-  cz: { label: 'cz.', children: ['rozdz'] },
-  rozdz: { label: 'rozdz.', children: [] },
-  art: { label: 'art.', children: ['ust', 'pkt'] },
-  par: { label: '§', children: ['ust', 'pkt'] },
-  ust: { label: 'ust.', children: ['pkt'] },
-  pkt: { label: 'pkt', children: ['lit'] },
-  lit: { label: 'lit.', children: [] },
-  tab: { label: 'tab.', children: [] },
-  zal: { label: 'zał. nr', children: ['par', 'pkt', 'tab'] },
+  cz: { label: 'cz.', children: ['ks', 'tyt', 'dz', 'rozdz'], designation: 'division' },
+  ks: { label: 'ks.', children: ['tyt', 'dz', 'rozdz'], designation: 'division' },
+  tyt: { label: 'tyt.', children: ['dz', 'rozdz'], designation: 'division' },
+  dz: { label: 'dz.', children: ['rozdz'], designation: 'division' },
+  rozdz: { label: 'rozdz.', children: ['odd'], designation: 'number' },
+  odd: { label: 'odd.', children: [], designation: 'number' },
+  art: { label: 'art.', children: ['ust', 'pkt', 'txt'], designation: 'number' },
+  par: { label: '§', children: ['ust', 'pkt', 'txt'], designation: 'number' },
+  ust: { label: 'ust.', children: ['pkt', 'tir', 'txt'], designation: 'number' },
+  pkt: { label: 'pkt', children: ['lit', 'tir', 'txt'], designation: 'number' },
+  lit: { label: 'lit.', children: ['tir', 'txt'], designation: 'letter' },
+  tir: { label: 'tiret', children: ['dtir', 'txt'], designation: 'ordinal' },
+  dtir: { label: 'podwójne tiret', children: ['txt'], designation: 'ordinal' },
+  txt: { label: '', children: [], designation: 'ordinal' },
+  tab: { label: 'tab.', children: [], designation: 'number' },
+  zal: { label: 'zał. nr', children: ['par', 'pkt', 'tab', 'txt'], designation: 'number' },
 } as const satisfies Record<
   string,
-  { readonly label: string; readonly children: ReadonlyArray<string> }
+  {
+    readonly label: string
+    readonly children: ReadonlyArray<string>
+    readonly designation: DesignationForm
+  }
 >
 
 type UnitKind = keyof typeof unitKinds
 
-const topLevelKinds: ReadonlyArray<UnitKind> = ['cz', 'rozdz', 'art', 'par', 'tab', 'zal']
+const topLevelKinds: ReadonlyArray<UnitKind> = [
+  'cz',
+  'ks',
+  'tyt',
+  'dz',
+  'rozdz',
+  'art',
+  'par',
+  'tab',
+  'zal',
+]
+
+const divisionKinds: ReadonlyArray<UnitKind> = ['cz', 'ks', 'tyt', 'dz', 'rozdz', 'odd']
 
 const isUnitKind = (kind: string): kind is UnitKind => Object.hasOwn(unitKinds, kind)
 
-const unitNumber = /^[1-9][0-9]*[a-z]{0,3}$/
-const letterDesignation = /^[a-z]{1,3}$/
-
 const isUnitDesignation = (kind: UnitKind, designation: string) =>
-  (kind === 'lit' ? letterDesignation : unitNumber).test(designation)
+  designationForms[unitKinds[kind].designation].test(designation)
 
 type Segment = { readonly kind: UnitKind; readonly designation: string }
 
@@ -62,13 +91,54 @@ export const DocumentSectionAddress = Schema.String.check(
 
 export type DocumentSectionAddress = typeof DocumentSectionAddress.Type
 
-const segmentLabel = ({ kind, designation }: Segment) => `${unitKinds[kind].label} ${designation}`
+const ordinalWords = [
+  'pierwsze',
+  'drugie',
+  'trzecie',
+  'czwarte',
+  'piąte',
+  'szóste',
+  'siódme',
+  'ósme',
+  'dziewiąte',
+  'dziesiąte',
+  'jedenaste',
+  'dwunaste',
+  'trzynaste',
+  'czternaste',
+  'piętnaste',
+  'szesnaste',
+  'siedemnaste',
+  'osiemnaste',
+  'dziewiętnaste',
+  'dwudzieste',
+] as const
+
+const isRoman = (designation: string) => /^[ivxlcdm]+$/.test(designation)
+
+const citedDesignation = ({ kind, designation }: Segment) => {
+  if (unitKinds[kind].designation === 'ordinal') {
+    return ordinalWords[Number(designation) - 1] ?? designation
+  }
+
+  return isRoman(designation) ? designation.toUpperCase() : designation
+}
+
+const segmentLabel = (segment: Segment) =>
+  `${unitKinds[segment.kind].label} ${citedDesignation(segment)}`
+
+const isCitable = ({ kind }: Segment) => kind !== 'txt'
+
+const lastSegment = (address: DocumentSectionAddress) =>
+  Option.getOrThrow(
+    Option.flatMap(segmentsOf(address), segments => Option.fromNullishOr(segments.at(-1))),
+  )
 
 export const documentSectionLabel = (address: DocumentSectionAddress) =>
-  Option.getOrThrow(segmentsOf(address)).map(segmentLabel).join(' ')
+  Option.getOrThrow(segmentsOf(address)).filter(isCitable).map(segmentLabel).join(' ')
 
 export const documentUnitLabel = (address: DocumentSectionAddress) =>
-  Option.getOrThrow(segmentsOf(address)).slice(-1).map(segmentLabel).join(' ')
+  Option.getOrThrow(segmentsOf(address)).filter(isCitable).slice(-1).map(segmentLabel).join(' ')
 
 export const enclosingUnitAddress = (address: DocumentSectionAddress) => {
   const separator = address.lastIndexOf('/')
@@ -77,3 +147,56 @@ export const enclosingUnitAddress = (address: DocumentSectionAddress) => {
     ? Option.none()
     : Option.some(DocumentSectionAddress.make(address.slice(0, separator)))
 }
+
+export const isCitableDocumentSection = (address: DocumentSectionAddress) =>
+  isCitable(lastSegment(address))
+
+export const isDocumentDivision = (address: DocumentSectionAddress) =>
+  divisionKinds.includes(lastSegment(address).kind)
+
+export const isDocumentOutlineSection = (address: DocumentSectionAddress) =>
+  Option.isNone(enclosingUnitAddress(address)) || isDocumentDivision(address)
+
+const divisionMarkers = {
+  cz: 'Część',
+  ks: 'Księga',
+  tyt: 'Tytuł',
+  dz: 'Dział',
+  rozdz: 'Rozdział',
+  odd: 'Oddział',
+} as const satisfies Partial<Record<UnitKind, string>>
+
+const markerOf = ({ kind, designation }: Segment): Option.Option<string> => {
+  const displayed = isRoman(designation) ? designation.toUpperCase() : designation
+
+  switch (kind) {
+    case 'cz':
+    case 'ks':
+    case 'tyt':
+    case 'dz':
+    case 'rozdz':
+    case 'odd':
+      return Option.some(`${divisionMarkers[kind]} ${displayed}`)
+    case 'art':
+      return Option.some(`Art. ${designation}.`)
+    case 'par':
+      return Option.some(`§ ${designation}.`)
+    case 'ust':
+      return Option.some(`${designation}.`)
+    case 'pkt':
+    case 'lit':
+      return Option.some(`${designation})`)
+    case 'tir':
+    case 'dtir':
+      return Option.some('–')
+    case 'tab':
+      return Option.some(`Tabela ${designation}`)
+    case 'zal':
+      return Option.some(`Załącznik nr ${designation}`)
+    case 'txt':
+      return Option.none()
+  }
+}
+
+export const defaultDocumentSectionMarker = (address: DocumentSectionAddress) =>
+  markerOf(lastSegment(address))
