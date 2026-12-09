@@ -5,12 +5,14 @@ import {
   InvalidAttemptAnswer,
   MockExamAttemptNotInProgress,
   MockExamAttemptPaused,
+  MockExamRetryUnavailable,
   MockExamUnavailable,
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { Effect } from 'effect'
 import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
 import type {
   AttemptQuestionConflict as StaleAttemptQuestion,
+  MockExamRetryUnavailable as UnavailableMockExamRetry,
   MockExamUnavailable as UnavailableMockExam,
 } from '~api/modules/mock-exams/domain/errors.js'
 import { toAttemptQuestionDto } from '~api/modules/mock-exams/http/mappers.js'
@@ -28,6 +30,15 @@ export const mockExamUnavailable = (error: UnavailableMockExam) =>
     new MockExamUnavailable({
       type: 'mock_exam_unavailable',
       message: 'The mock exam is not available on this path.',
+      reason: error.reason,
+    }),
+  )
+
+export const mockExamRetryUnavailable = (error: UnavailableMockExamRetry) =>
+  Effect.fail(
+    new MockExamRetryUnavailable({
+      type: 'mock_exam_retry_unavailable',
+      message: 'A mock exam retry cannot be started for this attempt.',
       reason: error.reason,
     }),
   )

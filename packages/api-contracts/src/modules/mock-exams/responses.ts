@@ -84,6 +84,7 @@ export const MockExamResult = Schema.Struct({
 export type MockExamResult = typeof MockExamResult.Type
 
 export const MockExamAttemptSummary = Schema.Struct({
+  retryOf: Schema.NullOr(MockExamAttemptId),
   earnedXp: LearningXp,
   id: MockExamAttemptId,
   status: MockExamAttemptStatus,
@@ -145,6 +146,7 @@ export type AttemptQuestionState = typeof AttemptQuestionState.Type
 
 export const MockExamAttempt = Schema.Struct({
   ...MockExamAttemptSummary.fields,
+  retryQuestionCount: QuestionCount,
   // CONTRACT: While the attempt is paused, the deadline moves with serverTime, so deadline minus serverTime stays the remaining time.
   deadline: UtcIsoDateTime,
   // CONTRACT: The backend time when the response was produced; clients count down from deadline minus serverTime.

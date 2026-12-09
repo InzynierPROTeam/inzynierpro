@@ -42,7 +42,20 @@ export class MockExamReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<AttemptScoreCounts>, MockExamReadError>
+    ) => Effect.Effect<
+      Option.Option<AttemptScoreCounts & { readonly isRetry: boolean }>,
+      MockExamReadError
+    >
+    readonly retryCandidates: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      attemptId: MockExamAttemptId,
+    ) => Effect.Effect<
+      ReadonlyArray<
+        ExamCandidate & { blueprintId: ExamBlueprintId; blueprintVersion: ExamBlueprintVersion }
+      >,
+      MockExamReadError
+    >
     readonly finalAnswers: (
       attemptId: MockExamAttemptId,
     ) => Effect.Effect<ReadonlyArray<FinalAttemptAnswer>, MockExamReadError>

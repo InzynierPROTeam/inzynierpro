@@ -32,6 +32,7 @@ export const toAttemptSummaryDto = (
   attempt: MockExamAttemptSummary,
 ): MockExamAttemptSummaryDto => ({
   id: attempt.id,
+  retryOf: Option.getOrNull(attempt.retryOf),
   earnedXp: attempt.earnedXp,
   status: attempt.status,
   startedAt: dateTimeUtcToUtcIsoDateTime(attempt.startedAt),
@@ -76,6 +77,7 @@ export const toMockExamAttemptDto = (
   serverTime: DateTime.Utc,
 ): MockExamAttemptDto => ({
   ...toAttemptSummaryDto(attempt),
+  retryQuestionCount: attempt.retryQuestionCount,
   deadline: dateTimeUtcToUtcIsoDateTime(attempt.deadline),
   serverTime: dateTimeUtcToUtcIsoDateTime(serverTime),
   durationMinutes: attempt.durationMinutes,

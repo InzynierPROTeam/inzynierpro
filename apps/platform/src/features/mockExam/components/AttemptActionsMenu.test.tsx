@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { MockExamAttemptNotInProgress } from '@inzpro/api-contracts/modules/mock-exams/errors'
+import {
+  MockExamAttemptNotInProgress,
+  MockExamRetryUnavailable,
+} from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   AttemptQuestionPosition,
   MockExamAttemptId,
@@ -26,6 +30,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { AttemptActionsMenu } from './AttemptActionsMenu'
+import { RetryIncorrectAnswersCard } from './RetryIncorrectAnswersCard'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
@@ -39,6 +44,8 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
   deadline: '2026-11-17T12:10:00.000Z',
   serverTime: '2026-11-17T12:00:00.000Z',
   endReason: null,
+  retryOf: null,
+  retryQuestionCount: 0,
   durationMinutes: 10,
   passThreshold: 1,
   questionCount: 1,
@@ -73,7 +80,10 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const renderRoute = async (component: () => React.JSX.Element | null) => {
+const renderRoute = async (
+  component: () => React.JSX.Element | null,
+  initialEntry = `/pisemny/egzamin/podejscie/${attempt.id}/1`,
+) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -98,14 +108,21 @@ const renderRoute = async (component: () => React.JSX.Element | null) => {
     },
   })
 
+  const summary = createRoute({
+    getParentRoute: () => written,
+    path: 'pisemny/egzamin/podejscie/$attemptId/podsumowanie',
+    component,
+    params: { parse: params => ({ attemptId: MockExamAttemptId.make(params.attemptId) }) },
+  })
+
   const router = createRouter({
     routeTree: rootRoute.addChildren([
       app.addChildren([
-        authenticated.addChildren([onboarded.addChildren([written.addChildren([page])])]),
+        authenticated.addChildren([onboarded.addChildren([written.addChildren([page, summary])])]),
       ]),
     ]),
     history: createMemoryHistory({
-      initialEntries: [`/pisemny/egzamin/podejscie/${attempt.id}/1`],
+      initialEntries: [initialEntry],
     }),
   })
 
@@ -213,4 +230,35 @@ it('reconciles a finish conflict and disables the abandonment action after refet
   await vi.waitFor(() =>
     expect(menuItem('Porzuć egzamin').hasAttribute('data-disabled')).toBe(true),
   )
+})
+
+it('disables the retry action while starting and explains an unfinished attempt conflict', async () => {
+  const response = Promise.withResolvers<Response>()
+
+  respond = () => response.promise
+  await renderRoute(
+    () => <RetryIncorrectAnswersCard questionCount={QuestionCount.make(2)} />,
+    `/pisemny/egzamin/podejscie/${attempt.id}/podsumowanie`,
+  )
+  await act(async () => button('Powtórz pytania').click())
+  await vi.waitFor(() => expect(button('Powtórz pytania').disabled).toBe(true))
+
+  await act(async () =>
+    response.resolve(
+      Response.json(
+        Schema.encodeSync(MockExamRetryUnavailable)(
+          new MockExamRetryUnavailable({
+            type: 'mock_exam_retry_unavailable',
+            message: 'An attempt is in progress.',
+            reason: 'another-attempt-in-progress',
+          }),
+        ),
+        { status: 409 },
+      ),
+    ),
+  )
+  await act(async () => {
+    await vi.waitFor(() => expect(button('Powtórz pytania').disabled).toBe(false))
+  })
+  expect(document.body.textContent).toContain('Zakończ trwające podejście, aby rozpocząć powtórkę.')
 })

@@ -240,6 +240,7 @@ describe('starting a mock exam attempt', () => {
 
     expect(second).toStrictEqual(first)
     expect((await learner.preview()).unfinishedAttempt).toStrictEqual({
+      retryOf: null,
       earnedXp: 0,
       id: first.id,
       status: 'in-progress',

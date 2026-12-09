@@ -60,3 +60,15 @@ export const mockExamEndReasonValues = [submittedAttempt, timeExpiredAttempt] as
 export const MockExamEndReason = Schema.Literals(mockExamEndReasonValues)
 
 export type MockExamEndReason = typeof MockExamEndReason.Type
+
+export const noRetryQuestions = 'no-retry-questions'
+export const anotherAttemptInProgress = 'another-attempt-in-progress'
+
+export const mockExamRetryUnavailableReasonValues = [
+  noRetryQuestions,
+  anotherAttemptInProgress,
+] as const
+
+export const MockExamRetryUnavailableReason = Schema.Literals(mockExamRetryUnavailableReasonValues)
+
+export type MockExamRetryUnavailableReason = typeof MockExamRetryUnavailableReason.Type

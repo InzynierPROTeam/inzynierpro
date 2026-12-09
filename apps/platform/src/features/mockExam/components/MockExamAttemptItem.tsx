@@ -35,6 +35,7 @@ export const MockExamAttemptItem: React.FC<MockExamAttemptItemProps> = ({ attemp
     <ItemContent className="gap-1">
       {attempt.result !== null && <AttemptResult result={attempt.result} />}
       <ItemDescription className="text-xs">
+        {attempt.retryOf !== null && 'Powtórka · '}
         <time dateTime={attempt.startedAt}>{formatDateTime(attempt.startedAt)}</time>
         {attempt.result !== null && (
           <>, czas trwania {formatDuration(Duration.seconds(attempt.result.activeSeconds))}</>

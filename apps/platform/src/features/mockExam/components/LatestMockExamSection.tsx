@@ -118,7 +118,7 @@ const AttemptCardContent: React.FC<AttemptCardContentProps> = ({
 
 const ActiveMockExamContent: React.FC<LatestAttemptProps> = ({ attempt }) => (
   <AttemptCardContent
-    title="Egzamin trwa"
+    title={attempt.retryOf === null ? 'Egzamin trwa' : 'Powtórka trwa'}
     footer={<ResumeMockExamButton attemptId={attempt.id} />}
   >
     <AttemptTimer attempt={attempt} />
@@ -127,7 +127,7 @@ const ActiveMockExamContent: React.FC<LatestAttemptProps> = ({ attempt }) => (
 
 const PausedMockExamContent: React.FC<LatestAttemptProps> = ({ attempt }) => (
   <AttemptCardContent
-    title="Egzamin wstrzymany"
+    title={attempt.retryOf === null ? 'Egzamin wstrzymany' : 'Powtórka wstrzymana'}
     footer={<ResumeMockExamButton attemptId={attempt.id} />}
   >
     <PausedAttemptTimer attempt={attempt} />
@@ -136,7 +136,12 @@ const PausedMockExamContent: React.FC<LatestAttemptProps> = ({ attempt }) => (
 
 const EndedMockExamContent: React.FC<LatestAttemptProps> = ({ attempt }) => (
   <AttemptCardContent
-    title={attempt.endReason === timeExpiredAttempt ? 'Czas egzaminu minął' : 'Egzamin zakończony'}
+    title={Match.value([attempt.retryOf, attempt.endReason]).pipe(
+      Match.when([Match.null, timeExpiredAttempt], () => 'Czas egzaminu minął'),
+      Match.when([Match.null, Match.any], () => 'Egzamin zakończony'),
+      Match.when([Match.any, timeExpiredAttempt], () => 'Czas powtórki minął'),
+      Match.orElse(() => 'Powtórka zakończona'),
+    )}
     action={<MockExamSummaryLink attempt={attempt} />}
     footer={<StartMockExamLink>Zacznij nowy egzamin</StartMockExamLink>}
   />

@@ -12,6 +12,7 @@ import type {
   ResumeMockExamAttemptEndpoint,
   SaveAttemptAnswerEndpoint,
   StartMockExamAttemptEndpoint,
+  RetryMockExamAttemptEndpoint,
 } from '@inzpro/api-contracts/modules/mock-exams/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
@@ -34,6 +35,15 @@ export type StartMockExamAttemptRequest = InferEndpointRequest<typeof StartMockE
 export type StartMockExamAttemptRes = Effect.Success<ReturnType<typeof startMockExamAttempt>>
 
 export type StartMockExamAttemptError = Effect.Error<ReturnType<typeof startMockExamAttempt>>
+
+export const retryMockExamAttempt = (req: RetryMockExamAttemptRequest) =>
+  apiAction(api => api.MockExams.RetryMockExamAttempt(req))
+
+export type RetryMockExamAttemptRequest = InferEndpointRequest<typeof RetryMockExamAttemptEndpoint>
+
+export type RetryMockExamAttemptRes = Effect.Success<ReturnType<typeof retryMockExamAttempt>>
+
+export type RetryMockExamAttemptError = Effect.Error<ReturnType<typeof retryMockExamAttempt>>
 
 export const getMockExamAttempt = (req: GetMockExamAttemptRequest) =>
   apiAction(api => api.MockExams.GetMockExamAttempt(req))

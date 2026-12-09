@@ -53,6 +53,7 @@ export type AttemptReviewQuestion = AttemptQuestion & {
 }
 
 export type MockExamAttemptSummary = {
+  readonly retryOf: Option.Option<MockExamAttemptId>
   readonly earnedXp: LearningXp
   readonly id: MockExamAttemptId
   readonly status: MockExamAttemptStatus
@@ -113,6 +114,7 @@ export type AttemptEnding = AttemptTiming & {
 }
 
 export type MockExamAttempt = MockExamAttemptSummary & {
+  readonly retryQuestionCount: QuestionCount
   readonly deadline: DateTimeUtc
   readonly durationMinutes: ExamDurationMinutes
   readonly passThreshold: QuestionCount
@@ -142,6 +144,7 @@ export type NewMockExamAttempt = {
   readonly blueprintId: ExamBlueprintId
   readonly blueprintVersion: ExamBlueprintVersion
   readonly goalVersion: UserExamGoalVersion
+  readonly retryOf: Option.Option<MockExamAttemptId>
   readonly startedAt: DateTimeUtc
   readonly questions: ReadonlyArray<DrawnQuestion>
 }

@@ -26,7 +26,9 @@ import {
   AttemptReviewQuestionCardSkeleton,
 } from './AttemptReviewQuestionCard'
 
-export const AttemptReviewSection = () => (
+type AttemptReviewSectionProps = { afterQuestions?: React.ReactNode }
+
+export const AttemptReviewSection = ({ afterQuestions }: AttemptReviewSectionProps) => (
   <section
     aria-labelledby="exam-review-heading"
     className="flex flex-col gap-6"
@@ -50,13 +52,13 @@ export const AttemptReviewSection = () => (
         fallback={<AttemptReviewSkeleton />}
         errorFallback={({ reset }) => <AttemptReviewError reset={reset} />}
       >
-        <AttemptReviewQuestions />
+        <AttemptReviewQuestions afterQuestions={afterQuestions} />
       </SuspenseQueryWrapper>
     </ol>
   </section>
 )
 
-const AttemptReviewQuestions = () => {
+const AttemptReviewQuestions = ({ afterQuestions }: AttemptReviewSectionProps) => {
   const {
     selectedPath,
     session: { user },
@@ -66,24 +68,28 @@ const AttemptReviewQuestions = () => {
 
   return (
     <SuspenseInfiniteQuery
-      options={attemptReviewInfiniteQueryOptions(apiHttpClient, user.id, {
-        params: { qualificationPathId: selectedPath.id, attemptId },
-        query: { limit: PageLimit.make(5) },
-      })}
-      isDataEmpty={data => data.pages.every(page => page.data.length === 0)}
+      options={{
+        ...attemptReviewInfiniteQueryOptions(apiHttpClient, user.id, {
+          params: { qualificationPathId: selectedPath.id, attemptId },
+          query: { limit: PageLimit.make(5) },
+        }),
+        select: data => ({ ...data, questions: data.pages.flatMap(page => page.data) }),
+      }}
+      isDataEmpty={data => data.questions.length === 0}
       noDataFallback={<AttemptReviewEmpty />}
     >
       {({ data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError }) => (
         <>
-          {data.pages
-            .flatMap(page => page.data)
-            .map(question => (
-              <li key={question.position}>
-                <AttemptReviewQuestionCard question={question} />
-              </li>
-            ))}
+          {data.questions.map(question => (
+            <li key={question.position}>
+              <AttemptReviewQuestionCard question={question} />
+            </li>
+          ))}
           {(hasNextPage || isFetchingNextPage || isFetchNextPageError) && (
-            <li className="flex flex-col">
+            <li
+              role="presentation"
+              className="flex flex-col"
+            >
               <InfiniteQueryFooter
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
@@ -92,6 +98,7 @@ const AttemptReviewQuestions = () => {
               />
             </li>
           )}
+          {!hasNextPage && afterQuestions && <li role="presentation">{afterQuestions}</li>}
         </>
       )}
     </SuspenseInfiniteQuery>

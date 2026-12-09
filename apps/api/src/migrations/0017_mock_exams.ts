@@ -57,6 +57,7 @@ export default Effect.gen(function* () {
     blueprint_id uuid NOT NULL,
     blueprint_version integer NOT NULL,
     user_exam_goal_version integer NOT NULL,
+    retry_of uuid REFERENCES mock_exam_attempts(id),
     earned_xp integer NOT NULL DEFAULT 0 CHECK (earned_xp >= 0),
     status text NOT NULL CHECK (status IN ('in-progress','paused','finished','abandoned')),
     started_at timestamptz(3) NOT NULL,
@@ -79,6 +80,7 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE TRIGGER mock_exam_attempts_updated_at BEFORE UPDATE ON mock_exam_attempts FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE UNIQUE INDEX mock_exam_attempts_one_unfinished ON mock_exam_attempts (user_id, qualification_path_id) WHERE status IN ('in-progress','paused')`
+  yield* sql`CREATE UNIQUE INDEX mock_exam_attempts_finished_retry ON mock_exam_attempts (retry_of) WHERE retry_of IS NOT NULL AND status = 'finished'`
   yield* sql`CREATE INDEX mock_exam_attempts_history ON mock_exam_attempts (user_id, qualification_path_id, started_at DESC, id DESC)`
   yield* sql`CREATE TABLE mock_exam_attempt_pauses (
     id uuid PRIMARY KEY DEFAULT uuidv7(),

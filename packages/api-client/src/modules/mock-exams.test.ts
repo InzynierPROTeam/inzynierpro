@@ -20,6 +20,7 @@ import {
   flagAttemptQuestion,
   pauseMockExamAttempt,
   resumeMockExamAttempt,
+  retryMockExamAttempt,
   saveAttemptAnswer,
 } from './mock-exams.js'
 
@@ -153,6 +154,8 @@ test('finishing an attempt decodes the saved score, dates, nullable pass result 
     endReason: 'submitted',
     deadline: '2026-11-13T12:10:00.000Z',
     serverTime: '2026-11-13T12:03:00.000Z',
+    retryOf: null,
+    retryQuestionCount: 0,
     durationMinutes: 10,
     questionCount: 2,
     passThreshold: 1,
@@ -189,7 +192,7 @@ test('finishing an attempt decodes the saved score, dates, nullable pass result 
   )
 })
 
-test('pausing and resuming an attempt post to their commands and decode the attempt clock', () => {
+test('retrying, pausing and resuming post to attempt commands and decode their clock', () => {
   const attempt = {
     id: params.attemptId,
     status: 'paused',
@@ -201,6 +204,8 @@ test('pausing and resuming an attempt post to their commands and decode the atte
     endReason: null,
     deadline: '2026-11-13T12:13:00.000Z',
     serverTime: '2026-11-13T12:05:00.000Z',
+    retryOf: null,
+    retryQuestionCount: 0,
     durationMinutes: 10,
     questionCount: 2,
     passThreshold: 1,
@@ -212,8 +217,16 @@ test('pausing and resuming an attempt post to their commands and decode the atte
   const attemptPath =
     '/api/v1/mock-exams/paths/10000000-0000-4000-8000-000000000001/attempts/b0000000-0000-4000-8000-000000000001' as const
 
+  const retry = {
+    ...attempt,
+    id: 'b0000000-0000-4000-8000-000000000002',
+    retryOf: params.attemptId,
+    status: 'in-progress',
+  }
+
   return withHttpServer(
     [
+      HttpRouter.route('POST', `${attemptPath}/retry`, HttpServerResponse.jsonUnsafe(retry)),
       HttpRouter.route('POST', `${attemptPath}/pause`, HttpServerResponse.jsonUnsafe(attempt)),
       HttpRouter.route(
         'POST',
@@ -222,6 +235,7 @@ test('pausing and resuming an attempt post to their commands and decode the atte
       ),
     ],
     async ({ httpClient }) => {
+      expect(await runApi(retryMockExamAttempt({ params }), httpClient)).toStrictEqual(retry)
       expect(await runApi(pauseMockExamAttempt({ params }), httpClient)).toStrictEqual(attempt)
       expect(await runApi(resumeMockExamAttempt({ params }), httpClient)).toMatchObject({
         status: 'in-progress',
@@ -241,6 +255,8 @@ test('abandoning posts to the command and decodes a scoreless attempt or its typ
     endReason: null,
     deadline: '2026-11-13T12:13:00.000Z',
     serverTime: '2026-11-13T12:05:00.000Z',
+    retryOf: null,
+    retryQuestionCount: 0,
     durationMinutes: 10,
     questionCount: 2,
     passThreshold: 1,

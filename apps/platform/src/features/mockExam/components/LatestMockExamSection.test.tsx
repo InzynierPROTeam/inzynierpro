@@ -34,6 +34,8 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
   deadline: '2026-11-17T12:10:00.000Z',
   serverTime: '2026-11-17T12:01:00.000Z',
   endReason: 'submitted',
+  retryOf: null,
+  retryQuestionCount: 0,
   durationMinutes: 10,
   passThreshold: 2,
   questionCount: 3,
