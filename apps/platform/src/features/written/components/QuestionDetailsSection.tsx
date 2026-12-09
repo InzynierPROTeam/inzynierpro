@@ -1,5 +1,7 @@
 import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import type { QuestionDetails } from '@inzpro/api-contracts/modules/written-study/responses'
+import { ratioToPercent } from '@inzpro/domain/common/percent'
+import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { readOnlyCardLocation } from '@inzpro/domain/modules/submissions/question-report'
 import { questionDetailsQueryOptions } from '@inzpro/queries/modules/written-study/queries'
@@ -15,7 +17,7 @@ import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Schema } from 'effect'
-import { Check, Flag, Lightbulb } from 'lucide-react'
+import { Check, Flag, Lightbulb, TrendingUp } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import {
@@ -34,6 +36,11 @@ import {
   QuestionDetailsHeader,
   QuestionDetailsHeaderSkeleton,
 } from '~platform/features/sources/components/QuestionDetailsHeader'
+import {
+  QuestionLearningCard,
+  QuestionLearningCardSkeleton,
+  QuestionLearningMetric,
+} from '~platform/features/sources/components/QuestionLearningCard'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
@@ -133,10 +140,46 @@ const QuestionDetailsContent = () => {
               </QuestionSectionItem>
             </CardContent>
           </Card>
+          <QuestionLearning learning={details.learning} />
           <QuestionReferences references={details.references} />
         </article>
       )}
     </SuspenseQuery>
+  )
+}
+
+type QuestionLearningProps = { learning: QuestionDetails['learning'] }
+
+const QuestionLearning = ({ learning }: QuestionLearningProps) => {
+  const { answerCount, correctCount, lastAnswer } = learning
+  const correctPercent = ratioToPercent(calculateCompletionRatio(correctCount, answerCount))
+
+  return (
+    <QuestionLearningCard
+      hasEarlierAttempts={learning.hasEarlierAttempts}
+      reviewAvailableAt={learning.reviewAvailableAt}
+      stats={
+        <QuestionLearningMetric
+          icon={<TrendingUp />}
+          label="Skuteczność"
+        >
+          {correctCount}/{answerCount} poprawnych · {correctPercent}%
+        </QuestionLearningMetric>
+      }
+      lastAttempt={
+        lastAnswer === null
+          ? null
+          : {
+              answeredAt: lastAnswer.answeredAt,
+              result: (
+                <>
+                  {lastAnswer.isCorrect ? 'Poprawna' : 'Błędna'}
+                  {lastAnswer.isAssisted && ' z pomocą'}
+                </>
+              ),
+            }
+      }
+    />
   )
 }
 
@@ -219,6 +262,7 @@ const QuestionDetailsSkeleton = () => (
         />
       </CardContent>
     </Card>
+    <QuestionLearningCardSkeleton />
   </div>
 )
 

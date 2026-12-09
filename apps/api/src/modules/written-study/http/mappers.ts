@@ -104,12 +104,27 @@ export const toSessionQuestionDto = (
 
 export const toQuestionDetailsDto = (
   {
-    question: { explanation, note, ...question },
+    question: {
+      explanation,
+      note,
+      learning: { lastAnswer, reviewAvailableAt, ...learning },
+      ...question
+    },
     references,
   }: WithQuestionReferences<QuestionDetails>,
   addresses: ContentAssetAddresses,
 ): QuestionDetailsDto => ({
   ...question,
+  learning: {
+    ...learning,
+    lastAnswer: Option.getOrNull(
+      Option.map(lastAnswer, attempt => ({
+        ...attempt,
+        answeredAt: dateTimeUtcToUtcIsoDateTime(attempt.answeredAt),
+      })),
+    ),
+    reviewAvailableAt: Option.getOrNull(Option.map(reviewAvailableAt, dateTimeUtcToUtcIsoDateTime)),
+  },
   explanation: toResolvedRichContentDto(explanation, addresses),
   references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
   note: Option.match(note, { onNone: () => null, onSome: toQuestionNoteDto }),

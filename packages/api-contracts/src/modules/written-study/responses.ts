@@ -266,6 +266,20 @@ export type SessionQuestion = typeof SessionQuestion.Type
 
 export const SessionQuestionResponse = Schema.NullOr(SessionQuestion)
 
+const QuestionLearning = Schema.Struct({
+  answerCount: QuestionCount,
+  correctCount: QuestionCount,
+  hasEarlierAttempts: Schema.Boolean,
+  lastAnswer: Schema.NullOr(
+    Schema.Struct({
+      answeredAt: UtcIsoDateTime,
+      isCorrect: Schema.Boolean,
+      isAssisted: Schema.Boolean,
+    }),
+  ),
+  reviewAvailableAt: Schema.NullOr(UtcIsoDateTime),
+})
+
 export const QuestionDetails = Schema.Struct({
   questionId: WrittenQuestionId,
   questionRevisionId: QuestionRevisionId,
@@ -273,6 +287,7 @@ export const QuestionDetails = Schema.Struct({
   answers: Schema.Array(SessionAnswerOption),
   explanation: ResolvedRichContent,
   references: Schema.Array(QuestionReference),
+  learning: QuestionLearning,
   isFavorite: Schema.Boolean,
   note: Schema.NullOr(QuestionNote),
 })

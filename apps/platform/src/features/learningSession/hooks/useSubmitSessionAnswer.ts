@@ -108,6 +108,10 @@ export const useSubmitSessionAnswer = (userId: UserId) => {
     onSettled: (_result, _error, { params }) =>
       Promise.all([
         client.invalidateQueries({
+          queryKey: writtenStudyKeys.questionDetails(userId, params.qualificationPathId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
           queryKey: writtenStudyKeys.progress(userId, params.qualificationPathId),
         }),
         refreshStreak(),

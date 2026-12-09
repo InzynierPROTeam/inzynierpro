@@ -369,6 +369,13 @@ test('a question details reads through the questions group, so a mark or a note 
     references: [],
     isFavorite: true,
     note: null,
+    learning: {
+      answerCount: 0,
+      correctCount: 0,
+      lastAnswer: null,
+      hasEarlierAttempts: false,
+      reviewAvailableAt: null,
+    },
   }
 
   return withHttpServer(
@@ -386,6 +393,12 @@ test('a question details reads through the questions group, so a mark or a note 
         })
 
         expect(await client.query(read)).toMatchObject({ questionId, isFavorite: true })
+
+        await client.invalidateQueries({
+          queryKey: writtenStudyKeys.questionDetails(userId, pathB),
+          refetchType: 'none',
+        })
+        expect(client.getQueryState(read.queryKey)?.isInvalidated).toBe(false)
 
         await client.invalidateQueries({
           queryKey: writtenStudyKeys.favorites(userId),

@@ -97,14 +97,21 @@ const details = Schema.decodeSync(QuestionDetails)({
   ],
   isFavorite: false,
   note: null,
+  learning: {
+    answerCount: 0,
+    correctCount: 0,
+    lastAnswer: null,
+    hasEarlierAttempts: false,
+    reviewAvailableAt: null,
+  },
 })
 
-const renderDetails = async () => {
+const renderDetails = async (shown: QuestionDetails = details) => {
   queryClient.setQueryData(
     questionDetailsQueryOptions(apiHttpClient, userId, {
       params: { qualificationPathId: pathId, questionId },
     }).queryKey,
-    details,
+    shown,
   )
 
   const rootRoute = createRootRoute({ component: Outlet })
@@ -225,4 +232,27 @@ test('a note is saved from the question details', async () => {
       body: { text: 'Inwestor ustanawia inspektora.' },
     },
   ])
+})
+
+test('question details show accuracy, assisted answers and review readiness', async () => {
+  await renderDetails({
+    ...details,
+    learning: Schema.decodeSync(QuestionDetails.fields.learning)({
+      answerCount: 10,
+      correctCount: 7,
+      hasEarlierAttempts: false,
+      lastAnswer: { answeredAt: '2026-07-14T08:00:00.000Z', isCorrect: false, isAssisted: true },
+      reviewAvailableAt: '2026-07-15T10:00:00.000Z',
+    }),
+  })
+
+  expect(container.textContent).toContain('7/10 poprawnych · 70%')
+  expect(container.textContent).toContain('Błędna z pomocą')
+  expect(container.textContent).toContain('Gotowe do powtórki')
+})
+
+test('question details show when there have been no attempts on the path', async () => {
+  await renderDetails()
+
+  expect(container.textContent).toContain('Brak prób na tej ścieżce')
 })

@@ -40,6 +40,17 @@ const toCandidates = (
   return [...candidates.values()]
 }
 
+export const writtenReviewAvailableAt = (sql: SqlClient.SqlClient, now: DateTimeUtc) => {
+  const today = studyDayOf(now)
+  const start = DateTime.formatIso(today.start)
+  const end = DateTime.formatIso(today.end)
+
+  return sql`CASE WHEN EXISTS (SELECT 1 FROM written_learning_events e
+ JOIN question_revisions er ON er.id=e.question_revision_id AND er.substantive_revision_id=s.substantive_revision_id
+ WHERE e.user_id=s.user_id AND e.qualification_path_id=s.qualification_path_id AND e.question_id=s.question_id AND e.answered_at>=${start} AND e.answered_at<${end})
+ THEN greatest(s.due_at,${end}::timestamptz) ELSE s.due_at END`
+}
+
 export const writtenReviewReader = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
 
@@ -50,18 +61,11 @@ export const writtenReviewReader = Effect.gen(function* () {
     now: DateTimeUtc,
     conditions: ReadonlyArray<Statement.Fragment> = [],
   ) => {
-    const today = studyDayOf(now)
-    const start = DateTime.formatIso(today.start)
-    const end = DateTime.formatIso(today.end)
-
     return sql`FROM written_review_states s
  JOIN path_questions pq ON pq.qualification_path_id=s.qualification_path_id AND pq.question_id=s.question_id
  JOIN written_questions q ON q.id=s.question_id
  JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL AND r.substantive_revision_id=s.substantive_revision_id
- CROSS JOIN LATERAL (SELECT CASE WHEN EXISTS (SELECT 1 FROM written_learning_events e
- JOIN question_revisions er ON er.id=e.question_revision_id AND er.substantive_revision_id=s.substantive_revision_id
- WHERE e.user_id=s.user_id AND e.qualification_path_id=s.qualification_path_id AND e.question_id=s.question_id AND e.answered_at>=${start} AND e.answered_at<${end})
- THEN greatest(s.due_at,${end}::timestamptz) ELSE s.due_at END AS available_at) v
+ CROSS JOIN LATERAL (SELECT ${writtenReviewAvailableAt(sql, now)} AS available_at) v
  WHERE ${sql.and([
    sql`s.user_id=${userId}`,
    sql`s.qualification_path_id=${pathId}`,

@@ -1,6 +1,7 @@
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import {
   DocumentResponse,
+  QuestionDetails,
   LatestStudySessionResponse,
   ReviewPreview,
   SessionNextStepResponse,
@@ -108,6 +109,16 @@ const learnerFor = async (pathId: QualificationPathId, config: CompleteOnboardin
   const question = async (sessionId: string, position: number) =>
     decode(SessionQuestion)(await request(`/sessions/${sessionId}/questions/${position}`))
 
+  const details = async (questionId: string) => {
+    const response = await visitor.jar.fetch(
+      new URL(`/api/v1/study/paths/${pathId}/questions/${questionId}`, api.baseUrl),
+    )
+
+    expect(response.status).toBe(200)
+
+    return decode(QuestionDetails)(response)
+  }
+
   const sessionQuestionIds = async (session: StudySession) => {
     const ids: Array<string> = []
 
@@ -184,6 +195,7 @@ const learnerFor = async (pathId: QualificationPathId, config: CompleteOnboardin
     reviewSession,
     startReview,
     question,
+    details,
     sessionQuestionIds,
     startStudy,
     answerAt,
@@ -288,6 +300,20 @@ describe('due questions', () => {
     await publishFixtureRevision(replaced!.id)
     await publishFixtureRevision(polished!.id, cosmeticChange)
 
+    expect((await learner.details(replaced!.id)).learning).toEqual({
+      answerCount: 0,
+      correctCount: 0,
+      hasEarlierAttempts: true,
+      lastAnswer: null,
+      reviewAvailableAt: null,
+    })
+    expect((await learner.details(polished!.id)).learning).toMatchObject({
+      answerCount: 1,
+      correctCount: 0,
+      hasEarlierAttempts: false,
+      lastAnswer: { isCorrect: false, isAssisted: false },
+    })
+
     expect(await learner.reviewPreview()).toMatchObject({ dueQuestionCount: 1 })
 
     const review = await learner.decode(StudySession)(await learner.startReview(1))
@@ -323,10 +349,15 @@ describe('due questions', () => {
   test('a question answered on the current study day waits for the next study day', async () => {
     const learner = await learnerWithQuestions(2)
     const study = await learner.startStudy(learner.fixture.documentId)
-    const [, answeredYesterday] = await learner.sessionQuestionIds(study)
-
     await learner.answerAt(DateTime.subtract(catalogueTestTime, { hours: 1 }), study.id, 1, false)
-    await learner.answerAt(daysBeforeNow(1), study.id, 2, false)
+
+    const { questionId: answeredYesterday } = await learner.answerAt(
+      daysBeforeNow(1),
+      study.id,
+      2,
+      false,
+    )
+
     await learner.end(study.id)
 
     expect(await learner.reviewPreview()).toMatchObject({ dueQuestionCount: 1 })
@@ -335,6 +366,20 @@ describe('due questions', () => {
 
     expect(await learner.sessionQuestionIds(review)).toEqual([answeredYesterday])
     expect((await learner.answerNow(review.id, 1)).status).toBe(200)
+
+    const details = await learner.details(answeredYesterday)
+
+    expect(details.learning).toEqual({
+      answerCount: 2,
+      correctCount: 1,
+      hasEarlierAttempts: false,
+      lastAnswer: {
+        answeredAt: DateTime.formatIso(catalogueTestTime),
+        isCorrect: true,
+        isAssisted: false,
+      },
+      reviewAvailableAt: '2026-11-13T23:00:00.000Z',
+    })
 
     expect(await learner.reviewPreview()).toEqual({
       qualificationPathId: learner.fixture.pathId,

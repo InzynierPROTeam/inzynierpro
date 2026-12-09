@@ -29,6 +29,8 @@ export const writtenStudyKeys = {
     [...writtenStudyKeys.account(userId), 'path', id] as const,
   favorites: (userId: UserId) => [...writtenStudyKeys.account(userId), 'favorites'] as const,
   questions: (userId: UserId) => [...writtenStudyKeys.account(userId), 'questions'] as const,
+  questionDetails: (userId: UserId, pathId: QualificationPathId) =>
+    [...writtenStudyKeys.questions(userId), 'getQuestionDetails', pathId] as const,
   progress: (userId: UserId, pathId: QualificationPathId) =>
     [...writtenStudyKeys.path(userId, pathId), 'progress'] as const,
   session: (userId: UserId, pathId: QualificationPathId, id: StudySessionId) =>
@@ -114,7 +116,7 @@ export const writtenStudyKeys = {
   getSessionQuestion: (userId: UserId, req: GetSessionQuestionRequest) =>
     [...writtenStudyKeys.questions(userId), 'getSessionQuestion', req] as const,
   getQuestionDetails: (userId: UserId, req: GetQuestionDetailsRequest) =>
-    [...writtenStudyKeys.questions(userId), 'getQuestionDetails', req] as const,
+    [...writtenStudyKeys.questionDetails(userId, req.params.qualificationPathId), req] as const,
   getQuestionNotesInfinite: (userId: UserId, req: GetQuestionNotesRequest) =>
     [...writtenStudyKeys.questions(userId), 'getQuestionNotesInfinite', req] as const,
 }

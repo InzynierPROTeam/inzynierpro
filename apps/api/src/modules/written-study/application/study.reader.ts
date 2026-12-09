@@ -140,6 +140,7 @@ export class StudyReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
+      now: DateTimeUtc,
     ) => Effect.Effect<Option.Option<QuestionDetails>, StudyReadError>
     readonly favoriteQuestionCount: (
       userId: UserId,

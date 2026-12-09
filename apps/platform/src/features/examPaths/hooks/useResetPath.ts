@@ -17,6 +17,10 @@ export const useResetPath = (userId: UserId) => {
     mutationFn: resetQualificationPath,
     onSettled: async (_receipt, _error, { params }) => {
       await Promise.all([
+        client.invalidateQueries({
+          queryKey: writtenStudyKeys.questionDetails(userId, params.qualificationPathId),
+          refetchType: 'none',
+        }),
         client.invalidateQueries({ queryKey: preparationKeys.paths(userId) }),
         client.invalidateQueries({
           queryKey: preparationKeys.path(userId, params.qualificationPathId),
