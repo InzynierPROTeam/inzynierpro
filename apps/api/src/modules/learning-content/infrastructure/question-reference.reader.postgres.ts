@@ -1,5 +1,6 @@
 import { DocumentPageNumber } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
   directBasisReference,
   QuestionReferenceKind,
@@ -31,6 +32,8 @@ const FragmentSectionRow = Schema.Struct({
   address: DocumentSectionAddress,
   parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
   title: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  marker: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
   content: Schema.OptionFromNullOr(RichContent),
 })
 
@@ -74,7 +77,7 @@ export const QuestionReferenceReaderLive = Layer.effect(
           )
 
         const fragmentSections =
-          yield* sql`SELECT r.position AS reference_position,s.address,s.parent_address,s.title,s.content
+          yield* sql`SELECT r.position AS reference_position,s.address,s.parent_address,s.title,s.marker,s.status,s.content
  FROM question_references r JOIN reference_documents d ON d.id=r.document_id
  JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL AND e.availability='full_content'
  JOIN document_section_contents s ON s.edition_id=e.id AND (s.address=r.address OR starts_with(s.address, r.address || '/'))

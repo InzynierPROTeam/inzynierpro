@@ -119,6 +119,8 @@ type FixtureSection = {
   readonly parentAddress?: string
   readonly position?: number
   readonly title?: string
+  readonly marker?: string
+  readonly status?: 'in_force' | 'repealed'
   readonly content?: unknown
 }
 
@@ -141,6 +143,8 @@ const saveSectionContent = (editionId: DocumentEditionId, section: FixtureSectio
       parentAddress: section.parentAddress ?? null,
       position: section.position ?? 1,
       title: section.title ?? null,
+      marker: section.marker ?? null,
+      status: section.status ?? 'in_force',
       content: section.content ?? null,
     })
 

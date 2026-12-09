@@ -54,6 +54,8 @@ export const toDocumentSectionDtos = (
     address: section.address,
     parentAddress: Option.getOrNull(section.parentAddress),
     title: Option.getOrNull(section.title),
+    marker: Option.getOrNull(section.marker),
+    status: section.status,
     content: Option.match(section.content, {
       onNone: () => null,
       onSome: content => toResolvedRichContentDto(content, addresses),

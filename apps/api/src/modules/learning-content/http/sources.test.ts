@@ -195,6 +195,8 @@ test('a full-content document reads its units in document order with parents, ti
     address: 'rozdz:1',
     parentAddress: null,
     title: 'Przepisy ogólne',
+    marker: null,
+    status: 'in_force',
     content: null,
   })
   expect(sections[5]?.content?.content).toEqual(richContentNodeFixtures.table)
@@ -202,6 +204,50 @@ test('a full-content document reads its units in document order with parents, ti
     sections[3]?.content ?? { content: paragraphs('-'), assets: [] },
     assetId,
   )
+})
+
+test('a unit reads with the marker and status of its source, and unnumbered text keeps its place after the points', async () => {
+  const { learner, pathId } = await onboardedLearner()
+
+  const statute = await addFixtureReferenceDocument(pathId, {
+    sections: [
+      { address: 'art:18', marker: 'Art. 18.' },
+      {
+        address: 'art:18/ust:1',
+        parentAddress: 'art:18',
+        marker: '1.',
+        content: paragraphs('Do obowiązków inwestora należy zapewnienie:'),
+      },
+      {
+        address: 'art:18/ust:1/pkt:1',
+        parentAddress: 'art:18/ust:1',
+        marker: '1)',
+        content: paragraphs('opracowania projektu budowlanego,'),
+      },
+      {
+        address: 'art:18/ust:1/txt:1',
+        parentAddress: 'art:18/ust:1',
+        content: paragraphs('– przez osoby o odpowiednich kwalifikacjach zawodowych.'),
+      },
+      {
+        address: 'art:18/ust:2',
+        parentAddress: 'art:18',
+        marker: '2.',
+        status: 'repealed',
+        content: paragraphs('(uchylony)'),
+      },
+    ],
+  })
+
+  const sections = await sectionsOf(learner, pathId, statute.code)
+
+  expect(sections.map(section => [section.address, section.marker, section.status])).toEqual([
+    ['art:18', 'Art. 18.', 'in_force'],
+    ['art:18/ust:1', '1.', 'in_force'],
+    ['art:18/ust:1/pkt:1', '1)', 'in_force'],
+    ['art:18/ust:1/txt:1', null, 'in_force'],
+    ['art:18/ust:2', '2.', 'repealed'],
+  ])
 })
 
 test('units of a metadata-only, unpublished or unassigned document are not readable', async () => {

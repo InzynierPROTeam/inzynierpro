@@ -15,6 +15,8 @@ const unit = (address: string, parentAddress?: string): DocumentSection => ({
     DocumentSectionAddress.make(parent),
   ),
   title: Option.none(),
+  marker: Option.none(),
+  status: 'in_force',
   content: Option.none(),
 })
 

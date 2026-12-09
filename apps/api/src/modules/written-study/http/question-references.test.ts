@@ -104,12 +104,16 @@ test('a written session question carries its references resolved against the cur
         {
           address: 'art:5/ust:1',
           parentAddress: 'art:5',
+          marker: null,
+          status: 'in_force',
           title: null,
           content: { content: paragraphs('Ustęp pierwszy'), assets: [] },
         },
         {
           address: 'art:5/ust:1/pkt:1',
           parentAddress: 'art:5/ust:1',
+          marker: null,
+          status: 'in_force',
           title: null,
           content: { content: paragraphs('Punkt pierwszy'), assets: [] },
         },

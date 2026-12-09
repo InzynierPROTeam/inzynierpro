@@ -514,6 +514,8 @@ test('an oral session question carries its references, with a unit missing from 
         {
           address: 'art:20',
           parentAddress: null,
+          marker: null,
+          status: 'in_force',
           title: null,
           content: { content: paragraphs('Obowiązki projektanta'), assets: [] },
         },

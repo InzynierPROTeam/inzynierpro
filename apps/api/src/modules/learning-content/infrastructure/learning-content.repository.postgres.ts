@@ -112,6 +112,7 @@ export const LearningContentRepositoryLive = Layer.effect(
         function* (section) {
           const parentAddress = Option.getOrNull(section.parentAddress)
           const title = Option.getOrNull(section.title)
+          const marker = Option.getOrNull(section.marker)
 
           const content = Option.match(section.content, {
             onNone: () => null,
@@ -122,9 +123,9 @@ export const LearningContentRepositoryLive = Layer.effect(
             .withTransaction(
               Effect.gen(function* () {
                 yield* requireStoredAssets(...Option.toArray(section.content))
-                yield* sql`INSERT INTO document_section_contents (edition_id,address,parent_address,position,title,content)
- VALUES (${section.editionId},${section.address},${parentAddress},${section.position},${title},${content}::jsonb)
- ON CONFLICT (edition_id,address) DO UPDATE SET parent_address=EXCLUDED.parent_address,position=EXCLUDED.position,title=EXCLUDED.title,content=EXCLUDED.content`
+                yield* sql`INSERT INTO document_section_contents (edition_id,address,parent_address,position,title,marker,status,content)
+ VALUES (${section.editionId},${section.address},${parentAddress},${section.position},${title},${marker},${section.status},${content}::jsonb)
+ ON CONFLICT (edition_id,address) DO UPDATE SET parent_address=EXCLUDED.parent_address,position=EXCLUDED.position,title=EXCLUDED.title,marker=EXCLUDED.marker,status=EXCLUDED.status,content=EXCLUDED.content`
               }),
             )
             .pipe(

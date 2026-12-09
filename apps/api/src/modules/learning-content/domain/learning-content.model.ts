@@ -19,6 +19,7 @@ import {
   DocumentSectionAddress,
   enclosingUnitAddress,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckId,
@@ -87,6 +88,8 @@ export const DocumentSectionContent = Schema.Struct({
   parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
   position: SectionPosition,
   title: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  marker: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
   content: Schema.OptionFromNullOr(RichContent),
 }).check(
   Schema.makeFilter(

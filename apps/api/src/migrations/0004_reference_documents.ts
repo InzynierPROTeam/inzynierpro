@@ -61,6 +61,8 @@ export default Effect.gen(function* () {
     parent_address text,
     position integer NOT NULL CHECK (position > 0),
     title text CHECK (length(title) > 0),
+    marker text CHECK (length(marker) > 0),
+    status text NOT NULL DEFAULT 'in_force' CHECK (status IN ('in_force', 'repealed')),
     content jsonb,
     PRIMARY KEY (edition_id, address),
     FOREIGN KEY (edition_id, parent_address) REFERENCES document_section_contents(edition_id, address),

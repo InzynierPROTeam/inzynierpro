@@ -171,7 +171,7 @@ export const ReferenceDocumentReaderLive = Layer.effect(
       editionSections: Effect.fn('ReferenceDocumentReader.editionSections')(
         function* (editionId) {
           const rows =
-            yield* sql`SELECT address,parent_address,title,content FROM document_section_contents WHERE edition_id=${editionId} ORDER BY position`
+            yield* sql`SELECT address,parent_address,title,marker,status,content FROM document_section_contents WHERE edition_id=${editionId} ORDER BY position`
 
           return inDocumentOrder(
             yield* Schema.decodeUnknownEffect(Schema.Array(DocumentSection))(rows),

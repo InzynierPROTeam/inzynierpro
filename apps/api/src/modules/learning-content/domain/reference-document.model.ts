@@ -7,6 +7,7 @@ import {
   EditionTextKind,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -55,6 +56,8 @@ export const DocumentSection = Schema.Struct({
   address: DocumentSectionAddress,
   parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
   title: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  marker: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
   content: Schema.OptionFromNullOr(RichContent),
 })
 

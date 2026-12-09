@@ -10,6 +10,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { PackageAvailability } from '@inzpro/domain/modules/learning-content/document-package'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
 import {
@@ -80,6 +81,9 @@ export const DocumentSection = Schema.Struct({
   address: DocumentSectionAddress,
   parentAddress: Schema.NullOr(DocumentSectionAddress),
   title: Schema.NullOr(Schema.NonEmptyString),
+  // CONTRACT: The marker exactly as the source prints it, such as "Art. 18." or "3)"; null for unnumbered text.
+  marker: Schema.NullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
   content: Schema.NullOr(ResolvedRichContent),
 })
 
