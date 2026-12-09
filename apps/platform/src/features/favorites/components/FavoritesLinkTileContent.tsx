@@ -10,12 +10,12 @@ export const FavoritesLinkTileContent: React.FC<FavoritesLinkTileContentProps> =
   documentId,
 }) => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>
         Przejrzyj pytania oznaczone gwiazdką albo ucz się ich w sesji.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         render={

@@ -4,12 +4,12 @@ import { Link } from '@tanstack/react-router'
 
 export const MockExamTileContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription className="text-current/80">
         Sprawdź swoją wiedzę w egzaminie i przejrzyj historię podejść.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="primary-foreground"
         render={<Link to="/pisemny/egzamin" />}

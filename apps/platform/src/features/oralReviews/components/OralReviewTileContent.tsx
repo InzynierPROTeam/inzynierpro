@@ -55,11 +55,11 @@ type ActiveOralReviewContentProps = { session: OralStudySession }
 
 const ActiveOralReviewContent: React.FC<ActiveOralReviewContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription>Dokończ swoją powtórkę</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueOralSessionButton session={session}>Kontynuuj powtórkę</ContinueOralSessionButton>
     </CardFooter>
   </>
@@ -95,10 +95,10 @@ type OralReviewPreviewProps = { preview: OralReviewPreview }
 
 const DueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <p>Do powtórki: {preview.dueQuestionCount}</p>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         render={
@@ -116,10 +116,10 @@ const DueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) =>
 
 const NoDueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         disabled
@@ -132,10 +132,10 @@ const NoDueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) 
 
 const NoReviewsContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>Powtórka niedostępna.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         disabled

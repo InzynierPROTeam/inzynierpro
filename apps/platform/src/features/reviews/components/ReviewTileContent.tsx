@@ -67,11 +67,11 @@ type ActiveReviewContentProps = { session: StudySession }
 
 const ActiveReviewContent: React.FC<ActiveReviewContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription>Dokończ swoją powtórkę</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueSessionButton session={session}>Kontynuuj powtórkę</ContinueSessionButton>
     </CardFooter>
   </>
@@ -107,10 +107,10 @@ type ReviewPreviewProps = { preview: ReviewPreview }
 
 const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <p>Do powtórki: {preview.dueQuestionCount}</p>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         render={
@@ -128,10 +128,10 @@ const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
 
 const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         disabled
@@ -144,10 +144,10 @@ const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
 
 const NoReviewsContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>Powtórka niedostępna.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         disabled

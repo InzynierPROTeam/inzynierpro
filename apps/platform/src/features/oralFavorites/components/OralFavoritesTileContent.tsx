@@ -48,11 +48,11 @@ export const OralFavoritesTileContent: React.FC<OralFavoritesTileContentProps> =
       >
         {session => (
           <>
-            <CardContent className="flex flex-col gap-2">
+            <CardContent className="my-auto flex flex-col gap-2">
               <CardDescription>Dokończ sesję ulubionych</CardDescription>
               <SessionProgress progress={session.progress} />
             </CardContent>
-            <CardFooter className="mt-auto *:flex-1">
+            <CardFooter className="*:flex-1">
               <ContinueOralSessionButton session={session}>
                 Kontynuuj sesję
               </ContinueOralSessionButton>
@@ -69,10 +69,10 @@ type OralFavoritesPreviewContentProps = { preview: OralFavoritesPreview }
 const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = ({ preview }) =>
   preview.settings !== null ? (
     <>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="my-auto flex flex-col gap-2">
         <p>Ulubione pytania: {preview.favoriteQuestionCount}</p>
       </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
+      <CardFooter className="*:flex-1">
         <Button
           render={
             <Link
@@ -87,10 +87,10 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
     </>
   ) : (
     <>
-      <CardContent>
+      <CardContent className="my-auto">
         <CardDescription>Oznacz pytanie gwiazdką, aby tu wróciło.</CardDescription>
       </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
+      <CardFooter className="*:flex-1">
         <Button disabled>Ucz się ulubionych</Button>
       </CardFooter>
     </>
@@ -98,10 +98,10 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
 
 const NoOralFavoritesContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>Ulubione niedostępne.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button disabled>Ucz się ulubionych</Button>
     </CardFooter>
   </>

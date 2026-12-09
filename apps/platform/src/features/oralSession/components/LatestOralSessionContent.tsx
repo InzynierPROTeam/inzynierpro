@@ -49,10 +49,10 @@ export const LatestOralSessionContent = () => {
 
 const FirstOralSessionContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <p>Przygotuj się do odpowiedzi przed komisją egzaminacyjną.</p>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button render={<Link to="/ustny/start" />}>Zacznij naukę</Button>
     </CardFooter>
   </>
@@ -62,13 +62,13 @@ type OralSessionContentProps = { session: OralStudySession }
 
 const ActiveOralSessionContent: React.FC<OralSessionContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription className="line-clamp-2">
         {session.category?.name ?? 'Wszystkie kategorie'}
       </CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueOralSessionButton session={session}>Kontynuuj</ContinueOralSessionButton>
     </CardFooter>
   </>
@@ -76,7 +76,7 @@ const ActiveOralSessionContent: React.FC<OralSessionContentProps> = ({ session }
 
 const EndedOralSessionContent: React.FC<OralSessionContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Sesja zakończona</h3>
         <Button
@@ -97,7 +97,7 @@ const EndedOralSessionContent: React.FC<OralSessionContentProps> = ({ session })
       </CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         render={
           <Link

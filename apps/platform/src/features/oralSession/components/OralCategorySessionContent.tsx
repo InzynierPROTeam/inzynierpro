@@ -87,13 +87,13 @@ const NewOralCategorySessionContent: React.FC<OralCategorySessionContentProps> =
   categoryId,
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
       <CardDescription className="text-current/80">
         Przejdź do szczegółów sesji, aby przygotować się do odpowiedzi z tej kategorii.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <StartOralCategorySessionButton categoryId={categoryId}>
         Zacznij naukę
       </StartOralCategorySessionButton>
@@ -103,13 +103,13 @@ const NewOralCategorySessionContent: React.FC<OralCategorySessionContentProps> =
 
 const UnavailableOralCategorySessionContent = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
       <CardDescription className="text-current/80">
         Pytania dla tej kategorii nie są jeszcze dostępne.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="primary-foreground"
         disabled
@@ -126,14 +126,14 @@ const ActiveOralCategorySessionContent: React.FC<ActiveOralCategorySessionConten
   session,
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription className="text-current/80">Dokończ swoją sesję</CardDescription>
       <SessionProgress
         progress={session.progress}
         variant="primary-foreground"
       />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueOralSessionButton
         session={session}
         variant="primary-foreground"
@@ -154,7 +154,7 @@ const EndedOralCategorySessionContent: React.FC<EndedOralCategorySessionContentP
   categoryId,
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardDescription className="text-current/80">Sesja zakończona</CardDescription>
         <Button
@@ -176,7 +176,7 @@ const EndedOralCategorySessionContent: React.FC<EndedOralCategorySessionContentP
         variant="primary-foreground"
       />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <StartOralCategorySessionButton categoryId={categoryId}>
         Zacznij nową sesję
       </StartOralCategorySessionButton>
@@ -208,7 +208,7 @@ const StartOralCategorySessionButton: React.FC<StartOralCategorySessionButtonPro
 
 const OralCategorySessionContentSkeleton = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <TextSkeleton
         size="sm"
         variant="primary-foreground"
@@ -233,7 +233,7 @@ const OralCategorySessionContentSkeleton = () => (
         />
       </div>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="primary-foreground"
         disabled

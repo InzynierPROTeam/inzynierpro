@@ -48,10 +48,10 @@ export const LatestSessionContent = () => {
 
 const FirstSessionContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <p>Czas rozpocząć naukę do egzaminu pisemnego!</p>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button render={<Link to="/pisemny/start" />}>Zacznij naukę</Button>
     </CardFooter>
   </>
@@ -61,11 +61,11 @@ type SessionContentProps = { session: LatestStudySession }
 
 const ActiveSessionContent: React.FC<SessionContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription className="line-clamp-2">{session.document.title}</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueSessionButton session={session}>Kontynuuj</ContinueSessionButton>
     </CardFooter>
   </>
@@ -73,7 +73,7 @@ const ActiveSessionContent: React.FC<SessionContentProps> = ({ session }) => (
 
 const EndedSessionContent: React.FC<SessionContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Sesja zakończona</h3>
         <SessionSummaryLink sessionId={session.id} />
@@ -81,7 +81,7 @@ const EndedSessionContent: React.FC<SessionContentProps> = ({ session }) => (
       <CardDescription className="line-clamp-2">{session.document.title}</CardDescription>
       <SessionProgress progress={session.progress} />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         render={
           <Link
@@ -104,7 +104,7 @@ export const SessionTileContentSkeleton: React.FC<SessionTileContentSkeletonProp
   actionLabel = 'Kontynuuj',
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <TextSkeleton
         size="sm"
         className="max-w-80"
@@ -123,7 +123,7 @@ export const SessionTileContentSkeleton: React.FC<SessionTileContentSkeletonProp
         <ProgressSkeleton size="sm" />
       </div>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button disabled>{actionLabel}</Button>
     </CardFooter>
   </>
@@ -133,10 +133,10 @@ type SessionTileContentErrorProps = { reset: () => void }
 
 export const SessionTileContentError: React.FC<SessionTileContentErrorProps> = ({ reset }) => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription role="alert">Nie udało się wczytać danych.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="outline"
         onClick={reset}

@@ -10,10 +10,10 @@ export const OralQuestionNotesLinkTileContent: React.FC<OralQuestionNotesLinkTil
   categoryId,
 }) => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>Przejrzyj, popraw albo usuń swoje notatki do pytań.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="border-primary"
         render={

@@ -81,11 +81,11 @@ const LatestAttempt: React.FC<LatestAttemptProps> = ({ attempt }) =>
 
 const FirstMockExamContent = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <h3 className="font-medium">Brak egzaminu</h3>
       <CardDescription>Przed Tobą pierwszy egzamin.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <StartMockExamLink>Zacznij pierwszy egzamin</StartMockExamLink>
     </CardFooter>
   </>
@@ -105,14 +105,14 @@ const AttemptCardContent: React.FC<AttemptCardContentProps> = ({
   children,
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h3 className="font-medium">{title}</h3>
         {action}
       </div>
       {children}
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">{footer}</CardFooter>
+    <CardFooter className="*:flex-1">{footer}</CardFooter>
   </>
 )
 
@@ -171,7 +171,7 @@ const StartMockExamLink: React.FC<StartMockExamLinkProps> = ({ children }) => (
 
 const LatestMockExamSkeleton = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <TextSkeleton
         size="sm"
         className="w-32"
@@ -181,7 +181,7 @@ const LatestMockExamSkeleton = () => (
         className="w-24"
       />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button disabled>Zacznij nowy egzamin</Button>
     </CardFooter>
   </>

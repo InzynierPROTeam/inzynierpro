@@ -82,13 +82,13 @@ const FirstDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ do
 
 const NewDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ documentId }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
       <CardDescription className="text-current/80">
         Przejdź do szczegółów sesji, aby przygotować się do nauki z tej kategorii.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <StartDocumentSessionButton documentId={documentId}>Zacznij naukę</StartDocumentSessionButton>
     </CardFooter>
   </>
@@ -96,13 +96,13 @@ const NewDocumentSessionContent: React.FC<DocumentSessionContentProps> = ({ docu
 
 const UnavailableDocumentSessionContent = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <h3 className="font-semibold">Rozpocznij pierwszą sesję</h3>
       <CardDescription className="text-current/80">
         Pytania dla tej kategorii nie są jeszcze dostępne.
       </CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="primary-foreground"
         disabled
@@ -117,14 +117,14 @@ type ActiveDocumentSessionContentProps = { session: StudySession }
 
 const ActiveDocumentSessionContent: React.FC<ActiveDocumentSessionContentProps> = ({ session }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <CardDescription className="text-current/80">Dokończ swoją sesję</CardDescription>
       <SessionProgress
         progress={session.progress}
         variant="primary-foreground"
       />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <ContinueSessionButton
         session={session}
         variant="primary-foreground"
@@ -145,7 +145,7 @@ const EndedDocumentSessionContent: React.FC<EndedDocumentSessionContentProps> = 
   documentId,
 }) => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardDescription className="text-current/80">Sesja zakończona</CardDescription>
         <SessionSummaryLink
@@ -158,7 +158,7 @@ const EndedDocumentSessionContent: React.FC<EndedDocumentSessionContentProps> = 
         variant="primary-foreground"
       />
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <StartDocumentSessionButton documentId={documentId}>
         Zacznij nową sesję
       </StartDocumentSessionButton>
@@ -190,7 +190,7 @@ const StartDocumentSessionButton: React.FC<StartDocumentSessionButtonProps> = ({
 
 const DocumentSessionContentSkeleton = () => (
   <>
-    <CardContent className="flex flex-col gap-2">
+    <CardContent className="my-auto flex flex-col gap-2">
       <TextSkeleton
         size="sm"
         variant="primary-foreground"
@@ -215,7 +215,7 @@ const DocumentSessionContentSkeleton = () => (
         />
       </div>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button
         variant="primary-foreground"
         disabled

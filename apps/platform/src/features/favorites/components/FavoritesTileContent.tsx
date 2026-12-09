@@ -46,11 +46,11 @@ export const FavoritesTileContent: React.FC<FavoritesTileContentProps> = ({ docu
       >
         {session => (
           <>
-            <CardContent className="flex flex-col gap-2">
+            <CardContent className="my-auto flex flex-col gap-2">
               <CardDescription>Dokończ sesję ulubionych</CardDescription>
               <SessionProgress progress={session.progress} />
             </CardContent>
-            <CardFooter className="mt-auto *:flex-1">
+            <CardFooter className="*:flex-1">
               <ContinueSessionButton session={session}>Kontynuuj sesję</ContinueSessionButton>
             </CardFooter>
           </>
@@ -65,10 +65,10 @@ type FavoritesPreviewContentProps = { preview: FavoritesPreview }
 const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ preview }) =>
   preview.settings !== null ? (
     <>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="my-auto flex flex-col gap-2">
         <p>Ulubione pytania: {preview.favoriteQuestionCount}</p>
       </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
+      <CardFooter className="*:flex-1">
         <Button
           render={
             <Link
@@ -83,10 +83,10 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
     </>
   ) : (
     <>
-      <CardContent>
+      <CardContent className="my-auto">
         <CardDescription>Oznacz pytanie gwiazdką, aby tu wróciło.</CardDescription>
       </CardContent>
-      <CardFooter className="mt-auto *:flex-1">
+      <CardFooter className="*:flex-1">
         <Button disabled>Ucz się ulubionych</Button>
       </CardFooter>
     </>
@@ -94,10 +94,10 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
 
 const NoFavoritesContent = () => (
   <>
-    <CardContent>
+    <CardContent className="my-auto">
       <CardDescription>Ulubione niedostępne.</CardDescription>
     </CardContent>
-    <CardFooter className="mt-auto *:flex-1">
+    <CardFooter className="*:flex-1">
       <Button disabled>Ucz się ulubionych</Button>
     </CardFooter>
   </>
