@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 import { DistrictChamberChooser } from '~platform/features/chambers/components/DistrictChamberChooser'
 
@@ -28,8 +29,11 @@ export const DistrictChamberDialog: React.FC<DistrictChamberDialogProps> = ({
       <DialogHeader>
         <DialogTitle>Izba okręgowa</DialogTitle>
         <DialogDescription>
-          {path.specialization.name} • {path.qualificationKind.name} •{' '}
-          {path.qualificationScope.name}
+          {joinWithDivider([
+            path.specialization.name,
+            path.qualificationKind.name,
+            path.qualificationScope.name,
+          ])}
         </DialogDescription>
       </DialogHeader>
       <DistrictChamberChooser

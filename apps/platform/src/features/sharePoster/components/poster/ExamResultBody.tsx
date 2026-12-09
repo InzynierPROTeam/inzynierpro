@@ -1,5 +1,6 @@
 import { getPosterHashtags, type ExamResultPosterContent } from '@inzpro/utils/poster'
 import { posterClassNames } from '@inzpro/utils/poster-styles'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Option } from 'effect'
 import type React from 'react'
 
@@ -37,7 +38,7 @@ export const ExamResultBody: React.FC<ExamResultBodyProps> = ({ content, examSes
       color="primary-foreground-soft"
       className={posterClassNames.examResultPath}
     >
-      {content.pathName} • {content.pathDetails}
+      {joinWithDivider([content.pathName, content.pathDetails])}
     </Typography>
     <Typography
       size="xs"

@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 
 import { ResetPathForm } from './ResetPathForm'
@@ -25,8 +26,11 @@ export const ResetPathDialog: React.FC<ResetPathDialogProps> = ({ path, isOpen, 
       <DialogHeader>
         <DialogTitle>Zresetować postęp ścieżki?</DialogTitle>
         <DialogDescription>
-          {path.specialization.name} • {path.qualificationKind.name} •{' '}
-          {path.qualificationScope.name}
+          {joinWithDivider([
+            path.specialization.name,
+            path.qualificationKind.name,
+            path.qualificationScope.name,
+          ])}
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-3 text-sm">

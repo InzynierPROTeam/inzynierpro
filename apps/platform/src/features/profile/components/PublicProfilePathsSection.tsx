@@ -19,6 +19,7 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Milestone } from 'lucide-react'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -108,7 +109,7 @@ const PathItem: React.FC<PathItemProps> = ({ path }) => (
       <ItemContent>
         <ItemTitle className="line-clamp-none">{path.specialization.name}</ItemTitle>
         <ItemDescription className="line-clamp-none text-xs">
-          {path.qualificationKind.name} • {path.qualificationScope.name}
+          {joinWithDivider([path.qualificationKind.name, path.qualificationScope.name])}
         </ItemDescription>
         <ItemDescription className="line-clamp-none text-xs">
           Cel: {path.examSession.name} ({formatDate(path.examSession.writtenAt)})

@@ -11,6 +11,7 @@ import {
 } from '@inzpro/ui/components/item'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { List, Split } from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -84,8 +85,11 @@ export const SessionPathDetail = () => {
       <SessionDetailContent>
         <SessionDetailLabel>Specjalność</SessionDetailLabel>
         <SessionDetailValue>
-          {selectedPath.specialization.name} • {selectedPath.qualificationKind.name} •{' '}
-          {selectedPath.qualificationScope.name}
+          {joinWithDivider([
+            selectedPath.specialization.name,
+            selectedPath.qualificationKind.name,
+            selectedPath.qualificationScope.name,
+          ])}
         </SessionDetailValue>
       </SessionDetailContent>
     </SessionDetail>

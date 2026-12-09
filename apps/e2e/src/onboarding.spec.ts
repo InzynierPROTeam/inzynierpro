@@ -5,7 +5,7 @@ import { signInThroughUi } from '~e2e/test/sign-in'
 
 const expectTechnicalPathOnStart = async (page: Page) => {
   await expect(page.getByRole('heading', { name: 'Konstrukcyjno-budowlana' })).toBeVisible()
-  await expect(page.getByText('Kierowania robotami • Bez ograniczeń')).toBeVisible()
+  await expect(page.getByText('Kierowania robotami ◦ Bez ograniczeń')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Sesja Wiosenna' })).toBeVisible()
 }
 

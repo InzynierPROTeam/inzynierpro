@@ -10,6 +10,7 @@ import {
 } from '@inzpro/ui/components/card'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 import { StreakIcon } from '~platform/components/StreakIcon'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -38,7 +39,10 @@ export const SelectedPathTile = () => {
             <h2>{selectedPath.specialization.name}</h2>
           </CardTitle>
           <CardDescription>
-            {selectedPath.qualificationKind.name} • {selectedPath.qualificationScope.name}
+            {joinWithDivider([
+              selectedPath.qualificationKind.name,
+              selectedPath.qualificationScope.name,
+            ])}
           </CardDescription>
         </div>
       </CardHeader>

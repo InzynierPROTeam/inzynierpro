@@ -7,6 +7,8 @@ import {
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, Effect, Option, Random } from 'effect'
 
+import { joinWithDivider } from './string.js'
+
 export const MAIN_PAGE_URL = `www.${DOMAIN}`
 
 export const SHARE_POSTER_WIDTH = 1080
@@ -285,7 +287,7 @@ export const getExamResultPosterContent = (
         correctAnswers: result.correct,
         totalQuestions: result.correct + result.incorrect,
         pathName: path.specialization.name,
-        pathDetails: `${path.qualificationKind.name} • ${path.qualificationScope.name}`,
+        pathDetails: joinWithDivider([path.qualificationKind.name, path.qualificationScope.name]),
         description: pickRandom(descriptions),
       }
     }),

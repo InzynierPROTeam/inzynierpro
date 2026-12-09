@@ -13,3 +13,6 @@ export const getKebabCaseInitials = (value: string, locale: string) =>
     .map(word => word.charAt(0))
     .join('')
     .toLocaleUpperCase(locale)
+
+export const joinWithDivider = (parts: ReadonlyArray<string>, divider = ' ◦ ') =>
+  parts.join(divider)

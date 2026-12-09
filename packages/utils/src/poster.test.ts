@@ -49,7 +49,7 @@ describe('mock exam result poster', () => {
       correctAnswers: 7,
       totalQuestions: 10,
       pathName: 'Konstrukcyjno-budowlana',
-      pathDetails: 'Projektowanie i kierowanie • Bez ograniczeń',
+      pathDetails: 'Projektowanie i kierowanie ◦ Bez ograniczeń',
     }))
 
   it('shows the negative result of a failed attempt', () =>

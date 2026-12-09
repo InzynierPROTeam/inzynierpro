@@ -9,6 +9,7 @@ import {
 } from '@inzpro/ui/components/item'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { getExamAccessLabel } from '@inzpro/utils/exam-access'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 
 import { PathActions } from './PathActions'
@@ -46,8 +47,11 @@ export const Path: React.FC<PathProps> = ({ path, isSelected }) => (
       )}
       <ItemTitle className="line-clamp-none">{path.specialization.name}</ItemTitle>
       <ItemDescription className="line-clamp-none text-xs">
-        {path.qualificationKind.name} • {path.qualificationScope.name} •{' '}
-        {getExamAccessLabel(path.accessScope)}
+        {joinWithDivider([
+          path.qualificationKind.name,
+          path.qualificationScope.name,
+          getExamAccessLabel(path.accessScope),
+        ])}
       </ItemDescription>
       <ItemDescription className="line-clamp-none text-xs">
         Izba okręgowa: {path.districtChamber?.name ?? 'nie wybrano'}

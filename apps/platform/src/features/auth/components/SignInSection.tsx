@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from '@inzpro/ui/components/card'
 import { Separator } from '@inzpro/ui/components/separator'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { useNavigate } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { LoaderCircle } from 'lucide-react'
@@ -85,7 +86,9 @@ export const SignInSection = () => {
             {intent === onboardingSignInIntent ? (
               <>
                 <p>Zaloguj się lub utwórz darmowe konto, aby rozpocząć naukę.</p>
-                <p>W pełni darmowe • Bez zobowiązań • Mniej niż 30 sekund</p>
+                <p>
+                  {joinWithDivider(['W pełni darmowe', 'Bez zobowiązań', 'Mniej niż 30 sekund'])}
+                </p>
               </>
             ) : (
               <>
