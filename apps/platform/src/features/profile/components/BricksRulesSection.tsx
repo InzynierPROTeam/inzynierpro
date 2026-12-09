@@ -80,7 +80,7 @@ const bricksRules: ReadonlyArray<BricksRule> = [
 export const BricksRulesSection = () => (
   <section
     aria-labelledby="bricks-rules-title"
-    className="app-layout-section gap-6"
+    className="app-layout-section @container gap-6"
   >
     <SectionHeader size="sm">
       <SectionHeaderContent>
@@ -96,7 +96,10 @@ export const BricksRulesSection = () => (
         </SectionHeaderDescription>
       </SectionHeaderContent>
     </SectionHeader>
-    <ItemGroup render={<ul />}>
+    <ItemGroup
+      render={<ul />}
+      className="grid @2xl:grid-cols-2"
+    >
       {bricksRules.map(({ title, description, bricks, icon: Icon }) => (
         <Item
           key={title}
