@@ -27,13 +27,13 @@ import { useRouterState } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 import { Bug, Lightbulb, LoaderCircle, type LucideIcon, MessageCircleMore } from 'lucide-react'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { env } from '~platform/lib/env'
 
 import { useSubmitAppReport } from '../../hooks/useSubmitAppReport'
 import { appReportCategoryLabels } from '../../utils'
 import { AppReportFormValues } from '../../validation'
-import { RadioCard } from '../RadioCard'
 
 const reportErrorMessage = (error: SubmitAppReportError | Error) =>
   Predicate.isTagged(error, 'RateLimitExceeded')

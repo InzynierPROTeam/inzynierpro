@@ -11,10 +11,10 @@ import { revalidateLogic, useForm, useSelector } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { CircleCheck, CircleX, Hourglass, type LucideIcon } from 'lucide-react'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 
 import { declaredExamResultLabels } from '../../utils'
 import { ExamFeedbackResultFormValues } from '../../validation'
-import { RadioCard } from '../RadioCard'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStep } from './ExamFeedbackStep'
 

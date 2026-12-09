@@ -4,11 +4,11 @@ import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 import { getExamTypeIcon } from '~platform/features/onboarding/utils/icons'
 
 import { defaultExamFeedbackPart, examFeedbackRouteApi, examPartLabels } from '../../utils'
 import { ExamFeedbackPartFormValues } from '../../validation'
-import { RadioCard } from '../RadioCard'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStepTitle } from './ExamFeedbackStep'
 

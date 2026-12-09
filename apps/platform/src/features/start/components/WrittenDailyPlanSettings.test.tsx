@@ -149,7 +149,9 @@ const labelled = (name: string) => {
 
 const choose = (label: string) =>
   act(async () =>
-    [...document.querySelectorAll('label')].find(element => element.textContent === label)?.click(),
+    [...document.querySelectorAll('[role="radio"]')]
+      .find(element => element.textContent === label)
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true })),
   )
 
 const press = (element: Element, key: string) =>

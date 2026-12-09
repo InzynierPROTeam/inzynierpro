@@ -25,15 +25,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@inzpro/ui/components/dialog'
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldLabel,
-  FieldSet,
-  FieldLegend,
-} from '@inzpro/ui/components/field'
-import { RadioGroup, RadioGroupItem } from '@inzpro/ui/components/radio-group'
+import { Field, FieldError, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
+import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Slider } from '@inzpro/ui/components/slider'
 import { toast } from '@inzpro/ui/components/toast'
 import {
@@ -45,8 +38,10 @@ import {
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Predicate, Schema } from 'effect'
 import { constVoid } from 'effect/Function'
+import { CalendarCheck, ListChecks } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 
 import { planPreferenceDescription } from '../utils'
 import { PlanSettingsValues } from '../validation'
@@ -168,8 +163,14 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
       <form.Field name="mode">
         {modeField => (
           <FieldSet>
-            <FieldLegend variant="label">Jak chcesz planować naukę?</FieldLegend>
+            <FieldLegend
+              id="plan-mode-legend"
+              variant="label"
+            >
+              Jak chcesz planować naukę?
+            </FieldLegend>
             <RadioGroup
+              aria-labelledby="plan-mode-legend"
               value={modeField.state.value}
               onValueChange={value =>
                 modeField.handleChange(
@@ -179,93 +180,80 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
                 )
               }
             >
-              <Field orientation="horizontal">
-                <RadioGroupItem
-                  id="plan-mode-target-date"
-                  value={targetDatePlanPreference}
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="plan-mode-target-date">Własny termin zakończenia</FieldLabel>
-                  {modeField.state.value === targetDatePlanPreference && (
-                    <form.Field name="targetDate">
-                      {field => {
-                        const invalid = field.state.meta.isTouched && !field.state.meta.isValid
-
-                        return (
-                          <Field data-invalid={invalid}>
-                            <DatePicker
-                              aria-label="Dzień zakończenia przygotowań"
-                              placeholder="Wybierz dzień"
-                              invalid={invalid}
-                              timeZone={POLAND_TIME_ZONE}
-                              value={
-                                field.state.value === '' ? null : toPickerDate(field.state.value)
-                              }
-                              onChange={date => field.handleChange(pickedDayToUtcIsoDateTime(date))}
-                              onBlur={field.handleBlur}
-                              startMonth={today}
-                              endMonth={lastDay ?? undefined}
-                              disabled={
-                                lastDay === null
-                                  ? { before: today }
-                                  : [{ before: today }, { after: lastDay }]
-                              }
-                            />
-                            {invalid && <FieldError errors={field.state.meta.errors} />}
-                          </Field>
-                        )
-                      }}
-                    </form.Field>
-                  )}
-                </FieldContent>
-              </Field>
-              <Field orientation="horizontal">
-                <RadioGroupItem
-                  id="plan-mode-daily-count"
-                  value={dailyCountPlanPreference}
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="plan-mode-daily-count">
-                    Stała liczba pytań dziennie
-                  </FieldLabel>
-                  {modeField.state.value === dailyCountPlanPreference && (
-                    <form.Field name="dailyQuestionCount">
-                      {field => {
-                        const invalid = field.state.meta.isTouched && !field.state.meta.isValid
-
-                        return (
-                          <Field data-invalid={invalid}>
-                            <output className="text-muted-foreground self-end text-sm">
-                              {field.state.value} dziennie
-                            </output>
-                            <Slider
-                              aria-label="Liczba pytań dziennie"
-                              value={[field.state.value]}
-                              min={1}
-                              max={maxDailyQuestionCount}
-                              step={1}
-                              onValueChange={value =>
-                                field.handleChange(
-                                  DailyQuestionCount.make(
-                                    Schema.is(Schema.Finite)(value) ? value : (value[0] ?? 1),
-                                  ),
-                                )
-                              }
-                              onBlur={field.handleBlur}
-                            />
-                            <div className="text-muted-foreground flex justify-between text-xs">
-                              <span>1</span>
-                              <span>{maxDailyQuestionCount}</span>
-                            </div>
-                            {invalid && <FieldError errors={field.state.meta.errors} />}
-                          </Field>
-                        )
-                      }}
-                    </form.Field>
-                  )}
-                </FieldContent>
-              </Field>
+              <RadioCard
+                value={targetDatePlanPreference}
+                label="Własny termin zakończenia"
+                icon={CalendarCheck}
+              />
+              <RadioCard
+                value={dailyCountPlanPreference}
+                label="Stała liczba pytań dziennie"
+                icon={ListChecks}
+              />
             </RadioGroup>
+            {modeField.state.value === targetDatePlanPreference ? (
+              <form.Field name="targetDate">
+                {field => {
+                  const invalid = field.state.meta.isTouched && !field.state.meta.isValid
+
+                  return (
+                    <Field data-invalid={invalid}>
+                      <DatePicker
+                        aria-label="Dzień zakończenia przygotowań"
+                        placeholder="Wybierz dzień"
+                        invalid={invalid}
+                        timeZone={POLAND_TIME_ZONE}
+                        value={field.state.value === '' ? null : toPickerDate(field.state.value)}
+                        onChange={date => field.handleChange(pickedDayToUtcIsoDateTime(date))}
+                        onBlur={field.handleBlur}
+                        startMonth={today}
+                        endMonth={lastDay ?? undefined}
+                        disabled={
+                          lastDay === null
+                            ? { before: today }
+                            : [{ before: today }, { after: lastDay }]
+                        }
+                      />
+                      {invalid && <FieldError errors={field.state.meta.errors} />}
+                    </Field>
+                  )
+                }}
+              </form.Field>
+            ) : (
+              <form.Field name="dailyQuestionCount">
+                {field => {
+                  const invalid = field.state.meta.isTouched && !field.state.meta.isValid
+
+                  return (
+                    <Field data-invalid={invalid}>
+                      <output className="text-muted-foreground self-end text-sm">
+                        {field.state.value} dziennie
+                      </output>
+                      <Slider
+                        aria-label="Liczba pytań dziennie"
+                        value={[field.state.value]}
+                        min={1}
+                        max={maxDailyQuestionCount}
+                        step={1}
+                        onValueChange={value =>
+                          field.handleChange(
+                            DailyQuestionCount.make(
+                              Schema.is(Schema.Finite)(value) ? value : (value[0] ?? 1),
+                            ),
+                          )
+                        }
+                        onBlur={field.handleBlur}
+                      />
+                      <div className="text-muted-foreground flex justify-between text-xs">
+                        <span>1</span>
+                        <span>{maxDailyQuestionCount}</span>
+                      </div>
+                      {invalid && <FieldError errors={field.state.meta.errors} />}
+                    </Field>
+                  )
+                }}
+              </form.Field>
+            )}
           </FieldSet>
         )}
       </form.Field>

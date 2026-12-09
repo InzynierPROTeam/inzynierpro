@@ -7,6 +7,7 @@ import { FieldError, FieldLegend, FieldSet } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 import {
   SuspenseInfiniteQuery,
   SuspenseQueryWrapper,
@@ -16,7 +17,6 @@ import { getExamTypeIcon } from '~platform/features/onboarding/utils/icons'
 
 import type { RecalledQuestionSetFormApi } from '../../hooks/useRecalledQuestionSetForm'
 import { examPartLabels, recalledExamDate, recalledExamSessionsQueryOptions } from '../../utils'
-import { RadioCard } from '../RadioCard'
 
 type RecalledExamPartFieldProps = {
   form: RecalledQuestionSetFormApi

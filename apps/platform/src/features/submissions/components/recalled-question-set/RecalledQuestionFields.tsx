@@ -21,10 +21,10 @@ import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { CircleHelp, Lightbulb, type LucideIcon, Quote, Trash2 } from 'lucide-react'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 
 import type { RecalledQuestionSetFormApi } from '../../hooks/useRecalledQuestionSetForm'
 import { wordingCertaintyLabels } from '../../utils'
-import { RadioCard } from '../RadioCard'
 
 const wordingCertaintyIcons = {
   [verbatimWording]: Quote,

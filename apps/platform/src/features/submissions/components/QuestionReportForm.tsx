@@ -40,13 +40,13 @@ import {
   SpellCheck,
 } from 'lucide-react'
 import type React from 'react'
+import { RadioCard } from '~platform/components/RadioCard'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { env } from '~platform/lib/env'
 
 import { useReportQuestion } from '../hooks/useReportQuestion'
 import { questionReportKindLabels } from '../utils'
 import { QuestionReportFormValues } from '../validation'
-import { RadioCard } from './RadioCard'
 
 const reportErrorMessage = (error: ReportQuestionError | Error) => {
   if (Predicate.isTagged(error, 'QuestionAlreadyReported')) {
