@@ -3,16 +3,21 @@ import type {
   DocumentSection as DocumentSectionDto,
   LinkedOralQuestion as LinkedOralQuestionDto,
   QuestionReference as QuestionReferenceDto,
+  ReferenceExcerpt as ReferenceExcerptDto,
   ReferenceDocument as ReferenceDocumentDto,
   ResolvedRichContent,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import type { DocumentPackageCandidate } from '~api/modules/learning-content/domain/document-package.model.js'
 import type { LinkedOralQuestion } from '~api/modules/learning-content/domain/linked-question.model.js'
-import type { QuestionReference } from '~api/modules/learning-content/domain/question-reference.model.js'
+import type {
+  QuestionReference,
+  ReferenceExcerpt,
+} from '~api/modules/learning-content/domain/question-reference.model.js'
 import type {
   DocumentSection,
   PublishedReferenceDocument,
@@ -50,24 +55,45 @@ export const toDocumentSectionDtos = (
   sections: ReadonlyArray<DocumentSection>,
   addresses: ContentAssetAddresses,
 ): ReadonlyArray<DocumentSectionDto> =>
-  sections.map(section => ({
-    address: section.address,
-    parentAddress: Option.getOrNull(section.parentAddress),
-    title: Option.getOrNull(section.title),
-    marker: Option.getOrNull(section.marker),
-    status: section.status,
-    content: Option.match(section.content, {
-      onNone: () => null,
-      onSome: content => toResolvedRichContentDto(content, addresses),
-    }),
-  }))
+  sections.map(section => toDocumentSectionDto(section, addresses))
+
+const toDocumentSectionDto = (
+  section: DocumentSection,
+  addresses: ContentAssetAddresses,
+): DocumentSectionDto => ({
+  address: section.address,
+  parentAddress: Option.getOrNull(section.parentAddress),
+  title: Option.getOrNull(section.title),
+  marker: Option.getOrNull(section.marker),
+  status: section.status,
+  content: Option.match(section.content, {
+    onNone: () => null,
+    onSome: content => toResolvedRichContentDto(content, addresses),
+  }),
+})
 
 export const questionReferenceContents = (references: ReadonlyArray<QuestionReference>) =>
   references.flatMap(reference =>
-    Option.getOrElse(reference.fragment, () => []).flatMap(section =>
-      Option.toArray(section.content),
-    ),
+    Option.match(reference.excerpt, {
+      onNone: () => [],
+      onSome: ({ items }) =>
+        items.flatMap(item =>
+          item.kind === excerptUnit ? Option.toArray(item.section.content) : [],
+        ),
+    }),
   )
+
+const toReferenceExcerptDto = (
+  excerpt: ReferenceExcerpt,
+  addresses: ContentAssetAddresses,
+): ReferenceExcerptDto => ({
+  items: excerpt.items.map(item =>
+    item.kind === excerptUnit
+      ? { ...item, section: toDocumentSectionDto(item.section, addresses) }
+      : item,
+  ),
+  includesSiblings: excerpt.includesSiblings,
+})
 
 export const toQuestionReferenceDto = (
   reference: QuestionReference,
@@ -83,9 +109,9 @@ export const toQuestionReferenceDto = (
   kind: reference.kind,
   isCritical: reference.isCritical,
   isLinked: reference.isLinked,
-  fragment: Option.match(reference.fragment, {
+  excerpt: Option.match(reference.excerpt, {
     onNone: () => null,
-    onSome: sections => toDocumentSectionDtos(sections, addresses),
+    onSome: excerpt => toReferenceExcerptDto(excerpt, addresses),
   }),
 })
 

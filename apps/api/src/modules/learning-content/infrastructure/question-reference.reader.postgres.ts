@@ -12,8 +12,8 @@ import { Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient, type Statement } from 'effect/sql'
 import { LearningContentReadError } from '~api/modules/learning-content/application/errors.js'
 import { QuestionReferenceReader } from '~api/modules/learning-content/application/question-reference.reader.js'
-import { unitInDocumentOrder } from '~api/modules/learning-content/domain/document-section.rules.js'
 import type { QuestionReference } from '~api/modules/learning-content/domain/question-reference.model.js'
+import { referenceExcerpt } from '~api/modules/learning-content/domain/reference-excerpt.rules.js'
 
 const ReferenceRow = Schema.Struct({
   position: Schema.Int,
@@ -27,7 +27,7 @@ const ReferenceRow = Schema.Struct({
   isLinked: Schema.Boolean,
 })
 
-const FragmentSectionRow = Schema.Struct({
+const ExcerptSectionRow = Schema.Struct({
   referencePosition: Schema.Int,
   address: DocumentSectionAddress,
   parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
@@ -39,15 +39,15 @@ const FragmentSectionRow = Schema.Struct({
 
 const toQuestionReference = (
   { position, ...reference }: typeof ReferenceRow.Type,
-  fragmentSections: ReadonlyArray<typeof FragmentSectionRow.Type>,
+  excerptSections: ReadonlyArray<typeof ExcerptSectionRow.Type>,
 ): QuestionReference => ({
   ...reference,
-  fragment: Option.flatMap(reference.address, address =>
+  excerpt: Option.flatMap(reference.address, address =>
     reference.kind === directBasisReference && reference.isLinked
       ? Option.some(
-          unitInDocumentOrder(
+          referenceExcerpt(
             address,
-            fragmentSections.flatMap(({ referencePosition, ...section }) =>
+            excerptSections.flatMap(({ referencePosition, ...section }) =>
               referencePosition === position ? [section] : [],
             ),
           ),
@@ -76,17 +76,21 @@ export const QuestionReferenceReaderLive = Layer.effect(
             Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ReferenceRow))),
           )
 
-        const fragmentSections =
+        const excerptSections =
           yield* sql`SELECT r.position AS reference_position,s.address,s.parent_address,s.title,s.marker,s.status,s.content
  FROM question_references r JOIN reference_documents d ON d.id=r.document_id
  JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL AND e.availability='full_content'
- JOIN document_section_contents s ON s.edition_id=e.id AND (s.address=r.address OR starts_with(s.address, r.address || '/'))
+ JOIN document_section_contents s ON s.edition_id=e.id AND (s.address=r.address
+   OR starts_with(s.address, r.address || '/')
+   OR starts_with(r.address, s.address || '/')
+   OR (strpos(r.address, '/')>0 AND starts_with(s.address, regexp_replace(r.address, '/[^/]+$', '') || '/'))
+   OR starts_with(r.address, s.parent_address || '/'))
  WHERE ${revision} AND r.kind=${directBasisReference}
  ORDER BY r.position,s.position`.pipe(
-            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(FragmentSectionRow))),
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(ExcerptSectionRow))),
           )
 
-        return references.map(reference => toQuestionReference(reference, fragmentSections))
+        return references.map(reference => toQuestionReference(reference, excerptSections))
       },
       Effect.mapError(cause => new LearningContentReadError({ cause })),
     )

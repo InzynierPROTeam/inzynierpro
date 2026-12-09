@@ -510,16 +510,22 @@ test('an oral session question carries its references, with a unit missing from 
       kind: 'direct_basis',
       isCritical: true,
       isLinked: true,
-      fragment: [
-        {
-          address: 'art:20',
-          parentAddress: null,
-          marker: null,
-          status: 'in_force',
-          title: null,
-          content: { content: paragraphs('Obowiązki projektanta'), assets: [] },
-        },
-      ],
+      excerpt: {
+        items: [
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:20',
+              parentAddress: null,
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Obowiązki projektanta'), assets: [] },
+            },
+          },
+        ],
+        includesSiblings: false,
+      },
     },
     {
       document: { code: statute.code, abbreviation: 'TEST', title: statute.title },
@@ -528,7 +534,7 @@ test('an oral session question carries its references, with a unit missing from 
       kind: 'aid',
       isCritical: false,
       isLinked: false,
-      fragment: null,
+      excerpt: null,
     },
   ])
 })

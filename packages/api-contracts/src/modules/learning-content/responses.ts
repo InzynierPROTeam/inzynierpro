@@ -12,7 +12,11 @@ import { PackageAvailability } from '@inzpro/domain/modules/learning-content/doc
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
+import {
+  excerptOmission,
+  excerptUnit,
+  QuestionReferenceKind,
+} from '@inzpro/domain/modules/learning-content/question-reference'
 import {
   QuestionCount,
   ReferenceDocumentCode,
@@ -115,6 +119,22 @@ export const DocumentPackageCandidatesResponse = Schema.Struct({
   documents: Schema.Array(DocumentPackageCandidate),
 })
 
+export const ReferenceExcerptItem = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal(excerptUnit), section: DocumentSection }),
+  // CONTRACT: Stands for one or more consecutive units of `parentAddress` left out of the excerpt, in their place among its units.
+  Schema.Struct({ kind: Schema.Literal(excerptOmission), parentAddress: DocumentSectionAddress }),
+])
+
+export type ReferenceExcerptItem = typeof ReferenceExcerptItem.Type
+
+export const ReferenceExcerpt = Schema.Struct({
+  // CONTRACT: Document order; the first item is a unit that every other item descends from, and nesting follows each item's parent address.
+  items: Schema.Array(ReferenceExcerptItem),
+  includesSiblings: Schema.Boolean,
+})
+
+export type ReferenceExcerpt = typeof ReferenceExcerpt.Type
+
 export const QuestionReference = Schema.Struct({
   document: Schema.Struct({
     code: ReferenceDocumentCode,
@@ -128,8 +148,8 @@ export const QuestionReference = Schema.Struct({
   isCritical: Schema.Boolean,
   // CONTRACT: False when the document is not on the path, has no published current edition, an address is absent from that edition's full content, or a page cites an edition that is not PDF-only.
   isLinked: Schema.Boolean,
-  // CONTRACT: The referenced unit with its nested units in document order for a linked direct-basis reference to a unit; null for every other reference.
-  fragment: Schema.NullOr(Schema.Array(DocumentSection)),
+  // CONTRACT: Null unless the reference is a linked direct basis citing a unit.
+  excerpt: Schema.NullOr(ReferenceExcerpt),
 })
 
 export type QuestionReference = typeof QuestionReference.Type

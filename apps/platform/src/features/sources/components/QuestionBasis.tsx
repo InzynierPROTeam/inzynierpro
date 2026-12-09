@@ -2,8 +2,8 @@ import type { QuestionReference } from '@inzpro/api-contracts/modules/learning-c
 import type React from 'react'
 import { QuestionSectionItem } from '~platform/components/QuestionSectionItem'
 
-import { DocumentFragmentText } from './DocumentFragmentText'
 import { DocumentReferenceLink } from './DocumentReferenceLink'
+import { ReferenceExcerptText } from './ReferenceExcerptText'
 
 type QuestionBasisProps = { reference: QuestionReference }
 
@@ -17,6 +17,11 @@ export const QuestionBasis: React.FC<QuestionBasisProps> = ({ reference }) => (
     }
   >
     <p className="text-muted-foreground">{reference.document.title}</p>
-    {reference.fragment !== null && <DocumentFragmentText sections={reference.fragment} />}
+    {reference.excerpt !== null && (
+      <ReferenceExcerptText
+        excerpt={reference.excerpt}
+        citedAddress={reference.address}
+      />
+    )}
   </QuestionSectionItem>
 )

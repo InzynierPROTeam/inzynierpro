@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-test('a written session question carries its references resolved against the current editions on the path', async () => {
+test('a written session question carries its references resolved against the current editions on the path, the direct basis as an excerpt of its provision', async () => {
   const visitor = await loginForPreparation(api)
   const fixture = await createStudyFixture(studySessionSpecialization)
 
@@ -60,6 +60,13 @@ test('a written session question carries its references resolved against the cur
         page: null,
         kind: 'direct_basis',
         isCritical: true,
+      },
+      {
+        documentId: statute.id,
+        address: 'art:5/ust:1/pkt:1',
+        page: null,
+        kind: 'direct_basis',
+        isCritical: false,
       },
       { documentId: statute.id, address: 'art:99', page: null, kind: 'aid', isCritical: false },
       { documentId: pdf.id, address: null, page: 2, kind: 'aid', isCritical: false },
@@ -100,24 +107,102 @@ test('a written session question carries its references resolved against the cur
       kind: 'direct_basis',
       isCritical: true,
       isLinked: true,
-      fragment: [
-        {
-          address: 'art:5/ust:1',
-          parentAddress: 'art:5',
-          marker: null,
-          status: 'in_force',
-          title: null,
-          content: { content: paragraphs('Ustęp pierwszy'), assets: [] },
-        },
-        {
-          address: 'art:5/ust:1/pkt:1',
-          parentAddress: 'art:5/ust:1',
-          marker: null,
-          status: 'in_force',
-          title: null,
-          content: { content: paragraphs('Punkt pierwszy'), assets: [] },
-        },
-      ],
+      excerpt: {
+        items: [
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5',
+              parentAddress: null,
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Artykuł piąty'), assets: [] },
+            },
+          },
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5/ust:1',
+              parentAddress: 'art:5',
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Ustęp pierwszy'), assets: [] },
+            },
+          },
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5/ust:1/pkt:1',
+              parentAddress: 'art:5/ust:1',
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Punkt pierwszy'), assets: [] },
+            },
+          },
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5/ust:2',
+              parentAddress: 'art:5',
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Ustęp drugi'), assets: [] },
+            },
+          },
+        ],
+        includesSiblings: true,
+      },
+    },
+    {
+      document: { code: statute.code, abbreviation: 'TEST', title: statute.title },
+      address: 'art:5/ust:1/pkt:1',
+      page: null,
+      kind: 'direct_basis',
+      isCritical: false,
+      isLinked: true,
+      excerpt: {
+        items: [
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5',
+              parentAddress: null,
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Artykuł piąty'), assets: [] },
+            },
+          },
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5/ust:1',
+              parentAddress: 'art:5',
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Ustęp pierwszy'), assets: [] },
+            },
+          },
+          {
+            kind: 'unit',
+            section: {
+              address: 'art:5/ust:1/pkt:1',
+              parentAddress: 'art:5/ust:1',
+              marker: null,
+              status: 'in_force',
+              title: null,
+              content: { content: paragraphs('Punkt pierwszy'), assets: [] },
+            },
+          },
+          { kind: 'omission', parentAddress: 'art:5' },
+        ],
+        includesSiblings: false,
+      },
     },
     {
       document: { code: statute.code, abbreviation: 'TEST', title: statute.title },
@@ -126,7 +211,7 @@ test('a written session question carries its references resolved against the cur
       kind: 'aid',
       isCritical: false,
       isLinked: false,
-      fragment: null,
+      excerpt: null,
     },
     {
       document: { code: pdf.code, abbreviation: 'TEST', title: pdf.title },
@@ -135,7 +220,7 @@ test('a written session question carries its references resolved against the cur
       kind: 'aid',
       isCritical: false,
       isLinked: true,
-      fragment: null,
+      excerpt: null,
     },
     {
       document: { code: offPath.code, abbreviation: 'TEST', title: offPath.title },
@@ -144,7 +229,7 @@ test('a written session question carries its references resolved against the cur
       kind: 'topic',
       isCritical: false,
       isLinked: false,
-      fragment: null,
+      excerpt: null,
     },
     {
       document: { code: statute.code, abbreviation: 'TEST', title: statute.title },
@@ -153,7 +238,7 @@ test('a written session question carries its references resolved against the cur
       kind: 'topic',
       isCritical: false,
       isLinked: true,
-      fragment: null,
+      excerpt: null,
     },
   ]
 

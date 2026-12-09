@@ -92,7 +92,7 @@ const details = Schema.decodeSync(QuestionDetails)({
       kind: 'direct_basis',
       isCritical: true,
       isLinked: true,
-      fragment: null,
+      excerpt: null,
     },
   ],
   isFavorite: false,

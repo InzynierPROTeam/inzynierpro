@@ -87,7 +87,7 @@ const details = Schema.decodeSync(OralQuestionDetails)({
       kind: 'direct_basis',
       isCritical: true,
       isLinked: true,
-      fragment: null,
+      excerpt: null,
     },
   ],
   isFavorite: false,

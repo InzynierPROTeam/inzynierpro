@@ -11,8 +11,8 @@ import {
 } from '@inzpro/ui/components/collapsible'
 import { ChevronDown } from 'lucide-react'
 import type React from 'react'
-import { DocumentFragmentText } from '~platform/features/sources/components/DocumentFragmentText'
 import { DocumentReferenceLink } from '~platform/features/sources/components/DocumentReferenceLink'
+import { ReferenceExcerptText } from '~platform/features/sources/components/ReferenceExcerptText'
 
 type OralAnswerReferencesProps = { references: ReadonlyArray<QuestionReference> }
 
@@ -43,7 +43,12 @@ const OralAnswerBasis: React.FC<OralAnswerReferencesProps> = ({ references }) =>
         >
           <DocumentReferenceLink reference={reference} />
           <p className="text-muted-foreground">{reference.document.title}</p>
-          {reference.fragment !== null && <DocumentFragmentText sections={reference.fragment} />}
+          {reference.excerpt !== null && (
+            <ReferenceExcerptText
+              excerpt={reference.excerpt}
+              citedAddress={reference.address}
+            />
+          )}
         </div>
       ))}
     </OralAnswerReferenceCollapsible>

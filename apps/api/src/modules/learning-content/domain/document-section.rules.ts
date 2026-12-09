@@ -33,16 +33,6 @@ export const inDocumentOrder = (
   return (children.get(null) ?? []).flatMap(unitWithDescendants)
 }
 
-export const unitInDocumentOrder = (
-  address: DocumentSectionAddress,
-  siblingOrderedSections: ReadonlyArray<DocumentSection>,
-): ReadonlyArray<DocumentSection> => {
-  const { unitWithDescendants } = documentTree(siblingOrderedSections)
-  const unit = siblingOrderedSections.find(section => section.address === address)
-
-  return unit === undefined ? [] : unitWithDescendants(unit)
-}
-
 export const withSiblingPositions = <Section extends { readonly parentAddress?: string | null }>(
   sections: ReadonlyArray<Section>,
 ): ReadonlyArray<Section & { readonly position: number }> => {

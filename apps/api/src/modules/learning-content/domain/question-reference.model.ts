@@ -33,7 +33,7 @@ export const QuestionReference = Schema.Struct({
   kind: QuestionReferenceKind,
   isCritical: Schema.Boolean,
   isLinked: Schema.Boolean,
-  fragment: Schema.Option(Schema.Array(DocumentSection)),
+  excerpt: Schema.Option(ReferenceExcerpt),
 })
 
 export type QuestionReference = typeof QuestionReference.Type

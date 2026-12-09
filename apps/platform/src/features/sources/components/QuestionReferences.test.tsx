@@ -63,7 +63,7 @@ const reference = <Fields extends object>(fields: Fields) => ({
   page: null,
   isCritical: false,
   isLinked: true,
-  fragment: null,
+  excerpt: null,
   ...fields,
 })
 
@@ -73,38 +73,131 @@ const references = Schema.decodeSync(Schema.Array(QuestionReference))([
     address: 'art:18/ust:1/pkt:5',
     kind: 'direct_basis',
     isCritical: true,
-    fragment: [
-      {
-        address: 'art:18/ust:1/pkt:5',
-        parentAddress: 'art:18/ust:1',
-        title: null,
-        marker: '5)',
-        status: 'in_force',
-        content: {
-          content: paragraphs('ustanowienie inspektora nadzoru inwestorskiego,'),
-          assets: [],
+    excerpt: {
+      items: [
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:18',
+            parentAddress: null,
+            title: null,
+            marker: 'Art. 18.',
+            status: 'in_force',
+            content: null,
+          },
         },
-      },
-      {
-        address: 'art:18/ust:1/pkt:5/lit:a',
-        parentAddress: 'art:18/ust:1/pkt:5',
-        title: null,
-        marker: 'a)',
-        status: 'in_force',
-        content: { content: paragraphs('jeżeli jest on wymagany,'), assets: [] },
-      },
-      {
-        address: 'art:18/ust:1/pkt:5/txt:1',
-        parentAddress: 'art:18/ust:1/pkt:5',
-        title: null,
-        marker: null,
-        status: 'in_force',
-        content: {
-          content: paragraphs('– przez osoby o odpowiednich kwalifikacjach.'),
-          assets: [],
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:18/ust:1',
+            parentAddress: 'art:18',
+            title: null,
+            marker: '1.',
+            status: 'in_force',
+            content: {
+              content: paragraphs('Do obowiązków inwestora należy zapewnienie:'),
+              assets: [],
+            },
+          },
         },
-      },
-    ],
+        { kind: 'omission', parentAddress: 'art:18/ust:1' },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:18/ust:1/pkt:5',
+            parentAddress: 'art:18/ust:1',
+            title: null,
+            marker: '5)',
+            status: 'in_force',
+            content: {
+              content: paragraphs('ustanowienie inspektora nadzoru inwestorskiego,'),
+              assets: [],
+            },
+          },
+        },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:18/ust:1/pkt:5/lit:a',
+            parentAddress: 'art:18/ust:1/pkt:5',
+            title: null,
+            marker: 'a)',
+            status: 'in_force',
+            content: { content: paragraphs('jeżeli jest on wymagany,'), assets: [] },
+          },
+        },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:18/ust:1/txt:1',
+            parentAddress: 'art:18/ust:1',
+            title: null,
+            marker: null,
+            status: 'in_force',
+            content: {
+              content: paragraphs('– przez osoby o odpowiednich kwalifikacjach.'),
+              assets: [],
+            },
+          },
+        },
+        { kind: 'omission', parentAddress: 'art:18' },
+      ],
+      includesSiblings: false,
+    },
+  }),
+  reference({
+    document: buildingLaw,
+    address: 'art:20/ust:1/pkt:2',
+    kind: 'direct_basis',
+    excerpt: {
+      items: [
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:20',
+            parentAddress: null,
+            title: null,
+            marker: 'Art. 20.',
+            status: 'in_force',
+            content: null,
+          },
+        },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:20/ust:1',
+            parentAddress: 'art:20',
+            title: null,
+            marker: '1.',
+            status: 'in_force',
+            content: { content: paragraphs('Do obowiązków projektanta należy:'), assets: [] },
+          },
+        },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:20/ust:1/pkt:1',
+            parentAddress: 'art:20/ust:1',
+            title: null,
+            marker: '1)',
+            status: 'in_force',
+            content: { content: paragraphs('opracowanie projektu budowlanego;'), assets: [] },
+          },
+        },
+        {
+          kind: 'unit',
+          section: {
+            address: 'art:20/ust:1/pkt:2',
+            parentAddress: 'art:20/ust:1',
+            title: null,
+            marker: '2)',
+            status: 'in_force',
+            content: { content: paragraphs('uzyskanie wymaganych opinii;'), assets: [] },
+          },
+        },
+      ],
+      includesSiblings: true,
+    },
   }),
   reference({
     document: buildingLaw,
@@ -165,7 +258,7 @@ const section = (title: string) =>
 
 const items = (title: string) => [...(section(title)?.querySelectorAll('li') ?? [])]
 
-test('each basis shows its linked label, the document title and the fragment text', async () => {
+test('each basis shows its linked label, the document title and the excerpt of its provision with omissions marked', async () => {
   await renderReferences()
 
   const linked = section('Podstawa: PB art. 18 ust. 1 pkt 5')
@@ -174,7 +267,7 @@ test('each basis shows its linked label, the document title and the fragment tex
     '/zrodla/prawo-budowlane?jednostka=art%3A18%2Fust%3A1%2Fpkt%3A5',
   )
   expect(linked?.textContent).toBe(
-    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane5)ustanowienie inspektora nadzoru inwestorskiego,a)jeżeli jest on wymagany,– przez osoby o odpowiednich kwalifikacjach.',
+    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlaneArt. 18.1.Do obowiązków inwestora należy zapewnienie:[…]Pominięty fragment przepisu5)ustanowienie inspektora nadzoru inwestorskiego,a)jeżeli jest on wymagany,– przez osoby o odpowiednich kwalifikacjach.[…]Pominięty fragment przepisu',
   )
 
   const missing = section('Podstawa: PB art. 82 ust. 3')
@@ -183,6 +276,19 @@ test('each basis shows its linked label, the document title and the fragment tex
   expect(missing?.textContent).toBe(
     'Podstawa: PB art. 82 ust. 3Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane',
   )
+})
+
+test('a basis shown among its siblings is emphasised, the siblings are not', async () => {
+  await renderReferences()
+
+  const basis = section('Podstawa: PB art. 20 ust. 1 pkt 2')
+
+  const unitText = (text: string) =>
+    [...(basis?.querySelectorAll('p') ?? [])].find(paragraph => paragraph.textContent === text)
+
+  expect(unitText('uzyskanie wymaganych opinii;')?.closest('.font-semibold')).not.toBeNull()
+  expect(unitText('opracowanie projektu budowlanego;')?.closest('.font-semibold')).toBeNull()
+  expect(unitText('Do obowiązków projektanta należy:')?.closest('.font-semibold')).toBeNull()
 })
 
 test('aids and topical references are listed apart and link to the reader where they resolve', async () => {
