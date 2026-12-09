@@ -84,12 +84,16 @@ const sections = [
     address: 'rozdz:2',
     parentAddress: null,
     title: 'Uczestnicy procesu budowlanego',
+    marker: 'Rozdział 2',
+    status: 'in_force',
     content: null,
   },
   {
     address: 'art:17',
     parentAddress: 'rozdz:2',
     title: null,
+    marker: 'Art. 17.',
+    status: 'in_force',
     content: {
       content: {
         version: 1,

@@ -78,6 +78,8 @@ const references = Schema.decodeSync(Schema.Array(QuestionReference))([
         address: 'art:18/ust:1/pkt:5',
         parentAddress: 'art:18/ust:1',
         title: null,
+        marker: '5)',
+        status: 'in_force',
         content: {
           content: paragraphs('ustanowienie inspektora nadzoru inwestorskiego,'),
           assets: [],
@@ -87,7 +89,20 @@ const references = Schema.decodeSync(Schema.Array(QuestionReference))([
         address: 'art:18/ust:1/pkt:5/lit:a',
         parentAddress: 'art:18/ust:1/pkt:5',
         title: null,
-        content: { content: paragraphs('jeżeli jest on wymagany.'), assets: [] },
+        marker: 'a)',
+        status: 'in_force',
+        content: { content: paragraphs('jeżeli jest on wymagany,'), assets: [] },
+      },
+      {
+        address: 'art:18/ust:1/pkt:5/txt:1',
+        parentAddress: 'art:18/ust:1/pkt:5',
+        title: null,
+        marker: null,
+        status: 'in_force',
+        content: {
+          content: paragraphs('– przez osoby o odpowiednich kwalifikacjach.'),
+          assets: [],
+        },
       },
     ],
   }),
@@ -159,7 +174,7 @@ test('each basis shows its linked label, the document title and the fragment tex
     '/zrodla/prawo-budowlane?jednostka=art%3A18%2Fust%3A1%2Fpkt%3A5',
   )
   expect(linked?.textContent).toBe(
-    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlaneart. 18 ust. 1 pkt 5ustanowienie inspektora nadzoru inwestorskiego,lit. ajeżeli jest on wymagany.',
+    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlaneart. 18 ust. 1 pkt 5ustanowienie inspektora nadzoru inwestorskiego,a)jeżeli jest on wymagany,– przez osoby o odpowiednich kwalifikacjach.',
   )
 
   const missing = section('Podstawa: PB art. 82 ust. 3')

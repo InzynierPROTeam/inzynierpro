@@ -38,7 +38,7 @@ test('a structured statute opens with its table of contents, links to a provisio
     outline.getByRole('link', { name: /Prawa i obowiązki uczestników procesu budowlanego/ }),
   ).toBeVisible()
 
-  await outline.getByRole('link', { name: 'art. 17', exact: true }).click()
+  await outline.getByRole('link', { name: 'Art. 17.', exact: true }).click()
   await expect(page).toHaveURL(/jednostka=art%3A17$/)
   const unit = page.locator('[data-highlighted="true"]')
   await expect(unit).toContainText('inspektor nadzoru inwestorskiego')
@@ -53,13 +53,32 @@ test('a structured statute opens with its table of contents, links to a provisio
   await expect(alertsOn(page)).toContainText('W tym wydaniu nie ma jednostki art. 999.')
 })
 
-test('a regulation shows its table and the stored diagram', async ({ onboarded: { page } }) => {
+test('a regulation shows its table with merged header cells and the note under it', async ({
+  onboarded: { page },
+}) => {
   await page.goto('/zrodla/warunki-techniczne?jednostka=par%3A68%2Fust%3A1')
 
   const unit = page.locator('[data-highlighted="true"]')
-  await expect(unit.getByRole('cell', { name: 'Mieszkalne jednorodzinne' })).toBeVisible()
   await expect(
-    unit.getByRole('img', { name: 'Przekrój biegu schodów z zaznaczoną wysokością stopnia' }),
+    unit.getByRole('columnheader', { name: 'Minimalna szerokość użytkowa (m)' }),
+  ).toHaveAttribute('colspan', '2')
+  await expect(
+    unit.getByRole('cell', { name: /^Budynki mieszkalne jednorodzinne i w zabudowie zagrodowej/ }),
+  ).toBeVisible()
+  await expect(unit.getByText(/W przypadku tych budynków szerokość użytkową biegu/)).toBeVisible()
+})
+
+test('a statute prints the markers of its source and the text that closes a list of points', async ({
+  onboarded: { page },
+}) => {
+  await page.goto('/zrodla/prawo-budowlane?jednostka=art%3A18')
+
+  const article = page.locator('[data-highlighted="true"]')
+  await expect(article.getByRole('heading', { name: 'Art. 18.' })).toBeVisible()
+  await expect(article.getByText('1.', { exact: true })).toBeVisible()
+  await expect(article.getByText('5)', { exact: true })).toBeVisible()
+  await expect(
+    article.getByText('– przez osoby o odpowiednich kwalifikacjach zawodowych.'),
   ).toBeVisible()
 })
 
@@ -161,7 +180,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
 
   await page
     .getByRole('navigation', { name: 'Spis treści' })
-    .getByRole('link', { name: 'art. 54', exact: true })
+    .getByRole('link', { name: 'Art. 54.', exact: true })
     .click()
   await expect(page).toHaveURL(/jednostka=art%3A54$/)
   await expect(page.locator('[data-highlighted="true"]')).toHaveAttribute('id', 'jednostka-art:54')

@@ -4,11 +4,9 @@ import type {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import {
   type DocumentSectionAddress,
-  documentSectionLabel,
-  documentUnitLabel,
+  isDocumentDivision,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { documentQuestionCountsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
-import { RichText } from '@inzpro/ui/components/rich-text'
 import { useQuery } from '@tanstack/react-query'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
@@ -16,7 +14,14 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useScrollToUnit } from '../hooks/useScrollToUnit'
-import { isOutlineUnit, referenceDocumentRouteApi, sectionAnchor, type SectionTree } from '../utils'
+import {
+  isNumberedUnit,
+  isOutlineUnit,
+  referenceDocumentRouteApi,
+  sectionAnchor,
+  type SectionTree,
+} from '../utils'
+import { UnitContent, UnitMarker, UnitRow } from './DocumentUnitParts'
 import { UnitLinkedQuestions } from './UnitLinkedQuestions'
 
 type QuestionCounts = ReadonlyMap<DocumentSectionAddress, DocumentUnitQuestionCount>
@@ -53,6 +58,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
           section={section}
           tree={tree}
           questionCounts={questionCounts}
+          depth={0}
         />
       ))}
     </article>
@@ -63,14 +69,23 @@ type DocumentUnitProps = {
   section: DocumentSection
   tree: SectionTree
   questionCounts: QuestionCounts
+  depth: number
 }
 
-const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCounts }) => {
+const headingTags = ['h2', 'h3', 'h4'] as const
+
+const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCounts, depth }) => {
   const { jednostka } = referenceDocumentRouteApi.useSearch()
+
+  if (!isNumberedUnit(section)) {
+    return <UnitContent section={section} />
+  }
+
   const outline = isOutlineUnit(section)
+  const division = isDocumentDivision(section.address)
   const children = tree.get(section.address) ?? []
   const linkedQuestions = questionCounts.get(section.address)
-  const Heading = section.parentAddress === null ? 'h2' : 'h3'
+  const Heading = headingTags[Math.min(depth, headingTags.length - 1)] ?? 'h4'
 
   return (
     <div
@@ -79,38 +94,31 @@ const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCoun
       data-highlighted={section.address === jednostka}
       className="ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 flex scroll-mt-32 flex-col gap-3 rounded-md outline-none data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4"
     >
-      {outline && (
-        <Heading className="text-lg font-semibold">
-          {documentSectionLabel(section.address)}
-          {section.title !== null && (
-            <span className="text-muted-foreground block text-base font-medium">
-              {section.title}
-            </span>
-          )}
-        </Heading>
-      )}
-      {(!outline || section.content !== null) && (
-        <div className="flex gap-2">
-          {!outline && (
-            <span className="shrink-0 font-semibold">{documentUnitLabel(section.address)}</span>
-          )}
-          {section.content !== null && (
-            <RichText
-              content={section.content.content}
-              assets={section.content.assets}
-            />
-          )}
-        </div>
+      {outline ? (
+        <>
+          <Heading className="text-lg font-semibold">
+            <UnitMarker section={section} />
+            {section.title !== null && (
+              <span className="text-muted-foreground block text-base font-medium">
+                {section.title}
+              </span>
+            )}
+          </Heading>
+          <UnitContent section={section} />
+        </>
+      ) : (
+        <UnitRow section={section} />
       )}
       {linkedQuestions !== undefined && <UnitLinkedQuestions unit={linkedQuestions} />}
       {children.length > 0 && (
-        <div className={cx('flex flex-col', outline ? 'gap-6' : 'gap-3 pl-4')}>
+        <div className={cx('flex flex-col', division ? 'gap-6' : 'gap-3', !outline && 'ps-6')}>
           {children.map(child => (
             <DocumentUnit
               key={child.address}
               section={child}
               tree={tree}
               questionCounts={questionCounts}
+              depth={depth + 1}
             />
           ))}
         </div>

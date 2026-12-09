@@ -88,25 +88,88 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
     address: 'rozdz:2',
     parentAddress: null,
     title: 'Uczestnicy procesu budowlanego',
+    marker: 'Rozdział 2',
+    status: 'in_force',
     content: null,
   },
   {
     address: 'art:17',
     parentAddress: 'rozdz:2',
     title: null,
+    marker: 'Art. 17.',
+    status: 'in_force',
     content: text('Uczestnikami procesu budowlanego są:'),
   },
-  { address: 'art:17/pkt:1', parentAddress: 'art:17', title: null, content: text('inwestor;') },
+  {
+    address: 'art:17/pkt:1',
+    parentAddress: 'art:17',
+    title: null,
+    marker: '1)',
+    status: 'in_force',
+    content: text('inwestor;'),
+  },
   {
     address: 'art:17/pkt:2',
     parentAddress: 'art:17',
     title: null,
+    marker: '2)',
+    status: 'in_force',
     content: text('inspektor nadzoru inwestorskiego;'),
+  },
+  {
+    address: 'art:18',
+    parentAddress: 'rozdz:2',
+    title: null,
+    marker: 'Art. 18.',
+    status: 'in_force',
+    content: null,
+  },
+  {
+    address: 'art:18/ust:1',
+    parentAddress: 'art:18',
+    title: null,
+    marker: '1.',
+    status: 'in_force',
+    content: text('Do obowiązków inwestora należy zapewnienie:'),
+  },
+  {
+    address: 'art:18/ust:1/pkt:1',
+    parentAddress: 'art:18/ust:1',
+    title: null,
+    marker: '1)',
+    status: 'in_force',
+    content: text('opracowania projektu,'),
+  },
+  {
+    address: 'art:18/ust:1/txt:1',
+    parentAddress: 'art:18/ust:1',
+    title: null,
+    marker: null,
+    status: 'in_force',
+    content: text('– przez osoby o odpowiednich kwalifikacjach zawodowych.'),
+  },
+  {
+    address: 'art:18/ust:2',
+    parentAddress: 'art:18',
+    title: null,
+    marker: '2.',
+    status: 'repealed',
+    content: text('(uchylony)'),
+  },
+  {
+    address: 'art:29a',
+    parentAddress: 'rozdz:2',
+    title: null,
+    marker: 'Art. 29a.',
+    status: 'in_force',
+    content: text('Treść artykułu z indeksem.'),
   },
   {
     address: 'par:68',
     parentAddress: null,
     title: null,
+    marker: '§ 68.',
+    status: 'in_force',
     content: {
       content: {
         version: 1,
@@ -207,19 +270,21 @@ test('the reader shows a table of contents tree and the full text with an anchor
   const chapter = outline?.querySelector(':scope > ul > li')
 
   expect(chapter?.querySelector(':scope > a')?.textContent).toBe(
-    'rozdz. 2 Uczestnicy procesu budowlanego',
+    'Rozdział 2 Uczestnicy procesu budowlanego',
   )
   expect(chapter?.querySelector(':scope > ul > li > a')?.getAttribute('href')).toBe(
     '/zrodla/prawo-budowlane?jednostka=art%3A17',
   )
   expect([...(outline?.querySelectorAll('a') ?? [])].map(link => link.textContent)).toEqual([
-    'rozdz. 2 Uczestnicy procesu budowlanego',
-    'art. 17',
-    '§ 68',
+    'Rozdział 2 Uczestnicy procesu budowlanego',
+    'Art. 17.',
+    'Art. 18.',
+    'Art. 29a.',
+    '§ 68.',
   ])
 
   expect(unit('art:17/pkt:2')?.textContent).toBe(
-    'pkt 2inspektor nadzoru inwestorskiego;Pytania na Twojej ścieżce (3): art. 17 pkt 2',
+    '2)inspektor nadzoru inwestorskiego;Pytania na Twojej ścieżce (3): art. 17 pkt 2',
   )
   expect(unit('art:17')?.contains(unit('art:17/pkt:1'))).toBe(true)
   expect(unit('par:68')?.querySelector('th')?.textContent).toBe('Budynek')
@@ -228,6 +293,37 @@ test('the reader shows a table of contents tree and the full text with an anchor
     'https://files.example/stairs.png',
   )
   expect(highlighted()).toEqual([])
+})
+
+test('units print the markers of the source, with unnumbered text after the points it closes', async () => {
+  await renderContent()
+
+  expect(unit('art:18/ust:1')?.textContent).toBe(
+    '1.Do obowiązków inwestora należy zapewnienie:1)opracowania projektu,– przez osoby o odpowiednich kwalifikacjach zawodowych.',
+  )
+  expect(unit('art:18/ust:1/txt:1')).toBeNull()
+
+  const closing = unit('art:18/ust:1/pkt:1')?.parentElement?.lastElementChild
+
+  expect(closing?.textContent).toBe('– przez osoby o odpowiednich kwalifikacjach zawodowych.')
+  expect(closing?.querySelector('span')).toBeNull()
+})
+
+test('a repealed unit keeps its marker and reads muted', async () => {
+  await renderContent()
+
+  expect(unit('art:18/ust:2')?.textContent).toBe('2.(uchylony)')
+  expect(unit('art:18/ust:2')?.querySelector('[data-status="repealed"]')).not.toBeNull()
+  expect(unit('art:18/ust:1')?.querySelector('[data-status="repealed"]')).toBeNull()
+})
+
+test('a letter index in a marker is raised', async () => {
+  await renderContent()
+
+  const heading = unit('art:29a')?.querySelector('h3')
+
+  expect(heading?.textContent).toBe('Art. 29a.')
+  expect(heading?.querySelector('sup')?.textContent).toBe('a')
 })
 
 test('a fragment link scrolls to its unit and highlights it', async () => {

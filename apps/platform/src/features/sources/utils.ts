@@ -10,11 +10,12 @@ import {
 import {
   type DocumentSectionAddress,
   documentSectionLabel,
-  enclosingUnitAddress,
+  documentUnitLabel,
+  isCitableDocumentSection,
+  isDocumentOutlineSection,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentKind } from '@inzpro/domain/modules/learning-content/reference-document'
 import { getRouteApi } from '@tanstack/react-router'
-import { Option } from 'effect'
 
 export const referenceDocumentRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/zrodla/$code',
@@ -44,8 +45,35 @@ export const textKindLabel = (textKind: EditionTextKind) => textKindLabels[textK
 
 export const sectionAnchor = (address: DocumentSectionAddress) => `jednostka-${address}`
 
-export const isOutlineUnit = (section: DocumentSection) =>
-  Option.isNone(enclosingUnitAddress(section.address))
+export const isOutlineUnit = (section: DocumentSection) => isDocumentOutlineSection(section.address)
+
+export const isNumberedUnit = (section: DocumentSection) =>
+  isCitableDocumentSection(section.address)
+
+export const unitMarker = (section: DocumentSection) =>
+  section.marker ?? documentUnitLabel(section.address)
+
+const unitDesignation = (address: DocumentSectionAddress) =>
+  address.split('/').at(-1)?.split(':')[1] ?? ''
+
+export const markerParts = (section: DocumentSection) => {
+  const marker = unitMarker(section)
+  const designation = unitDesignation(section.address)
+  const index = /^[1-9][0-9]*([a-z]{1,3})$/.exec(designation)?.[1]
+  const start = marker.indexOf(designation)
+
+  if (index === undefined || start === -1) {
+    return { before: marker, index: null, after: '' }
+  }
+
+  const indexStart = start + designation.length - index.length
+
+  return {
+    before: marker.slice(0, indexStart),
+    index,
+    after: marker.slice(indexStart + index.length),
+  }
+}
 
 export type SectionTree = ReadonlyMap<DocumentSectionAddress | null, ReadonlyArray<DocumentSection>>
 

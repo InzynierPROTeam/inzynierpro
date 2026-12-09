@@ -1,10 +1,9 @@
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { documentSectionLabel } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
-import { isOutlineUnit, type SectionTree } from '../utils'
+import { isOutlineUnit, type SectionTree, unitMarker } from '../utils'
 
 type DocumentOutlineProps = { tree: SectionTree }
 
@@ -41,7 +40,7 @@ const OutlineList: React.FC<OutlineListProps> = ({ tree, parent }) => {
             resetScroll={false}
             className="hover:text-primary block rounded-sm py-0.5"
           >
-            <span className="font-medium">{documentSectionLabel(section.address)}</span>
+            <span className="font-medium">{unitMarker(section)}</span>
             {section.title !== null && (
               <span className="text-muted-foreground"> {section.title}</span>
             )}
