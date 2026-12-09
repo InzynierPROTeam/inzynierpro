@@ -1,9 +1,7 @@
 import { Authentication } from '@inzpro/api-contracts/middleware/authentication/api'
-import {
-  CurrentUser,
-  SessionUser,
-} from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import { Auth } from '@inzpro/auth'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { Cookies, HttpEffect, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -30,19 +28,18 @@ export const readSession = (auth: Auth['Service']) =>
       ),
     )
 
-    const user =
-      session === null
-        ? Option.none()
-        : yield* Schema.decodeEffect(SessionUser)({
-            ...session.user,
-            image: session.user.image ?? null,
-          }).pipe(Effect.asSome)
-
-    if (Option.isSome(user)) {
-      yield* Effect.annotateCurrentSpan('user.id', user.value.id)
+    if (session === null) {
+      return Option.none()
     }
 
-    return user
+    const identity = yield* Schema.decodeEffect(CurrentSessionResponse)({
+      sessionId: session.session.id,
+      user: { ...session.user, image: session.user.image ?? null },
+    })
+
+    yield* Effect.annotateCurrentSpan('user.id', identity.user.id)
+
+    return Option.some(identity)
   })
 
 export const AuthenticationLive = Layer.effect(
@@ -52,13 +49,13 @@ export const AuthenticationLive = Layer.effect(
 
     return Authentication.of(httpEffect =>
       Effect.gen(function* () {
-        const user = yield* readSession(auth).pipe(Effect.mapError(() => unauthenticated))
+        const session = yield* readSession(auth).pipe(Effect.mapError(() => unauthenticated))
 
-        if (Option.isNone(user)) {
+        if (Option.isNone(session)) {
           return yield* unauthenticated
         }
 
-        return yield* Effect.provideService(httpEffect, CurrentUser, user.value)
+        return yield* Effect.provideService(httpEffect, CurrentUser, session.value.user)
       }),
     )
   }),

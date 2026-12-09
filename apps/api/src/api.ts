@@ -12,7 +12,7 @@ import {
   ExamCalendarRequestServices,
 } from '~api/modules/exam-calendar/http/handlers.js'
 import { HealthLive, HealthRequestServices } from '~api/modules/health/http/handlers.js'
-import { IdentityLive } from '~api/modules/identity/http/handlers.js'
+import { IdentityLive, IdentityRequestServices } from '~api/modules/identity/http/handlers.js'
 import { SourcesLive, SourcesRequestServices } from '~api/modules/learning-content/http/handlers.js'
 import {
   LearningXpLive,
@@ -78,6 +78,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
   HttpRouter.provideRequest(
     Layer.mergeAll(
       HealthRequestServices,
+      IdentityRequestServices,
       PreparationRequestServices,
       StudyRequestServices,
       OralStudyRequestServices,

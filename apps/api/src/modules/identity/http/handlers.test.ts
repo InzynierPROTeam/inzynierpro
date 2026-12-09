@@ -1,5 +1,8 @@
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
-import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
+import {
+  CurrentSessionResponse,
+  LoginSessionsResponse,
+} from '@inzpro/api-contracts/modules/identity/responses'
 import { failingAdapter } from '@opencoredev/email-sdk/testing'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
@@ -165,6 +168,94 @@ describe('signing out', () => {
     await api.redis.del(token)
 
     expect(await (await replay.session()).json()).toBeNull()
+  })
+})
+
+describe('managing login sessions', () => {
+  const decodePage = Schema.decodeUnknownSync(Schema.toCodecJson(LoginSessionsResponse))
+  const decodeCurrentSession = Schema.decodeUnknownSync(CurrentSessionResponse)
+  const sessionsUrl = () => new URL('/api/v1/identity/sessions', api.baseUrl)
+
+  test('requires a valid session to read login devices', async () => {
+    const response = await api.visitor().jar.fetch(sessionsUrl())
+
+    expect(response.status).toBe(401)
+  })
+
+  test('pages through only the account’s devices with tokens for revocation', async () => {
+    const { visitor, email, token } = await signedInVisitor('session-list')
+    const otherDevice = api.visitor({ 'user-agent': 'Second device test browser' })
+    await otherDevice.sendCode(email)
+    expect((await otherDevice.signIn(email, lastCodeFor(email))).error).toBeNull()
+    await signedInVisitor('unrelated-session')
+
+    const firstUrl = sessionsUrl()
+    firstUrl.searchParams.set('limit', '1')
+    const response = await visitor.jar.fetch(firstUrl)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    const first = decodePage(await response.json())
+    expect(first.data).toMatchObject([{ userAgent: 'Second device test browser' }])
+    const cursor = first.meta.nextCursor
+    expect(first.meta.hasMore).toBe(true)
+
+    if (cursor === undefined) {
+      throw new Error('Expected a cursor for the second session')
+    }
+
+    firstUrl.searchParams.set('cursor', cursor)
+    const second = decodePage(await (await visitor.jar.fetch(firstUrl)).json())
+
+    const { sessionId } = decodeCurrentSession(await (await visitor.session()).json())
+
+    expect(second.data).toMatchObject([{ id: sessionId, token }])
+    expect(second.meta.hasMore).toBe(false)
+    expect(second.data[0]?.id).not.toBe(first.data[0]?.id)
+  })
+
+  test('revokes only another device belonging to the caller, then can sign out everywhere', async () => {
+    const { visitor, email } = await signedInVisitor('session-revocation')
+    const revoked = api.visitor({ 'user-agent': 'Device to revoke' })
+    const retained = api.visitor({ 'user-agent': 'Device to keep' })
+
+    for (const device of [revoked, retained]) {
+      await device.sendCode(email)
+      expect((await device.signIn(email, lastCodeFor(email))).error).toBeNull()
+    }
+
+    const { visitor: stranger } = await signedInVisitor('foreign-session')
+
+    const list = async (device: typeof visitor) =>
+      decodePage(await (await device.jar.fetch(sessionsUrl())).json())
+
+    const { data } = await list(visitor)
+    const other = data.find(session => session.userAgent === 'Device to revoke')
+
+    if (other === undefined) {
+      throw new Error('Expected the other device in the login sessions list')
+    }
+
+    const response = await visitor.jar.fetch(new URL('/api/v1/auth/revoke-session', api.baseUrl), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token: other.token }),
+    })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ status: true })
+    expect(await (await revoked.session()).json()).toBeNull()
+    expect((await list(visitor)).data.map(session => session.id)).not.toContain(other.id)
+    expect(await (await retained.session()).json()).not.toBeNull()
+
+    const all = await visitor.jar.fetch(new URL('/api/v1/auth/revoke-sessions', api.baseUrl), {
+      method: 'POST',
+    })
+
+    expect(all.status).toBe(200)
+    expect(visitor.jar.cookies.has(sessionCookie)).toBe(false)
+    expect(await (await retained.session()).json()).toBeNull()
+    expect(await (await stranger.session()).json()).not.toBeNull()
   })
 })
 

@@ -4,7 +4,7 @@ How `apps/platform` signs users in, guards routes, keeps the selected assignment
 
 ## Authentication and guards
 
-The guards and public onboarding share the TanStack Query entry for `GET /api/v1/identity/session`. The endpoint returns the current user or `200 null` for a guest. Client navigation reuses a fresh guest result. Successful e-mail sign-in removes the session entry before navigation.
+The guards and public onboarding share the TanStack Query entry for `GET /api/v1/identity/session`. The endpoint returns the current session ID and user or `200 null` for a guest. Client navigation reuses a fresh guest result. Successful e-mail sign-in removes the session entry before navigation.
 
 | Route group         | Guards                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
