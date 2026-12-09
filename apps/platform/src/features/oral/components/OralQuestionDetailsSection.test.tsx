@@ -92,6 +92,14 @@ const details = Schema.decodeSync(OralQuestionDetails)({
   ],
   isFavorite: false,
   note: null,
+  learning: {
+    hardCount: 0,
+    mediumCount: 0,
+    easyCount: 0,
+    lastSelfAssessment: null,
+    hasEarlierAttempts: false,
+    reviewAvailableAt: null,
+  },
   myChamberSourceKinds: [],
 })
 
@@ -226,4 +234,30 @@ test('an oral note is saved from the question details', async () => {
       body: { text: 'Inwestor ustanawia inspektora.' },
     },
   ])
+})
+
+test('question details show the distribution and most recent oral self-assessment', async () => {
+  await renderDetails({
+    ...details,
+    learning: Schema.decodeSync(OralQuestionDetails.fields.learning)({
+      hardCount: 3,
+      mediumCount: 2,
+      easyCount: 3,
+      hasEarlierAttempts: false,
+      lastSelfAssessment: { answeredAt: '2026-07-14T08:00:00.000Z', rating: 'hard' },
+      reviewAvailableAt: '2099-08-01T10:00:00.000Z',
+    }),
+  })
+
+  expect(container.textContent).toContain('3 trudne · 2 średnie · 3 łatwe')
+  expect(container.textContent).toContain('Trudne ·')
+  expect(container.querySelector('time[datetime="2099-08-01T10:00:00.000Z"]')?.textContent).toBe(
+    '1 sierpnia 2099',
+  )
+})
+
+test('question details distinguish attempts on earlier substantive revisions', async () => {
+  await renderDetails({ ...details, learning: { ...details.learning, hasEarlierAttempts: true } })
+
+  expect(container.textContent).toContain('Brak prób dla tej wersji')
 })

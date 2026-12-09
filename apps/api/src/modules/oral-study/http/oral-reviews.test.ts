@@ -1,5 +1,6 @@
 import {
   OralReviewPreview,
+  OralQuestionDetails,
   OralStudySession,
   OralSessionQuestion,
   OralMaterialsResponse,
@@ -268,6 +269,23 @@ test('review selection excludes withdrawn and replaced substantive content, pins
   const cosmetic = await publishFixtureOralRevision(current.id, cosmeticChange)
   await publishFixtureOralRevision(replaced.id)
   await withdrawFixtureOralRevision(withdrawn.revisionId)
+  expect(
+    (await learner.read(OralQuestionDetails, `/questions/${current.id}`)).learning,
+  ).toMatchObject({
+    hardCount: 1,
+    mediumCount: 0,
+    easyCount: 0,
+    hasEarlierAttempts: false,
+    lastSelfAssessment: { answeredAt: '2026-11-10T12:00:00.000Z', rating: 'hard' },
+  })
+  expect((await learner.read(OralQuestionDetails, `/questions/${replaced.id}`)).learning).toEqual({
+    hardCount: 0,
+    mediumCount: 0,
+    easyCount: 0,
+    hasEarlierAttempts: true,
+    lastSelfAssessment: null,
+    reviewAvailableAt: null,
+  })
   expect(await learner.read(OralReviewPreview, '/review-preview')).toMatchObject({
     dueQuestionCount: 1,
     settings: { defaultQuestionCount: 1, maximumQuestionCount: 1 },

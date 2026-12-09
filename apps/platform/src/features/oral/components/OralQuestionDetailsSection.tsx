@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Schema } from 'effect'
-import { Flag } from 'lucide-react'
+import { Flag, ListChecks } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import {
@@ -19,11 +19,17 @@ import {
 import { QuestionFavoriteButton } from '~platform/features/favorites/components/QuestionFavoriteButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { MyChamberSourceBadge } from '~platform/features/oralChamber/components/MyChamberSourceBadge'
+import { selfAssessmentLevels } from '~platform/features/oralSession/utils'
 import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/components/QuestionDetailsNoteDialog'
 import {
   QuestionDetailsHeader,
   QuestionDetailsHeaderSkeleton,
 } from '~platform/features/sources/components/QuestionDetailsHeader'
+import {
+  QuestionLearningCard,
+  QuestionLearningCardSkeleton,
+  QuestionLearningMetric,
+} from '~platform/features/sources/components/QuestionLearningCard'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { QuestionUnavailable } from '~platform/features/sources/components/QuestionUnavailable'
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
@@ -90,10 +96,40 @@ const OralQuestionDetailsContent = () => {
               />
             </CardContent>
           </Card>
+          <OralQuestionLearning learning={details.learning} />
           <QuestionReferences references={details.references} />
         </article>
       )}
     </SuspenseQuery>
+  )
+}
+
+type OralQuestionLearningProps = { learning: OralQuestionDetails['learning'] }
+
+const OralQuestionLearning = ({ learning }: OralQuestionLearningProps) => {
+  const { hardCount, mediumCount, easyCount, lastSelfAssessment } = learning
+
+  return (
+    <QuestionLearningCard
+      hasEarlierAttempts={learning.hasEarlierAttempts}
+      reviewAvailableAt={learning.reviewAvailableAt}
+      stats={
+        <QuestionLearningMetric
+          icon={<ListChecks />}
+          label="Samooceny"
+        >
+          {hardCount} trudne · {mediumCount} średnie · {easyCount} łatwe
+        </QuestionLearningMetric>
+      }
+      lastAttempt={
+        lastSelfAssessment === null
+          ? null
+          : {
+              answeredAt: lastSelfAssessment.answeredAt,
+              result: selfAssessmentLevels[lastSelfAssessment.rating].label,
+            }
+      }
+    />
   )
 }
 
@@ -161,5 +197,6 @@ const OralQuestionDetailsSkeleton = () => (
         />
       </CardContent>
     </Card>
+    <QuestionLearningCardSkeleton />
   </div>
 )

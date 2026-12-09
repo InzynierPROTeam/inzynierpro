@@ -320,6 +320,14 @@ test('an oral question details reads through the oral questions group, so a mark
           references: [],
           isFavorite: false,
           note: null,
+          learning: {
+            hardCount: 0,
+            mediumCount: 0,
+            easyCount: 0,
+            lastSelfAssessment: null,
+            hasEarlierAttempts: false,
+            reviewAvailableAt: null,
+          },
           myChamberSourceKinds: [],
         }),
       ),
@@ -331,6 +339,12 @@ test('an oral question details reads through the oral questions group, so a mark
         })
 
         expect(await client.query(read)).toMatchObject({ questionId, isFavorite: false })
+
+        await client.invalidateQueries({
+          queryKey: oralStudyKeys.oralQuestionDetails(userId, pathB),
+          refetchType: 'none',
+        })
+        expect(client.getQueryState(read.queryKey)?.isInvalidated).toBe(false)
 
         await client.invalidateQueries({
           queryKey: oralStudyKeys.oralFavorites(userId),

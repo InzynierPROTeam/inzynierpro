@@ -21,6 +21,10 @@ export const useResetPath = (userId: UserId) => {
           queryKey: writtenStudyKeys.questionDetails(userId, params.qualificationPathId),
           refetchType: 'none',
         }),
+        client.invalidateQueries({
+          queryKey: oralStudyKeys.oralQuestionDetails(userId, params.qualificationPathId),
+          refetchType: 'none',
+        }),
         client.invalidateQueries({ queryKey: preparationKeys.paths(userId) }),
         client.invalidateQueries({
           queryKey: preparationKeys.path(userId, params.qualificationPathId),

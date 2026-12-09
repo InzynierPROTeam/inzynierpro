@@ -31,6 +31,8 @@ export const oralStudyKeys = {
     [...oralStudyKeys.account(userId), 'path', id] as const,
   oralFavorites: (userId: UserId) => [...oralStudyKeys.account(userId), 'oralFavorites'] as const,
   oralQuestions: (userId: UserId) => [...oralStudyKeys.account(userId), 'oralQuestions'] as const,
+  oralQuestionDetails: (userId: UserId, pathId: QualificationPathId) =>
+    [...oralStudyKeys.oralQuestions(userId), 'getOralQuestionDetails', pathId] as const,
   oralProgress: (userId: UserId, pathId: QualificationPathId) =>
     [...oralStudyKeys.path(userId, pathId), 'oralProgress'] as const,
   oralSession: (userId: UserId, pathId: QualificationPathId, id: OralStudySessionId) =>
@@ -116,7 +118,7 @@ export const oralStudyKeys = {
   getOralSessionQuestion: (userId: UserId, req: GetOralSessionQuestionRequest) =>
     [...oralStudyKeys.oralQuestions(userId), 'getOralSessionQuestion', req] as const,
   getOralQuestionDetails: (userId: UserId, req: GetOralQuestionDetailsRequest) =>
-    [...oralStudyKeys.oralQuestions(userId), 'getOralQuestionDetails', req] as const,
+    [...oralStudyKeys.oralQuestionDetails(userId, req.params.qualificationPathId), req] as const,
   getOralQuestionNotesInfinite: (userId: UserId, req: GetOralQuestionNotesRequest) =>
     [...oralStudyKeys.oralQuestions(userId), 'getOralQuestionNotesInfinite', req] as const,
   getOralSessionQuiz: (userId: UserId, req: GetOralSessionQuizRequest) =>

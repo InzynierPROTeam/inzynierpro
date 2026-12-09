@@ -126,12 +126,27 @@ export type OralSessionQuestion = typeof OralSessionQuestion.Type
 
 export const OralSessionQuestionResponse = Schema.NullOr(OralSessionQuestion)
 
+const OralQuestionLearning = Schema.Struct({
+  hardCount: QuestionCount,
+  mediumCount: QuestionCount,
+  easyCount: QuestionCount,
+  hasEarlierAttempts: Schema.Boolean,
+  lastSelfAssessment: Schema.NullOr(
+    Schema.Struct({
+      answeredAt: UtcIsoDateTime,
+      rating: OralSelfAssessment,
+    }),
+  ),
+  reviewAvailableAt: Schema.NullOr(UtcIsoDateTime),
+})
+
 export const OralQuestionDetails = Schema.Struct({
   questionId: OralQuestionId,
   oralRevisionId: OralRevisionId,
   body: ResolvedRichContent,
   answer: ResolvedRichContent,
   references: Schema.Array(QuestionReference),
+  learning: OralQuestionLearning,
   isFavorite: Schema.Boolean,
   note: Schema.NullOr(QuestionNote),
   // CONTRACT: Distinct source kinds of the question's links to the learner's current district chamber; empty without a chosen chamber or such a link.

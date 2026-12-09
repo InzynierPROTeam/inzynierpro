@@ -70,6 +70,10 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
     onSettled: (_result, _error, { params }) =>
       Promise.all([
         client.invalidateQueries({
+          queryKey: oralStudyKeys.oralQuestionDetails(userId, params.qualificationPathId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
           queryKey: oralStudyKeys.oralProgress(userId, params.qualificationPathId),
         }),
         refreshStreak(),

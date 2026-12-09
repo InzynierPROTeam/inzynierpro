@@ -97,12 +97,28 @@ export const toOralSessionQuestionDto = (
 
 export const toOralQuestionDetailsDto = (
   {
-    question: { body, answer, note, ...question },
+    question: {
+      body,
+      answer,
+      note,
+      learning: { lastSelfAssessment, reviewAvailableAt, ...learning },
+      ...question
+    },
     references,
   }: WithQuestionReferences<OralQuestionDetails>,
   addresses: ContentAssetAddresses,
 ): OralQuestionDetailsDto => ({
   ...question,
+  learning: {
+    ...learning,
+    lastSelfAssessment: Option.getOrNull(
+      Option.map(lastSelfAssessment, attempt => ({
+        ...attempt,
+        answeredAt: dateTimeUtcToUtcIsoDateTime(attempt.answeredAt),
+      })),
+    ),
+    reviewAvailableAt: Option.getOrNull(Option.map(reviewAvailableAt, dateTimeUtcToUtcIsoDateTime)),
+  },
   body: toResolvedRichContentDto(body, addresses),
   answer: toResolvedRichContentDto(answer, addresses),
   references: references.map(reference => toQuestionReferenceDto(reference, addresses)),

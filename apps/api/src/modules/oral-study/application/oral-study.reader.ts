@@ -50,6 +50,7 @@ export class OralStudyReader extends Context.Service<
       pathId: QualificationPathId,
       questionId: OralQuestionId,
       districtChamberId: Option.Option<DistrictChamberId>,
+      now: DateTimeUtc,
     ) => Effect.Effect<Option.Option<OralQuestionDetails>, StudyReadError>
     readonly isPathQuestion: (
       pathId: QualificationPathId,
