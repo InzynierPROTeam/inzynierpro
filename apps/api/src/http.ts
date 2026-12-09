@@ -5,8 +5,8 @@ import { layer as AuthLayer } from '@inzpro/auth'
 import { databaseLayer } from '@inzpro/db'
 import { pgPoolLayer } from '@inzpro/db/pool'
 import { layerResend as EmailResendLayer } from '@inzpro/email/email-service'
-import { layer as RedisLayer } from '@inzpro/redis'
-import { layer as RateLimiterLayer } from '@inzpro/redis/rate-limiter'
+import { layer as RedisLayer, type Redis } from '@inzpro/redis'
+import { layer as RateLimiterLayer, type RateLimiter } from '@inzpro/redis/rate-limiter'
 import { Effect, Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { HttpEffect, HttpRouter, HttpServerResponse } from 'effect/http'
@@ -21,7 +21,10 @@ import { SecureHeadersMiddleware } from '~api/middleware/secure-headers.js'
 import { AuthHttp } from '~api/modules/identity/http/handlers.js'
 import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 
-export const httpServerLayer = (config: Env) =>
+export const httpServerLayer = (
+  config: Env,
+  rateLimiterLayer: Layer.Layer<RateLimiter, never, Redis> = RateLimiterLayer,
+) =>
   HttpRouter.serve(
     Layer.mergeAll(
       ApiLive,
@@ -73,7 +76,7 @@ export const httpServerLayer = (config: Env) =>
         google: config.GOOGLE,
       }),
     ),
-    Layer.provide(RateLimiterLayer),
+    Layer.provide(rateLimiterLayer),
     Layer.provideMerge(
       Layer.mergeAll(
         pgPoolLayer({ url: config.DATABASE_URL }),

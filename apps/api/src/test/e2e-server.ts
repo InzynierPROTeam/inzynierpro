@@ -8,14 +8,14 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { layer as EmailLayer } from '@inzpro/email/email-service'
 import type { EmailAdapter } from '@opencoredev/email-sdk'
 import { memoryAdapter } from '@opencoredev/email-sdk/testing'
-import { Config, Duration, Effect, Layer, Schedule } from 'effect'
+import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
 import { httpServerLayer } from '~api/http.js'
 import { env } from '~api/lib/env.js'
 import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
 
-import { catalogueTestTime, fixedWallClockLayer } from './clock.js'
+import { catalogueTestTime, fixedWallClockLayer, liveTimeRateLimiterLayer } from './clock.js'
 import { technicalPathA } from './preparation.js'
 
 const materialUpdateEmailDomain = 'material-updates.example.com'
@@ -46,6 +46,7 @@ const outboxAdapter = (path: string): EmailAdapter => {
 const program = Effect.gen(function* () {
   const config = yield* env
   const outbox = yield* Config.String('E2E_OUTBOX')
+  const liveClock = yield* Clock.Clock
 
   yield* Effect.promise(async () => {
     await mkdir(dirname(outbox), { recursive: true })
@@ -66,7 +67,7 @@ const program = Effect.gen(function* () {
   yield* Effect.forkDetach(noticeMaterialUpdateLearners)
 
   return yield* Layer.launch(
-    httpServerLayer(config).pipe(
+    httpServerLayer(config, liveTimeRateLimiterLayer(liveClock)).pipe(
       Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
       Layer.provide(EmailLayer(outboxAdapter(outbox))),
       Layer.provide(fixedWallClockLayer(catalogueTestTime)),
