@@ -27,7 +27,7 @@ The permitted workspace directions are defined in [policy.ts](../tools/src/oxlin
 
 ## Rich text
 
-`components/rich-text` renders [rich content](../../docs/rich-content.md) with the shared Typeset styles from `src/styles/typeset.css`. Callers pass the content and its asset addresses from the API response.
+`components/rich-text` renders [rich content](../../docs/rich-content.md) with the shared Typeset styles from `src/styles/typeset.css`. Callers pass the content and its asset addresses from the API response. `size` picks a typeset preset (`default` is `typeset-docs`, `compact` is `typeset-compact`) defined beside it in `globals.css`.
 
 ## Suspense queries
 
@@ -40,3 +40,9 @@ The permitted workspace directions are defined in [policy.ts](../tools/src/oxlin
 ## Card
 
 Keep the shadcn header/content/footer composition. Card sizes are `md` (default), `sm` and `xs`; the root owns both spacing and radius through inherited CSS variables, including header, footer and edge images. Rounded sizes descend from 4xl to 3xl to 2xl. Background variants do not change composition.
+
+## Timeline and progressive blur
+
+`components/timeline` styles the ui-sdk horizontal-capable Timeline parts (items, markers, titles, times). It sets no positions, so a caller that scales events along an axis places the items itself.
+
+`components/progressive-blur` fades and blurs one edge of a positioned container (`left`, `right`, `top`, `bottom`) and is adapted from Skiper UI skiper41. It fades into `--card` by default; override `--progressive-blur-color`, `--progressive-blur-size` and `--progressive-blur-amount` through `className` when the surface differs.
