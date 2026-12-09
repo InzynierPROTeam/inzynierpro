@@ -10,15 +10,17 @@ type ProfileTileProps = {
   icon: React.ReactNode
   description: React.ReactNode
   className?: string
-}
+} & Pick<React.ComponentProps<typeof Card>, 'size'>
 
 export const ProfileTile: React.FC<ProfileTileProps> = ({
   action,
   icon,
   description,
   className,
+  size,
 }) => (
   <Card
+    size={size}
     className={cx(
       'group/hover hover:bg-muted/40 has-focus-visible:ring-ring/50 relative transition-colors has-focus-visible:ring-3',
       className,
@@ -27,16 +29,16 @@ export const ProfileTile: React.FC<ProfileTileProps> = ({
     <CardHeader className="flex flex-col gap-2">
       <div className="flex items-center gap-2.5">
         <IconWrapper
-          size="sm"
+          size={size === 'xs' ? 'xs' : 'sm'}
           variant="muted"
         >
           {icon}
         </IconWrapper>
-        <CardTitle className="font-semibold">
+        <CardTitle className={cx('font-semibold', size === 'xs' && 'text-sm')}>
           <h2>{action}</h2>
         </CardTitle>
       </div>
-      <CardDescription className="text-sm">{description}</CardDescription>
+      <CardDescription className={cx(size === 'xs' && 'text-xs')}>{description}</CardDescription>
     </CardHeader>
   </Card>
 )

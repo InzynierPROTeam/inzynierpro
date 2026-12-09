@@ -6,14 +6,15 @@ import { AppReportDialog } from '~platform/features/submissions/components/app-r
 
 import { ProfileTile, profileTileActionClassName } from './ProfileTile'
 
-type AppReportTileProps = { className?: string }
+type AppReportTileProps = Pick<React.ComponentProps<typeof ProfileTile>, 'className' | 'size'>
 
-export const AppReportTile: React.FC<AppReportTileProps> = ({ className }) => {
+export const AppReportTile: React.FC<AppReportTileProps> = ({ className, size }) => {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <ProfileTile
+        size={size}
         icon={<Megaphone />}
         description="Napisz, co nie działa albo co możemy ulepszyć"
         className={className}

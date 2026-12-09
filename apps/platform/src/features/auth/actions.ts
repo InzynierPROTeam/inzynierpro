@@ -23,3 +23,5 @@ export const signInEmailOtpReq = authClient.signIn.emailOtp
 export const signInEmailOtp = (data: SignInEmailOtpReq) => signInEmailOtpReq(data)
 
 export const signOut = () => authClient.signOut()
+
+export const revokeAllSessions = () => authClient.revokeSessions()

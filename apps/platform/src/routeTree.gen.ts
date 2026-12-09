@@ -30,6 +30,7 @@ import { Route as appAuthenticatedOnboardedTwojaSesjaRouteImport } from './route
 import { Route as appAuthenticatedProfilIndexRouteImport } from './routes/(app)/_authenticated/profil/index'
 import { Route as appAuthenticatedProfilOdznakiRouteImport } from './routes/(app)/_authenticated/profil/odznaki'
 import { Route as appAuthenticatedProfilSciezkiRouteImport } from './routes/(app)/_authenticated/profil/sciezki'
+import { Route as appAuthenticatedProfilSesjeRouteImport } from './routes/(app)/_authenticated/profil/sesje'
 import { Route as appAuthenticatedProfilUsunKontoRouteImport } from './routes/(app)/_authenticated/profil/usun-konto'
 import { Route as appAuthenticatedProfilZgloszeniaRouteImport } from './routes/(app)/_authenticated/profil/zgloszenia'
 import { Route as appAuthenticatedUzytkownikUserIdRouteImport } from './routes/(app)/_authenticated/uzytkownik.$userId'
@@ -183,6 +184,12 @@ const appAuthenticatedProfilSciezkiRoute =
   appAuthenticatedProfilSciezkiRouteImport.update({
     id: '/profil/sciezki',
     path: '/profil/sciezki',
+    getParentRoute: () => appAuthenticatedRoute,
+  } as any)
+const appAuthenticatedProfilSesjeRoute =
+  appAuthenticatedProfilSesjeRouteImport.update({
+    id: '/profil/sesje',
+    path: '/profil/sesje',
     getParentRoute: () => appAuthenticatedRoute,
   } as any)
 const appAuthenticatedProfilUsunKontoRoute =
@@ -450,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/profil/sesje': typeof appAuthenticatedProfilSesjeRoute
   '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
   '/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
@@ -505,6 +513,7 @@ export interface FileRoutesByTo {
   '/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/profil/sesje': typeof appAuthenticatedProfilSesjeRoute
   '/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
   '/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
@@ -566,6 +575,7 @@ export interface FileRoutesById {
   '/(app)/_authenticated/_onboarded/twoja-sesja': typeof appAuthenticatedOnboardedTwojaSesjaRoute
   '/(app)/_authenticated/profil/odznaki': typeof appAuthenticatedProfilOdznakiRoute
   '/(app)/_authenticated/profil/sciezki': typeof appAuthenticatedProfilSciezkiRoute
+  '/(app)/_authenticated/profil/sesje': typeof appAuthenticatedProfilSesjeRoute
   '/(app)/_authenticated/profil/usun-konto': typeof appAuthenticatedProfilUsunKontoRoute
   '/(app)/_authenticated/profil/zgloszenia': typeof appAuthenticatedProfilZgloszeniaRoute
   '/(app)/_authenticated/uzytkownik/$userId': typeof appAuthenticatedUzytkownikUserIdRoute
@@ -624,6 +634,7 @@ export interface FileRouteTypes {
     | '/twoja-sesja'
     | '/profil/odznaki'
     | '/profil/sciezki'
+    | '/profil/sesje'
     | '/profil/usun-konto'
     | '/profil/zgloszenia'
     | '/uzytkownik/$userId'
@@ -679,6 +690,7 @@ export interface FileRouteTypes {
     | '/twoja-sesja'
     | '/profil/odznaki'
     | '/profil/sciezki'
+    | '/profil/sesje'
     | '/profil/usun-konto'
     | '/profil/zgloszenia'
     | '/uzytkownik/$userId'
@@ -739,6 +751,7 @@ export interface FileRouteTypes {
     | '/(app)/_authenticated/_onboarded/twoja-sesja'
     | '/(app)/_authenticated/profil/odznaki'
     | '/(app)/_authenticated/profil/sciezki'
+    | '/(app)/_authenticated/profil/sesje'
     | '/(app)/_authenticated/profil/usun-konto'
     | '/(app)/_authenticated/profil/zgloszenia'
     | '/(app)/_authenticated/uzytkownik/$userId'
@@ -933,6 +946,13 @@ declare module '@tanstack/react-router' {
       path: '/profil/sciezki'
       fullPath: '/profil/sciezki'
       preLoaderRoute: typeof appAuthenticatedProfilSciezkiRouteImport
+      parentRoute: typeof appAuthenticatedRoute
+    }
+    '/(app)/_authenticated/profil/sesje': {
+      id: '/(app)/_authenticated/profil/sesje'
+      path: '/profil/sesje'
+      fullPath: '/profil/sesje'
+      preLoaderRoute: typeof appAuthenticatedProfilSesjeRouteImport
       parentRoute: typeof appAuthenticatedRoute
     }
     '/(app)/_authenticated/profil/usun-konto': {
@@ -1369,6 +1389,7 @@ interface appAuthenticatedRouteChildren {
   appAuthenticatedPytaniaZEgzaminuRoute: typeof appAuthenticatedPytaniaZEgzaminuRoute
   appAuthenticatedProfilOdznakiRoute: typeof appAuthenticatedProfilOdznakiRoute
   appAuthenticatedProfilSciezkiRoute: typeof appAuthenticatedProfilSciezkiRoute
+  appAuthenticatedProfilSesjeRoute: typeof appAuthenticatedProfilSesjeRoute
   appAuthenticatedProfilUsunKontoRoute: typeof appAuthenticatedProfilUsunKontoRoute
   appAuthenticatedProfilZgloszeniaRoute: typeof appAuthenticatedProfilZgloszeniaRoute
   appAuthenticatedUzytkownikUserIdRoute: typeof appAuthenticatedUzytkownikUserIdRoute
@@ -1382,6 +1403,7 @@ const appAuthenticatedRouteChildren: appAuthenticatedRouteChildren = {
   appAuthenticatedPytaniaZEgzaminuRoute: appAuthenticatedPytaniaZEgzaminuRoute,
   appAuthenticatedProfilOdznakiRoute: appAuthenticatedProfilOdznakiRoute,
   appAuthenticatedProfilSciezkiRoute: appAuthenticatedProfilSciezkiRoute,
+  appAuthenticatedProfilSesjeRoute: appAuthenticatedProfilSesjeRoute,
   appAuthenticatedProfilUsunKontoRoute: appAuthenticatedProfilUsunKontoRoute,
   appAuthenticatedProfilZgloszeniaRoute: appAuthenticatedProfilZgloszeniaRoute,
   appAuthenticatedUzytkownikUserIdRoute: appAuthenticatedUzytkownikUserIdRoute,

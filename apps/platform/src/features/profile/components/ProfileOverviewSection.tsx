@@ -4,7 +4,13 @@ import {
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { Award, MessageSquarePlus, MessagesSquare, Milestone } from 'lucide-react'
+import {
+  Award,
+  MonitorSmartphone,
+  MessageSquarePlus,
+  MessagesSquare,
+  Milestone,
+} from 'lucide-react'
 
 import { AppReportTile } from './tiles/AppReportTile'
 import { ProfileLinkTile } from './tiles/ProfileLinkTile'
@@ -41,21 +47,28 @@ export const ProfileOverviewSection = () => (
           />
         </div>
       </div>
-      <div className="flex flex-col gap-6 @xl:flex-row">
+      <div className="grid gap-6 lg:grid-cols-4 max-lg:@xl:grid-cols-2">
         <ProfileLinkTile
+          size="xs"
           title="Moje zgłoszenia"
           icon={<MessagesSquare />}
           to="/profil/zgloszenia"
           description="Status zgłoszeń i odpowiedzi redakcji"
-          className="flex-1"
         />
-        <AppReportTile className="flex-1" />
+        <AppReportTile size="xs" />
         <ProfileLinkTile
+          size="xs"
           title="Zgłoś pytania z egzaminu"
           icon={<MessageSquarePlus />}
           to="/pytania-z-egzaminu"
           description="Zapisz pytania, które pamiętasz"
-          className="flex-1"
+        />
+        <ProfileLinkTile
+          size="xs"
+          title="Aktywne sesje"
+          icon={<MonitorSmartphone />}
+          to="/profil/sesje"
+          description="Sprawdź, gdzie jesteś zalogowany"
         />
       </div>
     </div>

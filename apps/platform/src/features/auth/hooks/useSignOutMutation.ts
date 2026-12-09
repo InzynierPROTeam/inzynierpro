@@ -4,14 +4,14 @@ import { toast } from '@inzpro/ui/components/toast'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 
-import { signOut } from '../actions'
+import { revokeAllSessions, signOut } from '../actions'
 
-export const useSignOutMutation = () => {
+export const useSignOutMutation = (scope: 'current' | 'all' = 'current') => {
   const router = useRouter()
 
-  return useMutation({
-    mutationFn: signOut,
-    mutationKey: ['signOut'],
+  return useMutation<Awaited<ReturnType<typeof signOut | typeof revokeAllSessions>>>({
+    mutationFn: scope === 'all' ? revokeAllSessions : signOut,
+    mutationKey: ['signOut', scope],
     onSuccess: async (_, __, ___, context) => {
       context.client.clear()
       context.client.setQueryData(identityKeys.getCurrentSession({}), null)

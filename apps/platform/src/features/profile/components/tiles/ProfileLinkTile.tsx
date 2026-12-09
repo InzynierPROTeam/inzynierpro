@@ -8,16 +8,19 @@ type ProfileLinkTileProps = {
   icon: React.ReactNode
   description: React.ReactNode
   className?: string
-} & Pick<ValidateLinkOptions<RegisteredRouter>, 'to' | 'params' | 'search'>
+} & Pick<React.ComponentProps<typeof ProfileTile>, 'size'> &
+  Pick<ValidateLinkOptions<RegisteredRouter>, 'to' | 'params' | 'search'>
 
 export const ProfileLinkTile: React.FC<ProfileLinkTileProps> = ({
   title,
   icon,
   description,
   className,
+  size,
   ...link
 }) => (
   <ProfileTile
+    size={size}
     icon={icon}
     description={description}
     className={className}

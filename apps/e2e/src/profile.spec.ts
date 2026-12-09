@@ -76,3 +76,27 @@ test('a learner chooses, changes and clears the district chamber of a path in th
   await page.reload()
   await expect(path.getByText('Izba okręgowa: nie wybrano')).toBeVisible()
 })
+
+test('the session page marks the current device and confirms signing out everywhere', async ({
+  signedIn: { page },
+}) => {
+  await page.goto('/profil')
+  await page.getByRole('link', { name: 'Aktywne sesje' }).click()
+  await expect(page.getByRole('heading', { name: 'Aktywne sesje' })).toBeVisible()
+
+  const current = page.getByRole('listitem').filter({ hasText: 'To urządzenie' })
+
+  await expect(current).toBeVisible()
+  await expect(current.getByRole('button', { name: /Wyloguj/ })).toHaveCount(0)
+
+  const signOut = page.getByRole('button', { name: 'Wyloguj ze wszystkich urządzeń' })
+  const confirmation = page.getByRole('dialog', { name: 'Wyloguj ze wszystkich urządzeń' })
+
+  await signOut.click()
+  await confirmation.getByRole('button', { name: 'Anuluj' }).click()
+  await expect(current).toBeVisible()
+
+  await signOut.click()
+  await confirmation.getByRole('button', { name: 'Wyloguj ze wszystkich', exact: true }).click()
+  await expect(page).toHaveURL('/')
+})
