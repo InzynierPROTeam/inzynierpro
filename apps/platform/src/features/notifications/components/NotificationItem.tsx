@@ -70,7 +70,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         {children}
       </ItemContent>
       {(action !== undefined || isUnread) && (
-        <ItemFooter>
+        <ItemFooter className="min-w-0 flex-wrap">
           {action}
           {isUnread && <MarkNotificationReadButton notification={notification} />}
         </ItemFooter>
