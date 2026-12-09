@@ -67,12 +67,27 @@ const OriginBackLink: React.FC<OriginBackLinkProps> = ({ origin, label }) => {
   const router = useRouter()
   const location = useLocation()
 
+  const preloadOrigin = () => {
+    const { pathname, search, hash } = new URL(origin.href, window.location.origin)
+
+    void router
+      .preloadRoute({
+        to: pathname,
+        search: router.options.parseSearch(search),
+        hash: hash.slice(1),
+      })
+      .catch(() => undefined)
+  }
+
   return (
     <BackLinkButton
       label={label}
       link={
         <a
           href={origin.href}
+          onMouseEnter={preloadOrigin}
+          onFocus={preloadOrigin}
+          onTouchStart={preloadOrigin}
           onClick={event => {
             if (
               event.button !== 0 ||
