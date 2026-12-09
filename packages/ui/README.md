@@ -1,6 +1,6 @@
 # @inzpro/ui
 
-Shared web UI based on shadcn conventions and Base UI primitives.
+Shared web UI based on shadcn conventions and ui-sdk primitives.
 
 **Runtime:** React DOM applications built with Tailwind CSS v4.
 

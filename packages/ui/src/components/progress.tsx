@@ -1,4 +1,11 @@
-import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
+import {
+  Progress as ProgressPrimitive,
+  ProgressIndicator,
+  ProgressLabel as ProgressLabelPrimitive,
+  ProgressTrack,
+  ProgressValue as ProgressValuePrimitive,
+} from '@ui-sdk/react/progress'
+import type * as React from 'react'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 import { Skeleton } from './skeleton.js'
@@ -36,56 +43,56 @@ const progressVariants = tv({
 
 type ProgressVariants = VariantProps<typeof progressVariants>
 
-type ProgressProps = Omit<ProgressPrimitive.Root.Props, 'className'> &
-  ProgressVariants & { className?: string }
+type ProgressProps = Omit<
+  React.ComponentProps<typeof ProgressPrimitive>,
+  'className' | 'children'
+> &
+  ProgressVariants & { className?: string; children?: React.ReactNode }
 
 function Progress({ className, children, variant, size = 'md', ...props }: ProgressProps) {
   const styles = progressVariants({ variant, size })
 
   return (
-    <ProgressPrimitive.Root
-      data-slot="progress"
+    <ProgressPrimitive
       data-size={size}
       data-variant={variant}
       className={styles.root({ className })}
       {...props}
     >
       {children}
-      <ProgressPrimitive.Track
-        data-slot="progress-track"
-        className={styles.track()}
-      >
-        <ProgressPrimitive.Indicator
-          data-slot="progress-indicator"
-          className={styles.indicator()}
-        />
-      </ProgressPrimitive.Track>
-    </ProgressPrimitive.Root>
+      <ProgressTrack className={styles.track()}>
+        <ProgressIndicator className={styles.indicator()} />
+      </ProgressTrack>
+    </ProgressPrimitive>
   )
 }
 
 const progressTextSizes =
   'text-sm group-data-[size=lg]/progress:text-base group-data-[size=xs]/progress:text-xs'
 
-function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
+function ProgressLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof ProgressLabelPrimitive>) {
   return (
-    <ProgressPrimitive.Label
+    <ProgressLabelPrimitive
       className={cn('font-medium', progressTextSizes, className)}
-      data-slot="progress-label"
       {...props}
     />
   )
 }
 
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+function ProgressValue({
+  className,
+  ...props
+}: React.ComponentProps<typeof ProgressValuePrimitive>) {
   return (
-    <ProgressPrimitive.Value
+    <ProgressValuePrimitive
       className={cn(
         'text-muted-foreground group-data-[variant=primary-foreground]/progress:text-primary-foreground/80 ms-auto tabular-nums',
         progressTextSizes,
         className,
       )}
-      data-slot="progress-value"
       {...props}
     />
   )

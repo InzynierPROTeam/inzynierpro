@@ -1,5 +1,6 @@
-import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
-import { Radio as RadioPrimitive } from '@base-ui/react/radio'
+import { Checkbox as CheckboxPrimitive } from '@ui-sdk/react/checkbox'
+import { Radio as RadioPrimitive } from '@ui-sdk/react/radio'
+import type * as React from 'react'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 import { Skeleton } from './skeleton.js'
@@ -36,13 +37,13 @@ type AnswerOptionVariants = VariantProps<typeof answerOptionVariants>
 
 type AnswerOptionTone = NonNullable<AnswerOptionVariants['tone']>
 
-type AnswerOptionProps = Omit<RadioPrimitive.Root.Props, 'className'> &
+type AnswerOptionProps = Omit<React.ComponentProps<typeof RadioPrimitive>, 'className'> &
   AnswerOptionVariants & { className?: string }
 
 function AnswerOption({ className, tone = 'neutral', ...props }: AnswerOptionProps) {
   return (
-    <RadioPrimitive.Root
-      data-slot="answer-option"
+    <RadioPrimitive
+      data-name="answer-option"
       data-tone={tone}
       className={answerOptionVariants({ tone, className })}
       {...props}
@@ -50,7 +51,7 @@ function AnswerOption({ className, tone = 'neutral', ...props }: AnswerOptionPro
   )
 }
 
-type AnswerCheckboxOptionProps = Omit<CheckboxPrimitive.Root.Props, 'className'> &
+type AnswerCheckboxOptionProps = Omit<React.ComponentProps<typeof CheckboxPrimitive>, 'className'> &
   AnswerOptionVariants & { className?: string }
 
 function AnswerCheckboxOption({
@@ -59,8 +60,8 @@ function AnswerCheckboxOption({
   ...props
 }: AnswerCheckboxOptionProps) {
   return (
-    <CheckboxPrimitive.Root
-      data-slot="answer-option"
+    <CheckboxPrimitive
+      data-name="answer-option"
       data-tone={tone}
       className={answerOptionVariants({ tone, className })}
       {...props}

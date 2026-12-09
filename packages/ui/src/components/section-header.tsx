@@ -1,5 +1,4 @@
-import { mergeProps } from '@base-ui/react/merge-props'
-import { useRender } from '@base-ui/react/use-render'
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive'
 import * as React from 'react'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
@@ -15,16 +14,23 @@ const sectionHeaderVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
-type SectionHeaderProps = useRender.ComponentProps<'header'> &
-  VariantProps<typeof sectionHeaderVariants>
+type SectionHeaderProps = React.ComponentProps<'header'> & { render?: RenderProp } & VariantProps<
+    typeof sectionHeaderVariants
+  >
 
 function SectionHeader({ className, size = 'md', render, ...props }: SectionHeaderProps) {
-  return useRender({
-    defaultTagName: 'header',
-    props: mergeProps<'header'>({ className: sectionHeaderVariants({ size, className }) }, props),
+  return renderElement(
+    'header',
+    mergeProps(
+      {
+        'data-slot': 'section-header',
+        'data-size': size,
+        className: sectionHeaderVariants({ size, className }),
+      },
+      props,
+    ),
     render,
-    state: { slot: 'section-header', size },
-  })
+  )
 }
 
 function SectionHeaderContent({ className, ...props }: React.ComponentProps<'div'>) {
@@ -40,13 +46,14 @@ function SectionHeaderContent({ className, ...props }: React.ComponentProps<'div
   )
 }
 
-type SectionHeaderTitleProps = useRender.ComponentProps<'h2'>
+type SectionHeaderTitleProps = React.ComponentProps<'h2'> & { render?: RenderProp }
 
 function SectionHeaderTitle({ className, render, ...props }: SectionHeaderTitleProps) {
-  return useRender({
-    defaultTagName: 'h2',
-    props: mergeProps<'h2'>(
+  return renderElement(
+    'h2',
+    mergeProps(
       {
+        'data-slot': 'section-header-title',
         className: cn(
           'text-lg leading-snug font-semibold text-balance group-data-[size=lg]/section-header:text-xl group-data-[size=sm]/section-header:text-base',
           className,
@@ -55,8 +62,7 @@ function SectionHeaderTitle({ className, render, ...props }: SectionHeaderTitleP
       props,
     ),
     render,
-    state: { slot: 'section-header-title' },
-  })
+  )
 }
 
 function SectionHeaderDescription({ className, ...props }: React.ComponentProps<'p'>) {

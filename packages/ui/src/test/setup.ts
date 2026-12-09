@@ -12,3 +12,6 @@ window.matchMedia = query => ({
   removeEventListener() {},
   dispatchEvent: () => true,
 })
+
+// EXTERNAL: jsdom lacks Web Animations and scrollIntoView, which ui-sdk calls on popups and lists.
+Object.assign(Element.prototype, { getAnimations: () => [], scrollIntoView: () => {} })

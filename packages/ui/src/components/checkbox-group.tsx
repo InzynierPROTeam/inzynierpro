@@ -1,10 +1,13 @@
-import { CheckboxGroup as CheckboxGroupPrimitive } from '@base-ui/react/checkbox-group'
+import { CheckboxGroup as CheckboxGroupPrimitive } from '@ui-sdk/react/checkbox'
+import type * as React from 'react'
 import { cn } from 'tailwind-variants'
 
-function CheckboxGroup({ className, ...props }: CheckboxGroupPrimitive.Props) {
+function CheckboxGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof CheckboxGroupPrimitive>) {
   return (
     <CheckboxGroupPrimitive
-      data-slot="checkbox-group"
       className={cn('grid w-full gap-3', className)}
       {...props}
     />

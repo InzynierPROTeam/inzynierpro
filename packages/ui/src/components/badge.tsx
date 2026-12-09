@@ -1,5 +1,5 @@
-import { mergeProps } from '@base-ui/react/merge-props'
-import { useRender } from '@base-ui/react/use-render'
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive'
+import type * as React from 'react'
 import { tv, type VariantProps } from 'tailwind-variants'
 
 const badgeVariants = tv({
@@ -30,15 +30,24 @@ const badgeVariants = tv({
 
 export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>['variant']>
 
-type BadgeProps = useRender.ComponentProps<'span'> & VariantProps<typeof badgeVariants>
+type BadgeProps = React.ComponentProps<'span'> & { render?: RenderProp } & VariantProps<
+    typeof badgeVariants
+  >
 
 function Badge({ className, variant = 'primary', size = 'md', render, ...props }: BadgeProps) {
-  return useRender({
-    defaultTagName: 'span',
-    props: mergeProps<'span'>({ className: badgeVariants({ variant, size, className }) }, props),
+  return renderElement(
+    'span',
+    mergeProps(
+      {
+        'data-slot': 'badge',
+        'data-variant': variant,
+        'data-size': size,
+        className: badgeVariants({ variant, size, className }),
+      },
+      props,
+    ),
     render,
-    state: { slot: 'badge', variant, size },
-  })
+  )
 }
 
 export { Badge, badgeVariants }

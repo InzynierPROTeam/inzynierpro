@@ -172,6 +172,7 @@ function CalendarDayButton({
   className,
   day,
   modifiers,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames()
@@ -185,6 +186,7 @@ function CalendarDayButton({
 
   return (
     <Button
+      ref={ref}
       variant="ghost"
       size="icon-md"
       data-day={formatDatePickerLabel(day.date)}
@@ -202,6 +204,8 @@ function CalendarDayButton({
         defaultClassNames.day,
         className,
       )}
+      // SAFETY: Button types the pressed element as HTMLElement, but this root renders a button.
+      onClick={event => onClick?.(event as React.MouseEvent<HTMLButtonElement>)}
       {...props}
     />
   )

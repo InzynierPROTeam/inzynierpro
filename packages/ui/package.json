@@ -14,13 +14,14 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@base-ui/react": "catalog:",
     "@fontsource-variable/nunito-sans": "catalog:",
     "@inzpro/react-utils": "workspace:*",
     "@inzpro/rich-content": "workspace:*",
     "@inzpro/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
     "effect": "catalog:",
     "input-otp": "catalog:",
     "lucide-react": "catalog:",

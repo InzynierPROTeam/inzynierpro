@@ -26,7 +26,7 @@ Application behaviour has its own documents:
 | `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                 |
 | `browser-utils` | Browser APIs such as cookies and storage.                                                              |
 | `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.        |
-| `ui`            | Shared web UI on shadcn and Base UI, plus the design tokens in its theme.                              |
+| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                               |
 | `config`        | Public organization configuration: branding, contact details, locales.                                 |
 | `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `apps/api` modules.           |
 | `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                  |

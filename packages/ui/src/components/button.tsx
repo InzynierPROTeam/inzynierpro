@@ -1,4 +1,4 @@
-import { Button as ButtonPrimitive } from '@base-ui/react/button'
+import { Button as ButtonPrimitive } from '@ui-sdk/react/button'
 import { Predicate } from 'effect'
 import * as React from 'react'
 import { tv, type VariantProps } from 'tailwind-variants'
@@ -47,7 +47,8 @@ const buttonVariants = tv({
 
 export type ButtonVariantProps = VariantProps<typeof buttonVariants>
 
-export type ButtonProps = ButtonPrimitive.Props & VariantProps<typeof buttonVariants>
+export type ButtonProps = React.ComponentProps<typeof ButtonPrimitive> &
+  VariantProps<typeof buttonVariants>
 
 function Button({ className, variant, size, ...props }: ButtonProps) {
   return (

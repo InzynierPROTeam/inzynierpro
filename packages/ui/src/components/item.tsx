@@ -1,15 +1,19 @@
-import { mergeProps } from '@base-ui/react/merge-props'
-import { useRender } from '@base-ui/react/use-render'
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive'
 import * as React from 'react'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 import { Separator } from './separator.js'
 
-function ItemGroup({ className, render, ...props }: useRender.ComponentProps<'div'>) {
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
+type RenderableProps<Tag extends keyof React.JSX.IntrinsicElements> = React.ComponentProps<Tag> & {
+  render?: RenderProp
+}
+
+function ItemGroup({ className, render, ...props }: RenderableProps<'div'>) {
+  return renderElement(
+    'div',
+    mergeProps(
       {
+        'data-slot': 'item-group',
         role: render === undefined ? 'list' : undefined,
         className: cn(
           'group/item-group flex w-full flex-col gap-4 has-[>[data-slot=item][data-size=lg]]:gap-4.5 has-[>[data-slot=item][data-size=sm]]:gap-3 has-[>[data-slot=item][data-size=xl]]:gap-5 has-[>[data-slot=item][data-size=xs]]:gap-2.5',
@@ -19,8 +23,7 @@ function ItemGroup({ className, render, ...props }: useRender.ComponentProps<'di
       props,
     ),
     render,
-    state: { slot: 'item-group' },
-  })
+  )
 }
 
 function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
@@ -57,24 +60,22 @@ const itemVariants = tv({
   defaultVariants: { variant: 'transparent', size: 'md' },
 })
 
-type ItemProps = useRender.ComponentProps<'div'> & VariantProps<typeof itemVariants>
+type ItemProps = RenderableProps<'div'> & VariantProps<typeof itemVariants>
 
 function Item({ className, variant = 'transparent', size = 'md', render, ...props }: ItemProps) {
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
+  return renderElement(
+    'div',
+    mergeProps(
       {
+        'data-slot': 'item',
+        'data-variant': variant,
+        'data-size': size,
         className: cn(itemVariants({ variant, size, className })),
       },
       props,
     ),
     render,
-    state: {
-      slot: 'item',
-      variant,
-      size,
-    },
-  })
+  )
 }
 
 function ItemMedia({ className, ...props }: React.ComponentProps<'div'>) {
@@ -100,11 +101,12 @@ function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function ItemTitle({ className, render, ...props }: useRender.ComponentProps<'div'>) {
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
+function ItemTitle({ className, render, ...props }: RenderableProps<'div'>) {
+  return renderElement(
+    'div',
+    mergeProps(
       {
+        'data-slot': 'item-title',
         className: cn(
           'line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4 group-data-[size=lg]/item:text-base group-data-[size=xl]/item:text-lg',
           className,
@@ -113,15 +115,15 @@ function ItemTitle({ className, render, ...props }: useRender.ComponentProps<'di
       props,
     ),
     render,
-    state: { slot: 'item-title' },
-  })
+  )
 }
 
-function ItemDescription({ className, render, ...props }: useRender.ComponentProps<'p'>) {
-  return useRender({
-    defaultTagName: 'p',
-    props: mergeProps<'p'>(
+function ItemDescription({ className, render, ...props }: RenderableProps<'p'>) {
+  return renderElement(
+    'p',
+    mergeProps(
       {
+        'data-slot': 'item-description',
         className: cn(
           'text-muted-foreground line-clamp-2 text-start text-sm font-normal group-data-[size=xl]/item:text-base [&>a]:underline [&>a]:underline-offset-4',
           className,
@@ -130,8 +132,7 @@ function ItemDescription({ className, render, ...props }: useRender.ComponentPro
       props,
     ),
     render,
-    state: { slot: 'item-description' },
-  })
+  )
 }
 
 function ItemActions({ className, ...props }: React.ComponentProps<'div'>) {

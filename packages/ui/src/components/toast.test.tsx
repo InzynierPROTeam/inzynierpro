@@ -2,7 +2,7 @@ import { act } from 'react'
 import { expect, test } from 'vitest'
 import { render } from '~ui/test/render.js'
 
-import { createToastManager, Toaster } from './toast.js'
+import { createToaster, Toaster } from './toast.js'
 
 const toastIn = (title: string) =>
   [...document.querySelectorAll('[data-slot="toast"]')].find(toast =>
@@ -12,17 +12,15 @@ const toastIn = (title: string) =>
 const iconOf = (title: string) => toastIn(title)?.querySelector('[data-slot="toast-icon"] svg')
 
 const showPromise = async (outcome: Promise<string>) => {
-  const manager = createToastManager()
+  const toaster = createToaster()
 
-  await render(<Toaster toastManager={manager} />)
+  await render(<Toaster toaster={toaster} />)
   await act(async () => {
-    void manager
-      .promise(outcome, {
-        loading: { title: 'Zapisywanie…' },
-        success: { title: 'Zapisano.' },
-        error: { title: 'Nie udało się zapisać.' },
-      })
-      .catch(() => {})
+    toaster.promise(outcome, {
+      loading: { title: 'Zapisywanie…' },
+      success: { title: 'Zapisano.' },
+      error: { title: 'Nie udało się zapisać.' },
+    })
   })
 }
 
@@ -49,11 +47,11 @@ test('a failed action ends in an error toast with its own icon', async () => {
 })
 
 test('a plain message without a type shows no icon', async () => {
-  const manager = createToastManager()
+  const toaster = createToaster()
 
-  await render(<Toaster toastManager={manager} />)
+  await render(<Toaster toaster={toaster} />)
   await act(async () => {
-    manager.add({ title: 'Informacja bez typu' })
+    toaster({ title: 'Informacja bez typu' })
   })
 
   expect(toastIn('Informacja bez typu')).toBeDefined()

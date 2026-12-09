@@ -135,7 +135,7 @@ ADR-0015 sets the strategy; this section is how to apply it. Name tests after be
 | A pure rule or policy (`*.rules.ts`, `*.policy.ts`, schema messages) | A unit test beside it. Supply services through layers with in-memory values, never mocks. |
 | An API endpoint, SQL adapter, auth or rate limit                     | An integration test through `startTestApi` against real PostgreSQL and Redis.             |
 | A client action, query or React hook in a package                    | A test beside it with the scoped HTTP test server from `@inzpro/testing`.                 |
-| A UI component with its own logic (state, branching, side effects)   | A behaviour test beside it. A pure styling wrapper over shadcn or Base UI gets no test.   |
+| A UI component with its own logic (state, branching, side effects)   | A behaviour test beside it. A pure styling wrapper over shadcn or ui-sdk gets no test.    |
 | A user flow across pages: sign-in, onboarding, guards, study         | An E2E test in `apps/e2e`.                                                                |
 
 Data and isolation:
