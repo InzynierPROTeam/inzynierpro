@@ -23,7 +23,7 @@ export const ChamberTile = () => {
           </CardDescription>
         ) : (
           <>
-            <p className="line-clamp-2 text-lg font-semibold">{districtChamber.name}</p>
+            <p className="line-clamp-2 font-semibold">{districtChamber.name}</p>
             <CardDescription className="text-xs">Izba okręgowa</CardDescription>
           </>
         )}

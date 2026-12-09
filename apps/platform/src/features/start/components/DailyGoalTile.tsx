@@ -159,11 +159,12 @@ const ExamPartPlanProgress: React.FC<ExamPartPlanProgressProps> = ({ label, plan
   return (
     <Progress
       variant="primary-foreground"
-      size="sm"
+      size="xs"
       value={planCompletion(plan)}
+      className="gap-0.5"
     >
       <ProgressLabel className="text-current/70">{label}</ProgressLabel>
-      <span className="ms-auto text-sm font-semibold tabular-nums">{planCount(plan)}</span>
+      <span className="ms-auto text-xs font-semibold tabular-nums">{planCount(plan)}</span>
     </Progress>
   )
 }
@@ -190,16 +191,23 @@ const DailyGoalProgressSkeleton = () => {
   return [writtenExamAccess, oralExamAccess].map(part => (
     <div
       key={part}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-0.5"
     >
-      <TextSkeleton
-        size="sm"
-        className="w-full"
-        variant="primary-foreground"
-      />
+      <div className="flex items-center justify-between">
+        <TextSkeleton
+          size="xs"
+          className="w-16"
+          variant="primary-foreground"
+        />
+        <TextSkeleton
+          size="xs"
+          className="w-8"
+          variant="primary-foreground"
+        />
+      </div>
       <Skeleton
         variant="primary-foreground"
-        className="h-2 w-full rounded-full"
+        className="h-1 w-full rounded-full"
       />
     </div>
   ))
