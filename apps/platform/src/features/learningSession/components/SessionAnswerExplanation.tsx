@@ -51,7 +51,7 @@ export const SessionAnswerExplanationMore: React.FC<SessionAnswerExplanationMore
   references,
 }) =>
   references.length > 0 && (
-    <Collapsible className="flex basis-full flex-col">
+    <Collapsible className="flex min-w-0 basis-full flex-col">
       <CollapsibleTrigger
         className="group/explanation-more self-start"
         render={
