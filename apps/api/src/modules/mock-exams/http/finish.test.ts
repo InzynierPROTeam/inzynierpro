@@ -106,6 +106,98 @@ it('finishes at the pass threshold, counts unanswered as wrong and preserves the
   ).toBe(409)
 })
 
+it('retries only incorrect and unanswered questions until all remaining answers are correct', async () => {
+  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const pathId = await resolveFixturePath(configuration)
+  await createMockExamFixture(pathId, [{ questionCount: 3, eligibleQuestions: 3 }], 2)
+  const learner = await mockExamLearner(api, configuration)
+  const attempt = await learner.started()
+  const [correct, incorrect, unanswered] = await learner.questions(attempt)
+
+  if (correct === undefined || incorrect === undefined || unanswered === undefined) {
+    throw new Error('Expected three fixture questions')
+  }
+
+  const answerQuestion = async (
+    attemptId: typeof attempt.id,
+    question: typeof correct,
+    answerText: string,
+  ) => {
+    const answer = question.answers.find(option => option.text === answerText)
+
+    if (answer === undefined) {
+      throw new Error('Missing fixture answer')
+    }
+
+    expect(
+      (
+        await learner.saveAnswer(attemptId, question.position, {
+          answerId: answer.id,
+          expectedVersion: question.version,
+        })
+      ).status,
+    ).toBe(200)
+  }
+
+  const finish = async (id: typeof attempt.id) =>
+    decodeFinishedAttempt(await learner.request(`/attempts/${id}/finish`, 'POST'))
+
+  const retry = (id: typeof attempt.id) => learner.request(`/attempts/${id}/retry`, 'POST')
+
+  const startedRetry = async (id: typeof attempt.id) =>
+    decodeResponse(MockExamAttempt)(await retry(id))
+
+  await answerQuestion(attempt.id, correct, 'A')
+  await answerQuestion(attempt.id, incorrect, 'B')
+  const original = await finish(attempt.id)
+  expect(original).toMatchObject({ retryQuestionCount: 2, result: { passed: false } })
+
+  const other = await mockExamLearner(api, configuration)
+  expect((await other.request(`/attempts/${attempt.id}/retry`, 'POST')).status).toBe(409)
+
+  const firstRetry = await startedRetry(attempt.id)
+  expect(firstRetry).toMatchObject({ retryOf: attempt.id, questionCount: 2, passThreshold: 2 })
+  expect((await startedRetry(attempt.id)).id).toBe(firstRetry.id)
+  const retryQuestions = await learner.questions(firstRetry)
+  expect(retryQuestions.map(question => question.questionId)).toEqual([
+    incorrect.questionId,
+    unanswered.questionId,
+  ])
+  expect(retryQuestions.map(question => question.selectedAnswerId)).toEqual([null, null])
+
+  const [firstRetryQuestion] = retryQuestions
+
+  if (firstRetryQuestion === undefined) {
+    throw new Error('Expected a retry question')
+  }
+
+  await answerQuestion(firstRetry.id, firstRetryQuestion, 'A')
+  expect(await finish(firstRetry.id)).toMatchObject({
+    retryQuestionCount: 1,
+    result: { passed: false },
+  })
+
+  expect(await learner.attempt(attempt.id)).toMatchObject({ retryQuestionCount: 0 })
+  expect((await retry(attempt.id)).status).toBe(409)
+
+  const secondRetry = await startedRetry(firstRetry.id)
+  const [lastQuestion] = await learner.questions(secondRetry)
+
+  if (lastQuestion === undefined) {
+    throw new Error('Expected the remaining question')
+  }
+
+  expect(secondRetry).toMatchObject({ retryOf: firstRetry.id, questionCount: 1, passThreshold: 1 })
+  expect(lastQuestion.questionId).toBe(unanswered.questionId)
+  await answerQuestion(secondRetry.id, lastQuestion, 'A')
+  expect(await finish(secondRetry.id)).toMatchObject({
+    retryQuestionCount: 0,
+    result: { passed: true },
+  })
+  expect((await retry(secondRetry.id)).status).toBe(409)
+  expect((await learner.attempt(attempt.id))?.result).toEqual(original.result)
+})
+
 it('reveals review content and notes only after finishing and paginates review and history for the owner', async () => {
   const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)

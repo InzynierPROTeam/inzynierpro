@@ -1,4 +1,5 @@
 import { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import { MockExamRetryUnavailableReason } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Schema } from 'effect'
 import { AttemptQuestion } from '~api-contracts/modules/mock-exams/responses.js'
 import {
@@ -14,6 +15,15 @@ export class MockExamUnavailable extends Schema.TaggedError<
 >()(
   'MockExamUnavailable',
   { ...errorFields('mock_exam_unavailable'), reason: MockExamUnavailableReason },
+  ConflictAnnotations(),
+) {}
+
+export class MockExamRetryUnavailable extends Schema.TaggedError<
+  MockExamRetryUnavailable,
+  { readonly brand: unique symbol }
+>()(
+  'MockExamRetryUnavailable',
+  { ...errorFields('mock_exam_retry_unavailable'), reason: MockExamRetryUnavailableReason },
   ConflictAnnotations(),
 ) {}
 

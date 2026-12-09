@@ -1,29 +1,10 @@
-import { QualificationPathsResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { expect, type Page } from '@playwright/test'
-import { Schema } from 'effect'
-import { apiUrl } from '~e2e/environment'
 import { test } from '~e2e/test/fixtures'
 
 const openStage = async (page: Page, name: RegExp) => {
   await page.getByRole('button', { name }).click()
 
   return page.getByRole('dialog').filter({ has: page.getByRole('heading', { name }) })
-}
-
-const piibAutumn2027Session = '90000000-0000-4000-8000-000000000003'
-
-const changeTargetSession = async (page: Page, examSessionId: string) => {
-  const paths = Schema.decodeUnknownSync(Schema.toCodecJson(QualificationPathsResponse))(
-    await (await page.request.get(`${apiUrl}/api/v1/preparation/paths`)).json(),
-  )
-
-  const path = paths.data[0]!
-
-  const response = await page.request.post(`${apiUrl}/api/v1/preparation/paths/${path.id}/goal`, {
-    data: { examSessionId, oralExamDate: null, expectedVersion: path.goal.version },
-  })
-
-  expect(response.ok()).toBe(true)
 }
 
 test('a learner opens the guide from My chamber, chooses a chamber from the banner and sees its unconfirmed date', async ({
@@ -94,9 +75,10 @@ test('a learner ticks checklist items, changes the target session and finds only
 }) => {
   await page.goto('/twoja-sesja')
   await expect(page.getByRole('listitem').filter({ hasText: 'Tu jesteś' })).toBeVisible()
-  await expect(page.getByText('0/7, następny krok:', { exact: true })).toBeVisible()
+  const main = page.getByRole('main')
+  await expect(main.getByText('0/7, następny krok:', { exact: true })).toBeVisible()
 
-  const checklistTile = page.getByRole('button', { name: 'Twoja lista formalności', exact: true })
+  const checklistTile = main.getByRole('button', { name: 'Twoja lista formalności', exact: true })
 
   await checklistTile.click()
 
@@ -115,10 +97,21 @@ test('a learner ticks checklist items, changes the target session and finds only
   await expect(examFee).toBeChecked()
   await expect(page.getByText('Zrobione: 2 z 7', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.getByText('2/7, następny krok:', { exact: true })).toBeVisible()
+  await expect(main.getByText('2/7, następny krok:', { exact: true })).toBeVisible()
 
-  await changeTargetSession(page, piibAutumn2027Session)
+  const exams = page.getByRole('region', { name: 'Egzaminy w sesji', exact: true })
+  await exams.getByRole('button', { name: 'Zmień datę egzaminu pisemnego' }).click()
+  const dateDialog = page.getByRole('dialog', { name: 'Zmień datę egzaminu pisemnego' })
+  await dateDialog.getByRole('combobox', { name: 'Nowa sesja egzaminacyjna' }).click()
+  await page
+    .getByRole('option', { name: 'Sesja Jesienna · 19 listopada 2027', exact: true })
+    .click()
+  await dateDialog.getByRole('button', { name: 'Zapisz termin' }).click()
+  await expect(dateDialog).toBeHidden()
+  await expect(exams.getByText('19 listopada 2027', { exact: true })).toBeVisible()
+
   await page.reload()
+  await expect(exams.getByText('19 listopada 2027', { exact: true })).toBeVisible()
   await checklistTile.click()
 
   await expect(page.getByRole('heading', { name: 'Sesja Jesienna', exact: true })).toBeVisible()

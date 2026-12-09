@@ -8,6 +8,8 @@ import {
   type FlagAttemptQuestionRequest,
   pauseMockExamAttempt,
   type PauseMockExamAttemptRequest,
+  retryMockExamAttempt,
+  type RetryMockExamAttemptRequest,
   resumeMockExamAttempt,
   type ResumeMockExamAttemptRequest,
   saveAttemptAnswer,
@@ -19,6 +21,9 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 export const startAttempt = (req: StartMockExamAttemptRequest) =>
   runApi(startMockExamAttempt(req), apiHttpClient)
+
+export const retryAttempt = (req: RetryMockExamAttemptRequest) =>
+  runApi(retryMockExamAttempt(req), apiHttpClient)
 
 export const saveAnswer = (req: SaveAttemptAnswerRequest) =>
   runApi(saveAttemptAnswer(req), apiHttpClient)

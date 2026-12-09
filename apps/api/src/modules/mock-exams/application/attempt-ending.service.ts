@@ -107,34 +107,41 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
     )
   }
 
-  const awarded = yield* awardXp(
-    {
-      userId,
-      pathId,
-      examSessionId: goal.examSessionId,
-      reason: finishedExamXpReason,
-      amount: finishedExamXp(Option.getOrElse(result.passed, () => false)),
-      awardKey: `exam-finished:${attemptId}`,
-      awardedAt: ending.finishedAt,
-    },
-    finishedExamDailyLimit,
-  )
+  const passed = Option.getOrElse(result.passed, () => false)
+  const isFullExam = !score.value.isRetry
 
-  earnedXp = LearningXp.make(earnedXp + awarded)
+  if (isFullExam) {
+    const awarded = yield* awardXp(
+      {
+        userId,
+        pathId,
+        examSessionId: goal.examSessionId,
+        reason: finishedExamXpReason,
+        amount: finishedExamXp(passed),
+        awardKey: `exam-finished:${attemptId}`,
+        awardedAt: ending.finishedAt,
+      },
+      finishedExamDailyLimit,
+    )
+
+    earnedXp = LearningXp.make(earnedXp + awarded)
+  }
 
   yield* mockExamRepository.finishAttempt(attemptId, ending, result, earnedXp)
 
-  const passed = Option.getOrElse(result.passed, () => false)
+  if (isFullExam) {
+    yield* mockExamRepository.recordFinishedAttemptStatistic({
+      attemptId,
+      studyDay: studyDayOf(ending.finishedAt).start,
+      percent: result.percent,
+      isPassed: passed,
+      activeSeconds: result.activeSeconds,
+    })
+  }
 
-  yield* mockExamRepository.recordFinishedAttemptStatistic({
-    attemptId,
-    studyDay: studyDayOf(ending.finishedAt).start,
-    percent: result.percent,
-    isPassed: passed,
-    activeSeconds: result.activeSeconds,
-  })
+  const passedFullExam = isFullExam && passed
 
-  if (passed) {
+  if (passedFullExam) {
     yield* grantStreakBridges(userId, passedMockExamBridgeOf(ending.finishedAt))
   }
 
@@ -147,7 +154,7 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
   return yield* grantLearningRewards(
     { userId, pathId, examSessionId: goal.examSessionId, at: ending.finishedAt },
     [
-      ...(passed ? [LearningAchievement.PassedMockExam()] : []),
+      ...(passedFullExam ? [LearningAchievement.PassedMockExam()] : []),
       ...reachedStreakAchievements(streak),
     ],
   )

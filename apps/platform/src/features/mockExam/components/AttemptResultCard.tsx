@@ -46,7 +46,7 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
       <CardHeader className="text-center">
         <CardTitle>
           <h2 className={cx('text-2xl font-semibold', verdict.className)}>
-            Wynik: {verdict.label}
+            {attempt.retryOf === null ? 'Wynik' : 'Wynik powtórki'}: {verdict.label}
           </h2>
         </CardTitle>
         <CardDescription>
@@ -130,7 +130,7 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
             </ItemGroup>
           </div>
         </div>
-        <ExamResultShareButton attempt={attempt} />
+        {attempt.retryOf === null && <ExamResultShareButton attempt={attempt} />}
         <AttemptSectionResults result={result} />
       </CardContent>
     </Card>

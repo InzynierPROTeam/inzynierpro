@@ -1,5 +1,6 @@
 import type { MockExamPreview } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { mockExamPreviewQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -40,10 +41,7 @@ export const MockExamPreviewSection = () => (
         <CardTitle>
           <h1>Egzamin</h1>
         </CardTitle>
-        <CardDescription>
-          Pytania losujemy z dokumentów każdej części egzaminu. Poprawne odpowiedzi zobaczysz
-          dopiero po zakończeniu.
-        </CardDescription>
+        <CardDescription>Poprawne odpowiedzi zobaczysz po zakończeniu podejścia.</CardDescription>
       </CardHeader>
       <SuspenseQueryWrapper fallback={<MockExamPreviewSkeleton />}>
         <MockExamPreviewContent />
@@ -65,20 +63,44 @@ const MockExamPreviewContent = () => {
       })}
       isDataEmpty={() => false}
     >
-      {preview =>
-        preview.unfinishedAttempt === null && preview.unavailableReason !== null ? (
-          <MockExamUnavailable reason={preview.unavailableReason} />
-        ) : (
-          <MockExamPreviewDetails preview={preview} />
-        )
-      }
+      {preview => <MockExamPreviewState preview={preview} />}
     </SuspenseQuery>
   )
 }
 
-type MockExamPreviewDetailsProps = { preview: MockExamPreview }
+type MockExamPreviewStateProps = { preview: MockExamPreview }
 
-const MockExamPreviewDetails: React.FC<MockExamPreviewDetailsProps> = ({
+const MockExamPreviewState = ({ preview }: MockExamPreviewStateProps) => {
+  const { unfinishedAttempt, unavailableReason } = preview
+
+  if (unfinishedAttempt !== null && unfinishedAttempt.retryOf !== null) {
+    return <MockExamRetryPreview attemptId={unfinishedAttempt.id} />
+  }
+
+  if (unfinishedAttempt === null && unavailableReason !== null) {
+    return <MockExamUnavailable reason={unavailableReason} />
+  }
+
+  return <MockExamPreviewDetails preview={preview} />
+}
+
+type MockExamRetryPreviewProps = { attemptId: MockExamAttemptId }
+
+const MockExamRetryPreview = ({ attemptId }: MockExamRetryPreviewProps) => (
+  <>
+    <CardContent className="flex flex-col gap-2">
+      <h2 className="font-semibold">Egzamin aż do skutku</h2>
+      <p className="text-muted-foreground text-sm">
+        Masz rozpoczętą powtórkę pytań z poprzedniego podejścia.
+      </p>
+    </CardContent>
+    <SessionPreviewFooter>
+      <ResumeMockExamButton attemptId={attemptId} />
+    </SessionPreviewFooter>
+  </>
+)
+
+const MockExamPreviewDetails: React.FC<MockExamPreviewStateProps> = ({
   preview: { blueprint, unfinishedAttempt },
 }) => (
   <>

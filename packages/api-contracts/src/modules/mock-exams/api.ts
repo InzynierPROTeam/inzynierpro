@@ -7,6 +7,7 @@ import {
   InvalidAttemptAnswer,
   MockExamAttemptNotInProgress,
   MockExamAttemptPaused,
+  MockExamRetryUnavailable,
   MockExamUnavailable,
 } from '~api-contracts/modules/mock-exams/errors.js'
 import {
@@ -62,6 +63,16 @@ export const GetLatestMockExamAttemptEndpoint = HttpApiEndpoint.get(
     params: MockExamPathParams,
     success: LatestMockExamAttemptResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+  },
+)
+
+export const RetryMockExamAttemptEndpoint = HttpApiEndpoint.post(
+  'RetryMockExamAttempt',
+  '/paths/:qualificationPathId/attempts/:attemptId/retry',
+  {
+    params: MockExamAttemptParams,
+    success: StartMockExamAttemptResponse,
+    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamRetryUnavailable],
   },
 )
 
@@ -192,6 +203,7 @@ export const GetMockExamHistoryEndpoint = HttpApiEndpoint.get(
 export const MockExamsApi = HttpApiGroup.make('MockExams')
   .add(GetMockExamPreviewEndpoint)
   .add(StartMockExamAttemptEndpoint)
+  .add(RetryMockExamAttemptEndpoint)
   .add(GetMockExamAttemptEndpoint)
   .add(GetAttemptQuestionEndpoint)
   .add(SaveAttemptAnswerEndpoint)

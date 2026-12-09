@@ -49,6 +49,7 @@ import type {
   AttemptQuestion,
   MockExamAttemptSummary,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+import { attemptPassThreshold } from '~api/modules/mock-exams/domain/mock-exam-attempt.rules.js'
 import { attemptDeadline } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
 import {
   MockExamScoreStatistics,
@@ -87,6 +88,7 @@ const CandidateAnswerRow = Schema.Struct({
 })
 
 const AttemptSummaryRow = Schema.Struct({
+  retryOf: Schema.OptionFromNullOr(MockExamAttemptId),
   earnedXp: LearningXp,
   id: MockExamAttemptId,
   status: MockExamAttemptStatus,
@@ -112,8 +114,9 @@ const AttemptRow = Schema.Struct({
   ...AttemptSummaryRow.fields,
   blueprintId: ExamBlueprintId,
   blueprintVersion: ExamBlueprintVersion,
+  retryQuestionCount: QuestionCount,
   durationMinutes: ExamDurationMinutes,
-  passThreshold: QuestionCount,
+  blueprintPassThreshold: QuestionCount,
   questionCount: QuestionCount,
 })
 
@@ -244,7 +247,7 @@ export const MockExamReaderLive = Layer.effect(
     )
 
     const summaryColumns = sql.literal(
-      'a.earned_xp,a.id,a.status,a.started_at,a.finished_at,a.end_reason,a.correct_count,a.incorrect_count,a.unanswered_count,a.percent,a.passed,a.active_seconds,a.pause_count,a.pause_seconds',
+      'a.retry_of,a.earned_xp,a.id,a.status,a.started_at,a.finished_at,a.end_reason,a.correct_count,a.incorrect_count,a.unanswered_count,a.percent,a.passed,a.active_seconds,a.pause_count,a.pause_seconds',
     )
 
     const sectionResultRow = Schema.Struct({
@@ -259,6 +262,7 @@ export const MockExamReaderLive = Layer.effect(
       sections: ReadonlyArray<typeof sectionResultRow.Type>,
     ): MockExamAttemptSummary => ({
       id: row.id,
+      retryOf: row.retryOf,
       earnedXp: row.earnedXp,
       status: row.status,
       startedAt: row.startedAt,
@@ -328,11 +332,57 @@ export const MockExamReaderLive = Layer.effect(
       refersToEarlierWording: Schema.Boolean,
     })
 
+    const retryableQuestions = sql`
+      FROM mock_exam_attempt_questions q
+      JOIN written_questions w ON w.id=q.question_id
+      JOIN question_revisions r ON r.id=w.current_revision_id
+      LEFT JOIN question_answers qa ON qa.id=q.selected_answer_id
+      WHERE q.attempt_id=a.id AND a.status=${finishedAttempt}
+        AND (a.passed IS FALSE OR (a.retry_of IS NOT NULL AND a.passed IS NULL))
+        AND q.scored_withdrawn IS NOT TRUE AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+        AND qa.is_correct IS NOT TRUE
+        AND EXISTS (
+          SELECT 1 FROM path_questions pq
+          WHERE pq.qualification_path_id=a.qualification_path_id AND pq.question_id=w.id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM mock_exam_attempts retry
+          WHERE retry.retry_of=a.id AND retry.status=${finishedAttempt}
+        )
+    `
+
     return MockExamReader.of({
+      retryCandidates: Effect.fn('MockExamReader.retryCandidates')(
+        function* (userId, pathId, attemptId) {
+          const rows = yield* sql`
+            SELECT a.blueprint_id,a.blueprint_version,candidate.*
+            FROM mock_exam_attempts a
+            CROSS JOIN LATERAL (
+              SELECT q.position,q.section_position AS section,q.question_id,r.id AS question_revision_id
+              ${retryableQuestions}
+            ) candidate
+            WHERE a.id=${attemptId} AND a.user_id=${userId} AND a.qualification_path_id=${pathId}
+            ORDER BY candidate.position
+          `
+
+          return yield* Schema.decodeUnknownEffect(
+            Schema.Array(
+              Schema.Struct({
+                ...CandidateRow.fields,
+                blueprintId: ExamBlueprintId,
+                blueprintVersion: ExamBlueprintVersion,
+              }),
+            ),
+          )(rows)
+        },
+        Effect.mapError(cause => new MockExamReadError({ cause })),
+      ),
       scoreAttempt: Effect.fn('MockExamReader.scoreAttempt')(
         function* (userId, pathId, attemptId) {
-          const [row] =
-            yield* sql`SELECT v.pass_threshold, count(q.position) FILTER (WHERE r.withdrawn_at IS NULL)::integer AS total,
+          const [row] = yield* sql`SELECT a.retry_of IS NOT NULL AS is_retry,
+ v.pass_threshold AS blueprint_pass_threshold,
+ count(q.position)::integer AS question_count,
+ count(q.position) FILTER (WHERE r.withdrawn_at IS NULL)::integer AS total,
  count(q.position) FILTER (WHERE qa.is_correct AND r.withdrawn_at IS NULL)::integer AS correct,
  count(q.position) FILTER (WHERE q.selected_answer_id IS NULL AND r.withdrawn_at IS NULL)::integer AS unanswered,
  count(q.position) FILTER (WHERE r.withdrawn_at IS NOT NULL)::integer AS withdrawn
@@ -341,20 +391,22 @@ export const MockExamReaderLive = Layer.effect(
  LEFT JOIN question_answers qa ON qa.id=q.selected_answer_id
  WHERE a.id=${attemptId} AND a.user_id=${userId} AND a.qualification_path_id=${pathId}
  GROUP BY a.id,v.pass_threshold`.pipe(
-              Effect.flatMap(
-                Schema.decodeUnknownEffect(
-                  Schema.Array(
-                    Schema.Struct({
-                      passThreshold: QuestionCount,
-                      total: QuestionCount,
-                      correct: QuestionCount,
-                      unanswered: QuestionCount,
-                      withdrawn: QuestionCount,
-                    }),
-                  ),
+            Effect.flatMap(
+              Schema.decodeUnknownEffect(
+                Schema.Array(
+                  Schema.Struct({
+                    blueprintPassThreshold: QuestionCount,
+                    questionCount: QuestionCount,
+                    isRetry: Schema.Boolean,
+                    total: QuestionCount,
+                    correct: QuestionCount,
+                    unanswered: QuestionCount,
+                    withdrawn: QuestionCount,
+                  }),
                 ),
               ),
-            )
+            ),
+          )
 
           if (row === undefined) {
             return Option.none()
@@ -369,7 +421,19 @@ export const MockExamReaderLive = Layer.effect(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(sectionResultRow))),
             )
 
-          return Option.some<AttemptScoreCounts>({ ...row, sections })
+          const { blueprintPassThreshold, questionCount, ...counts } = row
+
+          return Option.some({
+            ...counts,
+            passThreshold: attemptPassThreshold(
+              counts.isRetry,
+              blueprintPassThreshold,
+              questionCount,
+            ),
+            sections,
+          } satisfies AttemptScoreCounts & {
+            isRetry: boolean
+          })
         },
         Effect.mapError(cause => new MockExamReadError({ cause })),
       ),
@@ -574,9 +638,14 @@ export const MockExamReaderLive = Layer.effect(
       attempt: Effect.fn('MockExamReader.attempt')(
         function* (userId, pathId, attemptId) {
           const [attempt] =
-            yield* sql`SELECT ${summaryColumns},a.blueprint_id,a.blueprint_version,v.duration_minutes,v.pass_threshold,
- (SELECT count(*)::integer FROM mock_exam_attempt_questions q WHERE q.attempt_id=a.id) AS question_count
+            yield* sql`SELECT ${summaryColumns},a.blueprint_id,a.blueprint_version,v.duration_minutes,
+ v.pass_threshold AS blueprint_pass_threshold,
+ question_totals.question_count,
+ (SELECT count(*)::integer ${retryableQuestions}) AS retry_question_count
  FROM mock_exam_attempts a JOIN exam_blueprint_versions v ON v.blueprint_id=a.blueprint_id AND v.version=a.blueprint_version
+ CROSS JOIN LATERAL (
+   SELECT count(*)::integer AS question_count FROM mock_exam_attempt_questions q WHERE q.attempt_id=a.id
+ ) question_totals
  WHERE a.id=${attemptId} AND a.user_id=${userId} AND a.qualification_path_id=${pathId} LIMIT 1`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(AttemptRow))),
             )
@@ -586,8 +655,11 @@ export const MockExamReaderLive = Layer.effect(
           }
 
           const sections =
-            yield* sql`SELECT position,name,question_count FROM exam_blueprint_sections
- WHERE blueprint_id=${attempt.blueprintId} AND version=${attempt.blueprintVersion} ORDER BY position`.pipe(
+            yield* sql`SELECT s.position,s.name,count(q.position)::integer AS question_count
+ FROM exam_blueprint_sections s JOIN mock_exam_attempt_questions q
+   ON q.attempt_id=${attempt.id} AND q.section_position=s.position
+ WHERE s.blueprint_id=${attempt.blueprintId} AND s.version=${attempt.blueprintVersion}
+ GROUP BY s.position,s.name ORDER BY s.position`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(AttemptSectionRow))),
             )
 
@@ -606,9 +678,14 @@ export const MockExamReaderLive = Layer.effect(
 
           return Option.some({
             ...readSummary(attempt, resultSections),
+            retryQuestionCount: attempt.retryQuestionCount,
             deadline: attemptDeadline({ ...attempt, pauses }, yield* DateTime.now),
             durationMinutes: attempt.durationMinutes,
-            passThreshold: attempt.passThreshold,
+            passThreshold: attemptPassThreshold(
+              Option.isSome(attempt.retryOf),
+              attempt.blueprintPassThreshold,
+              attempt.questionCount,
+            ),
             questionCount: attempt.questionCount,
             sections,
             questions,

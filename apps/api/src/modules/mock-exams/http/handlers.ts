@@ -37,7 +37,10 @@ import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.re
 import { pauseAttempt } from '~api/modules/mock-exams/application/pause-attempt.command.js'
 import { resumeAttempt } from '~api/modules/mock-exams/application/resume-attempt.command.js'
 import { saveAttemptAnswer } from '~api/modules/mock-exams/application/save-attempt-answer.command.js'
-import { startAttempt } from '~api/modules/mock-exams/application/start-attempt.command.js'
+import {
+  startAttempt,
+  startRetry,
+} from '~api/modules/mock-exams/application/start-attempt.command.js'
 import type { AttemptReviewQuestion } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
 import {
   attemptQuestionConflict,
@@ -49,6 +52,7 @@ import {
   invalidAttemptAnswer,
   mockExamAttemptNotInProgress,
   mockExamAttemptPaused,
+  mockExamRetryUnavailable,
   mockExamUnavailable,
 } from '~api/modules/mock-exams/http/errors.js'
 import {
@@ -311,6 +315,33 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
           MockExamUnavailable: mockExamUnavailable,
+          MockExamAttemptNotFound: failMissingMockExamAttempt,
+          TransactionError: failTransaction,
+          StudyReadError: failStudyRead,
+          StudyWriteError: failStudyWrite,
+          StreakReadError: failStreakRead,
+          StreakWriteError: failStreakWrite,
+          XpReadError: failXpRead,
+          XpWriteError: failXpWrite,
+          NotificationsWriteError: failNotificationsWrite,
+        }),
+      ),
+    )
+    .handle('RetryMockExamAttempt', ({ params }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(
+          Effect.flatMap(CurrentUser, user =>
+            startRetry(user.id, params.qualificationPathId, params.attemptId),
+          ),
+        ),
+        Effect.flatMap(toMockExamAttemptResponse),
+        Effect.catchTags({
+          PreparationReadError: failPreparationRead,
+          PreparationWriteError: failPreparationWrite,
+          PathPermissionDenied: () => pathAccessDenied,
+          MockExamReadError: failMockExamRead,
+          MockExamWriteError: failMockExamWrite,
+          MockExamRetryUnavailable: mockExamRetryUnavailable,
           MockExamAttemptNotFound: failMissingMockExamAttempt,
           TransactionError: failTransaction,
           StudyReadError: failStudyRead,

@@ -23,3 +23,9 @@ Time-out finishing does not depend on the user returning. The first read or writ
 A mock exam may be paused and resumed any number of times without lowering the score. An explicit pause stops the clock and hides the questions; while paused the user cannot view questions or change answers. Closing the app or losing the connection does not pause the clock. The backend controls elapsed time and pause state and, when the limit runs out, ends the attempt from the last saved answers.
 
 We chose interruptible practice over a strictly uninterrupted simulation. To keep results comparable, the summary shows that a pause was used, and the attempt keeps its solving time, total pause time and pause count.
+
+## Repeating missed questions
+
+A failed attempt can start a retry round using only its incorrect and unanswered questions that are still available. V2 stores each retry round as an attempt instead of using the V1 question queue, so each round has its own saved answers, outcome and review. A round continues the same exercise, keeping the source blueprint version and duration while loading each question’s currently published revision. It starts with blank answers and requires a correct answer to every question for a pass. A subsequent round comes from the preceding round's remaining questions, including when a withdrawal made its result incomplete. A source with a completed retry cannot launch another branch. An unfinished retry for the same source resumes, and an unrelated unfinished attempt blocks a new retry. The source result stays intact.
+
+Retry answers contribute to written reviews, answer XP and streak activity. Retry rounds do not contribute to full-exam statistics, completion XP, the exam pass badge or the exam pass streak bridge.

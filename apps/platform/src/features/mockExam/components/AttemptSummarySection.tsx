@@ -28,6 +28,7 @@ import { AttemptNextStepCard } from './AttemptNextStepCard'
 import { AttemptResultCard, AttemptResultCardSkeleton } from './AttemptResultCard'
 import { AttemptReviewSection } from './AttemptReviewSection'
 import { ResumeMockExamButton } from './ResumeMockExamButton'
+import { RetryIncorrectAnswersCard } from './RetryIncorrectAnswersCard'
 
 export const AttemptSummarySection = () => (
   <section className="app-layout-section @container gap-8">
@@ -80,7 +81,13 @@ const AttemptSummaryState: React.FC<AttemptSummaryStateProps> = ({ summary }) =>
             attempt={attempt}
             result={result}
           />
-          <AttemptReviewSection />
+          <AttemptReviewSection
+            afterQuestions={
+              attempt.retryQuestionCount > 0 && (
+                <RetryIncorrectAnswersCard questionCount={attempt.retryQuestionCount} />
+              )
+            }
+          />
         </>
       ),
       [abandonedAttemptSummary]: () => <AbandonedAttempt />,

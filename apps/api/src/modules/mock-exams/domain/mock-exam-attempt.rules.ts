@@ -8,6 +8,12 @@ import type {
   MockExamResult,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
 
+export const attemptPassThreshold = (
+  isRetry: boolean,
+  blueprintPassThreshold: QuestionCount,
+  questionCount: QuestionCount,
+) => (isRetry ? questionCount : blueprintPassThreshold)
+
 export const scoreAttempt = (
   counts: AttemptScoreCounts,
   timing: AttemptTiming,
