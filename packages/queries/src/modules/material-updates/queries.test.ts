@@ -20,6 +20,7 @@ const materialUpdateId = MaterialUpdateId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c
 const writtenQuestion = (questionId: string, change: string) => ({
   questionId,
   change,
+  changedAt: '2026-12-08T10:30:00.000Z',
   isWithdrawn: change === 'withdrawn',
   body: 'Jaki jest minimalny spadek dachu?',
   document: { code: 'prawo-budowlane', title: 'Prawo budowlane' },
@@ -31,6 +32,7 @@ const withdrawn = writtenQuestion('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b71', 'withd
 const oralQuestion = {
   questionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b72',
   change: 'new',
+  changedAt: '2026-12-08T10:30:00.000Z',
   isWithdrawn: false,
   body: {
     content: {

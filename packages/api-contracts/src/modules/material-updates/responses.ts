@@ -1,3 +1,4 @@
+import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -10,6 +11,7 @@ import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 export const ChangedWrittenQuestion = Schema.Struct({
   questionId: WrittenQuestionId,
   change: QuestionChange,
+  changedAt: UtcIsoDateTime,
   isWithdrawn: Schema.Boolean,
   body: Schema.NonEmptyString,
   document: Schema.Struct({ code: ReferenceDocumentCode, title: Schema.String }),
@@ -24,6 +26,7 @@ export type ChangedWrittenQuestionsResponse = typeof ChangedWrittenQuestionsResp
 export const ChangedOralQuestion = Schema.Struct({
   questionId: OralQuestionId,
   change: QuestionChange,
+  changedAt: UtcIsoDateTime,
   isWithdrawn: Schema.Boolean,
   body: ResolvedRichContent,
   category: Schema.Struct({ id: OralQuestionCategoryId, name: Schema.String }),
