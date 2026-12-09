@@ -64,6 +64,9 @@ An explicit link between document units recording a move or renumbering. It neve
 **QuestionReference** (UI: _powiązanie pytania ze źródłem_):
 A question's link to a document or fragment, marked as the direct basis of the answer, a supporting source or a topical relation. Editors decide whether it matters for correctness, independently of its use for navigation.
 
+**ReferenceExcerpt** (UI: _wycinek przepisu_):
+The unit cited as the direct basis of an answer, shown with the chain of units above it and, when they are short, the units beside it, with omitted text marked. It lets a learner read the cited unit in the sense of the whole provision without reading the whole document.
+
 **WrittenCategory** (UI: _kategoria nauki pisemnej_):
 The reference document under which a user finds a group of written questions. It is the same document that is those questions' primary place in the catalog.
 
