@@ -26,6 +26,7 @@ const writtenQuestion = (
 ) => ({
   questionId,
   change,
+  changedAt: '2026-12-08T10:30:00.000Z',
   isWithdrawn: change === 'withdrawn',
   body: `Pytanie ${questionId.slice(-2)}`,
   document,
@@ -122,6 +123,7 @@ test('changed written questions are listed with their source and open as cards u
   await vi.waitFor(() => expect(container.textContent).toContain('Pytanie 03'))
 
   expect(container.textContent).toContain('Prawo budowlane')
+  expect(container.textContent).toContain('8 grudnia 2026, Prawo budowlane')
   expect(container.textContent).toContain('Warunki techniczne')
   expect(container.textContent).toContain('Zaktualizowane')
   expect(container.textContent).toContain('Wycofane')

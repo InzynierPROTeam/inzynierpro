@@ -10,10 +10,7 @@ import { questionChangeLabels } from '../utils'
 type QuestionChangeBadgeProps = { change: QuestionChange }
 
 export const QuestionChangeBadge: React.FC<QuestionChangeBadgeProps> = ({ change }) => (
-  <Badge
-    size="sm"
-    variant={change === withdrawnQuestion ? 'outline-destructive' : 'outline-primary'}
-  >
+  <Badge variant={change === withdrawnQuestion ? 'outline-destructive' : 'outline-primary'}>
     {questionChangeLabels[change]}
   </Badge>
 )

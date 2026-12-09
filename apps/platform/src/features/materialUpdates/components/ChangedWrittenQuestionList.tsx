@@ -71,6 +71,7 @@ const ChangedWrittenQuestionListContent = () => {
               <ChangedQuestionItem
                 key={question.questionId}
                 change={question.change}
+                changedAt={question.changedAt}
                 source={question.document.title}
                 link={
                   question.isWithdrawn ? undefined : (

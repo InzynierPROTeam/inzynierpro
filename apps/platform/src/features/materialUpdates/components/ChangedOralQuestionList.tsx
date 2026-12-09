@@ -72,6 +72,7 @@ const ChangedOralQuestionListContent = () => {
               <ChangedQuestionItem
                 key={question.questionId}
                 change={question.change}
+                changedAt={question.changedAt}
                 source={question.category.name}
                 link={
                   question.isWithdrawn ? undefined : (
