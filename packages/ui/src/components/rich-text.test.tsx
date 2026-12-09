@@ -25,6 +25,14 @@ const render = (
 }
 
 describe('every version 1 node renders', () => {
+  test('text with superscript and subscript', () => {
+    const view = render(richContentNodeFixtures.scripts)
+
+    expect(view.querySelector('p')?.textContent).toBe('Powierzchnia 35 m2 i stężenie CO2')
+    expect(view.querySelector('p sup')?.textContent).toBe('2')
+    expect(view.querySelector('p sub')?.textContent).toBe('2')
+  })
+
   test('a paragraph with bold and italic text', () => {
     const view = render(richContentNodeFixtures.paragraph)
 

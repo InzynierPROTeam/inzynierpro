@@ -22,6 +22,23 @@ export const richContentNodeFixtures = {
       ],
     },
   },
+  scripts: {
+    version: 1,
+    doc: {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Powierzchnia 35 m' },
+            { type: 'text', text: '2', marks: [{ type: 'superscript' }] },
+            { type: 'text', text: ' i stężenie CO' },
+            { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
+          ],
+        },
+      ],
+    },
+  },
   heading: {
     version: 1,
     doc: {

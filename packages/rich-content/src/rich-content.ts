@@ -5,7 +5,9 @@ export const richContentVersion = 1
 
 export const boldMark = 'bold'
 export const italicMark = 'italic'
-export const richContentMarks = [boldMark, italicMark] as const
+export const superscriptMark = 'superscript'
+export const subscriptMark = 'subscript'
+export const richContentMarks = [boldMark, italicMark, superscriptMark, subscriptMark] as const
 
 export const headingLevels = [2, 3, 4] as const
 

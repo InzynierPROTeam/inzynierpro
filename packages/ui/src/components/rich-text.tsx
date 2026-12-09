@@ -5,6 +5,8 @@ import {
   Heading,
   Image,
   italicMark,
+  subscriptMark,
+  superscriptMark,
 } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { ImageOff, TriangleAlert } from 'lucide-react'
@@ -79,6 +81,14 @@ const ContentImage: React.FC<ContentImageProps> = ({ image: { attrs }, asset }) 
 const renderText = (node: AnyRichContentNode, key: number): React.ReactNode => {
   const marks = new Set(node.marks?.map(mark => mark.type))
   let text: React.ReactNode = node.text
+
+  if (marks.has(superscriptMark)) {
+    text = <sup>{text}</sup>
+  }
+
+  if (marks.has(subscriptMark)) {
+    text = <sub>{text}</sub>
+  }
 
   if (marks.has(italicMark)) {
     text = <em>{text}</em>
