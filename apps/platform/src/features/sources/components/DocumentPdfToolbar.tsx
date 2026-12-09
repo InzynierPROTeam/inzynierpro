@@ -23,6 +23,7 @@ export const DocumentPdfToolbar: React.FC<DocumentPdfToolbarProps> = ({
     navigate({
       search: search => ({ ...search, strona: DocumentPageNumber.make(page) }),
       replace: true,
+      resetScroll: false,
     })
 
   return (
@@ -30,7 +31,7 @@ export const DocumentPdfToolbar: React.FC<DocumentPdfToolbarProps> = ({
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
-          size="icon-lg"
+          size="icon-md"
           aria-label="Poprzednia strona"
           disabled={pageNumber <= 1}
           onClick={() => void showPage(pageNumber - 1)}
@@ -45,7 +46,7 @@ export const DocumentPdfToolbar: React.FC<DocumentPdfToolbarProps> = ({
         </p>
         <Button
           variant="outline"
-          size="icon-lg"
+          size="icon-md"
           aria-label="Następna strona"
           disabled={pageCount === null || pageNumber >= pageCount}
           onClick={() => void showPage(pageNumber + 1)}
