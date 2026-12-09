@@ -93,11 +93,11 @@ export const ExamFeedbackScaleStep: React.FC<ExamFeedbackScaleStepProps> = ({
                   value={[score ?? min - 1]}
                   onValueChange={value => field.handleChange(Arr.ensure(value)[0] ?? null)}
                   onKeyDownCapture={startFromMinimum}
-                  getAriaValueText={(formatted, value) => (value < min ? 'Nie wybrano' : formatted)}
+                  format={value => (score === null ? 'Nie wybrano' : String(value))}
                   className={cx(
                     'py-2',
                     score === null &&
-                      '**:data-[slot=slider-range]:opacity-0 **:data-[slot=slider-thumb]:opacity-0',
+                      '**:data-[slot=slider-indicator]:opacity-0 **:data-[slot=slider-thumb]:opacity-0',
                   )}
                 />
                 <div

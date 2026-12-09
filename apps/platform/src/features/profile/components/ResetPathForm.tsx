@@ -45,7 +45,7 @@ export const ResetPathForm: React.FC<ResetPathFormProps> = ({ path, onDone }) =>
           {
             loading: { title: 'Resetowanie postępu…' },
             success: { title: 'Postęp ścieżki został zresetowany.' },
-            error: error => ({ title: resetErrorTitle(error) }),
+            error: (error: ResetPathError | Error) => ({ title: resetErrorTitle(error) }),
           },
         )
         .then(onDone, () => undefined),

@@ -18,7 +18,7 @@ export const useSharePosterExport = ({ elementRef, filename }: UseSharePosterExp
       }
     },
     onError: () =>
-      toast.add({
+      toast({
         type: 'error',
         title: 'Ups! Coś poszło nie tak.',
         description: 'Spróbuj ponownie później.',

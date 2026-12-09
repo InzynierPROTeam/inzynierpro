@@ -153,7 +153,6 @@ const SavedAnswerAction: React.FC<SavedAnswerActionProps> = ({ nextPosition }) =
 
   return (
     <Button
-      nativeButton={false}
       render={
         <Link
           to="/pisemny/egzamin/podejscie/$attemptId/$questionNumber"

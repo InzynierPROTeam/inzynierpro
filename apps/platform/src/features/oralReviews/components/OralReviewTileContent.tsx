@@ -101,7 +101,6 @@ const DueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) =>
     <CardFooter className="mt-auto *:flex-1">
       <Button
         variant="border-primary"
-        nativeButton={false}
         render={
           <Link
             to="/ustny/powtorka"

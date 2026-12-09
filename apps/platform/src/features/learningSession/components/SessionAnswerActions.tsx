@@ -75,7 +75,6 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
   if (step === 'summary') {
     return (
       <Button
-        nativeButton={false}
         render={
           <Link
             to="/pisemny/sesja/$sessionId/podsumowanie"
@@ -95,7 +94,6 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
 
   return (
     <Button
-      nativeButton={false}
       render={
         <Link
           to="/pisemny/sesja/$sessionId/$questionNumber"

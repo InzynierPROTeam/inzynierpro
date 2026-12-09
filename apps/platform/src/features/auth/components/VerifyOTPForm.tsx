@@ -50,7 +50,7 @@ export const VerifyOTPForm = () => {
         {
           loading: { title: 'Weryfikacja kodu...' },
           success: { title: 'Zalogowano pomyślnie.' },
-          error: error => ({
+          error: (error: Error) => ({
             title: 'Ups! Coś poszło nie tak.',
             description: getAuthErrorMessage(error),
           }),

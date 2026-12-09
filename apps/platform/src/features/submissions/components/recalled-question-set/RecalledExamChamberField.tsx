@@ -56,6 +56,8 @@ const RecalledExamChamberSelectSkeleton = () => <Skeleton className="h-9 rounded
 
 const RecalledExamChamberSelectError = () => <FieldError>Nie udało się wczytać izb.</FieldError>
 
+const noChamberValue = ''
+
 type RecalledExamChamberSelectProps = {
   form: RecalledQuestionSetFormApi
   chambers: ReadonlyArray<DistrictChamber>
@@ -68,7 +70,7 @@ const RecalledExamChamberSelect: React.FC<RecalledExamChamberSelectProps> = ({
   disabled,
 }) => {
   const items = [
-    { value: null, label: 'Nie wybrano izby' },
+    { value: noChamberValue, label: 'Nie wybrano izby' },
     ...chambers.map(chamber => ({ value: chamber.id, label: chamber.name })),
   ]
 
@@ -77,8 +79,8 @@ const RecalledExamChamberSelect: React.FC<RecalledExamChamberSelectProps> = ({
       {field => (
         <Select
           items={items}
-          value={field.state.value}
-          onValueChange={field.handleChange}
+          value={field.state.value ?? noChamberValue}
+          onValueChange={value => field.handleChange(value === noChamberValue ? null : value)}
           disabled={disabled}
         >
           <SelectTrigger
@@ -90,7 +92,7 @@ const RecalledExamChamberSelect: React.FC<RecalledExamChamberSelectProps> = ({
           <SelectContent>
             {items.map(item => (
               <SelectItem
-                key={item.value ?? 'none'}
+                key={item.value}
                 value={item.value}
               >
                 {item.label}

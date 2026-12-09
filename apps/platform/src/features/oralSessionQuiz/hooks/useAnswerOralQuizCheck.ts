@@ -59,7 +59,7 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
     onError: async (error, req) => {
       const { quiz, checks } = quizQueries(userId, req)
 
-      toast.add({
+      toast({
         type: 'error',
         title: Predicate.isTagged(error, 'OralQuizCheckAlreadyAnswered')
           ? 'Odpowiedź na to pytanie została już sprawdzona.'

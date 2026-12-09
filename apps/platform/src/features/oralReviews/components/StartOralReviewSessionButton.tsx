@@ -1,3 +1,4 @@
+import type { StartOralReviewSessionError } from '@inzpro/api-client/modules/oral-study'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
@@ -38,17 +39,17 @@ export const StartOralReviewSessionButton: React.FC<StartOralReviewSessionButton
       {
         loading: { title: 'Rozpoczynanie powtórki…' },
         success: { title: 'Powtórka została rozpoczęta.' },
-        error: error => {
+        error: (error: StartOralReviewSessionError) => {
           const { title, continuation } = getOralReviewStartError(error)
 
           return {
             title,
-            actionProps:
+            action:
               continuation === null
                 ? undefined
                 : {
-                    children: 'Przejdź do powtórki',
-                    onClick: () =>
+                    label: 'Przejdź do powtórki',
+                    onAction: () =>
                       void navigate({
                         to: '/ustny/sesja/$sessionId/$questionNumber',
                         params: continuation,

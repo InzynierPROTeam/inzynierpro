@@ -17,7 +17,6 @@ export const ExamFeedbackSummary: React.FC<ExamFeedbackSummaryProps> = ({ examPa
     />
     <div className="flex justify-center">
       <Button
-        nativeButton={false}
         className="w-full max-w-xs"
         render={
           <Link

@@ -45,7 +45,7 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
             : { ...current, isWithdrawn: true, selfAssessment: null },
         )
       } else {
-        toast.add({
+        toast({
           type: 'error',
           title: Predicate.isTagged(error, 'OralSelfAssessmentAlreadySubmitted')
             ? 'Samoocena tego pytania została już zapisana.'

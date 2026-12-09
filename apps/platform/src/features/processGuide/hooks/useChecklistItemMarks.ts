@@ -28,7 +28,7 @@ export const useChecklistItemMarks = (userId: UserId) => {
         checklist,
       ),
     onError: (error: TickChecklistItemError | Error, req: TickChecklistItemRequest) => {
-      toast.add({ type: 'error', title: markErrorMessage(error) })
+      toast.error(markErrorMessage(error))
 
       return client.invalidateQueries({
         queryKey: qualificationProcessKeys.checklists(userId, req.params.qualificationPathId),

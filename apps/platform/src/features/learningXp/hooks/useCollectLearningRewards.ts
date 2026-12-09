@@ -15,7 +15,7 @@ export const useCollectLearningRewards = (userId: UserId) => {
   return (earned: EarnedLearningXp) => {
     const { queryKey } = learningXpQueryOptions(apiHttpClient, userId)
 
-    learningRewardToasts(earned.rewards).forEach(reward => toast.add(reward))
+    learningRewardToasts(earned.rewards).forEach(reward => toast(reward))
 
     if (earned.rewards.badges.length > 0) {
       void client.invalidateQueries({ queryKey: notificationKeys.account(userId) })

@@ -25,7 +25,6 @@ export const useEndSession = (userId: UserId) => {
         replace: true,
       })
     },
-    onError: () =>
-      toast.add({ type: 'error', title: 'Nie udało się zakończyć sesji. Spróbuj ponownie.' }),
+    onError: () => toast.error('Nie udało się zakończyć sesji. Spróbuj ponownie.'),
   })
 }

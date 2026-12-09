@@ -34,7 +34,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
       void toast.promise(onSubmit(value), {
         loading: { title: 'Wysyłanie kodu weryfikacyjnego...' },
         success: { title: 'Kod został wysłany. Sprawdź swoją skrzynkę pocztową.' },
-        error: error => ({
+        error: (error: Error) => ({
           title: 'Ups! Coś poszło nie tak.',
           description: getAuthErrorMessage(error),
         }),

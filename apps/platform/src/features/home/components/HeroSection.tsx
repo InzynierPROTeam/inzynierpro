@@ -17,14 +17,12 @@ export const HeroSection = () => (
       <Button
         variant="border-primary"
         size="lg"
-        nativeButton={false}
         render={<Link to="/zacznij" />}
       >
         Rozpocznij przygotowania
       </Button>
       <Button
         size="lg"
-        nativeButton={false}
         render={
           <Link
             to="/logowanie"

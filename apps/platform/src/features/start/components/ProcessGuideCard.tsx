@@ -39,7 +39,6 @@ export const ProcessGuideCard = () => (
       <Button
         size="sm"
         variant="outline"
-        nativeButton={false}
         render={<Link to="/przewodnik" />}
       >
         Otwórz przewodnik

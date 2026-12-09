@@ -42,9 +42,9 @@ export const StartReviewSessionButton: React.FC<StartReviewSessionButtonProps> =
           if (Schema.is(StudySessionAlreadyStarted)(error)) {
             return {
               title: 'Masz już rozpoczętą powtórkę w tym zakresie.',
-              actionProps: {
-                children: 'Przejdź do powtórki',
-                onClick: () =>
+              action: {
+                label: 'Przejdź do powtórki',
+                onAction: () =>
                   void navigate({
                     to: '/pisemny/sesja/$sessionId/$questionNumber',
                     params: {

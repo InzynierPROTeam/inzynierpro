@@ -18,7 +18,6 @@ export const ContinueSessionButton: React.FC<ContinueSessionButtonProps> = ({
 }) => (
   <Button
     variant={variant}
-    nativeButton={false}
     render={
       <Link
         to="/pisemny/sesja/$sessionId/$questionNumber"

@@ -13,7 +13,6 @@ export const NotificationsPanel = () => (
     </div>
     <Button
       variant="link"
-      nativeButton={false}
       className="self-center"
       render={<Link to="/powiadomienia" />}
     >

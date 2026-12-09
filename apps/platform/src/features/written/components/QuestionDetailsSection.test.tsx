@@ -161,7 +161,7 @@ test('question details show the question, every answer with the correct one mark
     'Kto ustanawia inspektora nadzoru inwestorskiego?',
   )
   expect(
-    [...container.querySelectorAll('[data-slot="answer-option"]')].map(option => [
+    [...container.querySelectorAll('[data-name="answer-option"]')].map(option => [
       option.textContent,
       option.getAttribute('data-tone'),
     ]),

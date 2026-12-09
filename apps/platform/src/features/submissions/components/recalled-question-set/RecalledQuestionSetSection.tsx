@@ -126,7 +126,6 @@ const NoActivePath = () => (
     <EmptyContent className="flex-row justify-center">
       <Button
         variant="border-primary"
-        nativeButton={false}
         render={<Link to="/pierwsze-kroki" />}
       >
         <Plus />

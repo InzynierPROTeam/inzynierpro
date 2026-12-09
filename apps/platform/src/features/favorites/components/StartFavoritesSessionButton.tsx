@@ -42,9 +42,9 @@ export const StartFavoritesSessionButton: React.FC<StartFavoritesSessionButtonPr
           if (Schema.is(StudySessionAlreadyStarted)(error)) {
             return {
               title: 'Masz już rozpoczętą sesję ulubionych w tym zakresie.',
-              actionProps: {
-                children: 'Przejdź do sesji',
-                onClick: () =>
+              action: {
+                label: 'Przejdź do sesji',
+                onAction: () =>
                   void navigate({
                     to: '/pisemny/sesja/$sessionId/$questionNumber',
                     params: {

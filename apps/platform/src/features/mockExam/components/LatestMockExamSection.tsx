@@ -166,12 +166,7 @@ const MockExamSummaryLink: React.FC<LatestAttemptProps> = ({ attempt }) => (
 type StartMockExamLinkProps = { children: React.ReactNode }
 
 const StartMockExamLink: React.FC<StartMockExamLinkProps> = ({ children }) => (
-  <Button
-    nativeButton={false}
-    render={<Link to="/pisemny/egzamin/start" />}
-  >
-    {children}
-  </Button>
+  <Button render={<Link to="/pisemny/egzamin/start" />}>{children}</Button>
 )
 
 const LatestMockExamSkeleton = () => (

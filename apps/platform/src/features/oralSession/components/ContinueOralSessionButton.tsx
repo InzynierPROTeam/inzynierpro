@@ -18,7 +18,6 @@ export const ContinueOralSessionButton: React.FC<ContinueOralSessionButtonProps>
 }) => (
   <Button
     variant={variant}
-    nativeButton={false}
     render={
       <Link
         to="/ustny/sesja/$sessionId/$questionNumber"

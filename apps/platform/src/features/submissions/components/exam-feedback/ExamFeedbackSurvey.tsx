@@ -56,7 +56,7 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
     saveStep(confirmed, answers).then(
       () => goToStep(examFeedbackStepNumber(confirmed) + 1),
       (error: Error) =>
-        void toast.add({
+        void toast({
           type: 'error',
           title: examFeedbackErrorMessage(
             error,

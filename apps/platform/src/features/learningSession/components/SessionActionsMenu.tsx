@@ -127,7 +127,7 @@ const SessionQuestionReportDialogContent: React.FC<SessionQuestionReportDialogCo
 
   return (
     <QuestionReportDialogContent
-      finalFocus={finalFocus}
+      finalFocus={() => finalFocus.current}
       onDone={onDone}
       target={{ kind: writtenQuestionRevision, revisionId: question.questionRevisionId }}
       location={sessionReportLocation(session.kind, writtenSessionLocation)}

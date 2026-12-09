@@ -94,12 +94,7 @@ const MissingSessionSummary = () => (
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={<Link to="/pisemny" />}
-          >
-            Wróć do nauki
-          </Button>
+          <Button render={<Link to="/pisemny" />}>Wróć do nauki</Button>
         </EmptyContent>
       </Empty>
     </CardContent>

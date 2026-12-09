@@ -43,9 +43,9 @@ export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
           if (Schema.is(OralSessionAlreadyStarted)(error)) {
             return {
               title: 'Masz już rozpoczętą sesję z tej kategorii.',
-              actionProps: {
-                children: 'Przejdź do sesji',
-                onClick: () =>
+              action: {
+                label: 'Przejdź do sesji',
+                onAction: () =>
                   void navigate({
                     to: '/ustny/sesja/$sessionId/$questionNumber',
                     params: {

@@ -39,7 +39,7 @@ const useChangeAttemptPause = (
       client.setQueryData(attempt.queryKey, result)
     },
     onError: error => {
-      toast.add({ type: 'error', title: changeErrorMessage(error, failure) })
+      toast.error(changeErrorMessage(error, failure))
 
       return client.invalidateQueries(attempt)
     },

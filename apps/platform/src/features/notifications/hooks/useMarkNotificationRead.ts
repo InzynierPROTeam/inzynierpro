@@ -18,7 +18,7 @@ export const useMarkNotificationRead = (userId: UserId) => {
         unread,
       ),
     onError: () =>
-      toast.add({
+      toast({
         type: 'error',
         title: 'Nie udało się oznaczyć powiadomienia. Spróbuj ponownie.',
       }),

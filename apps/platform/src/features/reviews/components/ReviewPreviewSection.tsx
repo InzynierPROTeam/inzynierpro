@@ -217,12 +217,7 @@ const NothingDue: React.FC<NothingDueProps> = ({ nextDueAt }) => (
         <EmptyDescription>{noDueReviewsMessage(nextDueAt)}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/pisemny/start" />}
-        >
-          Ucz się dalej
-        </Button>
+        <Button render={<Link to="/pisemny/start" />}>Ucz się dalej</Button>
       </EmptyContent>
     </Empty>
   </CardContent>
@@ -238,12 +233,7 @@ const UnavailableReviews = () => (
         <EmptyDescription>Wybrana kategoria nie należy do Twojej ścieżki.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/pisemny" />}
-        >
-          Wróć do kategorii
-        </Button>
+        <Button render={<Link to="/pisemny" />}>Wróć do kategorii</Button>
       </EmptyContent>
     </Empty>
   </CardContent>

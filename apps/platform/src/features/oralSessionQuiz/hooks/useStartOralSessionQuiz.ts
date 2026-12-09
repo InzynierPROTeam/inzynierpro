@@ -35,7 +35,7 @@ export const useStartOralSessionQuiz = (userId: UserId) => {
       client.setQueryData(quizQuery(userId, req).queryKey, state)
     },
     onError: async (error, req) => {
-      toast.add({
+      toast({
         type: 'error',
         title: startQuizErrorMessage(error),
       })

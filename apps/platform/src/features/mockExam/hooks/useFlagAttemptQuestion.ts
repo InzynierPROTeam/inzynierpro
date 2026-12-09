@@ -64,14 +64,14 @@ export const useFlagAttemptQuestion = (
         attemptQuestionQueryOptions(apiHttpClient, userId, { params: req.params }).queryKey,
         question,
       )
-      toast.add({
+      toast({
         type: 'success',
         title: question.isFlagged
           ? `Pytanie ${question.position} oznaczono do powrotu.`
           : `Usunięto oznaczenie z pytania ${question.position}.`,
       })
     },
-    onError: error => toast.add({ type: 'error', title: flagErrorMessage(error) }),
+    onError: error => toast.error(flagErrorMessage(error)),
     onSettled: (_result, error, req) =>
       Predicate.isTagged(error, 'MockExamAttemptPaused')
         ? client.invalidateQueries(attempt)

@@ -43,7 +43,6 @@ export const MobileAppBanner = () => {
           Zamknij
         </Button>
         <Button
-          nativeButton={false}
           render={<ExternalLink href={ExternalLinks.mobileApp} />}
           variant="outline"
           size="sm"

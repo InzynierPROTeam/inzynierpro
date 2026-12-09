@@ -74,7 +74,6 @@ const OralFavoritesPreviewContent: React.FC<OralFavoritesPreviewContentProps> = 
       </CardContent>
       <CardFooter className="mt-auto *:flex-1">
         <Button
-          nativeButton={false}
           render={
             <Link
               to="/ustny/ulubione/start"

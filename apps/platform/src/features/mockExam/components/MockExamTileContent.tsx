@@ -12,7 +12,6 @@ export const MockExamTileContent = () => (
     <CardFooter className="mt-auto *:flex-1">
       <Button
         variant="primary-foreground"
-        nativeButton={false}
         render={<Link to="/pisemny/egzamin" />}
       >
         Przejdź do egzaminów

@@ -54,7 +54,6 @@ type BackLinkButtonProps = { link: React.ReactElement; label: string }
 const BackLinkButton: React.FC<BackLinkButtonProps> = ({ link, label }) => (
   <Button
     variant="ghost"
-    nativeButton={false}
     className="-ml-3 self-start max-lg:-mt-8"
     render={link}
   >

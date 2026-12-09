@@ -61,7 +61,7 @@ const SignedInStartButton: React.FC<SignedInStartButtonProps> = ({
   submit,
   onStart,
 }) => {
-  const start = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const start = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault()
     void submit(selection => onStart(selection, userId))
   }

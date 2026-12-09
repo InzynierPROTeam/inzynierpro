@@ -101,12 +101,7 @@ const MissingSessionQuestion = () => (
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/pisemny" />}
-        >
-          Wróć do kategorii
-        </Button>
+        <Button render={<Link to="/pisemny" />}>Wróć do kategorii</Button>
       </EmptyContent>
     </Empty>
   </CardContent>

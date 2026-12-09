@@ -10,7 +10,6 @@ export const DueReviewsFooter: React.FC<DueReviewsFooterProps> = ({ count, link 
     <Button
       variant="outline"
       size="sm"
-      nativeButton={false}
       render={link}
     >
       Zrób powtórki

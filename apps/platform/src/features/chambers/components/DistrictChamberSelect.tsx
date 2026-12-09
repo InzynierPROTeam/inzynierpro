@@ -17,8 +17,10 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 const noChamberLabel = 'Nie wybrano izby'
 
+const noChamberValue = ''
+
 const chamberOptions = (data: typeof DistrictChambersResponse.Type) => [
-  { value: null, label: noChamberLabel },
+  { value: noChamberValue, label: noChamberLabel },
   ...data.data.map(chamber => ({ value: chamber.id, label: chamber.name })),
 ]
 
@@ -52,8 +54,8 @@ export const DistrictChamberSelect: React.FC<DistrictChamberSelectProps> = ({
       {items => (
         <Select
           items={items}
-          value={value}
-          onValueChange={onValueChange}
+          value={value ?? noChamberValue}
+          onValueChange={selected => onValueChange(selected === noChamberValue ? null : selected)}
           disabled={disabled}
         >
           <SelectTrigger
@@ -61,7 +63,7 @@ export const DistrictChamberSelect: React.FC<DistrictChamberSelectProps> = ({
             className="w-full"
           >
             <SelectValue>
-              {selected =>
+              {({ value: selected }) =>
                 items.find(item => item.value === selected)?.label ??
                 path.districtChamber?.name ??
                 noChamberLabel
@@ -71,7 +73,7 @@ export const DistrictChamberSelect: React.FC<DistrictChamberSelectProps> = ({
           <SelectContent>
             {items.map(item => (
               <SelectItem
-                key={item.value ?? 'none'}
+                key={item.value}
                 value={item.value}
               >
                 {item.label}

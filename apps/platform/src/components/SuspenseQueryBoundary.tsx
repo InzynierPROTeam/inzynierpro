@@ -52,7 +52,6 @@ export const DefaultErrorFallback = ({ reset }: ErrorFallbackProps) => (
       <Button onClick={reset}>Spróbuj ponownie</Button>
       <Button
         variant="outline"
-        nativeButton={false}
         render={<Link to="/" />}
       >
         Zacznij od początku

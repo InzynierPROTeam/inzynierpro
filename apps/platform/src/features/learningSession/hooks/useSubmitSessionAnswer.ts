@@ -100,7 +100,7 @@ export const useSubmitSessionAnswer = (userId: UserId) => {
           current === undefined || current === null ? current : withdrawnQuestion(current),
         )
       } else {
-        toast.add({ type: 'error', title: submitErrorMessage(error) })
+        toast.error(submitErrorMessage(error))
       }
 
       await Promise.all([client.invalidateQueries(question), client.invalidateQueries(session)])

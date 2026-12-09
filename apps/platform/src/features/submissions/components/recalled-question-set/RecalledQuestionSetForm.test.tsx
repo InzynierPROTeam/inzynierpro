@@ -199,7 +199,9 @@ const type = async (element: HTMLTextAreaElement | HTMLInputElement | undefined,
   })
 }
 
-const questionTexts = () => [...container.querySelectorAll('textarea')]
+const questionTexts = () => [
+  ...container.querySelectorAll<HTMLTextAreaElement>('textarea[data-slot=textarea]'),
+]
 
 const created = {
   type: 'recalled_question_set',

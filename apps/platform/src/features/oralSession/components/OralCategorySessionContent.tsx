@@ -160,7 +160,6 @@ const EndedOralCategorySessionContent: React.FC<EndedOralCategorySessionContentP
         <Button
           variant="link"
           size="empty"
-          nativeButton={false}
           className="text-current"
           render={
             <Link
@@ -196,7 +195,6 @@ const StartOralCategorySessionButton: React.FC<StartOralCategorySessionButtonPro
 }) => (
   <Button
     variant="primary-foreground"
-    nativeButton={false}
     render={
       <Link
         to="/ustny/start"

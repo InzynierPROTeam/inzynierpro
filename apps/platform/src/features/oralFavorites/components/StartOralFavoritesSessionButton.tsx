@@ -40,9 +40,9 @@ export const StartOralFavoritesSessionButton: React.FC<StartOralFavoritesSession
           if (Schema.is(OralSessionAlreadyStarted)(error)) {
             return {
               title: 'Masz już rozpoczętą sesję ulubionych w tym zakresie.',
-              actionProps: {
-                children: 'Przejdź do sesji',
-                onClick: () =>
+              action: {
+                label: 'Przejdź do sesji',
+                onAction: () =>
                   void navigate({
                     to: '/ustny/sesja/$sessionId/$questionNumber',
                     params: {

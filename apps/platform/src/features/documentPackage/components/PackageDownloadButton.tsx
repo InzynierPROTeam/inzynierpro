@@ -30,7 +30,7 @@ export const PackageDownloadButton: React.FC<PackageDownloadButtonProps> = ({
 
   const mutation = useMutation({
     mutationFn: downloadDocumentPackage,
-    onSuccess: () => toast.add({ type: 'success', title: 'Pakiet PDF został pobrany.' }),
+    onSuccess: () => toast.success('Pakiet PDF został pobrany.'),
   })
 
   useEffect(() => () => controller.current?.abort(), [])

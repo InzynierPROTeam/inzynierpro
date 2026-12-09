@@ -9,7 +9,7 @@ export const useSignInWithGoogle = () =>
     mutationFn: signInWithGoogle,
     mutationKey: ['signInWithGoogle'],
     onError: error =>
-      toast.add({
+      toast({
         type: 'error',
         title: 'Nie udało się zalogować przez Google.',
         description: getAuthErrorMessage(error),

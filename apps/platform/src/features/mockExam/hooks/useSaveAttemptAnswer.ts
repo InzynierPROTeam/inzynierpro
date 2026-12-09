@@ -69,7 +69,7 @@ export const useSaveAttemptAnswer = (
         question,
       )
     },
-    onError: error => toast.add({ type: 'error', title: saveAnswerErrorMessage(error) }),
+    onError: error => toast.error(saveAnswerErrorMessage(error)),
     onSettled: (_result, error, req) =>
       Predicate.isTagged(error, 'MockExamAttemptPaused')
         ? client.invalidateQueries(attempt)

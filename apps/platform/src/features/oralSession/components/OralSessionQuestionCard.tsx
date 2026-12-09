@@ -162,12 +162,7 @@ const MissingOralSessionQuestion = () => (
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/ustny" />}
-        >
-          Wróć do kategorii
-        </Button>
+        <Button render={<Link to="/ustny" />}>Wróć do kategorii</Button>
       </EmptyContent>
     </Empty>
   </CardContent>

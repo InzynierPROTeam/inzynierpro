@@ -18,6 +18,6 @@ export const useSignOutMutation = () => {
       await router.navigate({ to: '/', replace: true })
       await router.invalidate()
     },
-    onError: error => toast.add({ type: 'error', title: getAuthErrorMessage(error) }),
+    onError: error => toast.error(getAuthErrorMessage(error)),
   })
 }

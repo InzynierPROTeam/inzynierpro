@@ -19,7 +19,6 @@ export const SignInStartButton: React.FC<SignInStartButtonProps> = ({ sessionId 
 
   return (
     <Button
-      nativeButton={false}
       render={
         <Link
           to="/logowanie"

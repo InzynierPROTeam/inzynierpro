@@ -94,12 +94,7 @@ const MissingOralSessionSummary = () => (
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button
-            nativeButton={false}
-            render={<Link to="/ustny" />}
-          >
-            Wróć do nauki
-          </Button>
+          <Button render={<Link to="/ustny" />}>Wróć do nauki</Button>
         </EmptyContent>
       </Empty>
     </CardContent>

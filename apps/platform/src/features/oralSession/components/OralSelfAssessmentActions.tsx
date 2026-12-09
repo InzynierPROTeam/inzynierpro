@@ -161,7 +161,6 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
     return (
       <Button
         className="w-full max-w-md self-center"
-        nativeButton={false}
         render={
           <Link
             to="/ustny/sesja/$sessionId/podsumowanie"
@@ -193,7 +192,6 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
   return (
     <Button
       className="w-full max-w-md self-center"
-      nativeButton={false}
       render={
         <Link
           to="/ustny/sesja/$sessionId/$questionNumber"

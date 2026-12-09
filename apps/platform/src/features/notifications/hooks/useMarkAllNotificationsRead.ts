@@ -17,8 +17,7 @@ export const useMarkAllNotificationsRead = (userId: UserId) => {
         unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey,
         unread,
       ),
-    onError: () =>
-      toast.add({ type: 'error', title: 'Nie udało się oznaczyć powiadomień. Spróbuj ponownie.' }),
+    onError: () => toast.error('Nie udało się oznaczyć powiadomień. Spróbuj ponownie.'),
     onSettled: () =>
       client.invalidateQueries({
         queryKey: notificationKeys.lists(userId),

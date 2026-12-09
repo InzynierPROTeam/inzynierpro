@@ -113,7 +113,6 @@ const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
     <CardFooter className="mt-auto *:flex-1">
       <Button
         variant="border-primary"
-        nativeButton={false}
         render={
           <Link
             to="/pisemny/powtorka"

@@ -35,12 +35,7 @@ export const AttemptNextStepCard = () => (
           <ItemDescription>Nowe losowanie pytań, kolejna próba przed egzaminem.</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button
-            nativeButton={false}
-            render={<Link to="/pisemny/egzamin/start" />}
-          >
-            Zacznij kolejny egzamin
-          </Button>
+          <Button render={<Link to="/pisemny/egzamin/start" />}>Zacznij kolejny egzamin</Button>
         </ItemActions>
       </Item>
       <Item
@@ -59,7 +54,6 @@ export const AttemptNextStepCard = () => (
         <ItemActions>
           <Button
             variant="outline"
-            nativeButton={false}
             render={<Link to="/pisemny/egzamin" />}
           >
             Przejdź do panelu egzaminów

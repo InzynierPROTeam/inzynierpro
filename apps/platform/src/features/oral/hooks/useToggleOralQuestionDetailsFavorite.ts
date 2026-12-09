@@ -30,7 +30,7 @@ export const useToggleOralQuestionDetailsFavorite = (
     },
     onSuccess: result => setFavorite(result.isFavorite),
     onError: async () => {
-      toast.add({ type: 'error', title: 'Nie udało się zmienić ulubionych. Spróbuj ponownie.' })
+      toast.error('Nie udało się zmienić ulubionych. Spróbuj ponownie.')
       await client.invalidateQueries(details)
     },
     onSettled: () =>

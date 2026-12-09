@@ -23,7 +23,6 @@ export const SourcesSection = () => (
       <SectionHeaderActions>
         <Button
           variant="outline"
-          nativeButton={false}
           render={<Link to="/zrodla/pakiet" />}
         >
           Ujednolicone akty prawne

@@ -147,7 +147,6 @@ export const GoalExamPassedPlan: React.FC<GoalExamPassedPlanProps> = ({ examDate
       <Button
         variant="outline"
         size="sm"
-        nativeButton={false}
         render={<Link to="/profil/sciezki" />}
       >
         Zaktualizuj cel

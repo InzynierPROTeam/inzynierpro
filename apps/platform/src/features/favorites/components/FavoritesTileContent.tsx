@@ -70,7 +70,6 @@ const FavoritesPreviewContent: React.FC<FavoritesPreviewContentProps> = ({ previ
       </CardContent>
       <CardFooter className="mt-auto *:flex-1">
         <Button
-          nativeButton={false}
           render={
             <Link
               to="/pisemny/ulubione/start"

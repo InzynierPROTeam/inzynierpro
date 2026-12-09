@@ -39,7 +39,6 @@ export const ReportResolvedNotificationItem: React.FC<ReportResolvedNotification
       description={submissionTypeLabels[submission.type]}
       action={
         <Button
-          nativeButton={false}
           variant="link"
           size="sm"
           className="h-auto p-0"

@@ -14,7 +14,7 @@ export const SendOTPAgainButton = () => {
     toast.promise(mutation.mutateAsync({ email }), {
       loading: { title: 'Wysyłanie kodu weryfikacyjnego...' },
       success: { title: 'Kod został wysłany. Sprawdź swoją skrzynkę pocztową.' },
-      error: error => ({
+      error: (error: Error) => ({
         title: 'Ups! Coś poszło nie tak.',
         description: getAuthErrorMessage(error),
       }),

@@ -8,7 +8,6 @@ type ResumeMockExamButtonProps = { attemptId: MockExamAttemptId }
 
 export const ResumeMockExamButton: React.FC<ResumeMockExamButtonProps> = ({ attemptId }) => (
   <Button
-    nativeButton={false}
     render={
       <Link
         to="/pisemny/egzamin/podejscie/$attemptId/$questionNumber"

@@ -22,7 +22,6 @@ export const ProfilePathsSection = () => (
         <SectionHeaderActions>
           <Button
             variant="ghost"
-            nativeButton={false}
             render={<Link to="/pierwsze-kroki" />}
           >
             <Plus />

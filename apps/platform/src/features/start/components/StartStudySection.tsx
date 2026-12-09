@@ -46,7 +46,6 @@ export const StartStudySection: React.FC<StartStudySectionProps> = ({
       <SectionHeaderActions>
         <Button
           variant="outline"
-          nativeButton={false}
           className="group/action"
           render={<Link to={to} />}
         >

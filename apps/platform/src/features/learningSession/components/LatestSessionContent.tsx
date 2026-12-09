@@ -52,12 +52,7 @@ const FirstSessionContent = () => (
       <p>Czas rozpocząć naukę do egzaminu pisemnego!</p>
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
-      <Button
-        nativeButton={false}
-        render={<Link to="/pisemny/start" />}
-      >
-        Zacznij naukę
-      </Button>
+      <Button render={<Link to="/pisemny/start" />}>Zacznij naukę</Button>
     </CardFooter>
   </>
 )
@@ -88,7 +83,6 @@ const EndedSessionContent: React.FC<SessionContentProps> = ({ session }) => (
     </CardContent>
     <CardFooter className="mt-auto *:flex-1">
       <Button
-        nativeButton={false}
         render={
           <Link
             to="/pisemny/start"

@@ -73,7 +73,6 @@ const NextStepItem: React.FC<NextStepItemProps> = ({ step }) =>
           description={`Pytania do powtórki: ${dueQuestionCount}`}
           action={
             <Button
-              nativeButton={false}
               render={
                 <Link
                   to="/ustny/powtorka"
@@ -103,7 +102,6 @@ const NextStepItem: React.FC<NextStepItemProps> = ({ step }) =>
           description={`Liczba pytań: ${preview.settings.defaultQuestionCount}`}
           action={
             <Button
-              nativeButton={false}
               className="max-sm:flex-1"
               render={
                 <Link
@@ -155,7 +153,6 @@ const NoNextStepItem = () => (
     <ItemActions>
       <Button
         variant="outline"
-        nativeButton={false}
         render={<Link to="/ustny" />}
       >
         Wróć do kategorii

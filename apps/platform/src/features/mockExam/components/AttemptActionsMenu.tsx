@@ -66,7 +66,7 @@ export const AttemptActionsMenu = () => {
         onOpenChange={setIsFinishOpen}
       >
         <FinishAttemptDialogContent
-          finalFocus={menuTrigger}
+          finalFocus={() => menuTrigger.current}
           isPending={finishAttempt.isPending}
           onFinish={finishAttempt.finish}
         />
@@ -75,7 +75,7 @@ export const AttemptActionsMenu = () => {
         open={isAbandonOpen}
         onOpenChange={setIsAbandonOpen}
       >
-        <AbandonAttemptDialogContent finalFocus={menuTrigger} />
+        <AbandonAttemptDialogContent finalFocus={() => menuTrigger.current} />
       </Dialog>
     </>
   )

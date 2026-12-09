@@ -234,12 +234,7 @@ const NoOralFavorites = () => (
         <EmptyDescription>{noOralFavoritesMessage}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/ustny/start" />}
-        >
-          Ucz się dalej
-        </Button>
+        <Button render={<Link to="/ustny/start" />}>Ucz się dalej</Button>
       </EmptyContent>
     </Empty>
   </CardContent>
@@ -255,12 +250,7 @@ const UnavailableOralFavorites = () => (
         <EmptyDescription>Wybrana kategoria nie należy do Twojej ścieżki.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button
-          nativeButton={false}
-          render={<Link to="/ustny" />}
-        >
-          Wróć do kategorii
-        </Button>
+        <Button render={<Link to="/ustny" />}>Wróć do kategorii</Button>
       </EmptyContent>
     </Empty>
   </CardContent>

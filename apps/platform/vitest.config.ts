@@ -12,6 +12,7 @@ export default defineConfig({
       VITE_APP_BASE_URL: 'http://localhost:8001',
       VITE_MAIN_PAGE_BASE_URL: 'http://localhost:8000',
     },
+    setupFiles: ['./vitest.setup.ts'],
     passWithNoTests: true,
   },
 })

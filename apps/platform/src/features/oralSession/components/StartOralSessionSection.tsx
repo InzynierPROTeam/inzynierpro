@@ -261,10 +261,5 @@ const NoOralStudyPreview = () => (
 )
 
 const BackToOralCategoriesButton = () => (
-  <Button
-    nativeButton={false}
-    render={<Link to="/ustny" />}
-  >
-    Wróć do kategorii
-  </Button>
+  <Button render={<Link to="/ustny" />}>Wróć do kategorii</Button>
 )

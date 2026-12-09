@@ -18,7 +18,6 @@ export const OralFavoritesLinkTileContent: React.FC<OralFavoritesLinkTileContent
     <CardFooter className="mt-auto *:flex-1">
       <Button
         variant="border-primary"
-        nativeButton={false}
         render={
           categoryId === undefined ? (
             <Link to="/ustny/ulubione" />

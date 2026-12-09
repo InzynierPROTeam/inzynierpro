@@ -45,7 +45,7 @@ export const useToggleAttemptFavorite = (
       ),
     onError: () => {
       void client.invalidateQueries({ queryKey: mockExamKeys.reviewQuestions(userId) })
-      toast.add({ type: 'error', title: 'Nie udało się zmienić ulubionych.' })
+      toast.error('Nie udało się zmienić ulubionych.')
     },
     onSettled: () =>
       Promise.all([

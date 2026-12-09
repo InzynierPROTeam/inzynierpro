@@ -86,7 +86,6 @@ const ExamFeedbackPromptDialog: React.FC<ExamFeedbackPromptDialogProps> = ({ fee
             Nie teraz
           </Button>
           <Button
-            nativeButton={false}
             render={
               <Link
                 to="/ankieta-po-egzaminie"

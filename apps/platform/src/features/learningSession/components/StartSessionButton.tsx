@@ -47,9 +47,9 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
           if (Schema.is(StudySessionAlreadyStarted)(error)) {
             return {
               title: 'Masz już rozpoczętą sesję z tej kategorii.',
-              actionProps: {
-                children: 'Przejdź do sesji',
-                onClick: () =>
+              action: {
+                label: 'Przejdź do sesji',
+                onAction: () =>
                   void navigate({
                     to: '/pisemny/sesja/$sessionId/$questionNumber',
                     params: {

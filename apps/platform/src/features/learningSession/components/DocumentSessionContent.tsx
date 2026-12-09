@@ -177,7 +177,6 @@ const StartDocumentSessionButton: React.FC<StartDocumentSessionButtonProps> = ({
 }) => (
   <Button
     variant="primary-foreground"
-    nativeButton={false}
     render={
       <Link
         to="/pisemny/start"
