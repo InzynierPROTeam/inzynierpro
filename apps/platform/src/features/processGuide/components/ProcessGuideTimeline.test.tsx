@@ -90,12 +90,26 @@ const render = (currentPosition: number) =>
     ),
   )
 
-const items = () => [...container.querySelectorAll('ol > li')]
+const items = () => [...container.querySelectorAll('[role="listitem"]')]
+
+const openStage = async (name: string) => {
+  const trigger = [...container.querySelectorAll('button')].find(button =>
+    button.textContent?.includes(name),
+  )
+
+  if (trigger === undefined) {
+    throw new Error(`Missing stage: ${name}`)
+  }
+
+  await act(async () => trigger.click())
+
+  return document.body.querySelector('[data-slot="popover-content"]')
+}
 
 test('you are here sits before the stage at the current position', async () => {
   await render(2)
 
-  const marker = items().findIndex(item => item.getAttribute('aria-label') === 'Jesteś tutaj')
+  const marker = items().findIndex(item => item.textContent?.includes('Tu jesteś'))
 
   expect(marker).toBe(2)
   expect(items()[marker]?.textContent).toContain('26 listopada 2026')
@@ -105,24 +119,41 @@ test('you are here sits before the stage at the current position', async () => {
 test('you are here follows the last stage once every dated stage has passed', async () => {
   await render(4)
 
-  expect(items().at(-1)?.getAttribute('aria-label')).toBe('Jesteś tutaj')
+  expect(items().at(-1)?.textContent).toContain('Tu jesteś')
 })
 
-test('dates are labelled as passed, unconfirmed or unknown with their sources', async () => {
+test('every stage is a point on the timeline with its date or an unknown date', async () => {
   await render(2)
   const [documents, application, , fee, written] = items()
 
-  expect(documents?.textContent).toContain('Termin jeszcze nieznany')
+  expect(documents?.textContent).toContain('Termin nieznany')
   expect(application?.textContent).toContain('13 lipca 2026 – 28 lipca 2026')
-  expect(application?.textContent).toContain('minął')
-  expect(application?.textContent).toContain('Termin Twojej izby okręgowej')
-  expect(application?.querySelector('a[href="https://example.com/date"]')?.textContent).toBe(
-    'Źródło',
-  )
   expect(fee?.textContent).toContain('~ 1 lutego 2027')
-  expect(fee?.textContent).toContain('niepotwierdzony')
-  expect(fee?.textContent).not.toContain('minął')
-  expect(written?.textContent).toContain('Termin sesji egzaminacyjnej')
-  expect(written?.textContent).not.toContain('Źródło ·')
-  expect(written?.querySelector('a[href="https://example.com/date"]')).toBeNull()
+  expect(written?.textContent).toContain('21 maja 2027')
+})
+
+test('a passed stage opens its date details with the source', async () => {
+  await render(2)
+  const details = await openStage('Wniosek')
+
+  expect(details?.textContent).toContain('minął')
+  expect(details?.textContent).toContain('Termin Twojej izby okręgowej')
+  expect(details?.querySelector('a[href="https://example.com/date"]')?.textContent).toBe('Źródło')
+  expect(details?.textContent).toContain('Wniosek opis')
+})
+
+test('an unconfirmed stage is labelled as such and not as passed', async () => {
+  await render(2)
+  const details = await openStage('Opłata')
+
+  expect(details?.textContent).toContain('niepotwierdzony')
+  expect(details?.textContent).not.toContain('minął')
+})
+
+test('the exam session stage shows no date source link', async () => {
+  await render(2)
+  const details = await openStage('Egzamin pisemny')
+
+  expect(details?.textContent).toContain('Termin sesji egzaminacyjnej')
+  expect(details?.querySelector('a[href="https://example.com/date"]')).toBeNull()
 })

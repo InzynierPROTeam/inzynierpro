@@ -18,7 +18,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { QualificationChecklistCard } from './QualificationChecklistCard'
+import { QualificationChecklistTile } from './QualificationChecklistTile'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
@@ -85,7 +85,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const renderCard = async () => {
+const renderTile = async () => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -98,15 +98,15 @@ const renderCard = async () => {
 
   const page = createRoute({
     getParentRoute: () => onboarded,
-    path: 'przewodnik',
-    component: QualificationChecklistCard,
+    path: 'twoja-sesja',
+    component: QualificationChecklistTile,
   })
 
   const router = createRouter({
     routeTree: rootRoute.addChildren([
       app.addChildren([authenticated.addChildren([onboarded.addChildren([page])])]),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/przewodnik'] }),
+    history: createMemoryHistory({ initialEntries: ['/twoja-sesja'] }),
   })
 
   await router.load()
@@ -119,6 +119,14 @@ const renderCard = async () => {
       </QueryClientProvider>,
     ),
   )
+}
+
+const openChecklist = async () => {
+  const trigger = [...container.querySelectorAll('button')].find(button =>
+    button.textContent?.includes('Twoja lista formalności'),
+  )
+
+  await act(async () => trigger?.click())
 }
 
 const checkbox = (name: string) => {
@@ -135,6 +143,35 @@ const checkbox = (name: string) => {
   return element
 }
 
+test('the tile shows the progress and the first unticked item as the next step', async () => {
+  respond = () => Response.json(checklist(currentId, '2026-11-26T10:00:00.000Z'))
+  await renderTile()
+  await act(async () => {
+    await vi.waitFor(() => expect(container.textContent).toContain('1/2, następny krok:'))
+  })
+
+  expect(container.textContent).toContain('Złóż wniosek')
+})
+
+test('the tile reports a finished checklist instead of a next step', async () => {
+  respond = () =>
+    Response.json({
+      ...checklist(currentId, '2026-11-26T10:00:00.000Z'),
+      entries: checklist(currentId, '2026-11-26T10:00:00.000Z').entries.map(entry => ({
+        ...entry,
+        tickedAt: '2026-11-26T10:00:00.000Z',
+      })),
+    })
+  await renderTile()
+  await act(async () => {
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain('Wszystkie formalności zrobione'),
+    )
+  })
+
+  expect(container.textContent).not.toContain('następny krok')
+})
+
 test('ticking an item records it and updates the progress', async () => {
   respond = (_url, method) =>
     Response.json(
@@ -142,15 +179,16 @@ test('ticking an item records it and updates the progress', async () => {
         ? checklist(currentId, '2026-11-26T10:00:00.000Z')
         : checklist(currentId, null),
     )
-  await renderCard()
+  await renderTile()
+  await openChecklist()
   await act(async () => {
-    await vi.waitFor(() => expect(container.textContent).toContain('Zrobione: 0 z 2'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Zrobione: 0 z 2'))
   })
 
   await act(async () => checkbox('Zarejestruj się w Portalu PIIB').click())
 
   await act(async () => {
-    await vi.waitFor(() => expect(container.textContent).toContain('Zrobione: 1 z 2'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Zrobione: 1 z 2'))
   })
   expect(checkbox('Zarejestruj się w Portalu PIIB').getAttribute('aria-checked')).toBe('true')
   expect(requests).toContain(
@@ -177,15 +215,16 @@ test('a checklist from an earlier session reloads the current one and explains w
     )
   }
 
-  await renderCard()
+  await renderTile()
+  await openChecklist()
   await act(async () => {
-    await vi.waitFor(() => expect(container.textContent).toContain('Zrobione: 0 z 2'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Zrobione: 0 z 2'))
   })
 
   await act(async () => checkbox('Zarejestruj się w Portalu PIIB').click())
 
   await act(async () => {
-    await vi.waitFor(() => expect(container.textContent).toContain('Zrobione: 1 z 2'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Zrobione: 1 z 2'))
   })
   expect(document.body.textContent).toContain(
     'Twoja sesja egzaminacyjna się zmieniła. Pokazujemy aktualną listę.',

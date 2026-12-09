@@ -7,7 +7,7 @@ import { Badge } from '@inzpro/ui/components/badge'
 import { formatDate } from '@inzpro/utils/date'
 import { ExternalLink } from '~platform/components/ExternalLink'
 
-import { formatStageDate, stageDateScopeLabels } from '../utils'
+import { formatStageDate, stageDateScopeLabels } from '../utils/stages'
 
 type StageDateDetailsProps = { date: StageDate | null }
 

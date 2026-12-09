@@ -5,11 +5,9 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { BackLink } from '~platform/components/BackLink'
+import { ProcessGuide } from '~platform/features/processGuide/components/ProcessGuide'
 
-import { ExamSessionCard } from './ExamSessionCard'
-import { ProcessGuideCard } from './ProcessGuideCard'
-
-export const ExamSessionSection = () => (
+export const ExamSessionGuideSection = () => (
   <section
     aria-labelledby="exam-session-title"
     className="app-layout-section @container gap-8"
@@ -25,12 +23,11 @@ export const ExamSessionSection = () => (
             Twoja sesja egzaminacyjna
           </SectionHeaderTitle>
           <SectionHeaderDescription>
-            Terminy i miejsce Twoich egzaminów w sesji, do której się przygotowujesz.
+            Etapy uzyskania uprawnień budowlanych i terminy dla Twojej sesji egzaminacyjnej.
           </SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>
     </div>
-    <ExamSessionCard />
-    <ProcessGuideCard />
+    <ProcessGuide />
   </section>
 )

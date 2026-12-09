@@ -90,7 +90,7 @@ const ProcessGuideCard = () => (
       <Button
         size="sm"
         variant="outline"
-        render={<Link to="/przewodnik" />}
+        render={<Link to="/twoja-sesja" />}
       >
         Otwórz przewodnik
       </Button>

@@ -1,5 +1,8 @@
 import { myChamberQueryOptions } from '@inzpro/queries/modules/preparation/queries'
-import { processGuideQueryOptions } from '@inzpro/queries/modules/qualification-process/queries'
+import {
+  checklistQueryOptions,
+  processGuideQueryOptions,
+} from '@inzpro/queries/modules/qualification-process/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { seo } from '~platform/config/app'
@@ -12,6 +15,9 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/twoja-ses
 
     void queryClient
       .query(processGuideQueryOptions(apiHttpClient, session.user.id, req))
+      .catch(constVoid)
+    void queryClient
+      .query(checklistQueryOptions(apiHttpClient, session.user.id, req))
       .catch(constVoid)
     void queryClient
       .query(myChamberQueryOptions(apiHttpClient, session.user.id, req))

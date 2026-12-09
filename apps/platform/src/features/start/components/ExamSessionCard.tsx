@@ -31,7 +31,7 @@ export const ExamSessionCard = () => {
     <Card>
       <CardHeader>
         <CardTitle className="font-semibold">
-          <h2>{selectedPath.goal.sessionName}</h2>
+          <h3>{selectedPath.goal.sessionName}</h3>
         </CardTitle>
         <CardDescription>
           {selectedPath.specialization.name} · {selectedPath.qualificationKind.name} ·{' '}
