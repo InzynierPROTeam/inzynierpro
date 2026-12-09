@@ -20,7 +20,8 @@ import { LinkedWrittenQuestionList } from './LinkedWrittenQuestionList'
 type UnitLinkedQuestionsProps = { unit: DocumentUnitQuestionCount }
 
 export const UnitLinkedQuestions: React.FC<UnitLinkedQuestionsProps> = ({ unit }) => {
-  const title = linkedQuestionsTitle(unit.writtenQuestionCount + unit.oralQuestionCount)
+  const questionCount = unit.writtenQuestionCount + unit.oralQuestionCount
+  const title = linkedQuestionsTitle(questionCount)
   const label = documentSectionLabel(unit.address)
 
   return (
@@ -29,14 +30,22 @@ export const UnitLinkedQuestions: React.FC<UnitLinkedQuestionsProps> = ({ unit }
         render={
           <Button
             variant="outline"
-            size="sm"
-            className="self-start"
+            size="empty"
+            className="relative size-7 max-md:size-6 max-sm:size-5"
+            aria-label={`${title}: ${label}`}
           />
         }
       >
-        <MessageCircleQuestion aria-hidden="true" />
-        {title}
-        <span className="sr-only">: {label}</span>
+        <MessageCircleQuestion
+          aria-hidden="true"
+          className="size-4 max-md:size-3.5 max-sm:size-3"
+        />
+        <span
+          aria-hidden="true"
+          className="bg-muted text-muted-foreground ring-border absolute -top-1 -right-1 flex h-3 min-w-3 items-center justify-center rounded-full px-0.5 text-[0.5rem] leading-none font-medium ring-1"
+        >
+          {questionCount}
+        </span>
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>

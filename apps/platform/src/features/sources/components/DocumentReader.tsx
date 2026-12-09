@@ -30,13 +30,15 @@ export const DocumentReader = () => {
 }
 
 const DocumentReaderSkeleton = () => (
-  <div className="flex flex-col gap-3">
-    <TextSkeleton
-      size="lg"
-      className="w-48"
-    />
-    <TextSkeleton className="max-w-2xl" />
-    <TextSkeleton className="max-w-xl" />
-    <TextSkeleton className="max-w-2xl" />
+  <div className="flex justify-center">
+    <div className="flex max-w-prose min-w-0 flex-1 flex-col gap-3">
+      <TextSkeleton
+        size="lg"
+        className="w-48"
+      />
+      <TextSkeleton />
+      <TextSkeleton className="max-w-md" />
+      <TextSkeleton />
+    </div>
   </div>
 )

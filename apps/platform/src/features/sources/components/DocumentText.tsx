@@ -21,7 +21,7 @@ import {
   sectionAnchor,
   type SectionTree,
 } from '../utils'
-import { UnitContent, UnitMarker, UnitRow } from './DocumentUnitParts'
+import { UnitContent, UnitGutter, UnitMarker, UnitRow } from './DocumentUnitParts'
 import { UnitLinkedQuestions } from './UnitLinkedQuestions'
 
 type QuestionCounts = ReadonlyMap<DocumentSectionAddress, DocumentUnitQuestionCount>
@@ -50,7 +50,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
   return (
     <article
       aria-label="Treść dokumentu"
-      className="flex flex-col gap-8"
+      className="relative flex flex-col gap-6 [&_.typeset]:[--typeset-leading:1.6]"
     >
       {(tree.get(null) ?? []).map(section => (
         <DocumentUnit
@@ -87,15 +87,22 @@ const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCoun
   const linkedQuestions = questionCounts.get(section.address)
   const Heading = headingTags[Math.min(depth, headingTags.length - 1)] ?? 'h4'
 
+  const questionsGutter = linkedQuestions !== undefined && (
+    <UnitGutter className={cx(outline ? 'text-lg' : 'typeset typeset-docs')}>
+      <UnitLinkedQuestions unit={linkedQuestions} />
+    </UnitGutter>
+  )
+
   return (
     <div
       id={sectionAnchor(section.address)}
       tabIndex={-1}
       data-highlighted={section.address === jednostka}
-      className="ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 flex scroll-mt-32 flex-col gap-3 rounded-md outline-none data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4"
+      className="ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 flex scroll-mt-32 flex-col gap-2 rounded-md outline-none data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4"
     >
       {outline ? (
         <>
+          {questionsGutter}
           <Heading className="text-lg font-semibold">
             <UnitMarker section={section} />
             {section.title !== null && (
@@ -107,11 +114,13 @@ const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCoun
           <UnitContent section={section} />
         </>
       ) : (
-        <UnitRow section={section} />
+        <UnitRow
+          section={section}
+          gutter={questionsGutter}
+        />
       )}
-      {linkedQuestions !== undefined && <UnitLinkedQuestions unit={linkedQuestions} />}
       {children.length > 0 && (
-        <div className={cx('flex flex-col', division ? 'gap-6' : 'gap-3', !outline && 'ps-6')}>
+        <div className={cx('flex flex-col', division ? 'gap-5' : 'gap-2', !outline && 'ps-6')}>
           {children.map(child => (
             <DocumentUnit
               key={child.address}

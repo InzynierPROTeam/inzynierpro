@@ -38,10 +38,24 @@ export const UnitContent: React.FC<UnitContentProps> = ({ section }) =>
     </div>
   )
 
-type UnitRowProps = { section: DocumentSection }
+type UnitGutterProps = { className?: string; children: React.ReactNode }
 
-export const UnitRow: React.FC<UnitRowProps> = ({ section }) => (
+export const UnitGutter: React.FC<UnitGutterProps> = ({ className, children }) => (
+  <div
+    className={cx(
+      'absolute end-full me-2.5 flex h-lh items-center max-md:me-2 max-sm:me-1',
+      className,
+    )}
+  >
+    {children}
+  </div>
+)
+
+type UnitRowProps = { section: DocumentSection; gutter?: React.ReactNode }
+
+export const UnitRow: React.FC<UnitRowProps> = ({ section, gutter }) => (
   <div className={cx('flex gap-2', section.status === repealedSection && 'text-muted-foreground')}>
+    {gutter}
     <span className="min-w-8 shrink-0 font-medium">
       <UnitMarker section={section} />
     </span>

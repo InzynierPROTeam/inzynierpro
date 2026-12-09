@@ -263,11 +263,27 @@ const unit = (address: string) => container.ownerDocument.getElementById(`jednos
 const highlighted = () =>
   [...container.querySelectorAll('[data-highlighted="true"]')].map(element => element.id)
 
-test('the reader shows a table of contents tree and the full text with an anchor per unit', async () => {
+const openOutline = async () => {
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Spis treści"]')?.click(),
+  )
+
+  return vi.waitFor(() => {
+    const outline = document.body.querySelector('nav[aria-label="Spis treści"]')
+
+    expect(outline).not.toBeNull()
+
+    return outline!
+  })
+}
+
+test('the table of contents opens as a tree of chapters and their articles', async () => {
   await renderContent()
 
-  const outline = container.querySelector('nav[aria-label="Spis treści"]')
-  const chapter = outline?.querySelector(':scope > ul > li')
+  expect(document.body.querySelector('nav[aria-label="Spis treści"]')).toBeNull()
+
+  const outline = await openOutline()
+  const chapter = outline.querySelector(':scope > ul > li')
 
   expect(chapter?.querySelector(':scope > a')?.textContent).toBe(
     'Rozdział 2 Uczestnicy procesu budowlanego',
@@ -275,16 +291,38 @@ test('the reader shows a table of contents tree and the full text with an anchor
   expect(chapter?.querySelector(':scope > ul > li > a')?.getAttribute('href')).toBe(
     '/zrodla/prawo-budowlane?jednostka=art%3A17',
   )
-  expect([...(outline?.querySelectorAll('a') ?? [])].map(link => link.textContent)).toEqual([
+  expect([...outline.querySelectorAll('a')].map(link => link.textContent)).toEqual([
     'Rozdział 2 Uczestnicy procesu budowlanego',
     'Art. 17.',
     'Art. 18.',
     'Art. 29a.',
     '§ 68.',
   ])
+})
 
-  expect(unit('art:17/pkt:2')?.textContent).toBe(
-    '2)inspektor nadzoru inwestorskiego;Pytania na Twojej ścieżce (3): art. 17 pkt 2',
+test('choosing a unit in the table of contents closes it and moves to the unit', async () => {
+  const router = await renderContent()
+  const outline = await openOutline()
+
+  await act(async () =>
+    [...outline.querySelectorAll<HTMLAnchorElement>('a')]
+      .find(link => link.textContent === 'Art. 18.')
+      ?.click(),
+  )
+
+  await vi.waitFor(() =>
+    expect(document.body.querySelector('nav[aria-label="Spis treści"]')).toBeNull(),
+  )
+  expect(router.state.location.search).toEqual({ jednostka: 'art:18' })
+  expect(highlighted()).toEqual(['jednostka-art:18'])
+  expect(scrolledTo).toEqual(['jednostka-art:18'])
+})
+
+test('the reader shows the full text with an anchor per unit', async () => {
+  await renderContent()
+
+  expect(unit('art:17/pkt:2')?.querySelector('[data-status]')?.textContent).toBe(
+    'inspektor nadzoru inwestorskiego;',
   )
   expect(unit('art:17')?.contains(unit('art:17/pkt:1'))).toBe(true)
   expect(unit('par:68')?.querySelector('th')?.textContent).toBe('Budynek')
@@ -346,11 +384,12 @@ test('a unit linked to questions on the path offers them with their count', asyn
 
   const buttons = [...container.querySelectorAll('article button')].map(button => [
     button.closest('[id^="jednostka-"]')?.id,
+    button.getAttribute('aria-label'),
     button.textContent,
   ])
 
   expect(buttons).toEqual([
-    ['jednostka-art:17/pkt:2', 'Pytania na Twojej ścieżce (3): art. 17 pkt 2'],
+    ['jednostka-art:17/pkt:2', 'Pytania na Twojej ścieżce (3): art. 17 pkt 2', '3'],
   ])
 })
 

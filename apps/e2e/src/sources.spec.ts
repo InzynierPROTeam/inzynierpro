@@ -33,6 +33,7 @@ test('a structured statute opens with its table of contents, links to a provisio
 }) => {
   await page.goto('/zrodla/prawo-budowlane')
 
+  await page.getByRole('button', { name: 'Spis treści' }).click()
   const outline = page.getByRole('navigation', { name: 'Spis treści' })
   await expect(
     outline.getByRole('link', { name: /Prawa i obowiązki uczestników procesu budowlanego/ }),
@@ -178,6 +179,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
     .click()
   await expect(page).toHaveURL(/\/zrodla\/prawo-budowlane\?jednostka=art/)
 
+  await page.getByRole('button', { name: 'Spis treści' }).click()
   await page
     .getByRole('navigation', { name: 'Spis treści' })
     .getByRole('link', { name: 'Art. 54.', exact: true })
@@ -198,7 +200,7 @@ test.describe('on a path with oral questions linked to sources', () => {
   test('a learner reports from a read-only oral question card', async ({ onboarded: { page } }) => {
     await page.goto('/zrodla/prawo-budowlane?jednostka=art%3A22')
     await page
-      .getByRole('button', { name: /^Pytania na Twojej ścieżce \(\d+\) : art\. 22$/ })
+      .getByRole('button', { name: /^Pytania na Twojej ścieżce \(\d+\): art\. 22$/ })
       .click()
     await page
       .getByRole('dialog', { name: /^Pytania na Twojej ścieżce/ })

@@ -56,6 +56,7 @@ export const LinkedOralQuestionList: React.FC<LinkedOralQuestionListProps> = ({ 
                         <RichText
                           content={question.body.content}
                           assets={question.body.assets}
+                          size="compact"
                         />
                       </ItemTitle>
                     </ItemContent>
