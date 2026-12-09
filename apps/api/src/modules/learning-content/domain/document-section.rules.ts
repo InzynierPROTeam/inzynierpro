@@ -3,7 +3,7 @@ import { Option } from 'effect'
 
 import type { DocumentSection } from './reference-document.model.js'
 
-const documentTree = (siblingOrderedSections: ReadonlyArray<DocumentSection>) => {
+export const documentTree = (siblingOrderedSections: ReadonlyArray<DocumentSection>) => {
   const children = new Map<DocumentSectionAddress | null, Array<DocumentSection>>()
 
   for (const section of siblingOrderedSections) {
