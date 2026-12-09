@@ -42,7 +42,7 @@ const section = (
   content,
 })
 
-// EXTERNAL: Prawo budowlane, Dz.U. 2024 poz. 725 (t.j.), https://eli.gov.pl/api/acts/DU/2024/725/text.html; the full text of each article the seeded questions use, with spaced hyphens printed as en dashes as in the official PDF.
+// EXTERNAL: Prawo budowlane, Dz.U. 2024 poz. 725 (t.j.), https://eli.gov.pl/api/acts/DU/2024/725/text.html; the full text of each article the seeded questions use, with spaced hyphens replaced by en dashes.
 export const buildingLawSections: ReadonlyArray<SeedSection> = [
   section('rozdz:3', null, null, { title: 'Prawa i obowiązki uczestników procesu budowlanego' }),
   section('art:17', 'rozdz:3', [p('Uczestnikami procesu budowlanego, w rozumieniu ustawy, są:')]),
@@ -113,7 +113,7 @@ export const buildingLawSections: ReadonlyArray<SeedSection> = [
   ]),
   section('art:20/ust:1/pkt:3a', 'art:20/ust:1', [
     p(
-      'sporządzanie lub uzgadnianie indywidualnej dokumentacji technicznej, o której mowa w art. 10 ust. 1 ustawy z dnia 16 kwietnia 2004 r. o wyrobach budowlanych  (Dz. U. z 2021 r. poz. 1213);',
+      'sporządzanie lub uzgadnianie indywidualnej dokumentacji technicznej, o której mowa w art. 10 ust. 1 ustawy z dnia 16 kwietnia 2004 r. o wyrobach budowlanych (Dz. U. z 2021 r. poz. 1213);',
     ),
   ]),
   section('art:20/ust:1/pkt:4', 'art:20/ust:1', [
@@ -1814,7 +1814,7 @@ export const buildingLawSections: ReadonlyArray<SeedSection> = [
   ]),
 ]
 
-// EXTERNAL: Warunki techniczne, Dz.U. 2022 poz. 1225 (t.j.), https://eli.gov.pl/api/acts/DU/2022/1225/text.html; the full text of each paragraph the seeded questions use, with spaced hyphens printed as en dashes as in the official PDF.
+// EXTERNAL: Warunki techniczne, Dz.U. 2022 poz. 1225 (t.j.), https://eli.gov.pl/api/acts/DU/2022/1225/text.html; the full text of each paragraph the seeded questions use, with spaced hyphens replaced by en dashes.
 export const technicalConditionsSections: ReadonlyArray<SeedSection> = [
   section('dz:ii', null, null, { title: 'Zabudowa i zagospodarowanie działki budowlanej' }),
   section('dz:ii/rozdz:1', 'dz:ii', null, { title: 'Usytuowanie budynku' }),

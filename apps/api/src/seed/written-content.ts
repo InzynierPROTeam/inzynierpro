@@ -8,7 +8,7 @@ import { catalogueId } from './catalogue-id.js'
 import { stairRiserHeightAssetId } from './content-assets.js'
 import { bold, italic, plain } from './rich-text.js'
 
-// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 18, 24, 37, 41, 45, 62, 82) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 57, 62, 68, 72, 298).
+// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 18, 24, 37, 41, 45, 47a, 62, 82) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 57, 62, 68, 72, 298).
 export const buildingLaw = ReferenceDocumentId.make(catalogueId('20', 1))
 
 export const technicalConditions = ReferenceDocumentId.make(catalogueId('20', 2))

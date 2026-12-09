@@ -6,6 +6,7 @@ import {
   fullContentAvailability,
   officialConsolidatedText,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -120,7 +121,7 @@ type FixtureSection = {
   readonly position?: number
   readonly title?: string
   readonly marker?: string
-  readonly status?: 'in_force' | 'repealed'
+  readonly status?: DocumentSectionStatus
   readonly content?: unknown
 }
 

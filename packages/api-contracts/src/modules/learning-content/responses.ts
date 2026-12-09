@@ -81,7 +81,7 @@ export const DocumentSection = Schema.Struct({
   address: DocumentSectionAddress,
   parentAddress: Schema.NullOr(DocumentSectionAddress),
   title: Schema.NullOr(Schema.NonEmptyString),
-  // CONTRACT: The marker exactly as the source prints it, such as "Art. 18." or "3)"; null for unnumbered text.
+  // CONTRACT: Null when no marker is stored; clients then derive the label from the address.
   marker: Schema.NullOr(Schema.NonEmptyString),
   status: DocumentSectionStatus,
   content: Schema.NullOr(ResolvedRichContent),

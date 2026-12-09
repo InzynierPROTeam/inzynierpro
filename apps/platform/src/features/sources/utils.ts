@@ -10,12 +10,14 @@ import {
 import {
   type DocumentSectionAddress,
   documentSectionLabel,
+  defaultDocumentSectionMarker,
   documentUnitLabel,
   isCitableDocumentSection,
   isDocumentOutlineSection,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentKind } from '@inzpro/domain/modules/learning-content/reference-document'
 import { getRouteApi } from '@tanstack/react-router'
+import { Option } from 'effect'
 
 export const referenceDocumentRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/zrodla/$code',
@@ -51,28 +53,20 @@ export const isNumberedUnit = (section: DocumentSection) =>
   isCitableDocumentSection(section.address)
 
 export const unitMarker = (section: DocumentSection) =>
-  section.marker ?? documentUnitLabel(section.address)
+  section.marker ??
+  Option.getOrElse(defaultDocumentSectionMarker(section.address), () =>
+    documentUnitLabel(section.address),
+  )
 
-const unitDesignation = (address: DocumentSectionAddress) =>
-  address.split('/').at(-1)?.split(':')[1] ?? ''
+const letterIndexedMarker = /^(.*?[0-9]+)([a-z]{1,3})([^0-9A-Za-z]*)$/
 
 export const markerParts = (section: DocumentSection) => {
   const marker = unitMarker(section)
-  const designation = unitDesignation(section.address)
-  const index = /^[1-9][0-9]*([a-z]{1,3})$/.exec(designation)?.[1]
-  const start = marker.indexOf(designation)
+  const [, before, index, after] = letterIndexedMarker.exec(marker) ?? []
 
-  if (index === undefined || start === -1) {
-    return { before: marker, index: null, after: '' }
-  }
-
-  const indexStart = start + designation.length - index.length
-
-  return {
-    before: marker.slice(0, indexStart),
-    index,
-    after: marker.slice(indexStart + index.length),
-  }
+  return index === undefined
+    ? { before: marker, index: null, after: '' }
+    : { before: before ?? '', index, after: after ?? '' }
 }
 
 export type SectionTree = ReadonlyMap<DocumentSectionAddress | null, ReadonlyArray<DocumentSection>>
