@@ -30,7 +30,7 @@ export const DocumentReader = () => {
 }
 
 const DocumentReaderSkeleton = () => (
-  <div className="flex justify-center">
+  <div className="flex justify-center max-sm:px-0.5">
     <div className="flex max-w-prose min-w-0 flex-1 flex-col gap-3">
       <TextSkeleton
         size="lg"

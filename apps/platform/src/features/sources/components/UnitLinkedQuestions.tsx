@@ -42,7 +42,7 @@ export const UnitLinkedQuestions: React.FC<UnitLinkedQuestionsProps> = ({ unit }
         />
         <span
           aria-hidden="true"
-          className="bg-muted text-muted-foreground ring-border absolute -top-1 -right-1 flex h-3 min-w-3 items-center justify-center rounded-full px-0.5 text-[0.5rem] leading-none font-medium ring-1"
+          className="bg-muted text-muted-foreground ring-border absolute -end-1 -top-1 flex h-3 min-w-3 items-center justify-center rounded-full px-0.5 text-[0.5rem] leading-none font-medium ring-1"
         >
           {questionCount}
         </span>
