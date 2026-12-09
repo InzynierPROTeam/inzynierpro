@@ -1,3 +1,4 @@
+import { ProgressiveBlur } from '@inzpro/ui/components/progressive-blur'
 import { Outlet } from '@tanstack/react-router'
 import { BricksFlightLayer } from '~platform/features/learningXp/components/BricksFlightLayer'
 
@@ -13,6 +14,10 @@ export const AppLayout = () => (
       </main>
     </div>
     <Footer />
+    <ProgressiveBlur
+      position="bottom"
+      className="fixed [--progressive-blur-color:var(--background)] [--progressive-blur-size:2rem]"
+    />
     <BricksFlightLayer />
   </>
 )
