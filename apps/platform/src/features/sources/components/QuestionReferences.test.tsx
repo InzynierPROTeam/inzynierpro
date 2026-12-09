@@ -174,7 +174,7 @@ test('each basis shows its linked label, the document title and the fragment tex
     '/zrodla/prawo-budowlane?jednostka=art%3A18%2Fust%3A1%2Fpkt%3A5',
   )
   expect(linked?.textContent).toBe(
-    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlaneart. 18 ust. 1 pkt 5ustanowienie inspektora nadzoru inwestorskiego,a)jeżeli jest on wymagany,– przez osoby o odpowiednich kwalifikacjach.',
+    'Podstawa: PB art. 18 ust. 1 pkt 5Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane5)ustanowienie inspektora nadzoru inwestorskiego,a)jeżeli jest on wymagany,– przez osoby o odpowiednich kwalifikacjach.',
   )
 
   const missing = section('Podstawa: PB art. 82 ust. 3')
