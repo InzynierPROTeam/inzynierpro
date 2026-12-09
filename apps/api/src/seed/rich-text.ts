@@ -1,5 +1,12 @@
 import type { Block, TableCell } from '@inzpro/rich-content/rich-content'
-import { boldMark, italicMark, type Text } from '@inzpro/rich-content/rich-content'
+import {
+  boldMark,
+  italicMark,
+  subscriptMark,
+  superscriptMark,
+  type Text,
+} from '@inzpro/rich-content/rich-content'
+import { Predicate } from 'effect'
 
 export const plain = (text: string): Text => ({ type: 'text', text })
 
@@ -52,4 +59,41 @@ export const table = (
       content: row.map(value => cell('tableCell', value)),
     })),
   ],
+})
+
+export const sup = (text: string): Text => ({
+  type: 'text',
+  text,
+  marks: [{ type: superscriptMark }],
+})
+
+export const sub = (text: string): Text => ({
+  type: 'text',
+  text,
+  marks: [{ type: subscriptMark }],
+})
+
+type InlinePart = string | Text
+
+const inlineText = (part: InlinePart): Text => (Predicate.isString(part) ? plain(part) : part)
+
+export const p = (...parts: ReadonlyArray<InlinePart>): Block => paragraph(...parts.map(inlineText))
+
+type CellSpan = { readonly colspan?: number; readonly rowspan?: number }
+
+const spannedCell =
+  (type: TableCell['type']) =>
+  (content: ReadonlyArray<InlinePart>, { colspan = 1, rowspan = 1 }: CellSpan = {}): TableCell => {
+    const cell: TableCell = { type, content: [p(...content)] }
+
+    return colspan > 1 || rowspan > 1 ? { ...cell, attrs: { colspan, rowspan } } : cell
+  }
+
+export const th = spannedCell('tableHeader')
+
+export const td = spannedCell('tableCell')
+
+export const tableOf = (...rows: ReadonlyArray<ReadonlyArray<TableCell>>): Block => ({
+  type: 'table',
+  content: rows.map(content => ({ type: 'tableRow' as const, content })),
 })

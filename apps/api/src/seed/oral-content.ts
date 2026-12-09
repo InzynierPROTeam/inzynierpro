@@ -206,19 +206,24 @@ export const questions: ReadonlyArray<{
   },
   {
     category: 3,
-    question: 'Jaka jest wymagana wysokość pomieszczeń przeznaczonych na stały pobyt ludzi?',
+    question: 'Jaka jest wymagana wysokość pomieszczeń przeznaczonych na pobyt ludzi?',
     answer: [
       heading('Zasada ogólna'),
       paragraph(
-        italic('§ 72 warunków technicznych'),
-        plain(' wymaga co do zasady wysokości w świetle co najmniej '),
+        italic('§ 72 ust. 1 warunków technicznych'),
+        plain(' określa wysokość w świetle w tabeli, zależnie od przeznaczenia pomieszczenia: '),
+        plain('pokoje w budynkach mieszkalnych wymagają co najmniej '),
         bold('2,5 m'),
-        plain('.'),
+        plain(', a pomieszczenia do pracy bez czynników szkodliwych '),
+        bold('2,5 m'),
+        plain(' dla nie więcej niż 4 osób i '),
+        bold('3,0 m'),
+        plain(' dla więcej niż 4 osób.'),
       ),
       heading('Odstępstwa'),
       paragraph(
         plain(
-          'Przepis określa niższe wartości dla niektórych pomieszczeń, na przykład na poddaszu, gdzie wysokość odnosi się do części powierzchni pomieszczenia.',
+          'Pokoje na poddaszu w budynkach jednorodzinnych mogą mieć 2,2 m, a przy stropach pochyłych liczy się wysokość średnią, nie mniejszą jednak niż 1,9 m.',
         ),
       ),
     ],

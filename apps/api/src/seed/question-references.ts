@@ -59,7 +59,7 @@ export const writtenQuestionReferences: ReadonlyArray<ReadonlyArray<SeedReferenc
     aid(technicalConditions, 'par:298'),
     topic(technicalConditions, 'par:68/ust:1'),
   ],
-  [basis(buildingLaw, 'art:18/ust:1/pkt:5'), aid(buildingLaw, 'art:17/pkt:2')],
+  [basis(buildingLaw, 'art:18/ust:2'), aid(buildingLaw, 'art:17/pkt:2')],
   [
     basis(buildingLaw, 'art:37/ust:1'),
     aid(buildingLaw, 'art:28/ust:1'),
@@ -75,11 +75,11 @@ export const writtenQuestionReferences: ReadonlyArray<ReadonlyArray<SeedReferenc
     aid(buildingLaw, 'art:41/ust:2'),
     topic(buildingLaw, 'art:37/ust:1'),
   ],
-  [basis(buildingLaw, 'art:45'), aid(buildingLaw, 'art:22/pkt:3')],
+  [basis(buildingLaw, 'art:47a/ust:1'), aid(buildingLaw, 'art:45')],
   [basis(buildingLaw, 'art:62/ust:1/pkt:2'), aid(buildingLaw, 'art:62/ust:1/pkt:1')],
   [basis(technicalConditions, 'par:12/ust:1/pkt:1'), aid(technicalConditions, 'par:12/ust:1')],
   [basis(technicalConditions, 'par:12/ust:1/pkt:2'), aid(technicalConditions, 'par:12/ust:1')],
-  [basis(technicalConditions, 'par:57/ust:1'), aid(technicalConditions, 'par:57')],
+  [basis(technicalConditions, 'par:57/ust:2'), aid(technicalConditions, 'par:57/ust:1')],
 ]
 
 export const writtenLaterRevisionReferences: ReadonlyMap<

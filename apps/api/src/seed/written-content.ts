@@ -54,15 +54,13 @@ export const questions = [
   },
   {
     documentId: buildingLaw,
-    body: 'Kto zapewnia ustanowienie inspektora nadzoru inwestorskiego, jeżeli jest on wymagany?',
+    body: 'Kto może ustanowić inspektora nadzoru inwestorskiego na budowie?',
     answers: ['Inwestor', 'Kierownik budowy', 'Projektant'],
     explanation: [
-      italic('Art. 18 ust. 1 Prawa budowlanego'),
-      plain(' nakłada na '),
-      bold('inwestora'),
-      plain(
-        ' obowiązek zapewnienia ustanowienia inspektora nadzoru inwestorskiego, jeżeli jest on wymagany.',
-      ),
+      italic('Art. 18 ust. 2 Prawa budowlanego'),
+      plain(' pozwala '),
+      bold('inwestorowi'),
+      plain(' ustanowić inspektora nadzoru inwestorskiego na budowie.'),
     ],
   },
   {
@@ -137,13 +135,14 @@ export const questions = [
   },
   {
     documentId: technicalConditions,
-    body: 'Jaka jest co do zasady minimalna wysokość w świetle pomieszczeń przeznaczonych na stały pobyt ludzi?',
+    body: 'Jaka jest minimalna wysokość w świetle pokoi w budynkach mieszkalnych?',
     answers: ['2,5 m', '2,2 m', '2,8 m'],
     explanation: [
+      plain('Tabela w '),
       italic('§ 72 ust. 1 warunków technicznych'),
-      plain(' wymaga co do zasady wysokości w świetle co najmniej '),
+      plain(' wymaga w pokojach w budynkach mieszkalnych wysokości w świetle co najmniej '),
       bold('2,5 m'),
-      plain(' dla pomieszczeń przeznaczonych na stały pobyt ludzi.'),
+      plain('.'),
     ],
   },
   {
@@ -163,13 +162,15 @@ export const questions = [
   },
   {
     documentId: buildingLaw,
-    body: 'Który dokument stanowi urzędowy dokument przebiegu robót budowlanych?',
+    body: 'Który dokument stanowi urzędowy dokument przeznaczony do rejestrowania przebiegu robót budowlanych?',
     answers: ['Dziennik budowy', 'Książka obiektu budowlanego', 'Projekt techniczny'],
     explanation: [
-      italic('Art. 45 Prawa budowlanego'),
+      italic('Art. 47a ust. 1 Prawa budowlanego'),
       plain(': '),
       bold('dziennik budowy'),
-      plain(' stanowi urzędowy dokument przebiegu robót budowlanych.'),
+      plain(
+        ' stanowi urzędowy dokument przeznaczony do rejestrowania przebiegu robót budowlanych.',
+      ),
     ],
   },
   {
@@ -207,10 +208,10 @@ export const questions = [
   },
   {
     documentId: technicalConditions,
-    body: 'Jaki powinien być co najmniej stosunek powierzchni okien, liczonej w świetle ościeżnic, do powierzchni podłogi w pomieszczeniu przeznaczonym na stały pobyt ludzi?',
+    body: 'Jaki powinien być co najmniej stosunek powierzchni okien, liczonej w świetle ościeżnic, do powierzchni podłogi w pomieszczeniu przeznaczonym na pobyt ludzi?',
     answers: ['1:8', '1:12', '1:5'],
     explanation: [
-      italic('§ 57 ust. 1 warunków technicznych'),
+      italic('§ 57 ust. 2 warunków technicznych'),
       plain(' wymaga stosunku powierzchni okien do powierzchni podłogi co najmniej '),
       bold('1:8'),
       plain('.'),

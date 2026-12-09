@@ -140,9 +140,9 @@ export const seedReferenceDocuments = Effect.gen(function* () {
     for (const section of withSiblingPositions(document.sections)) {
       const content = yield* sectionContentJson(section)
 
-      yield* sql`INSERT INTO document_section_contents (edition_id,address,parent_address,position,title,content)
-        SELECT id,${section.address},${section.parentAddress},${section.position},${section.title},${content}::jsonb FROM document_editions WHERE id=${edition.id} AND published_at IS NULL
-        ON CONFLICT (edition_id,address) DO UPDATE SET parent_address=EXCLUDED.parent_address,position=EXCLUDED.position,title=EXCLUDED.title,content=EXCLUDED.content`
+      yield* sql`INSERT INTO document_section_contents (edition_id,address,parent_address,position,title,marker,status,content)
+        SELECT id,${section.address},${section.parentAddress},${section.position},${section.title},${section.marker},${section.status},${content}::jsonb FROM document_editions WHERE id=${edition.id} AND published_at IS NULL
+        ON CONFLICT (edition_id,address) DO UPDATE SET parent_address=EXCLUDED.parent_address,position=EXCLUDED.position,title=EXCLUDED.title,marker=EXCLUDED.marker,status=EXCLUDED.status,content=EXCLUDED.content`
     }
 
     yield* sql`UPDATE document_editions SET published_at=clock_timestamp() WHERE id=${edition.id} AND published_at IS NULL`
