@@ -37,6 +37,7 @@ const OralEventRow = Schema.Struct({
 const ChangedWrittenQuestionRow = Schema.Struct({
   questionId: WrittenQuestionId,
   change: QuestionChange,
+  changedAt: DateTimeUtc,
   isWithdrawn: Schema.Boolean,
   body: Schema.NonEmptyString,
   documentCode: ReferenceDocumentCode,
@@ -47,6 +48,7 @@ const ChangedWrittenQuestionRow = Schema.Struct({
 const ChangedOralQuestionRow = Schema.Struct({
   questionId: OralQuestionId,
   change: QuestionChange,
+  changedAt: DateTimeUtc,
   isWithdrawn: Schema.Boolean,
   body: RichContent,
   categoryId: OralQuestionCategoryId,
@@ -131,7 +133,7 @@ export const MaterialUpdateReaderLive = Layer.effect(
           const page = yield* writtenQuestionsPage(
             request,
             window =>
-              sql`SELECT q.id AS question_id,c.change,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,d.code AS document_code,d.title AS document_title,pd.position AS document_position
+              sql`SELECT q.id AS question_id,c.change,COALESCE(r.withdrawn_at,r.published_at) AS changed_at,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,d.code AS document_code,d.title AS document_title,pd.position AS document_position
  FROM material_update_written_questions c JOIN written_questions q ON q.id=c.question_id
  JOIN question_revisions r ON r.id=q.current_revision_id
  JOIN path_questions pq ON pq.question_id=q.id AND pq.qualification_path_id=${pathId}
@@ -148,6 +150,7 @@ export const MaterialUpdateReaderLive = Layer.effect(
             data: page.data.map(row => ({
               questionId: row.questionId,
               change: row.change,
+              changedAt: row.changedAt,
               isWithdrawn: row.isWithdrawn,
               body: row.body,
               document: { code: row.documentCode, title: row.documentTitle },
@@ -164,7 +167,7 @@ export const MaterialUpdateReaderLive = Layer.effect(
           const page = yield* oralQuestionsPage(
             request,
             window =>
-              sql`SELECT q.id AS question_id,c.change,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,cat.id AS category_id,cat.name AS category_name,pc.position AS category_position,q.category_position AS question_position
+              sql`SELECT q.id AS question_id,c.change,COALESCE(r.withdrawn_at,r.published_at) AS changed_at,r.withdrawn_at IS NOT NULL AS is_withdrawn,r.body,cat.id AS category_id,cat.name AS category_name,pc.position AS category_position,q.category_position AS question_position
  FROM material_update_oral_questions c JOIN oral_questions q ON q.id=c.question_id
  JOIN oral_revisions r ON r.id=q.current_revision_id
  JOIN path_oral_questions pq ON pq.question_id=q.id AND pq.qualification_path_id=${pathId}
@@ -185,6 +188,7 @@ export const MaterialUpdateReaderLive = Layer.effect(
             data: page.data.map(row => ({
               questionId: row.questionId,
               change: row.change,
+              changedAt: row.changedAt,
               isWithdrawn: row.isWithdrawn,
               body: row.body,
               category: { id: row.categoryId, name: row.categoryName },

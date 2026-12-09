@@ -8,7 +8,7 @@ import {
 } from '@inzpro/api-contracts/modules/notifications/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
-import { Schema } from 'effect'
+import { DateTime, Option, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import {
@@ -165,6 +165,11 @@ describe('material update notices', () => {
     )
     expect(written.map(({ questionId }) => questionId)).not.toContain(retouched.id)
     expect(written[0]?.document).toEqual({ code: expect.any(String), title: expect.any(String) })
+    expect(
+      [...written, ...oralChanges].every(({ changedAt }) =>
+        Option.isSome(DateTime.make(changedAt)),
+      ),
+    ).toBe(true)
     expect(oralChanges).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ questionId: oral.id, change: 'updated', isWithdrawn: false }),
