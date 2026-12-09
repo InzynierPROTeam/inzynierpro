@@ -9,11 +9,17 @@ import {
 import { Schema } from 'effect'
 import { ImageOff, TriangleAlert } from 'lucide-react'
 import React from 'react'
-import { cx } from 'tailwind-variants'
+import { cx, tv, type VariantProps } from 'tailwind-variants'
 
 type RichTextAsset = { readonly id: string; readonly url: string | null }
 
-type RichTextProps = {
+const richTextVariants = tv({
+  base: 'typeset',
+  variants: { size: { default: 'typeset-docs', compact: 'typeset-compact' } },
+  defaultVariants: { size: 'default' },
+})
+
+type RichTextProps = VariantProps<typeof richTextVariants> & {
   content: AnyRichContent
   assets: ReadonlyArray<RichTextAsset>
 }
@@ -208,8 +214,8 @@ const renderNode = (
   }
 }
 
-export const RichText: React.FC<RichTextProps> = ({ content, assets }) => (
-  <div className="typeset typeset-docs">
+export const RichText: React.FC<RichTextProps> = ({ content, assets, size }) => (
+  <div className={richTextVariants({ size })}>
     {content.doc.type === 'doc' ? renderNodes(content.doc.content, assets) : <UnsupportedNode />}
   </div>
 )

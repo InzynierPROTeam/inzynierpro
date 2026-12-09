@@ -23,7 +23,6 @@ import { Route as appAuthenticatedOnboardedWrittenValidRouteImport } from './rou
 import { Route as appAuthenticatedOnboardedAnkietaPoEgzaminieRouteImport } from './routes/(app)/_authenticated/_onboarded/ankieta-po-egzaminie'
 import { Route as appAuthenticatedOnboardedCelDziennyRouteImport } from './routes/(app)/_authenticated/_onboarded/cel-dzienny'
 import { Route as appAuthenticatedOnboardedMojaIzbaRouteImport } from './routes/(app)/_authenticated/_onboarded/moja-izba'
-import { Route as appAuthenticatedOnboardedPrzewodnikRouteImport } from './routes/(app)/_authenticated/_onboarded/przewodnik'
 import { Route as appAuthenticatedOnboardedRankingRouteImport } from './routes/(app)/_authenticated/_onboarded/ranking'
 import { Route as appAuthenticatedOnboardedRozszerzDostepRouteImport } from './routes/(app)/_authenticated/_onboarded/rozszerz-dostep'
 import { Route as appAuthenticatedOnboardedStartRouteImport } from './routes/(app)/_authenticated/_onboarded/start'
@@ -142,12 +141,6 @@ const appAuthenticatedOnboardedMojaIzbaRoute =
   appAuthenticatedOnboardedMojaIzbaRouteImport.update({
     id: '/moja-izba',
     path: '/moja-izba',
-    getParentRoute: () => appAuthenticatedOnboardedRoute,
-  } as any)
-const appAuthenticatedOnboardedPrzewodnikRoute =
-  appAuthenticatedOnboardedPrzewodnikRouteImport.update({
-    id: '/przewodnik',
-    path: '/przewodnik',
     getParentRoute: () => appAuthenticatedOnboardedRoute,
   } as any)
 const appAuthenticatedOnboardedRankingRoute =
@@ -451,7 +444,6 @@ export interface FileRoutesByFullPath {
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   '/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
-  '/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
@@ -507,7 +499,6 @@ export interface FileRoutesByTo {
   '/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   '/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
-  '/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/start': typeof appAuthenticatedOnboardedStartRoute
@@ -569,7 +560,6 @@ export interface FileRoutesById {
   '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie': typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   '/(app)/_authenticated/_onboarded/cel-dzienny': typeof appAuthenticatedOnboardedCelDziennyRoute
   '/(app)/_authenticated/_onboarded/moja-izba': typeof appAuthenticatedOnboardedMojaIzbaRoute
-  '/(app)/_authenticated/_onboarded/przewodnik': typeof appAuthenticatedOnboardedPrzewodnikRoute
   '/(app)/_authenticated/_onboarded/ranking': typeof appAuthenticatedOnboardedRankingRoute
   '/(app)/_authenticated/_onboarded/rozszerz-dostep': typeof appAuthenticatedOnboardedRozszerzDostepRoute
   '/(app)/_authenticated/_onboarded/start': typeof appAuthenticatedOnboardedStartRoute
@@ -628,7 +618,6 @@ export interface FileRouteTypes {
     | '/ankieta-po-egzaminie'
     | '/cel-dzienny'
     | '/moja-izba'
-    | '/przewodnik'
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
@@ -684,7 +673,6 @@ export interface FileRouteTypes {
     | '/ankieta-po-egzaminie'
     | '/cel-dzienny'
     | '/moja-izba'
-    | '/przewodnik'
     | '/ranking'
     | '/rozszerz-dostep'
     | '/start'
@@ -745,7 +733,6 @@ export interface FileRouteTypes {
     | '/(app)/_authenticated/_onboarded/ankieta-po-egzaminie'
     | '/(app)/_authenticated/_onboarded/cel-dzienny'
     | '/(app)/_authenticated/_onboarded/moja-izba'
-    | '/(app)/_authenticated/_onboarded/przewodnik'
     | '/(app)/_authenticated/_onboarded/ranking'
     | '/(app)/_authenticated/_onboarded/rozszerz-dostep'
     | '/(app)/_authenticated/_onboarded/start'
@@ -897,13 +884,6 @@ declare module '@tanstack/react-router' {
       path: '/moja-izba'
       fullPath: '/moja-izba'
       preLoaderRoute: typeof appAuthenticatedOnboardedMojaIzbaRouteImport
-      parentRoute: typeof appAuthenticatedOnboardedRoute
-    }
-    '/(app)/_authenticated/_onboarded/przewodnik': {
-      id: '/(app)/_authenticated/_onboarded/przewodnik'
-      path: '/przewodnik'
-      fullPath: '/przewodnik'
-      preLoaderRoute: typeof appAuthenticatedOnboardedPrzewodnikRouteImport
       parentRoute: typeof appAuthenticatedOnboardedRoute
     }
     '/(app)/_authenticated/_onboarded/ranking': {
@@ -1338,7 +1318,6 @@ interface appAuthenticatedOnboardedRouteChildren {
   appAuthenticatedOnboardedAnkietaPoEgzaminieRoute: typeof appAuthenticatedOnboardedAnkietaPoEgzaminieRoute
   appAuthenticatedOnboardedCelDziennyRoute: typeof appAuthenticatedOnboardedCelDziennyRoute
   appAuthenticatedOnboardedMojaIzbaRoute: typeof appAuthenticatedOnboardedMojaIzbaRoute
-  appAuthenticatedOnboardedPrzewodnikRoute: typeof appAuthenticatedOnboardedPrzewodnikRoute
   appAuthenticatedOnboardedRankingRoute: typeof appAuthenticatedOnboardedRankingRoute
   appAuthenticatedOnboardedRozszerzDostepRoute: typeof appAuthenticatedOnboardedRozszerzDostepRoute
   appAuthenticatedOnboardedStartRoute: typeof appAuthenticatedOnboardedStartRoute
@@ -1361,8 +1340,6 @@ const appAuthenticatedOnboardedRouteChildren: appAuthenticatedOnboardedRouteChil
       appAuthenticatedOnboardedCelDziennyRoute,
     appAuthenticatedOnboardedMojaIzbaRoute:
       appAuthenticatedOnboardedMojaIzbaRoute,
-    appAuthenticatedOnboardedPrzewodnikRoute:
-      appAuthenticatedOnboardedPrzewodnikRoute,
     appAuthenticatedOnboardedRankingRoute:
       appAuthenticatedOnboardedRankingRoute,
     appAuthenticatedOnboardedRozszerzDostepRoute:

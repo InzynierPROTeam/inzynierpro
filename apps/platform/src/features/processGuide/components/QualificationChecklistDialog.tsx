@@ -1,6 +1,22 @@
 import { checklistQueryOptions } from '@inzpro/queries/modules/qualification-process/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@inzpro/ui/components/card'
+import {
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@inzpro/ui/components/dialog'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@inzpro/ui/components/empty'
+import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
+import { CircleAlert } from 'lucide-react'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -10,26 +26,26 @@ import { ChecklistHistoryDialog } from './ChecklistHistoryDialog'
 import { ChecklistItemRow, ChecklistItemRowSkeleton } from './ChecklistItemRow'
 import { ChecklistProgress, ChecklistProgressSkeleton } from './ChecklistProgress'
 
-export const QualificationChecklistCard = () => (
-  <Card size="sm">
-    <CardHeader>
-      <CardTitle>
-        <h2>Twoja lista formalności</h2>
-      </CardTitle>
-    </CardHeader>
-    <CardContent className="flex flex-col gap-4">
+export const QualificationChecklistDialog = () => (
+  <DialogContent className="max-h-[85vh] overflow-y-auto">
+    <DialogHeader>
+      <DialogTitle>Twoja lista formalności</DialogTitle>
+      <DialogDescription>
+        Punkty zaznaczasz tylko Ty. Miniony termin niczego nie zaznacza za Ciebie.
+      </DialogDescription>
+    </DialogHeader>
+    <div className="flex flex-col gap-4">
       <SuspenseQueryWrapper
         fallback={<QualificationChecklistSkeleton />}
         errorFallback={({ reset }) => <QualificationChecklistError reset={reset} />}
       >
         <QualificationChecklist />
       </SuspenseQueryWrapper>
-      <p className="text-muted-foreground text-xs">
-        Punkty zaznaczasz tylko Ty. Miniony termin niczego nie zaznacza za Ciebie.
-      </p>
+    </div>
+    <DialogFooter className="sm:justify-start">
       <ChecklistHistoryDialog />
-    </CardContent>
-  </Card>
+    </DialogFooter>
+  </DialogContent>
 )
 
 const QualificationChecklist = () => {
@@ -47,7 +63,7 @@ const QualificationChecklist = () => {
           <ChecklistProgress entries={checklist.entries} />
           <ul
             aria-label="Lista formalności"
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-3"
           >
             {checklist.entries.map(entry => (
               <ChecklistItemRow
@@ -68,7 +84,7 @@ const QualificationChecklistSkeleton = () => (
     <ChecklistProgressSkeleton />
     <ul
       aria-hidden
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
     >
       <ChecklistItemRowSkeleton />
       <ChecklistItemRowSkeleton />
@@ -81,17 +97,18 @@ const QualificationChecklistSkeleton = () => (
 type QualificationChecklistErrorProps = { reset: () => void }
 
 const QualificationChecklistError: React.FC<QualificationChecklistErrorProps> = ({ reset }) => (
-  <div
-    role="alert"
-    className="flex flex-col items-start gap-2"
-  >
-    <p className="text-muted-foreground text-sm">Nie udało się wczytać listy formalności.</p>
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={reset}
-    >
-      Spróbuj ponownie
-    </Button>
-  </div>
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia>
+        <IconWrapper>
+          <CircleAlert />
+        </IconWrapper>
+      </EmptyMedia>
+      <EmptyTitle>Nie udało się wczytać listy formalności</EmptyTitle>
+      <EmptyDescription>Spróbuj ponownie za chwilę.</EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Button onClick={reset}>Spróbuj ponownie</Button>
+    </EmptyContent>
+  </Empty>
 )
