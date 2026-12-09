@@ -2,13 +2,13 @@ import { CardContent, CardDescription } from '@inzpro/ui/components/card'
 import { formatDate, formatRelativeDate } from '@inzpro/utils/date'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { hasPassedExam, nextExamDateOf } from '../utils'
+import { hasPassedExam, upcomingExamDatesOf } from '../utils'
 import { ExamFeedbackHint } from './ExamFeedbackHint'
 import { StartLinkTile } from './StartLinkTile'
 
 export const ExamSessionTile = () => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
-  const nextExam = nextExamDateOf(selectedPath)
+  const [nextExam, ...otherExams] = upcomingExamDatesOf(selectedPath)
 
   return (
     <StartLinkTile
@@ -25,9 +25,14 @@ export const ExamSessionTile = () => {
               {!nextExam.confirmed && '~'}
               {formatRelativeDate(nextExam.date)}
             </p>
-            <CardDescription className="text-xs text-current/70">
-              {nextExam.label}: {formatDate(nextExam.date)}
-            </CardDescription>
+            {[nextExam, ...otherExams].map(exam => (
+              <CardDescription
+                key={exam.label}
+                className="text-xs text-current/70"
+              >
+                {exam.label}: {formatDate(exam.date)}
+              </CardDescription>
+            ))}
           </>
         )}
         {hasPassedExam(selectedPath) && <ExamFeedbackHint />}
