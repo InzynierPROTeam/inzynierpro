@@ -11,7 +11,7 @@ test('a learner studies an oral category with the answer revealed and sees their
   await page.goto('/ustny')
   await page.getByRole('link', { name: new RegExp(category) }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
 
   await expect(page).toHaveURL(/\/ustny\/start/)
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki ustnej' })).toBeVisible()
@@ -76,7 +76,7 @@ test('the start page continues an unfinished oral session', async ({ onboarded: 
   await page.goto(`/ustny`)
   await page.getByRole('link', { name: new RegExp(category) }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   await page
@@ -89,7 +89,7 @@ test('the start page continues an unfinished oral session', async ({ onboarded: 
 
   const tile = page.getByRole('region', { name: 'Nauka do egzaminu ustnego' })
   await expect(tile).toContainText(category)
-  await tile.getByRole('button', { name: 'Kontynuuj' }).click()
+  await tile.getByRole('link', { name: 'Kontynuuj' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 4' })).toBeVisible()
 })

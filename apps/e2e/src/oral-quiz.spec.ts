@@ -12,7 +12,7 @@ test('a learner finishes an oral session and takes the mini-quiz in the summary 
   await page.goto('/ustny')
   await page.getByRole('link', { name: new RegExp(category) }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   await page.getByRole('button', { name: 'Opcje sesji' }).click()

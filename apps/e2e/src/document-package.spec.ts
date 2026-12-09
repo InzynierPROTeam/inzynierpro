@@ -4,6 +4,7 @@ import { expect } from '@playwright/test'
 import { Duration } from 'effect'
 import { PDFDocument } from 'pdf-lib'
 import { test } from '~e2e/test/fixtures'
+import { alertsOn, statusesOn } from '~e2e/test/live-regions'
 
 test('a failed document keeps the selection and can be retried without silently saving a partial package', async ({
   onboarded: { page },
@@ -17,7 +18,7 @@ test('a failed document keeps the selection and can be retried without silently 
     )
   await page.goto('/zrodla/pakiet')
   await page.getByRole('button', { name: 'Pobierz pakiet PDF' }).click()
-  await expect(page.getByRole('alert')).toContainText('Prawo budowlane')
+  await expect(alertsOn(page)).toContainText('Prawo budowlane')
   await expect(page.getByRole('button', { name: 'Spróbuj ponownie' })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /Prawo budowlane/ })).toBeChecked()
   expect(downloads).toBe(0)
@@ -81,7 +82,7 @@ test('cancelling a download stops assembly and allows a fresh attempt with the s
   await expect(page.getByRole('button', { name: 'Anuluj przygotowanie' })).toBeVisible()
   await page.getByRole('button', { name: 'Anuluj przygotowanie' }).click()
   releaseDownload()
-  await expect(page.getByRole('status')).toContainText('Przygotowanie pakietu zostało anulowane.')
+  await expect(statusesOn(page)).toContainText('Przygotowanie pakietu zostało anulowane.')
   await expect(page.getByRole('button', { name: 'Pobierz pakiet PDF' })).toBeEnabled()
   expect(downloads).toBe(0)
   await expect(page.getByRole('checkbox', { name: /Prawo budowlane/ })).toBeChecked()
@@ -176,5 +177,5 @@ test('an expired signed URL is refreshed through the API once and the package co
   const merged = await PDFDocument.load(await readFile(await (await download).path()))
   expect(merged.getPageCount()).toBe(18)
   expect(issuedUrls).toBe(2)
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(alertsOn(page)).toHaveCount(0)
 })

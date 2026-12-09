@@ -8,7 +8,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
 }) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 
@@ -22,7 +22,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
   await page
     .getByRole('region', { name: 'Ulubione z kategorii' })
-    .getByRole('button', { name: 'Zobacz ulubione' })
+    .getByRole('link', { name: 'Zobacz ulubione' })
     .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ulubione z kategorii' })).toBeVisible()
   await expect(
@@ -32,7 +32,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
   await page.goto('/pisemny/ulubione')
   const favoritesSession = page.getByRole('region', { name: 'Sesja ulubionych' })
   await expect(favoritesSession).toContainText('Ulubione pytania: 1')
-  await favoritesSession.getByRole('button', { name: 'Ucz się ulubionych' }).click()
+  await favoritesSession.getByRole('link', { name: 'Ucz się ulubionych' }).click()
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Zacznij sesję ulubionych' }),
@@ -53,6 +53,6 @@ test('a learner marks a favourite, completes a favourites session and sees its s
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie sesji' })).toBeVisible()
   await expect(page.getByText('Ulubione pytania', { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Kontynuuj sesję' }).click()
+  await page.getByRole('link', { name: 'Kontynuuj sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 })

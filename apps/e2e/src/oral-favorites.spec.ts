@@ -10,7 +10,7 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await page.goto('/ustny')
   await page.getByRole('link', { name: /Proces inwestycyjny i pozwolenie na budowę/ }).click()
   await expect(page.getByRole('region', { name: 'Powtórka z kategorii' })).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję', exact: true }).click()
   await page.getByRole('button', { name: 'Dodaj do ulubionych' }).click()
   await expect(page.getByRole('button', { name: 'Usuń z ulubionych' })).toHaveAttribute(
@@ -28,7 +28,7 @@ test('a learner marks an oral favourite, keeps a note, completes favourites and 
   await page.goto('/ustny/ulubione')
   const favoritesSession = page.getByRole('region', { name: 'Sesja ulubionych' })
   await expect(favoritesSession).toContainText('Ulubione pytania: 1')
-  await favoritesSession.getByRole('button', { name: 'Ucz się ulubionych' }).click()
+  await favoritesSession.getByRole('link', { name: 'Ucz się ulubionych' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję ulubionych', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 1 z 1', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Opcje sesji' }).click()

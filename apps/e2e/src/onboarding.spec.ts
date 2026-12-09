@@ -26,11 +26,11 @@ test('a guest chooses a path before signing in and keeps the choice after', asyn
   visitor: page,
 }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Rozpocznij przygotowania' }).click()
+  await page.getByRole('link', { name: 'Rozpocznij przygotowania' }).click()
   await expect(page).toHaveURL(/\/zacznij/)
 
   await chooseTechnicalPath(page)
-  await page.getByRole('main').getByRole('button', { name: 'Zaloguj się' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Zaloguj się' }).click()
   await signInThroughUi(page, uniqueEmail('guest'))
 
   await expect(page).toHaveURL(/\/zacznij/)

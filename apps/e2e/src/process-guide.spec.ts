@@ -24,7 +24,7 @@ test('a learner opens the guide from My chamber, chooses a chamber from the bann
   onboarded: { page },
 }) => {
   await page.goto('/moja-izba')
-  await page.getByRole('button', { name: 'Otwórz przewodnik', exact: true }).click()
+  await page.getByRole('link', { name: 'Otwórz przewodnik', exact: true }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Przewodnik po uprawnieniach', exact: true }),
@@ -135,7 +135,7 @@ test('the session page opened from Start shows the exam dates and the next guide
 
   await expect(guide.getByText('Następny krok: 5. Egzamin pisemny', { exact: true })).toBeVisible()
 
-  await guide.getByRole('button', { name: 'Otwórz przewodnik', exact: true }).click()
+  await guide.getByRole('link', { name: 'Otwórz przewodnik', exact: true }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Przewodnik po uprawnieniach', exact: true }),

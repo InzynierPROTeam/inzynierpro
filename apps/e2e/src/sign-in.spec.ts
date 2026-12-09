@@ -14,7 +14,7 @@ test('a new visitor signs in with an e-mail code and is asked to choose a path',
     }
   })
 
-  await page.getByRole('button', { name: 'Zaloguj się' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Zaloguj się' }).click()
   await expect(page).toHaveURL(/\/logowanie/)
   expect(sessionRequests).toHaveLength(0)
 

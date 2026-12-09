@@ -10,7 +10,7 @@ test('a learner earns a badge, finds it in the notification bell and marks it re
   await expect(page.getByRole('button', { name: 'Powiadomienia', exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 

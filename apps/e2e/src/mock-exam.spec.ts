@@ -11,10 +11,10 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   const mockExamTile = page.getByRole('region', { name: 'Egzamin' })
 
   await page.goto('/pisemny')
-  await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
+  await mockExamTile.getByRole('link', { name: 'Przejdź do egzaminów' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ostatni egzamin' })).toBeVisible()
   await expect(page.getByText('Przed Tobą pierwszy egzamin.')).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij pierwszy egzamin' }).click()
+  await page.getByRole('link', { name: 'Zacznij pierwszy egzamin' }).click()
 
   await expect(page.getByText('6 z 10 poprawnych odpowiedzi')).toBeVisible()
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
@@ -36,9 +36,9 @@ test('a learner starts the seeded mock exam from the study panel, browses its qu
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 7 z 10' })).toBeVisible()
 
   await page.goto('/pisemny')
-  await mockExamTile.getByRole('button', { name: 'Przejdź do egzaminów' }).click()
+  await mockExamTile.getByRole('link', { name: 'Przejdź do egzaminów' }).click()
   await expect(page.getByText('Egzamin trwa')).toBeVisible()
-  await page.getByRole('button', { name: 'Wróć do egzaminu' }).click()
+  await page.getByRole('link', { name: 'Wróć do egzaminu' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
 })
 
@@ -51,7 +51,7 @@ test('a learner saves, changes and flags answers that survive a reload', async (
 
   const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
   const save = page.getByRole('button', { name: 'Zapisz odpowiedź' })
-  const next = page.getByRole('button', { name: 'Następne pytanie' })
+  const next = page.getByRole('link', { name: 'Następne pytanie' })
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
 
   await answers.first().click()
@@ -447,7 +447,7 @@ test('a learner confirms abandoning a paused exam, sees it in history and starts
 
   await page.goto(abandonedUrl)
   await expect(page).toHaveURL(/\/pisemny\/egzamin$/)
-  await page.getByRole('button', { name: 'Zacznij nowy egzamin' }).click()
+  await page.getByRole('link', { name: 'Zacznij nowy egzamin' }).click()
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 10' })).toBeVisible()
   expect(page.url()).not.toBe(abandonedUrl)

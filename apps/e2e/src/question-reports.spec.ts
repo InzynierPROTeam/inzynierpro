@@ -8,7 +8,7 @@ test('a learner reports an error after answering, is told about a repeat and see
 }) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 

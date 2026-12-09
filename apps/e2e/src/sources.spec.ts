@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect } from '@playwright/test'
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
 import { smallPathConfiguration, test } from '~e2e/test/fixtures'
+import { alertsOn } from '~e2e/test/live-regions'
 import { reportUnclearQuestion } from '~e2e/test/question-reports'
 
 const structuralDesignBasis = 'Eurokod. Podstawy projektowania konstrukcji'
@@ -49,7 +50,7 @@ test('a structured statute opens with its table of contents, links to a provisio
     )
 
   await page.goto('/zrodla/prawo-budowlane?jednostka=art%3A999')
-  await expect(page.getByRole('alert')).toContainText('W tym wydaniu nie ma jednostki art. 999.')
+  await expect(alertsOn(page)).toContainText('W tym wydaniu nie ma jednostki art. 999.')
 })
 
 test('a regulation shows its table and the stored diagram', async ({ onboarded: { page } }) => {
@@ -84,7 +85,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
 }) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: /Prawo budowlane/ }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 
@@ -200,7 +201,7 @@ test('the PDF package selects the downloadable documents, keeps a reordering aft
   onboarded: { page },
 }) => {
   await page.goto('/zrodla')
-  await page.getByRole('button', { name: 'Ujednolicone akty prawne' }).click()
+  await page.getByRole('link', { name: 'Ujednolicone akty prawne' }).click()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Ujednolicone akty prawne' }),
   ).toBeVisible()

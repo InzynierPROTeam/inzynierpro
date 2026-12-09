@@ -46,13 +46,13 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await page.goto('/start')
   const tile = page.getByRole('region', { name: 'Powtórka ustna', exact: true })
   await expect(tile).toContainText('Do powtórki: 4')
-  await tile.getByRole('button', { name: 'Powtórz pytania' }).click()
+  await tile.getByRole('link', { name: 'Powtórz pytania' }).click()
   await expect(page.getByRole('heading', { name: 'Zacznij powtórkę', exact: true })).toBeVisible()
   await page.goto('/ustny')
   await page.getByRole('link', { name: new RegExp(category) }).click()
   await page
     .getByRole('region', { name: 'Powtórka z kategorii' })
-    .getByRole('button', { name: 'Powtórz pytania' })
+    .getByRole('link', { name: 'Powtórz pytania' })
     .click()
   await page.getByRole('button', { name: 'Zacznij powtórkę', exact: true }).click()
   await page.getByRole('button', { name: 'Opcje sesji' }).click()
@@ -61,7 +61,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   await scale.getByRole('button', { name: 'Łatwe' }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 2 z 4', exact: true })).toBeVisible()
   await page.goto('/ustny/powtorka?kategoria=32000000-0000-4000-8000-000000000001')
-  await page.getByRole('button', { name: 'Przejdź do powtórki' }).click()
+  await page.getByRole('link', { name: 'Przejdź do powtórki' }).click()
 
   for (const position of [2, 3, 4]) {
     await expect(

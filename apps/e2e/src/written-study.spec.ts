@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '~e2e/test/fixtures'
+import { alertsOn } from '~e2e/test/live-regions'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -23,7 +24,7 @@ test('a category leads to the details of a study session for it', async ({
 
   await expect(page.getByRole('heading', { level: 1, name: 'PB', exact: true })).toBeVisible()
   await expect(page.getByText(buildingLaw)).toBeVisible()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
 
   await expect(page).toHaveURL(/\/pisemny\/start/)
   await expect(page.getByRole('heading', { name: 'Zacznij sesję nauki' })).toBeVisible()
@@ -34,7 +35,7 @@ test('the start page leads to the next written study session', async ({ onboarde
   await page.goto('/start')
   await page
     .getByRole('region', { name: 'Nauka do egzaminu pisemnego' })
-    .getByRole('button', { name: 'Zacznij naukę' })
+    .getByRole('link', { name: 'Zacznij naukę' })
     .click()
 
   await expect(page).toHaveURL(/\/pisemny\/start/)
@@ -45,7 +46,7 @@ test('the start page leads to oral study', async ({ onboarded: { page } }) => {
   await page.goto('/start')
   await page
     .getByRole('region', { name: 'Nauka do egzaminu ustnego' })
-    .getByRole('button', { name: 'Zacznij naukę' })
+    .getByRole('link', { name: 'Zacznij naukę' })
     .click()
 
   await expect(page).toHaveURL(/\/ustny\/start$/)
@@ -60,7 +61,7 @@ test('a started session keeps its question and answer order and every entry poin
   const categoryUrl = page.url()
   const categoryId = new URL(categoryUrl).pathname.split('/').at(-1)
 
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   await expect(page).toHaveURL(/\/pisemny\/sesja\/[^/]+\/1\/?$/)
@@ -70,11 +71,11 @@ test('a started session keeps its question and answer order and every entry poin
   await expect(answers).toHaveCount(3)
 
   await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Wybierz odpowiedź.')
+  await expect(alertsOn(page)).toHaveText('Wybierz odpowiedź.')
 
   await answers.first().click()
   await expect(answers.first()).toBeChecked()
-  await expect(page.getByRole('alert')).toBeHidden()
+  await expect(alertsOn(page)).toBeHidden()
 
   const order = await answers.allTextContents()
   const sessionUrl = page.url()
@@ -85,10 +86,10 @@ test('a started session keeps its question and answer order and every entry poin
   await expect(answers).toHaveText(order)
   await expect(answers.first()).not.toBeChecked()
 
-  await page.getByRole('button', { name: 'Kategoria' }).click()
+  await page.getByRole('link', { name: 'Kategoria' }).click()
   await expect(page).toHaveURL(categoryUrl)
 
-  await page.getByRole('button', { name: 'Kontynuuj' }).click()
+  await page.getByRole('link', { name: 'Kontynuuj' }).click()
   await expect(page).toHaveURL(sessionUrl)
   await expect(answers).toHaveText(order)
 
@@ -97,13 +98,13 @@ test('a started session keeps its question and answer order and every entry poin
 
   await page.goto(`/pisemny/start?akt-prawny=${categoryId}`)
   await expect(page.getByRole('heading', { name: 'Masz trwającą sesję' })).toBeVisible()
-  await page.getByRole('button', { name: 'Przejdź do sesji' }).click()
+  await page.getByRole('link', { name: 'Przejdź do sesji' }).click()
   await expect(page).toHaveURL(sessionUrl)
 
   await page.goto('/start')
   await page
     .getByRole('region', { name: 'Nauka do egzaminu pisemnego' })
-    .getByRole('button', { name: 'Kontynuuj' })
+    .getByRole('link', { name: 'Kontynuuj' })
     .click()
   await expect(page).toHaveURL(sessionUrl)
 })
@@ -111,7 +112,7 @@ test('a started session keeps its question and answer order and every entry poin
 const startBuildingLawSession = async (page: Page) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 1 z 8' })).toBeVisible()
 
@@ -153,7 +154,7 @@ test('checking an answer locks it and shows its result and explanation, also aft
   await expect(answers.nth(1)).toBeChecked()
   await expect(page.getByRole('main').getByText(hint, { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Następne pytanie' }).click()
+  await page.getByRole('link', { name: 'Następne pytanie' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 8' })).toBeVisible()
   await expect(answers.first()).not.toBeChecked()
   await expect(page.getByRole('button', { name: 'Sprawdź' })).toBeVisible()

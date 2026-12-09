@@ -23,7 +23,7 @@ test('after an answer the reviews tile, the category and the review preview say 
 }) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   const firstAnswer = page
@@ -42,7 +42,7 @@ test('after an answer the reviews tile, the category and the review preview say 
   await expect(
     page
       .getByRole('region', { name: 'Nauka do egzaminu pisemnego' })
-      .getByRole('button', { name: 'Kontynuuj' }),
+      .getByRole('link', { name: 'Kontynuuj' }),
   ).toBeVisible()
 
   await page.goto('/pisemny')
@@ -55,6 +55,6 @@ test('after an answer the reviews tile, the category and the review preview say 
   await expect(
     page.getByRole('heading', { level: 2, name: 'Brak pytań do powtórki' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Ucz się dalej' }).click()
+  await page.getByRole('link', { name: 'Ucz się dalej' }).click()
   await expect(page).toHaveURL(/\/pisemny\/start/)
 })

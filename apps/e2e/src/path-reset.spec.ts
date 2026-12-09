@@ -22,7 +22,7 @@ const dailyTarget = async (page: Page) => {
 const answerQuestions = async (page: Page, count: number) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
   for (let answered = 1; answered <= count; answered++) {
@@ -32,7 +32,7 @@ const answerQuestions = async (page: Page, count: number) => {
     await expect(answers.first()).toBeDisabled()
 
     if (answered < count) {
-      await page.getByRole('button', { name: 'Następne pytanie' }).click()
+      await page.getByRole('link', { name: 'Następne pytanie' }).click()
     }
   }
 }

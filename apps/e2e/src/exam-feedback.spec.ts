@@ -31,7 +31,7 @@ test('after the written exam a learner reports an error, fills part of the surve
 }) => {
   await page.goto('/pisemny')
   await page.getByRole('link', { name: new RegExp(buildingLaw) }).click()
-  await page.getByRole('button', { name: 'Zacznij naukę' }).click()
+  await page.getByRole('link', { name: 'Zacznij naukę' }).click()
   await page.getByRole('button', { name: 'Zacznij sesję' }).click()
   await page
     .getByRole('radiogroup', { name: 'Wybierz odpowiedź' })
@@ -48,7 +48,7 @@ test('after the written exam a learner reports an error, fills part of the surve
 
   await page.goto('/start')
   const prompt = page.getByRole('dialog', { name: 'Jak poszedł Ci egzamin pisemny?' })
-  await prompt.getByRole('button', { name: 'Wypełnij ankietę' }).click()
+  await prompt.getByRole('link', { name: 'Wypełnij ankietę' }).click()
   await expect(page).toHaveURL(/\/ankieta-po-egzaminie/)
 
   const difficulty = page.getByRole('slider', { name: 'Jak trudny był egzamin?' })
@@ -83,7 +83,7 @@ test('after the written exam a learner reports an error, fills part of the surve
   await page.getByRole('button', { name: 'Pomiń' }).click()
   await page.getByRole('button', { name: 'Zakończ' }).click()
   await expect(page.getByRole('heading', { name: 'Dziękujemy za odpowiedzi!' })).toBeVisible()
-  await page.getByRole('button', { name: 'Dodaj zapamiętane pytania' }).click()
+  await page.getByRole('link', { name: 'Dodaj zapamiętane pytania' }).click()
 
   await expect(page).toHaveURL(/\/pytania-z-egzaminu\?egzamin=written/)
   await page
