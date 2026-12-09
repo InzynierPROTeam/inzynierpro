@@ -47,10 +47,16 @@ A knowledge source such as a statute, standard, code, manual or guideline. It ke
 A specific edition of a reference document that material content and verification decisions can refer to.
 
 **DocumentSectionAddress** (UI: _adres fragmentu dokumentu_):
-The structural designation of a unit in a specific document, such as an article, paragraph, point or table. With the document identity it identifies a fragment regardless of content changes.
+The structural designation of a unit in a specific document, such as an article, paragraph, point, indent or table, written as a path of `kind:designation` segments. With the document identity it identifies a fragment regardless of content changes. It is the citation of the unit, not the text printed in the source; unnumbered text is a `txt` unit that is not citable.
 
 **DocumentSectionContent** (UI: _treść fragmentu dokumentu_):
 A specific version of the content of a document unit at a given structural address.
+
+**DocumentSectionMarker** (UI: _oznaczenie jednostki_):
+The marker of a document unit exactly as the source prints it, such as "Art. 18.", "1.", "3)", "a)" or "–". It is display data stored beside the content and never replaces the address: a unit cited as `art:18/ust:1/pkt:3` prints "3)" under "1.". Without a stored marker the default of the document profile applies; unnumbered text has none.
+
+**DocumentSectionStatus** (UI: _status jednostki_):
+Whether a document unit is in force or repealed ("uchylony"). A repealed unit stays in the tree so numbering and citations remain intact. It is independent of the validity of the edition.
 
 **SectionRelocation** (UI: _przeniesienie fragmentu_):
 An explicit link between document units recording a move or renumbering. It never repoints question references automatically.
