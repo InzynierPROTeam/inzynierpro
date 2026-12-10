@@ -165,13 +165,11 @@ export const moduleLayersRule = defineRule({
       if (target.kind === 'contracts') {
         context.report({ node, messageId: 'contracts' })
       } else if (target.kind === 'transport' || target.kind === 'middleware') {
-        if (
-          !(
-            layer === 'infrastructure' &&
-            filename.endsWith('.http.ts') &&
-            (source === 'effect/http' || source.startsWith('effect/http/'))
-          )
-        ) {
+        if (!(
+          layer === 'infrastructure' &&
+          filename.endsWith('.http.ts') &&
+          (source === 'effect/http' || source.startsWith('effect/http/'))
+        )) {
           context.report({ node, messageId: 'transport', data: { layer } })
         }
       } else if (target.kind === 'sql') {

@@ -81,13 +81,11 @@ export const pageSectionsRule = defineRule({
 
     return {
       ImportDeclaration(node) {
-        if (
-          !(
-            node.source.value.startsWith('./components/') ||
-            node.source.value === './components' ||
-            node.source.value.startsWith(`~platform/features/${feature}/components/`)
-          )
-        ) {
+        if (!(
+          node.source.value.startsWith('./components/') ||
+          node.source.value === './components' ||
+          node.source.value.startsWith(`~platform/features/${feature}/components/`)
+        )) {
           return
         }
 
