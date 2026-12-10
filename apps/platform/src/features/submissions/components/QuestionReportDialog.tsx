@@ -44,10 +44,7 @@ export const QuestionReportDialogContent: React.FC<QuestionReportDialogContentPr
   finalFocus,
   ...props
 }) => (
-  <DialogContent
-    className="max-h-[85vh] overflow-y-auto"
-    finalFocus={finalFocus}
-  >
+  <DialogContent finalFocus={finalFocus}>
     <DialogHeader>
       <DialogTitle>Zgłoś błąd w pytaniu</DialogTitle>
       <DialogDescription>

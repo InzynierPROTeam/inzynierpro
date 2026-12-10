@@ -19,7 +19,7 @@ export const AppReportDialog: React.FC<AppReportDialogProps> = ({ open, onOpenCh
     open={open}
     onOpenChange={onOpenChange}
   >
-    <DialogContent className="max-h-[85vh] overflow-y-auto">
+    <DialogContent>
       <DialogHeader>
         <DialogTitle>Zgłoś problem lub pomysł</DialogTitle>
         <DialogDescription>

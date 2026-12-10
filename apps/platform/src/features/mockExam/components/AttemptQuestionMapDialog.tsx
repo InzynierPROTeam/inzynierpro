@@ -43,7 +43,7 @@ export const AttemptQuestionMapDialog = () => {
         <Grid3x3 />
         <span className="sr-only">Mapa pytań</span>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Mapa pytań</DialogTitle>
           <DialogDescription>Wybierz pytanie, do którego chcesz przejść.</DialogDescription>
