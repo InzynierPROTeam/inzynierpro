@@ -75,10 +75,7 @@ const ExcerptItem: React.FC<ExcerptItemProps> = ({ item, tree, emphasizedAddress
 
   return (
     <div
-      className={cx(
-        'flex flex-col gap-2',
-        section.address === emphasizedAddress && 'font-semibold',
-      )}
+      className={cx('flex flex-col gap-2', section.address === emphasizedAddress && 'font-bold')}
     >
       <UnitBody
         section={section}

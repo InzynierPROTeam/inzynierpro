@@ -286,9 +286,9 @@ test('a basis shown among its siblings is emphasised, the siblings are not', asy
   const unitText = (text: string) =>
     [...(basis?.querySelectorAll('p') ?? [])].find(paragraph => paragraph.textContent === text)
 
-  expect(unitText('uzyskanie wymaganych opinii;')?.closest('.font-semibold')).not.toBeNull()
-  expect(unitText('opracowanie projektu budowlanego;')?.closest('.font-semibold')).toBeNull()
-  expect(unitText('Do obowiązków projektanta należy:')?.closest('.font-semibold')).toBeNull()
+  expect(unitText('uzyskanie wymaganych opinii;')?.closest('.font-bold')).not.toBeNull()
+  expect(unitText('opracowanie projektu budowlanego;')?.closest('.font-bold')).toBeNull()
+  expect(unitText('Do obowiązków projektanta należy:')?.closest('.font-bold')).toBeNull()
 })
 
 test('aids and topical references are listed apart and link to the reader where they resolve', async () => {

@@ -72,7 +72,7 @@ export const SessionHintDialog: React.FC<SessionHintDialogProps> = ({ question }
         <Lightbulb />
         <span className="sr-only">Podpowiedź</span>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent initialFocus="content">
         <DialogHeader>
           <DialogTitle>Podpowiedź</DialogTitle>
           <DialogDescription render={<div />}>
