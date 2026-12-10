@@ -30,6 +30,10 @@
   --color-success-foreground: var(--success-foreground);
   --color-streak: oklch(70.5% 0.213 47.604);
 
+  --color-podium-gold: var(--podium-gold);
+  --color-podium-silver: var(--podium-silver);
+  --color-podium-bronze: var(--podium-bronze);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
@@ -115,6 +119,10 @@
   --success: oklch(0.62 0.17 151);
   --success-foreground: oklch(1 0 0);
 
+  --podium-gold: oklch(0.48 0.1 83);
+  --podium-silver: oklch(0.48 0.035 252);
+  --podium-bronze: oklch(0.47 0.105 48);
+
   --border: oklch(0.9241 0.0075 260.7315);
   --input: oklch(0.8652 0.0082 253.8603);
   --ring: oklch(0.6162 0.2083 259.2354);
@@ -167,6 +175,10 @@
 
   --success: oklch(0.7 0.17 151);
   --success-foreground: oklch(0.14 0.02 151);
+
+  --podium-gold: oklch(0.87 0.15 88);
+  --podium-silver: oklch(0.84 0.035 252);
+  --podium-bronze: oklch(0.78 0.115 52);
 
   --border: oklch(0.3201 0.0098 260.7141);
   --input: oklch(0.359 0.0095 260.7198);
