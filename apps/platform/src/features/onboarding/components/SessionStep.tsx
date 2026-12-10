@@ -54,14 +54,16 @@ export const SessionStep: React.FC<SessionStepProps> = ({
     await onConfirm(Schema.decodeSync(SessionStepValues)(form.state.values))
   }
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-12"
       noValidate
-      onSubmit={event => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
     >
       <StepHeader
         step={5}

@@ -79,6 +79,21 @@ const OriginBackLink: React.FC<OriginBackLinkProps> = ({ origin, label }) => {
       .catch(() => undefined)
   }
 
+  const navigateBack = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+
+    event.preventDefault()
+    const steps = origin.index - location.state.__TSR_index
+
+    if (steps < 0) {
+      router.history.go(steps)
+    } else {
+      router.history.push(origin.href)
+    }
+  }
+
   return (
     <BackLinkButton
       label={label}
@@ -88,26 +103,7 @@ const OriginBackLink: React.FC<OriginBackLinkProps> = ({ origin, label }) => {
           onMouseEnter={preloadOrigin}
           onFocus={preloadOrigin}
           onTouchStart={preloadOrigin}
-          onClick={event => {
-            if (
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            ) {
-              return
-            }
-
-            event.preventDefault()
-            const steps = origin.index - location.state.__TSR_index
-
-            if (steps < 0) {
-              router.history.go(steps)
-            } else {
-              router.history.push(origin.href)
-            }
-          }}
+          onClick={navigateBack}
         />
       }
     />

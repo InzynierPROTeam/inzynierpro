@@ -66,14 +66,16 @@ export const VerifyOTPForm = () => {
     },
   })
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    void form.handleSubmit()
+  }
+
   return (
     <form
-      onSubmit={e => {
-        e.preventDefault()
-        e.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
       noValidate
     >
       <FieldGroup className="items-center">

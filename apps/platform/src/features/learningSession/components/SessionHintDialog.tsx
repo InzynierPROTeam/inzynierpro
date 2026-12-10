@@ -53,14 +53,14 @@ export const SessionHintDialog: React.FC<SessionHintDialogProps> = ({ question }
     !question.isWithdrawn &&
     session?.status !== endedStudySession
 
+  const recordAssistanceOnOpen = (open: boolean) => {
+    if (open && needsAssistanceRecord) {
+      assistance.mutate()
+    }
+  }
+
   return (
-    <Dialog
-      onOpenChange={open => {
-        if (open && needsAssistanceRecord) {
-          assistance.mutate()
-        }
-      }}
-    >
+    <Dialog onOpenChange={recordAssistanceOnOpen}>
       <DialogTrigger
         render={
           <Button

@@ -107,14 +107,16 @@ const OralExamDateForm = ({ onSaved }: OralExamDateFormProps) => {
   const firstDay = toPickerDate(goal.writtenAt)
   const lastDay = toPickerDate(addWarsawDays(goal.writtenAt, 365))
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
       noValidate
-      onSubmit={event => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
     >
       <form.Field name="oralExamDate">
         {field => {

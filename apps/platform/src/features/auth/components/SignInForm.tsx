@@ -49,14 +49,16 @@ export const SignInForm: React.FC<SignInFormProps> = ({
     },
   })
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    void form.handleSubmit()
+  }
+
   return (
     <form
-      onSubmit={e => {
-        e.preventDefault()
-        e.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
       noValidate
     >
       <FieldGroup>

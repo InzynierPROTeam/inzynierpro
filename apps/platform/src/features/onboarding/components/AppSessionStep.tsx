@@ -9,7 +9,8 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
-import { SessionStep } from './SessionStep'
+import type { SessionStepValues } from '../validation'
+import { SessionStep, type SessionStepSubmit } from './SessionStep'
 
 export const AppSessionStep = () => {
   const draft = onboardingRouteApi.useSearch()
@@ -30,6 +31,36 @@ export const AppSessionStep = () => {
     return null
   }
 
+  const completeOnboarding = async (selection: SessionStepValues) => {
+    const payload = Schema.decodeUnknownSync(CompleteOnboardingPayload)({
+      specializationId: draft.specjalnosc,
+      qualificationKindId: draft.rodzaj,
+      qualificationScopeId: draft.zakres,
+      accessScope: draft.egzamin,
+      examSessionId: selection.examSessionId,
+      oralExamDate: null,
+    })
+
+    void toast.promise(mutation.mutateAsync({ userId: user.id, payload }), {
+      loading: { title: 'Przygotowujemy Twoją naukę…' },
+      success: receipt => ({
+        title: receipt.archived
+          ? 'Ta ścieżka znajduje się w Twoim archiwum.'
+          : 'Możesz zaczynać naukę!',
+      }),
+      error: error => ({
+        title: Schema.is(PathLimitReached)(error)
+          ? `Masz już ${maxUserQualificationPaths} ścieżek. Wybierz jedną z nich w profilu.`
+          : 'Nie udało się rozpocząć. Spróbuj ponownie.',
+      }),
+    })
+  }
+
+  const startLearning = (submit: SessionStepSubmit) => (event: React.MouseEvent<HTMLElement>) => {
+    event.preventDefault()
+    void submit(completeOnboarding)
+  }
+
   return (
     <SessionStep
       specializationId={draft.specjalnosc}
@@ -40,33 +71,7 @@ export const AppSessionStep = () => {
         <Button
           type="submit"
           disabled={mutation.isPending}
-          onClick={event => {
-            event.preventDefault()
-            void submit(async selection => {
-              const payload = Schema.decodeUnknownSync(CompleteOnboardingPayload)({
-                specializationId: draft.specjalnosc,
-                qualificationKindId: draft.rodzaj,
-                qualificationScopeId: draft.zakres,
-                accessScope: draft.egzamin,
-                examSessionId: selection.examSessionId,
-                oralExamDate: null,
-              })
-
-              void toast.promise(mutation.mutateAsync({ userId: user.id, payload }), {
-                loading: { title: 'Przygotowujemy Twoją naukę…' },
-                success: receipt => ({
-                  title: receipt.archived
-                    ? 'Ta ścieżka znajduje się w Twoim archiwum.'
-                    : 'Możesz zaczynać naukę!',
-                }),
-                error: error => ({
-                  title: Schema.is(PathLimitReached)(error)
-                    ? `Masz już ${maxUserQualificationPaths} ścieżek. Wybierz jedną z nich w profilu.`
-                    : 'Nie udało się rozpocząć. Spróbuj ponownie.',
-                }),
-              })
-            })
-          }}
+          onClick={startLearning(submit)}
         >
           Rozpocznij
         </Button>

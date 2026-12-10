@@ -80,15 +80,17 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
     },
   })
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
-      onSubmit={event => {
-        event.preventDefault()
-        event.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
       noValidate
     >
       <form.Field name="answerId">

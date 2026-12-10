@@ -8,11 +8,14 @@ import { directoryNamesRule } from './rules/directory-names.ts'
 import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
+import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
+import { handlerRateLimitRule } from './rules/handler-rate-limit.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
+import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
 import { noFeaturePrefixRule } from './rules/no-feature-prefix.ts'
 import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
@@ -25,6 +28,7 @@ import { queriesReadOnlyRule } from './rules/queries-read-only.ts'
 import { queriesWrapActionsRule } from './rules/queries-wrap-actions.ts'
 import { queryKeysRule } from './rules/query-keys.ts'
 import { requestSchemasRule } from './rules/request-schemas.ts'
+import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
 
 const conventionsPlugin = eslintCompatPlugin({
@@ -56,6 +60,10 @@ const conventionsPlugin = eslintCompatPlugin({
     'queries-wrap-actions': queriesWrapActionsRule,
     'request-schemas': requestSchemasRule,
     'traced-backend-operations': tracedBackendOperationsRule,
+    'handler-rate-limit': handlerRateLimitRule,
+    'flat-sql-selects': flatSqlSelectsRule,
+    'service-variable-names': serviceVariableNamesRule,
+    'named-event-handlers': namedEventHandlersRule,
   },
 })
 

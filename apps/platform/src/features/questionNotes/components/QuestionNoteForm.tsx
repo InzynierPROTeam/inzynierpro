@@ -48,15 +48,17 @@ export const QuestionNoteForm: React.FC<QuestionNoteFormProps> = ({ question, on
     validators: { onDynamic: Schema.toStandardSchemaV1(questionNoteFormSchema) },
   })
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-4"
-      onSubmit={e => {
-        e.preventDefault()
-        e.stopPropagation()
-
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
       noValidate
     >
       <form.Field name="text">

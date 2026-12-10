@@ -151,14 +151,16 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
   const today = toPickerDate(getCurrentDate())
   const lastDay = examDate === null ? null : toPickerDate(addWarsawDays(examDate, -1))
 
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void form.handleSubmit()
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
       noValidate
-      onSubmit={event => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
+      onSubmit={submitForm}
     >
       <form.Field name="mode">
         {modeField => (

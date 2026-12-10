@@ -16,7 +16,7 @@ export const commentPolicyRule = defineRule({
     schema: [],
     messages: {
       prose:
-        'Express this in names, types or code. Comments require an explicit exception from CODING_STANDARDS.md#comments.',
+        'Express this in names, types or code. Only these comment exceptions are allowed, each short and substantive: `EXTERNAL:` a verified limitation imposed by a named library, platform or protocol, or the provenance of external seed data; `CONTRACT:` genuinely ambiguous public HTTP semantics, in @inzpro/api-contracts only; `SAFETY:` evidence for a type assertion; `TESTID:` why no accessible selector fits; `TODO:` or `TODO(#issue):` concrete unfinished work.',
       internalContract:
         'CONTRACT comments belong at public HTTP boundaries, not internal models, ports or implementations.',
     },
