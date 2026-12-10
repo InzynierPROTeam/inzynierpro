@@ -339,13 +339,12 @@
     }
 
     &:where(table) {
+      --typeset-table-rule: color-mix(in oklab, var(--typeset-rule) 75%, currentColor);
       max-width: 100%;
       font-size: 1em;
       line-height: 1.5;
       font-variant-numeric: tabular-nums;
-      border-collapse: separate;
-      border-spacing: 0;
-      border-block-end: 1px solid var(--typeset-rule);
+      border-collapse: collapse;
       margin-block-start: var(--typeset-flow);
       margin-block-end: 0;
     }
@@ -357,27 +356,23 @@
     &:where(.typeset-scroll > *) {
       margin-block-start: 0;
     }
-    &:where(.typeset-scroll table) {
-      width: max-content;
-      max-width: none;
+    &:where(th, td) {
+      min-inline-size: 10ch;
+      padding-inline: 1em;
+      border: 1px solid var(--typeset-table-rule);
+    }
+    &:where(th) {
+      font-weight: 700;
+      max-inline-size: 26ch;
     }
     &:where(thead th) {
-      font-weight: 500;
       text-align: start;
-      white-space: nowrap;
-      padding: 0.65em 1em;
+      padding-block: 0.65em;
     }
     &:where(:is(tbody, tfoot) :is(td, th)) {
-      padding: 0.75em 1em;
+      padding-block: 0.75em;
       text-align: start;
       vertical-align: top;
-      border-block-start: 1px solid var(--typeset-rule);
-    }
-    &:where(tbody th, tfoot th) {
-      font-weight: 500;
-    }
-    &:where(th:first-child, td:first-child) {
-      padding-inline-start: 0;
     }
     &:where(th[align='center'], td[align='center']) {
       text-align: center;
