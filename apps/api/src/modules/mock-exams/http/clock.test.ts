@@ -213,7 +213,7 @@ it('produces one result when lazy and worker finishing run concurrently', async 
 
   const [read, finished] = await Promise.all([
     late.attempt(attempt.id),
-    decodeFinishedAttempt(await late.request(`/attempts/${attempt.id}/finish`, 'POST')),
+    late.request(`/attempts/${attempt.id}/finish`, 'POST').then(decodeFinishedAttempt),
     runDeadlineJob(learner, attempt, afterDeadline),
     runDeadlineJob(learner, attempt, afterDeadline),
     late.question(attempt.id, 1),
