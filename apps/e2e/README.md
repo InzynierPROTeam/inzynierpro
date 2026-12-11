@@ -21,7 +21,9 @@ The ports differ from local development, so the suite runs beside `pnpm dev`. Af
 
 ## Writing tests
 
-- Specs live in `src/*.spec.ts`; fixtures and helpers in `src/test/`.
+- Add platform specs under `src/platform/<area>/`. The current areas are `account`, `written`, `oral`, `mock-exams`, `sources`, `chamber`, `submissions`, `motivation`, and `path`. Playwright runs them in the `platform` project. Future admin specs will live under `src/admin/<area>/` in a separate project.
+- Add platform fixtures under `src/fixtures/platform/` and application-independent fixture code under `src/fixtures/shared/`.
+- Place reusable helpers (for example, outbox reads, live-region locators and poster downloads) in `src/support/`. Specs import fixtures and helpers without importing other specs.
 - Start from the `visitor`, `signedIn` or `onboarded` fixtures. `test.use({ accessScope: 'written' })` changes the exam parts of the `onboarded` path, and `test.use({ pathConfiguration: smallPathConfiguration })` onboards to the small second path, whose learning round takes three answers and which has no mock exam blueprint. The default path has eight written questions per category and the seeded mock exam.
 - Each test is its own client address and its own account, so tests run in parallel.
 - `test.use({ emailDomain: materialUpdateEmailDomain })` gives the `onboarded` account an address on that domain. The E2E API server polls for such learners on the default path and gives each one seeded material update notice, so other tests' notification counts stay unaffected. The domain mirrors `apps/api/src/test/e2e-server.ts`; update both together.
@@ -30,4 +32,4 @@ The ports differ from local development, so the suite runs beside `pnpm dev`. Af
 
 ## Dependencies
 
-Follow the workspace dependency directions in [policy.ts](../../packages/tools/src/oxlint/architecture-policy.ts). The suite reaches the applications over HTTP only; it never imports their sources.
+Follow the workspace dependency directions in [architecture-policy.ts](../../packages/tools/src/oxlint/architecture-policy.ts). Specs exercise the applications over HTTP and can run API fixture scripts to prepare test data.

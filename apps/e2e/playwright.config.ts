@@ -15,7 +15,6 @@ const platformEnv = {
 }
 
 export default defineConfig({
-  testDir: './src',
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
   workers: isCI ? 2 : undefined,
@@ -24,13 +23,18 @@ export default defineConfig({
   failOnFlakyTests: isCI,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: platformUrl,
     locale: 'pl-PL',
     timezoneId: 'Europe/Warsaw',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'platform',
+      testDir: './src/platform',
+      use: { ...devices['Desktop Chrome'], baseURL: platformUrl },
+    },
+  ],
   webServer: [
     {
       command: 'pnpm --filter @inzpro/api e2e:serve',
