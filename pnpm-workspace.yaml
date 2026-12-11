@@ -6,14 +6,14 @@ blockExoticSubdeps: true
 
 catalog:
   '@cloudflare/vite-plugin': 1.70.2
-  '@tanstack/react-query': 5.108.5
+  '@tanstack/react-query': 5.108.6
   '@effect/platform-node': 4.2.0
   '@effect/sql-pg': 4.2.0
   '@vitejs/plugin-react': 6.3.1
   '@effect/tsgo': 0.76.0
   '@babel/preset-typescript': 8.1.5
   '@tailwindcss/vite': 4.3.5
-  '@tanstack/react-router-devtools': 1.167.4
+  '@tanstack/react-router-devtools': 1.167.5
   '@total-typescript/tsconfig': 1.0.4
   '@vercel/nft': 1.11.20
   '@types/js-cookie': 3.0.6
@@ -25,7 +25,7 @@ catalog:
   dotenv: 18.0.10
   drizzle-kit: 0.31.11
   husky: 9.1.7
-  lint-staged: 17.6.3
+  lint-staged: 17.7.0
   jsdom: 31.0.1
   oxfmt: 0.81.0
   oxlint: 1.96.0
@@ -36,7 +36,7 @@ catalog:
   tsc-alias: 1.9.12
   tsx: 4.23.15
   ua-parser-js: 2.0.10
-  turbo: 2.11.13
+  turbo: 2.11.14
   typescript: 7.0.2
   vite: 8.4.1
   vite-plugin-icons-spritesheet: 3.1.0
@@ -45,10 +45,10 @@ catalog:
   '@vitest/coverage-v8': 5.1.2
   wrangler: 4.171.0
   '@oxlint/plugins': 1.96.0
-  '@fontsource-variable/nunito-sans': 5.3.0
-  '@tanstack/react-router': 1.170.46
+  '@fontsource-variable/nunito-sans': 5.3.1
+  '@tanstack/react-router': 1.171.0
   '@tanstack/react-router-ssr-query': 1.167.3
-  '@tanstack/react-start': 1.170.0
+  '@tanstack/react-start': 1.170.1
   'react': 19.3.1
   'react-dom': 19.3.1
   react-intersection-observer: 11.0.1
