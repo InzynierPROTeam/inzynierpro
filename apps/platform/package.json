@@ -32,6 +32,7 @@
     "effect": "catalog:",
     "input-otp": "catalog:",
     "lucide-react": "catalog:",
+    "motion": "catalog:",
     "pdf-lib": "catalog:",
     "pdfjs-dist": "catalog:",
     "react": "catalog:",

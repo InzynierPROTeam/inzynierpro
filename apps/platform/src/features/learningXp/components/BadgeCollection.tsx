@@ -1,25 +1,20 @@
 import type { EarnedBadge } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import { type BadgeCode, badgeRewards } from '@inzpro/domain/modules/learning-xp/badge'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from '@inzpro/ui/components/dialog'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { formatDate } from '@inzpro/utils/date'
-import { useId, useRef } from 'react'
+import { useId, useState } from 'react'
 import { cx } from 'tailwind-variants'
 
 import { badgeDesignOf, badgeGroups, badgeNames } from '../config/badges'
 import { formatBricks } from '../utils/bricks'
 import { BadgeArtwork } from './BadgeArtwork'
 import { badgeTileClassName } from './EarnedBadges'
+import { MorphExpandCard } from './MorphExpandCard'
 
 type BadgeCollectionProps = { badges: ReadonlyArray<EarnedBadge> }
 
 export const BadgeCollection = ({ badges }: BadgeCollectionProps) => {
+  const [openBadge, setOpenBadge] = useState<BadgeCode | null>(null)
   const earnedDates = new Map(badges.map(({ code, earnedAt }) => [code, earnedAt]))
 
   return (
@@ -34,6 +29,8 @@ export const BadgeCollection = ({ badges }: BadgeCollectionProps) => {
               key={code}
               code={code}
               earnedAt={earnedDates.get(code)}
+              open={openBadge === code}
+              onOpenChange={open => setOpenBadge(open ? code : null)}
             />
           ))}
         </BadgeGroup>
@@ -69,72 +66,44 @@ const BadgeGroup = ({ group, children }: BadgeGroupProps) => {
 type BadgeCardProps = {
   code: BadgeCode
   earnedAt?: EarnedBadge['earnedAt']
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
-const BadgeCard = ({ code, earnedAt }: BadgeCardProps) => {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const dialog = useRef<HTMLDivElement>(null)
+const BadgeCard = ({ code, earnedAt, open, onOpenChange }: BadgeCardProps) => {
   const artworkState = earnedAt === undefined && 'opacity-65 grayscale'
   const reward = '+' + formatBricks(badgeRewards[code])
   const rewardColor = earnedAt === undefined ? 'text-muted-foreground' : 'text-primary'
 
-  const syncTransitionOrigin = (content: HTMLDivElement | null) => {
-    dialog.current = content
-    const tile = trigger.current?.getBoundingClientRect()
-
-    if (!content || !tile || !content.offsetWidth || !content.offsetHeight) {
-      return
-    }
-
-    const { clientWidth, clientHeight } = document.documentElement
-    content.style.setProperty('--badge-tile-x', `${tile.left + (tile.width - clientWidth) / 2}px`)
-    content.style.setProperty('--badge-tile-y', `${tile.top + (tile.height - clientHeight) / 2}px`)
-    content.style.setProperty('--badge-tile-scale-x', String(tile.width / content.offsetWidth))
-    content.style.setProperty('--badge-tile-scale-y', String(tile.height / content.offsetHeight))
-  }
-
   return (
     <li className="min-w-0">
-      <Dialog onOpenChange={open => !open && syncTransitionOrigin(dialog.current)}>
-        <DialogTrigger
-          ref={trigger}
-          className={cx(
-            badgeTileClassName,
-            'h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2',
-          )}
-        >
+      <MorphExpandCard
+        label={badgeNames[code]}
+        open={open}
+        onOpenChange={onOpenChange}
+        className={cx(
+          badgeTileClassName,
+          'h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2',
+        )}
+        summary={
+          <>
+            <BadgeArtwork
+              code={code}
+              className={cx('text-sm', artworkState)}
+            />
+            <span className="text-sm leading-snug font-semibold">{badgeNames[code]}</span>
+            <span className={cx('mt-auto text-xs font-bold', rewardColor)}>{reward}</span>
+          </>
+        }
+      >
+        <div className="flex flex-col items-center gap-5 p-6 text-center">
           <BadgeArtwork
             code={code}
-            className={cx('text-sm', artworkState)}
+            className={cx('mt-2 size-28 text-2xl', artworkState)}
           />
-          <span className="text-sm leading-snug font-semibold">{badgeNames[code]}</span>
-          <span className={cx('mt-auto text-xs font-bold', rewardColor)}>{reward}</span>
-        </DialogTrigger>
-        <DialogContent
-          ref={syncTransitionOrigin}
-          data-badge-details=""
-          className="bg-card flex max-w-[min(calc(100%-2rem),25rem)] flex-col items-center gap-5 p-6 text-center data-closed:animate-none data-open:animate-none sm:max-w-100"
-        >
-          <div className={cx('mt-2', artworkState)}>
-            <div
-              data-badge-coin=""
-              className="relative size-28"
-            >
-              <BadgeArtwork
-                code={code}
-                className="size-full text-2xl backface-hidden"
-              />
-              <BadgeArtwork
-                code={code}
-                className="absolute inset-0 size-full rotate-y-180 text-2xl backface-hidden"
-              />
-            </div>
-          </div>
           <div className="flex flex-col gap-2">
-            <DialogTitle className="text-xl leading-tight font-bold">
-              {badgeNames[code]}
-            </DialogTitle>
-            <DialogDescription>{badgeDesignOf(code).description}</DialogDescription>
+            <h2 className="text-xl leading-tight font-bold">{badgeNames[code]}</h2>
+            <p className="text-muted-foreground text-sm">{badgeDesignOf(code).description}</p>
           </div>
           <div className="border-border flex w-full flex-wrap justify-between gap-2 border-t pt-4 text-left text-sm">
             <span className={cx('font-bold', rewardColor)}>{reward}</span>
@@ -149,8 +118,8 @@ const BadgeCard = ({ code, earnedAt }: BadgeCardProps) => {
               </time>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </MorphExpandCard>
     </li>
   )
 }
