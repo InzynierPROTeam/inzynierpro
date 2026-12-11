@@ -1,6 +1,6 @@
 # Document editions built from ELI according to the syllabus
 
-Candidates study the law named in the chamber's syllabus for their session, not the law in force on the day they study. A PIIB syllabus names, for each act, a consolidated text (for example `t.j.: Dz.U.25.418`), the amending provisions to include (for example `Zmiany: Dz.U.25.1080 art.41`) and one legal state date for the whole syllabus. Some acts have no consolidated text and are named by their original publication. Non-statutory documents, such as codes of professional ethics and standards, appear without any of this.
+Candidates study the law named in the chamber's syllabus for their session, not the law in force on the day they study. A PIIB syllabus names, for each act, a consolidated text (for example `t.j.: Dz.U.25.418`), the amending provisions to include (for example `Zmiany: Dz.U.25.1080 art.41`) and one legal state date for the whole syllabus. Some acts have no consolidated text and are named by their original publication. An IARP syllabus instead names the consolidated text "ze zm." and one date by which every amendment in force counts. Non-statutory documents, such as codes of professional ethics and standards, appear without any of this.
 
 ## Automatic editions
 
@@ -9,7 +9,7 @@ Nobody will check thousands of units by hand, so editions of acts are built auto
 From a consolidated or original text, the amending provisions and the legal state date, the build:
 
 1. imports the base text's structure and PDF;
-2. imports each named amending provision;
+2. imports each named amending provision, or, when the syllabus names none, finds through ELI every act amending the base text after it was consolidated and in force by the state date, and the articles in them that amend it;
 3. applies the amendment instructions in force by the state date, recognizing the standard forms ("otrzymuje brzmienie", "dodaje się", "uchyla się", "wyrazy … zastępuje się wyrazami …"), and records for each changed unit which provision changed it;
 4. validates numbering continuity, unique addresses, units without content or children, and the article count against the PDF;
 5. compares the result with the document's previous edition.
@@ -28,4 +28,4 @@ Official syllabus files are kept for editors only, because their publishers forb
 
 ## Impact on questions
 
-The impact of a new edition on questions is computed between any two editions of a document: changed, added, removed and relocated units, and the published question revisions with essential references to them. Each affected question gets a `reference_check` work item. An editor either records that the change between the two fragment versions does not affect correctness, which closes every other check for the same pair, confirms the published revision against the new edition by adding verification evidence without a new revision, or fixes the question through a draft (ADR-0030). Until then learners see the question unchanged, with references opening the edition they were verified against. Confirming a new syllabus for a path triggers this analysis when a document moves to another edition.
+The impact of a new edition on questions is computed between any two editions of a document: changed, added, removed and relocated units, and the published question revisions with essential references to them. Each affected question gets a `reference_check` work item. An editor either records that the change between the two fragment versions does not affect correctness, which closes every other check for the same pair, confirms the published revision against the new edition by adding verification evidence without a new revision, or fixes the question through a draft (ADR-0030). Until then learners see the question unchanged, with references opening the edition they were verified against. Confirming a new syllabus for a path triggers this analysis when a document moves to another edition (ADR-0032).

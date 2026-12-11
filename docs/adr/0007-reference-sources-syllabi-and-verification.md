@@ -28,4 +28,6 @@ One verification can hold across many paths and syllabi when every essential sou
 
 ## Applicable syllabus
 
+ADR-0032 defines the syllabus model, its automatic reading and path scope per session.
+
 The user's target exam session and the confirmed material scope are separate. If the update to a new syllabus is not ready, the user may keep studying from the last confirmed set, with a clear notice of the applicable syllabus and of what is not yet confirmed for the new one. Access to study is kept without presenting the whole set as checked for the new session.

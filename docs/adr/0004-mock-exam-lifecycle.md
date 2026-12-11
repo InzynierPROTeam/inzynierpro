@@ -8,7 +8,7 @@ A write from a stale view must not silently overwrite a newer answer. Each quest
 
 ## Blueprint and draw
 
-An ExamBlueprint has a stable identity and immutable versions. Paths are assigned to it, and several paths may share one. A version holds the duration, a pass threshold as a count of correct answers, and sections, each with a question count and the documents it draws from. Sections reference documents directly instead of a global exam group on a document, so the same document can play different roles in different blueprints. A new attempt uses the latest version and keeps it.
+An ExamBlueprint has a stable identity and immutable versions. Paths are assigned to it, and several paths may share one. A version holds the duration, a pass threshold as a count of correct answers, and sections, each with a question count and the documents it draws from. Sections reference documents directly instead of a global exam group on a document, so the same document can play different roles in different blueprints. A new attempt uses the latest version and keeps it. The draw uses the learner's path scope for their session (ADR-0032).
 
 Each section draws its questions at random from the path's published, non-withdrawn questions in its documents, with no weighting by SRS. When a section has too few questions, the exam is unavailable instead of shrunk, because a smaller exam would not be comparable to the real one. At most one unfinished attempt exists per user and path.
 
