@@ -6,7 +6,6 @@ export const WrittenLearningTile = () => {
     <Card
       role="region"
       aria-label="Nauka do egzaminu pisemnego"
-      className="@3xl:flex-2"
     >
       <CardHeader>
         <CardTitle>

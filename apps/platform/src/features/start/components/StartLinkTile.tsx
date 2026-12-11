@@ -7,24 +7,27 @@ import { TileDetailsFooter } from '~platform/components/TileDetailsFooter'
 
 type StartLinkTileProps = {
   title: string
+  heading?: 'h2' | 'h3'
   icon?: React.ReactNode
   background?: React.ComponentProps<typeof Card>['background']
   className?: string
   children: React.ReactNode
-} & Pick<ValidateLinkOptions<RegisteredRouter>, 'to'>
+} & Pick<ValidateLinkOptions<RegisteredRouter>, 'to' | 'preload'>
 
 export const StartLinkTile: React.FC<StartLinkTileProps> = ({
   title,
+  heading: Heading = 'h3',
   icon,
   background,
   className,
   children,
   to,
+  preload,
 }) => (
   <Card
     size="sm"
     className={cx(
-      'has-focus-visible:ring-ring/50 relative col-span-3 justify-between has-focus-visible:ring-3 @max-3xl:col-span-6 @max-xs:col-span-full',
+      'has-focus-visible:ring-ring/50 relative justify-between has-focus-visible:ring-3',
       className,
     )}
     background={background}
@@ -39,14 +42,15 @@ export const StartLinkTile: React.FC<StartLinkTileProps> = ({
         </IconWrapper>
       )}
       <CardTitle className="font-semibold">
-        <h2>
+        <Heading>
           <Link
             to={to}
+            preload={preload}
             className="outline-none after:absolute after:inset-0"
           >
             {title}
           </Link>
-        </h2>
+        </Heading>
       </CardTitle>
     </CardHeader>
     {children}

@@ -17,8 +17,10 @@ export const OralStartSection = () => {
       actionLabel="Panel ustny"
       to="/ustny"
     >
-      <OralLearningTile />
-      <OralReviewTile />
+      <div className="flex flex-col gap-6 @3xl:flex-row">
+        <OralLearningTile />
+        <OralReviewTile />
+      </div>
     </StartStudySection>
   ) : null
 }

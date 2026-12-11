@@ -1,6 +1,10 @@
+import type { Ranking } from '@inzpro/api-contracts/modules/rankings/responses'
+import type { RankingPosition } from '@inzpro/domain/modules/rankings/ranking'
 import { examSessionRankingQueryOptions } from '@inzpro/queries/modules/rankings/queries'
+import { Button } from '@inzpro/ui/components/button'
 import { CardContent, CardDescription } from '@inzpro/ui/components/card'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { Empty, EmptyDescription, EmptyTitle } from '@inzpro/ui/components/empty'
+import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Trophy } from 'lucide-react'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -13,15 +17,22 @@ export const RankingTile = () => (
   <StartLinkTile
     title="Ranking"
     icon={<Trophy />}
-    background="gradient-brand"
+    background="gradient-brand-blue-light"
     to="/ranking"
-    className="@3xl:flex-1"
+    className="@2xl:flex-1"
   >
     <CardContent className="flex flex-col gap-1">
-      <RankingSummary />
+      <SuspenseQueryWrapper
+        fallback={<RankingSkeleton />}
+        errorFallback={({ reset }) => <RankingError reset={reset} />}
+      >
+        <RankingSummary />
+      </SuspenseQueryWrapper>
     </CardContent>
   </StartLinkTile>
 )
+
+const selectPosition = ({ viewer }: Ranking) => viewer?.position ?? null
 
 const RankingSummary = () => {
   const {
@@ -30,53 +41,71 @@ const RankingSummary = () => {
   } = onboardedRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper
-      fallback={<RankingSkeleton />}
-      errorFallback={() => <RankingError />}
-    >
-      <SuspenseQuery
-        options={examSessionRankingQueryOptions(apiHttpClient, user.id, {
+    <SuspenseQuery
+      options={{
+        ...examSessionRankingQueryOptions(apiHttpClient, user.id, {
           params: { examSessionId: goal.examSessionId },
-        })}
-        isDataEmpty={() => false}
-      >
-        {({ viewer }) =>
-          viewer === null ? <RankingNotRanked /> : <RankingPosition position={viewer.position} />
-        }
-      </SuspenseQuery>
-    </SuspenseQueryWrapper>
+        }),
+        select: selectPosition,
+      }}
+      isDataEmpty={(position): position is null => position === null}
+      noDataFallback={<RankingNotRanked />}
+    >
+      {position => <RankedPosition position={position} />}
+    </SuspenseQuery>
   )
 }
 
-type RankingPositionProps = { position: number }
+type RankedPositionProps = { position: RankingPosition }
 
-const RankingPosition: React.FC<RankingPositionProps> = ({ position }) => (
+const RankedPosition: React.FC<RankedPositionProps> = ({ position }) => (
   <>
     <p className="text-lg font-semibold">Twoje miejsce: {position}</p>
-    <CardDescription className="text-xs text-current/70">W rankingu Twojej sesji</CardDescription>
+    <CardDescription className="text-xs text-current/80">W rankingu Twojej sesji</CardDescription>
   </>
 )
 
 const RankingNotRanked = () => (
-  <>
-    <p className="text-lg font-semibold">Poza rankingiem</p>
-    <CardDescription className="text-xs text-current/70">
+  <Empty className="items-start gap-1 text-left">
+    <EmptyTitle className="font-semibold tracking-normal">Poza rankingiem</EmptyTitle>
+    <EmptyDescription className="text-xs text-current/80">
       Zbierz pierwsze cegiełki, aby się pojawić
-    </CardDescription>
-  </>
+    </EmptyDescription>
+  </Empty>
 )
 
-const RankingError = () => <p className="text-lg font-semibold">Błąd wczytywania</p>
+type RankingErrorProps = { reset: () => void }
+
+const RankingError = ({ reset }: RankingErrorProps) => (
+  <Empty
+    role="alert"
+    className="items-start gap-1 text-left"
+  >
+    <EmptyTitle className="font-semibold tracking-normal">
+      Nie udało się wczytać rankingu
+    </EmptyTitle>
+    <Button
+      variant="link"
+      size="empty"
+      className="relative z-10 rounded-sm text-xs text-current"
+      onClick={reset}
+    >
+      Spróbuj ponownie
+    </Button>
+  </Empty>
+)
 
 const RankingSkeleton = () => (
-  <div className="flex flex-col gap-2">
-    <Skeleton
+  <>
+    <TextSkeleton
+      size="lg"
       variant="primary-foreground"
-      className="h-6 w-32"
+      className="w-32"
     />
-    <Skeleton
+    <TextSkeleton
+      size="xs"
       variant="primary-foreground"
-      className="h-4 w-24"
+      className="w-36"
     />
-  </div>
+  </>
 )

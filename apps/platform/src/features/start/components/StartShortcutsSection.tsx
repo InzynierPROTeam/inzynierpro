@@ -1,12 +1,11 @@
 import {
   SectionHeader,
   SectionHeaderContent,
-  SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 
 import { ChamberTile } from './ChamberTile'
-import { RankingTile } from './RankingTile'
+import { LegalActsPackageTile } from './LegalActsPackageTile'
 import { SourcesTile } from './SourcesTile'
 
 export const StartShortcutsSection = () => (
@@ -22,15 +21,12 @@ export const StartShortcutsSection = () => (
         >
           Wszystko pod ręką
         </SectionHeaderTitle>
-        <SectionHeaderDescription>
-          Twoja izba, materiały źródłowe i miejsce w rankingu.
-        </SectionHeaderDescription>
       </SectionHeaderContent>
     </SectionHeader>
     <div className="flex flex-col gap-6 @3xl:flex-row">
       <ChamberTile />
       <SourcesTile />
-      <RankingTile />
+      <LegalActsPackageTile />
     </div>
   </section>
 )

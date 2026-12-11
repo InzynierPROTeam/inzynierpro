@@ -57,6 +57,6 @@ export const StartStudySection: React.FC<StartStudySectionProps> = ({
         </Button>
       </SectionHeaderActions>
     </SectionHeader>
-    <div className="flex flex-col gap-6 @3xl:flex-row">{children}</div>
+    {children}
   </section>
 )

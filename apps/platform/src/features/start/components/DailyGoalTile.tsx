@@ -33,8 +33,10 @@ import { StartLinkTile } from './StartLinkTile'
 export const DailyGoalTile = () => (
   <StartLinkTile
     title="Cel dzienny"
+    heading="h2"
     background="gradient-brand-blue-light"
     to="/cel-dzienny"
+    className="col-span-3 @max-3xl:col-span-6 @max-xs:col-span-full"
   >
     <CardContent className="flex flex-col gap-3">
       <SuspenseQueryWrapper

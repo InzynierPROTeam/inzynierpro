@@ -13,8 +13,10 @@ export const ExamSessionTile = () => {
   return (
     <StartLinkTile
       title={selectedPath.goal.sessionName}
+      heading="h2"
       background="gradient-brand"
       to="/twoja-sesja"
+      className="col-span-3 @max-3xl:col-span-6 @max-xs:col-span-full"
     >
       <CardContent className="flex flex-col gap-1">
         {nextExam === undefined ? (

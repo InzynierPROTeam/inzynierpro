@@ -2,6 +2,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import { hasExamAccess } from '@inzpro/utils/exam-access'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
+import { MockExamTile } from './MockExamTile'
 import { ReviewTile } from './ReviewTile'
 import { StartStudySection } from './StartStudySection'
 import { WrittenLearningTile } from './WrittenLearningTile'
@@ -17,8 +18,11 @@ export const WrittenStartSection = () => {
       actionLabel="Panel pisemny"
       to="/pisemny"
     >
-      <WrittenLearningTile />
-      <ReviewTile />
+      <div className="grid gap-6 @2xl:grid-cols-2 lg:@2xl:grid-cols-[2fr_1fr_1fr] @2xl:[&>:first-child]:col-span-2 lg:@2xl:[&>:first-child]:col-span-1">
+        <WrittenLearningTile />
+        <MockExamTile />
+        <ReviewTile />
+      </div>
     </StartStudySection>
   ) : null
 }
