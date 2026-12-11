@@ -23,6 +23,7 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [4.3 Content editing, verification and publication](https://github.com/InzynierPROTeam/inzynierpro/issues/209)
 - [4.4 Document editions built from ELI and their impact on questions](https://github.com/InzynierPROTeam/inzynierpro/issues/216)
 - [4.5 Syllabi, path scope per session and mock exam blueprints](https://github.com/InzynierPROTeam/inzynierpro/issues/223)
+- [4.6 Chambers, sessions and process dates in admin](https://github.com/InzynierPROTeam/inzynierpro/issues/230)
 
 Before implementation read the applicable issue, glossary and ADRs. [platform.md](platform.md) describes how the web platform guards routes and loads data, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Leave changes uncommitted unless publication is explicitly requested.
 
