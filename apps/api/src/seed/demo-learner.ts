@@ -4,7 +4,7 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { firstFinishedSessionBadge } from '@inzpro/domain/modules/learning-xp/badge'
+import { firstWrittenSessionBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option, Schema } from 'effect'
@@ -254,7 +254,7 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
       [5, 90],
       [13, 110],
     ],
-    badges: [firstFinishedSessionBadge],
+    badges: [firstWrittenSessionBadge],
   })
   yield* seedDemoBadgeNotifications(userId)
   yield* seedDemoReportResolvedNotifications(userId)

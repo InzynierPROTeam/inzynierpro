@@ -43,7 +43,9 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
 
       const rewards = yield* grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: yield* DateTime.now },
-        ended.answeredCount > 0 ? [LearningAchievement.FinishedSession()] : [],
+        ended.answeredCount > 0
+          ? [LearningAchievement.FinishedSession({ part: oralExamAccess, kind: ended.kind })]
+          : [],
       )
 
       return { session: ended, rewards }

@@ -52,7 +52,7 @@ const learnerWithBadgeNotifications = async () => {
   const learner = await loginForPreparation(api)
   const userId = Schema.decodeSync(UserId)(learner.userId)
 
-  await addFixtureBadgeNotification(userId, 'first_finished_session', '2026-11-10T08:00:00.000Z')
+  await addFixtureBadgeNotification(userId, 'first_written_session', '2026-11-10T08:00:00.000Z')
   await addFixtureBadgeNotification(userId, 'streak_7', '2026-11-12T08:00:00.000Z')
   await addFixtureBadgeNotification(userId, 'xp_1000', '2026-11-11T08:00:00.000Z')
 
@@ -96,7 +96,7 @@ describe('notification centre', () => {
       second.data.flatMap(notification =>
         notification.kind === 'badge_earned' ? [notification.badge.code] : [],
       ),
-    ).toEqual(['first_finished_session'])
+    ).toEqual(['first_written_session'])
     expect(second.meta.hasMore).toBe(false)
     expect(await unreadCountOf(learner)).toBe(3)
   })

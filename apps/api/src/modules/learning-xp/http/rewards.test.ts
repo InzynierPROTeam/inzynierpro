@@ -181,8 +181,10 @@ test('each completed written round earns its reward once and the first round ear
     { part: 'written', xp: 1000 },
   ])
   expect(rewarded[0]!.rewards.badges.map(({ code }) => code).sort()).toEqual([
+    'first_completed_topic',
     'first_written_round',
     'xp_1000',
+    'xp_500',
   ])
 
   const secondRound = await learner.studyAllDocuments()
@@ -192,14 +194,18 @@ test('each completed written round earns its reward once and the first round ear
       rewards.roundReward === null ? [] : [rewards.roundReward],
     ),
   ).toEqual([{ part: 'written', xp: 1000 }])
-  expect(grantedBadgeCodes(secondRound.map(({ rewards }) => rewards))).toEqual([])
+  expect(grantedBadgeCodes(secondRound.map(({ rewards }) => rewards))).toEqual(['xp_2000'])
 
   const { total } = await learningXpOf(learner.visitor)
 
   expect(await badgeCodesOf(learner.visitor)).toEqual([
-    'first_finished_session',
+    'first_completed_topic',
+    'first_daily_plan',
     'first_written_round',
+    'first_written_session',
     'xp_1000',
+    'xp_2000',
+    'xp_500',
   ])
   expect(
     await examSessionTotal(learner.visitor.userId, smallPathConfiguration.examSessionId),
@@ -228,7 +234,13 @@ test('retrying the answer that completed a round reports no reward again', async
   const retried = await learner.answer(last.sessionId, last.position)
 
   expect(retried.rewards).toEqual({ roundReward: null, badges: [] })
-  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_written_round', 'xp_1000'])
+  expect(await badgeCodesOf(learner.visitor)).toEqual([
+    'first_completed_topic',
+    'first_daily_plan',
+    'first_written_round',
+    'xp_1000',
+    'xp_500',
+  ])
 })
 
 test('only the first session ended with an answer earns its badge, once under concurrent endings', async () => {
@@ -253,8 +265,12 @@ test('only the first session ended with an answer earns its badge, once under co
 
   const ended = await Promise.all(sessions.map(session => learner.end(session.id)))
 
-  expect(grantedBadgeCodes(ended.map(({ rewards }) => rewards))).toEqual(['first_finished_session'])
-  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_finished_session'])
+  expect(grantedBadgeCodes(ended.map(({ rewards }) => rewards))).toEqual(['first_written_session'])
+  expect(await badgeCodesOf(learner.visitor)).toEqual([
+    'first_completed_topic',
+    'first_daily_plan',
+    'first_written_session',
+  ])
 })
 
 test('an earned badge leaves one unread notification dated with the badge', async () => {
@@ -268,13 +284,19 @@ test('an earned badge leaves one unread notification dated with the badge', asyn
     await learner.end(session.id)
   }
 
-  const [badge] = (await learningXpOf(learner.visitor)).badges
+  const badge = (await learningXpOf(learner.visitor)).badges.find(
+    ({ code }) => code === 'first_written_session',
+  )
 
-  expect((await notificationsOf(learner.visitor)).data).toEqual([
+  expect(
+    (await notificationsOf(learner.visitor)).data.filter(
+      item => item.kind === 'badge_earned' && item.badge.code === 'first_written_session',
+    ),
+  ).toEqual([
     {
       kind: 'badge_earned',
       id: expect.any(String),
-      badge: { code: 'first_finished_session' },
+      badge: { code: 'first_written_session' },
       createdAt: badge!.earnedAt,
       readAt: null,
     },
@@ -291,7 +313,7 @@ test('a badge and its notification are rolled back together', async () => {
       examSessionId: learner.fixture.config.examSessionId,
       at: catalogueTestTime,
     },
-    [LearningAchievement.FinishedSession()],
+    [LearningAchievement.FinishedSession({ part: 'written', kind: 'study' })],
   )
 
   const grantInTransaction = (afterGrant: Effect.Effect<void, SqlError.SqlError>) =>
@@ -319,12 +341,12 @@ test('a badge and its notification are rolled back together', async () => {
   expect((await notificationsOf(learner.visitor)).data).toEqual([])
 
   expect(await grantInTransaction(Effect.void)).toBeNull()
-  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_finished_session'])
+  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_written_session'])
   expect(
     (await notificationsOf(learner.visitor)).data.flatMap(notification =>
       notification.kind === 'badge_earned' ? [notification.badge.code] : [],
     ),
-  ).toEqual(['first_finished_session'])
+  ).toEqual(['first_written_session'])
 })
 
 test('reaching a seven-day streak earns the streak badge with the answer that qualifies the day', async () => {
@@ -348,12 +370,15 @@ test('reaching a seven-day streak earns the streak badge with the answer that qu
     answers.push(await learner.answer(session.id, position))
   }
 
-  expect(answers.map(({ rewards }) => rewards.badges.map(({ code }) => code))).toEqual([
+  expect(answers.map(({ rewards }) => rewards.badges)).toEqual([
+    [{ code: 'first_daily_plan', xp: 25 }],
     [],
     [],
     [],
-    [],
-    ['streak_7'],
+    [
+      { code: 'streak_7', xp: 50 },
+      { code: 'first_completed_topic', xp: 50 },
+    ],
   ])
 })
 
@@ -372,7 +397,7 @@ test('the first passed mock exam earns its badge on the finishing request only',
   const learner = await mockExamLearner(api, configuration)
   const finished = []
 
-  for (let attemptNumber = 1; attemptNumber <= 2; attemptNumber++) {
+  for (let attemptNumber = 1; attemptNumber <= 5; attemptNumber++) {
     const attempt = await learner.started()
 
     for (const question of await learner.questions(attempt)) {
@@ -389,10 +414,26 @@ test('the first passed mock exam earns its badge on the finishing request only',
     )
   }
 
-  expect(finished.map(result => result?.attempt.result?.passed)).toEqual([true, true])
-  expect(finished.map(result => result?.rewards.badges.map(({ code }) => code))).toEqual([
-    ['first_passed_mock_exam'],
-    [],
+  expect(finished.map(result => result?.attempt.result?.passed)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
   ])
-  expect(await badgeCodesOf(learner.visitor)).toEqual(['first_passed_mock_exam'])
+  expect(finished.map(result => result?.rewards.badges.map(({ code }) => code))).toEqual([
+    ['first_passed_mock_exam', 'perfect_mock_exam', 'unpaused_mock_exam_pass', 'xp_500'],
+    [],
+    [],
+    ['xp_1000'],
+    ['five_passed_mock_exams'],
+  ])
+  expect(await badgeCodesOf(learner.visitor)).toEqual([
+    'first_passed_mock_exam',
+    'five_passed_mock_exams',
+    'perfect_mock_exam',
+    'unpaused_mock_exam_pass',
+    'xp_1000',
+    'xp_500',
+  ])
 })

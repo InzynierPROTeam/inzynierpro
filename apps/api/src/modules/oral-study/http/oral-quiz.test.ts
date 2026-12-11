@@ -413,7 +413,11 @@ describe('quiz answers', () => {
     const first = await answered(await answer(session.id, 1, selected))
     const retry = await answer(session.id, 1, selected)
     expect(retry.status).toBe(200)
-    expect(await answered(retry)).toEqual({ ...first, awardedXp: 0 })
+    expect(await answered(retry)).toEqual({
+      ...first,
+      awardedXp: 0,
+      rewards: { badges: [], roundReward: null },
+    })
 
     expect((await answer(session.id, 1, optionIdsByText(check, ['Right one']))).status).toBe(409)
     expect((await readCheck(session.id, 1)).result?.selectedOptionIds).toEqual(selected)
@@ -575,14 +579,17 @@ test('oral self-assessments earn XP once per question each day and retain the se
 
   const first = await learner.finishedSession()
   expect(await total()).toEqual({
-    total: 102,
-    badges: [{ code: 'first_finished_session', earnedAt: expect.any(String) }],
+    total: 52,
+    badges: [
+      { code: 'first_daily_plan', earnedAt: expect.any(String) },
+      { code: 'first_oral_session', earnedAt: expect.any(String) },
+    ],
   })
   expect(await (await learner.request(`/sessions/${first.id}/summary`)).json()).toMatchObject({
     result: { earnedXp: 2 },
   })
   const repeated = await learner.finishedSession()
-  expect(await total()).toMatchObject({ total: 102 })
+  expect(await total()).toMatchObject({ total: 52 })
   expect(await (await learner.request(`/sessions/${repeated.id}/summary`)).json()).toMatchObject({
     result: { earnedXp: 0 },
   })
@@ -613,7 +620,7 @@ test('oral self-assessments earn XP once per question each day and retain the se
 
     expect(assessed.status).toBe(200)
     expect(await assessed.json()).toMatchObject({ awardedXp: 2 })
-    expect(await total()).toMatchObject({ total: 104 })
+    expect(await total()).toMatchObject({ total: 54 })
   } finally {
     await tomorrow.close()
   }
@@ -628,8 +635,8 @@ test('quiz checks earn one XP plus a correct bonus once in each quiz', async () 
     (await learner.visitor.jar.fetch(new URL('/api/v1/learning-xp', api.baseUrl))).json()
 
   for (const [correct, quizXp, totalXp] of [
-    [false, 1, 103],
-    [true, 2, 105],
+    [false, 1, 78],
+    [true, 2, 80],
   ] as const) {
     const session = await learner.finishedSession()
     expect((await learner.startQuiz(session.id)).status).toBe(200)
@@ -646,6 +653,7 @@ test('quiz checks earn one XP plus a correct bonus once in each quiz', async () 
     expect(await learner.answered(await learner.answer(session.id, 1, selected))).toEqual({
       ...answered,
       awardedXp: 0,
+      rewards: { badges: [], roundReward: null },
     })
     expect(await total()).toMatchObject({ total: totalXp })
     expect(await learner.quizState(session.id)).toMatchObject({ quiz: { earnedXp: quizXp } })
@@ -699,7 +707,7 @@ test('concurrent oral answers on different paths share the question daily limit'
   ])
   expect(
     await (await learner.visitor.jar.fetch(new URL('/api/v1/learning-xp', api.baseUrl))).json(),
-  ).toEqual({ total: 2, badges: [] })
+  ).toEqual({ total: 27, badges: [{ code: 'first_daily_plan', earnedAt: expect.any(String) }] })
 })
 
 test('self-assessments and quiz checks update anonymous statistics once per answer', async () => {

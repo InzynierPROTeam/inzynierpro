@@ -307,21 +307,29 @@ export const StudyRepositoryLive = Layer.effect(
       }),
       countDailyPlanAnswer: Effect.fn('StudyRepository.countDailyPlanAnswer')(
         function* (userId, pathId, studyDay) {
-          return yield* sql`UPDATE written_daily_plans SET completed_question_count=completed_question_count+1
- WHERE user_id=${userId} AND qualification_path_id=${pathId} AND study_day=${DateTime.formatIso(studyDay)}`.pipe(
-            Effect.asVoid,
-            Effect.mapError(cause => new StudyWriteError({ cause })),
-          )
+          const day = DateTime.formatIso(studyDay)
+
+          const [plan] = yield* sql<{ completed: boolean }>`UPDATE written_daily_plans
+ SET completed_question_count=completed_question_count+1
+ WHERE user_id=${userId} AND qualification_path_id=${pathId} AND study_day=${day}
+ RETURNING completed_question_count=target_question_count AND round_completed_at IS NULL AS completed`
+
+          return plan?.completed === true
         },
+        Effect.mapError(cause => new StudyWriteError({ cause })),
       ),
       completeDailyPlanRound: Effect.fn('StudyRepository.completeDailyPlanRound')(
         function* (userId, pathId, studyDay) {
-          return yield* sql`UPDATE written_daily_plans SET round_completed_at=coalesce(round_completed_at,clock_timestamp())
- WHERE user_id=${userId} AND qualification_path_id=${pathId} AND study_day=${DateTime.formatIso(studyDay)}`.pipe(
-            Effect.asVoid,
-            Effect.mapError(cause => new StudyWriteError({ cause })),
-          )
+          const day = DateTime.formatIso(studyDay)
+
+          const [plan] = yield* sql<{ completed: boolean }>`UPDATE written_daily_plans
+ SET round_completed_at=clock_timestamp()
+ WHERE user_id=${userId} AND qualification_path_id=${pathId} AND study_day=${day} AND round_completed_at IS NULL
+ RETURNING target_question_count>0 AND completed_question_count<target_question_count AS completed`
+
+          return plan?.completed === true
         },
+        Effect.mapError(cause => new StudyWriteError({ cause })),
       ),
       resetPath: Effect.fn('StudyRepository.resetPath')(
         function* (userId, pathId) {

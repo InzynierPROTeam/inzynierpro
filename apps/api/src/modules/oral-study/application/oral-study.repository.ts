@@ -107,12 +107,12 @@ export class OralStudyRepository extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<boolean, StudyWriteError>
     readonly completeDailyPlanRound: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<boolean, StudyWriteError>
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,

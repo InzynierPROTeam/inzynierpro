@@ -1,5 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralKnowledgeCheckOptionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import {
+  type BadgeCode,
+  firstCompletedOralQuizBadge,
+  perfectOralQuizBadge,
+} from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { quizCheckXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
@@ -143,9 +148,25 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         yield* applyQuizEvidence(userId, pathId, check, isCorrect, answeredAt)
         const streak = yield* recordStreakAnswers(userId, answeredAt, DailyAnswerCount.make(1))
 
+        const updatedQuiz = yield* oralSessionQuizReader.quiz(userId, pathId, sessionId)
+        const badges: Array<BadgeCode> = []
+
+        if (
+          Option.isSome(updatedQuiz) &&
+          updatedQuiz.value.answeredCount === updatedQuiz.value.checkCount
+        ) {
+          const quiz = updatedQuiz.value
+          badges.push(firstCompletedOralQuizBadge)
+
+          if (quiz.checkCount >= 5 && !(yield* oralSessionQuizReader.hasIncorrectAnswer(quiz.id))) {
+            badges.push(perfectOralQuizBadge)
+          }
+        }
+
         rewards = yield* grantLearningRewards(
           { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
           reachedStreakAchievements(streak),
+          badges,
         )
       }
 

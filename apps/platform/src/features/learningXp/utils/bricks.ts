@@ -50,7 +50,7 @@ export const xpHistoryEntryTitle = (entry: XpHistoryEntry) => {
     case finishedExamXpReason:
       return 'Ukończony egzamin próbny'
     case completedRoundXpReason:
-      return 'Ukończona runda nauki'
+      return 'Przejście całego materiału'
     case badgeXpReason:
       return entry.badgeCode === null ? 'Nowa odznaka' : `Odznaka: ${badgeNames[entry.badgeCode]}`
   }

@@ -45,13 +45,15 @@ export const recordOralDailyPlanAnswer = Effect.fn('Study.recordOralDailyPlanAns
   const oralStudyRepository = yield* OralStudyRepository
   const studyDay = studyDayOf(now).start
 
-  if (isCountedPlanAnswer(coverage)) {
-    yield* oralStudyRepository.countDailyPlanAnswer(userId, pathId, studyDay)
-  }
+  const reachedTarget =
+    isCountedPlanAnswer(coverage) &&
+    (yield* oralStudyRepository.countDailyPlanAnswer(userId, pathId, studyDay))
 
-  if (closesPlannedRound(coverage)) {
-    yield* oralStudyRepository.completeDailyPlanRound(userId, pathId, studyDay)
-  }
+  const finishedRound =
+    closesPlannedRound(coverage) &&
+    (yield* oralStudyRepository.completeDailyPlanRound(userId, pathId, studyDay))
+
+  return reachedTarget || finishedRound
 })
 
 export const currentOralDailyPlan = Effect.fn('Study.currentOralDailyPlan')(function* (

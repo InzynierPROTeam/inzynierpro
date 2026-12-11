@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { type BadgeCode, firstDailyPlanBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { oralSelfAssessmentXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
@@ -160,6 +161,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       })
 
       const achievements: Array<LearningAchievement> = []
+      const badges: Array<BadgeCode> = []
 
       if (session.kind === regularStudySession) {
         const round = yield* syncOralLearningRound(userId, pathId)
@@ -173,7 +175,10 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
           round,
         )
         const after = yield* oralStudyReader.learningRound(userId, pathId)
-        yield* recordOralDailyPlanAnswer(userId, pathId, answeredAt, { before, after })
+
+        if (yield* recordOralDailyPlanAnswer(userId, pathId, answeredAt, { before, after })) {
+          badges.push(firstDailyPlanBadge)
+        }
 
         if (closesPlannedRound({ before, after })) {
           yield* grantStreakBridges(
@@ -193,6 +198,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       const rewards = yield* grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
         [...achievements, ...reachedStreakAchievements(streak)],
+        badges,
       )
 
       const next = yield* oralStudyReader.nextOpenPosition(sessionId, position)

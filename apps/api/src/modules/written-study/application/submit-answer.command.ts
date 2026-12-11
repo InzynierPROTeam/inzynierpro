@@ -1,6 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import {
+  type BadgeCode,
+  firstCompletedTopicBadge,
+  firstDailyPlanBadge,
+} from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { writtenAnswerXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import {
@@ -143,6 +148,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       }
 
       const answeredAt = yield* DateTime.now
+
       const assistance = answerAssistance(question)
 
       const answer = {
@@ -178,6 +184,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       const stored = yield* studyRepository.recordAnswer(answer)
       const isRegularStudy = session.kind === regularStudySession
       const achievements: Array<LearningAchievement> = []
+      const badges: Array<BadgeCode> = []
 
       yield* recordWrittenEvidence(
         {
@@ -209,7 +216,27 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
           round,
         )
         const after = yield* studyReader.learningRound(userId, pathId)
-        yield* recordDailyPlanAnswer(userId, pathId, answeredAt, { before, after })
+
+        if (yield* recordDailyPlanAnswer(userId, pathId, answeredAt, { before, after })) {
+          badges.push(firstDailyPlanBadge)
+        }
+
+        if (Option.isSome(session.documentId)) {
+          const document = yield* studyReader.document(
+            userId,
+            pathId,
+            round,
+            session.documentId.value,
+          )
+
+          if (
+            Option.isSome(document) &&
+            document.value.availableQuestionCount > 0 &&
+            document.value.availableQuestionCount === document.value.completedQuestionCount
+          ) {
+            badges.push(firstCompletedTopicBadge)
+          }
+        }
 
         if (closesPlannedRound({ before, after })) {
           yield* grantStreakBridges(
@@ -229,6 +256,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       const rewards = yield* grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
         [...achievements, ...reachedStreakAchievements(streak)],
+        badges,
       )
 
       const next = yield* studyReader.nextOpenPosition(sessionId, position)

@@ -14,10 +14,10 @@ test('a round reward and each new badge get their own toast', () => {
       ],
     }),
   ).toEqual([
-    { type: 'success', title: 'Ukończono rundę nauki ustnej!', description: '+1000 cegiełek' },
+    { type: 'success', title: 'Cały materiał ustny za Tobą!', description: '+1000 cegiełek' },
     {
       type: 'success',
-      title: 'Nowa odznaka: Pierwsza runda nauki ustnej',
+      title: 'Nowa odznaka: Pierwsze przejście materiału ustnego',
       description: '+100 cegiełek',
     },
     { type: 'success', title: 'Nowa odznaka: 1000 cegiełek', description: '+100 cegiełek' },

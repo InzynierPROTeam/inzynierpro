@@ -441,7 +441,7 @@ it('awards final answer XP and caps finished exam rewards at three per Warsaw da
     )
 
   for (const { expected, badgeXp } of [
-    { expected: 23, badgeXp: 100 },
+    { expected: 23, badgeXp: 400 },
     { expected: 23, badgeXp: 0 },
     { expected: 23, badgeXp: 0 },
     { expected: 3, badgeXp: 0 },
