@@ -38,6 +38,7 @@ import { mockExamLearner } from '~api/test/mock-exam-learner.js'
 import {
   createStudyFixture,
   seededFixturePath,
+  setFixtureDailyPlanTarget,
   studySessionSpecialization,
 } from '~api/test/preparation-fixtures.js'
 import {
@@ -249,6 +250,7 @@ test('only the first session ended with an answer earns its badge, once under co
 
   await addFixtureQuestion(learner.fixture.pathId, learner.fixture.documentId)
   await addFixtureQuestion(other.pathId, other.documentId)
+  await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 1)
 
   const empty = await learner.start(learner.fixture.documentId)
 
@@ -356,6 +358,8 @@ test('reaching a seven-day streak earns the streak badge with the answer that qu
     await addFixtureQuestion(learner.fixture.pathId, learner.fixture.documentId)
   }
 
+  await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 2)
+
   for (let days = 6; days >= 1; days--) {
     await qualifyFixtureDay(
       Schema.decodeSync(UserId)(learner.visitor.userId),
@@ -371,8 +375,8 @@ test('reaching a seven-day streak earns the streak badge with the answer that qu
   }
 
   expect(answers.map(({ rewards }) => rewards.badges)).toEqual([
-    [{ code: 'first_daily_plan', xp: 25 }],
     [],
+    [{ code: 'first_daily_plan', xp: 25 }],
     [],
     [],
     [

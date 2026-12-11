@@ -1,9 +1,11 @@
+import type { ChangeDailyPlanSettingsPayload } from '@inzpro/api-contracts/modules/daily-plan/requests'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema, Option } from 'effect'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
+import type { TestApi, TestVisitor } from '~api/test/api-server.js'
 import { fixtureReferenceDocument } from '~api/test/content-fixtures.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
@@ -27,6 +29,34 @@ const resolveSeededPath = (configuration: typeof CompleteOnboardingPayload.Encod
 
 export const seededFixturePath = (configuration: typeof CompleteOnboardingPayload.Encoded) =>
   runFixture(resolveSeededPath(configuration))
+
+export const setFixtureDailyPlanTarget = async (
+  api: TestApi,
+  visitor: TestVisitor,
+  pathId: string,
+  dailyQuestionCount: number,
+  part: 'written' | 'oral' = 'written',
+) => {
+  const studyPath = part === 'oral' ? `${pathId}/oral` : pathId
+
+  const response = await visitor.jar.fetch(
+    new URL(`/api/v1/study/paths/${studyPath}/daily-plan/settings`, api.baseUrl),
+    {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        expectedVersion: 1,
+        preference: { mode: 'daily_count', dailyQuestionCount },
+      } satisfies typeof ChangeDailyPlanSettingsPayload.Encoded),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      `Fixture daily plan setup failed (${response.status}): ${await response.text()}`,
+    )
+  }
+}
 
 export const createStudyFixture = (specializationId = '60000000-0000-4000-8000-000000000003') =>
   runFixture(

@@ -25,7 +25,11 @@ import {
   oralSelfAssessmentStatistics,
   publishFixtureOralRevision,
 } from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
+import {
+  createStudyFixture,
+  setFixtureDailyPlanTarget,
+  studySessionSpecialization,
+} from '~api/test/preparation-fixtures.js'
 import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
 
 let api: TestApi
@@ -573,6 +577,7 @@ describe('quiz evidence', () => {
 
 test('oral self-assessments earn XP once per question each day and retain the session total', async () => {
   const learner = await learnerWithQuestions(1)
+  await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 1, 'oral')
 
   const total = async () =>
     (await learner.visitor.jar.fetch(new URL('/api/v1/learning-xp', api.baseUrl))).json()
@@ -628,6 +633,7 @@ test('oral self-assessments earn XP once per question each day and retain the se
 
 test('quiz checks earn one XP plus a correct bonus once in each quiz', async () => {
   const learner = await learnerWithQuestions(1)
+  await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 1, 'oral')
   const question = learner.question(0)
   await addFixtureKnowledgeCheck(question.id, question.revisionId, 'single_choice', singleChoice)
 
@@ -670,6 +676,8 @@ test('concurrent oral answers on different paths share the question daily limit'
     '/onboarding',
     Schema.encodeSync(CompleteOnboardingPayload)(other.config),
   )
+  await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 1, 'oral')
+  await setFixtureDailyPlanTarget(api, learner.visitor, other.pathId, 1, 'oral')
   const first = await learner.startSession()
 
   const second = Schema.decodeUnknownSync(OralStudySession)(

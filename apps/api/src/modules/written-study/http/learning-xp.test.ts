@@ -12,7 +12,11 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
+import {
+  createStudyFixture,
+  setFixtureDailyPlanTarget,
+  studySessionSpecialization,
+} from '~api/test/preparation-fixtures.js'
 import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
 import { addFixtureQuestion, attachFixtureQuestion } from '~api/test/written-learning-fixtures.js'
 
@@ -44,6 +48,7 @@ const learner = async () => {
     '/onboarding',
     Schema.encodeSync(CompleteOnboardingPayload)(fixture.config),
   )
+  await setFixtureDailyPlanTarget(api, visitor, fixture.pathId, 1)
 
   const request = <Body>(path: string, body?: Body, on = api) =>
     learningRequest(on, visitor, `/paths/${fixture.pathId}${path}`, body)
@@ -175,6 +180,7 @@ test('concurrent answers on different paths share the daily question limit', asy
     '/onboarding',
     Schema.encodeSync(CompleteOnboardingPayload)(otherPath.config),
   )
+  await setFixtureDailyPlanTarget(api, user.visitor, otherPath.pathId, 1)
 
   const secondSession = await decode(StudySession)(
     await learningRequest(api, user.visitor, `/paths/${otherPath.pathId}/sessions`, {
