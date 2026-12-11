@@ -33,6 +33,7 @@ import {
   SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
+import { LearningRewards } from '~api-contracts/modules/learning-xp/responses.js'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 import { ExamFeedbackAnswers, RecalledQuestion } from './requests.js'
@@ -130,6 +131,8 @@ export const ExamFeedback = Schema.Struct({
 })
 
 export type ExamFeedback = typeof ExamFeedback.Type
+
+export const SavedExamFeedback = Schema.Struct({ ...ExamFeedback.fields, rewards: LearningRewards })
 
 export const PathExamFeedbackResponse = Schema.Struct({ parts: Schema.Array(ExamFeedback) })
 

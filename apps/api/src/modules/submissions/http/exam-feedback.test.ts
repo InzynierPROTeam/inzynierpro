@@ -5,6 +5,7 @@ import type {
 } from '@inzpro/api-contracts/modules/submissions/requests'
 import {
   ExamFeedback,
+  SavedExamFeedback,
   PathExamFeedbackResponse,
 } from '@inzpro/api-contracts/modules/submissions/responses'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
@@ -242,6 +243,21 @@ describe('saving post-exam feedback', () => {
     )
 
     expect((await feedbackParts(learner))[0]?.answers).toEqual(updated)
+  })
+
+  test('the last step grants each after-exam feedback badge once', async () => {
+    const { learner, examSessionId } = await learnerAfterExam()
+    const decodeSaved = Schema.decodeUnknownSync(Schema.toCodecJson(SavedExamFeedback))
+
+    for (const examPart of ['written', 'oral'] as const) {
+      const payload = { examSessionId, step: 'opinion', answers: unanswered } as const
+      const first = await save(learner, examPart, payload, monthsLater)
+      expect(decodeSaved(await first.json()).rewards.badges).toEqual([
+        { code: examPart === 'written' ? 'written_exam_feedback' : 'oral_exam_feedback', xp: 50 },
+      ])
+      const repeated = await save(learner, examPart, payload, monthsLater)
+      expect(decodeSaved(await repeated.json()).rewards.badges).toEqual([])
+    }
   })
 
   test('each confirmed step moves the survey on and the last one starts it over', async () => {

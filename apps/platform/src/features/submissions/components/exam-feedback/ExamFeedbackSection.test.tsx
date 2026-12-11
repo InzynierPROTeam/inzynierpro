@@ -115,13 +115,14 @@ beforeEach(() => {
       const body: typeof SaveExamFeedbackPayload.Encoded = await request.json()
       saved.push({ url: pathname, body })
 
-      return Response.json(
-        partOf(pathname.endsWith('/oral') ? 'oral' : 'written', {
+      return Response.json({
+        ...partOf(pathname.endsWith('/oral') ? 'oral' : 'written', {
           answers: body.answers,
           nextStep: stepAfter(body.step),
           isCompleted: body.step === 'opinion',
         }),
-      )
+        rewards: { badges: [], roundReward: null },
+      })
     }
 
     if (pathname.endsWith('/exam-feedback')) {
