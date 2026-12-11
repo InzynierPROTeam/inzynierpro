@@ -7,15 +7,26 @@ import { getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
 import { useQueryClient } from '@tanstack/react-query'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { type EarnedLearningXp, learningRewardToasts, withEarnedXp } from '../utils/rewards'
+import { useBadgeCelebration } from '../components/BadgeCelebrations'
+import {
+  celebratedBadge,
+  type EarnedLearningXp,
+  learningRewardToasts,
+  withEarnedXp,
+} from '../utils/rewards'
 
 export const useCollectLearningRewards = (userId: UserId) => {
   const client = useQueryClient()
+  const celebrate = useBadgeCelebration()
 
-  return (earned: EarnedLearningXp) => {
+  return (earned: EarnedLearningXp, afterFeedback = false) => {
     const { queryKey } = learningXpQueryOptions(apiHttpClient, userId)
 
-    learningRewardToasts(earned.rewards).forEach(reward => toast(reward))
+    if (celebrate !== null && celebratedBadge(earned.rewards) !== undefined) {
+      celebrate({ rewards: earned.rewards, afterFeedback })
+    } else {
+      learningRewardToasts(earned.rewards).forEach(reward => toast(reward))
+    }
 
     if (earned.rewards.badges.length > 0) {
       void client.invalidateQueries({ queryKey: notificationKeys.account(userId) })

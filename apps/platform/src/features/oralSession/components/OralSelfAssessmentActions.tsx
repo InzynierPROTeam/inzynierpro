@@ -19,6 +19,7 @@ import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { useId } from 'react'
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
+import { celebratedBadge } from '~platform/features/learningXp/utils/rewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { oralScaleExplainedStore } from '~platform/features/oralSession/stores'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -76,7 +77,10 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
       {
         onSuccess: result => {
           bricks.launch(result)
-          moveOn(result.session)
+
+          if (celebratedBadge(result.rewards) === undefined) {
+            moveOn(result.session)
+          }
         },
       },
     )

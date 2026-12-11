@@ -33,7 +33,7 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
 
       client.setQueryData(question.queryKey, result.question)
       client.setQueryData(session.queryKey, result.session)
-      collectRewards(result)
+      collectRewards(result, true)
     },
     onError: async (error, req) => {
       const { question, session } = sessionQueries(userId, req)
