@@ -22,7 +22,7 @@ Submissions are stored by their own module from stage 3, before the editorial qu
 
 ## AI through remote MCP
 
-Remote MCP is an additional backend interface, initially for authorized editors. It lets editors work on material from external AI clients such as ChatGPT, Claude, Codex and Claude Code, without tying editorial operations to one client. Connection and authentication are verified for each supported client.
+Remote MCP is an additional backend interface, initially for authorized editors; ADR-0033 records how it is built. It lets editors work on material from external AI clients such as ChatGPT, Claude, Codex and Claude Code, without tying editorial operations to one client. Connection and authentication are verified for each supported client.
 
 MCP tools call the same application operations as the admin panel. The backend enforces shared validation, permissions and versioning rules, and each operation runs with the authenticated person's permissions through the same application policies (ADR-0028). MCP has no direct SQL access and no separate business rules. The first scope is searching and reading material, reading editorial guidelines and saving proposals for questions, oral answers and mini-quizzes. Approval and publication stay in the admin panel at first.
 
