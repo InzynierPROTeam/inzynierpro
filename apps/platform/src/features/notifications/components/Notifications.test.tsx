@@ -15,8 +15,10 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { NotificationBell } from './NotificationBell'
 import { NotificationsPanel } from './NotificationsPanel'
 import { NotificationsSection } from './NotificationsSection'
+import { RecentNotifications } from './RecentNotifications'
 
 const userId = UserId.make('10000000-0000-4000-8000-000000000001')
 
@@ -105,7 +107,13 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const renderPanel = async (component: React.FC = NotificationsPanel) => {
+const RecentNotificationsPanel = () => (
+  <NotificationsPanel>
+    <RecentNotifications />
+  </NotificationsPanel>
+)
+
+const renderPanel = async (component: React.FC = RecentNotificationsPanel) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
 
@@ -118,8 +126,15 @@ const renderPanel = async (component: React.FC = NotificationsPanel) => {
 
   const index = createRoute({ getParentRoute: () => authenticated, path: '/' })
 
+  const allNotifications = createRoute({
+    getParentRoute: () => authenticated,
+    path: '/powiadomienia',
+  })
+
   const router = createRouter({
-    routeTree: rootRoute.addChildren([app.addChildren([authenticated.addChildren([index])])]),
+    routeTree: rootRoute.addChildren([
+      app.addChildren([authenticated.addChildren([index, allNotifications])]),
+    ]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
 
@@ -201,6 +216,43 @@ test('marking a notification read in the panel brings the next unread one in', a
   await vi.waitFor(() => expect(buttonsNamed('Oznacz jako przeczytane')).toHaveLength(3))
   expect(container.querySelectorAll('li')).toHaveLength(3)
 })
+
+test.each(['toggle', 'navigation'])(
+  'closing the popover by %s marks only the unread notifications shown as read',
+  async dismissal => {
+    notifications = ['70', '6f', '6e', '6d'].map(suffix =>
+      badgeNotification(`0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b${suffix}`, 'streak_7', null),
+    )
+    await renderPanel(NotificationBell)
+
+    const bell = () => buttonsNamed('Powiadomienia, nieprzeczytane: 4')[0]
+    await vi.waitFor(() => expect(bell()).toBeDefined())
+    await act(async () => bell()!.click())
+
+    const unreadItems = () =>
+      [...document.querySelectorAll('[aria-label="Lista powiadomień"] li')].filter(item =>
+        item.textContent?.includes('(nieprzeczytane)'),
+      )
+
+    await vi.waitFor(() => expect(unreadItems()).toHaveLength(3))
+    expect(writes).toEqual([])
+
+    await act(async () => {
+      if (dismissal === 'toggle') {
+        bell()!.click()
+      } else {
+        document.querySelector<HTMLAnchorElement>('[href="/powiadomienia"]')!.click()
+      }
+    })
+
+    await vi.waitFor(() => expect(buttonsNamed('Powiadomienia, nieprzeczytane: 1')).toHaveLength(1))
+    expect(writes.toSorted()).toEqual([
+      '/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6e/read',
+      '/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6f/read',
+      '/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70/read',
+    ])
+  },
+)
 
 test('the panel shows only the newest notifications', async () => {
   notifications = ['70', '6f', '6e', '6d'].map(suffix =>
