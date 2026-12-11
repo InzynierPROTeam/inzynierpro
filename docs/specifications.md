@@ -17,6 +17,8 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [Qualification process guide and personal checklist](https://github.com/InzynierPROTeam/inzynierpro/issues/136)
 - [Question reports, recalled exam questions and post-exam feedback](https://github.com/InzynierPROTeam/inzynierpro/issues/141)
 - [Account deletion, notifications, sharing and saved-question lists](https://github.com/InzynierPROTeam/inzynierpro/issues/147)
+- [Stage 4: admin and editorial MCP](https://github.com/InzynierPROTeam/inzynierpro/issues/194)
+- [Admin foundation: staff grants, activity log, i18n and DataTable](https://github.com/InzynierPROTeam/inzynierpro/issues/195)
 
 Before implementation read the applicable issue, glossary and ADRs. [platform.md](platform.md) describes how the web platform guards routes and loads data, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Leave changes uncommitted unless publication is explicitly requested.
 
@@ -51,10 +53,11 @@ Before implementation read the applicable issue, glossary and ADRs. [platform.md
 | [0025-configured-paths-goals-and-access](adr/0025-configured-paths-goals-and-access.md)                                 | D1, D2, D13, D15; Foundation F4  |
 | [0026-api-rate-limiting](adr/0026-api-rate-limiting.md)                                                                 | D1, D15, D17                     |
 | [0027-schema-ownership-and-module-layers](adr/0027-schema-ownership-and-module-layers.md)                               | D15                              |
+| [0028-admin-application-staff-grants-and-activity-log](adr/0028-admin-application-staff-grants-and-activity-log.md)     | D11, D12, D15                    |
 
 ## Stage order
 
-After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow, then the V1 import together with the public website and product launch, then mobile and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the import needs no rebuild. The system specification lists the stages.
+After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then the V1 import together with the public website and product launch, then mobile and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the import needs no rebuild. The system specification lists the stages.
 
 ## Product scope notes
 

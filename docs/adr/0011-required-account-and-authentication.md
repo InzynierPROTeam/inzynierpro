@@ -36,7 +36,7 @@ The platform reads sign-in state through our typed session endpoint, which retur
 
 Signed-in accounts can page through their live device sessions in PostgreSQL. The authenticated list returns session IDs, tokens, creation and expiration timestamps and user agents, newest first. The platform loads the list in the browser so tokens are absent from server-rendered HTML. It matches session IDs against the current-session endpoint to label the caller's device. The platform sends the selected token to Better Auth for individual revocation. Signing out everywhere also uses Better Auth and ends the calling session.
 
-The session cookie uses its own prefix, distinct from V1, so the shared domain never overwrites pilot sessions. Codes and session tokens never reach logs. Better Auth answers success even when sending a code fails; we turn that failure into an explicit error so the user knows the code did not go out.
+Admin shares this session and cookie; access to it follows from staff grants (ADR-0028). The session cookie uses its own prefix, distinct from V1, so the shared domain never overwrites pilot sessions. Codes and session tokens never reach logs. Better Auth answers success even when sending a code fails; we turn that failure into an explicit error so the user knows the code did not go out.
 
 ## Test scope
 

@@ -6,7 +6,7 @@ From the first release a shared internal WorkItem mechanism handles question err
 
 No later than the launch of reporting, authorized people get a simple internal queue view: list, details, assignment, priority and handling. It does not require a full admin panel first. Editors may link several reports to one work item, keeping each original report with its author and context. Similar exam recollections may feed shared work without being treated as identical questions automatically.
 
-At first one authorized person may prepare, approve and publish a change. Edit, verify and publish permissions are separate, but one person may hold them all, and every decision leaves a trace. A second reviewer is not mandatory; independent review of selected changes may extend the process later.
+At first one authorized person may prepare, approve and publish a change. Edit, verify and publish permissions are separate, but one person may hold them all, and every decision leaves a trace. ADR-0028 lists the grants and records the trace in each module plus a thin staff activity log. A second reviewer is not mandatory; independent review of selected changes may extend the process later.
 
 ## User submissions
 
@@ -24,7 +24,7 @@ Submissions are stored by their own module from stage 3, before the editorial qu
 
 Remote MCP is an additional backend interface, initially for authorized editors. It lets editors work on material from external AI clients such as ChatGPT, Claude, Codex and Claude Code, without tying editorial operations to one client. Connection and authentication are verified for each supported client.
 
-MCP tools call the same application operations as the admin panel. The backend enforces shared validation, permissions and versioning rules, and each operation runs with the authenticated person's permissions. MCP has no direct SQL access and no separate business rules. The first scope is searching and reading material, reading editorial guidelines and saving proposals for questions, oral answers and mini-quizzes. Approval and publication stay in the admin panel at first.
+MCP tools call the same application operations as the admin panel. The backend enforces shared validation, permissions and versioning rules, and each operation runs with the authenticated person's permissions through the same application policies (ADR-0028). MCP has no direct SQL access and no separate business rules. The first scope is searching and reading material, reading editorial guidelines and saving proposals for questions, oral answers and mini-quizzes. Approval and publication stay in the admin panel at first.
 
 We do not build our own chat, model-API generation or agent runtime. Editors use their own tools and subscriptions under each provider's terms, which saves implementation time and avoids a model-API integration billed to the product. AI output is always a proposal that needs approval.
 

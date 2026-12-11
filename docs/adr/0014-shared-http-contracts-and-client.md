@@ -16,6 +16,8 @@ Every resource list uses the shared pagination schemas from `@inzpro/api-contrac
 
 Cursor pages use keyset pagination. A cursor is an opaque base64url token of the sort-key fields; clients pass it back unchanged and never build or parse it. API readers declare their sort columns once through `makeCursorPaginator` (`apps/api/src/lib/cursor-pagination.ts`), which derives ORDER BY, the predicate after the cursor and the next cursor from that declaration. Sort columns are NOT NULL and end with a unique column.
 
+Offset pages return `total`, `page`, `limit` and `offset`. API readers declare them through `makeOffsetPaginator` (`apps/api/src/lib`), the counterpart of `makeCursorPaginator`: an endpoint declares an allow-list of sortable columns, always ending with a unique column for a stable order, and the paginator derives ORDER BY, OFFSET, LIMIT and the total count.
+
 ## Dates
 
 The database stores instants as `timestamptz(3)`. PostgreSQL preserves the instant, not the original input offset or IANA zone. No zone column is needed while the product interprets exam dates and business days in Europe/Warsaw. A future requirement to retain the user's original zone needs an explicit separate field.
