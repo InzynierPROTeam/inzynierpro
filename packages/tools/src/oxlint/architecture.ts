@@ -84,6 +84,8 @@ export const workspaceImports = defineRule({
       return {}
     }
 
+    const testFile = (owner.group === 'apps' && owner.name === 'e2e') || isTest(filename)
+
     const universal =
       owner.group === 'packages' && universalPackages.some(name => name === owner.name)
 
@@ -92,7 +94,7 @@ export const workspaceImports = defineRule({
         const platform = /^(react($|[-/])|expo($|[-/])|@expo\/|@tanstack\/react-)/.test(source)
         const builtin = nodeModules.has(source.replace(/^node:/, ''))
 
-        if (platform || (builtin && !isTest(filename))) {
+        if (platform || (builtin && !testFile)) {
           context.report({ node, messageId: 'platform' })
 
           return
@@ -120,7 +122,7 @@ export const workspaceImports = defineRule({
       }
 
       if (
-        !isTest(filename) &&
+        !testFile &&
         (isTestSource(filename, source) || (target?.name === 'testing' && owner.name !== 'testing'))
       ) {
         context.report({ node, messageId: 'testOnly' })
@@ -134,8 +136,7 @@ export const workspaceImports = defineRule({
 
       if (
         target.group === 'apps' ||
-        (!allowed?.some(name => name === target.name) &&
-          !(target.name === 'testing' && isTest(filename)))
+        (!allowed?.some(name => name === target.name) && !(target.name === 'testing' && testFile))
       ) {
         context.report({
           node,

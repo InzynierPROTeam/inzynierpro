@@ -44,6 +44,10 @@ tester.run('architecture/workspace-imports', workspaceImports, {
       filename: file('apps/api', 'test/api-server.ts'),
       code: 'import "@inzpro/testing/cookie-jar"',
     },
+    {
+      filename: file('apps/e2e', 'fixtures/shared/auth.ts'),
+      code: 'import "@inzpro/testing/cookie-jar"',
+    },
     { filename: file('apps/api', 'modules/x.test.ts'), code: 'import "~api/test/api-server"' },
     { filename: file('packages/utils', 'date.test.ts'), code: 'import "node:assert"' },
     { filename: file('apps/api'), code: 'import "node:http"' },
