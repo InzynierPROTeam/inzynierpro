@@ -25,17 +25,16 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { Link } from '@tanstack/react-router'
-import { Award, BrickWall, ChevronRight, CircleAlert, Trophy } from 'lucide-react'
+import { BrickWall, ChevronRight, CircleAlert, Trophy } from 'lucide-react'
 import type React from 'react'
 import { BackLink } from '~platform/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { BricksHelp } from '~platform/features/learningXp/components/BricksHelp'
 import {
-  EarnedBadgeItemSkeleton,
-  EarnedBadgeList,
-  EarnedBadges,
-} from '~platform/features/learningXp/components/EarnedBadges'
+  BadgeCollection,
+  BadgeCollectionSkeleton,
+} from '~platform/features/learningXp/components/BadgeCollection'
+import { BricksHelp } from '~platform/features/learningXp/components/BricksHelp'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const ProfileBadgesSection = () => (
@@ -59,7 +58,7 @@ export const ProfileBadgesSection = () => (
         <RankingLink />
       </div>
       <SuspenseQueryWrapper
-        fallback={<ProfileBadgesSkeleton />}
+        fallback={<BadgeCollectionSkeleton />}
         errorFallback={({ reset }) => <ProfileBadgesError reset={reset} />}
       >
         <ProfileBadges />
@@ -152,21 +151,12 @@ const ProfileBadges = () => {
   return (
     <SuspenseQuery
       options={{ ...learningXpQueryOptions(apiHttpClient, user.id), select: selectBadges }}
-      isDataEmpty={badges => badges.length === 0}
-      noDataFallback={<NoBadges />}
+      isDataEmpty={() => false}
     >
-      {badges => <EarnedBadges badges={badges} />}
+      {badges => <BadgeCollection badges={badges} />}
     </SuspenseQuery>
   )
 }
-
-const ProfileBadgesSkeleton = () => (
-  <EarnedBadgeList>
-    <EarnedBadgeItemSkeleton />
-    <EarnedBadgeItemSkeleton />
-    <EarnedBadgeItemSkeleton />
-  </EarnedBadgeList>
-)
 
 type ProfileBadgesErrorProps = { reset: () => void }
 
@@ -211,20 +201,4 @@ const RankingLink = () => (
       />
     </ItemActions>
   </Item>
-)
-
-const NoBadges = () => (
-  <Empty>
-    <EmptyHeader>
-      <EmptyMedia>
-        <IconWrapper>
-          <Award />
-        </IconWrapper>
-      </EmptyMedia>
-      <EmptyTitle>Nie masz jeszcze odznak</EmptyTitle>
-      <EmptyDescription>
-        Odznaki zdobywasz za ukończone sesje, rundy nauki, serie dni i zdane egzaminy próbne.
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
 )
