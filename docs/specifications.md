@@ -20,6 +20,7 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [Stage 4: admin and editorial MCP](https://github.com/InzynierPROTeam/inzynierpro/issues/194)
 - [4.1 Admin foundation: staff grants, activity log, i18n and DataTable](https://github.com/InzynierPROTeam/inzynierpro/issues/195)
 - [4.2 Work items and the submission queue](https://github.com/InzynierPROTeam/inzynierpro/issues/203)
+- [4.3 Content editing, verification and publication](https://github.com/InzynierPROTeam/inzynierpro/issues/209)
 
 Before implementation read the applicable issue, glossary and ADRs. [platform.md](platform.md) describes how the web platform guards routes and loads data, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Leave changes uncommitted unless publication is explicitly requested.
 
@@ -56,6 +57,7 @@ Before implementation read the applicable issue, glossary and ADRs. [platform.md
 | [0027-schema-ownership-and-module-layers](adr/0027-schema-ownership-and-module-layers.md)                               | D15                              |
 | [0028-admin-application-staff-grants-and-activity-log](adr/0028-admin-application-staff-grants-and-activity-log.md)     | D11, D12, D15                    |
 | [0029-editorial-work-item-queue](adr/0029-editorial-work-item-queue.md)                                                 | D11                              |
+| [0030-content-editing-verification-and-publication](adr/0030-content-editing-verification-and-publication.md)           | D7, D9                           |
 
 ## Stage order
 
