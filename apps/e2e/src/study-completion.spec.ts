@@ -232,6 +232,15 @@ test.describe('on the small seeded path', () => {
     await page.getByRole('button', { name: 'Zacznij sesję' }).click()
 
     await answerQuestionsFrom(page, 1, roundQuestions)
+
+    const celebration = page.getByRole('dialog', { name: 'Pierwsze przejście materiału pisemnego' })
+    await expect(celebration).toBeVisible()
+    await expect(celebration).toContainText('+500 cegiełek')
+    await expect(celebration).toContainText('500 cegiełek')
+    await expect(celebration).toContainText('1000 cegiełek')
+    await celebration.getByRole('button', { name: 'Dalej' }).click()
+    await expect(celebration).toBeHidden()
+
     await finishSession(page)
     await expect(page.getByText(`${roundQuestions} z ${roundQuestions} pytań`)).toBeVisible()
 

@@ -16,7 +16,7 @@ test('XP earned while studying places the learner in the ranking with a link to 
     .first()
     .click()
   await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await expect(page.getByText(/\+\d+ cegieł/)).toBeVisible()
+  await expect(page.getByRole('main').getByRole('status')).toContainText(/\+\d+ cegieł/)
 
   await page.getByRole('link', { name: 'Ranking' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ranking' })).toBeVisible()
@@ -47,6 +47,19 @@ test('XP earned while studying places the learner in the ranking with a link to 
   await page.goBack()
   await summary.getByRole('link', { name: /Twoje miejsce/ }).click()
   await expect(page).toHaveURL(/\/profil\/odznaki/)
+  const streakBadges = page.getByRole('region', { name: 'Seria dni nauki' })
+  await expect(streakBadges.getByRole('listitem')).toHaveCount(6)
+  await expect(streakBadges.getByText('Następny próg')).toHaveCount(0)
+  await expect(streakBadges.getByText('Do zdobycia')).toHaveCount(0)
+
+  const firstStreak = streakBadges.getByRole('button', { name: /Seria 7 dni nauki.*50 cegiełek/ })
+  await firstStreak.click()
+  const badgeDetails = page.getByRole('dialog', { name: 'Seria 7 dni nauki' })
+  await expect(badgeDetails).toContainText('Zalicz 7 dni w jednej serii.')
+  await expect(badgeDetails).toContainText('+50 cegiełek')
+  await page.keyboard.press('Escape')
+  await expect(badgeDetails).toBeHidden()
+  await expect(firstStreak).toBeFocused()
 
   await page.getByRole('link', { name: /Rywalizuj z innymi/ }).click()
   await expect(page).toHaveURL(/\/ranking/)
