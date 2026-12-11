@@ -17,7 +17,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useBricksFlight } from '../hooks/useBricksFlight'
-import { formatBricks } from '../utils/bricks'
+import { formatBricks, xpHistorySectionId } from '../utils/bricks'
 import { bricksTotalTarget } from '../utils/bricks-target'
 import { BricksAmount } from './BricksAmount'
 import { BricksExplanation } from './BricksExplanation'
@@ -85,12 +85,12 @@ const LearningXpTotalError: React.FC<LearningXpTotalProps> = ({ className }) => 
 type LearningXpTotalPopoverProps = LearningXpTotalProps & { data: LearningXpResponse }
 
 const LearningXpTotalPopover: React.FC<LearningXpTotalPopoverProps> = ({ data, className }) => {
-  const pathname = useLocation({ select: location => location.pathname })
+  const popoverKey = useLocation({ select: location => `${location.pathname}#${location.hash}` })
   const { heldTotal } = useBricksFlight()
   const total = heldTotal ?? data.total
 
   return (
-    <Popover key={pathname}>
+    <Popover key={popoverKey}>
       <PopoverTrigger
         render={
           <Button
@@ -119,6 +119,7 @@ const LearningXpTotalPopover: React.FC<LearningXpTotalPopoverProps> = ({ data, c
           </Link>
           <Link
             to="/profil/odznaki"
+            hash={xpHistorySectionId}
             className={buttonVariants({ variant: 'outline', size: 'sm', className: 'flex-1' })}
           >
             Historia cegiełek

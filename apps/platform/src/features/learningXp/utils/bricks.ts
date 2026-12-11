@@ -12,6 +12,8 @@ import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 import { badgeNames } from '../config/badges'
 
+export const xpHistorySectionId = 'historia-cegielek'
+
 const brickNoun: Record<PolishPluralForm, string> = {
   one: 'cegiełka',
   few: 'cegiełki',

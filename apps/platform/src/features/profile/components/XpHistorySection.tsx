@@ -26,6 +26,7 @@ import {
   XpHistoryItem,
   XpHistoryItemSkeleton,
 } from '~platform/features/learningXp/components/XpHistoryItem'
+import { xpHistorySectionId } from '~platform/features/learningXp/utils/bricks'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const XpHistorySection = () => {
@@ -35,6 +36,7 @@ export const XpHistorySection = () => {
 
   return (
     <section
+      id={xpHistorySectionId}
       aria-labelledby="xp-history-title"
       className="app-layout-section gap-6"
     >
