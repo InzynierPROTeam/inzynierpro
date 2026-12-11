@@ -2,7 +2,7 @@
 
 ## Work items
 
-From the first release a shared internal WorkItem mechanism handles question errors, questions recalled after the exam and document work. A work item organizes the work: status, priority, assignee and history. The content of the report, question or document stays in its own domain area. The queue is internal at first; a later Community may expose selected features.
+From the first release a shared internal WorkItem mechanism handles question errors, questions recalled after the exam and document work. A work item organizes the work: status, priority, assignee and history. The content of the report, question or document stays in its own domain area. The queue is internal at first; a later Community may expose selected features. ADR-0029 defines the work item model, its statuses and how submissions join it.
 
 No later than the launch of reporting, authorized people get a simple internal queue view: list, details, assignment, priority and handling. It does not require a full admin panel first. Editors may link several reports to one work item, keeping each original report with its author and context. Similar exam recollections may feed shared work without being treated as identical questions automatically.
 
@@ -18,7 +18,7 @@ Report context is the path, district chamber, exam session, exam part and exam d
 
 The first release includes a short optional survey after the real exam: declared result, platform usefulness, NPS and an option to submit recalled questions. It can be skipped, and the questions need not be asked at once. Feedback is split by written and oral and saves partial answers. Start suggests it once a part has taken place, until the learner hides the suggestion, but the survey has its own page that is open at any time, so the declared result can be updated whenever the learner learns it. An earlier version limited the survey to 30 days after each part; it was dropped because a result often arrives later and a closed window only lost answers. Results are user declarations, not verified outcomes.
 
-Submissions are stored by their own module from stage 3, before the editorial queue exists. Stage 4 introduces WorkItems and creates them for every report still open; reporting opens to real users only with the launch, so the queue exists by then. A repeated report of the same kind on the same revision is not created while an earlier one is open. Reports about the app itself are kept apart from reports about questions. Proposals of new questions belong to Community.
+Submissions are stored by their own module from stage 3, before the editorial queue exists. Stage 4 introduces WorkItems; reporting opens to real users only with the launch, so the queue exists by then. A repeated report of the same kind on the same revision is not created while an earlier one is open. Reports about the app itself are kept apart from reports about questions. Proposals of new questions belong to Community.
 
 ## AI through remote MCP
 
