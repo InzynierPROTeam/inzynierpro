@@ -231,10 +231,10 @@ const failedDescriptions = [
 ]
 
 const incompleteDescriptions = [
-  'Procenty są. Werdykt wziął wolne.',
-  'Jedno pytanie wycofali, więc oceniam się sam.',
-  'Wynik bez oceny. Czyli same pozytywy.',
-  'Zestaw się zmienił, wiedza została.',
+  'Na dziś wystarczy.',
+  'Zapisuję na pamiątkę.',
+  'Jeszcze trochę i będę gotowy.',
+  'Następnym razem celuję wyżej.',
 ]
 
 type ExamResultAttempt = {
