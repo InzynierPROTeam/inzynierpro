@@ -1,31 +1,30 @@
-import type { EarnedBadge } from '@inzpro/api-contracts/modules/learning-xp/responses'
-import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from '@inzpro/ui/components/item'
+import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
+import { ItemGroup } from '@inzpro/ui/components/item'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
-import { formatDate } from '@inzpro/utils/date'
-import { Award } from 'lucide-react'
 import type React from 'react'
 
 import { badgeNames } from '../config/badges'
+import { BadgeArtwork } from './BadgeArtwork'
 
-type Badge = Pick<EarnedBadge, 'code'> & Partial<Pick<EarnedBadge, 'earnedAt'>>
+export const badgeTileClassName =
+  'bg-card flex min-h-36 flex-col items-center justify-start gap-3 rounded-2xl border px-3 py-4 text-center'
 
-type EarnedBadgesProps = { readonly badges: ReadonlyArray<Badge> }
+type EarnedBadgesProps = { readonly badges: ReadonlyArray<{ code: BadgeCode }> }
 
 export const EarnedBadges: React.FC<EarnedBadgesProps> = ({ badges }) => (
   <EarnedBadgeList>
-    {badges.map(badge => (
-      <EarnedBadgeItem
-        key={badge.code}
-        badge={badge}
-      />
+    {badges.map(({ code }) => (
+      <li
+        key={code}
+        className={badgeTileClassName}
+      >
+        <BadgeArtwork
+          code={code}
+          className="text-sm"
+        />
+        <p className="text-sm leading-snug font-semibold">{badgeNames[code]}</p>
+      </li>
     ))}
   </EarnedBadgeList>
 )
@@ -36,54 +35,21 @@ export const EarnedBadgeList: React.FC<EarnedBadgeListProps> = ({ children }) =>
   <ItemGroup
     render={<ul />}
     aria-label="Zdobyte odznaki"
+    className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @3xl:grid-cols-4"
   >
     {children}
   </ItemGroup>
 )
 
-type EarnedBadgeItemProps = { badge: Badge }
-
-const EarnedBadgeItem: React.FC<EarnedBadgeItemProps> = ({ badge }) => (
-  <li>
-    <Item variant="background-soft">
-      <ItemMedia>
-        <IconWrapper
-          variant="background"
-          size="sm"
-        >
-          <Award />
-        </IconWrapper>
-      </ItemMedia>
-      <ItemContent className="gap-1">
-        <ItemTitle>{badgeNames[badge.code]}</ItemTitle>
-        {badge.earnedAt && (
-          <ItemDescription className="text-xs">
-            Zdobyta {formatDate(badge.earnedAt)}
-          </ItemDescription>
-        )}
-      </ItemContent>
-    </Item>
-  </li>
-)
-
 export const EarnedBadgeItemSkeleton = () => (
-  <li aria-hidden>
-    <Item variant="background-soft">
-      <ItemMedia>
-        <IconWrapper
-          variant="background"
-          size="sm"
-        >
-          <Award className="animate-pulse" />
-        </IconWrapper>
-      </ItemMedia>
-      <ItemContent className="gap-1">
-        <TextSkeleton
-          size="sm"
-          leading="snug"
-          className="w-32"
-        />
-      </ItemContent>
-    </Item>
+  <li
+    aria-hidden
+    className={badgeTileClassName}
+  >
+    <Skeleton className="size-16 rounded-full" />
+    <TextSkeleton
+      size="sm"
+      className="w-3/4"
+    />
   </li>
 )

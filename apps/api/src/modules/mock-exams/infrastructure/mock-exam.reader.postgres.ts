@@ -377,6 +377,16 @@ export const MockExamReaderLive = Layer.effect(
         },
         Effect.mapError(cause => new MockExamReadError({ cause })),
       ),
+      hasFivePassedAttempts: Effect.fn('MockExamReader.hasFivePassedAttempts')(
+        function* (userId, pathId) {
+          const rows = yield* sql`SELECT id FROM mock_exam_attempts
+ WHERE user_id=${userId} AND qualification_path_id=${pathId} AND retry_of IS NULL AND passed IS TRUE
+ LIMIT 1 OFFSET 4`
+
+          return rows.length > 0
+        },
+        Effect.mapError(cause => new MockExamReadError({ cause })),
+      ),
       scoreAttempt: Effect.fn('MockExamReader.scoreAttempt')(
         function* (userId, pathId, attemptId) {
           const [row] = yield* sql`SELECT a.retry_of IS NOT NULL AS is_retry,

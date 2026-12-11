@@ -27,6 +27,7 @@ import {
 import {
   AppReportSubmission,
   ExamFeedback,
+  SavedExamFeedback,
   PathExamFeedbackResponse,
   MySubmissionsResponse,
   QuestionReportSubmission,
@@ -97,7 +98,7 @@ export const SaveExamFeedbackEndpoint = HttpApiEndpoint.put(
   {
     params: ExamFeedbackParams,
     payload: SaveExamFeedbackPayload,
-    success: ExamFeedback,
+    success: SavedExamFeedback,
     error: [
       InternalServerError,
       RateLimitExceeded,

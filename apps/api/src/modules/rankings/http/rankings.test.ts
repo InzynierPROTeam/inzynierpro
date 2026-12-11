@@ -194,9 +194,11 @@ test('changing the goal keeps earlier XP in the session it was earned for', asyn
   expect(before.awardedXp).toBeGreaterThan(0)
   expect(after.awardedXp).toBeGreaterThan(0)
   expect((await sessionRanking(visitor, smallPathConfiguration.examSessionId)).viewer?.xp).toBe(
-    before.awardedXp,
+    before.rewards.badges.reduce((total, badge) => total + badge.xp, Number(before.awardedXp)),
   )
-  expect((await sessionRanking(visitor, nextSession.id)).viewer?.xp).toBe(after.awardedXp)
+  expect((await sessionRanking(visitor, nextSession.id)).viewer?.xp).toBe(
+    after.rewards.badges.reduce((total, badge) => total + badge.xp, Number(after.awardedXp)),
+  )
 })
 
 test('the ranking orders by XP, then by who reached the total first, and links only visible profiles', async () => {

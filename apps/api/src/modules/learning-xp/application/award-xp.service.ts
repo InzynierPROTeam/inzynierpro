@@ -93,6 +93,7 @@ const grantTotalXpBadges = Effect.fn('LearningXp.grantTotalXpBadges')(function* 
 export const grantLearningRewards = Effect.fn('LearningXp.grantLearningRewards')(function* (
   trigger: RewardTrigger,
   achievements: ReadonlyArray<LearningAchievement>,
+  badgeCodes: ReadonlyArray<BadgeCode> = [],
 ) {
   const completedRound = Arr.findFirst(achievements, LearningAchievement.$is('CompletedRound'))
   let roundReward: LearningRewards['roundReward'] = Option.none()
@@ -103,7 +104,10 @@ export const grantLearningRewards = Effect.fn('LearningXp.grantLearningRewards')
     roundReward = awarded > 0 ? Option.some({ part, xp: awarded }) : Option.none()
   }
 
-  const badges = yield* grantBadges(trigger, achievements.flatMap(achievementBadges))
+  const badges = yield* grantBadges(trigger, [
+    ...achievements.flatMap(achievementBadges),
+    ...badgeCodes,
+  ])
 
   const rewards: LearningRewards = {
     roundReward,

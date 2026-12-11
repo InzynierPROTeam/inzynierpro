@@ -1,5 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
+import { perfectWrittenSessionBadge } from '@inzpro/domain/modules/learning-xp/badge'
+import {
+  regularStudySession,
+  type StudySessionId,
+} from '@inzpro/domain/modules/learning/study-session'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
@@ -41,9 +45,22 @@ export const endSession = Effect.fn('Study.endSession')(function* (
 
       const ended = yield* studyRepository.endSession(sessionId)
 
+      const canBePerfect =
+        ended.kind === regularStudySession &&
+        ended.questionCount >= 10 &&
+        ended.answeredCount === ended.questionCount &&
+        ended.skippedCount === 0
+
+      const counts = canBePerfect ? yield* studyReader.sessionResultCounts(ended.id) : null
+
       const rewards = yield* grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: yield* DateTime.now },
-        ended.answeredCount > 0 ? [LearningAchievement.FinishedSession()] : [],
+        ended.answeredCount > 0
+          ? [LearningAchievement.FinishedSession({ part: writtenExamAccess, kind: ended.kind })]
+          : [],
+        counts !== null && counts.correct === ended.questionCount && counts.assisted === 0
+          ? [perfectWrittenSessionBadge]
+          : [],
       )
 
       return { session: ended, rewards }

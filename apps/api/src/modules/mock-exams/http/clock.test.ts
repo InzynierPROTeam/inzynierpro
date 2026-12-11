@@ -289,7 +289,7 @@ it('records the time XP totals are reached when an expired exam is processed aft
     )
 
   expect(await readTotal({ kind: 'all_time', key: 'all' })).toEqual({
-    total: 3,
+    total: 28,
     reachedAt: studyAt,
   })
 
@@ -305,12 +305,12 @@ it('records the time XP totals are reached when an expired exam is processed aft
     { kind: 'month', key: '2026-11-01' },
     { kind: 'exam_session', key: examPath.examSessionId },
   ] as const) {
-    expect(await readTotal(period)).toEqual({ total: 125, reachedAt: processedAt })
+    expect(await readTotal(period)).toEqual({ total: 300, reachedAt: processedAt })
   }
 
   await runDeadlineJob(learner, attempt, DateTime.add(processedAt, { hours: 1 }))
   expect(await readTotal({ kind: 'all_time', key: 'all' })).toEqual({
-    total: 125,
+    total: 300,
     reachedAt: processedAt,
   })
 })

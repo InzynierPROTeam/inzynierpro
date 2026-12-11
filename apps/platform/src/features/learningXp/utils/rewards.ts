@@ -4,9 +4,9 @@ import type {
 } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 
-import { badgeNames } from '../config/badges'
+import { badgeNames, celebratesBadge, isStreakBadge } from '../config/badges'
 import { formatBricks } from './bricks'
 
 type RewardToast = {
@@ -14,6 +14,13 @@ type RewardToast = {
   readonly title: string
   readonly description: string
 }
+
+export const roundRewardTitle = (part: ExamPart) =>
+  part === writtenExamAccess ? 'Cały materiał pisemny za Tobą!' : 'Cały materiał ustny za Tobą!'
+
+export const celebratedBadge = ({ badges }: LearningRewards) =>
+  badges.find(({ code }) => celebratesBadge(code) && !isStreakBadge(code)) ??
+  badges.findLast(({ code }) => isStreakBadge(code))
 
 export const learningRewardToasts = ({
   roundReward,
@@ -24,10 +31,7 @@ export const learningRewardToasts = ({
     : [
         {
           type: 'success' as const,
-          title:
-            roundReward.part === writtenExamAccess
-              ? 'Ukończono rundę nauki pisemnej!'
-              : 'Ukończono rundę nauki ustnej!',
+          title: roundRewardTitle(roundReward.part),
           description: `+${formatBricks(roundReward.xp)}`,
         },
       ]),

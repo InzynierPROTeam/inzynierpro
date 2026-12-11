@@ -9,8 +9,15 @@ import { achievementBadges, totalXpBadges } from './learning-reward.rules.js'
 test.each([
   { length: 6, expected: [] },
   { length: 7, expected: ['streak_7'] },
-  { length: 30, expected: ['streak_7', 'streak_30'] },
-  { length: 100, expected: ['streak_7', 'streak_30', 'streak_100'] },
+  { length: 13, expected: ['streak_7'] },
+  { length: 14, expected: ['streak_7', 'streak_14'] },
+  { length: 30, expected: ['streak_7', 'streak_14', 'streak_30'] },
+  { length: 60, expected: ['streak_7', 'streak_14', 'streak_30', 'streak_60'] },
+  { length: 100, expected: ['streak_7', 'streak_14', 'streak_30', 'streak_60', 'streak_100'] },
+  {
+    length: 200,
+    expected: ['streak_7', 'streak_14', 'streak_30', 'streak_60', 'streak_100', 'streak_200'],
+  },
 ])('a streak of $length days reaches $expected', ({ length, expected }) => {
   expect(
     achievementBadges(LearningAchievement.StreakReached({ length: StreakLength.make(length) })),
@@ -28,19 +35,29 @@ test.each([
   ).toEqual(expected)
 })
 
-test('a finished session and a passed mock exam earn their first-time badges', () => {
-  expect(achievementBadges(LearningAchievement.FinishedSession())).toEqual([
-    'first_finished_session',
-  ])
+test.each([
+  { part: 'written', kind: 'study', expected: ['first_written_session'] },
+  { part: 'oral', kind: 'study', expected: ['first_oral_session'] },
+  { part: 'written', kind: 'review', expected: ['first_written_review_session'] },
+  { part: 'oral', kind: 'review', expected: ['first_oral_review_session'] },
+  { part: 'written', kind: 'favourites', expected: [] },
+] as const)('ending a $part $kind session earns $expected', ({ part, kind, expected }) => {
+  expect(achievementBadges(LearningAchievement.FinishedSession({ part, kind }))).toEqual(expected)
+})
+
+test('passing a mock exam earns its first-time badge', () => {
   expect(achievementBadges(LearningAchievement.PassedMockExam())).toEqual([
     'first_passed_mock_exam',
   ])
 })
 
 test.each([
-  { total: 999, expected: [] },
-  { total: 1000, expected: ['xp_1000'] },
-  { total: 10_000, expected: ['xp_1000', 'xp_10000'] },
+  { total: 499, expected: [] },
+  { total: 500, expected: ['xp_500'] },
+  { total: 1000, expected: ['xp_500', 'xp_1000'] },
+  { total: 2000, expected: ['xp_500', 'xp_1000', 'xp_2000'] },
+  { total: 5000, expected: ['xp_500', 'xp_1000', 'xp_2000', 'xp_5000'] },
+  { total: 10_000, expected: ['xp_500', 'xp_1000', 'xp_2000', 'xp_5000', 'xp_10000'] },
 ])('a total of $total XP reaches $expected', ({ total, expected }) => {
   expect(totalXpBadges(LearningXp.make(total))).toEqual(expected)
 })

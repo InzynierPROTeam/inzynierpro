@@ -129,7 +129,7 @@ test.each([
     }
 
     expect((await user.answer(session, correct)).awardedXp).toBe(expected)
-    expect(await user.total()).toMatchObject({ total: expected })
+    expect(await user.total()).toMatchObject({ total: expected + 75 })
   },
 )
 
@@ -208,13 +208,14 @@ test('concurrent answers on different paths share the daily question limit', asy
   expect(results.map(result => result.awardedXp).sort((left, right) => left - right)).toEqual([
     0, 3,
   ])
-  expect(await user.total()).toMatchObject({ total: 3 })
+  expect(await user.total()).toMatchObject({ total: 78 })
 })
 
 test('a due review adds one XP and every period receives exactly the awarded amount with the first session badge', async () => {
   const user = await learner()
   const session = await user.start()
-  expect((await user.answer(session, false)).awardedXp).toBe(1)
+  const initialAnswer = await user.answer(session, false)
+  expect(initialAnswer.awardedXp).toBe(1)
   await user.request(`/sessions/${session.id}/end`, {})
 
   const review = await decode(StudySession)(
@@ -222,7 +223,13 @@ test('a due review adds one XP and every period receives exactly the awarded amo
   )
 
   expect((await user.answer(review, true, nextDay)).awardedXp).toBe(4)
-  expect(await user.total()).toMatchObject({ total: 105 })
+
+  const expectedTotal = initialAnswer.rewards.badges.reduce(
+    (total, badge) => total + badge.xp,
+    initialAnswer.awardedXp + (initialAnswer.rewards.roundReward?.xp ?? 0) + 25 + 4,
+  )
+
+  expect(await user.total()).toMatchObject({ total: expectedTotal })
 
   for (const period of [
     { kind: 'week', key: '2026-11-09' },
@@ -237,7 +244,7 @@ test('a due review adds one XP and every period receives exactly the awarded amo
       ),
     )
 
-    expect(Option.map(total, value => value.total)).toEqual(Option.some(105))
+    expect(Option.map(total, value => value.total)).toEqual(Option.some(expectedTotal))
   }
 })
 

@@ -3,6 +3,7 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import type { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import type { StudySessionKind } from '@inzpro/domain/modules/learning/study-session'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
@@ -19,7 +20,7 @@ export type RewardTrigger = {
 export type LearningAchievement = Data.TaggedEnum<{
   CompletedRound: { readonly part: ExamPart; readonly round: LearningRoundNumber }
   StreakReached: { readonly length: StreakLength }
-  FinishedSession: {}
+  FinishedSession: { readonly part: ExamPart; readonly kind: StudySessionKind }
   PassedMockExam: {}
 }>
 

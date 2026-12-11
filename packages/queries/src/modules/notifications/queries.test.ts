@@ -16,7 +16,7 @@ const otherUserId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6b')
 const notification = (id: string, createdAt: string) => ({
   kind: 'badge_earned',
   id,
-  badge: { code: 'first_finished_session' },
+  badge: { code: 'first_written_session' },
   createdAt,
   readAt: null,
 })

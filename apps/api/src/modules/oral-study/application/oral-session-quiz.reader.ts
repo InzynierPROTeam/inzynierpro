@@ -19,6 +19,9 @@ import type { KnowledgeCheckStatistics } from '~api/modules/oral-study/domain/or
 export class OralSessionQuizReader extends Context.Service<
   OralSessionQuizReader,
   {
+    readonly hasIncorrectAnswer: (
+      quizId: OralSessionQuiz['id'],
+    ) => Effect.Effect<boolean, StudyReadError>
     readonly availableFormats: (
       sessionId: OralStudySessionId,
     ) => Effect.Effect<ReadonlyArray<KnowledgeCheckFormat>, StudyReadError>

@@ -341,7 +341,7 @@ const studiedLearner = async (email: string) => {
   await succeeded(await request(learner, '/streak'))
   await addFixtureBadgeNotification(
     learner.userId,
-    'first_finished_session',
+    'first_written_session',
     '2026-11-12T10:00:00.000Z',
   )
 

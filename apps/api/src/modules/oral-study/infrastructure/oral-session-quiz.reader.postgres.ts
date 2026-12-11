@@ -164,6 +164,15 @@ export const OralSessionQuizReaderLive = Layer.effect(
     })
 
     return OralSessionQuizReader.of({
+      hasIncorrectAnswer: Effect.fn('OralSessionQuizReader.hasIncorrectAnswer')(
+        function* (quizId) {
+          const rows = yield* sql`SELECT position FROM oral_session_quiz_answers
+ WHERE quiz_id=${quizId} AND NOT is_correct LIMIT 1`
+
+          return rows.length > 0
+        },
+        Effect.mapError(cause => new StudyReadError({ cause })),
+      ),
       availableFormats: Effect.fn('OralSessionQuizReader.availableFormats')(sessionId =>
         sql`SELECT DISTINCT kr.format ${compatibleChecks} WHERE sq.study_session_id=${sessionId} ORDER BY kr.format`.pipe(
           Effect.flatMap(

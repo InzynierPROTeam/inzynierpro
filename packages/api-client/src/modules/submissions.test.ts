@@ -271,7 +271,10 @@ test('saving exam feedback sends the answers given so far for the exam part', ()
           const request = yield* HttpServerRequest.HttpServerRequest
           expect(yield* request.json.pipe(Effect.orDie)).toEqual(feedbackPayload)
 
-          return HttpServerResponse.jsonUnsafe(feedback)
+          return HttpServerResponse.jsonUnsafe({
+            ...feedback,
+            rewards: { badges: [], roundReward: null },
+          })
         }),
       ),
     ],
@@ -284,7 +287,7 @@ test('saving exam feedback sends the answers given so far for the exam part', ()
           }),
           httpClient,
         ),
-      ).toEqual(feedback)
+      ).toEqual({ ...feedback, rewards: { badges: [], roundReward: null } })
     },
   ))
 

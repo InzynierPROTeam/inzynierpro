@@ -1,3 +1,4 @@
+import { badgeRewards } from '@inzpro/domain/modules/learning-xp/badge'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
   Item,
@@ -30,6 +31,8 @@ type BricksRule = {
   bricks: string
   icon: LucideIcon
 }
+
+const badgeAmounts = Object.values(badgeRewards)
 
 const bricksRules: ReadonlyArray<BricksRule> = [
   {
@@ -64,15 +67,16 @@ const bricksRules: ReadonlyArray<BricksRule> = [
     icon: ClipboardCheck,
   },
   {
-    title: 'Ukończona runda nauki',
+    title: 'Przejście całego materiału',
     description: 'Gdy przejdziesz cały materiał pisemny lub ustny ścieżki',
     bricks: '1000',
     icon: Flag,
   },
   {
     title: 'Nowa odznaka',
-    description: 'Za każdą zdobytą odznakę',
-    bricks: '100',
+    description:
+      'Nagroda zależy od odznaki. Jej wysokość sprawdzisz w zakładce Odznaki i cegiełki.',
+    bricks: `${Math.min(...badgeAmounts)}–${Math.max(...badgeAmounts)}`,
     icon: Award,
   },
 ]

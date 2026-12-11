@@ -2,7 +2,7 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   type BadgeCode,
-  firstFinishedSessionBadge,
+  firstWrittenSessionBadge,
   firstPassedMockExamBadge,
 } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
@@ -51,7 +51,7 @@ const rankedLearners = [
       [34, 200],
       [41, 120],
     ],
-    badges: [firstFinishedSessionBadge, firstPassedMockExamBadge],
+    badges: [firstWrittenSessionBadge, firstPassedMockExamBadge],
   },
   {
     email: 'ranking-piotr@example.com',
@@ -66,7 +66,7 @@ const rankedLearners = [
       [12, 90],
       [33, 180],
     ],
-    badges: [firstFinishedSessionBadge],
+    badges: [firstWrittenSessionBadge],
   },
   {
     email: 'ranking-katarzyna@example.com',
@@ -81,7 +81,7 @@ const rankedLearners = [
       [15, 120],
       [36, 90],
     ],
-    badges: [firstFinishedSessionBadge],
+    badges: [firstWrittenSessionBadge],
   },
   {
     email: 'ranking-tomasz@example.com',
@@ -95,7 +95,7 @@ const rankedLearners = [
       [11, 100],
       [38, 60],
     ],
-    badges: [firstFinishedSessionBadge, firstPassedMockExamBadge],
+    badges: [firstWrittenSessionBadge, firstPassedMockExamBadge],
   },
   {
     email: 'ranking-magdalena@example.com',
@@ -109,7 +109,7 @@ const rankedLearners = [
       [31, 240],
       [45, 150],
     ],
-    badges: [firstFinishedSessionBadge],
+    badges: [firstWrittenSessionBadge],
   },
 ] as const
 

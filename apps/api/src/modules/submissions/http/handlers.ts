@@ -10,8 +10,15 @@ import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
 import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
 import { QuestionContentRevisionReaderLive } from '~api/modules/learning-content/infrastructure/question-content-revision.reader.postgres.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
+import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
+import {
+  failPreparationRead,
+  failPreparationWrite,
+  pathAccessDenied,
+} from '~api/modules/preparation/http/errors.js'
 import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
+import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { dismissExamFeedback } from '~api/modules/submissions/application/dismiss-exam-feedback.command.js'
 import { getExamFeedback } from '~api/modules/submissions/application/exam-feedback.query.js'
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
@@ -148,10 +155,18 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
             ),
           ),
         ),
-        Effect.map(toExamFeedbackDto),
+        Effect.map(({ feedback, rewards }) => ({
+          ...toExamFeedbackDto(feedback),
+          rewards: toLearningRewardsDto(rewards),
+        })),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           SubmissionsWriteError: failSubmissionsWrite,
+          PreparationWriteError: failPreparationWrite,
+          TransactionError: failTransaction,
+          XpWriteError: failXpWrite,
+          XpReadError: failXpRead,
+          NotificationsWriteError: failSubmissionsWrite,
           PathPermissionDenied: () => pathAccessDenied,
           ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
         }),
@@ -183,6 +198,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
 export const SubmissionsRequestServices = Layer.mergeAll(
   ExamCalendarReaderLive,
   PreparationReaderLive,
+  PreparationRepositoryLive,
   QuestionContentRevisionReaderLive,
   SubmissionsReaderLive,
   SubmissionsRepositoryLive,

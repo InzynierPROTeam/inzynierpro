@@ -2,7 +2,17 @@
 
 ## Scope
 
-The first release has Learning XP, a daily goal, a streak, basic badges and rankings for the week, the month, the exam session and all time. Contribution points and reputation come later as separate mechanisms. High XP never grants permission to approve material; prizes and sponsors come later.
+The first release has Learning XP, a daily goal, a streak, learning badges and rankings for the week, the month, the exam session and all time. Contribution points and reputation come later as separate mechanisms. High XP never grants permission to approve material; prizes and sponsors come later.
+
+## Learning badges
+
+The account earns each badge once. The catalog covers the first ended study and review sessions with an answer for each exam part, the first completed written and oral learning rounds, the first full mock exam pass, streaks of 7, 14, 30, 60, 100 and 200 qualifying days, and lifetime XP totals of 500, 1,000, 2,000, 5,000 and 10,000. Each badge has its own configured XP reward.
+
+Learners see the full catalog, earning criteria and reward amounts on their own profile. The public profile displays only earned badges. Every awarded badge creates an in-app notification. Newly earned streak and first-round badges get a full-screen celebration. When one action grants several rewards together with a celebrated badge, it presents them together. Other actions use toasts.
+
+Additional badges cover the first completed daily study plan, the first completed written topic, perfect written sessions and oral mini-quizzes, five full mock exam passes on a path, unpaused submitted passes, and perfect mock exams. A completed plan awards the badge once per account through the XP ledger.
+
+Separate exam feedback badges recognize completed surveys for each exam part after that exam.
 
 ## Ranking and profile privacy
 

@@ -1,9 +1,16 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import {
+  type BadgeCode,
+  fivePassedMockExamsBadge,
+  perfectMockExamBadge,
+  unpausedMockExamPassBadge,
+} from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
+import { submittedAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
@@ -141,7 +148,21 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
 
   const passedFullExam = isFullExam && passed
 
+  const badges: Array<BadgeCode> = []
+
   if (passedFullExam) {
+    if (result.incorrect === 0 && result.scored > 0) {
+      badges.push(perfectMockExamBadge)
+    }
+
+    if (result.pauseCount === 0 && ending.endReason === submittedAttempt) {
+      badges.push(unpausedMockExamPassBadge)
+    }
+
+    if (yield* mockExamReader.hasFivePassedAttempts(userId, pathId)) {
+      badges.push(fivePassedMockExamsBadge)
+    }
+
     yield* grantStreakBridges(userId, passedMockExamBridgeOf(ending.finishedAt))
   }
 
@@ -157,5 +178,6 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
       ...(passedFullExam ? [LearningAchievement.PassedMockExam()] : []),
       ...reachedStreakAchievements(streak),
     ],
+    badges,
   )
 })

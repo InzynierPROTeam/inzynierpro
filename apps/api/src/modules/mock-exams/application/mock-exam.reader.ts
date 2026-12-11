@@ -38,6 +38,10 @@ import type {
 export class MockExamReader extends Context.Service<
   MockExamReader,
   {
+    readonly hasFivePassedAttempts: (
+      userId: UserId,
+      pathId: QualificationPathId,
+    ) => Effect.Effect<boolean, MockExamReadError>
     readonly scoreAttempt: (
       userId: UserId,
       pathId: QualificationPathId,

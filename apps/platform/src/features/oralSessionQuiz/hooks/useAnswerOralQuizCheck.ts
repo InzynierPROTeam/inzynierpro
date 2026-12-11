@@ -41,7 +41,7 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
       const state: OralSessionQuizState = { quiz: result.quiz, availableFormats: [] }
 
       client.setQueryData(quiz.queryKey, state)
-      collectRewards(result)
+      collectRewards(result, true)
       client.setQueryData(checks.queryKey, current =>
         current === undefined
           ? current
