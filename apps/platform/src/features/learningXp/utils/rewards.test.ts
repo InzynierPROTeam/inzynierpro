@@ -17,7 +17,7 @@ test('a round reward and each new badge get their own toast', () => {
     { type: 'success', title: 'Cały materiał ustny za Tobą!', description: '+1000 cegiełek' },
     {
       type: 'success',
-      title: 'Nowa odznaka: Pierwsze przejście materiału ustnego',
+      title: 'Nowa odznaka: Materiał ustny za Tobą',
       description: '+100 cegiełek',
     },
     { type: 'success', title: 'Nowa odznaka: 1000 cegiełek', description: '+100 cegiełek' },

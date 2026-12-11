@@ -233,7 +233,7 @@ test.describe('on the small seeded path', () => {
 
     await answerQuestionsFrom(page, 1, roundQuestions)
 
-    const celebration = page.getByRole('dialog', { name: 'Pierwsze przejście materiału pisemnego' })
+    const celebration = page.getByRole('dialog', { name: 'Materiał pisemny za Tobą' })
     await expect(celebration).toBeVisible()
     await expect(celebration).toContainText('+500 cegiełek')
     await expect(celebration).toContainText('500 cegiełek')

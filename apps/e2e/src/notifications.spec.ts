@@ -23,14 +23,14 @@ test('a learner earns a badge, finds it in the notification bell and marks it re
   await page.getByRole('button', { name: 'Opcje sesji' }).click()
   await page.getByRole('menuitem', { name: 'Zakończ sesję' }).click()
 
-  await expect(page.getByText('Nowa odznaka: Pierwsza sesja pisemna')).toBeVisible()
+  await expect(page.getByText('Nowa odznaka: Start z pisemnym')).toBeVisible()
 
   await page.getByRole('button', { name: /^Powiadomienia, nieprzeczytane: [1-9]/ }).click()
 
   const notification = page
     .getByRole('list', { name: 'Lista powiadomień' })
     .getByRole('listitem')
-    .filter({ hasText: 'Pierwsza sesja pisemna' })
+    .filter({ hasText: 'Start z pisemnym' })
 
   await expect(notification).toContainText('Nowa odznaka')
   await notification.getByRole('button', { name: 'Oznacz jako przeczytane' }).click()
