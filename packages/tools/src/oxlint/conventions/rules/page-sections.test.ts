@@ -10,6 +10,10 @@ const error = { messageId: 'sections' }
 tester.run('conventions/page-sections', pageSectionsRule, {
   valid: [
     { filename, code: prefix + 'export const HomePage = () => <HeroSection />' },
+    ...['admin', 'backoffice'].map(app => ({
+      filename: `/repo/apps/${app}/src/features/home/HomePage.tsx`,
+      code: `import { HeroSection } from '~${app}/features/home/components/HeroSection'; export const HomePage = () => <HeroSection />`,
+    })),
     {
       filename,
       code: prefix + 'export function HomePage() { return <><HeroSection /><HeroSection /></> }',

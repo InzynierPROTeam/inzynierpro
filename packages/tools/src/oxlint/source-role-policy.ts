@@ -11,7 +11,7 @@ export const featureFolderRoles = [
   'test',
 ]
 
-export const platformFolderRoles = [
+export const frontendFolderRoles = [
   'components',
   'hooks',
   'utils',

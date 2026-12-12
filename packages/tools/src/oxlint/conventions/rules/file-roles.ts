@@ -8,11 +8,11 @@ import {
   contractFolderRoles,
   featureFileRoles,
   featureFolderRoles,
-  platformFolderRoles,
+  frontendFolderRoles,
   queryFileRoles,
   queryFolderRoles,
 } from '../../source-role-policy.ts'
-import { normalizedPath } from './path.ts'
+import { isFrontendSource, normalizedPath } from './path.ts'
 
 type SourceRoles = Record<string, ReadonlyArray<string>>
 
@@ -57,6 +57,10 @@ const frontendRole = (folder: string, filename: string) => {
 
   if (pageName.test(name)) {
     return false
+  }
+
+  if (folder === 'layout' && name === 'utils.ts') {
+    return true
   }
 
   if (folder === 'components' || folder === 'providers' || folder === 'layout') {
@@ -194,7 +198,7 @@ const expectedRole = (filename: string) => {
     return 'root *Page.tsx, role.ts or role/**, and nested components/, hooks/, lib/, providers/, styles/, assets/, test/; pages belong only at the feature root'
   }
 
-  const application = path.match(/\/apps\/(api|platform)\/src\/(.+)$/)
+  const application = path.match(/\/apps\/((?!e2e\/)[^/]+)\/src\/(.+)$/)
 
   if (application !== null) {
     const app = application[1]
@@ -205,7 +209,7 @@ const expectedRole = (filename: string) => {
     const folders =
       app === 'api'
         ? ['lib', 'middleware', 'migrations', 'modules', 'seed', 'test', 'worker']
-        : platformFolderRoles
+        : frontendFolderRoles
 
     const roots =
       app === 'api'
@@ -225,7 +229,7 @@ const expectedRole = (filename: string) => {
     }
 
     if (
-      app === 'platform' &&
+      app !== 'api' &&
       parts.length > 1 &&
       !['features', 'routes'].includes(folder) &&
       !frontendRole(folder, parts.at(-1) ?? '')
@@ -265,7 +269,7 @@ export const fileRolesRule = defineRule({
         normalizedPath(context.filename),
       )
 
-    const platformSource = /\/apps\/platform\/src\//.test(normalizedPath(context.filename))
+    const frontendSource = isFrontendSource(context.filename)
 
     return {
       Program(node) {
@@ -278,13 +282,13 @@ export const fileRolesRule = defineRule({
         }
       },
       FunctionDeclaration(node) {
-        if (platformSource && !featureRootPage && pageComponent.test(node.id?.name ?? '')) {
+        if (frontendSource && !featureRootPage && pageComponent.test(node.id?.name ?? '')) {
           context.report({ node, messageId: 'page' })
         }
       },
       VariableDeclarator(node) {
         if (
-          platformSource &&
+          frontendSource &&
           !featureRootPage &&
           node.id.type === 'Identifier' &&
           pageComponent.test(node.id.name) &&

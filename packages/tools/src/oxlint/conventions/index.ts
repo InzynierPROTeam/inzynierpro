@@ -30,6 +30,7 @@ import { queryKeysRule } from './rules/query-keys.ts'
 import { requestSchemasRule } from './rules/request-schemas.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
+import { translatedTextRule } from './rules/translated-text.ts'
 
 const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
@@ -64,6 +65,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'flat-sql-selects': flatSqlSelectsRule,
     'service-variable-names': serviceVariableNamesRule,
     'named-event-handlers': namedEventHandlersRule,
+    'translated-text': translatedTextRule,
   },
 })
 

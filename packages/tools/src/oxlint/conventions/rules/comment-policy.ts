@@ -1,6 +1,6 @@
 import { defineRule } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { isFrontendSource, normalizedPath } from './path.ts'
 
 const markedException = /^(EXTERNAL|CONTRACT|SAFETY|TODO(?:\(#\d+\))?|TESTID):\s*\S/
 
@@ -26,7 +26,7 @@ export const commentPolicyRule = defineRule({
 
     if (
       filename.includes('/vendor/') ||
-      filename.endsWith('/apps/platform/src/routeTree.gen.ts') ||
+      (isFrontendSource(filename) && filename.endsWith('/src/routeTree.gen.ts')) ||
       filename.endsWith('/apps/platform/src/types/icons.ts')
     ) {
       return {}
