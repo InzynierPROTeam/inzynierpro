@@ -2,10 +2,10 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { ArrowRightLeft, Unlink } from 'lucide-react'
 import { useState } from 'react'
+import { ActionMenu } from '~admin/components/ActionMenu'
 import { m } from '~admin/paraglide/messages.js'
 
 import { ActionModal } from './ActionDialog'
-import { ActionMenu } from './ActionMenu'
 import { DetachForm } from './DetachForm'
 import { MoveForm } from './TransferForm'
 

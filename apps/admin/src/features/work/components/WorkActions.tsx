@@ -3,12 +3,12 @@ import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { Match } from 'effect'
 import { CircleCheck, Merge, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
+import { ActionMenu } from '~admin/components/ActionMenu'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
 import { label, showWorkProgress } from '../utils'
 import { ActionModal } from './ActionDialog'
-import { ActionMenu } from './ActionMenu'
 import { CloseForm } from './CloseForm'
 import { MergeForm } from './TransferForm'
 

@@ -5,12 +5,12 @@ import { Button } from '@inzpro/ui/components/button'
 import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { EyeOff } from 'lucide-react'
 import { useState } from 'react'
+import { ActionMenu } from '~admin/components/ActionMenu'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useRedactField } from '../hooks/useRedactField'
 import { showWorkProgress, detailRoute } from '../utils'
 import { ActionModal } from './ActionDialog'
-import { ActionMenu } from './ActionMenu'
 
 type PrivateTextProps = {
   sourceId: Uuid
