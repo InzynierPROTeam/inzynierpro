@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 
 const startTracking = async (initialEntries = ['/pisemny']) => {
-  const navigation = await import('./back-navigation')
+  const navigation = await import('./back-navigation.js')
   const history = createMemoryHistory({ initialEntries })
   navigation.trackBackNavigation(history)
 
@@ -90,7 +90,7 @@ it('survives a reload of the tab', async () => {
   const entry = first.history.location
 
   vi.resetModules()
-  const navigation = await import('./back-navigation')
+  const navigation = await import('./back-navigation.js')
   navigation.trackBackNavigation(createMemoryHistory())
 
   expect(navigation.getBackOrigin(entry)?.href).toBe('/pisemny')
