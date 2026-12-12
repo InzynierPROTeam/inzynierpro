@@ -25,9 +25,68 @@ import { ThemeProvider } from '@inzpro/ui/providers/theme-provider'
 
 The permitted workspace directions are defined in [policy.ts](../tools/src/oxlint/architecture-policy.ts). Follow the [architecture guide](../../docs/architecture.md) for imports, wildcard exports, test exceptions and verification.
 
+## Data table
+
+`components/data-table/*` is a table for server-paginated lists on headless TanStack Table, composed from parts that share one table instance. A page creates the instance with `useDataTable`, keeps its state (usually in route search params) and puts in only the parts it needs. Nothing in it knows about routers, APIs or translations; every label comes in through `labels`.
+
+```tsx
+const table = useDataTable({
+  columns,
+  rows: query.data?.data,
+  total: query.data?.meta.total,
+  getRowId,
+  sorting,
+  onSortingChange,
+  pagination,
+  onPaginationChange,
+  hiddenColumns,
+  onHiddenColumnsChange,
+})
+
+return (
+  <DataTable
+    table={table}
+    labels={labels}
+  >
+    <DataTableToolbar>
+      <DataTableSearch
+        value={search}
+        onValueChange={changeSearch}
+      />
+      <DataTableViewOptions />
+    </DataTableToolbar>
+    <DataTableContent>
+      <DataTableRows />
+    </DataTableContent>
+    <DataTablePagination>
+      <DataTableTotal />
+      <DataTablePageSize options={pageSizeOptions} />
+      <DataTablePageJump />
+      <DataTablePageButtons />
+    </DataTablePagination>
+  </DataTable>
+)
+```
+
+- **Body.** `DataTableContent` renders the headings; the page gives it `DataTableRows`, `DataTableLoading`, `DataTableError` or `DataTableEmpty`.
+- **Columns.** Build them with `createDataTableColumnHelper`. A column's `header` string also names it in `DataTableViewOptions`; `enableHiding: false` leaves it out and `enableSorting: false` drops the sort button. Sorting never reorders rows: the server does.
+- **State.** A page owns it. Selection is the exception: the table keeps it unless the page passes `selection`.
+- **Columns once.** Define them at module level or in `useState`; new cell functions remount their cells.
+- **Selection and row actions** are ordinary display columns built from `DataTableSelectAll`, `DataTableSelectRow`, `DataTableActionsHeader` and `DataTableActions`. `DataTableSelectedCount` shows how many rows are selected.
+- **Cells.** `cells` also has `DataTableDateCell`, `DataTableBooleanCell` and `DataTableTextCell`.
+- **Extending.** Column pinning, resizing and per-column filters are TanStack Table features: register them in `columns.ts` and add their state to `useDataTable` and their controls as new parts.
+
+## Sidebar
+
+`components/sidebar` is the shadcn off-canvas sidebar, trimmed to the parts in use. It remembers whether it is open in a cookie, toggles with Cmd/Ctrl+B and becomes a drawer below 768 px. The application passes its labels.
+
 ## Rich text
 
 `components/rich-text` renders [rich content](../../docs/rich-content.md) with the shared Typeset styles from `src/styles/typeset.css`. Callers pass the content and its asset addresses from the API response. `size` picks a typeset preset (`default` is `typeset-docs`, `compact` is `typeset-compact`) defined beside it in `globals.css`.
+
+## Back link
+
+`components/back-link` links to the page the user came from and names it by that route's `staticData.backLabel`, or follows `fallback`. It declares that route option. The application passes `fallbackLabel` and tracks origins with `@inzpro/react-utils/back-navigation`; see [frontend.md](../../docs/frontend.md#back-navigation).
 
 ## Suspense queries
 

@@ -4,11 +4,19 @@
 
 Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, backend responsibilities, collection contracts, dates and public onboarding; pass those standards to implementers.
 
+### Frontend applications
+
+Before changing any application under `apps/` that renders UI (`platform`, `admin` and later ones), read [docs/frontend.md](docs/frontend.md). Its rules and the frontend sections of [CODING_STANDARDS.md](CODING_STANDARDS.md) apply to all of them.
+
+### UI components
+
+Before adding or reshaping a reusable React component, follow [vercel-composition-patterns](.agents/skills/vercel-composition-patterns/SKILL.md): compound parts sharing context, with variants expressed as composition.
+
 ### Review workflow
 
 Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. While iterating, check only the touched workspace (`pnpm exec turbo type-check --filter=<package>`, `pnpm exec turbo test --filter=<package> -- <path>`; turbo rebuilds the packages it depends on first); `pnpm check` is the final gate before handing back completed code changes.
 
-After changing how a page looks, open it in the browser preview on the running dev server (`http://localhost:8001`), check it at 375 px and at desktop width, and close the tab before handing back.
+After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back.
 
 Before handing back code changes, use [no-comments](.agents/skills/no-comments/SKILL.md) for an independent review of comments in the change, including staged, unstaged and new files. Address verified findings before handoff.
 

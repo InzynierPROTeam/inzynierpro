@@ -20,7 +20,9 @@ The permitted workspace directions are defined in [policy.ts](../tools/src/oxlin
 
 Public vocabulary is grouped by qualification-paths, exam-calendar, preparation and learning-content. The common date-time module separates `UtcIsoDateTime` (a canonical UTC ISO string for public DTOs) from `DateTimeUtc` (an Effect UTC codec for private backend models and SQL boundaries). Public schemas retain ISO/null without runtime transformations; each API module's `http/mappers.ts` maps rich dates and Option to DTOs. Catalogue IDs are concretely branded; goal versions and question counts also have dedicated brands.
 
-`common/pagination` holds the page vocabulary: `PageLimit`, `PageNumber`, the opaque `Cursor` and the default and maximum limits. Pagination parameters and `data`/`meta` envelopes are contracts in `@inzpro/api-contracts/utils/pagination`; cursor encoding and keyset paging are backend mechanics in `apps/api/src/lib/cursor-pagination.ts`.
+`common/role` holds the account roles (`user`, `staff`, `admin`) and `common/permission` the permissions a `staff` account can hold, with `hasPermission`; what only the team module needs, such as the access history items, stays in `modules/staff`.
+
+`common/pagination` holds the page vocabulary: `PageLimit`, `PageNumber`, the opaque `Cursor` the default and maximum limits and the page sizes a table offers. Pagination parameters and `data`/`meta` envelopes are contracts in `@inzpro/api-contracts/utils/pagination`; cursor encoding and keyset paging are backend mechanics in `apps/api/src/lib/cursor-pagination.ts`.
 
 Catalogue codes are closed literal schemas built from named constants and readonly arrays. Adding a specialization, kind or scope requires updating those constants and the exhaustive client icon mappings.
 

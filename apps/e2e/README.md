@@ -1,6 +1,6 @@
 # @inzpro/e2e
 
-Browser tests of critical user flows across the platform and the API.
+Browser tests of critical user flows across the platform, the admin panel and the API.
 
 **Runtime:** Playwright (Chromium) on Node.js. Not a dependency of any application.
 
@@ -13,7 +13,8 @@ pnpm test:e2e
 The command starts throwaway PostgreSQL and Redis, migrates them, then Playwright starts:
 
 - the API from `apps/api/src/test/e2e-server.ts` on port 4100: production HTTP composition, the technical catalogue, the catalogue test date, and sent e-mails appended to `.outbox/emails.jsonl`;
-- a production build of the platform served by `vite preview` in the Cloudflare runtime on port 8101.
+- a production build of the platform served by `vite preview` in the Cloudflare runtime on port 8101;
+- a production build of the admin panel served by `vite preview` on port 8102.
 
 CI runs two workers on one runner; unique accounts and client addresses isolate the tests. A retry records diagnostics but a flaky pass still fails CI.
 
@@ -21,8 +22,10 @@ The ports differ from local development, so the suite runs beside `pnpm dev`. Af
 
 ## Writing tests
 
-- Add platform specs under `src/platform/<area>/`. The current areas are `account`, `written`, `oral`, `mock-exams`, `sources`, `chamber`, `submissions`, `motivation`, and `path`. Playwright runs them in the `platform` project. Future admin specs will live under `src/admin/<area>/` in a separate project.
-- Add platform fixtures under `src/fixtures/platform/` and application-independent fixture code under `src/fixtures/shared/`.
+- Add platform specs under `src/platform/<area>/`. The current areas are `account`, `written`, `oral`, `mock-exams`, `sources`, `chamber`, `submissions`, `motivation`, and `path`. Playwright runs them in the `platform` project.
+- Add admin specs under `src/admin/<area>/`; they run in the `admin` project. The current areas are `access` and `team`.
+- Add application fixtures under `src/fixtures/platform/` or `src/fixtures/admin/`, and application-independent fixture code under `src/fixtures/shared/`.
+- In admin specs, `createStaffAccount(role, ...permissions)` signs an account in and gives it that role and those permissions, and `shareSession(page, jar, adminUrl)` opens the panel with that session.
 - Place reusable helpers (for example, outbox reads, live-region locators and poster downloads) in `src/support/`. Specs import fixtures and helpers without importing other specs.
 - Start from the `visitor`, `signedIn` or `onboarded` fixtures. `test.use({ accessScope: 'written' })` changes the exam parts of the `onboarded` path, and `test.use({ pathConfiguration: smallPathConfiguration })` onboards to the small second path, whose learning round takes three answers and which has no mock exam blueprint. The default path has eight written questions per category and the seeded mock exam.
 - Each test is its own client address and its own account, so tests run in parallel.
