@@ -74,3 +74,5 @@ apps/e2e/playwright-report/
 .alchemy/
 .env.staging
 .env.prod
+
+apps/admin/project.inlang/cache/

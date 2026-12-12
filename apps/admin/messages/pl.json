@@ -1,0 +1,185 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app": {
+    "title": "Panel redakcyjny",
+    "description": "Wewnętrzny panel zespołu redakcyjnego InżynierPRO."
+  },
+  "common": {
+    "tryAgain": "Spróbuj ponownie",
+    "goBack": "Wstecz",
+    "goHome": "Strona startowa",
+    "close": "Zamknij",
+    "closeMessage": "Zamknij komunikat",
+    "loading": "Wczytywanie…",
+    "signOut": "Wyloguj się",
+    "cancel": "Anuluj"
+  },
+  "language": {
+    "label": "Język",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "theme": {
+    "toggle": "Przełącz motyw"
+  },
+  "noData": {
+    "title": "Nic tu jeszcze nie ma",
+    "description": "Ta sekcja nie zawiera jeszcze żadnych danych."
+  },
+  "errors": {
+    "title": "Coś poszło nie tak",
+    "description": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.",
+    "notFoundTitle": "Nie znaleziono strony",
+    "notFoundDescription": "Strona, której szukasz, nie istnieje lub została przeniesiona."
+  },
+  "signIn": {
+    "title": "Zaloguj się do panelu",
+    "description": "Panel jest przeznaczony dla zespołu redakcyjnego.",
+    "google": "Kontynuuj z Google",
+    "or": "lub",
+    "email": "E-mail",
+    "emailPlaceholder": "jan.kowalski@gmail.com",
+    "invalidEmail": "Wpisz poprawny adres e-mail.",
+    "submit": "Wyślij kod",
+    "codeSent": "Kod został wysłany. Sprawdź swoją skrzynkę pocztową.",
+    "sendingCode": "Wysyłanie kodu weryfikacyjnego…",
+    "googleFailed": "Nie udało się zalogować przez Google."
+  },
+  "verifyCode": {
+    "title": "Wprowadź kod",
+    "description": "Wpisz kod wysłany na adres {email}.",
+    "code": "Kod weryfikacyjny",
+    "codeRequired": "Wpisz kod weryfikacyjny.",
+    "submit": "Zaloguj się",
+    "verifying": "Weryfikacja kodu…",
+    "signedIn": "Zalogowano pomyślnie.",
+    "notReceived": "Kod nie dotarł? Sprawdź folder spam albo poproś o nowy.",
+    "resend": "Wyślij ponownie"
+  },
+  "noAccess": {
+    "title": "Brak dostępu",
+    "description": "Konto {email} nie ma dostępu do panelu. Poproś osobę zarządzającą zespołem o jego nadanie.",
+    "checkAgain": "Sprawdź ponownie"
+  },
+  "nav": {
+    "label": "Nawigacja",
+    "start": "Start",
+    "team": "Zespół",
+    "toggle": "Zwiń lub rozwiń menu"
+  },
+  "start": {
+    "greeting": "Cześć, {name}!",
+    "greetingWithoutName": "Cześć!",
+    "role": "Twoja rola: {role}",
+    "yourPermissions": "Twoje uprawnienia"
+  },
+  "table": {
+    "columns": "Kolumny",
+    "loading": "Wczytywanie danych",
+    "error": "Nie udało się wczytać danych.",
+    "rowActions": "Akcje",
+    "selectAllRows": "Zaznacz wszystkie wiersze",
+    "selectRow": "Zaznacz wiersz",
+    "yes": "Tak",
+    "no": "Nie",
+    "rowsPerPage": "Wierszy na stronie",
+    "page": "Strona",
+    "ofPages": "z {pageCount}",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "selected": "Zaznaczono: {count}"
+  },
+  "team": {
+    "title": "Zespół",
+    "description": "Osoby z dostępem do panelu, ich role i uprawnienia.",
+    "search": "Szukaj po nazwie lub e-mailu",
+    "empty": "Nie znaleziono nikogo.",
+    "total": [
+      {
+        "declarations": [
+          "input count",
+          "local countPlural = count: plural",
+          "local formattedCount = count: number"
+        ],
+        "selectors": ["countPlural"],
+        "match": {
+          "countPlural=one": "{formattedCount} osoba",
+          "countPlural=few": "{formattedCount} osoby",
+          "countPlural=many": "{formattedCount} osób",
+          "countPlural=*": "{formattedCount} osoby"
+        }
+      }
+    ],
+    "name": "Nazwa",
+    "email": "E-mail",
+    "role": "Rola",
+    "permissions": "Uprawnienia",
+    "allPermissions": "Wszystkie uprawnienia",
+    "noPermissions": "Brak uprawnień",
+    "unnamed": "Bez nazwy",
+    "actionsOf": "Akcje: {name}",
+    "add": "Dodaj osobę",
+    "addDescription": "Daj dostęp do panelu osobie, która ma już konto na platformie.",
+    "added": "Dodano do zespołu.",
+    "adminHasAll": "Administrator ma wszystkie uprawnienia.",
+    "editAccess": "Zmień dostęp",
+    "save": "Zapisz",
+    "saved": "Zapisano dostęp.",
+    "remove": "Usuń z zespołu",
+    "removeTitle": "Usunąć z zespołu?",
+    "removeDescription": "{name} straci dostęp do panelu. Historia zmian zostanie zachowana.",
+    "removeConfirm": "Usuń",
+    "removed": "Usunięto z zespołu.",
+    "noAccess": "Ta osoba nie ma już dostępu do panelu. Możesz ją ponownie dodać z listy zespołu.",
+    "adding": "Dodawanie…",
+    "saving": "Zapisywanie…",
+    "removing": "Usuwanie…",
+    "memberTitle": "Członek zespołu",
+    "addFailed": "Nie udało się dodać osoby. Spróbuj ponownie.",
+    "saveFailed": "Nie udało się zapisać dostępu. Spróbuj ponownie.",
+    "removeFailed": "Nie udało się usunąć z zespołu. Spróbuj ponownie.",
+    "accountNotFound": "Nie ma konta z tym adresem. Ta osoba musi się najpierw zalogować na platformie.",
+    "memberExists": "Ta osoba jest już w zespole.",
+    "memberNotFound": "Tej osoby nie ma w zespole.",
+    "lastAdmin": "Musi zostać co najmniej jeden administrator. Najpierw nadaj tę rolę innej osobie.",
+    "adminRoleRequired": "Tylko administrator może zmienić rolę administratora."
+  },
+  "roles": {
+    "staff": "Pracownik",
+    "admin": "Administrator",
+    "user": "Brak dostępu"
+  },
+  "permissions": {
+    "teamManage": "Zarządzanie zespołem"
+  },
+  "accessHistory": {
+    "title": "Historia dostępu",
+    "empty": "Brak zmian.",
+    "total": [
+      {
+        "declarations": [
+          "input count",
+          "local countPlural = count: plural",
+          "local formattedCount = count: number"
+        ],
+        "selectors": ["countPlural"],
+        "match": {
+          "countPlural=one": "{formattedCount} zmiana",
+          "countPlural=few": "{formattedCount} zmiany",
+          "countPlural=many": "{formattedCount} zmian",
+          "countPlural=*": "{formattedCount} zmiany"
+        }
+      }
+    ],
+    "date": "Data",
+    "change": "Zmiana",
+    "item": "Rola lub uprawnienie",
+    "actor": "Kto",
+    "roleItem": "Rola: {role}",
+    "added": "Nadano",
+    "removed": "Odebrano",
+    "bootstrap": "Konfiguracja początkowa",
+    "seed": "Dane testowe",
+    "deleted": "Usunięta osoba"
+  }
+}

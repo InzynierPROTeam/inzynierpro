@@ -1,8 +1,8 @@
 import type { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
-import type { CookieJar } from '@inzpro/testing/cookie-jar'
 import { test as base, expect, type Page } from '@playwright/test'
 import { apiUrl, businessTime, platformUrl } from '~e2e/environment'
-import { signInThroughApi, uniqueAddress, uniqueEmail } from '~e2e/fixtures/shared/auth'
+import { signInThroughApi, uniqueEmail } from '~e2e/fixtures/shared/auth'
+import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
 
 export const technicalConfiguration = {
   specializationId: '60000000-0000-4000-8000-000000000001',
@@ -41,11 +41,6 @@ const declineOptionalCookies = (page: Page) =>
     },
   ])
 
-const shareSession = (page: Page, jar: CookieJar) =>
-  page
-    .context()
-    .addCookies([...jar.cookies].map(([name, value]) => ({ name, value, url: platformUrl })))
-
 export const test = base.extend<{
   pathConfiguration: typeof CompleteOnboardingPayload.Encoded
   accessScope: typeof CompleteOnboardingPayload.Encoded.accessScope
@@ -58,13 +53,7 @@ export const test = base.extend<{
   accessScope: ['both', { option: true }],
   emailDomain: ['example.com', { option: true }],
   visitor: async ({ page }, use) => {
-    const address = uniqueAddress()
-
-    await page
-      .context()
-      .route(`${apiUrl}/**`, route =>
-        route.continue({ headers: { ...route.request().headers(), 'x-forwarded-for': address } }),
-      )
+    await useOwnClientAddress(page)
     await page.clock.setFixedTime(businessTime)
     await declineOptionalCookies(page)
     await use(page)
@@ -72,7 +61,7 @@ export const test = base.extend<{
   signedIn: async ({ visitor }, use) => {
     const email = uniqueEmail('signed-in')
 
-    await shareSession(visitor, await signInThroughApi(email, platformUrl))
+    await shareSession(visitor, await signInThroughApi(email, platformUrl), platformUrl)
     await use({ page: visitor, account: { email } })
   },
   onboarded: async ({ visitor, pathConfiguration, accessScope, emailDomain }, use) => {
@@ -87,7 +76,7 @@ export const test = base.extend<{
 
     expect(response.ok).toBe(true)
 
-    await shareSession(visitor, jar)
+    await shareSession(visitor, jar, platformUrl)
     await use({ page: visitor, account: { email } })
   },
 })

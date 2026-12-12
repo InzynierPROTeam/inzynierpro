@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import { Duration } from 'effect'
 
-import { apiUrl, outboxPath, platformUrl } from './src/environment'
+import { adminUrl, apiUrl, outboxPath, platformUrl } from './src/environment'
 
 const isCI = process.env.CI !== undefined
 
@@ -13,6 +13,15 @@ const platformEnv = {
   VITE_GOOGLE_TAG_MANAGER_ID: '',
   VITE_META_PIXEL_ID: '',
 }
+
+const adminEnv = {
+  PORT: new URL(adminUrl).port,
+  VITE_API_URL: apiUrl,
+  VITE_APP_BASE_URL: adminUrl,
+}
+
+const builtPreview = (workspace: string, port: string) =>
+  `turbo build --filter=${workspace}^... && pnpm --filter ${workspace} exec vite build && pnpm --filter ${workspace} exec vite preview --port ${port} --strictPort`
 
 export default defineConfig({
   testMatch: '**/*.spec.ts',
@@ -34,6 +43,11 @@ export default defineConfig({
       testDir: './src/platform',
       use: { ...devices['Desktop Chrome'], baseURL: platformUrl },
     },
+    {
+      name: 'admin',
+      testDir: './src/admin',
+      use: { ...devices['Desktop Chrome'], baseURL: adminUrl },
+    },
   ],
   webServer: [
     {
@@ -42,7 +56,7 @@ export default defineConfig({
       env: {
         PORT: new URL(apiUrl).port,
         BETTER_AUTH_URL: apiUrl,
-        TRUSTED_ORIGINS: platformUrl,
+        TRUSTED_ORIGINS: `${platformUrl},${adminUrl}`,
         TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for',
         E2E_OUTBOX: outboxPath,
       },
@@ -52,12 +66,18 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command:
-        'turbo build --filter=@inzpro/platform^... && pnpm --filter @inzpro/platform exec vite build && pnpm --filter @inzpro/platform exec vite preview --port ' +
-        platformEnv.PORT +
-        ' --strictPort',
+      command: builtPreview('@inzpro/platform', platformEnv.PORT),
       url: platformUrl,
       env: platformEnv,
+      reuseExistingServer: false,
+      timeout: Duration.toMillis(Duration.minutes(5)),
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      command: builtPreview('@inzpro/admin', adminEnv.PORT),
+      url: adminUrl,
+      env: adminEnv,
       reuseExistingServer: false,
       timeout: Duration.toMillis(Duration.minutes(5)),
       stdout: 'ignore',

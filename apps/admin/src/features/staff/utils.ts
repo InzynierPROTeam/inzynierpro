@@ -1,0 +1,18 @@
+import { teamManagePermission, type Permission } from '@inzpro/domain/common/permission'
+import { adminRole, staffRole, userRole, type UserRole } from '@inzpro/domain/common/role'
+import { getRouteApi } from '@tanstack/react-router'
+import { m } from '~admin/paraglide/messages.js'
+
+export const staffRouteApi = getRouteApi('/_authenticated/_staff')
+
+export const noAccessRouteApi = getRouteApi('/_authenticated/no-access')
+
+export const roleNames = {
+  [userRole]: m['roles.user'],
+  [staffRole]: m['roles.staff'],
+  [adminRole]: m['roles.admin'],
+} satisfies Record<UserRole, () => string>
+
+export const permissionNames = {
+  [teamManagePermission]: m['permissions.teamManage'],
+} satisfies Record<Permission, () => string>

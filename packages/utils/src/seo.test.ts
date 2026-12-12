@@ -13,6 +13,13 @@ describe('shared display helpers', () => {
     expect(seo()).toContainEqual({ name: 'og:site_name', content: 'Site' })
   })
 
+  it('lets a private application keep its pages out of search engines', () => {
+    const seo = seoFactory({ robots: 'noindex, nofollow' })
+
+    expect(seo({ title: 'Home' })).toContainEqual({ name: 'robots', content: 'noindex, nofollow' })
+    expect(seoFactory({})()).toContainEqual({ name: 'robots', content: 'index, follow' })
+  })
+
   it('normalizes canonical URLs without search or fragment state', () => {
     expect(getCanonicalHref('/example/?ref=test#section', 'https://example.com')).toBe(
       'https://example.com/example/',
