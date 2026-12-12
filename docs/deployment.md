@@ -60,7 +60,7 @@ In a project of its own per environment:
    - Keep one replica, so a single process migrates. Do not override `RELEASE_SHA` in Dokploy: it is baked into the image and identifies the running code. Never cache `/api/v1/health-check` at the proxy; preserve its `x-release-sha` response header.
    - Enable auto deploy and copy the webhook URL.
 4. **Application `worker`**: image `<WORKER_IMAGE>:latest`, registry credentials of the worker image's account with its read-only token, no domain.
-   - Environment: `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL` and the optional `OTEL_*` variables only.
+   - Environment: `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `FILE_STORAGE_*` variables of the `api` application and the optional `OTEL_*` variables only.
    - Swarm settings: the same update config. The worker has no HTTP health check, so the two-minute `Monitor` window is what catches a failed start. Two workers may overlap briefly during an update; jobs are safe with several workers ([background-jobs.md](background-jobs.md)).
    - Enable auto deploy and copy the webhook URL.
 5. In each Docker Hub repository, add a webhook with the matching application's URL. Dokploy deploys only when the pushed tag matches the configured one (`latest`), so the SHA tags do not trigger a second deployment; check this on staging.

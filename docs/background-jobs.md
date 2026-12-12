@@ -27,6 +27,7 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 - `account-cleanups` (`account-deletion`): removes a deleted account's private data and then the account itself ([architecture.md](architecture.md#api-modules)). The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
 - `material-update-runs` (`material-updates`): collects each path's MaterialUpdate and notifies its learners once a day. The worker offers the day's run every hour with the job ID `material-update-run-<Warsaw date>`, delayed until 06:00 Europe/Warsaw, so restarts and several workers offer it once.
 
+- `content-upload-purges` (`learning-content`): removes image uploads older than 24 hours ([rich-content.md](rich-content.md#image-upload)): the staged file, the file of an upload that never became an asset and the upload entry. The worker offers the purge every hour with the job ID `content-upload-purge-<hour since the epoch>`, and running it again changes nothing.
 - `work-redactions` (`work-items`): each redaction schedules deletion of its original after 30 days. The job carries only the redaction ID. Restoring before expiry makes delivery a no-op.
 
 ## Adding a queue
@@ -41,7 +42,7 @@ Backlog reports, the gauge and `worker:status` cover every queue in the table, s
 
 ## Running locally
 
-With development services up and migrations applied:
+With development services up and migrations applied (the worker also needs the `FILE_STORAGE_*` variables, to purge uploads):
 
 ```sh
 pnpm --filter @inzpro/api dev:worker
@@ -55,7 +56,7 @@ pnpm --filter @inzpro/api worker:status
 
 ## Deployment
 
-The image builds both processes from `apps/api/Dockerfile`: the default target runs migrations and the API, and `--target worker` runs `node dist/worker/main.js` without an HTTP health check. The worker needs only `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL` and the optional `OTEL_*` variables. `worker:status` runs in the worker image as `node dist/worker/status.js`.
+The image builds both processes from `apps/api/Dockerfile`: the default target runs migrations and the API, and `--target worker` runs `node dist/worker/main.js` without an HTTP health check. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `FILE_STORAGE_*` variables of the API and the optional `OTEL_*` variables. `worker:status` runs in the worker image as `node dist/worker/status.js`.
 
 ## Diagnosis
 

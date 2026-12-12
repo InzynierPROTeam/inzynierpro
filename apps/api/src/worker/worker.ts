@@ -13,6 +13,14 @@ import { AccountDeletionRepositoryLive } from '~api/modules/account-deletion/inf
 import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
 import { recordJobBacklog } from '~api/modules/background-jobs/application/job-backlog.service.js'
 import { BackgroundJobsReaderLive } from '~api/modules/background-jobs/infrastructure/background-jobs.reader.postgres.js'
+import {
+  ContentUploadPurgeQueueLive,
+  processContentUploadPurges,
+  scheduleContentUploadPurges,
+} from '~api/modules/learning-content/application/content-upload-purge.job.js'
+import { ContentUploadReaderLive } from '~api/modules/learning-content/infrastructure/content-upload.reader.postgres.js'
+import { ContentUploadRepositoryLive } from '~api/modules/learning-content/infrastructure/content-upload.repository.postgres.js'
+import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
 import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
@@ -78,6 +86,9 @@ export const BackgroundJobsLive = Layer.unwrap(
       StaffRepositoryLive,
       RedactionRepositoryLive,
       PurgeQueueLive,
+      ContentUploadPurgeQueueLive,
+      ContentUploadReaderLive,
+      ContentUploadRepositoryLive,
     ).pipe(
       Layer.provideMerge(jobQueueStoreLayer()),
       Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
@@ -106,12 +117,15 @@ export const WorkerLive = Layer.effectDiscard(
     yield* Effect.forkScoped(processMaterialUpdateRuns)
     yield* Effect.forkScoped(processAccountCleanups)
     yield* Effect.forkScoped(processRedactions)
+    yield* Effect.forkScoped(scheduleContentUploadPurges)
+    yield* Effect.forkScoped(processContentUploadPurges)
 
     yield* Effect.logInfo('Worker started')
     yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))
   }),
 ).pipe(
   Layer.provideMerge(CleanupLive),
+  Layer.provide(fileStorageS3LayerFromConfig),
   Layer.provideMerge(QueueReadinessLive),
   Layer.provideMerge(BackgroundJobsLive),
 )
