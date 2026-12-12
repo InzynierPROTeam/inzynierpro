@@ -92,21 +92,28 @@ const render = async (component: () => React.ReactNode, viewerRole: TeamRole = s
   )
 }
 
-const buttons = (name: string) =>
-  [...document.body.querySelectorAll('button')].filter(
-    button => button.textContent?.trim() === name,
-  )
-
 const click = async (element: Element | null | undefined) => {
   expect(element).toBeTruthy()
   await act(async () => element?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+}
+
+const menuItems = (name: string) =>
+  [...document.body.querySelectorAll('[role="menuitem"]')].filter(
+    item => item.textContent?.trim() === name,
+  )
+
+const menuTrigger = () => document.body.querySelector('button[aria-label="Akcje: Anna Nowak"]')
+
+const openEditAccess = async () => {
+  await click(menuTrigger())
+  await click(menuItems('Zmień dostęp')[0])
 }
 
 const dialog = () => document.body.querySelector('[role="dialog"]')
 
 const openEditDialog = async (viewerRole: TeamRole) => {
   await render(() => <TeamMemberProfile member={member({ role: staffRole })} />, viewerRole)
-  await click(buttons('Zmień dostęp')[0])
+  await openEditAccess()
 }
 
 const radio = (label: string) =>
@@ -120,8 +127,16 @@ test.each<{ viewer: TeamRole; target: UserRole; changes: number }>([
 ])('$viewer is offered changes to $target: $changes', async ({ viewer, target, changes }) => {
   await render(() => <TeamMemberProfile member={member({ role: target })} />, viewer)
 
-  expect(buttons('Zmień dostęp')).toHaveLength(changes)
-  expect(buttons('Usuń z zespołu')).toHaveLength(changes)
+  if (changes === 0) {
+    expect(menuTrigger()).toBeNull()
+
+    return
+  }
+
+  await click(menuTrigger())
+
+  expect(menuItems('Zmień dostęp')).toHaveLength(changes)
+  expect(menuItems('Usuń z zespołu')).toHaveLength(changes)
 })
 
 test('a person who lost access is described as such', async () => {
@@ -135,7 +150,7 @@ test('the change dialog starts from the permissions the member has', async () =>
     <TeamMemberProfile member={member({ role: staffRole, permissions: [teamManagePermission] })} />
   ))
 
-  await click(buttons('Zmień dostęp')[0])
+  await openEditAccess()
 
   expect(dialog()?.querySelector('[role="checkbox"][aria-checked="true"]')).toBeTruthy()
 })

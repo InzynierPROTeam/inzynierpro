@@ -25,6 +25,9 @@ export const teamMemberRouteApi = getRouteApi('/_authenticated/_staff/team/$user
 export const memberName = (member: { readonly name: string }) =>
   member.name === '' ? m['team.unnamed']() : member.name
 
+export const memberActionsLabel = (member: { readonly name: string }) =>
+  m['team.actionsOf']({ name: memberName(member) })
+
 export const canChangeMember = (viewer: UserAccess, member: TeamMember) =>
   isTeamRole(member.role) && (isAdmin(viewer) || !isAdmin(member))
 

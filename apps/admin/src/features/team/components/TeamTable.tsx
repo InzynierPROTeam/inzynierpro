@@ -22,7 +22,7 @@ import { formatHiddenColumns, parseHiddenColumns } from '~admin/utils/hidden-col
 
 import { memberName, pageSearch, teamRequest, teamRouteApi } from '../utils'
 import type { TeamSearch } from '../validation'
-import { TeamMemberMenu } from './TeamMemberMenu'
+import { TeamMemberRowMenu } from './TeamMemberRowMenu'
 import { TeamSearchInput } from './TeamSearchInput'
 
 const hideableColumns = ['email', 'role', 'permissions']
@@ -64,7 +64,7 @@ const teamColumns = () =>
       id: 'actions',
       enableHiding: false,
       header: () => <DataTableActionsHeader />,
-      cell: ({ row }) => <TeamMemberMenu member={row.original} />,
+      cell: ({ row }) => <TeamMemberRowMenu member={row.original} />,
     }),
   ])
 

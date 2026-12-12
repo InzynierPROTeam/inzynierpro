@@ -79,7 +79,11 @@ test('a seeded admin adds someone who then manages the team, and removes them', 
   await expect(page).toHaveURL(/\/zespol\?search=/)
   await row.getByRole('link').click()
 
-  await page.getByRole('main').getByRole('button', { name: 'Usuń z zespołu' }).click()
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^Akcje/ })
+    .click()
+  await page.getByRole('menuitem', { name: 'Usuń z zespołu' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Usuń' }).click()
 
   await expect(page.getByRole('row').filter({ hasText: 'Odebrano' })).toHaveCount(2)

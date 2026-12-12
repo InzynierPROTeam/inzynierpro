@@ -1,6 +1,5 @@
 import type { TeamMember } from '@inzpro/api-contracts/modules/staff/responses'
 import { isTeamRole } from '@inzpro/domain/common/role'
-import { Button } from '@inzpro/ui/components/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@inzpro/ui/components/empty'
 import {
   SectionHeader,
@@ -10,14 +9,11 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { Pencil, UserMinus } from 'lucide-react'
-import { useState } from 'react'
 import { PermissionBadges, RoleBadge } from '~admin/features/staff/components/AccessBadges'
-import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { canChangeMember, memberName } from '../utils'
-import { MemberDialogs, type MemberDialog } from './MemberDialogs'
+import { memberName } from '../utils'
+import { TeamMemberProfileMenu } from './TeamMemberProfileMenu'
 
 type TeamMemberProfileProps = {
   member: TeamMember
@@ -37,57 +33,21 @@ const MemberAccess: React.FC<TeamMemberProfileProps> = ({ member }) => (
   </div>
 )
 
-const MemberButtons: React.FC<TeamMemberProfileProps> = ({ member }) => {
-  const [dialog, setDialog] = useState<MemberDialog>()
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        variant="outline"
-        onClick={() => setDialog('editAccess')}
+export const TeamMemberProfile: React.FC<TeamMemberProfileProps> = ({ member }) => (
+  <SectionHeader>
+    <SectionHeaderContent>
+      <SectionHeaderTitle
+        className="break-words"
+        render={<h1 />}
       >
-        <Pencil />
-        {m['team.editAccess']()}
-      </Button>
-      <Button
-        variant="destructive"
-        onClick={() => setDialog('remove')}
-      >
-        <UserMinus />
-        {m['team.remove']()}
-      </Button>
-      <MemberDialogs
-        member={member}
-        dialog={dialog}
-        onClose={() => setDialog(undefined)}
-      />
-    </div>
-  )
-}
-
-export const TeamMemberProfile: React.FC<TeamMemberProfileProps> = ({ member }) => {
-  const { session } = staffRouteApi.useRouteContext()
-
-  return (
-    <SectionHeader>
-      <SectionHeaderContent>
-        <SectionHeaderTitle
-          className="break-words"
-          render={<h1 />}
-        >
-          {memberName(member)}
-        </SectionHeaderTitle>
-        <SectionHeaderDescription className="break-all">{member.email}</SectionHeaderDescription>
-        <MemberAccess member={member} />
-      </SectionHeaderContent>
-      {canChangeMember(session, member) && (
-        <SectionHeaderActions>
-          <MemberButtons member={member} />
-        </SectionHeaderActions>
-      )}
-    </SectionHeader>
-  )
-}
+        {memberName(member)}
+      </SectionHeaderTitle>
+      <SectionHeaderDescription className="break-all">{member.email}</SectionHeaderDescription>
+      <MemberAccess member={member} />
+    </SectionHeaderContent>
+    <TeamMemberProfileMenu member={member} />
+  </SectionHeader>
+)
 
 export const TeamMemberProfileSkeleton = () => (
   <SectionHeader>
@@ -97,8 +57,7 @@ export const TeamMemberProfileSkeleton = () => (
       <Skeleton className="h-5 w-40 max-w-full" />
     </SectionHeaderContent>
     <SectionHeaderActions>
-      <Skeleton className="h-9 w-36 rounded-4xl" />
-      <Skeleton className="h-9 w-36 rounded-4xl" />
+      <Skeleton className="size-8 rounded-4xl" />
     </SectionHeaderActions>
   </SectionHeader>
 )
