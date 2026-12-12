@@ -1,9 +1,17 @@
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
+import { NotificationsResponse } from '@inzpro/api-contracts/modules/notifications/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ReportQuestionPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import {
   MySubmissionsResponse,
   QuestionReportSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
+import { WorkParams } from '@inzpro/api-contracts/modules/work-items/requests'
+import {
+  WorkHistoryResponse,
+  WorkSourcesResponse,
+  WorkPage,
+} from '@inzpro/api-contracts/modules/work-items/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
@@ -14,8 +22,9 @@ import {
 } from '~api/test/oral-learning-fixtures.js'
 import { createStudyFixture } from '~api/test/preparation-fixtures.js'
 import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 import { changeFixtureQuestionReportStatus } from '~api/test/submissions-fixtures.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+import { addFixtureQuestion, publishFixtureRevision } from '~api/test/written-learning-fixtures.js'
 
 let api: TestApi
 
@@ -312,5 +321,164 @@ describe('my reports', () => {
     const visitor = await loginForPreparation(api)
 
     expect(await mySubmissions(visitor)).toEqual({ data: [], meta: { hasMore: false } })
+  })
+})
+
+test('editors see one high priority item per question and learners cannot read the queue', async () => {
+  const { visitor, fixture, writtenReport, question } = await learnerWithQuestion()
+  const created = await reported(visitor, fixture.pathId, writtenReport())
+  const revision = await publishFixtureRevision(question.id)
+  await reported(
+    visitor,
+    fixture.pathId,
+    writtenReport({
+      kind: 'language_error',
+      target: { kind: 'written_question', revisionId: revision.revisionId },
+    }),
+  )
+
+  const url = new URL(
+    '/api/v1/admin/work-items?sourceId=' + created.id + '&pathId=' + fixture.pathId,
+    api.baseUrl,
+  )
+
+  expect((await visitor.jar.fetch(url)).status).toBe(403)
+
+  const { user } = Schema.decodeUnknownSync(CurrentSessionResponse)(
+    await (await visitor.session()).json(),
+  )
+
+  await setFixtureStaffAccess(user.id, { role: 'admin', permissions: [] })
+  const response = await visitor.jar.fetch(url)
+  expect(response.status).toBe(200)
+  const page = Schema.decodeUnknownSync(WorkPage)(await response.json())
+  expect(page).toMatchObject({
+    data: [{ priority: 'high', submissionCount: 2, status: 'open' }],
+    meta: { total: 1 },
+  })
+  const item = new URL('/api/v1/admin/work-items/' + page.data[0]?.id, api.baseUrl)
+
+  const change = async (action: string, body: Record<string, Schema.Json>) =>
+    visitor.jar.fetch(new URL(item.pathname + '/' + action, api.baseUrl), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
+  expect((await change('assign', { assigneeId: user.id })).status).toBe(200)
+  expect((await change('status', { status: 'dismissed', reply: null, overrides: [] })).status).toBe(
+    409,
+  )
+  const details = await visitor.jar.fetch(item)
+  expect(details.status).toBe(200)
+  const profile = await details.json()
+  expect(profile).toMatchObject({ title: null })
+  expect(profile).not.toHaveProperty('history')
+  expect(profile).not.toHaveProperty('sources')
+  expect(profile).not.toHaveProperty('redactions')
+  expect(profile).not.toHaveProperty('targets')
+
+  const read = async (resource: string, page: number) => {
+    const response = await visitor.jar.fetch(
+      new URL(item.href + '/' + resource + '?limit=1&page=' + page),
+    )
+
+    expect(response.status).toBe(200)
+
+    const result = await response.json()
+    expect(
+      Object.keys(
+        Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(result),
+      ).sort(),
+    ).toEqual(['data', 'meta'])
+
+    return result
+  }
+
+  expect(await read('targets', 1)).toMatchObject({
+    data: [{ targetId: question.id }],
+    meta: { total: 1 },
+  })
+
+  const otherTarget = await visitor.jar.fetch(
+    new URL(item.href + '/targets?targetId=' + created.id),
+  )
+
+  expect(await otherTarget.json()).toMatchObject({ data: [], meta: { total: 0 } })
+  expect(await read('redactions', 1)).toMatchObject({ data: [], meta: { total: 0 } })
+  const first = Schema.decodeUnknownSync(WorkSourcesResponse)(await read('sources', 1))
+  const second = Schema.decodeUnknownSync(WorkSourcesResponse)(await read('sources', 2))
+  expect(first.meta).toMatchObject({ total: 2, limit: 1, offset: 0 })
+  expect(second.meta.offset).toBe(1)
+  expect(second.data[0]?.id).not.toBe(first.data[0]?.id)
+  expect([...first.data, ...second.data]).toContainEqual(
+    expect.objectContaining({
+      id: created.id,
+      clientVersion: 'web-test',
+      current: false,
+      questionText: 'Test-only question',
+      solution: expect.objectContaining({ content: expect.anything(), assets: expect.any(Array) }),
+    }),
+  )
+  const history = Schema.decodeUnknownSync(WorkHistoryResponse)(await read('history', 1))
+  const older = Schema.decodeUnknownSync(WorkHistoryResponse)(await read('history', 2))
+  expect(older.data[0]?.id).not.toBe(history.data[0]?.id)
+
+  const close = {
+    status: 'done',
+    reply: 'Dziękujemy',
+    overrides: [{ sourceId: created.id, reply: 'Poprawiono' }],
+  }
+
+  expect((await change('status', close)).status).toBe(200)
+  expect((await mySubmissions(visitor)).data).toMatchObject(
+    expect.arrayContaining([
+      expect.objectContaining({ id: created.id, status: 'resolved', editorReply: 'Poprawiono' }),
+    ]),
+  )
+
+  const notices = async () =>
+    Schema.decodeUnknownSync(Schema.toCodecJson(NotificationsResponse))(
+      await (await visitor.jar.fetch(new URL('/api/v1/notifications', api.baseUrl))).json(),
+    ).data
+
+  expect(await notices()).toHaveLength(2)
+  expect(
+    (await change('status', { status: 'in_progress', reply: null, overrides: [] })).status,
+  ).toBe(200)
+  expect(await notices()).toHaveLength(2)
+  expect((await change('status', close)).status).toBe(200)
+  expect(await notices()).toHaveLength(4)
+  const next = await reported(visitor, fixture.pathId, writtenReport())
+
+  const nextPage = await visitor.jar.fetch(
+    new URL('/api/v1/admin/work-items?sourceId=' + next.id, api.baseUrl),
+  )
+
+  expect(await nextPage.json()).toMatchObject({ data: [{ previousId: page.data[0]?.id }] })
+  expect(
+    (await change('status', { status: 'in_progress', reply: null, overrides: [] })).status,
+  ).toBe(409)
+  expect(await notices()).toHaveLength(4)
+
+  const task = await visitor.jar.fetch(new URL('/api/v1/admin/work-items', api.baseUrl), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Review',
+      description: '',
+      priority: 'normal',
+      targets: [{ type: 'written_question', targetId: question.id }],
+    }),
+  })
+
+  const { id } = Schema.decodeUnknownSync(WorkParams)(await task.json())
+
+  const manual = await visitor.jar.fetch(
+    new URL('/api/v1/admin/work-items/' + id + '/targets', api.baseUrl),
+  )
+
+  expect(await manual.json()).toMatchObject({
+    data: [{ questionText: 'Test-only revised question' }],
   })
 })

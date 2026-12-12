@@ -9,7 +9,7 @@ import type {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
-import { imageAssetIds, type RichContent } from '@inzpro/rich-content/rich-content'
+import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import type { DocumentPackageCandidate } from '~api/modules/learning-content/domain/document-package.model.js'
@@ -24,7 +24,7 @@ import type {
 } from '~api/modules/learning-content/domain/reference-document.model.js'
 
 export const toResolvedRichContentDto = (
-  content: RichContent,
+  content: AnyRichContent,
   addresses: ContentAssetAddresses,
 ): ResolvedRichContent => ({
   content,

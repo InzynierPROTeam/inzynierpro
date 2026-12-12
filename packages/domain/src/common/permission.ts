@@ -4,7 +4,8 @@ import { isAdmin, staffRole, userRole, type UserRole } from './role.js'
 
 export const teamManagePermission = 'team:manage'
 
-export const allPermissions = [teamManagePermission] as const
+export const workItemsHandlePermission = 'work_items:handle'
+export const allPermissions = [teamManagePermission, workItemsHandlePermission] as const
 
 export const Permission = Schema.Literals(allPermissions)
 

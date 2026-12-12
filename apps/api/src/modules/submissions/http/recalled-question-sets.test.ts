@@ -1,3 +1,4 @@
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { PathResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import type { SubmitRecalledQuestionSetPayload } from '@inzpro/api-contracts/modules/submissions/requests'
@@ -6,6 +7,11 @@ import {
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
+import {
+  Catalogue,
+  WorkPage,
+  WorkSourcesResponse,
+} from '@inzpro/api-contracts/modules/work-items/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
@@ -16,6 +22,7 @@ import {
   technicalConfiguration,
   technicalPathA,
 } from '~api/test/preparation.js'
+import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
 
 let api: TestApi
@@ -256,5 +263,102 @@ describe('my reports with recalled sets', () => {
     const secondPage = await mySubmissions(learner, `?limit=2&cursor=${firstPage.meta.nextCursor}`)
 
     expect(secondPage).toEqual({ data: [firstSet], meta: { hasMore: false } })
+  })
+})
+
+const editorFor = async (visitor: TestVisitor, sourceId: string) => {
+  const { user } = Schema.decodeUnknownSync(CurrentSessionResponse)(
+    await (await visitor.session()).json(),
+  )
+
+  await setFixtureStaffAccess(user.id, { role: 'staff', permissions: ['work_items:handle'] })
+  const base = '/api/v1/admin/work-items'
+
+  const request = async (path: string, payload?: Record<string, Schema.Json>) =>
+    visitor.jar.fetch(
+      new URL(base + path, api.baseUrl),
+      payload === undefined
+        ? {}
+        : {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+          },
+    )
+
+  const [item] = Schema.decodeUnknownSync(WorkPage)(
+    await (await request('?sourceId=' + sourceId)).json(),
+  ).data
+
+  if (!item) {
+    throw new Error('Missing work item')
+  }
+
+  const path = '/' + item.id
+
+  return {
+    item,
+    request,
+    change: (action: string, payload: Record<string, Schema.Json>) =>
+      request(path + '/' + action, payload),
+    details: async () => {
+      const sources = Schema.decodeUnknownSync(WorkSourcesResponse)(
+        await (await request(path + '/sources')).json(),
+      )
+
+      return sources.data[0]
+    },
+  }
+}
+
+test('an assessment belongs to the recalled item without replacing its wording', async () => {
+  const learner = await onboardedLearner()
+  const set = await submitted(learner, oralSet())
+  const { change, details } = await editorFor(learner, set.id)
+
+  for (const assessment of ['candidate', 'unusable']) {
+    expect(
+      (await change('assess', { sourceId: set.id, position: 1, assessment, questionId: null }))
+        .status,
+    ).toBe(200)
+    expect(await details()).toMatchObject({
+      recalls: expect.arrayContaining([
+        expect.objectContaining({ position: 1, assessment, text: set.items[0]?.text }),
+      ]),
+    })
+  }
+})
+
+test('a duplicate points to a catalogue question and only the selected note is redacted', async () => {
+  const learner = await onboardedLearner()
+  const set = await submitted(learner, oralSet())
+  const { change, details } = await editorFor(learner, set.id)
+
+  const response = await learner.jar.fetch(
+    new URL('/api/v1/admin/work-catalogue?search=&limit=1', api.baseUrl),
+  )
+
+  expect(response.status).toBe(200)
+  const [question] = Schema.decodeUnknownSync(Catalogue)(await response.json()).data
+
+  if (!question) {
+    throw new Error('Empty catalogue')
+  }
+
+  const input = { sourceId: set.id, position: 2 }
+  expect(
+    (await change('assess', { ...input, assessment: 'duplicate', questionId: question.id })).status,
+  ).toBe(200)
+  expect((await change('redact', { ...input, field: 'note' })).status).toBe(200)
+  expect(await details()).toMatchObject({
+    recalls: expect.arrayContaining([
+      expect.objectContaining({
+        position: 2,
+        note: '[redacted]',
+        text: set.items[1]?.text,
+        assessment: 'duplicate',
+        questionId: question.id,
+      }),
+    ]),
   })
 })

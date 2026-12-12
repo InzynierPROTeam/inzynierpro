@@ -150,7 +150,8 @@
     "user": "Brak dostępu"
   },
   "permissions": {
-    "teamManage": "Zarządzanie zespołem"
+    "teamManage": "Zarządzanie zespołem",
+    "workItems": "Obsługa zgłoszeń"
   },
   "accessHistory": {
     "title": "Historia dostępu",

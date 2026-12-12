@@ -148,7 +148,8 @@
     "user": "No access"
   },
   "permissions": {
-    "teamManage": "Team management"
+    "teamManage": "Team management",
+    "workItems": "Handle submissions"
   },
   "accessHistory": {
     "title": "Access history",

@@ -1,17 +1,32 @@
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import type { SubmitAppReportPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import {
   AppReportSubmission,
   MySubmissionsResponse,
 } from '@inzpro/api-contracts/modules/submissions/responses'
-import { Schema } from 'effect'
+import { WorkParams } from '@inzpro/api-contracts/modules/work-items/requests'
+import {
+  Catalogue,
+  WorkPage,
+  WorkCounts,
+  WorkAssigneesResponse,
+  WorkPathsResponse,
+} from '@inzpro/api-contracts/modules/work-items/responses'
+import { databaseLayerFromConfig } from '@inzpro/db'
+import { Uuid } from '@inzpro/domain/common/id'
+import { DateTime, Effect, Layer, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { RedactionRepositoryLive } from '~api/modules/submissions/infrastructure/redaction.repository.postgres.js'
+import { purgeOriginal } from '~api/modules/work-items/application/redaction.job.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
 } from '~api/test/preparation.js'
+import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 
 let api: TestApi
 
@@ -140,4 +155,297 @@ describe('app problem or idea reports', () => {
 
     expect(statuses).toEqual([...Array.from({ length: 10 }, () => 200), 429])
   })
+})
+
+const editorFor = async (visitor: TestVisitor, sourceId: string) => {
+  const { user } = Schema.decodeUnknownSync(CurrentSessionResponse)(
+    await (await visitor.session()).json(),
+  )
+
+  await setFixtureStaffAccess(user.id, { role: 'staff', permissions: ['work_items:handle'] })
+  const base = '/api/v1/admin/work-items'
+
+  const request = async (path: string, payload?: Record<string, Schema.Json>) =>
+    visitor.jar.fetch(
+      new URL(base + path, api.baseUrl),
+      payload === undefined
+        ? {}
+        : {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+          },
+    )
+
+  const [item] = Schema.decodeUnknownSync(WorkPage)(
+    await (await request('?sourceId=' + sourceId)).json(),
+  ).data
+
+  if (!item) {
+    throw new Error('Missing work item')
+  }
+
+  const path = '/' + item.id
+
+  return {
+    item,
+    request,
+    change: (action: string, payload: Record<string, Schema.Json>) =>
+      request(path + '/' + action, payload),
+    redactions: async () => (await request(path + '/redactions')).json(),
+    details: async () => (await request(path)).json(),
+    history: async () => (await request(path + '/history')).json(),
+  }
+}
+
+test('work counts, assignees and paths are independently protected and paginated', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const get = (path: string) => learner.jar.fetch(new URL('/api/v1/admin/' + path, api.baseUrl))
+
+  for (const path of ['work-counts', 'work-assignees', 'work-paths']) {
+    expect((await get(path)).status).toBe(403)
+  }
+
+  await editorFor(learner, report.id)
+  const counts = await (await get('work-counts')).json()
+  expect(counts).toEqual(Schema.decodeUnknownSync(WorkCounts)(counts))
+
+  const assignees = Schema.decodeUnknownSync(WorkAssigneesResponse)(
+    await (await get('work-assignees?limit=1')).json(),
+  )
+
+  expect(assignees.data).toHaveLength(1)
+  expect(assignees.meta.limit).toBe(1)
+
+  const paths = Schema.decodeUnknownSync(WorkPathsResponse)(
+    await (await get('work-paths?limit=1')).json(),
+  )
+
+  expect(paths.data).toHaveLength(1)
+  expect(paths.meta.limit).toBe(1)
+})
+
+test('changing priority updates the item and records the new priority in its history', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { change, details, history } = await editorFor(learner, report.id)
+  expect((await change('priority', { priority: 'urgent' })).status).toBe(200)
+  expect(await details()).toMatchObject({ priority: 'urgent' })
+  expect(await history()).toMatchObject({
+    data: expect.arrayContaining([expect.objectContaining({ kind: 'priority', value: 'urgent' })]),
+  })
+})
+
+test('moving and merging update both histories and preserve the author status until a separate rejection', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport({ category: 'idea' }))
+  const { item, change, request, details, history } = await editorFor(learner, report.id)
+  expect(item.priority).toBe('low')
+
+  const task = await request('', {
+    title: 'Review',
+    description: 'Test',
+    priority: 'normal',
+    targets: [],
+  })
+
+  expect(task.status).toBe(200)
+  const { id } = Schema.decodeUnknownSync(WorkParams)(await task.json())
+  expect((await change('move', { targetId: id, sourceId: report.id })).status).toBe(200)
+  expect((await change('merge', { targetId: id })).status).toBe(200)
+  expect(await details()).toMatchObject({
+    status: 'merged',
+    mergedInto: id,
+  })
+  expect(await history()).toMatchObject({
+    data: expect.arrayContaining([
+      expect.objectContaining({ kind: 'moved' }),
+      expect.objectContaining({ kind: 'merged' }),
+    ]),
+  })
+  expect((await change('notes', { note: 'locked' })).status).toBe(409)
+  expect((await mySubmissions(learner)).data[0]?.status).toBe('received')
+  expect(
+    (await request('/' + id + '/detach', { sourceId: report.id, reply: 'Dziękujemy' })).status,
+  ).toBe(200)
+  expect((await mySubmissions(learner)).data[0]?.status).toBe('rejected')
+})
+
+const redactedId = Schema.decodeUnknownSync(
+  Schema.Struct({ data: Schema.Tuple([Schema.Struct({ id: Uuid })]) }),
+)
+
+test('redacted text disappears from both views until explicitly restored', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { change, redactions, request, item } = await editorFor(learner, report.id)
+  expect((await change('redact', { sourceId: report.id, field: 'text', position: 0 })).status).toBe(
+    200,
+  )
+  expect((await mySubmissions(learner)).data[0]).toMatchObject({ text: '[redacted]' })
+  const hidden = await (await request('/' + item.id + '/sources')).json()
+  expect(JSON.stringify(hidden)).not.toContain(report.text)
+  const [{ id }] = redactedId(await redactions()).data
+  expect(await (await request('/' + item.id + '/original/' + id)).json()).toEqual({
+    original: report.text,
+  })
+  expect((await change('restore', { redactionId: id })).status).toBe(200)
+  expect((await mySubmissions(learner)).data[0]).toMatchObject({ text: report.text })
+  expect((await request('/' + item.id + '/original/' + id)).status).toBe(409)
+})
+
+test('a retried purge removes the original only once the thirty day window ends', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { change, redactions, request, item } = await editorFor(learner, report.id)
+  expect((await change('redact', { sourceId: report.id, field: 'text', position: 0 })).status).toBe(
+    200,
+  )
+  const [{ id }] = redactedId(await redactions()).data
+
+  const purge = (days: number) =>
+    Effect.runPromise(
+      purgeOriginal(id).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            RedactionRepositoryLive.pipe(Layer.provide(databaseLayerFromConfig)),
+            fixedWallClockLayer(DateTime.add(catalogueTestTime, { days })),
+          ),
+        ),
+        Effect.scoped,
+      ),
+    )
+
+  await purge(29)
+  expect((await request('/' + item.id + '/original/' + id)).status).toBe(200)
+  await purge(30)
+  await purge(31)
+  expect((await request('/' + item.id + '/original/' + id)).status).toBe(409)
+})
+
+test.each(['move', 'merge'])('the restore window survives a %s and detachment', async action => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { change, request, redactions } = await editorFor(learner, report.id)
+  expect((await change('redact', { sourceId: report.id, field: 'text', position: 0 })).status).toBe(
+    200,
+  )
+  const [{ id }] = redactedId(await redactions()).data
+
+  const task = await request('', {
+    title: 'Review',
+    description: '',
+    priority: 'normal',
+    targets: [],
+  })
+
+  const { id: targetId } = Schema.decodeUnknownSync(WorkParams)(await task.json())
+  expect(
+    (await change(action, action === 'move' ? { targetId, sourceId: report.id } : { targetId }))
+      .status,
+  ).toBe(200)
+  const path = '/' + targetId
+  expect(await (await request(path + '/redactions')).json()).toMatchObject({ data: [{ id }] })
+  expect(
+    (await request(path + '/detach', { sourceId: report.id, reply: 'Odrzucono' })).status,
+  ).toBe(200)
+  expect((await request(path + '/original/' + id)).status).toBe(200)
+  expect((await request(path + '/restore', { redactionId: id })).status).toBe(200)
+  expect((await mySubmissions(learner)).data[0]).toMatchObject({ text: report.text })
+})
+
+test('assignment requires a current grant and revocation preserves the marker', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { change, details, request } = await editorFor(learner, report.id)
+  const other = await loginForPreparation(api)
+
+  const { user } = Schema.decodeUnknownSync(CurrentSessionResponse)(
+    await (await other.session()).json(),
+  )
+
+  const assign = () => change('assign', { assigneeId: user.id })
+  expect((await assign()).status).toBe(409)
+  await setFixtureStaffAccess(user.id, { role: 'staff', permissions: ['work_items:handle'] })
+  expect((await assign()).status).toBe(200)
+  expect(await details()).toMatchObject({ assigneeId: user.id, needsReassignment: false })
+  await setFixtureStaffAccess(user.id, { role: 'staff', permissions: [] })
+  const list = await request('?assignee=' + user.id)
+  expect(await list.json()).toMatchObject({
+    data: [{ assigneeId: user.id, needsReassignment: true }],
+  })
+  expect((await assign()).status).toBe(409)
+})
+
+test('merging transfers the report into review without a reply', async () => {
+  const learner = await loginForPreparation(api)
+  const first = await submitted(learner, bugReport())
+  const second = await submitted(learner, bugReport())
+  const { item, request, change } = await editorFor(learner, first.id)
+  const target = await editorFor(learner, second.id)
+  expect(item.id).not.toBe(target.item.id)
+  expect(
+    (await target.change('status', { status: 'in_progress', reply: null, overrides: [] })).status,
+  ).toBe(200)
+  expect((await change('merge', { targetId: target.item.id })).status).toBe(200)
+  expect(await target.details()).toMatchObject({
+    submissionCount: 2,
+  })
+  expect(await target.history()).toMatchObject({
+    data: expect.arrayContaining([expect.objectContaining({ kind: 'merged', relatedId: item.id })]),
+  })
+  expect((await mySubmissions(learner)).data.map(s => s.status)).toEqual(['in_review', 'in_review'])
+  const notices = await learner.jar.fetch(new URL('/api/v1/notifications', api.baseUrl))
+  expect(await notices.json()).toMatchObject({ data: [] })
+  expect((await request('/' + item.id + '/assign', { assigneeId: null })).status).toBe(409)
+})
+
+test('a task with a question target cannot merge into an app issue', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { item, request } = await editorFor(learner, report.id)
+
+  const catalogue = await learner.jar.fetch(
+    new URL('/api/v1/admin/work-catalogue?search=&limit=1', api.baseUrl),
+  )
+
+  const [question] = Schema.decodeUnknownSync(Catalogue)(await catalogue.json()).data
+
+  if (!question) {
+    throw new Error('Missing catalogue question')
+  }
+
+  const task = await request('', {
+    title: 'Review',
+    description: '',
+    priority: 'normal',
+    targets: [{ type: question.type, targetId: question.id }],
+  })
+
+  const { id } = Schema.decodeUnknownSync(WorkParams)(await task.json())
+  expect((await request('/' + id + '/merge', { targetId: item.id })).status).toBe(409)
+})
+
+test('merging after detachment preserves the restore window on the destination', async () => {
+  const learner = await loginForPreparation(api)
+  const report = await submitted(learner, bugReport())
+  const { request, change, redactions } = await editorFor(learner, report.id)
+  expect((await change('redact', { sourceId: report.id, field: 'text', position: 0 })).status).toBe(
+    200,
+  )
+  const [{ id }] = redactedId(await redactions()).data
+  expect((await change('detach', { sourceId: report.id, reply: 'Rejected' })).status).toBe(200)
+
+  const task = await request('', {
+    title: 'Review',
+    description: '',
+    priority: 'normal',
+    targets: [],
+  })
+
+  const { id: targetId } = Schema.decodeUnknownSync(WorkParams)(await task.json())
+  expect((await change('merge', { targetId })).status).toBe(200)
+  expect((await request('/' + targetId + '/restore', { redactionId: id })).status).toBe(200)
+  expect((await mySubmissions(learner)).data[0]).toMatchObject({ text: report.text })
 })

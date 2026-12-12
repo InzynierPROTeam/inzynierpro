@@ -1,0 +1,91 @@
+import type { Uuid } from '@inzpro/domain/common/id'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import type {
+  WorkItemId,
+  RedactionField,
+  WorkPriority,
+  WorkStatus,
+  WorkKind,
+  Assessment,
+} from '@inzpro/domain/modules/work-items/work-item'
+import { Context, type Effect, type Option } from 'effect'
+import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
+
+import type { WorkError } from './errors.js'
+
+type Write<A = void> = Effect.Effect<A, WorkError>
+
+export type LockedItem = {
+  id: WorkItemId
+  status: WorkStatus
+  kind: WorkKind
+  targetTypes: ReadonlyArray<QuestionContentRevisionKind>
+  sources: ReadonlyArray<SubmissionReference>
+}
+
+type EventFields = {
+  value?: string
+  sourceId?: Uuid
+  relatedId?: Uuid
+  position?: number
+  assigneeId?: Option.Option<UserId>
+}
+
+export type EventData = EventFields &
+  (
+    | { kind: 'status'; value: WorkStatus }
+    | { kind: 'priority'; value: WorkPriority }
+    | { kind: 'assignment'; assigneeId: Option.Option<UserId> }
+    | { kind: 'note'; value: string }
+    | { kind: 'detached'; sourceId: Uuid }
+    | { kind: 'moved'; sourceId: Uuid; relatedId: WorkItemId; value: 'in' | 'out' }
+    | { kind: 'merged'; relatedId: WorkItemId; value: 'in' | 'out' }
+    | {
+        kind: 'redaction' | 'restored'
+        value: RedactionField
+        sourceId: Uuid
+        position: number
+        relatedId: Uuid
+      }
+    | {
+        kind: 'assessment'
+        value: Assessment
+        sourceId: Uuid
+        position: number
+        questionId: Option.Option<Uuid>
+      }
+  )
+
+export class WorkRepository extends Context.Service<
+  WorkRepository,
+  {
+    create: (task: Task) => Write<WorkItemId>
+    target: (id: WorkItemId, type: QuestionContentRevisionKind, targetId: Uuid) => Write<boolean>
+    move: (from: WorkItemId, to: WorkItemId, source: SubmissionReference) => Write
+    merge: (from: WorkItemId, to: WorkItemId) => Write
+    detach: (id: WorkItemId, source: SubmissionReference) => Write
+    assess: (evaluation: Evaluation) => Write<boolean>
+    lockIdentities: (id: WorkItemId) => Write
+    hasActiveSuccessor: (id: WorkItemId) => Write<boolean>
+    lock: (id: WorkItemId) => Write<Option.Option<LockedItem>>
+    record: (actor: UserId, id: WorkItemId, event: EventData) => Write
+    assign: (id: WorkItemId, user: Option.Option<UserId>) => Write
+    prioritize: (id: WorkItemId, priority: WorkPriority) => Write
+    transition: (id: WorkItemId, status: WorkStatus) => Write
+  }
+>()('api/modules/work-items/WorkRepository') {}
+
+export type Task = {
+  title: string
+  description: string
+  priority: WorkPriority
+  targets: ReadonlyArray<{ type: QuestionContentRevisionKind; targetId: Uuid }>
+}
+
+export type Evaluation = {
+  sourceId: Uuid
+  position: number
+  assessment: Assessment
+  questionId: Option.Option<Uuid>
+}

@@ -27,6 +27,8 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 - `account-cleanups` (`account-deletion`): removes a deleted account's private data and then the account itself ([architecture.md](architecture.md#api-modules)). The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
 - `material-update-runs` (`material-updates`): collects each path's MaterialUpdate and notifies its learners once a day. The worker offers the day's run every hour with the job ID `material-update-run-<Warsaw date>`, delayed until 06:00 Europe/Warsaw, so restarts and several workers offer it once.
 
+- `work-redactions` (`work-items`): each redaction schedules deletion of its original after 30 days. The job carries only the redaction ID. Restoring before expiry makes delivery a no-op.
+
 ## Adding a queue
 
 A module that needs background work:

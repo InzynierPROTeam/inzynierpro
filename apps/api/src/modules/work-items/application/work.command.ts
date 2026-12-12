@@ -1,0 +1,374 @@
+import type { Uuid } from '@inzpro/domain/common/id'
+import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { EditorReply } from '@inzpro/domain/modules/submissions/submission'
+import type { WorkItemId, WorkPriority } from '@inzpro/domain/modules/work-items/work-item'
+import { Effect, Option, DateTime, Duration } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
+import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { changeSubmissionStatus } from '~api/modules/submissions/application/change-submission-status.command.js'
+import {
+  RedactionRepository,
+  type Field,
+} from '~api/modules/submissions/application/redaction.repository.js'
+
+import { InvalidWorkChange } from '../domain/errors.js'
+import { workKinds } from '../domain/work-item.rules.js'
+import { WorkError } from './errors.js'
+import { PurgeQueue } from './redaction.job.js'
+import { WorkRepository, type LockedItem, type Task, type Evaluation } from './work.repository.js'
+
+const authorize = Effect.fn('WorkItems.authorize')(function* (actor: UserId) {
+  const staffRepository = yield* StaffRepository
+  yield* staffRepository.lockStaffManagement
+  yield* requirePermission(actor, workItemsHandlePermission)
+})
+
+const lock = Effect.fn('WorkItems.lock')(function* (id: WorkItemId) {
+  const workRepository = yield* WorkRepository
+  const item = yield* workRepository.lock(id)
+
+  if (Option.isNone(item) || item.value.status === 'merged') {
+    return yield* new InvalidWorkChange()
+  }
+
+  return item.value
+})
+
+const edit = <E, R>(
+  actor: UserId,
+  id: WorkItemId,
+  operation: (
+    workRepository: typeof WorkRepository.Service,
+    item: LockedItem,
+  ) => Effect.Effect<void, E, R>,
+) =>
+  Transaction.use(tx =>
+    tx.run(
+      Effect.gen(function* () {
+        yield* authorize(actor)
+        yield* WorkRepository.use(repo => repo.lockIdentities(id))
+        const item = yield* lock(id)
+        yield* operation(yield* WorkRepository, item)
+
+        return { id }
+      }),
+    ),
+  )
+
+export const assignWork = Effect.fn('WorkItems.assignWork')(
+  (actor: UserId, id: WorkItemId, assigneeId: Option.Option<UserId>) =>
+    edit(actor, id, workRepository =>
+      Effect.gen(function* () {
+        if (
+          Option.isSome(assigneeId) &&
+          !hasPermission(
+            yield* StaffReader.use(reader => reader.accessOf(assigneeId.value)),
+            workItemsHandlePermission,
+          )
+        ) {
+          return yield* new InvalidWorkChange()
+        }
+
+        yield* workRepository.assign(id, assigneeId)
+        yield* workRepository.record(actor, id, { kind: 'assignment', assigneeId })
+      }),
+    ),
+)
+
+export const prioritizeWork = Effect.fn('WorkItems.prioritizeWork')(
+  (actor: UserId, id: WorkItemId, { priority }: { priority: WorkPriority }) =>
+    edit(actor, id, workRepository =>
+      Effect.gen(function* () {
+        yield* workRepository.prioritize(id, priority)
+        yield* workRepository.record(actor, id, { kind: 'priority', value: priority })
+      }),
+    ),
+)
+
+export const noteWork = Effect.fn('WorkItems.noteWork')(
+  (actor: UserId, id: WorkItemId, { note }: { note: string }) =>
+    edit(actor, id, workRepository =>
+      workRepository.record(actor, id, { kind: 'note', value: note }),
+    ),
+)
+
+type Transition = {
+  status: 'in_progress' | 'open' | 'dismissed' | 'done'
+  reply: Option.Option<EditorReply>
+  overrides: ReadonlyArray<{ sourceId: Uuid; reply: EditorReply }>
+}
+
+const submissionStatus = {
+  open: 'received',
+  in_progress: 'in_review',
+  dismissed: 'rejected',
+  done: 'resolved',
+} as const
+
+export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
+  (actor: UserId, id: WorkItemId, { status, reply, overrides }: Transition) =>
+    edit(actor, id, (workRepository, item) =>
+      Effect.gen(function* () {
+        const closed = item.status === 'done' || item.status === 'dismissed'
+        const closing = status === 'done' || status === 'dismissed'
+
+        if (
+          status === item.status ||
+          (closed && status !== 'in_progress') ||
+          (closed &&
+            item.kind === 'question_issue' &&
+            (yield* workRepository.hasActiveSuccessor(id))) ||
+          (status === 'dismissed' && Option.isNone(reply)) ||
+          (!closing && (Option.isSome(reply) || overrides.length)) ||
+          overrides.some(
+            override => !item.sources.some(source => source.id === override.sourceId),
+          ) ||
+          new Set(overrides.map(override => override.sourceId)).size !== overrides.length
+        ) {
+          return yield* new InvalidWorkChange()
+        }
+
+        const closingEffect = workKinds[item.kind].closing
+
+        if (
+          !closing ||
+          closingEffect === 'reply' ||
+          (closingEffect === 'replyIfAttached' && item.sources.length > 0)
+        ) {
+          for (const source of item.sources) {
+            const override = overrides.find(entry => entry.sourceId === source.id)
+            yield* changeSubmissionStatus(
+              source,
+              submissionStatus[status],
+              override ? Option.some(override.reply) : reply,
+            )
+          }
+        }
+
+        yield* workRepository.transition(id, status)
+        yield* workRepository.record(actor, id, { kind: 'status', value: status })
+      }),
+    ),
+)
+
+export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task: Task) =>
+  Transaction.use(tx =>
+    tx.run(
+      Effect.gen(function* () {
+        yield* authorize(actor)
+
+        const workRepository = yield* WorkRepository
+        const id = yield* workRepository.create(task)
+
+        for (const target of task.targets) {
+          if (
+            !workKinds.task.targets.includes(target.type) ||
+            !(yield* workRepository.target(id, target.type, target.targetId))
+          ) {
+            return yield* new InvalidWorkChange()
+          }
+        }
+
+        yield* workRepository.record(actor, id, { kind: 'status', value: 'open' })
+
+        return { id }
+      }),
+    ),
+  ),
+)
+
+const active = (item: LockedItem) => item.status === 'open' || item.status === 'in_progress'
+
+const transfer = Effect.fn('WorkItems.transfer')(function* (
+  actor: UserId,
+  from: LockedItem,
+  targetId: WorkItemId,
+  sourceId: Option.Option<Uuid>,
+) {
+  if (from.id === targetId || !active(from)) {
+    return yield* new InvalidWorkChange()
+  }
+
+  const to = yield* lock(targetId)
+
+  if (
+    !active(to) ||
+    (Option.isNone(sourceId) &&
+      from.targetTypes.some(target => !workKinds[to.kind].targets.some(type => type === target)))
+  ) {
+    return yield* new InvalidWorkChange()
+  }
+
+  const workRepository = yield* WorkRepository
+
+  const sources = Option.isSome(sourceId)
+    ? from.sources.filter(source => source.id === sourceId.value)
+    : from.sources
+
+  if (Option.isSome(sourceId) && !sources.length) {
+    return yield* new InvalidWorkChange()
+  }
+
+  for (const source of sources) {
+    if (!workKinds[to.kind].sources.some(type => type === source.type)) {
+      return yield* new InvalidWorkChange()
+    }
+
+    yield* workRepository.move(from.id, targetId, source)
+
+    if (Option.isSome(sourceId)) {
+      yield* RedactionRepository.use(store => store.transfer(from.id, targetId, source))
+    }
+
+    yield* changeSubmissionStatus(
+      source,
+      to.status === 'in_progress' ? 'in_review' : 'received',
+      Option.none(),
+    )
+    yield* workRepository.record(actor, from.id, {
+      kind: 'moved',
+      sourceId: source.id,
+      relatedId: targetId,
+      value: 'out',
+    })
+    yield* workRepository.record(actor, targetId, {
+      kind: 'moved',
+      sourceId: source.id,
+      relatedId: from.id,
+      value: 'in',
+    })
+  }
+
+  if (Option.isNone(sourceId)) {
+    yield* RedactionRepository.use(store => store.transferAll(from.id, targetId))
+    yield* workRepository.merge(from.id, targetId)
+    yield* workRepository.record(actor, from.id, {
+      kind: 'merged',
+      relatedId: targetId,
+      value: 'out',
+    })
+    yield* workRepository.record(actor, targetId, {
+      kind: 'merged',
+      relatedId: from.id,
+      value: 'in',
+    })
+  }
+})
+
+export const mergeWork = Effect.fn('WorkItems.mergeWork')(
+  (actor: UserId, id: WorkItemId, { targetId }: { targetId: WorkItemId }) =>
+    edit(actor, id, (_, item) => transfer(actor, item, targetId, Option.none())),
+)
+
+export const moveSource = Effect.fn('WorkItems.moveSource')(
+  (
+    actor: UserId,
+    id: WorkItemId,
+    { targetId, sourceId }: { targetId: WorkItemId; sourceId: Uuid },
+  ) => edit(actor, id, (_, item) => transfer(actor, item, targetId, Option.some(sourceId))),
+)
+
+export const detachSource = Effect.fn('WorkItems.detachSource')(
+  (actor: UserId, id: WorkItemId, { sourceId, reply }: { sourceId: Uuid; reply: EditorReply }) =>
+    edit(actor, id, (workRepository, item) =>
+      Effect.gen(function* () {
+        const source = item.sources.find(s => s.id === sourceId)
+
+        if (!source || !active(item)) {
+          return yield* new InvalidWorkChange()
+        }
+
+        yield* changeSubmissionStatus(source, 'rejected', Option.some(reply))
+        yield* workRepository.detach(id, source)
+        yield* workRepository.record(actor, id, { kind: 'detached', sourceId })
+      }),
+    ),
+)
+
+export const assessRecall = Effect.fn('WorkItems.assessRecall')(
+  (actor: UserId, id: WorkItemId, evaluation: Evaluation) =>
+    edit(actor, id, (workRepository, item) =>
+      Effect.gen(function* () {
+        const { sourceId, position, assessment, questionId } = evaluation
+
+        if (
+          !item.sources.some(s => s.type === 'recalled_question_set' && s.id === sourceId) ||
+          (assessment === 'duplicate') !== Option.isSome(questionId) ||
+          !(yield* workRepository.assess(evaluation))
+        ) {
+          return yield* new InvalidWorkChange()
+        }
+
+        yield* workRepository.record(actor, id, {
+          kind: 'assessment',
+          sourceId,
+          position,
+          value: assessment,
+          questionId,
+        })
+      }),
+    ),
+)
+
+const retention = Duration.days(30)
+
+export const redactField = Effect.fn('WorkItems.redactField')(
+  (actor: UserId, id: WorkItemId, input: Field) =>
+    edit(actor, id, (workRepository, item) =>
+      Effect.gen(function* () {
+        const source = item.sources.find(s => s.id === input.sourceId)
+
+        if (!source) {
+          return yield* new InvalidWorkChange()
+        }
+
+        const expiry = DateTime.addDuration(yield* DateTime.now, retention)
+
+        const result = yield* RedactionRepository.use(store =>
+          store.redact(actor, id, source, input, expiry),
+        )
+
+        if (Option.isNone(result)) {
+          return yield* new InvalidWorkChange()
+        }
+
+        const redactionId = result.value
+        yield* PurgeQueue.use(q =>
+          q.offer({ id: redactionId }, { id: 'work-redaction-' + redactionId, delay: retention }),
+        ).pipe(Effect.mapError(cause => new WorkError({ cause })))
+        yield* workRepository.record(actor, id, {
+          kind: 'redaction',
+          sourceId: input.sourceId,
+          position: input.position,
+          value: input.field,
+          relatedId: redactionId,
+        })
+      }),
+    ),
+)
+
+export const restoreField = Effect.fn('WorkItems.restoreField')(
+  (actor: UserId, id: WorkItemId, { redactionId }: { redactionId: Uuid }) =>
+    edit(actor, id, workRepository =>
+      Effect.gen(function* () {
+        const now = yield* DateTime.now
+        const result = yield* RedactionRepository.use(store => store.restore(id, redactionId, now))
+
+        if (Option.isNone(result)) {
+          return yield* new InvalidWorkChange()
+        }
+
+        const { sourceId, field, position } = result.value
+        yield* workRepository.record(actor, id, {
+          kind: 'restored',
+          sourceId,
+          position,
+          value: field,
+          relatedId: redactionId,
+        })
+      }),
+    ),
+)

@@ -1,6 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 import { QuestionContentRevisionReader } from '~api/modules/learning-content/application/question-content-revision.reader.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import {
@@ -15,6 +16,7 @@ import {
 } from '~api/modules/submissions/domain/question-report.rules.js'
 
 import { questionTextLookup } from './reported-questions.service.js'
+import { SubmissionIntake } from './submission-intake.service.js'
 import { SubmissionsRepository } from './submissions.repository.js'
 
 export const reportQuestion = Effect.fn('Submissions.reportQuestion')(function* (
@@ -34,18 +36,39 @@ export const reportQuestion = Effect.fn('Submissions.reportQuestion')(function* 
     return yield* new QuestionReportTargetNotFound()
   }
 
-  const added = yield* submissionsRepository.addQuestionReport(
-    userId,
-    pathId,
-    report,
-    yield* DateTime.now,
+  const transaction = yield* Transaction
+
+  return yield* transaction.run(
+    Effect.gen(function* () {
+      const added = yield* submissionsRepository.addQuestionReport(
+        userId,
+        pathId,
+        report,
+        yield* DateTime.now,
+      )
+
+      if (Option.isNone(added)) {
+        return yield* new QuestionAlreadyReported()
+      }
+
+      const intake = yield* SubmissionIntake
+
+      const reviewing = yield* intake.attach(userId, {
+        type: 'question_report',
+        report: added.value,
+      })
+
+      if (reviewing) {
+        yield* submissionsRepository.changeStatus(
+          { type: 'question_report', id: added.value.id },
+          'in_review',
+          Option.none(),
+        )
+      }
+
+      const withQuestionText = yield* questionTextLookup([added.value])
+
+      return withQuestionText(reviewing ? { ...added.value, status: 'in_review' } : added.value)
+    }),
   )
-
-  if (Option.isNone(added)) {
-    return yield* new QuestionAlreadyReported()
-  }
-
-  const withQuestionText = yield* questionTextLookup([added.value])
-
-  return withQuestionText(added.value)
 })

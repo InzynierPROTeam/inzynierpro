@@ -1,4 +1,8 @@
-import { teamManagePermission, type Permission } from '@inzpro/domain/common/permission'
+import {
+  workItemsHandlePermission,
+  teamManagePermission,
+  type Permission,
+} from '@inzpro/domain/common/permission'
 import { adminRole, staffRole, userRole, type UserRole } from '@inzpro/domain/common/role'
 import { getRouteApi } from '@tanstack/react-router'
 import { m } from '~admin/paraglide/messages.js'
@@ -14,5 +18,6 @@ export const roleNames = {
 } satisfies Record<UserRole, () => string>
 
 export const permissionNames = {
+  [workItemsHandlePermission]: m['permissions.workItems'],
   [teamManagePermission]: m['permissions.teamManage'],
 } satisfies Record<Permission, () => string>

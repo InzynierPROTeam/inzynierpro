@@ -1,0 +1,80 @@
+import { Effect, Layer, Option } from 'effect'
+import { SubmissionIntake } from '~api/modules/submissions/application/submission-intake.service.js'
+
+import { workKinds } from '../domain/work-item.rules.js'
+import { IntakeRepository } from './intake.repository.js'
+
+export const IntakeLive = Layer.effect(
+  SubmissionIntake,
+  Effect.gen(function* () {
+    const intakeRepository = yield* IntakeRepository
+
+    return SubmissionIntake.of({
+      attach: Effect.fn('WorkItems.attach')(function* (author, submission) {
+        if (submission.type === 'app_report') {
+          const id = yield* intakeRepository.create(
+            {
+              kind: 'app_issue',
+              priority: workKinds.app_issue.priority(submission.report.category),
+            },
+            Option.none(),
+          )
+
+          yield* intakeRepository.attach(
+            id,
+            { type: submission.type, id: submission.report.id },
+            author,
+            Option.none(),
+          )
+
+          return false
+        }
+
+        if (submission.type === 'recalled_question_set') {
+          const id = yield* intakeRepository.create(
+            { kind: 'recalled_questions', priority: workKinds.recalled_questions.priority() },
+            Option.none(),
+          )
+
+          yield* intakeRepository.attach(
+            id,
+            { type: submission.type, id: submission.set.id },
+            author,
+            Option.some(submission.set.qualificationPathId),
+          )
+
+          return false
+        }
+
+        const { report } = submission
+        const target = yield* intakeRepository.identity(report.target)
+        yield* intakeRepository.lockIdentity(target)
+        const previous = yield* intakeRepository.latest(target)
+
+        const active = Option.filter(
+          previous,
+          item => item.status === 'open' || item.status === 'in_progress',
+        )
+
+        const source = { type: submission.type, id: report.id }
+        const path = Option.some(report.qualificationPathId)
+
+        if (Option.isSome(active)) {
+          yield* intakeRepository.attach(active.value.id, source, author, path)
+
+          return active.value.status === 'in_progress'
+        }
+
+        const id = yield* intakeRepository.create(
+          { kind: 'question_issue', priority: workKinds.question_issue.priority(report.kind) },
+          Option.map(previous, item => item.id),
+        )
+
+        yield* intakeRepository.target(id, target)
+        yield* intakeRepository.attach(id, source, author, path)
+
+        return false
+      }),
+    })
+  }),
+)
