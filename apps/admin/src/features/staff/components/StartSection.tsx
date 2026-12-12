@@ -1,9 +1,11 @@
+import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { Counters } from '~admin/features/work/components/Counters'
 import { m } from '~admin/paraglide/messages.js'
 
 import { roleNames, staffRouteApi } from '../utils'
@@ -36,6 +38,7 @@ export const StartSection = () => {
           permissions={session.permissions}
         />
       </div>
+      {hasPermission(session, workItemsHandlePermission) && <Counters />}
     </section>
   )
 }
