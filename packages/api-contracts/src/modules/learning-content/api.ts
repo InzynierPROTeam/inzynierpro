@@ -1,16 +1,21 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import {
+  ContentUploadNotFound,
+  ContentUploadRejected,
   DocumentDownloadNotAllowed,
   ReferenceDocumentNotFound,
 } from '~api-contracts/modules/learning-content/errors.js'
 import {
+  ContentUploadParams,
   GetReferenceDocumentParams,
   GetReferenceDocumentsParams,
   LinkedQuestionsQuery,
   ReferenceDocumentsQuery,
+  RequestContentUploadPayload,
 } from '~api-contracts/modules/learning-content/requests.js'
 import {
+  ContentUpload,
   DocumentPackageCandidatesResponse,
   DocumentPdfResponse,
   DocumentQuestionCountsResponse,
@@ -19,8 +24,10 @@ import {
   LinkedWrittenQuestionsResponse,
   ReferenceDocumentResponse,
   ReferenceDocumentsResponse,
+  UploadedImage,
 } from '~api-contracts/modules/learning-content/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
+import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
 import {
   InternalServerError,
   InvalidRequest,
@@ -150,3 +157,36 @@ export const SourcesApi = HttpApiGroup.make('Sources')
   .add(GetLinkedOralQuestionsEndpoint)
   .middleware(Authentication)
   .prefix('/sources')
+
+export const RequestContentUploadEndpoint = HttpApiEndpoint.post(
+  'RequestContentUpload',
+  '/uploads',
+  {
+    payload: RequestContentUploadPayload,
+    success: ContentUpload,
+    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  },
+)
+
+export const ConfirmContentUploadEndpoint = HttpApiEndpoint.post(
+  'ConfirmContentUpload',
+  '/uploads/:assetId/confirmation',
+  {
+    params: ContentUploadParams,
+    success: UploadedImage,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      ContentUploadNotFound,
+      ContentUploadRejected,
+    ],
+  },
+)
+
+export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
+  .add(RequestContentUploadEndpoint)
+  .add(ConfirmContentUploadEndpoint)
+  .middleware(Authentication)
+  .prefix('/admin/content-assets')

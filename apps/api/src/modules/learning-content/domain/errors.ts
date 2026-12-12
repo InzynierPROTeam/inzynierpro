@@ -1,4 +1,7 @@
-import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import type {
+  ContentAssetId,
+  ContentUploadRejection,
+} from '@inzpro/domain/modules/learning-content/content-asset'
 import { Data } from 'effect'
 
 export class UnknownContentAsset extends Data.TaggedError('UnknownContentAsset')<{
@@ -16,3 +19,9 @@ export class DocumentDownloadNotAllowed extends Data.TaggedError('DocumentDownlo
 export class ReferenceDocumentTextUnavailable extends Data.TaggedError(
   'ReferenceDocumentTextUnavailable',
 ) {}
+
+export class ContentUploadMissing extends Data.TaggedError('ContentUploadMissing') {}
+
+export class ContentUploadRejected extends Data.TaggedError('ContentUploadRejected')<{
+  readonly reason: ContentUploadRejection
+}> {}

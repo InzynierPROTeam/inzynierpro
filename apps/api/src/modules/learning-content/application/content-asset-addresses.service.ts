@@ -9,7 +9,7 @@ import { FileStorage } from './file-storage.service.js'
 
 export type ContentAssetAddresses = ReadonlyMap<ContentAssetId, string>
 
-const contentAssetAddressLifetime = Duration.hours(1)
+export const contentAssetAddressLifetime = Duration.hours(1)
 
 const signContentAssetAddresses = Effect.fn('LearningContent.signContentAssetAddresses')(
   function* (contents: ReadonlyArray<AnyRichContent>) {

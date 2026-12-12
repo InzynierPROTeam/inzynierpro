@@ -1,5 +1,6 @@
+import { ByteSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { AwsClient } from 'aws4fetch'
-import { Duration, Effect, Layer, Redacted } from 'effect'
+import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
 import { fileStorageEnv } from '~api/lib/env.js'
 import { FileStorageError } from '~api/modules/learning-content/application/errors.js'
 import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
@@ -29,36 +30,89 @@ export const fileStorageS3Layer = (config: FileStorageS3Config) =>
       return url
     }
 
-    const signGet = Effect.fn('FileStorage.signGet')(function* (
+    const sign = Effect.fn('FileStorage.sign')(function* (
       url: URL,
       lifetime: Duration.Duration,
+      request: RequestInit,
     ) {
       url.searchParams.set('X-Amz-Expires', String(Math.floor(Duration.toSeconds(lifetime))))
 
       const signed = yield* Effect.tryPromise({
-        try: () => client.sign(url, { method: 'GET', aws: { signQuery: true } }),
+        try: () => client.sign(url, { ...request, aws: { signQuery: true, allHeaders: true } }),
         catch: cause => new FileStorageError({ cause }),
       })
 
       return signed.url
     })
 
+    const signGet = (url: URL, lifetime: Duration.Duration) =>
+      sign(url, lifetime, { method: 'GET' })
+
+    const send = Effect.fn('FileStorage.send')(function* (key: string, request: RequestInit) {
+      return yield* Effect.tryPromise({
+        try: () => client.fetch(objectUrl(key), request),
+        catch: cause => new FileStorageError({ cause }),
+      })
+    })
+
+    const refused = (operation: string, response: Response) =>
+      new FileStorageError({ cause: `${operation} responded ${response.status}` })
+
     return FileStorage.of({
       put: Effect.fn('FileStorage.put')(function* (file) {
-        const response = yield* Effect.tryPromise({
-          try: () =>
-            client.fetch(objectUrl(file.key), {
-              method: 'PUT',
-              headers: { 'content-type': file.mediaType },
-              body: file.body,
-            }),
-          catch: cause => new FileStorageError({ cause }),
+        const response = yield* send(file.key, {
+          method: 'PUT',
+          headers: { 'content-type': file.mediaType },
+          body: file.body,
         })
 
         if (!response.ok) {
-          return yield* new FileStorageError({ cause: `PutObject responded ${response.status}` })
+          return yield* refused('PutObject', response)
         }
       }),
+      storedSize: Effect.fn('FileStorage.storedSize')(function* (key) {
+        const response = yield* send(key, { method: 'HEAD' })
+
+        if (response.status === 404) {
+          return Option.none<ByteSize>()
+        }
+
+        if (!response.ok) {
+          return yield* refused('HeadObject', response)
+        }
+
+        const size = yield* Schema.decodeUnknownEffect(ByteSize)(
+          Number(response.headers.get('content-length')),
+        ).pipe(Effect.mapError(cause => new FileStorageError({ cause })))
+
+        return Option.some(size)
+      }),
+      read: Effect.fn('FileStorage.read')(function* (key) {
+        const response = yield* send(key, { method: 'GET' })
+
+        if (!response.ok) {
+          return yield* refused('GetObject', response)
+        }
+
+        const body = yield* Effect.tryPromise({
+          try: () => response.arrayBuffer(),
+          catch: cause => new FileStorageError({ cause }),
+        })
+
+        return new Uint8Array(body)
+      }),
+      remove: Effect.fn('FileStorage.remove')(function* (key) {
+        const response = yield* send(key, { method: 'DELETE' })
+
+        if (!response.ok) {
+          return yield* refused('DeleteObject', response)
+        }
+      }),
+      signedPutUrl: ({ key, mediaType, size }, lifetime) =>
+        sign(objectUrl(key), lifetime, {
+          method: 'PUT',
+          headers: { 'content-type': mediaType, 'content-length': String(size) },
+        }),
       signedGetUrl: (key, lifetime) => signGet(objectUrl(key), lifetime),
       signedDownloadUrl: (key, lifetime, fileName) => {
         const url = objectUrl(key)
