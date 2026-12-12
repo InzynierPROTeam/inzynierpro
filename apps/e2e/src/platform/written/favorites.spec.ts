@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -46,8 +47,7 @@ test('a learner marks a favourite, completes a favourites session and sees its s
     .first()
 
   await firstAnswer.click()
-  await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await expect(firstAnswer).toBeDisabled()
+  await checkWrittenAnswer(page)
 
   await page.getByRole('button', { name: 'Zobacz podsumowanie' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie sesji' })).toBeVisible()

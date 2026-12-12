@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
 import { chooseTechnicalPath } from '~e2e/support/paths'
+import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 const technicalConditions = 'Warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie'
@@ -15,7 +16,7 @@ const questionHeading = (page: Page, position: number, total = categoryQuestions
 
 const answerQuestion = async (page: Page) => {
   await answers(page).first().click()
-  await page.getByRole('button', { name: 'Sprawdź' }).click()
+  await checkWrittenAnswer(page)
   await expect(answers(page).first()).toBeDisabled()
   await expect(answers(page).first()).toHaveAttribute('data-tone', /^(correct|incorrect)$/)
 }
