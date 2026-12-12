@@ -75,11 +75,11 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { goalHistoryInfiniteQueryOptions } from '@inzpro/queries/modules/preparation/queries'
 import type { BadgeVariant } from '@inzpro/ui/components/badge'
+import { type PolishPluralForm, polishPluralForm } from '@inzpro/utils/plural'
 import type { InfiniteData } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { Array as Arr, Predicate } from 'effect'
 import { apiHttpClient } from '~platform/lib/api-client'
-import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 export const questionReportKindLabels = {
   [wrongAnswerReport]: 'Błędna odpowiedź',

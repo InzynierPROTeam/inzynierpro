@@ -1,7 +1,7 @@
 import type { Streak } from '@inzpro/api-contracts/modules/streak/responses'
 import { formatWarsawIsoDate, getWarsawHour, type DateInput } from '@inzpro/utils/date'
+import { type PolishPluralForm, polishPluralForm } from '@inzpro/utils/plural'
 import { Option } from 'effect'
-import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 export const formatDays = (days: number) => `${days} ${days === 1 ? 'dzień' : 'dni'}`
 

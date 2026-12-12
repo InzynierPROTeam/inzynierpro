@@ -8,7 +8,7 @@ import {
   quizCheckXpReason,
   writtenAnswerXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
-import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
+import { type PolishPluralForm, polishPluralForm } from '@inzpro/utils/plural'
 
 import { badgeNames } from '../config/badges'
 

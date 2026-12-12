@@ -5,8 +5,8 @@ import {
   updatedQuestion,
   withdrawnQuestion,
 } from '@inzpro/domain/modules/material-updates/material-update'
+import { type PolishPluralForm, polishPluralForm } from '@inzpro/utils/plural'
 import { getRouteApi } from '@tanstack/react-router'
-import { type PolishPluralForm, polishPluralForm } from '~platform/utils/plural'
 
 export const materialUpdateRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/aktualizacje/$materialUpdateId',

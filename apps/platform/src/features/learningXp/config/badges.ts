@@ -3,6 +3,7 @@ import {
   streakBadgeThresholds,
   totalXpBadgeThresholds,
 } from '@inzpro/domain/modules/learning-xp/badge'
+import { formatNumber } from '@inzpro/utils/number'
 import { Record } from 'effect'
 import {
   BookOpen,
@@ -18,7 +19,7 @@ import type { LucideIcon } from 'lucide-react'
 
 const streakName = (days: number) => `Seria ${days} dni nauki`
 
-const xpName = (total: number) => `${total.toLocaleString('pl-PL')} cegiełek`
+const xpName = (total: number) => `${formatNumber(total)} cegiełek`
 
 export const badgeNames = {
   first_written_session: 'Start z pisemnym',
