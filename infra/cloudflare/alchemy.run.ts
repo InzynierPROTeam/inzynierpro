@@ -36,6 +36,17 @@ export default Alchemy.Stack(
       observability: { enabled: true },
     })
 
-    return { url: platform.url }
+    const admin = yield* Cloudflare.Worker('Admin', {
+      name: `inzpro-admin-${stage}`,
+      assets: {
+        directory: './apps/admin/dist/client',
+        notFoundHandling: 'single-page-application',
+      },
+      compatibility: { date: '2025-09-25' },
+      domain: config.admin.hostname,
+      workersDev: { enabled: false, previewsEnabled: false },
+    })
+
+    return { url: platform.url, adminUrl: admin.url }
   }),
 )

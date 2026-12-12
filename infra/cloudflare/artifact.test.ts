@@ -16,7 +16,7 @@ afterEach(() => {
   }
 })
 
-describe('prebuilt platform artifact', () => {
+describe('prebuilt frontend artifacts', () => {
   it.each([
     'matching',
     'different-revision',
@@ -24,6 +24,9 @@ describe('prebuilt platform artifact', () => {
     'different-api',
     'missing-bundle',
     'missing-manifest',
+    'different-admin',
+    'stale-admin-revision',
+    'missing-admin-shell',
   ])('validates %s before deployment without building or provisioning', scenario => {
     const directory = mkdtempSync(join(tmpdir(), 'inzpro-artifact-'))
     directories.push(directory)
@@ -58,6 +61,30 @@ describe('prebuilt platform artifact', () => {
       )
     }
 
+    const adminDist = join(directory, 'apps/admin/dist')
+    mkdirSync(join(adminDist, 'client/assets'), { recursive: true })
+
+    if (scenario !== 'missing-admin-shell') {
+      writeFileSync(join(adminDist, 'client/index.html'), '<!doctype html>')
+    }
+
+    writeFileSync(
+      join(adminDist, 'release.json'),
+      JSON.stringify({
+        revision:
+          scenario === 'stale-admin-revision'
+            ? 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+            : revision,
+        stage: 'staging',
+        accountId: '0123456789abcdef0123456789abcdef',
+        admin:
+          scenario === 'different-admin'
+            ? 'https://other.staging.example.com'
+            : 'https://admin.staging.example.com',
+        api: 'https://api.staging.example.com',
+      }),
+    )
+
     const result = spawnSync(
       process.execPath,
       ['--import', fileURLToPath(import.meta.resolve('tsx')), cli, 'validate-artifact', 'staging'],
@@ -70,6 +97,7 @@ describe('prebuilt platform artifact', () => {
           CLOUDFLARE_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
           CLOUDFLARE_API_TOKEN: '',
           VITE_APP_BASE_URL: 'https://platform.staging.example.com',
+          VITE_ADMIN_BASE_URL: 'https://admin.staging.example.com',
           VITE_API_URL: 'https://api.staging.example.com',
           VITE_MAIN_PAGE_BASE_URL: 'https://www.example.com',
           COOKIES_DOMAIN: 'staging.example.com',
@@ -82,7 +110,9 @@ describe('prebuilt platform artifact', () => {
     expect(result.status, result.stderr).toBe(scenario === 'matching' ? 0 : 1)
 
     if (scenario !== 'matching') {
-      expect(result.stderr).toContain('Platform artifact missing or does not match')
+      expect(result.stderr).toContain(
+        `${scenario.includes('admin') ? 'Admin' : 'Platform'} artifact missing or does not match`,
+      )
     }
   })
 })
