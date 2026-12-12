@@ -1,7 +1,7 @@
 import { Authentication } from '@inzpro/api-contracts/middleware/authentication/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
-import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
+import { SessionIdentity } from '@inzpro/api-contracts/modules/identity/responses'
 import { Auth } from '@inzpro/auth'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { Cookies, HttpEffect, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -32,7 +32,7 @@ export const readSession = (auth: Auth['Service']) =>
       return Option.none()
     }
 
-    const identity = yield* Schema.decodeEffect(CurrentSessionResponse)({
+    const identity = yield* Schema.decodeEffect(SessionIdentity)({
       sessionId: session.session.id,
       user: { ...session.user, image: session.user.image ?? null },
     })

@@ -20,10 +20,12 @@ export default Effect.gen(function* () {
       image text,
       private_profile boolean NOT NULL DEFAULT false,
       deletion_requested_at timestamptz(3),
+      role text NOT NULL DEFAULT 'user',
       created_at timestamptz(3) NOT NULL DEFAULT now(),
       updated_at timestamptz(3) NOT NULL DEFAULT now(),
       CONSTRAINT users_email_key UNIQUE (email),
-      CONSTRAINT users_email_normalized CHECK (email = lower(email))
+      CONSTRAINT users_email_normalized CHECK (email = lower(email)),
+      CONSTRAINT users_role_known CHECK (role IN ('user', 'staff', 'admin'))
     )
   `
 
@@ -42,6 +44,8 @@ export default Effect.gen(function* () {
   `
 
   yield* sql`CREATE INDEX auth_sessions_user_id_idx ON auth_sessions (user_id)`
+
+  yield* sql`CREATE INDEX users_team_idx ON users (role) WHERE role <> 'user'`
 
   yield* sql`
     CREATE TABLE auth_accounts (

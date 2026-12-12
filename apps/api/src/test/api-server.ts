@@ -61,12 +61,14 @@ export type TestApiOptions = {
   readonly now?: DateTime.Utc
   readonly emailAdapter?: EmailAdapter
   readonly google?: { readonly clientId: string; readonly clientSecret: string }
+  readonly adminBootstrapToken?: string
 }
 
 export const startTestApi = async ({
   releaseSha,
   emailAdapter,
   google,
+  adminBootstrapToken,
   now = catalogueTestTime,
 }: TestApiOptions = {}) => {
   const loaded = await Effect.runPromise(Effect.map(env, identity))
@@ -74,6 +76,9 @@ export const startTestApi = async ({
   const config = {
     ...loaded,
     RELEASE_SHA: releaseSha ?? loaded.RELEASE_SHA,
+    ADMIN_BOOTSTRAP_TOKEN: Option.fromUndefinedOr(adminBootstrapToken).pipe(
+      Option.map(token => Redacted.make(token)),
+    ),
     TRUSTED_CLIENT_IP_HEADER: Option.some('x-forwarded-for'),
     GOOGLE:
       google === undefined

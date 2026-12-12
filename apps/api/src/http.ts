@@ -20,6 +20,7 @@ import { RequestIdMiddleware } from '~api/middleware/request-id.js'
 import { SecureHeadersMiddleware } from '~api/middleware/secure-headers.js'
 import { AuthHttp } from '~api/modules/identity/http/handlers.js'
 import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import { AdminBootstrapToken } from '~api/modules/staff/http/handlers.js'
 
 export const httpServerLayer = (
   config: Env,
@@ -90,6 +91,7 @@ export const httpServerLayer = (
       Digest.layerWebCrypto,
       untracedRequestsLayer,
       Layer.succeed(TrustedClientIpHeader, config.TRUSTED_CLIENT_IP_HEADER),
+      Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN),
     ]),
   )
 

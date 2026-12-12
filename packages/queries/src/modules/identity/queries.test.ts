@@ -19,7 +19,12 @@ const user = {
   image: null,
 }
 
-const currentSession = { sessionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', user }
+const currentSession = {
+  sessionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70',
+  user,
+  role: 'user',
+  permissions: [],
+}
 
 test('the current session is cached under the identity module key', () =>
   withHttpServer(

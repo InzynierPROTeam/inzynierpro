@@ -1,0 +1,94 @@
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
+import { QualificationPathsResponse } from '@inzpro/api-contracts/modules/preparation/responses'
+import { databaseLayerFromConfig } from '@inzpro/db'
+import { Email } from '@inzpro/domain/common/email'
+import { Effect, Layer, Schema } from 'effect'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+
+import { seedAccounts } from './accounts.js'
+import { readSeedArguments } from './arguments.js'
+
+let api: TestApi
+
+const seeding = <A, E>(
+  operation: Effect.Effect<A, E, Layer.Success<ReturnType<typeof seedServices>>>,
+) => Effect.runPromise(operation.pipe(Effect.provide(seedServices()), Effect.scoped))
+
+const seedServices = () =>
+  Layer.mergeAll(
+    databaseLayerFromConfig,
+    fileStorageS3LayerFromConfig,
+    fixedWallClockLayer(catalogueTestTime),
+  )
+
+const seed = (...args: ReadonlyArray<string>) =>
+  seeding(Effect.flatMap(readSeedArguments(args), seedAccounts))
+
+beforeAll(async () => {
+  api = await startTestApi()
+})
+
+afterAll(() => api.close())
+
+const uniqueEmail = () => Schema.decodeSync(Email)(`seed-${crypto.randomUUID()}@example.com`)
+
+const signedIn = async (email: string) => {
+  const visitor = api.visitor()
+
+  await visitor.sendCode(email)
+  await visitor.signIn(email, api.lastCodeFor(email))
+
+  return visitor
+}
+
+const read = async (email: string) => {
+  const visitor = await signedIn(email)
+  const session = await visitor.jar.fetch(new URL('/api/v1/identity/session', api.baseUrl))
+  const paths = await visitor.jar.fetch(new URL('/api/v1/preparation/paths', api.baseUrl))
+
+  return {
+    role: Schema.decodeUnknownSync(CurrentSessionResponse)(await session.json()).role,
+    pathCount: Schema.decodeUnknownSync(Schema.toCodecJson(QualificationPathsResponse))(
+      await paths.json(),
+    ).data.length,
+  }
+}
+
+describe('seed account arguments', () => {
+  test('--admin creates a missing account as an admin without demo data', async () => {
+    const email = uniqueEmail()
+
+    await seed('--admin', email)
+    await seed('--admin', email)
+
+    expect(await read(email)).toEqual({ role: 'admin', pathCount: 0 })
+  })
+
+  test('--demo creates a missing account with demo data and no staff role', async () => {
+    const email = uniqueEmail()
+
+    await seed('--demo', email)
+    await seed('--demo', email)
+
+    expect(await read(email)).toEqual({ role: 'user', pathCount: 2 })
+  })
+
+  test('both arguments accept the same e-mail', async () => {
+    const email = uniqueEmail()
+
+    await seed('--', '--admin', email, '--demo', email)
+    await seed('--admin', email, '--demo', email)
+
+    expect(await read(email)).toEqual({ role: 'admin', pathCount: 2 })
+  })
+
+  test.each([[['--admin', 'not-an-email']], [['--owner', 'anna@example.com']]])(
+    'rejects %j',
+    async args => {
+      await expect(seed(...args)).rejects.toThrow('Usage: seed')
+    },
+  )
+})

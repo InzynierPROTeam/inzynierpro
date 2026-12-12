@@ -54,7 +54,7 @@ const sendSignInCodePath = '/email-otp/send-verification-otp'
 
 const SignInCodeRequest = Schema.Struct({ email: Schema.String })
 
-// EXTERNAL: Better Auth reports send success after email delivery fails; the request state and after hook convert that failure into an error.
+// EXTERNAL: Better Auth reports send success even when email delivery fails.
 const signInCodeNotSent = defineRequestState(() => false)
 
 export const signInCodeNotSentError = {

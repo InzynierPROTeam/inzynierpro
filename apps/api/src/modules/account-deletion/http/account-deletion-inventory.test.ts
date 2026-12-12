@@ -20,6 +20,7 @@ const deletedTables = [
   'oral_question_notes',
   'oral_review_states',
   'oral_study_sessions',
+  'staff_permissions',
   'streak_bridge_balances',
   'streak_bridge_events',
   'user_exam_goals',
@@ -39,7 +40,12 @@ const deletedTables = [
   'xp_events',
 ]
 
-const anonymizedTables = ['app_reports', 'question_reports', 'recalled_question_sets']
+const anonymizedTables = [
+  'app_reports',
+  'question_reports',
+  'recalled_question_sets',
+  'staff_access_changes',
+]
 
 test('every table referencing a user is either deleted or anonymized with the account', async () => {
   const tables = await Effect.runPromise(

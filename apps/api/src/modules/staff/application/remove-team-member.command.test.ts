@@ -1,0 +1,72 @@
+import { Email } from '@inzpro/domain/common/email'
+import {
+  noTeamAccess,
+  type UserAccess,
+  teamManagePermission,
+} from '@inzpro/domain/common/permission'
+import { adminRole, staffRole } from '@inzpro/domain/common/role'
+import { UserId } from '@inzpro/domain/modules/identity/user'
+import { Effect, Schema } from 'effect'
+import { describe, expect, test } from 'vitest'
+import { inMemoryStaff } from '~api/test/in-memory-staff.js'
+
+import { LastAdmin } from '../domain/errors.js'
+import { changeTeamMemberAccess } from './change-team-member-access.command.js'
+import { removeTeamMember } from './remove-team-member.command.js'
+import { TeamReader } from './team.reader.js'
+
+const admin: UserAccess = { role: adminRole, permissions: [] }
+const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }
+
+const account = (name: string, access: UserAccess) => ({
+  userId: Schema.decodeSync(UserId)(crypto.randomUUID()),
+  email: Schema.decodeSync(Email)(`${name}@example.com`),
+  access,
+})
+
+const noTeamReads = TeamReader.of({
+  members: () => Effect.die('not read'),
+  member: () => Effect.die('not read'),
+  accessHistory: () => Effect.die('not read'),
+})
+
+describe('the last admin', () => {
+  test('cannot be removed', async () => {
+    const anna = account('anna', admin)
+    const staff = inMemoryStaff([anna, account('jan', manager)])
+
+    const failure = await Effect.runPromise(
+      removeTeamMember(anna.userId, anna.userId).pipe(Effect.flip, Effect.provide(staff.layer)),
+    )
+
+    expect(failure).toBeInstanceOf(LastAdmin)
+    expect(staff.accessOf(anna.userId)).toEqual(admin)
+  })
+
+  test('cannot step down to staff', async () => {
+    const anna = account('anna', admin)
+    const staff = inMemoryStaff([anna])
+
+    const failure = await Effect.runPromise(
+      changeTeamMemberAccess(anna.userId, anna.userId, manager).pipe(
+        Effect.flip,
+        Effect.provide(staff.layer),
+        Effect.provideService(TeamReader, noTeamReads),
+      ),
+    )
+
+    expect(failure).toBeInstanceOf(LastAdmin)
+  })
+
+  test('can be removed once there is another one', async () => {
+    const anna = account('anna', admin)
+    const jan = account('jan', admin)
+    const staff = inMemoryStaff([anna, jan])
+
+    await Effect.runPromise(
+      removeTeamMember(anna.userId, anna.userId).pipe(Effect.provide(staff.layer)),
+    )
+
+    expect(staff.accessOf(anna.userId)).toEqual(noTeamAccess)
+  })
+})

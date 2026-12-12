@@ -35,6 +35,7 @@ import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/p
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
 import { QualificationChecklistRepositoryLive } from '~api/modules/qualification-process/infrastructure/qualification-checklist.repository.postgres.js'
+import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
@@ -69,6 +70,7 @@ export const BackgroundJobsLive = Layer.unwrap(
       OralStudyRepositoryLive,
       QualificationChecklistRepositoryLive,
       SubmissionsRepositoryLive,
+      StaffRepositoryLive,
     ).pipe(
       Layer.provideMerge(jobQueueStoreLayer()),
       Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
