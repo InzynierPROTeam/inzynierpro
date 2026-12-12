@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
+import { iconsSpritesheet } from 'vite-plugin-icons-spritesheet'
 
 import { paraglideOptions } from './paraglide.config.ts'
 import { readServerEnv } from './src/lib/env.server.ts'
@@ -37,6 +38,13 @@ export default defineConfig(({ mode }) => {
       singlePageFallback(),
       paraglideVitePlugin(paraglideOptions),
       tailwindcss(),
+      iconsSpritesheet({
+        withTypes: true,
+        inputDir: 'icons',
+        outputDir: 'src/assets/icons',
+        typesOutputFile: 'src/types/icons.ts',
+        formatter: 'oxfmt',
+      }),
       tanstackStart({
         spa: {
           enabled: true,

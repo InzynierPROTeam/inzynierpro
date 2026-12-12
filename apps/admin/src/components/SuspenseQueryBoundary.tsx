@@ -17,15 +17,17 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import type { DefaultError, QueryKey } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { CircleAlert, Inbox, LoaderCircle } from 'lucide-react'
+import { CircleAlert, Inbox } from 'lucide-react'
+import { Icon } from '~admin/components/Icon'
 import { m } from '~admin/paraglide/messages.js'
 
 export const DefaultLoadingFallback = () => (
-  <LoaderCircle
+  <Icon
+    name="Logo"
     role="status"
     aria-label={m['common.loading']()}
     suppressHydrationWarning
-    className="text-muted-foreground my-10 size-6 animate-spin self-center"
+    className="fixed top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 animate-pulse"
   />
 )
 

@@ -10,6 +10,7 @@ import {
 import { Separator } from '@inzpro/ui/components/separator'
 import { useNavigate } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
+import { Icon } from '~admin/components/Icon'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
 import { getLocalizedAppUrl, safeRedirectPath } from '~admin/utils/url'
@@ -65,7 +66,15 @@ export const SignInSection = () => {
             disabled={disabled}
             onClick={signInWithGoogle}
           >
-            {googleMutation.isPending && <LoaderCircle className="animate-spin" />}
+            {googleMutation.isPending ? (
+              <LoaderCircle className="animate-spin" />
+            ) : (
+              <Icon
+                name="Google"
+                aria-hidden="true"
+                className="size-4"
+              />
+            )}
             {m['signIn.google']()}
           </Button>
           <div className="flex items-center gap-4">
