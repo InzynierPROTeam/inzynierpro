@@ -45,6 +45,9 @@ const anonymizedTables = [
   'question_reports',
   'recalled_question_sets',
   'staff_access_changes',
+  'work_items',
+  'work_events',
+  'work_redactions',
 ]
 
 test('every table referencing a user is either deleted or anonymized with the account', async () => {

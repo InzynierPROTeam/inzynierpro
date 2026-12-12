@@ -61,6 +61,7 @@ import {
   verbatimWording,
   type WordingCertainty,
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { redactedSubmissionText } from '@inzpro/domain/modules/submissions/submission'
 import {
   appReportSubmission,
   inReviewSubmission,
@@ -273,3 +274,6 @@ const recalledQuestionNouns: Record<PolishPluralForm, string> = {
 
 export const recalledQuestionCount = (count: number) =>
   `${count} ${recalledQuestionNouns[polishPluralForm(count)]}`
+
+export const formatSubmissionText = (text: string) =>
+  text === redactedSubmissionText ? '[usunięto]' : text

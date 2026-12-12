@@ -38,7 +38,12 @@ import { QualificationChecklistRepositoryLive } from '~api/modules/qualification
 import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
+import { RedactionRepositoryLive } from '~api/modules/submissions/infrastructure/redaction.repository.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
+import {
+  PurgeQueueLive,
+  processRedactions,
+} from '~api/modules/work-items/application/redaction.job.js'
 import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
 import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 
@@ -71,6 +76,8 @@ export const BackgroundJobsLive = Layer.unwrap(
       QualificationChecklistRepositoryLive,
       SubmissionsRepositoryLive,
       StaffRepositoryLive,
+      RedactionRepositoryLive,
+      PurgeQueueLive,
     ).pipe(
       Layer.provideMerge(jobQueueStoreLayer()),
       Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
@@ -98,6 +105,7 @@ export const WorkerLive = Layer.effectDiscard(
     yield* Effect.forkScoped(scheduleMaterialUpdateRuns)
     yield* Effect.forkScoped(processMaterialUpdateRuns)
     yield* Effect.forkScoped(processAccountCleanups)
+    yield* Effect.forkScoped(processRedactions)
 
     yield* Effect.logInfo('Worker started')
     yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))

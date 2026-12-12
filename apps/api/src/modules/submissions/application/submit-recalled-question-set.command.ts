@@ -8,6 +8,7 @@ import { RecalledQuestionSetContextInvalid } from '~api/modules/submissions/doma
 import type { NewRecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
 
 import { recalledQuestionSetContextLookup } from './reported-recalled-question-sets.service.js'
+import { SubmissionIntake } from './submission-intake.service.js'
 import { SubmissionsRepository } from './submissions.repository.js'
 
 export const submitRecalledQuestionSet = Effect.fn('Submissions.submitRecalledQuestionSet')(
@@ -30,13 +31,12 @@ export const submitRecalledQuestionSet = Effect.fn('Submissions.submitRecalledQu
       return yield* new RecalledQuestionSetContextInvalid()
     }
 
+    const intake = yield* SubmissionIntake
+
     const added = yield* transaction.run(
-      submissionsRepository.addRecalledQuestionSet(
-        userId,
-        pathId,
-        recalledSet,
-        yield* DateTime.now,
-      ),
+      submissionsRepository
+        .addRecalledQuestionSet(userId, pathId, recalledSet, yield* DateTime.now)
+        .pipe(Effect.tap(set => intake.attach(userId, { type: 'recalled_question_set', set }))),
     )
 
     const withContext = yield* recalledQuestionSetContextLookup([added])

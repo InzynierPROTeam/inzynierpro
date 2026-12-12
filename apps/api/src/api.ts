@@ -53,6 +53,7 @@ import {
   SubmissionsLive,
   SubmissionsRequestServices,
 } from '~api/modules/submissions/http/handlers.js'
+import { WorkItemsLive, WorkItemsRequestServices } from '~api/modules/work-items/http/handlers.js'
 import { StudyLive, StudyRequestServices } from '~api/modules/written-study/http/handlers.js'
 
 export const ApiLive = HttpApiBuilder.layer(Api).pipe(
@@ -77,6 +78,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       NotificationsLive,
       MaterialUpdatesLive,
       AccountDeletionLive,
+      WorkItemsLive,
       StaffLive,
       StaffBootstrapLive,
     ).pipe(Layer.provide(AuthenticationLive)),
@@ -102,6 +104,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       NotificationsRequestServices,
       MaterialUpdatesRequestServices,
       AccountDeletionRequestServices,
+      WorkItemsRequestServices,
       StaffRequestServices,
     ),
   ),

@@ -1,11 +1,12 @@
 import {
   hasPermission,
+  workItemsHandlePermission,
   teamManagePermission,
   type UserAccess,
   type Permission,
 } from '@inzpro/domain/common/permission'
 import type { LinkProps } from '@tanstack/react-router'
-import { House, type LucideIcon, Users } from 'lucide-react'
+import { House, Inbox, type LucideIcon, Users } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
 export type NavigationSection = {
@@ -17,6 +18,7 @@ export type NavigationSection = {
 
 export const navigationSections: ReadonlyArray<NavigationSection> = [
   { to: '/', label: m['nav.start'], icon: House },
+  { to: '/work', label: m['work.title'], icon: Inbox, permission: workItemsHandlePermission },
   { to: '/team', label: m['nav.team'], icon: Users, permission: teamManagePermission },
 ]
 

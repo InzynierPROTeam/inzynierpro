@@ -1,5 +1,6 @@
 import { currentSessionQueryOptions } from '@inzpro/queries/modules/identity/queries'
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { DefaultLoadingFallback } from '~admin/components/SuspenseQueryBoundary'
 import { apiHttpClient } from '~admin/lib/api-client'
 
 export const Route = createFileRoute('/_authenticated')({
@@ -15,5 +16,6 @@ export const Route = createFileRoute('/_authenticated')({
 
     return { session }
   },
+  pendingComponent: DefaultLoadingFallback,
   component: Outlet,
 })

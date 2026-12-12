@@ -1,7 +1,8 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
-import { imageAssetIds, type RichContent } from '@inzpro/rich-content/rich-content'
+import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Duration, Effect } from 'effect'
 import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
+import { type OffsetPage, mapOffsetPage } from '~api/lib/offset-pagination.js'
 
 import { ContentAssetReader } from './content-asset.reader.js'
 import { FileStorage } from './file-storage.service.js'
@@ -11,7 +12,7 @@ export type ContentAssetAddresses = ReadonlyMap<ContentAssetId, string>
 const contentAssetAddressLifetime = Duration.hours(1)
 
 const signContentAssetAddresses = Effect.fn('LearningContent.signContentAssetAddresses')(
-  function* (contents: ReadonlyArray<RichContent>) {
+  function* (contents: ReadonlyArray<AnyRichContent>) {
     const contentAssetReader = yield* ContentAssetReader
     const fileStorage = yield* FileStorage
 
@@ -37,17 +38,26 @@ const signContentAssetAddresses = Effect.fn('LearningContent.signContentAssetAdd
 
 export const withContentAssetAddresses =
   <A, B>(
-    contentsOf: (value: A) => ReadonlyArray<RichContent>,
+    contentsOf: (value: A) => ReadonlyArray<AnyRichContent>,
     toDto: (value: A, addresses: ContentAssetAddresses) => B,
   ) =>
   (value: A) =>
     Effect.map(signContentAssetAddresses(contentsOf(value)), addresses => toDto(value, addresses))
 
 export const withPageContentAssetAddresses = <A, B>(
-  contentsOf: (item: A) => ReadonlyArray<RichContent>,
+  contentsOf: (item: A) => ReadonlyArray<AnyRichContent>,
   toDto: (item: A, addresses: ContentAssetAddresses) => B,
 ) =>
   withContentAssetAddresses(
     (page: CursorPage<A>) => page.data.flatMap(contentsOf),
     (page, addresses) => mapCursorPage(page, item => toDto(item, addresses)),
+  )
+
+export const withOffsetPageContentAssetAddresses = <A, B>(
+  contentsOf: (item: A) => ReadonlyArray<AnyRichContent>,
+  toDto: (item: A, addresses: ContentAssetAddresses) => B,
+) =>
+  withContentAssetAddresses(
+    (page: OffsetPage<A>) => page.data.flatMap(contentsOf),
+    (page, addresses) => mapOffsetPage(page, item => toDto(item, addresses)),
   )

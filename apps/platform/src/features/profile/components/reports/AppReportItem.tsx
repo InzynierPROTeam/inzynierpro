@@ -1,7 +1,7 @@
 import type { AppReportSubmission } from '@inzpro/api-contracts/modules/submissions/responses'
 import { Item, ItemContent, ItemTitle } from '@inzpro/ui/components/item'
 import type React from 'react'
-import { appReportCategoryLabels } from '~platform/features/submissions/utils'
+import { appReportCategoryLabels, formatSubmissionText } from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
 import { SubmissionItemFooter, SubmissionItemHeader } from './SubmissionItemParts'
@@ -21,7 +21,7 @@ export const AppReportItem: React.FC<AppReportItemProps> = ({ report }) => {
         status={report.status}
       />
       <ItemContent className="gap-3">
-        <ItemTitle className="line-clamp-3">{report.text}</ItemTitle>
+        <ItemTitle className="line-clamp-3">{formatSubmissionText(report.text)}</ItemTitle>
         <EditorReply reply={report.editorReply} />
       </ItemContent>
       <SubmissionItemFooter createdAt={report.createdAt}>

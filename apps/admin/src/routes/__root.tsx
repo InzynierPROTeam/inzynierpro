@@ -3,6 +3,8 @@ import { ThemeProvider } from '@inzpro/ui/providers/theme-provider'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import sprite from '~admin/assets/icons/sprite.svg?url'
+import { DefaultLoadingFallback } from '~admin/components/SuspenseQueryBoundary'
 import { seo } from '~admin/config/app'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
@@ -48,6 +50,7 @@ export const Route = createRootRouteWithContext<Context>()({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
+      { rel: 'preload', as: 'image', href: sprite, type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
       { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
@@ -56,5 +59,6 @@ export const Route = createRootRouteWithContext<Context>()({
     ],
   }),
   shellComponent: RootDocument,
+  pendingComponent: DefaultLoadingFallback,
   component: Outlet,
 })

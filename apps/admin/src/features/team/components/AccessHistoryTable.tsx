@@ -2,7 +2,6 @@ import type {
   AccessHistoryActor,
   AccessHistoryEntry,
 } from '@inzpro/api-contracts/modules/staff/responses'
-import { teamManagePermission } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import {
   accessAdded,
@@ -43,7 +42,7 @@ const roleItem = (role: () => string) => () => m['accessHistory.roleItem']({ rol
 const itemNames = {
   [staffRole]: roleItem(roleNames[staffRole]),
   [adminRole]: roleItem(roleNames[adminRole]),
-  [teamManagePermission]: permissionNames[teamManagePermission],
+  ...permissionNames,
 } satisfies Record<StaffAccessItem, () => string>
 
 const actorName = (actor: AccessHistoryActor) =>

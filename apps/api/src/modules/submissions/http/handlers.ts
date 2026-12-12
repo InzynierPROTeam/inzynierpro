@@ -71,6 +71,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
           PathPermissionDenied: () => pathAccessDenied,
           QuestionReportCommentRequired: () => questionReportCommentRequired,
           QuestionReportTargetNotFound: () => questionReportTargetNotFound,
+          TransactionError: failTransaction,
           QuestionAlreadyReported: () => questionAlreadyReported,
         }),
       ),
@@ -112,7 +113,10 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
       }).pipe(
         Effect.andThen(Effect.flatMap(CurrentUser, user => submitAppReport(user.id, payload))),
         Effect.map(toAppReportSubmissionDto),
-        Effect.catchTags({ SubmissionsWriteError: failSubmissionsWrite }),
+        Effect.catchTags({
+          TransactionError: failTransaction,
+          SubmissionsWriteError: failSubmissionsWrite,
+        }),
       ),
     )
     .handle('GetMySubmissions', ({ query }) =>

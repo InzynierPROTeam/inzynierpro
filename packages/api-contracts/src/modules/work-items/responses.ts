@@ -1,0 +1,175 @@
+import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { Uuid } from '@inzpro/domain/common/id'
+import { UserId } from '@inzpro/domain/modules/identity/user'
+import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { AppReportCategory } from '@inzpro/domain/modules/submissions/app-report'
+import {
+  QuestionReportKind,
+  QuestionReportLocation,
+} from '@inzpro/domain/modules/submissions/question-report'
+import { WordingCertainty } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  WorkItemCount,
+  WorkSourceCount,
+  RedactionField,
+  WorkKind,
+  WorkPriority,
+  WorkStatus,
+  WorkItemId,
+  WorkEvent,
+  WorkSource,
+  Assessment,
+} from '@inzpro/domain/modules/work-items/work-item'
+import { Schema } from 'effect'
+import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
+
+import { ResolvedRichContent } from '../learning-content/responses.js'
+
+export const WorkItem = Schema.Struct({
+  id: WorkItemId,
+  title: Schema.NullOr(Schema.String),
+  description: Schema.String,
+  kind: WorkKind,
+  status: WorkStatus,
+  priority: WorkPriority,
+  assigneeId: Schema.NullOr(UserId),
+  assigneeName: Schema.NullOr(Schema.String),
+  needsReassignment: Schema.Boolean,
+  submissionCount: WorkSourceCount,
+  createdAt: UtcIsoDateTime,
+  updatedAt: UtcIsoDateTime,
+  previousId: Schema.NullOr(WorkItemId),
+  mergedInto: Schema.NullOr(WorkItemId),
+})
+
+export type WorkItem = typeof WorkItem.Type
+
+export const WorkPage = OffsetPaginatedResponse(WorkItem)
+
+export type WorkPage = typeof WorkPage.Type
+
+export const WorkTarget = Schema.Struct({
+  type: QuestionContentRevisionKind,
+  targetId: Uuid,
+  questionText: Schema.NullOr(Schema.String),
+  revisionId: Schema.NullOr(Uuid),
+  oralBody: Schema.NullOr(ResolvedRichContent),
+  solution: Schema.NullOr(ResolvedRichContent),
+  answers: Schema.Array(Schema.Struct({ text: Schema.String, correct: Schema.Boolean })),
+})
+
+export type WorkTarget = typeof WorkTarget.Type
+
+export const WorkHistoryEntry = Schema.Struct({
+  id: Uuid,
+  kind: WorkEvent,
+  actor: Schema.NullOr(Schema.String),
+  value: Schema.NullOr(Schema.String),
+  sourceId: Schema.NullOr(Uuid),
+  relatedId: Schema.NullOr(Uuid),
+  assignee: Schema.NullOr(Schema.String),
+  position: Schema.NullOr(Schema.Int),
+  createdAt: UtcIsoDateTime,
+})
+
+export type WorkHistoryEntry = typeof WorkHistoryEntry.Type
+
+export const WorkRecall = Schema.Struct({
+  sourceId: Uuid,
+  position: Schema.Int,
+  text: Schema.String,
+  note: Schema.NullOr(Schema.String),
+  wordingCertainty: WordingCertainty,
+  assessment: Schema.NullOr(Assessment),
+  questionId: Schema.NullOr(Uuid),
+})
+
+export type WorkRecall = typeof WorkRecall.Type
+
+export const WorkSourceDetails = Schema.Struct({
+  recalls: Schema.Array(WorkRecall),
+  id: Uuid,
+  type: WorkSource,
+  path: Schema.NullOr(Schema.String),
+  category: Schema.NullOr(Schema.Union([QuestionReportKind, AppReportCategory])),
+  comment: Schema.NullOr(Schema.String),
+  text: Schema.NullOr(Schema.String),
+  pageUrl: Schema.NullOr(Schema.String),
+  clientVersion: Schema.NullOr(Schema.String),
+  location: Schema.NullOr(QuestionReportLocation),
+  locationId: Schema.NullOr(Uuid),
+  revisionId: Schema.NullOr(Uuid),
+  examSession: Schema.NullOr(Schema.String),
+  chamber: Schema.NullOr(Schema.String),
+  examPart: Schema.NullOr(ExamPart),
+  examDate: Schema.NullOr(UtcIsoDateTime),
+  editorReply: Schema.NullOr(Schema.String),
+  questionText: Schema.NullOr(Schema.String),
+  current: Schema.NullOr(Schema.Boolean),
+  oralBody: Schema.NullOr(ResolvedRichContent),
+  solution: Schema.NullOr(ResolvedRichContent),
+  answers: Schema.Array(Schema.Struct({ text: Schema.String, correct: Schema.Boolean })),
+  questionId: Schema.NullOr(Uuid),
+})
+
+export type WorkSourceDetails = typeof WorkSourceDetails.Type
+
+export const WorkRedaction = Schema.Struct({
+  id: Uuid,
+  sourceId: Uuid,
+  field: RedactionField,
+  position: Schema.Int,
+  expiresAt: UtcIsoDateTime,
+})
+
+export type WorkRedaction = typeof WorkRedaction.Type
+
+export const WorkTargetsResponse = OffsetPaginatedResponse(WorkTarget)
+
+export type WorkTargetsResponse = typeof WorkTargetsResponse.Type
+
+export const WorkRedactionsResponse = OffsetPaginatedResponse(WorkRedaction)
+
+export type WorkRedactionsResponse = typeof WorkRedactionsResponse.Type
+
+export const WorkCounts = Schema.Struct({ mine: WorkItemCount, unassigned: WorkItemCount })
+
+export type WorkCounts = typeof WorkCounts.Type
+
+export const WorkAssigneesResponse = OffsetPaginatedResponse(
+  Schema.Struct({ id: UserId, name: Schema.String }),
+)
+
+export type WorkAssigneesResponse = typeof WorkAssigneesResponse.Type
+
+export const WorkPathsResponse = OffsetPaginatedResponse(
+  Schema.Struct({ id: QualificationPathId, name: Schema.String }),
+)
+
+export type WorkPathsResponse = typeof WorkPathsResponse.Type
+
+export const WorkHistoryResponse = OffsetPaginatedResponse(WorkHistoryEntry)
+
+export type WorkHistoryResponse = typeof WorkHistoryResponse.Type
+
+export const WorkSourcesResponse = OffsetPaginatedResponse(WorkSourceDetails)
+
+export type WorkSourcesResponse = typeof WorkSourcesResponse.Type
+
+export const CatalogueQuestion = Schema.Struct({
+  id: Uuid,
+  type: QuestionContentRevisionKind,
+  name: Schema.String,
+})
+
+export type CatalogueQuestion = typeof CatalogueQuestion.Type
+
+export const Catalogue = OffsetPaginatedResponse(CatalogueQuestion)
+
+export type Catalogue = typeof Catalogue.Type
+
+export const Original = Schema.Struct({ original: Schema.String })
+
+export type Original = typeof Original.Type

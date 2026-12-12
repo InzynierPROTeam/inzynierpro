@@ -4,7 +4,6 @@ import { DefaultCatchBoundary } from '@inzpro/ui/components/default-catch-bounda
 import { NotFoundPage } from '@inzpro/ui/components/not-found-page'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import { DefaultLoadingFallback } from '~admin/components/SuspenseQueryBoundary'
 import { getQueryClient } from '~admin/lib/react-query'
 import { m } from '~admin/paraglide/messages.js'
 import { deLocalizeUrl, localizeHref, localizeUrl } from '~admin/paraglide/runtime.js'
@@ -49,7 +48,6 @@ export function getRouter() {
     scrollRestoration: true,
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: RouteNotFound,
-    defaultPendingComponent: DefaultLoadingFallback,
     defaultGcTime: QUERY_CACHE_TIME,
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

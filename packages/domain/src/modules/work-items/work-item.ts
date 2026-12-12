@@ -1,0 +1,153 @@
+import { Schema } from 'effect'
+import { Uuid } from '~domain/common/id.js'
+import {
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  appReportSubmission,
+} from '~domain/modules/submissions/submission.js'
+
+export const WorkItemId = Uuid.pipe(Schema.brand('WorkItemId'))
+
+export type WorkItemId = typeof WorkItemId.Type
+
+export const workKindQuestionIssue = 'question_issue'
+export const workKindRecalledQuestions = 'recalled_questions'
+export const workKindAppIssue = 'app_issue'
+export const workKindTask = 'task'
+
+export const workKindValues = [
+  workKindQuestionIssue,
+  workKindRecalledQuestions,
+  workKindAppIssue,
+  workKindTask,
+] as const
+
+export const WorkKind = Schema.Literals(workKindValues)
+
+export type WorkKind = typeof WorkKind.Type
+
+export const workStatusOpen = 'open'
+export const workStatusInProgress = 'in_progress'
+export const workStatusDone = 'done'
+export const workStatusDismissed = 'dismissed'
+export const workStatusMerged = 'merged'
+
+export const workAssigneeMe = 'me'
+export const workAssigneeUnassigned = 'unassigned'
+export const workAssigneeValues = [workAssigneeMe, workAssigneeUnassigned] as const
+
+export const workTransitionStatusValues = [
+  workStatusOpen,
+  workStatusInProgress,
+  workStatusDone,
+  workStatusDismissed,
+] as const
+
+export const workStatusValues = [...workTransitionStatusValues, workStatusMerged] as const
+
+export const WorkStatus = Schema.Literals(workStatusValues)
+
+export type WorkStatus = typeof WorkStatus.Type
+
+export const workPriorityUrgent = 'urgent'
+export const workPriorityHigh = 'high'
+export const workPriorityNormal = 'normal'
+export const workPriorityLow = 'low'
+
+export const workPriorityValues = [
+  workPriorityUrgent,
+  workPriorityHigh,
+  workPriorityNormal,
+  workPriorityLow,
+] as const
+
+export const WorkPriority = Schema.Literals(workPriorityValues)
+
+export type WorkPriority = typeof WorkPriority.Type
+
+export const workSortPriority = 'priority'
+export const workSortCreatedAt = 'createdAt'
+export const workSortValues = [workSortPriority, workSortCreatedAt] as const
+export const WorkSort = Schema.Literals(workSortValues)
+
+export type WorkSort = typeof WorkSort.Type
+
+export const workEventStatus = 'status'
+export const workEventPriority = 'priority'
+export const workEventAssignment = 'assignment'
+export const workEventAttached = 'attached'
+export const workEventDetached = 'detached'
+export const workEventMoved = 'moved'
+export const workEventMerged = 'merged'
+export const workEventNote = 'note'
+export const workEventRedaction = 'redaction'
+export const workEventRestored = 'restored'
+export const workEventAssessment = 'assessment'
+
+export const workEventValues = [
+  workEventStatus,
+  workEventPriority,
+  workEventAssignment,
+  workEventAttached,
+  workEventDetached,
+  workEventMoved,
+  workEventMerged,
+  workEventNote,
+  workEventRedaction,
+  workEventRestored,
+  workEventAssessment,
+] as const
+
+export const WorkEvent = Schema.Literals(workEventValues)
+
+export type WorkEvent = typeof WorkEvent.Type
+
+export const workSourceValues = [
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  appReportSubmission,
+] as const
+
+export const WorkSource = Schema.Literals(workSourceValues)
+
+export type WorkSource = typeof WorkSource.Type
+
+export const assessmentCandidate = 'candidate'
+export const assessmentDuplicate = 'duplicate'
+export const assessmentUnusable = 'unusable'
+
+export const assessmentValues = [
+  assessmentCandidate,
+  assessmentDuplicate,
+  assessmentUnusable,
+] as const
+
+export const Assessment = Schema.Literals(assessmentValues)
+
+export type Assessment = typeof Assessment.Type
+
+export const redactionFieldComment = 'comment'
+export const redactionFieldText = 'text'
+export const redactionFieldNote = 'note'
+
+export const redactionFieldValues = [
+  redactionFieldComment,
+  redactionFieldText,
+  redactionFieldNote,
+] as const
+
+export const RedactionField = Schema.Literals(redactionFieldValues)
+
+export type RedactionField = typeof RedactionField.Type
+
+export const WorkItemCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).pipe(
+  Schema.brand('WorkItemCount'),
+)
+
+export type WorkItemCount = typeof WorkItemCount.Type
+
+export const WorkSourceCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).pipe(
+  Schema.brand('WorkSourceCount'),
+)
+
+export type WorkSourceCount = typeof WorkSourceCount.Type

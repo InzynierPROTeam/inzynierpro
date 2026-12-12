@@ -1,0 +1,27 @@
+import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import { Field, FieldLabel } from '@inzpro/ui/components/field'
+import { m } from '~admin/paraglide/messages.js'
+
+import { usePrioritizeWork } from '../hooks/usePrioritizeWork'
+import { showWorkProgress } from '../utils'
+import { PrioritySelect } from './PrioritySelect'
+
+type PriorityFieldProps = { item: WorkItem }
+
+export const PriorityField = ({ item }: PriorityFieldProps) => {
+  const mutation = usePrioritizeWork()
+
+  return (
+    <Field className="w-auto min-w-0">
+      <FieldLabel htmlFor="priority">{m['work.priority']()}</FieldLabel>
+      <PrioritySelect
+        id="priority"
+        value={item.priority}
+        disabled={mutation.isPending}
+        onValueChange={priority =>
+          showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { priority } }))
+        }
+      />
+    </Field>
+  )
+}

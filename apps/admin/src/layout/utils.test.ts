@@ -22,3 +22,12 @@ describe('visible sections', () => {
     expect(visibleSections(access, [restricted])).toEqual(visible)
   })
 })
+
+test('only handlers see the submission queue', () => {
+  expect(visibleSections({ role: staffRole, permissions: [] }).map(s => s.to)).not.toContain(
+    '/work',
+  )
+  expect(
+    visibleSections({ role: staffRole, permissions: ['work_items:handle'] }).map(s => s.to),
+  ).toContain('/work')
+})

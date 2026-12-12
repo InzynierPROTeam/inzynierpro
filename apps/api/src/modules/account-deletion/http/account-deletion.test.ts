@@ -19,12 +19,13 @@ import {
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
+import { WorkPage } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
   SessionPreview,
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { teamManagePermission } from '@inzpro/domain/common/permission'
+import { teamManagePermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Option, Schema } from 'effect'
@@ -349,7 +350,7 @@ const studiedLearner = async (email: string) => {
   )
   await setFixtureStaffAccess(
     learner.userId,
-    { role: staffRole, permissions: [teamManagePermission] },
+    { role: staffRole, permissions: [teamManagePermission, workItemsHandlePermission] },
     learner.userId,
   )
 
@@ -432,6 +433,25 @@ describe('account deletion', () => {
   test('cleanup removes every private record, keeps anonymized submissions and statistics, and frees the e-mail', async () => {
     const email = uniqueEmail()
     const learner = await studiedLearner(email)
+    const queue = '/admin/work-items'
+
+    const [item] = (
+      await decode(WorkPage)(await request(learner, queue + '?sourceId=' + learner.appReportId))
+    ).data
+
+    if (!item) {
+      throw new Error('Missing work item for the app report')
+    }
+
+    const path = queue + '/' + item.id
+    await succeeded(await send(learner, 'POST', path + '/assign', { assigneeId: learner.userId }))
+    await succeeded(
+      await send(learner, 'POST', path + '/redact', {
+        sourceId: learner.appReportId,
+        field: 'text',
+        position: 0,
+      }),
+    )
     const statisticsBefore = await learner.anonymousStatistics()
 
     expect(emptyTables(await rowsReferencingUser(learner.userId))).toEqual(filledOnlyByGoogleSignIn)

@@ -42,3 +42,5 @@ export const ClientVersion = Schema.NonEmptyString.check(
 ).pipe(Schema.brand('ClientVersion'))
 
 export type ClientVersion = typeof ClientVersion.Type
+
+export const redactedSubmissionText = '[redacted]'

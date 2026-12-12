@@ -18,6 +18,7 @@ import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
 import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
 import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
+import { WorkItemsApi } from '~api-contracts/modules/work-items/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
 export class V1Api extends HttpApi.make('v1')
@@ -40,6 +41,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(NotificationsApi)
   .add(MaterialUpdatesApi)
   .add(AccountDeletionApi)
+  .add(WorkItemsApi)
   .add(StaffApi)
   .add(StaffBootstrapApi)
   .prefix('/v1') {}
