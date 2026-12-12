@@ -13,6 +13,10 @@ import {
 } from '~api/modules/exam-calendar/http/handlers.js'
 import { HealthLive, HealthRequestServices } from '~api/modules/health/http/handlers.js'
 import { IdentityLive, IdentityRequestServices } from '~api/modules/identity/http/handlers.js'
+import {
+  ContentAssetsLive,
+  ContentAssetsRequestServices,
+} from '~api/modules/learning-content/http/content-assets.handlers.js'
 import { SourcesLive, SourcesRequestServices } from '~api/modules/learning-content/http/handlers.js'
 import {
   LearningXpLive,
@@ -73,6 +77,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       RankingsLive,
       PathResetLive,
       SourcesLive,
+      ContentAssetsLive,
       QualificationProcessLive,
       SubmissionsLive,
       NotificationsLive,
@@ -99,6 +104,7 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       RankingsRequestServices,
       PathResetRequestServices,
       SourcesRequestServices,
+      ContentAssetsRequestServices,
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
       NotificationsRequestServices,

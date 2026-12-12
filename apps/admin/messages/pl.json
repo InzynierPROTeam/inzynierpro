@@ -150,6 +150,7 @@
     "user": "Brak dostępu"
   },
   "permissions": {
+    "contentEdit": "Edycja treści",
     "teamManage": "Zarządzanie zespołem",
     "workItems": "Obsługa zgłoszeń"
   },

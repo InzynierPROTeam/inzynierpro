@@ -1,4 +1,5 @@
 import type {
+  ContentUpload as ContentUploadDto,
   DocumentPackageCandidate as DocumentPackageCandidateDto,
   DocumentSection as DocumentSectionDto,
   LinkedOralQuestion as LinkedOralQuestionDto,
@@ -12,6 +13,7 @@ import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-re
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import type { IssuedContentUpload } from '~api/modules/learning-content/domain/content-upload.model.js'
 import type { DocumentPackageCandidate } from '~api/modules/learning-content/domain/document-package.model.js'
 import type { LinkedOralQuestion } from '~api/modules/learning-content/domain/linked-question.model.js'
 import type {
@@ -22,6 +24,16 @@ import type {
   DocumentSection,
   PublishedReferenceDocument,
 } from '~api/modules/learning-content/domain/reference-document.model.js'
+
+export const toContentUploadDto = ({
+  assetId,
+  uploadUrl,
+  expiresAt,
+}: IssuedContentUpload): ContentUploadDto => ({
+  assetId,
+  uploadUrl,
+  expiresAt: dateTimeUtcToUtcIsoDateTime(expiresAt),
+})
 
 export const toResolvedRichContentDto = (
   content: AnyRichContent,

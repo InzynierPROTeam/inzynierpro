@@ -148,6 +148,7 @@
     "user": "No access"
   },
   "permissions": {
+    "contentEdit": "Content editing",
     "teamManage": "Team management",
     "workItems": "Handle submissions"
   },

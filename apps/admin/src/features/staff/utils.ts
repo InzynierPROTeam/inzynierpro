@@ -1,4 +1,5 @@
 import {
+  contentEditPermission,
   workItemsHandlePermission,
   teamManagePermission,
   type Permission,
@@ -20,4 +21,5 @@ export const roleNames = {
 export const permissionNames = {
   [workItemsHandlePermission]: m['permissions.workItems'],
   [teamManagePermission]: m['permissions.teamManage'],
+  [contentEditPermission]: m['permissions.contentEdit'],
 } satisfies Record<Permission, () => string>

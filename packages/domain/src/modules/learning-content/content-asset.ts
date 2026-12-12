@@ -29,3 +29,19 @@ export type ImageDimension = typeof ImageDimension.Type
 export const ByteSize = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand('ByteSize'))
 
 export type ByteSize = typeof ByteSize.Type
+
+export const maxImageUploadSize = ByteSize.make(5 * 1024 * 1024)
+
+export const missingUploadRejection = 'missing'
+export const unsupportedTypeRejection = 'unsupported_type'
+export const tooLargeRejection = 'too_large'
+
+export const contentUploadRejections = [
+  missingUploadRejection,
+  unsupportedTypeRejection,
+  tooLargeRejection,
+] as const
+
+export const ContentUploadRejection = Schema.Literals(contentUploadRejections)
+
+export type ContentUploadRejection = typeof ContentUploadRejection.Type

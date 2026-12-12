@@ -86,6 +86,22 @@ catalog:
   '@inlang/paraglide-js': 3.5.0
   '@inlang/plugin-m-function-matcher': 2.4.5
   '@inlang/plugin-message-format': 4.6.3
+  image-size: 2.3.0
+  '@tiptap/core': 3.35.2
+  '@tiptap/extension-blockquote': 3.35.2
+  '@tiptap/extension-bold': 3.35.2
+  '@tiptap/extension-document': 3.35.2
+  '@tiptap/extension-heading': 3.35.2
+  '@tiptap/extension-italic': 3.35.2
+  '@tiptap/extension-list': 3.35.2
+  '@tiptap/extension-paragraph': 3.35.2
+  '@tiptap/extension-subscript': 3.35.2
+  '@tiptap/extension-superscript': 3.35.2
+  '@tiptap/extension-table': 3.35.2
+  '@tiptap/extension-text': 3.35.2
+  '@tiptap/extensions': 3.35.2
+  '@tiptap/pm': 3.35.2
+  '@tiptap/react': 3.35.2
 catalogMode: prefer
 dedupePeers: true
 saveExact: true

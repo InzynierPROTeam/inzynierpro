@@ -1,6 +1,11 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { ExternalUrl } from '@inzpro/domain/common/external-url'
-import { ByteSize, ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import {
+  ByteSize,
+  ContentAssetId,
+  ImageDimension,
+  ImageMediaType,
+} from '@inzpro/domain/modules/learning-content/content-asset'
 import {
   ContentAvailability,
   DocumentEditionId,
@@ -184,3 +189,22 @@ export const LinkedOralQuestion = Schema.Struct({
 export type LinkedOralQuestion = typeof LinkedOralQuestion.Type
 
 export const LinkedOralQuestionsResponse = CursorPaginatedResponse(LinkedOralQuestion)
+
+export const ContentUpload = Schema.Struct({
+  assetId: ContentAssetId,
+  uploadUrl: Schema.NonEmptyString,
+  expiresAt: UtcIsoDateTime,
+})
+
+export type ContentUpload = typeof ContentUpload.Type
+
+export const UploadedImage = Schema.Struct({
+  id: ContentAssetId,
+  mediaType: ImageMediaType,
+  width: ImageDimension,
+  height: ImageDimension,
+  size: ByteSize,
+  url: Schema.NonEmptyString,
+})
+
+export type UploadedImage = typeof UploadedImage.Type
