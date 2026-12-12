@@ -5,7 +5,7 @@ export const packageDependencies = {
   'rich-content': ['domain'],
   'browser-utils': ['utils'],
   'react-utils': ['browser-utils', 'utils'],
-  ui: ['react-utils', 'browser-utils', 'rich-content', 'utils'],
+  ui: ['react-utils', 'browser-utils', 'domain', 'rich-content', 'utils'],
   'mobile-ui': ['react-utils', 'utils'],
   'api-contracts': ['domain', 'rich-content', 'utils'],
   'api-client': ['api-contracts', 'utils'],

@@ -15,3 +15,13 @@ window.matchMedia = query => ({
 
 // EXTERNAL: jsdom lacks Web Animations and scrollIntoView, which ui-sdk calls on popups and lists.
 Object.assign(Element.prototype, { getAnimations: () => [], scrollIntoView: () => {} })
+
+// EXTERNAL: jsdom has no layout, which ProseMirror reads to scroll the selection into view.
+const noRects = Object.assign([], { item: () => null })
+
+Object.assign(Range.prototype, {
+  getClientRects: () => noRects,
+  getBoundingClientRect: () => new DOMRect(),
+})
+
+Object.assign(Text.prototype, { getClientRects: () => noRects })

@@ -40,6 +40,10 @@ Editors upload images straight from the browser to the bucket, under the `conten
 
 The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to `content-assets/{assetId}`, so a later `PUT` to the same signed address cannot change a recorded image. Each request is tracked in `content_uploads`, and the worker's hourly purge removes entries older than 24 hours with their staged files ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
 
+## Web editor
+
+`RichTextEditor` in `@inzpro/ui/components/rich-text-editor` edits the format above on Tiptap; see the [UI package](../packages/ui/README.md#rich-text-editor).
+
 ## Web renderer
 
 `RichText` in `@inzpro/ui/components/rich-text` renders the nodes above inside `typeset typeset-docs`, so the shared [Typeset](https://ui.shadcn.com/docs/typeset) styles in `packages/ui/src/styles/typeset.css` lay out the HTML and every web client gets the same typography. Header rows go in `thead`, and tables sit in `typeset-scroll`. The renderer never drops content silently:

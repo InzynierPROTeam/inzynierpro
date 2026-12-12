@@ -84,6 +84,30 @@ return (
 
 `components/rich-text` renders [rich content](../../docs/rich-content.md) with the shared Typeset styles from `src/styles/typeset.css`. Callers pass the content and its asset addresses from the API response. `size` picks a typeset preset (`default` is `typeset-docs`, `compact` is `typeset-compact`) defined beside it in `globals.css`.
 
+## Rich text editor
+
+`components/rich-text-editor/*` edits [rich content](../../docs/rich-content.md) on Tiptap and supports exactly its schema: pasted content is reduced to supported elements. It is controlled and composed from parts; a page puts in only the parts it needs. It loads no data and knows no translations: labels, asset addresses and the image upload come in as props.
+
+```tsx
+<RichTextEditor
+  value={value}
+  onValueChange={setValue}
+  labels={labels}
+  assets={assets}
+>
+  <RichTextEditorToolbar>
+    <RichTextEditorHistory />
+    <RichTextEditorMarks />
+    <RichTextEditorBlocks />
+    <RichTextEditorTableControls />
+    <RichTextEditorImageButton onUpload={uploadImage} />
+  </RichTextEditorToolbar>
+  <RichTextEditorContent />
+</RichTextEditor>
+```
+
+The root, content and `RichTextEditorPreview` (the learner renderer on the current value) come from `editor`, the toolbar parts from `toolbar` and `RichTextEditorImageButton` from `image`. `onUpload(file)` resolves with the asset's `id` and `url`; a rejection is reported in a toast as `labels.imageUploadFailed`, so the application mounts `Toaster`.
+
 ## Back link
 
 `components/back-link` links to the page the user came from and names it by that route's `staticData.backLabel`, or follows `fallback`. It declares that route option. The application passes `fallbackLabel` and tracks origins with `@inzpro/react-utils/back-navigation`; see [frontend.md](../../docs/frontend.md#back-navigation).
