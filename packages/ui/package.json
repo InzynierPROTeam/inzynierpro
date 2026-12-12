@@ -15,11 +15,13 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "catalog:",
+    "@inzpro/browser-utils": "workspace:*",
     "@inzpro/react-utils": "workspace:*",
     "@inzpro/rich-content": "workspace:*",
     "@inzpro/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "@tanstack/react-table": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
     "effect": "catalog:",

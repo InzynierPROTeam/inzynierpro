@@ -82,6 +82,10 @@ catalog:
   '@pdf-lib/fontkit': 1.1.1
   '@shadcn/lint': 0.2.5
   motion: 15.0.1
+  '@tanstack/react-table': 9.3.1
+  '@inlang/paraglide-js': 3.5.0
+  '@inlang/plugin-m-function-matcher': 2.4.5
+  '@inlang/plugin-message-format': 4.6.3
 catalogMode: prefer
 dedupePeers: true
 saveExact: true
