@@ -7,6 +7,7 @@ import {
   recalledQuestionCount,
   submissionTypeLabels,
   wordingCertaintyLabels,
+  formatSubmissionText,
 } from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
@@ -43,10 +44,10 @@ export const RecalledQuestionSetItem: React.FC<RecalledQuestionSetItemProps> = (
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           {recalledSet.items.map((item, index) => (
             <li key={index}>
-              <span className="line-clamp-2">{item.text}</span>
+              <span className="line-clamp-2">{formatSubmissionText(item.text)}</span>
               <span className="text-muted-foreground block text-xs">
                 {wordingCertaintyLabels[item.wordingCertainty]}
-                {item.note !== null && `, ${item.note}`}
+                {item.note !== null && `, ${formatSubmissionText(item.note)}`}
               </span>
             </li>
           ))}

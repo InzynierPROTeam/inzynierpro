@@ -5,6 +5,7 @@ import {
   questionReportKindLabels,
   questionReportLocationLabels,
   reportedQuestionKindLabels,
+  formatSubmissionText,
 } from '~platform/features/submissions/utils'
 
 import { EditorReply } from './EditorReply'
@@ -31,7 +32,9 @@ export const QuestionReportItem: React.FC<QuestionReportItemProps> = ({ report }
         )}
       </div>
       {report.comment !== null && (
-        <SubmissionNote label="Twój komentarz">{report.comment}</SubmissionNote>
+        <SubmissionNote label="Twój komentarz">
+          {formatSubmissionText(report.comment)}
+        </SubmissionNote>
       )}
       <EditorReply reply={report.editorReply} />
     </ItemContent>
