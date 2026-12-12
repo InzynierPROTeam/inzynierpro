@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE staff_permissions (
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    permission text NOT NULL CHECK (permission IN ('team:manage','work_items:handle')),
+    permission text NOT NULL CHECK (permission IN ('team:manage','work_items:handle','content:edit')),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, permission)
   )`
