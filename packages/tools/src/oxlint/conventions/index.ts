@@ -1,6 +1,7 @@
 import { eslintCompatPlugin } from '@oxlint/plugins'
 
 import { apiClientContractsRule } from './rules/api-client-contracts.ts'
+import { appSuspenseBoundaryRule } from './rules/app-suspense-boundary.ts'
 import { backendBoundariesRule } from './rules/backend-boundaries.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
 import { dateBoundariesRule } from './rules/date-boundaries.ts'
@@ -28,7 +29,9 @@ import { queriesReadOnlyRule } from './rules/queries-read-only.ts'
 import { queriesWrapActionsRule } from './rules/queries-wrap-actions.ts'
 import { queryKeysRule } from './rules/query-keys.ts'
 import { requestSchemasRule } from './rules/request-schemas.ts'
+import { routeHeadRule } from './rules/route-head.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
+import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
 import { translatedTextRule } from './rules/translated-text.ts'
 
@@ -66,6 +69,9 @@ const conventionsPlugin = eslintCompatPlugin({
     'service-variable-names': serviceVariableNamesRule,
     'named-event-handlers': namedEventHandlersRule,
     'translated-text': translatedTextRule,
+    'route-head': routeHeadRule,
+    'app-suspense-boundary': appSuspenseBoundaryRule,
+    'shared-formatting': sharedFormattingRule,
   },
 })
 

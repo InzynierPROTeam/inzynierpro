@@ -238,6 +238,21 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     code: "import { StudyReader } from '~api/modules/written-study/application/study.reader.js'\n\nexport const reader = StudyReader\n",
     rules: ['module-layers'],
   },
+  {
+    path: `apps/platform/src/routes/${name}.tsx`,
+    code: "export const Route = createFileRoute('/probe')({ component: ProbePage })\n",
+    rules: ['route-head'],
+  },
+  {
+    path: `${featurePath}/components/SuspenseProbe.tsx`,
+    code: "import { SuspenseQuery } from '@inzpro/ui/components/containers/suspense-query-boundary'\n\nexport const probe = SuspenseQuery\n",
+    rules: ['app-suspense-boundary'],
+  },
+  {
+    path: `${featurePath}/components/FormattingProbe.tsx`,
+    code: "export const label = (total: number) => total.toLocaleString('pl-PL')\n",
+    rules: ['shared-formatting'],
+  },
 ]
 
 const deprecatedApi = {
