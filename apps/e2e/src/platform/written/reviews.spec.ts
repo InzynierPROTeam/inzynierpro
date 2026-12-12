@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -32,8 +33,7 @@ test('after an answer the reviews tile, the category and the review preview say 
     .first()
 
   await firstAnswer.click()
-  await page.getByRole('button', { name: 'Sprawdź' }).click()
-  await expect(firstAnswer).toBeDisabled()
+  await checkWrittenAnswer(page)
 
   await page.goto('/start')
   await expect(page.getByRole('region', { name: 'Powtórka pisemna', exact: true })).toContainText(

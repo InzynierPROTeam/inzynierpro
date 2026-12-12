@@ -14,6 +14,7 @@ import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastr
 import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
 import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { QualificationChecklistRepositoryLive } from '~api/modules/qualification-process/infrastructure/qualification-checklist.repository.postgres.js'
+import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
 import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
@@ -32,6 +33,7 @@ const cleanupServices = Layer.mergeAll(
   StreakRepositoryLive,
   SubmissionsRepositoryLive,
   NotificationsRepositoryLive,
+  StaffRepositoryLive,
 )
 
 export const cleanUpFixtureAccount = (userId: UserId) =>

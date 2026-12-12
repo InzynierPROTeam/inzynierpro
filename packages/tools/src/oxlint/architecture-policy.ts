@@ -56,7 +56,7 @@ export const apiModuleDependencies = {
   'background-jobs': [],
   'exam-calendar': [],
   health: [],
-  identity: [],
+  identity: ['staff'],
   'learning-content': ['preparation', 'qualification-paths'],
   preparation: ['exam-calendar', 'qualification-paths'],
   'qualification-paths': [],
@@ -65,6 +65,7 @@ export const apiModuleDependencies = {
   'daily-plan': ['learning'],
   streak: ['learning'],
   notifications: [],
+  staff: [],
   'learning-xp': ['learning', 'notifications'],
   profiles: ['learning-xp', 'streak', 'preparation', 'qualification-paths'],
   rankings: ['learning-xp', 'profiles'],
@@ -114,6 +115,7 @@ export const apiModuleDependencies = {
     'streak',
     'submissions',
     'notifications',
+    'staff',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 

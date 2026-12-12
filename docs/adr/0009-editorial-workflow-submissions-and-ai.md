@@ -6,7 +6,7 @@ From the first release a shared internal WorkItem mechanism handles question err
 
 No later than the launch of reporting, authorized people get a simple internal queue view: list, details, assignment, priority and handling. It does not require a full admin panel first. Editors may link several reports to one work item, keeping each original report with its author and context. Similar exam recollections may feed shared work without being treated as identical questions automatically.
 
-At first one authorized person may prepare, approve and publish a change. Edit, verify and publish permissions are separate, but one person may hold them all, and every decision leaves a trace. ADR-0028 lists the grants and records the trace in each module plus a thin staff activity log. A second reviewer is not mandatory; independent review of selected changes may extend the process later.
+At first one authorized person may prepare, approve and publish a change. Edit, verify and publish permissions are separate, but one person may hold them all, and every decision leaves a trace. ADR-0028 defines the roles and permissions and records the trace in each module. A second reviewer is not mandatory; independent review of selected changes may extend the process later.
 
 ## User submissions
 

@@ -1,0 +1,25 @@
+import {
+  type ColumnDef,
+  columnVisibilityFeature,
+  createTableHook,
+  type RowData,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  tableFeatures,
+} from '@tanstack/react-table'
+
+export const dataTableFeatures = tableFeatures({
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+})
+
+export type DataTableColumn<Row extends RowData> = ColumnDef<typeof dataTableFeatures, Row, unknown>
+
+export const {
+  useAppTable,
+  useTableContext: useDataTableContext,
+  createAppColumnHelper: createDataTableColumnHelper,
+} = createTableHook({ features: dataTableFeatures })

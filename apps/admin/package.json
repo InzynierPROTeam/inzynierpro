@@ -1,0 +1,42 @@
+{
+  "name": "@inzpro/admin",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "messages": "node scripts/compile-messages.ts",
+    "test": "vitest run",
+    "type-check": "effect-tsgo tsc --noEmit",
+    "prepare": "node scripts/compile-messages.ts"
+  },
+  "dependencies": {
+    "@inzpro/api-client": "workspace:*",
+    "@inzpro/api-contracts": "workspace:*",
+    "@inzpro/auth-client": "workspace:*",
+    "@inzpro/browser-utils": "workspace:*",
+    "@inzpro/config": "workspace:*",
+    "@inzpro/domain": "workspace:*",
+    "@inzpro/queries": "workspace:*",
+    "@inzpro/react-utils": "workspace:*",
+    "@inzpro/ui": "workspace:*",
+    "@inzpro/utils": "workspace:*",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "effect": "catalog:",
+    "input-otp": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-variants": "catalog:"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "catalog:",
+    "@inlang/plugin-m-function-matcher": "catalog:",
+    "@inlang/plugin-message-format": "catalog:"
+  }
+}

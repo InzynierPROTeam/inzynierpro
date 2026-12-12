@@ -52,15 +52,21 @@ export const WithThemeSwitch: React.FC<WithThemeSwitchProps> = ({ children }) =>
 type ThemeButtonProps = {
   onToggle: VoidFunction
   className?: string
+  label?: string
 }
 
-export const ThemeButton: React.FC<ThemeButtonProps> = ({ onToggle, className, ...props }) => (
+export const ThemeButton: React.FC<ThemeButtonProps> = ({
+  onToggle,
+  className,
+  label = 'Przełącz motyw',
+  ...props
+}) => (
   <Button
     {...props}
     variant="ghost"
     size="icon-md"
     onClick={onToggle}
-    aria-label="Przełącz motyw"
+    aria-label={label}
     className={cn('relative', className)}
   >
     <LightThemeIcon className="system:hidden size-4 dark:hidden" />
@@ -73,14 +79,15 @@ export const ThemeButton: React.FC<ThemeButtonProps> = ({ onToggle, className, .
   </Button>
 )
 
-type ThemeSwitchButtonProps = { className?: string }
+type ThemeSwitchButtonProps = { className?: string; label?: string }
 
-export const ThemeSwitchButton: React.FC<ThemeSwitchButtonProps> = ({ className }) => (
+export const ThemeSwitchButton: React.FC<ThemeSwitchButtonProps> = ({ className, label }) => (
   <WithThemeSwitch>
     {onToggle => (
       <ThemeButton
         onToggle={onToggle}
         className={className}
+        label={label}
       />
     )}
   </WithThemeSwitch>

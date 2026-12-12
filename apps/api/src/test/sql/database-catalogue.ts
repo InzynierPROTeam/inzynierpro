@@ -53,5 +53,11 @@ export const userReferencingRowCounts = (userId: UserId) =>
       ),
     )
 
-    return Object.fromEntries(counts)
+    const totals = new Map<string, number>()
+
+    for (const [tableName, count] of counts) {
+      totals.set(tableName, (totals.get(tableName) ?? 0) + count)
+    }
+
+    return Object.fromEntries(totals)
   })

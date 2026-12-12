@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -28,8 +29,7 @@ const answerQuestions = async (page: Page, count: number) => {
   for (let answered = 1; answered <= count; answered++) {
     const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
     await answers.first().click()
-    await page.getByRole('button', { name: 'Sprawdź' }).click()
-    await expect(answers.first()).toBeDisabled()
+    await checkWrittenAnswer(page)
 
     if (answered < count) {
       await page.getByRole('link', { name: 'Następne pytanie' }).click()

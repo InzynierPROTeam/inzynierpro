@@ -7,6 +7,7 @@ export type SeoArgs = {
   url?: string
   locale?: string
   siteName?: string
+  robots?: string
 }
 
 const getTitle = ({ title, titleSuffix }: SeoArgs) => {
@@ -30,7 +31,7 @@ export const seoFactory =
       { name: 'og:type', content: 'website' },
       { name: 'og:site_name', content: args.siteName ?? args.titleSuffix ?? title },
       { name: 'og:locale', content: args.locale ?? 'en' },
-      { name: 'robots', content: 'index, follow' },
+      { name: 'robots', content: args.robots ?? 'index, follow' },
       ...(args.description
         ? [
             { name: 'description', content: args.description },

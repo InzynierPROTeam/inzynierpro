@@ -4,7 +4,7 @@ Better Auth client shared by client applications.
 
 **Runtime:** Universal JavaScript with `fetch`.
 
-Provide the shared Better Auth endpoints and plugins through `getAuthClient`, plus Polish messages for authentication errors. Applications supply the API URL and fetch options. The signed-in session is read through `@inzpro/api-client` and the shared contract, not through this client.
+Provide the shared Better Auth endpoints and plugins through `getAuthClient`, plus messages for authentication errors, in Polish by default and in English for a bilingual application. Applications supply the API URL and fetch options. The signed-in session is read through `@inzpro/api-client` and the shared contract, not through this client.
 
 ## Usage
 

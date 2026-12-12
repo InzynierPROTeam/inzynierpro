@@ -1,10 +1,10 @@
 # Web platform
 
-How `apps/platform` signs users in, guards routes, keeps the selected assignment, navigates back and loads data. Feature folder layout is in [CODING_STANDARDS.md](../CODING_STANDARDS.md); onboarding, assignments and access rules are decided in [ADR-0025](adr/0025-configured-paths-goals-and-access.md).
+What `apps/platform` adds to the rules every [frontend application](frontend.md) follows: how it signs users in, guards routes, keeps the selected assignment and loads data. Feature folder layout is in [CODING_STANDARDS.md](../CODING_STANDARDS.md); onboarding, assignments and access rules are decided in [ADR-0025](adr/0025-configured-paths-goals-and-access.md).
 
 ## Authentication and guards
 
-The guards and public onboarding share the TanStack Query entry for `GET /api/v1/identity/session`. The endpoint returns the current session ID and user or `200 null` for a guest. Client navigation reuses a fresh guest result. Successful e-mail sign-in removes the session entry before navigation.
+The guards and public onboarding share the TanStack Query entry for `GET /api/v1/identity/session`. The endpoint returns the current session ID, user, role and permissions, or `200 null` for a guest. Client navigation reuses a fresh guest result. Successful e-mail sign-in removes the session entry before navigation.
 
 | Route group         | Guards                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -36,17 +36,8 @@ Both onboarding routes compose the same five step forms explicitly through their
 - Only the last public step reads the current session. Submitting it keeps the whole committed draft through sign-in.
 - Prefetch components load the next step's data independently of the fields. The session step and its prefetch share a page size of two sessions.
 
-## Back navigation
-
-Pages go back with `components/BackLink.tsx` and an optional typed `fallback`.
-
-`lib/back-navigation.ts` records, per history entry, the in-app entry the user came from, keyed by the TanStack Router key and kept in sessionStorage. The URL stays clean and the origin survives reloads and back/forward. A push to another page comes from the current page; search-only pushes and replacing redirects keep the existing origin.
-
-Only routes with `staticData.backLabel` are back targets, and the label names the link. When the origin is a back target, the link steps back through history and restores scroll; otherwise (direct entry, new tab, sign-in) it follows the fallback or renders nothing.
-
 ## Loading data
 
-- `@inzpro/ui` owns the generic Suspense and error-reset containers. `components/SuspenseQueryBoundary.tsx` supplies the platform's loading, error and empty states; a feature may replace any of them, as the sidebar does.
-- A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
-- Ordinary catalogue queries cache one page per key; infinite queries use their own keys.
-- Assignment responses carry the structured specialization, qualification kind and scope, so the sidebar titles a path without parsing its name.
+The shared rules are in [frontend.md](frontend.md#loading-data). The platform's boundary also shows an empty state, and the sidebar replaces the defaults with its own.
+
+Assignment responses carry the structured specialization, qualification kind and scope, so the sidebar titles a path without parsing its name.

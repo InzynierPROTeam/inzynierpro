@@ -38,12 +38,14 @@ type DialogContentProps = Omit<
 > & {
   children?: React.ReactNode
   showCloseButton?: boolean
+  closeLabel?: string
 }
 
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = 'Zamknij',
   ...props
 }: DialogContentProps) {
   return (
@@ -68,7 +70,7 @@ function DialogContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Zamknij</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.DialogClose>
         )}
       </DialogPrimitive.DialogContent>

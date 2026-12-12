@@ -1,0 +1,181 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app": {
+    "title": "Admin panel",
+    "description": "Internal panel of the InżynierPRO editorial team."
+  },
+  "common": {
+    "tryAgain": "Try again",
+    "goBack": "Back",
+    "goHome": "Start page",
+    "close": "Close",
+    "closeMessage": "Dismiss message",
+    "loading": "Loading…",
+    "signOut": "Sign out",
+    "cancel": "Cancel"
+  },
+  "language": {
+    "label": "Language",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "theme": {
+    "toggle": "Toggle theme"
+  },
+  "noData": {
+    "title": "Nothing here yet",
+    "description": "This section has no data yet."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Try again in a moment.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist or has moved."
+  },
+  "signIn": {
+    "title": "Sign in to the panel",
+    "description": "The panel is for the editorial team.",
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "E-mail",
+    "emailPlaceholder": "jan.kowalski@gmail.com",
+    "invalidEmail": "Enter a valid e-mail address.",
+    "submit": "Send code",
+    "codeSent": "The code has been sent. Check your inbox.",
+    "sendingCode": "Sending the verification code…",
+    "googleFailed": "Google sign-in failed."
+  },
+  "verifyCode": {
+    "title": "Enter the code",
+    "description": "Enter the code sent to {email}.",
+    "code": "Verification code",
+    "codeRequired": "Enter the verification code.",
+    "submit": "Sign in",
+    "verifying": "Verifying the code…",
+    "signedIn": "Signed in.",
+    "notReceived": "No code? Check your spam folder or ask for a new one.",
+    "resend": "Send again"
+  },
+  "noAccess": {
+    "title": "No access",
+    "description": "The account {email} has no access to the panel. Ask someone who manages the team to grant it.",
+    "checkAgain": "Check again"
+  },
+  "nav": {
+    "label": "Navigation",
+    "start": "Start",
+    "team": "Team",
+    "toggle": "Collapse or expand the menu"
+  },
+  "start": {
+    "greeting": "Hi, {name}!",
+    "greetingWithoutName": "Hi!",
+    "role": "Your role: {role}",
+    "yourPermissions": "Your permissions"
+  },
+  "table": {
+    "columns": "Columns",
+    "loading": "Loading data",
+    "error": "Could not load the data.",
+    "rowActions": "Actions",
+    "selectAllRows": "Select all rows",
+    "selectRow": "Select row",
+    "yes": "Yes",
+    "no": "No",
+    "rowsPerPage": "Rows per page",
+    "page": "Page",
+    "ofPages": "of {pageCount}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "selected": "Selected: {count}"
+  },
+  "team": {
+    "title": "Team",
+    "description": "People with access to the panel, their roles and permissions.",
+    "search": "Search by name or e-mail",
+    "empty": "Nobody found.",
+    "total": [
+      {
+        "declarations": [
+          "input count",
+          "local countPlural = count: plural",
+          "local formattedCount = count: number"
+        ],
+        "selectors": ["countPlural"],
+        "match": {
+          "countPlural=one": "{formattedCount} person",
+          "countPlural=*": "{formattedCount} people"
+        }
+      }
+    ],
+    "name": "Name",
+    "email": "E-mail",
+    "role": "Role",
+    "permissions": "Permissions",
+    "allPermissions": "All permissions",
+    "noPermissions": "No permissions",
+    "unnamed": "No name",
+    "actionsOf": "Actions: {name}",
+    "add": "Add person",
+    "addDescription": "Give panel access to someone who already has a platform account.",
+    "added": "Added to the team.",
+    "adminHasAll": "An administrator has every permission.",
+    "editAccess": "Change access",
+    "save": "Save",
+    "saved": "Access saved.",
+    "remove": "Remove from team",
+    "removeTitle": "Remove from the team?",
+    "removeDescription": "{name} will lose access to the panel. The history of changes is kept.",
+    "removeConfirm": "Remove",
+    "removed": "Removed from the team.",
+    "noAccess": "This person no longer has access to the panel. You can add them again from the team list.",
+    "adding": "Adding…",
+    "saving": "Saving…",
+    "removing": "Removing…",
+    "memberTitle": "Team member",
+    "addFailed": "Could not add this person. Try again.",
+    "saveFailed": "Could not save the access. Try again.",
+    "removeFailed": "Could not remove this person from the team. Try again.",
+    "accountNotFound": "There is no account with this address. The person has to sign in on the platform first.",
+    "memberExists": "This person is already on the team.",
+    "memberNotFound": "This person is not on the team.",
+    "lastAdmin": "At least one admin must remain. Give the role to someone else first.",
+    "adminRoleRequired": "Only an admin can change the admin role."
+  },
+  "roles": {
+    "staff": "Staff",
+    "admin": "Administrator",
+    "user": "No access"
+  },
+  "permissions": {
+    "teamManage": "Team management"
+  },
+  "accessHistory": {
+    "title": "Access history",
+    "empty": "No changes.",
+    "total": [
+      {
+        "declarations": [
+          "input count",
+          "local countPlural = count: plural",
+          "local formattedCount = count: number"
+        ],
+        "selectors": ["countPlural"],
+        "match": {
+          "countPlural=one": "{formattedCount} change",
+          "countPlural=*": "{formattedCount} changes"
+        }
+      }
+    ],
+    "date": "Date",
+    "change": "Change",
+    "item": "Role or permission",
+    "actor": "Who",
+    "roleItem": "Role: {role}",
+    "added": "Granted",
+    "removed": "Removed",
+    "bootstrap": "Initial setup",
+    "seed": "Seed data",
+    "deleted": "Deleted person"
+  }
+}

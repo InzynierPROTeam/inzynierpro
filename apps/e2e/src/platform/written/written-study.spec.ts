@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
 import { alertsOn } from '~e2e/support/live-regions'
+import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -136,7 +137,7 @@ test('checking an answer locks it and shows its result and explanation, also aft
   const answers = await startBuildingLawSession(page)
 
   await answers.nth(1).click()
-  await page.getByRole('button', { name: 'Sprawdź' }).click()
+  await checkWrittenAnswer(page)
 
   await expect(answers.nth(1)).toHaveAttribute('data-tone', /^(correct|incorrect)$/)
   await expect(answers.and(page.locator('[data-tone="correct"]'))).toHaveCount(1)

@@ -7,7 +7,7 @@
   "singleAttributePerLine": true,
   "bracketSameLine": false,
   "importOrderSeparation": false,
-  "ignorePatterns": [".github", "**/routeTree.gen.ts", ".claude", ".agents"],
+  "ignorePatterns": [".github", "**/routeTree.gen.ts", "**/src/paraglide", ".claude", ".agents"],
   "objectWrap": "preserve",
   "jsxSingleQuote": false,
   "experimentalSortPackageJson": true,

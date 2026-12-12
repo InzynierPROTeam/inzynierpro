@@ -62,14 +62,14 @@ test('XP earned while studying places the learner in the ranking with a link to 
   await expect(firstStreak).toBeFocused()
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.reload()
+  await page.getByRole('link', { name: /Rywalizuj z innymi/ }).click()
+  await expect(page).toHaveURL(/\/ranking/)
+  // EXTERNAL: Playwright's fixed clock keeps performance.now() running across reloads while the animation timeline restarts, so a reload here would schedule motion's animations seconds ahead.
+  await page.goBack()
   await firstStreak.click()
   await expect(badgeDetails).toHaveCSS('transform', 'none')
   await expect(badgeDetails).toHaveCSS('opacity', '1')
   await page.keyboard.press('Escape')
   await expect(badgeDetails).toBeHidden()
   await expect(firstStreak).toBeFocused()
-
-  await page.getByRole('link', { name: /Rywalizuj z innymi/ }).click()
-  await expect(page).toHaveURL(/\/ranking/)
 })

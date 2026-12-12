@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { isFrontendSource } from './path.ts'
 
 const eventProp = /^on[A-Z]/
 
@@ -31,7 +31,7 @@ export const namedEventHandlersRule = defineRule({
     },
   },
   create(context) {
-    if (!normalizedPath(context.filename).includes('/apps/platform/src/')) {
+    if (!isFrontendSource(context.filename)) {
       return {}
     }
 

@@ -33,6 +33,13 @@ export const accountWriteLimit: RateLimitPolicy = {
   whenStoreUnavailable: 'reject',
 }
 
+export const adminBootstrapLimit: RateLimitPolicy = {
+  name: 'admin-bootstrap',
+  limit: 5,
+  window: '15 minutes',
+  whenStoreUnavailable: 'reject',
+}
+
 export const TrustedClientIpHeader = Context.Reference<Option.Option<string>>(
   'api/TrustedClientIpHeader',
   { defaultValue: Option.none },

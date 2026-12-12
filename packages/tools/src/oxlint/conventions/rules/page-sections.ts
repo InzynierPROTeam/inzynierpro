@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { frontendApp, normalizedPath } from './path.ts'
 
 export const pageSectionsRule = defineRule({
   meta: {
@@ -19,6 +19,7 @@ export const pageSectionsRule = defineRule({
       normalizedPath(context.filename),
     )
 
+    const app = frontendApp(context.filename)
     const feature = match?.[1]
     const page = match?.[2]
 
@@ -84,7 +85,7 @@ export const pageSectionsRule = defineRule({
         if (!(
           node.source.value.startsWith('./components/') ||
           node.source.value === './components' ||
-          node.source.value.startsWith(`~platform/features/${feature}/components/`)
+          node.source.value.startsWith(`~${app}/features/${feature}/components/`)
         )) {
           return
         }

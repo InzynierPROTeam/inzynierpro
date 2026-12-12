@@ -1,9 +1,9 @@
+import { trackBackNavigation } from '@inzpro/react-utils/back-navigation'
 import { QUERY_CACHE_TIME, QUERY_STALE_TIME } from '@inzpro/react-utils/react-query/shared'
 import { DefaultCatchBoundary } from '@inzpro/ui/components/default-catch-boundary'
 import { NotFoundPage } from '@inzpro/ui/components/not-found-page'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
-import { trackBackNavigation } from '~platform/lib/back-navigation'
 import { getQueryClient } from '~platform/lib/react-query'
 
 import { routeTree } from './routeTree.gen'
@@ -53,9 +53,5 @@ export function getRouter() {
 declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof getRouter>
-  }
-
-  interface StaticDataRouteOption {
-    backLabel?: string
   }
 }

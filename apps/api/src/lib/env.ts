@@ -1,4 +1,3 @@
-import { Email } from '@inzpro/domain/common/email'
 import { config } from 'dotenv'
 import { Config, type Effect, Schema } from 'effect'
 
@@ -38,16 +37,10 @@ export const env = Config.all({
     clientSecret: Config.Redacted('GOOGLE_CLIENT_SECRET'),
   }).pipe(Config.option),
   COOKIES_DOMAIN: Config.option(Config.NonEmptyString('COOKIES_DOMAIN')),
-  // EXTERNAL: Trust this proxy address header only when the origin accepts traffic exclusively from that proxy.
   TRUSTED_CLIENT_IP_HEADER: Config.option(Config.NonEmptyString('TRUSTED_CLIENT_IP_HEADER')),
   RESEND_API_KEY: Config.Redacted('RESEND_API_KEY'),
+  ADMIN_BOOTSTRAP_TOKEN: Config.option(Config.Redacted('ADMIN_BOOTSTRAP_TOKEN')),
   FILE_STORAGE: fileStorageEnv,
 })
 
 export type Env = Effect.Success<typeof env>
-
-export const seedEnv = Config.all({
-  SEED_DEMO_EMAIL: Config.option(
-    Config.schema(Schema.Trim.pipe(Schema.decodeTo(Email)), 'SEED_DEMO_EMAIL'),
-  ),
-})

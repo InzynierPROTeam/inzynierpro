@@ -1,4 +1,4 @@
-import { Cursor, PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
+import { Cursor, PageLimit, PageNumber, SortDirection } from '@inzpro/domain/common/pagination'
 import { Schema } from 'effect'
 
 export const CursorPagination = Schema.Struct({
@@ -14,6 +14,12 @@ export const OffsetPagination = Schema.Struct({
 })
 
 export type OffsetPagination = typeof OffsetPagination.Type
+
+export const offsetSort = <const Column extends string>(columns: ReadonlyArray<Column>) =>
+  Schema.Struct({
+    sortBy: Schema.optional(Schema.Literals(columns)),
+    sortDirection: Schema.optional(SortDirection),
+  })
 
 export const CursorPaginationMeta = Schema.Struct({
   nextCursor: Schema.optional(Cursor),

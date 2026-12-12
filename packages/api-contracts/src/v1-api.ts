@@ -15,6 +15,7 @@ import { ProfilesApi } from '~api-contracts/modules/profiles/api.js'
 import { QualificationPathsApi } from '~api-contracts/modules/qualification-paths/api.js'
 import { QualificationProcessApi } from '~api-contracts/modules/qualification-process/api.js'
 import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
+import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
 import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
@@ -39,4 +40,6 @@ export class V1Api extends HttpApi.make('v1')
   .add(NotificationsApi)
   .add(MaterialUpdatesApi)
   .add(AccountDeletionApi)
+  .add(StaffApi)
+  .add(StaffBootstrapApi)
   .prefix('/v1') {}

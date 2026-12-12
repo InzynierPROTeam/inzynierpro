@@ -1,0 +1,31 @@
+import type { FileRouteTypes } from '../routeTree.gen.ts'
+
+type LocalizedPathname = {
+  pl: string
+  en: string
+}
+
+export const translatedPathnames = {
+  '/': { pl: '/', en: '/en' },
+  '/sign-in': { pl: '/logowanie', en: '/en/sign-in' },
+  '/verify-code': { pl: '/zweryfikuj-kod', en: '/en/verify-code' },
+  '/no-access': { pl: '/brak-dostepu', en: '/en/no-access' },
+  '/team': { pl: '/zespol', en: '/en/team' },
+  '/team/add': { pl: '/zespol/dodaj', en: '/en/team/add' },
+  '/team/$userId': { pl: '/zespol/$userId', en: '/en/team/$userId' },
+} satisfies Record<FileRouteTypes['to'], LocalizedPathname>
+
+const toUrlPattern = (path: string) => path.replace(/\$(\w+)/g, ':$1')
+
+const localized = (en: string, pl: string): Array<['en' | 'pl', string]> => [
+  ['en', en],
+  ['pl', pl],
+]
+
+export const urlPatterns = [
+  ...Object.entries(translatedPathnames).map(([pattern, { pl, en }]) => ({
+    pattern: toUrlPattern(pattern),
+    localized: localized(toUrlPattern(en), toUrlPattern(pl)),
+  })),
+  { pattern: '/:path(.*)?', localized: localized('/en/:path(.*)?', '/:path(.*)?') },
+]

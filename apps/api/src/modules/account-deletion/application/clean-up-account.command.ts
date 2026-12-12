@@ -6,6 +6,7 @@ import { NotificationsRepository } from '~api/modules/notifications/application/
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { deletePathLearningState } from '~api/modules/path-reset/application/path-learning-state.service.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
 import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
@@ -24,6 +25,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
   const streakRepository = yield* StreakRepository
   const submissionsRepository = yield* SubmissionsRepository
   const notificationsRepository = yield* NotificationsRepository
+  const staffRepository = yield* StaffRepository
 
   yield* transaction.run(
     Effect.gen(function* () {
@@ -43,6 +45,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
       yield* submissionsRepository.deleteExamFeedback(userId)
       yield* submissionsRepository.anonymizeAuthor(userId)
       yield* notificationsRepository.deleteAccountNotifications(userId)
+      yield* staffRepository.removeAccount(userId)
       yield* preparationRepository.deleteAssignments(userId)
       yield* accountDeletionRepository.deleteUser(userId)
     }),

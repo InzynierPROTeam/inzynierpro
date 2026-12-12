@@ -43,6 +43,10 @@ import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/i
 import { QualificationPathsRepositoryLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.repository.postgres.js'
 import { ProcessScheduleRepository } from '~api/modules/qualification-process/application/process-schedule.repository.js'
 import { ProcessScheduleRepositoryLive } from '~api/modules/qualification-process/infrastructure/process-schedule.repository.postgres.js'
+import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
+import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
 import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
 import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
@@ -80,6 +84,8 @@ const fixturesLayer = Layer.mergeAll(
   MaterialUpdateReaderLive,
   MaterialUpdateRepositoryLive,
   SubmissionsRepositoryLive,
+  StaffReaderLive,
+  StaffRepositoryLive,
   fileStorageS3LayerFromConfig,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
@@ -112,6 +118,8 @@ export const runFixture = <A, E>(
     | StreakReader
     | StreakRepository
     | SubmissionsRepository
+    | StaffReader
+    | StaffRepository
     | Transaction
   >,
 ) => Effect.runPromise(operation.pipe(Effect.provide(fixturesLayer), Effect.scoped))

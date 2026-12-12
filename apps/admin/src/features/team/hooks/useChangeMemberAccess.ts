@@ -1,0 +1,28 @@
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
+import { staffKeys } from '@inzpro/queries/modules/staff/keys'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import { staffRouteApi } from '~admin/features/staff/utils'
+
+import { changeMemberAccess } from '../actions'
+
+export const useChangeMemberAccess = (onChanged: VoidFunction) => {
+  const { session } = staffRouteApi.useRouteContext()
+  const client = useQueryClient()
+  const router = useRouter()
+
+  return useMutation({
+    mutationFn: changeMemberAccess,
+    mutationKey: ['changeTeamMemberAccess'],
+    onSuccess: async (_, { params }) => {
+      onChanged()
+
+      if (params.userId === session.user.id) {
+        await client.invalidateQueries({ queryKey: identityKeys.session() })
+        await router.invalidate()
+      }
+
+      await client.invalidateQueries({ queryKey: staffKeys.team(session.user.id) })
+    },
+  })
+}

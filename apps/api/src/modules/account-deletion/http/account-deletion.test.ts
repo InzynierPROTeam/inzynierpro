@@ -24,6 +24,8 @@ import {
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
+import { teamManagePermission } from '@inzpro/domain/common/permission'
+import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Option, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
@@ -46,6 +48,7 @@ import {
 } from '~api/test/oral-learning-fixtures.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
 import { technicalConfiguration, technicalPathA } from '~api/test/preparation.js'
+import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 import { qualifyFixtureDay } from '~api/test/streak-fixtures.js'
 import { changeFixtureAppReportStatus, submissionAuthor } from '~api/test/submissions-fixtures.js'
 import {
@@ -343,6 +346,11 @@ const studiedLearner = async (email: string) => {
     learner.userId,
     'first_written_session',
     '2026-11-12T10:00:00.000Z',
+  )
+  await setFixtureStaffAccess(
+    learner.userId,
+    { role: staffRole, permissions: [teamManagePermission] },
+    learner.userId,
   )
 
   return {

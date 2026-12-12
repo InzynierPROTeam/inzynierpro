@@ -59,3 +59,14 @@ describe('Google sign-in error messages', () => {
     )
   })
 })
+
+describe('English messages', () => {
+  it('cover a failed request and a failed Google sign-in', () => {
+    expect(getAuthErrorMessage(failedResponse(400, { code: 'OTP_EXPIRED' }), 'en')).toBe(
+      'The verification code has expired. Send a new one.',
+    )
+    expect(getOAuthErrorMessage('access_denied', 'en')).toBe(
+      'Google sign-in was cancelled. Try again or use an e-mail code.',
+    )
+  })
+})

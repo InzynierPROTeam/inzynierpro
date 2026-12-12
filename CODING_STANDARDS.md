@@ -8,15 +8,21 @@ When V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an
 
 ## Frontend features
 
+The frontend sections apply to every web application under `apps/`: `platform`, `admin` and any added later. Routes, page layout and data loading are in [docs/frontend.md](docs/frontend.md).
+
 Place code with its business owner. Feature-owned helpers and controls may be imported by other features without becoming global. Keep cross-feature imports acyclic. A helper with nothing feature-specific belongs in app-level utilities; an adapter to an external library or system belongs in `lib`. Types stay with their consumer unless sharing justifies extracting them.
 
 Components read route state (search params, route context) through the feature's route API constant at the place that uses it. Props carry component inputs, not route state passed down the tree.
 
 ## Frontend UI
 
-Build new UI from what already exists. Look at how other pages solve the same shape (the written counterpart of an oral page, another list, another tile), reuse the global components in `apps/platform/src/components` and `@inzpro/ui`, and when none fits, check whether a shadcn/ui component does before writing one by hand.
+Build new UI from what already exists. Look at how other pages solve the same shape (the written counterpart of an oral page, another list, another tile), reuse the application's global components in `src/components` and `@inzpro/ui`, mirror what another application already does (`apps/platform` first), and when none fits, check whether a shadcn/ui component does before writing one by hand.
 
 Compose components from pieces, the shadcn/ui way: a component takes children or element slots (`trigger?: React.ReactElement`) and the caller assembles the whole, rather than mode props that switch between variants inside it.
+
+Creating a record is its own page with its own route. Dialogs hold confirmations and short edits of an existing record.
+
+Label a checkbox or radio by wrapping it in a `Label`; an `id` with `htmlFor` is for a control that cannot be wrapped. `FieldLabel` marks a checked control with a background, so it wraps only choice cards.
 
 Use grid only where the layout is genuinely two-dimensional or a fixed column split; otherwise flex.
 
@@ -24,11 +30,11 @@ Each view has one primary action, the one the view exists for. Other actions use
 
 Every state of the data (loading, loaded, empty, error, and each status of a loaded entity) is its own component, and a status switch is an exhaustive `Match`. A component's skeleton and error live in its file. The skeleton reproduces the loaded layout's elements and classes, so nothing shifts when the data arrives. Empty and error states use `Empty`.
 
-Boundaries go as low as they can. A query or mutation hook runs in the lowest component that renders its data or triggers it, and that component owns the branches the data decides (an ended session's menu item, a footer action). `SuspenseQuery` and state hooks wrap only the elements that depend on them; static labels and headings stay outside, so a load or state change re-renders the least. A parent renders such a child without props when the child can read its inputs from the route itself.
+Boundaries go as low as they can. A query or mutation hook runs in the lowest component that renders its data or triggers it, and that component owns the branches the data decides (an ended session's menu item, a footer action). `SuspenseQuery`, from the application's `components/SuspenseQueryBoundary.tsx`, and state hooks wrap only the elements that depend on them; static labels and headings stay outside, so a load or state change re-renders the least. A parent renders such a child without props when the child can read its inputs from the route itself.
 
 Derive values from query data in the query's `select`, so the render and `isDataEmpty` read the same result instead of checking the data twice.
 
-A route loader prefetches every query its page renders on entry, with the exact request the component uses, following [Loading data](docs/platform.md#loading-data). Adding a query component to a page, including a shared tile, adds its options to that page's loader; a query whose request depends on another result is chained after it. Queries rendered only after interaction, such as in a dialog, popover or sheet, stay out of the loader.
+A route loader prefetches every query its page renders on entry, with the exact request the component uses, following [Loading data](docs/frontend.md#loading-data). Adding a query component to a page, including a shared tile, adds its options to that page's loader; a query whose request depends on another result is chained after it. Queries rendered only after interaction, such as in a dialog, popover or sheet, stay out of the loader.
 
 ## Forms
 
@@ -45,7 +51,7 @@ Shared packages that adapt one layer to another stay thin: `@inzpro/queries` pas
 
 ## Language
 
-Polish is for UI text, validation feedback shown by applications, e-mails, SEO, public route paths, educational content and development catalogue data displayed as product content. HTTP API error codes and technical message fields are English; clients map typed errors to Polish presentation instead of displaying raw API messages. Identifiers, comments, test descriptions, purely technical fixtures, documentation, ADRs, the glossary and issues are English. User-visible seed labels use realistic names. Route-group identifiers and HTTP contract field names are technical identifiers. Keep proper names (PIIB, IARP, InżynierPRO) and existing public identifiers intact. Glossary entries carry the Polish UI term beside the English one.
+Polish is for UI text, validation feedback shown by applications, e-mails, SEO, public route paths, educational content and development catalogue data displayed as product content. HTTP API error codes and technical message fields are English; clients map typed errors to Polish presentation instead of displaying raw API messages. Identifiers, comments, test descriptions, purely technical fixtures, documentation, ADRs, the glossary and issues are English. User-visible seed labels use realistic names. Route-group identifiers and HTTP contract field names are technical identifiers. An application with message files (`apps/<app>/messages`) keeps all its UI text there, in every language it offers. Keep proper names (PIIB, IARP, InżynierPRO) and existing public identifiers intact. Glossary entries carry the Polish UI term beside the English one.
 
 ## Comments
 
@@ -67,7 +73,7 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 - PostgreSQL adapters own SQL, row decoding and persistence conversion. Prepare input variables before interpolating SQL. Select flat columns and assemble nested objects in TypeScript. Use SQL joins, predicates, counts and limits for the requested read.
 - A handler maps a module's specific failures with an inline `Effect.catchTags` that refers to the module's `http/errors.ts`, so every endpoint returns the same contract error and message. A business failure maps to a failed contract-error Effect (`PathPermissionDenied: () => pathAccessDenied`); an infrastructure failure maps to a bound `logAndFailInternalServerError` (`PreparationReadError: failPreparationRead`). Failures shared by all modules live in `~api/lib`, such as `invalidCursor`. Another module's failures use that module's `http/errors.ts`.
 - Map an unexpected infrastructure failure with `logAndFailInternalServerError(message)` from `~api/lib/internal-server-error.js`, bound once in `http/errors.ts` (`failPreparationRead`): it logs the cause, tags the span with `error.type` and fails with HTTP 500. Do not log it by hand. Business failures keep their own responses.
-- A handler group reads its services per request (`StudyReader.use(...)`, or a query/command that yields them) and does not provide them itself. Its `handlers.ts` exports `<Module>RequestServices` with the `...Live` layers the handlers need, and `ApiLive` passes all of them to `HttpRouter.provideRequest` after the groups. Providing them on a group layer type-checks but never reaches a handler.
+- A handler group reads its services per request (`StudyReader.use(...)`, or a query/command that yields them) and does not provide them itself. Its `handlers.ts` exports `<Module>RequestServices` with the `...Live` layers the handlers need, and `ApiLive` passes all of them to `HttpRouter.provideRequest` after the groups.
 - Log levels: `error` for failures someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration; spans retain the matching request context. Never put e-mail addresses, IP addresses, tokens, codes or note content into a log message or annotation. Span attributes follow OpenTelemetry semantic conventions; our own attributes take the `app.` prefix.
 - API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL. Test bodies do not implement independent persistence queries.
 

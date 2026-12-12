@@ -9,6 +9,7 @@ export const readDeploymentConfig = (values: NodeJS.ProcessEnv) =>
     const config = yield* Config.all({
       accountId: Config.NonEmptyString('CLOUDFLARE_ACCOUNT_ID'),
       platform: Config.URL('VITE_APP_BASE_URL'),
+      admin: Config.URL('VITE_ADMIN_BASE_URL'),
       api: Config.URL('VITE_API_URL'),
       website: Config.URL('VITE_MAIN_PAGE_BASE_URL'),
       cookiesDomain: Config.NonEmptyString('COOKIES_DOMAIN'),
@@ -20,7 +21,7 @@ export const readDeploymentConfig = (values: NodeJS.ProcessEnv) =>
       })
     }
 
-    for (const url of [config.platform, config.api, config.website]) {
+    for (const url of [config.platform, config.admin, config.api, config.website]) {
       if (
         url.protocol !== 'https:' ||
         url.username ||
@@ -38,14 +39,15 @@ export const readDeploymentConfig = (values: NodeJS.ProcessEnv) =>
 
     const cookiesDomain = config.cookiesDomain.replace(/^\./, '')
 
+    const sessionOrigins = [config.platform, config.admin, config.api]
+
     if (
       cookiesDomain.split('.').length < 2 ||
-      config.platform.hostname.split('.').slice(1).join('.') !== cookiesDomain ||
-      config.api.hostname.split('.').slice(1).join('.') !== cookiesDomain ||
-      config.platform.origin === config.api.origin
+      sessionOrigins.some(url => url.hostname.split('.').slice(1).join('.') !== cookiesDomain) ||
+      new Set(sessionOrigins.map(url => url.origin)).size !== sessionOrigins.length
     ) {
       return yield* new InvalidDeploymentConfig({
-        message: 'API and platform must be siblings under COOKIES_DOMAIN',
+        message: 'API, platform and admin must be distinct siblings under COOKIES_DOMAIN',
       })
     }
 

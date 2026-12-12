@@ -16,6 +16,7 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       VITE_APP_BASE_URL: ${{ vars.VITE_APP_BASE_URL }}
+      VITE_ADMIN_BASE_URL: ${{ vars.VITE_ADMIN_BASE_URL }}
       VITE_API_URL: ${{ vars.VITE_API_URL }}
       VITE_MAIN_PAGE_BASE_URL: ${{ vars.VITE_MAIN_PAGE_BASE_URL }}
       COOKIES_DOMAIN: ${{ vars.COOKIES_DOMAIN }}
@@ -30,7 +31,7 @@ jobs:
       - name: Check required deployment settings
         run: |
           missing=false
-          for name in CLOUDFLARE_ACCOUNT_ID VITE_APP_BASE_URL VITE_API_URL VITE_MAIN_PAGE_BASE_URL COOKIES_DOMAIN API_IMAGE WORKER_IMAGE; do
+          for name in CLOUDFLARE_ACCOUNT_ID VITE_APP_BASE_URL VITE_ADMIN_BASE_URL VITE_API_URL VITE_MAIN_PAGE_BASE_URL COOKIES_DOMAIN API_IMAGE WORKER_IMAGE; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing GitHub environment variable: $name"
               missing=true
@@ -76,6 +77,7 @@ jobs:
           cp apps/api/.env.example apps/api/.env
           cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
+          cp apps/admin/.env.example apps/admin/.env
           cp packages/db/.env.test.example packages/db/.env.test
       - name: Check pull request
         if: github.event_name == 'pull_request'
@@ -111,6 +113,7 @@ jobs:
           cp apps/api/.env.example apps/api/.env
           cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
+          cp apps/admin/.env.example apps/admin/.env
           cp packages/db/.env.test.example packages/db/.env.test
       - name: Restore Turbo cache
         uses: actions/cache@v4
@@ -172,6 +175,7 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       VITE_APP_BASE_URL: ${{ vars.VITE_APP_BASE_URL }}
+      VITE_ADMIN_BASE_URL: ${{ vars.VITE_ADMIN_BASE_URL }}
       VITE_API_URL: ${{ vars.VITE_API_URL }}
       VITE_MAIN_PAGE_BASE_URL: ${{ vars.VITE_MAIN_PAGE_BASE_URL }}
       COOKIES_DOMAIN: ${{ vars.COOKIES_DOMAIN }}
@@ -191,6 +195,7 @@ jobs:
           cp apps/api/.env.example apps/api/.env
           cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
+          cp apps/admin/.env.example apps/admin/.env
           cp packages/db/.env.test.example packages/db/.env.test
       - name: Restore Turbo cache
         uses: actions/cache@v4
@@ -211,9 +216,52 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+  build-admin:
+    needs: preflight
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: build-admin-${{ github.ref }}
+      cancel-in-progress: true
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      VITE_APP_BASE_URL: ${{ vars.VITE_APP_BASE_URL }}
+      VITE_ADMIN_BASE_URL: ${{ vars.VITE_ADMIN_BASE_URL }}
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_MAIN_PAGE_BASE_URL: ${{ vars.VITE_MAIN_PAGE_BASE_URL }}
+      COOKIES_DOMAIN: ${{ vars.COOKIES_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Configure local environments
+        run: cp apps/admin/.env.example apps/admin/.env
+      - name: Restore Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-admin-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-admin-
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm cloudflare build-admin "${{ github.ref_name == 'main' && 'prod' || 'staging' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin-${{ github.sha }}
+          path: apps/admin/dist/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 2
+
   deploy:
     if: github.event_name == 'push'
-    needs: [check, e2e, build-images, build-platform]
+    needs: [check, e2e, build-images, build-platform, build-admin]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
@@ -223,6 +271,7 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       VITE_APP_BASE_URL: ${{ vars.VITE_APP_BASE_URL }}
+      VITE_ADMIN_BASE_URL: ${{ vars.VITE_ADMIN_BASE_URL }}
       VITE_API_URL: ${{ vars.VITE_API_URL }}
       VITE_MAIN_PAGE_BASE_URL: ${{ vars.VITE_MAIN_PAGE_BASE_URL }}
       COOKIES_DOMAIN: ${{ vars.COOKIES_DOMAIN }}
@@ -263,7 +312,12 @@ jobs:
         with:
           name: platform-${{ github.sha }}
           path: apps/platform/dist
-      - name: Verify platform artifact and load images
+      - if: steps.head.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: admin-${{ github.sha }}
+          path: apps/admin/dist
+      - name: Verify frontend artifacts and load images
         if: steps.head.outputs.current == 'true'
         run: |
           pnpm cloudflare validate-artifact "${{ github.ref_name == 'main' && 'prod' || 'staging' }}"
@@ -298,7 +352,7 @@ jobs:
       - name: Wait for the API revision after migrations
         if: steps.head.outputs.current == 'true'
         run: bash scripts/wait-for-api.sh "$VITE_API_URL" "$GITHUB_SHA"
-      - name: Deploy the prebuilt platform immediately after API readiness
+      - name: Deploy the prebuilt platform and admin immediately after API readiness
         if: steps.head.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,6 +1,6 @@
 # Deployment
 
-How the API and the worker reach staging and production, and what an operator configures before the first deployment. Decisions live in [ADR-0017](adr/0017-hosting-infrastructure-and-deployment.md). The platform's Cloudflare state/bootstrap and domain configuration are in [infra/cloudflare/README.md](../infra/cloudflare/README.md).
+How the API, the worker and the frontends reach staging and production, and what an operator configures before the first deployment. Decisions live in [ADR-0017](adr/0017-hosting-infrastructure-and-deployment.md). The Cloudflare state/bootstrap and domain configuration of the platform and the admin panel are in [infra/cloudflare/README.md](../infra/cloudflare/README.md).
 
 ## Flow
 
@@ -11,12 +11,12 @@ dev ────PR──▶ main ──CI──▶ production images ──Docke
 
 As in V1, CI builds the images and pushes them to Docker Hub, and Docker Hub's webhook tells Dokploy to pull them. There is no custom Dokploy provider and CI holds no Dokploy credentials.
 
-1. A code push to `dev` or `main` first checks that the environment has the required public deployment variables, image names and configured deployment secrets. This preflight needs no checkout or dependencies; it receives only presence flags for secrets, never their values. Missing settings stop the run before costly jobs start. Once it passes, CI starts the full quality gates (`check`, `e2e`) and independent parallel builds: one shared API/worker image build and the environment-configured Cloudflare platform. Builds upload artifacts for this workflow run and commit; they do not publish images or change live environments. API and worker images embed the full commit SHA in `RELEASE_SHA`.
-2. Once all gates and builds pass, one `deploy` job owns the environment's release queue. It skips a superseded commit before changing anything, downloads that run's artifacts and checks the platform manifest against the revision, stage and environment configuration. Staging and production have separate queues with `cancel-in-progress: false`; newer releases never cancel a running release. GitHub keeps only the newest pending release.
+1. A code push to `dev` or `main` first checks that the environment has the required public deployment variables, image names and configured deployment secrets. This preflight needs no checkout or dependencies; it receives only presence flags for secrets, never their values. Missing settings stop the run before costly jobs start. Once it passes, CI starts the full quality gates (`check`, `e2e`) and independent parallel builds: one shared API/worker image build, the environment-configured Cloudflare platform and the environment-configured admin panel. Builds upload artifacts for this workflow run and commit; they do not publish images or change live environments. API and worker images embed the full commit SHA in `RELEASE_SHA`.
+2. Once all gates and builds pass, one `deploy` job owns the environment's release queue. It skips a superseded commit before changing anything, downloads that run's artifacts and checks the platform and admin manifests against the revision, stage and environment configuration. Staging and production have separate queues with `cancel-in-progress: false`; newer releases never cancel a running release. GitHub keeps only the newest pending release.
 3. The release loads the prebuilt images and pushes `<API_IMAGE>`, then `<WORKER_IMAGE>`, as the commit SHA and `latest`. Only the `latest` webhook may trigger Dokploy; confirm its tag filter during setup. Registry credentials are used only by this release job. No build runs in the release job.
 4. Dokploy pulls the images. The API container runs auth/module migrations in one transaction before listening. A failed migration rolls back and the new API never starts; the previous API remains available. The worker does not migrate. Dokploy can start it independently before the migration finishes; jobs that fail against the old schema retry ([background-jobs.md](background-jobs.md)).
 5. CI polls `<VITE_API_URL>/api/v1/health-check` every two seconds, requiring HTTP 200, `status: ok` and `x-release-sha` equal to this release's full SHA. A still-healthy previous API, redirect or error cannot satisfy the gate. The response is `Cache-Control: no-store`; requests bypass caches. `scripts/wait-for-api.sh` makes at most 120 attempts with a five-second request timeout (under fourteen minutes even if every request times out).
-6. Immediately after that readiness confirmation, Alchemy uploads the already built platform artifact. It never rebuilds here. A failed readiness gate blocks Cloudflare deployment and fails the release; the previous frontend remains live. The queue is held until this release finishes or fails, including the readiness wait and Cloudflare deployment. No following release may publish images while an earlier one waits.
+6. Immediately after that readiness confirmation, Alchemy uploads the already built platform and admin artifacts. It never rebuilds here. A failed readiness gate blocks Cloudflare deployment and fails the release; the previous platform and admin remain live. The queue is held until this release finishes or fails, including the readiness wait and Cloudflare deployment. No following release may publish images while an earlier one waits.
 
 An API migration is completed before the process can return the matching health revision. This is a deployment gate, not a database/Redis diagnostic on every health request. The worker's asynchronous Dokploy rollout is not a frontend readiness prerequisite. Before public launch, test the actual proxy/DNS, webhook filtering, start-first rollout, migration rollback and API readiness signal on staging.
 
@@ -32,7 +32,7 @@ The workflow uses GitHub Actions `paths-ignore: ['docs/**']` for PRs and pushes.
 
 Concurrency is per verification/build job, never per workflow. A newer revision cancels stale work on the same PR or branch, while deployment retains its separate, non-cancelling environment queue. A docs-only push does not start a workflow and therefore cannot cancel earlier verification. Before deployment, a Git diff excluding `docs/` skips a superseded code revision; an already verified release may still deploy if subsequent changes affect only `docs/`. Artifacts and readiness still refer to the original verified commit SHA.
 
-The image job uses one Buildx Bake invocation for both Docker targets, sharing dependency installation and compilation. Its GitHub Actions layer cache stores the common stages once; images are uploaded together as `images-<sha>`. The quality, E2E and platform jobs prepare identical example environment files and share Turbo cache entries. Pure TypeScript package builds do not depend on frontend deployment variables; `apps/platform/turbo.json` includes `VITE_*` and `NODE_ENV` in the platform build hash, so changing origins rebuilds the frontend while shared compilation remains reusable. The E2E platform uses local URLs and cannot substitute for the environment-specific release artifact.
+The image job uses one Buildx Bake invocation for both Docker targets, sharing dependency installation and compilation. Its GitHub Actions layer cache stores the common stages once; images are uploaded together as `images-<sha>`. The quality, E2E and platform jobs prepare identical example environment files and share Turbo cache entries; the admin job needs only the admin's. Pure TypeScript package builds do not depend on frontend deployment variables; `apps/platform/turbo.json` includes `VITE_*` and `NODE_ENV` in the platform build hash, so changing origins rebuilds the frontend while shared compilation remains reusable. The E2E platform uses local URLs and cannot substitute for the environment-specific release artifact.
 
 To verify savings after rollout, compare recent equivalent PR and code-push runs separately: job and step durations, total elapsed time, summed runner job durations, cancelled work and cache hits. GitHub billing rounds usage separately; summed durations are not an invoice. Compare cold and warm cache runs, and keep failed configuration/deployment runs separate from successful releases. Local checks cannot establish GitHub runner savings; measure them after merging this workflow.
 
@@ -54,7 +54,7 @@ In a project of its own per environment:
 1. **PostgreSQL 18** database service. Note its internal connection URL.
 2. **Redis 7** database service with a password. Note its internal URL.
 3. **Application `api`**: provider Docker, image `<API_IMAGE>:latest`, registry credentials of the API image's account with its read-only token.
-   - Environment: the variables of `apps/api/.env.example` with this environment's values. `NODE_ENV=production`, `PORT=4000`, `DATABASE_URL` and `REDIS_URL` from steps 1–2, `BETTER_AUTH_URL` the public API origin, `TRUSTED_ORIGINS` the platform origin, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `RESEND_API_KEY`, the Google client of this environment, `COOKIES_DOMAIN`, the environment's private R2 bucket as `FILE_STORAGE_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `FILE_STORAGE_REGION=auto`, `FILE_STORAGE_BUCKET` and an R2 API token's `FILE_STORAGE_ACCESS_KEY_ID` and `FILE_STORAGE_SECRET_ACCESS_KEY` with object read and write on that bucket only, and, behind Cloudflare, `TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip`. Optional `OTEL_*` with `deployment.environment.name=staging|production`. The bucket's CORS policy allows `GET` and `HEAD` from the platform origin (the same value as `TRUSTED_ORIGINS`) with the `Range` request header and the `Accept-Ranges`, `Content-Length` and `Content-Range` response headers exposed, because the in-app PDF viewer reads signed file addresses directly from the browser. Local MinIO enforces the same origin rule.
+   - Environment: the variables of `apps/api/.env.example` with this environment's values. `NODE_ENV=production`, `PORT=4000`, `DATABASE_URL` and `REDIS_URL` from steps 1–2, `BETTER_AUTH_URL` the public API origin, `TRUSTED_ORIGINS` the platform and admin origins separated by a comma, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `RESEND_API_KEY`, the Google client of this environment, `COOKIES_DOMAIN`, the environment's private R2 bucket as `FILE_STORAGE_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `FILE_STORAGE_REGION=auto`, `FILE_STORAGE_BUCKET` and an R2 API token's `FILE_STORAGE_ACCESS_KEY_ID` and `FILE_STORAGE_SECRET_ACCESS_KEY` with object read and write on that bucket only, and, behind Cloudflare, `TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip`. Optional `OTEL_*` with `deployment.environment.name=staging|production`. The bucket's CORS policy allows `GET` and `HEAD` from the platform and admin origins (the same values as `TRUSTED_ORIGINS`) with the `Range` request header and the `Accept-Ranges`, `Content-Length` and `Content-Range` response headers exposed, because the in-app PDF viewer reads signed file addresses directly from the browser. Local MinIO enforces the same origin rule.
    - Domain: the public API host with HTTPS, container port 4000.
    - Swarm settings, update config: `{"Parallelism": 1, "Order": "start-first", "FailureAction": "rollback", "Monitor": 120000000000}`. The new task must pass the image's health check, which it reaches only after migrating, before the old one stops; a task that fails, for example on a migration, rolls back.
    - Keep one replica, so a single process migrates. Do not override `RELEASE_SHA` in Dokploy: it is baked into the image and identifies the running code. Never cache `/api/v1/health-check` at the proxy; preserve its `x-release-sha` response header.
@@ -69,10 +69,28 @@ In a project of its own per environment:
 
 1. Create the environments `staging` (deployment branch `dev`) and `production` (deployment branch `main`).
 2. In each, add the environment's accounts as secrets: `API_DOCKERHUB_USERNAME` and `API_DOCKERHUB_TOKEN` for the API image, `WORKER_DOCKERHUB_USERNAME` and `WORKER_DOCKERHUB_TOKEN` for the worker image, each token the read-write one. Add the variables `API_IMAGE` and `WORKER_IMAGE`: the repositories, with their account, without a tag, for example `<staging-api-account>/api-staging`.
-3. Add the Cloudflare environment variables and secret from [infra/cloudflare/README.md](../infra/cloudflare/README.md), and bootstrap the state store separately. `build-platform` needs only public configuration; `CLOUDFLARE_API_TOKEN` is passed only to the final deployment step.
+3. Add the Cloudflare environment variables and secret from [infra/cloudflare/README.md](../infra/cloudflare/README.md), and bootstrap the state store separately. `build-platform` and `build-admin` need only public configuration; `CLOUDFLARE_API_TOKEN` is passed only to the final deployment step.
 4. Changes arrive by human-approved pull request. PRs run the lightweight `check` job; full `check` and `e2e` gate deployment after merge. The private repository on GitHub Free currently has no enforced branch protection. If the plan later supports it, require PR approval and the lightweight PR check; E2E is deliberately a post-merge deployment gate.
 
 Builds are parallel and may finish before checks; only the coordinated release promotes their artifacts. The first push to `dev` after setup deploys staging. Verify the Google and email sign-in by hand ([README](../README.md#google-sign-in)) before promoting to `main`.
+
+### First administrator
+
+Once per environment, after the first deployment ([ADR-0028](adr/0028-admin-application-roles-and-staff-permissions.md#first-administrator)):
+
+1. Sign in to the platform with the administrator's e-mail, so the account exists.
+2. Add `ADMIN_BOOTSTRAP_TOKEN` (`openssl rand -base64 32`) to the API application's environment in Dokploy and redeploy it. The variable is optional: without it the endpoint does not exist.
+3. Give the account the admin role:
+
+   ```sh
+   curl -X POST "<VITE_API_URL>/api/v1/admin/bootstrap" \
+     -H "Authorization: Bearer $ADMIN_BOOTSTRAP_TOKEN" \
+     -H 'Content-Type: application/json' \
+     -d '{"email":"<administrator-email>"}'
+   ```
+
+4. Remove `ADMIN_BOOTSTRAP_TOKEN` and redeploy. The endpoint refuses anyway once someone is an admin.
+5. Open the admin origin and add the rest of the team in the Team section.
 
 ## Rollback
 

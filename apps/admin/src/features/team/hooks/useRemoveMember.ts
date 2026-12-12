@@ -1,0 +1,28 @@
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
+import { staffKeys } from '@inzpro/queries/modules/staff/keys'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import { staffRouteApi } from '~admin/features/staff/utils'
+
+import { removeMember } from '../actions'
+
+export const useRemoveMember = (onRemoved: VoidFunction) => {
+  const { session } = staffRouteApi.useRouteContext()
+  const client = useQueryClient()
+  const router = useRouter()
+
+  return useMutation({
+    mutationFn: removeMember,
+    mutationKey: ['removeTeamMember'],
+    onSuccess: async (_, { params }) => {
+      onRemoved()
+
+      if (params.userId === session.user.id) {
+        await client.invalidateQueries({ queryKey: identityKeys.session() })
+        await router.invalidate()
+      }
+
+      await client.invalidateQueries({ queryKey: staffKeys.team(session.user.id) })
+    },
+  })
+}

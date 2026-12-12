@@ -1,0 +1,32 @@
+# Frontend applications
+
+Rules shared by every web application under `apps/`: `platform`, `admin` and any added later. What only one application does has its own document, such as [platform.md](platform.md). Feature folder layout, UI composition and forms are in [CODING_STANDARDS.md](../CODING_STANDARDS.md).
+
+`apps/platform` is the reference. Before adding a page, layout, boundary or guard to another application, find how the platform does it and use the same shape and names. A second copy that would stay identical moves to a package.
+
+## Routes and guards
+
+- `_notauthenticated` holds guest-only pages and `_authenticated` pages that need a session. Narrower guards nest under `_authenticated`.
+- Guards read the shared session query for `GET /api/v1/identity/session`, which carries the account's role and permissions, and check inline in `beforeLoad`.
+- Every route sets its title in `head` through the `seo` helper of the application's `config/app.ts`.
+
+## Page layout
+
+- A `*Page` only composes `*Section` components.
+- A section is a `<section>` with `app-layout-section` inside an application shell and `layout-section` on public and sign-in pages.
+- A section heading is a `SectionHeader`. The page title renders as `h1` and its actions sit in `SectionHeaderActions`.
+
+## Back navigation
+
+A sub-page links back with the application's `components/BackLink.tsx` and a typed `fallback`. It wraps `BackLink` from `@inzpro/ui` with the application's default label.
+
+`@inzpro/react-utils/back-navigation` records, per history entry, the in-app entry the user came from, keyed by the TanStack Router key and kept in sessionStorage; the router tracks it in the browser only. The URL stays clean and the origin survives reloads and back/forward. A push to another page comes from the current page; search-only pushes and replacing redirects keep the existing origin.
+
+Only routes with `staticData.backLabel` are back targets, and the label names the link. A translated application passes the message function, so the label follows the locale. When the origin is a back target, the link steps back through history, which keeps filters and scroll; otherwise (direct entry, new tab, sign-in) it follows the fallback or renders nothing.
+
+## Loading data
+
+- `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features import those, not the containers from `@inzpro/ui`, and may replace any state.
+- A component renders query data with `SuspenseQueryWrapper`, its skeleton as `fallback`, around `SuspenseQuery` with render-prop children.
+- A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
+- Ordinary catalogue queries cache one page per key; infinite queries use their own keys.

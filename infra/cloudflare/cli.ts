@@ -7,14 +7,14 @@ import { readDeploymentConfig } from './config.ts'
 
 const [command, stage, ...extra] = process.argv.slice(2)
 
+const commands = ['validate', 'validate-artifact', 'build', 'build-admin', 'deploy', 'bootstrap']
+
 if (
-  !['validate', 'validate-artifact', 'build', 'deploy', 'bootstrap'].includes(command ?? '') ||
+  !commands.includes(command ?? '') ||
   (stage !== 'staging' && stage !== 'prod') ||
   extra.length > 0
 ) {
-  console.error(
-    'Usage: pnpm cloudflare <validate|validate-artifact|build|deploy|bootstrap> <staging|prod>',
-  )
+  console.error(`Usage: pnpm cloudflare <${commands.join('|')}> <staging|prod>`)
   process.exit(1)
 }
 
@@ -30,7 +30,7 @@ const config = Effect.runSync(
   ),
 )
 
-const run = (args: string[]) => {
+const run = (args: string[], env: NodeJS.ProcessEnv = {}) => {
   const result = spawnSync('pnpm', args, {
     stdio: 'inherit',
     env: {
@@ -41,6 +41,7 @@ const run = (args: string[]) => {
       VITE_META_PIXEL_ID: process.env.VITE_META_PIXEL_ID ?? '',
       ALCHEMY_STAGE: stage,
       CI: command === 'bootstrap' ? 'false' : 'true',
+      ...env,
     },
   })
 
@@ -73,41 +74,56 @@ if (command === 'validate') {
     spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim()
 
   if (!/^[a-f0-9]{40}$/.test(revision)) {
-    console.error('A full commit SHA is required for the platform artifact.')
+    console.error('A full commit SHA is required for the frontend artifacts.')
     process.exit(1)
   }
 
-  const manifest = JSON.stringify({
-    revision,
-    stage,
-    accountId: config.accountId,
-    platform: config.platform.origin,
-    api: config.api.origin,
-    website: config.website.origin,
-    cookiesDomain: config.cookiesDomain,
-    gtm: process.env.VITE_GOOGLE_TAG_MANAGER_ID ?? '',
-    pixel: process.env.VITE_META_PIXEL_ID ?? '',
-  })
+  const release = { revision, stage, accountId: config.accountId }
+
+  const platform = {
+    name: 'Platform',
+    manifestPath: 'apps/platform/dist/release.json',
+    requiredPaths: ['apps/platform/dist/server/index.js', 'apps/platform/dist/client'],
+    manifest: JSON.stringify({
+      ...release,
+      platform: config.platform.origin,
+      api: config.api.origin,
+      website: config.website.origin,
+      cookiesDomain: config.cookiesDomain,
+      gtm: process.env.VITE_GOOGLE_TAG_MANAGER_ID ?? '',
+      pixel: process.env.VITE_META_PIXEL_ID ?? '',
+    }),
+  }
+
+  const admin = {
+    name: 'Admin',
+    manifestPath: 'apps/admin/dist/release.json',
+    requiredPaths: ['apps/admin/dist/client/index.html', 'apps/admin/dist/client/assets'],
+    manifest: JSON.stringify({ ...release, admin: config.admin.origin, api: config.api.origin }),
+  }
 
   if (command === 'build') {
     run(['exec', 'turbo', 'build', '--filter=@inzpro/platform...'])
-    writeFileSync('apps/platform/dist/release.json', manifest)
+    writeFileSync(platform.manifestPath, platform.manifest)
+  } else if (command === 'build-admin') {
+    run(['exec', 'turbo', 'build', '--filter=@inzpro/admin...'], {
+      VITE_APP_BASE_URL: config.admin.origin,
+    })
+    writeFileSync(admin.manifestPath, admin.manifest)
   } else {
-    const matches = Effect.runSync(
-      Effect.try(() => readFileSync('apps/platform/dist/release.json', 'utf8')).pipe(
-        Effect.match({ onFailure: () => false, onSuccess: contents => contents === manifest }),
-      ),
-    )
-
-    if (
-      !matches ||
-      !existsSync('apps/platform/dist/server/index.js') ||
-      !existsSync('apps/platform/dist/client')
-    ) {
-      console.error(
-        'Platform artifact missing or does not match this revision, stage and configuration; build it first.',
+    for (const { name, manifestPath, requiredPaths, manifest } of [platform, admin]) {
+      const matches = Effect.runSync(
+        Effect.try(() => readFileSync(manifestPath, 'utf8')).pipe(
+          Effect.match({ onFailure: () => false, onSuccess: contents => contents === manifest }),
+        ),
       )
-      process.exit(1)
+
+      if (!matches || !requiredPaths.every(path => existsSync(path))) {
+        console.error(
+          `${name} artifact missing or does not match this revision, stage and configuration; build it first.`,
+        )
+        process.exit(1)
+      }
     }
   }
 

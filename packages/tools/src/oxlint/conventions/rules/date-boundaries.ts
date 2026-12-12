@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { isFrontendSource, normalizedPath } from './path.ts'
 
 const richSchemas = new Set([
   'Date',
@@ -66,7 +66,7 @@ export const dateBoundariesRule = defineRule({
       (/(?:\/requests\.ts$|\/requests\/)/.test(filename) ||
         filename.endsWith('/utils/pagination.ts'))
 
-    const client = /\/apps\/(platform|web|admin|mobile)\/src\//.test(filename)
+    const client = isFrontendSource(filename)
 
     const backend = /\/apps\/api\/src\/modules\/[^/]+\/(?:domain|application)\//.test(filename)
 

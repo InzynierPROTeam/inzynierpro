@@ -78,6 +78,7 @@
     "conventions/flat-sql-selects": "error",
     "conventions/service-variable-names": "error",
     "conventions/named-event-handlers": "error",
+    "conventions/translated-text": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",
     "anti-slop-effect/no-manual-tag-comparison": "error",
@@ -232,10 +233,16 @@
   },
   "overrides": [
     {
-      "files": ["apps/platform/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+      "files": ["apps/*/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
       "rules": {
         "shadcn/no-unknown-classes": "error",
         "shadcn/no-raw-colors": "warn"
+      }
+    },
+    {
+      "files": ["apps/*/src/**/*.{ts,tsx}"],
+      "rules": {
+        "import/namespace": ["warn", { "allowComputed": true }]
       }
     },
     {
@@ -274,7 +281,7 @@
       "rules": { "no-restricted-imports": "off" }
     },
     {
-      "files": ["apps/platform/src/routeTree.gen.ts"],
+      "files": ["apps/*/src/routeTree.gen.ts"],
       "rules": {
         "import/no-cycle": "off",
         "architecture/workspace-imports": "off",
@@ -315,6 +322,7 @@
   },
   "globals": {},
   "ignorePatterns": [
+    "apps/*/src/paraglide/**",
     ".agent/**",
     ".agents/**",
     ".claude/**",
