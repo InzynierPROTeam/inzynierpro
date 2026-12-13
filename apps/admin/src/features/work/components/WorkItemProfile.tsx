@@ -10,8 +10,9 @@ import {
 import { toast } from '@inzpro/ui/components/toast'
 import { Copy } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
+import { formatTime } from '~admin/utils/format-time'
 
-import { formatTime, label } from '../utils'
+import { label } from '../utils'
 import { Assignment } from './Assignment'
 import { ItemLink } from './ItemLink'
 import { PriorityField } from './PriorityField'

@@ -2,12 +2,12 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
 import { listWorkSourcesQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQueryWrapper, SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 
 import { detailRoute } from '../utils'
-import { PageControls } from './PageControls'
 
 type ReplyOverridesProps = {
   page: number

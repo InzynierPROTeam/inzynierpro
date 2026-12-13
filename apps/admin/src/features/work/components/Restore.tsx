@@ -3,10 +3,11 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import { Button } from '@inzpro/ui/components/button'
 import { useState, useTransition } from 'react'
 import { m } from '~admin/paraglide/messages.js'
+import { formatTime } from '~admin/utils/format-time'
 
 import { getOriginal } from '../actions'
 import { useRestoreField } from '../hooks/useRestoreField'
-import { showWorkProgress, detailRoute, formatTime } from '../utils'
+import { showWorkProgress, detailRoute } from '../utils'
 import { ActionDialog } from './ActionDialog'
 
 type RestoreProps = { redaction: WorkRedaction }

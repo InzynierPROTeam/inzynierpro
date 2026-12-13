@@ -3,12 +3,12 @@ import { searchCatalogueQueryOptions } from '@inzpro/queries/modules/work-items/
 import { ComboboxList, ComboboxItem } from '@inzpro/ui/components/combobox'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { useState } from 'react'
+import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 
 import { label } from '../utils'
-import { PageControls } from './PageControls'
 
 type QuestionResultsProps = { search: string }
 

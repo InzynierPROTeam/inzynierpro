@@ -1,5 +1,4 @@
 import { WorkQuery } from '@inzpro/api-contracts/modules/work-items/requests'
-import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   ascendingSort,
   PageNumber,
@@ -8,11 +7,9 @@ import {
   pageLimitOptions,
 } from '@inzpro/domain/common/pagination'
 import { toast } from '@inzpro/ui/components/toast'
-import { formatDateTime } from '@inzpro/utils/date'
 import { getRouteApi } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
-import { getLocale } from '~admin/paraglide/runtime.js'
 
 export const workRoute = getRouteApi('/_authenticated/_staff/work/')
 export const createTaskRoute = getRouteApi('/_authenticated/_staff/work/add')
@@ -62,9 +59,6 @@ export const workRequest = ({
     sortDirection: direction,
   },
 })
-
-export const formatTime = (date: UtcIsoDateTime) =>
-  formatDateTime(date, { dateStyle: 'medium', timeStyle: 'short' }, getLocale())
 
 const names = {
   priority: m['work.priority'],
