@@ -65,6 +65,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0031-document-editions-built-from-eli-by-syllabus](adr/0031-document-editions-built-from-eli-by-syllabus.md)           | D8, D9                           |
 | [0032-syllabi-and-path-scope-per-session](adr/0032-syllabi-and-path-scope-per-session.md)                               | D2, D8, D10                      |
 | [0033-editorial-mcp-server](adr/0033-editorial-mcp-server.md)                                                           | D12                              |
+| [0034-faithful-document-structure](adr/0034-faithful-document-structure.md)                                             | D8, D9                           |
 
 ## Stage order
 
