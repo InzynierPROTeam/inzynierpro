@@ -1,8 +1,5 @@
 import { type WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
-import {
-  QuestionDraftVersion,
-  writtenAnswerCount,
-} from '@inzpro/domain/modules/learning-content/question-draft'
+import { writtenAnswerCount } from '@inzpro/domain/modules/learning-content/question-draft'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import {
@@ -11,10 +8,9 @@ import {
   toReferenceValues,
 } from '~admin/features/content/utils/draft'
 
-import { type DraftValues } from '../validation'
+import type { DraftValues, NewQuestionValues } from '../validation'
 
-export const emptyDraft = (): DraftValues => ({
-  version: QuestionDraftVersion.make(1),
+export const emptyQuestion = (): NewQuestionValues => ({
   documentId: '',
   pathIds: undefined,
   body: '',
@@ -24,10 +20,8 @@ export const emptyDraft = (): DraftValues => ({
   references: [],
 })
 
-export const toDraft = (revision: WrittenRevision, documentId: string): DraftValues => ({
+export const toDraft = (revision: WrittenRevision): DraftValues => ({
   version: revision.version,
-  documentId,
-  pathIds: undefined,
   body: revision.body,
   answers: revision.answers.map(answer => answer.text),
   correctAnswerIndex: revision.answers.findIndex(answer => answer.isCorrect),
@@ -41,7 +35,7 @@ export const toDraftContent = ({
   correctAnswerIndex,
   explanation,
   references,
-}: DraftValues) => ({
+}: Omit<DraftValues, 'version'>) => ({
   body: body.trim(),
   answers: answers.map((text, index) => ({
     text: text.trim(),

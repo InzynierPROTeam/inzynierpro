@@ -4,31 +4,36 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
 import { toast } from '@inzpro/ui/components/toast'
-import { Match } from 'effect'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
-import { emptyDraft, toDraftContent } from '~admin/features/writtenContent/utils/draft'
+import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { emptyQuestion, toDraftContent } from '~admin/features/writtenContent/utils/draft'
 import { newQuestionForm } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCreateQuestion } from '../hooks/useCreateQuestion'
-import { useDraftForm } from '../hooks/useDraftForm'
+import { AnswerField } from './AnswerField'
+import { AnswersFieldSet } from './AnswersFieldSet'
+import { DocumentField } from './DocumentField'
 import { DocumentPaths } from './DocumentPaths'
-import { DocumentSelect } from './DocumentSelect'
-import { DraftFields } from './DraftFields'
+import { ExplanationField } from './ExplanationField'
+import { QuestionBodyField } from './QuestionBodyField'
 
 type NewQuestionFormProps = { onCreated: (questionId: WrittenQuestionId) => void }
 
 export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) => {
   const mutation = useCreateQuestion(onCreated)
 
-  const form = useDraftForm({
-    values: emptyDraft(),
-    schema: newQuestionForm(),
-    onSubmit: submitted => {
+  const form = useForm({
+    defaultValues: emptyQuestion(),
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newQuestionForm())) },
+    onSubmit: ({ value }) => {
       const payload = {
-        documentId: ReferenceDocumentId.make(submitted.documentId),
-        ...(submitted.pathIds && { pathIds: submitted.pathIds }),
-        ...toDraftContent(submitted),
+        documentId: ReferenceDocumentId.make(value.documentId),
+        ...(value.pathIds && { pathIds: value.pathIds }),
+        ...toDraftContent(value),
       }
 
       void toast.promise(mutation.mutateAsync({ payload }), {
@@ -46,6 +51,8 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) =
     },
   })
 
+  const resetPaths = () => form.setFieldValue('pathIds', undefined)
+
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     event.stopPropagation()
@@ -59,18 +66,110 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) =
       noValidate
     >
       <FieldGroup>
-        <DocumentSelect
-          form={form}
-          disabled={mutation.isPending}
-        />
-        <DocumentPaths
-          form={form}
-          disabled={mutation.isPending}
-        />
-        <DraftFields
-          form={form}
-          disabled={mutation.isPending}
-        />
+        <form.Field
+          name="documentId"
+          listeners={{ onChange: resetPaths }}
+        >
+          {field => (
+            <DocumentField
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Subscribe selector={state => state.values.documentId}>
+          {documentId =>
+            documentId && (
+              <form.Field name="pathIds">
+                {field => (
+                  <DocumentPaths
+                    documentId={ReferenceDocumentId.make(documentId)}
+                    value={field.state.value}
+                    disabled={mutation.isPending}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            )
+          }
+        </form.Subscribe>
+        <form.Field name="body">
+          {field => (
+            <QuestionBodyField
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Field
+          name="answers"
+          mode="array"
+        >
+          {answers => (
+            <form.Field name="correctAnswerIndex">
+              {correct => (
+                <AnswersFieldSet
+                  correctAnswerIndex={correct.state.value}
+                  errors={answers.state.meta.errors}
+                  invalid={!answers.state.meta.isValid}
+                  disabled={mutation.isPending}
+                  onCorrectAnswerChange={correct.handleChange}
+                >
+                  {answers.state.value.map((_, index) => (
+                    <form.Field
+                      key={index}
+                      name={`answers[${index}]`}
+                    >
+                      {field => (
+                        <AnswerField
+                          index={index}
+                          value={field.state.value}
+                          errors={field.state.meta.errors}
+                          invalid={!field.state.meta.isValid}
+                          disabled={mutation.isPending}
+                          onChange={field.handleChange}
+                        />
+                      )}
+                    </form.Field>
+                  ))}
+                </AnswersFieldSet>
+              )}
+            </form.Field>
+          )}
+        </form.Field>
+        <form.Field name="explanation">
+          {field => (
+            <ExplanationField
+              value={field.state.value}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Field
+          name="references"
+          mode="array"
+        >
+          {field => (
+            <ReferenceFields
+              references={field.state.value}
+              defaultDocumentId={form.state.values.documentId}
+              disabled={mutation.isPending}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              onChange={field.replaceValue}
+              onMove={field.moveValue}
+              onRemove={field.removeValue}
+              onAdd={field.pushValue}
+            />
+          )}
+        </form.Field>
       </FieldGroup>
       <Button
         type="submit"

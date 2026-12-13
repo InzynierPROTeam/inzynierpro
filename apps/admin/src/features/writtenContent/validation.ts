@@ -40,9 +40,7 @@ export const WrittenQuestionSearch = Schema.Struct({
 
 export type WrittenQuestionSearch = typeof WrittenQuestionSearch.Type
 
-const draftFields = () => ({
-  version: QuestionDraftVersion,
-  pathIds: Schema.UndefinedOr(pathIds()),
+const contentFields = () => ({
   body: requiredText(maximumQuestionBodyLength, m['content.bodyRequired']()),
   answers: Schema.mutable(
     Schema.Array(requiredText(maximumQuestionAnswerLength, m['content.answerRequired']())),
@@ -58,8 +56,15 @@ const draftFields = () => ({
   references: draftReferences(),
 })
 
-export const draftForm = () => Schema.Struct({ documentId: Schema.String, ...draftFields() })
+export const draftForm = () => Schema.Struct({ version: QuestionDraftVersion, ...contentFields() })
 
-export const newQuestionForm = () => Schema.Struct({ ...draftFields(), documentId: documentId() })
+export const newQuestionForm = () =>
+  Schema.Struct({
+    documentId: documentId(),
+    pathIds: Schema.UndefinedOr(pathIds()),
+    ...contentFields(),
+  })
 
 export type DraftValues = ReturnType<typeof draftForm>['Type']
+
+export type NewQuestionValues = ReturnType<typeof newQuestionForm>['Type']

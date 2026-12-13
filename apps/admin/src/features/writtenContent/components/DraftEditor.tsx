@@ -3,24 +3,28 @@ import type { WrittenRevision } from '@inzpro/api-contracts/modules/written-cont
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldGroup } from '@inzpro/ui/components/field'
+import { Field, FieldGroup, FieldSet } from '@inzpro/ui/components/field'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { toast } from '@inzpro/ui/components/toast'
-import { Match } from 'effect'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { useId } from 'react'
+import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
 import { toDraft, toDraftContent } from '~admin/features/writtenContent/utils/draft'
 import { draftForm } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDraftForm } from '../hooks/useDraftForm'
 import { useSaveDraft } from '../hooks/useSaveDraft'
 import { questionRouteApi } from '../utils/routes'
+import { AnswerField } from './AnswerField'
+import { AnswersFieldSet } from './AnswersFieldSet'
 import { DiscardDraft } from './DiscardDraft'
 import { DraftDecisions, DraftDecisionsSkeleton } from './DraftDecisions'
-import { DraftFields, DraftFieldsSkeleton } from './DraftFields'
+import { ExplanationField } from './ExplanationField'
 import { OutdatedDraftAlert } from './OutdatedDraftAlert'
+import { QuestionBodyField } from './QuestionBodyField'
 
 type DraftEditorProps = {
   revision: WrittenRevision
@@ -40,17 +44,18 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
 
   const mutation = useSaveDraft()
 
-  const form = useDraftForm({
-    values: toDraft(revision, documentId),
-    schema: draftForm(),
-    onSubmit: submitted => {
+  const form = useForm({
+    defaultValues: toDraft(revision),
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(draftForm())) },
+    onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId: revision.revisionId },
-        payload: { version: submitted.version, ...toDraftContent(submitted) },
+        payload: { version: value.version, ...toDraftContent(value) },
       }
 
       const saved = mutation.mutateAsync(request, {
-        onSuccess: ({ version }) => form.reset({ ...submitted, version }),
+        onSuccess: ({ version }) => form.reset({ ...value, version }),
       })
 
       void toast.promise(saved, {
@@ -68,7 +73,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
     },
   })
 
-  const loadLatest = () => form.reset(toDraft(revision, documentId))
+  const loadLatest = () => form.reset(toDraft(revision))
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -88,11 +93,81 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
         noValidate
       >
         <FieldGroup>
-          <DraftFields
-            form={form}
-            assets={revision.explanation.assets}
-            disabled={mutation.isPending}
-          />
+          <form.Field name="body">
+            {field => (
+              <QuestionBodyField
+                value={field.state.value}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                disabled={mutation.isPending}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field
+            name="answers"
+            mode="array"
+          >
+            {answers => (
+              <form.Field name="correctAnswerIndex">
+                {correct => (
+                  <AnswersFieldSet
+                    correctAnswerIndex={correct.state.value}
+                    errors={answers.state.meta.errors}
+                    invalid={!answers.state.meta.isValid}
+                    disabled={mutation.isPending}
+                    onCorrectAnswerChange={correct.handleChange}
+                  >
+                    {answers.state.value.map((_, index) => (
+                      <form.Field
+                        key={index}
+                        name={`answers[${index}]`}
+                      >
+                        {field => (
+                          <AnswerField
+                            index={index}
+                            value={field.state.value}
+                            errors={field.state.meta.errors}
+                            invalid={!field.state.meta.isValid}
+                            disabled={mutation.isPending}
+                            onChange={field.handleChange}
+                          />
+                        )}
+                      </form.Field>
+                    ))}
+                  </AnswersFieldSet>
+                )}
+              </form.Field>
+            )}
+          </form.Field>
+          <form.Field name="explanation">
+            {field => (
+              <ExplanationField
+                value={field.state.value}
+                assets={revision.explanation.assets}
+                disabled={mutation.isPending}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field
+            name="references"
+            mode="array"
+          >
+            {field => (
+              <ReferenceFields
+                references={field.state.value}
+                defaultDocumentId={documentId}
+                disabled={mutation.isPending}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                onChange={field.replaceValue}
+                onMove={field.moveValue}
+                onRemove={field.removeValue}
+                onAdd={field.pushValue}
+              />
+            )}
+          </form.Field>
         </FieldGroup>
       </form>
       <div className="flex flex-wrap gap-2">
@@ -133,7 +208,36 @@ export const DraftEditorSkeleton = () => (
   <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
     <Skeleton className="h-5 w-32" />
     <FieldGroup>
-      <DraftFieldsSkeleton />
+      <Field>
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-16 w-full rounded-2xl" />
+      </Field>
+      <FieldSet>
+        <Skeleton className="h-5 w-24" />
+        <div className="flex flex-col gap-3">
+          {['first', 'second', 'third'].map(row => (
+            <div
+              key={row}
+              className="flex items-start gap-3"
+            >
+              <Skeleton className="mt-2.5 size-4 shrink-0 rounded-full" />
+              <Skeleton className="h-10 min-w-0 flex-1 rounded-2xl" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="h-5 w-64 max-w-full" />
+      </FieldSet>
+      <Field>
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-9 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-16 w-full rounded-2xl" />
+      </Field>
+      <FieldSet>
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-8 w-40 rounded-4xl" />
+      </FieldSet>
     </FieldGroup>
     <div className="flex flex-wrap gap-2">
       <Skeleton className="h-9 w-44 rounded-4xl" />
