@@ -103,10 +103,9 @@ catalog:
   '@tiptap/pm': 3.35.2
   '@tiptap/react': 3.35.2
 catalogMode: prefer
-dedupePeers: true
+lockfile:
+  format: v13
 saveExact: true
-
-cleanupUnusedCatalogs: true
 
 minimumReleaseAge: 7200
 allowBuilds:
