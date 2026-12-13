@@ -9,6 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo dev",
+    "otp": "pnpm --filter @inzpro/api exec tsx src/lib/otp.ts",
     "build": "turbo build",
     "start": "turbo start",
     "seed": "pnpm --filter @inzpro/api seed:technical",
