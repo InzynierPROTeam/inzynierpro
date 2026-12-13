@@ -2,6 +2,7 @@ import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
 import { expect } from '@playwright/test'
 import { Schema } from 'effect'
 import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 import { chooseExamOption, finishMockExam, openQuestionMap } from '~e2e/support/mock-exam'
 import { reportUnclearQuestion } from '~e2e/support/question-reports'
 
@@ -60,7 +61,7 @@ test('a learner saves, changes and flags answers that survive a reload', async (
   await expect(page.getByText('Odpowiedziano 1 / 10')).toBeVisible()
 
   await flag.click()
-  await expect(page.getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
   await expect(flag).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
@@ -102,7 +103,7 @@ test('a learner finishes an exam, reviews answers and opens its summary from his
   await page.goto('/pisemny/egzamin/start')
   await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
   await page.getByRole('button', { name: 'Wróć do tego pytania później' }).click()
-  await expect(page.getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Zgłoś błąd' })).toHaveCount(0)
   await chooseExamOption(page, 'Zakończ egzamin')
   const confirmation = page.getByRole('dialog', { name: 'Zakończyć egzamin?' })
@@ -282,7 +283,7 @@ test('exam writes reconcile their own state without refetching unrelated reads',
   )
   expect(reads.filter(path => /\/attempts\/[^/]+$/.test(path))).toHaveLength(1)
   expect(reads.filter(path => path.endsWith('/questions/2'))).toHaveLength(1)
-  await expect(page.getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
   reads.length = 0
   await finishMockExam(page)
   await expect(
@@ -396,7 +397,7 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
   ).toBeVisible()
   await expect(flag).toBeEnabled()
   await flag.click()
-  await expect(page.getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
   await expect(flag).toBeEnabled()
 
   const reconciled = page.waitForResponse(
@@ -430,7 +431,7 @@ test('a learner answers and flags questions, pauses and resumes the exam, then f
   await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pytanie 2 z 10' })).toBeVisible()
   await flag.click()
-  await expect(page.getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Pytanie 2 oznaczono do powrotu.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Wstrzymaj egzamin' }).click()
   await expect(paused).toBeVisible()
