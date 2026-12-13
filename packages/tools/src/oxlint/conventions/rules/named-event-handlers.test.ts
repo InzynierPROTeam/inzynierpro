@@ -16,11 +16,30 @@ tester.run('conventions/named-event-handlers', namedEventHandlersRule, {
       code: 'const C = () => <Input onChange={event => field.handleChange(event.target.value)} />',
     },
     {
+      filename,
+      code: 'const C = () => <Input\n  onChange={event => field.handleChange(event.target.value)}\n/>',
+    },
+    {
       filename: '/repo/packages/ui/src/components/radio-group.tsx',
       code: 'const C = () => <Radio onClick={() => { select(value); close() }} />',
     },
   ],
   invalid: [
+    {
+      filename,
+      code: 'const C = () => <Input onChange={event =>\n  field.handleChange(event.target.value)\n} />',
+      errors: [error],
+    },
+    {
+      filename,
+      code: 'const C = () => <Button onClick={() => {\n  void selectPath(path.id)\n}} />',
+      errors: [error],
+    },
+    {
+      filename,
+      code: 'const C = () => <Button onClick={() =>\n  open ? close() : show({ id })\n} />',
+      errors: [error],
+    },
     {
       filename,
       code: 'const C = () => <Button onClick={() => { reset(); close() }} />',

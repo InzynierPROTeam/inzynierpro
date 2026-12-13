@@ -1,8 +1,10 @@
-import { defineRule } from '@oxlint/plugins'
+import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath, pathSegments } from './path.ts'
+import { baseName, isFrontendSource, normalizedPath } from './path.ts'
 
-const hookFile = /^use[A-Z0-9]/
+const hookName = /^use[A-Z0-9]/
+const hooksFolder = /(?:\/src\/hooks\/|\/src\/features\/[^/]+\/hooks\/)/
+const testFile = /\.(?:test|spec)\.[cm]?[jt]sx?$/
 
 export const hooksInHooksFolderRule = defineRule({
   meta: {
@@ -17,21 +19,31 @@ export const hooksInHooksFolderRule = defineRule({
     },
   },
   create(context) {
-    const segments = pathSegments(context.filename)
-    const name = segments.at(-1) ?? ''
+    const path = normalizedPath(context.filename)
+
+    if (!isFrontendSource(path) || hooksFolder.test(path)) {
+      return {}
+    }
+
+    const report = (node: ESTree.Node) => context.report({ node, messageId: 'misplaced' })
+
+    if (hookName.test(baseName(path))) {
+      return { Program: report }
+    }
+
+    if (testFile.test(path)) {
+      return {}
+    }
+
+    const reportHookName = (name: ESTree.Node | null) => {
+      if (name?.type === 'Identifier' && hookName.test(name.name)) {
+        report(name)
+      }
+    }
 
     return {
-      Program(node) {
-        if (
-          /\/apps\/[^/]+\/src\//.test(normalizedPath(context.filename)) &&
-          hookFile.test(name) &&
-          !/(?:\/src\/hooks\/|\/src\/features\/[^/]+\/hooks\/)/.test(
-            normalizedPath(context.filename),
-          )
-        ) {
-          context.report({ node, messageId: 'misplaced' })
-        }
-      },
+      FunctionDeclaration: node => reportHookName(node.id),
+      VariableDeclarator: node => reportHookName(node.id),
     }
   },
 })
