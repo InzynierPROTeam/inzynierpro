@@ -147,6 +147,12 @@ const StudyPreviewDetails: React.FC<StudyPreviewDetailsProps> = ({ preview }) =>
 
   const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
 
+  const changeCount = (questionCount: number) =>
+    navigate({
+      search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+      replace: true,
+    })
+
   return (
     <>
       <CardContent>
@@ -164,12 +170,7 @@ const StudyPreviewDetails: React.FC<StudyPreviewDetailsProps> = ({ preview }) =>
           <SessionCountDetail
             settings={preview.settings}
             count={count}
-            onCountChange={questionCount =>
-              navigate({
-                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                replace: true,
-              })
-            }
+            onCountChange={changeCount}
           />
         </SessionDetails>
       </CardContent>

@@ -157,6 +157,9 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
     }),
   )
 
+  const endSession = () =>
+    ending.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
+
   if (session === undefined || session === null) {
     return null
   }
@@ -183,9 +186,7 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
       <Button
         className="w-full max-w-md self-center"
         disabled={ending.isPending}
-        onClick={() =>
-          ending.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
-        }
+        onClick={endSession}
       >
         {ending.isPending && <LoaderCircle className="animate-spin" />}
         Zobacz podsumowanie

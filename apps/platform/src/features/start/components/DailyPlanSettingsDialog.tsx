@@ -156,6 +156,12 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
     void form.handleSubmit()
   }
 
+  const toPlanMode = (value: string) =>
+    value === dailyCountPlanPreference ? dailyCountPlanPreference : targetDatePlanPreference
+
+  const toDailyCount = (value: number | readonly number[]) =>
+    DailyQuestionCount.make(Schema.is(Schema.Finite)(value) ? value : (value[0] ?? 1))
+
   return (
     <form
       className="flex flex-col gap-6"
@@ -174,13 +180,7 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
             <RadioGroup
               aria-labelledby="plan-mode-legend"
               value={modeField.state.value}
-              onValueChange={value =>
-                modeField.handleChange(
-                  value === dailyCountPlanPreference
-                    ? dailyCountPlanPreference
-                    : targetDatePlanPreference,
-                )
-              }
+              onValueChange={value => modeField.handleChange(toPlanMode(value))}
             >
               <RadioCard
                 value={targetDatePlanPreference}
@@ -237,13 +237,7 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
                         min={1}
                         max={maxDailyQuestionCount}
                         step={1}
-                        onValueChange={value =>
-                          field.handleChange(
-                            DailyQuestionCount.make(
-                              Schema.is(Schema.Finite)(value) ? value : (value[0] ?? 1),
-                            ),
-                          )
-                        }
+                        onValueChange={value => field.handleChange(toDailyCount(value))}
                         onBlur={field.handleBlur}
                       />
                       <div className="text-muted-foreground flex justify-between text-xs">

@@ -97,6 +97,9 @@ const QuestionCountForm: React.FC<QuestionCountFormProps> = ({
     void form.handleSubmit()
   }
 
+  const sliderCount = (value: number | readonly number[]) =>
+    Schema.is(Schema.Finite)(value) ? value : (value[0] ?? settings.minimumQuestionCount)
+
   return (
     <form
       className="flex flex-col gap-6"
@@ -114,13 +117,7 @@ const QuestionCountForm: React.FC<QuestionCountFormProps> = ({
               min={settings.minimumQuestionCount}
               max={settings.maximumQuestionCount}
               step={1}
-              onValueChange={value =>
-                field.handleChange(
-                  Schema.is(Schema.Finite)(value)
-                    ? value
-                    : (value[0] ?? settings.minimumQuestionCount),
-                )
-              }
+              onValueChange={value => field.handleChange(sliderCount(value))}
               onBlur={field.handleBlur}
             />
             <div className="text-muted-foreground flex justify-between text-xs">

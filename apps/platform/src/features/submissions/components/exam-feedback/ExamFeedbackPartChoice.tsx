@@ -34,6 +34,8 @@ export const ExamFeedbackPartChoice: React.FC<ExamFeedbackPartChoiceProps> = ({ 
     void form.handleSubmit()
   }
 
+  const toExamPart = (value: string) => examPartValues.find(part => part === value) ?? ''
+
   return (
     <form
       className="flex flex-col gap-12 pt-6"
@@ -50,9 +52,7 @@ export const ExamFeedbackPartChoice: React.FC<ExamFeedbackPartChoiceProps> = ({ 
             aria-labelledby={titleId}
             className="grid-cols-2"
             value={field.state.value}
-            onValueChange={(value: string) =>
-              field.handleChange(examPartValues.find(part => part === value) ?? '')
-            }
+            onValueChange={(value: string) => field.handleChange(toExamPart(value))}
           >
             {parts.map(({ examPart }) => (
               <RadioCard

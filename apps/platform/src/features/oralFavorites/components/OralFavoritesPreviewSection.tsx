@@ -128,6 +128,12 @@ const OralFavoritesPreviewDetails: React.FC<OralFavoritesPreviewDetailsProps> = 
 
   const count = getSessionQuestionCount(settings, search['liczba-pytan'])
 
+  const changeCount = (questionCount: number) =>
+    navigate({
+      search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+      replace: true,
+    })
+
   return (
     <>
       <CardContent>
@@ -156,12 +162,7 @@ const OralFavoritesPreviewDetails: React.FC<OralFavoritesPreviewDetailsProps> = 
           <SessionCountDetail
             settings={settings}
             count={count}
-            onCountChange={questionCount =>
-              navigate({
-                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                replace: true,
-              })
-            }
+            onCountChange={changeCount}
           />
         </SessionDetails>
       </CardContent>

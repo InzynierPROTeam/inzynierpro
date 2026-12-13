@@ -121,13 +121,14 @@ const EndSessionButton: React.FC<EndSessionButtonProps> = ({ sessionId }) => {
 
   const mutation = useEndSession(user.id)
 
+  const endSession = () =>
+    mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
+
   return (
     <Button
       type="button"
       disabled={mutation.isPending}
-      onClick={() =>
-        mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
-      }
+      onClick={endSession}
     >
       {mutation.isPending && <LoaderCircle className="animate-spin" />}
       Zobacz podsumowanie

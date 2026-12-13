@@ -119,6 +119,12 @@ const ReviewPreviewDetails: React.FC<ReviewPreviewDetailsProps> = ({ preview, se
 
   const count = getSessionQuestionCount(settings, search['liczba-pytan'])
 
+  const changeCount = (questionCount: number) =>
+    navigate({
+      search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+      replace: true,
+    })
+
   return (
     <>
       <CardContent>
@@ -138,12 +144,7 @@ const ReviewPreviewDetails: React.FC<ReviewPreviewDetailsProps> = ({ preview, se
           <SessionCountDetail
             settings={settings}
             count={count}
-            onCountChange={questionCount =>
-              navigate({
-                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                replace: true,
-              })
-            }
+            onCountChange={changeCount}
           />
         </SessionDetails>
       </CardContent>

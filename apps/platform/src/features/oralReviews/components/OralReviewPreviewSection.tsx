@@ -131,6 +131,12 @@ const OralReviewPreviewDetails: React.FC<OralReviewPreviewDetailsProps> = ({
 
   const count = getSessionQuestionCount(settings, search['liczba-pytan'])
 
+  const changeCount = (questionCount: number) =>
+    navigate({
+      search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+      replace: true,
+    })
+
   return (
     <>
       <CardContent className="flex flex-col gap-8">
@@ -150,12 +156,7 @@ const OralReviewPreviewDetails: React.FC<OralReviewPreviewDetailsProps> = ({
           <SessionCountDetail
             settings={settings}
             count={count}
-            onCountChange={questionCount =>
-              navigate({
-                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                replace: true,
-              })
-            }
+            onCountChange={changeCount}
           />
         </SessionDetails>
         <OralChamberFilter reportedQuestionCount={preview.reportedInMyChamberQuestionCount} />

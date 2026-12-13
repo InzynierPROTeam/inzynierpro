@@ -49,6 +49,9 @@ export const ExamFeedbackResultStep: React.FC<ExamFeedbackResultStepProps> = ({
   const isSubmitting = useSelector(form.store, state => state.isSubmitting)
   const isAnswered = useSelector(form.store, state => state.values.declaredResult !== null)
 
+  const toResult = (value: string) =>
+    declaredExamResultValues.find(result => result === value) ?? null
+
   return (
     <ExamFeedbackStep
       step={step}
@@ -68,9 +71,7 @@ export const ExamFeedbackResultStep: React.FC<ExamFeedbackResultStepProps> = ({
             aria-labelledby={titleId}
             className="@lg:grid-cols-3"
             value={field.state.value ?? ''}
-            onValueChange={(value: string) =>
-              field.handleChange(declaredExamResultValues.find(result => result === value) ?? null)
-            }
+            onValueChange={(value: string) => field.handleChange(toResult(value))}
           >
             {declaredExamResultValues.map(result => (
               <RadioCard

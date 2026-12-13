@@ -90,9 +90,7 @@ const RecalledExamSessionSelect: React.FC<RecalledExamSessionSelectProps> = ({
               label: goal.sessionName,
             }))}
             value={field.state.value}
-            onValueChange={(examSessionId: string | null) =>
-              examSessionId !== null && field.handleChange(examSessionId)
-            }
+            onValueChange={(id: string | null) => id !== null && field.handleChange(id)}
             disabled={disabled}
           >
             <SelectTrigger

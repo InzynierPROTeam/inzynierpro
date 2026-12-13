@@ -178,12 +178,13 @@ const EndSessionMenuItem = () => {
   const { sessionId } = sessionQuestionRouteApi.useParams()
   const mutation = useEndSession(user.id)
 
+  const endSession = () =>
+    mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
+
   return (
     <DropdownMenuItem
       disabled={mutation.isPending}
-      onClick={() =>
-        mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
-      }
+      onClick={endSession}
     >
       {mutation.isPending && <LoaderCircle className="animate-spin" />}
       Zakończ sesję

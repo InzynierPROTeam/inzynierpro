@@ -17,15 +17,16 @@ export const AttemptFavoriteButton: React.FC<AttemptFavoriteButtonProps> = ({ qu
 
   const mutation = useToggleAttemptFavorite(user.id, selectedPath.id)
 
+  const toggleFavorite = () =>
+    mutation.mutate({ questionId: question.questionId, isFavorite: !question.isFavorite })
+
   return (
     <Button
       variant="outline"
       size="icon-md"
       aria-pressed={question.isFavorite}
       disabled={mutation.isPending}
-      onClick={() =>
-        mutation.mutate({ questionId: question.questionId, isFavorite: !question.isFavorite })
-      }
+      onClick={toggleFavorite}
     >
       <Star className={cx(question.isFavorite && 'text-primary fill-current')} />
       <span className="sr-only">

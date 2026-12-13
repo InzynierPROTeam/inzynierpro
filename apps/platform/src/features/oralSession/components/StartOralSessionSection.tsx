@@ -165,6 +165,12 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
 
   const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
 
+  const changeCount = (questionCount: number) =>
+    navigate({
+      search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
+      replace: true,
+    })
+
   return (
     <>
       <CardContent className="flex flex-col gap-8">
@@ -182,12 +188,7 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
           <SessionCountDetail
             settings={preview.settings}
             count={count}
-            onCountChange={questionCount =>
-              navigate({
-                search: previous => ({ ...previous, 'liczba-pytan': questionCount }),
-                replace: true,
-              })
-            }
+            onCountChange={changeCount}
           />
         </SessionDetails>
         <OralChamberFilter
