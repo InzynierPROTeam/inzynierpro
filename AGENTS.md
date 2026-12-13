@@ -18,8 +18,6 @@ Leave changes uncommitted for the user to review in the editor. Commit, push, or
 
 After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back.
 
-Before handing back code changes, use [no-comments](.agents/skills/no-comments/SKILL.md) for an independent review of comments in the change, including staged, unstaged and new files. Address verified findings before handoff.
-
 ### Search
 
 Search the code with `git grep` or `rg`; both skip ignored build output such as `dist/`.

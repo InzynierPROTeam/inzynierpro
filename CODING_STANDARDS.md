@@ -57,7 +57,7 @@ Polish is for UI text, validation feedback shown by applications, e-mails, SEO, 
 
 Default to comment-free code. Names, types, structure and tests express our own behaviour, including business rules, transactions, cache invalidation and navigation choices. Internal models, reader/repository ports and exported functions earn no automatic documentation. Put lasting design decisions in their owning ADR. Remove narration, paraphrases, section banners and commented-out code; a small rename is preferable to an explanation.
 
-`conventions/comment-policy` lists the allowed exception prefixes. Review their substance: a prefix does not make narration acceptable, and `EXTERNAL:` is not a label for our own decisions.
+`conventions/comment-policy` lists the allowed exception prefixes. Code review checks only the exception comments a change adds or edits, as part of its standards pass: a prefix does not make narration acceptable, and `EXTERNAL:` is not a label for our own decisions.
 
 ## Semantic primitives
 
