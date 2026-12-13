@@ -5,6 +5,7 @@ import {
   MockExamAttempt,
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { UnreadNotificationCountResponse } from '@inzpro/api-contracts/modules/notifications/responses'
+import { OralDraftRef } from '@inzpro/api-contracts/modules/oral-content/responses'
 import {
   OralQuizChecksResponse,
   OralStudySession,
@@ -27,11 +28,14 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import {
   contentEditPermission,
+  contentVerifyPermission,
+  contentPublishPermission,
   teamManagePermission,
   workItemsHandlePermission,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Option, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
@@ -357,7 +361,13 @@ const studiedLearner = async (email: string) => {
     learner.userId,
     {
       role: staffRole,
-      permissions: [teamManagePermission, workItemsHandlePermission, contentEditPermission],
+      permissions: [
+        teamManagePermission,
+        workItemsHandlePermission,
+        contentEditPermission,
+        contentVerifyPermission,
+        contentPublishPermission,
+      ],
     },
     learner.userId,
   )
@@ -368,6 +378,31 @@ const studiedLearner = async (email: string) => {
       ...draftContent(),
     }),
   )
+
+  const oralDraft = await decode(OralDraftRef)(
+    await send(learner, 'POST', '/admin/oral-questions', {
+      categoryId: studyPath.categoryId,
+      body: paragraphs('Test-only oral question by the account'),
+      answer: paragraphs('Test-only practical answer'),
+      references: [],
+    }),
+  )
+
+  const oralDraftPath = `/admin/oral-questions/${oralDraft.questionId}/drafts/${oralDraft.revisionId}`
+
+  const verified = await send(learner, 'PUT', `${oralDraftPath}/verification`, {
+    version: oralDraft.version,
+    verification: { kind: 'expert', reasoning: 'Test-only editorial verification' },
+  })
+
+  expect(verified.status, await verified.text()).toBe(204)
+
+  const published = await send(learner, 'POST', `${oralDraftPath}/publication`, {
+    version: oralDraft.version,
+    changeKind: null,
+  })
+
+  expect(published.status, await published.text()).toBe(204)
 
   return {
     ...learner,

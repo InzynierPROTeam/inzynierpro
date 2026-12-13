@@ -81,7 +81,7 @@ export const fileStorageS3Layer = (config: FileStorageS3Config) =>
           return yield* refused('HeadObject', response)
         }
 
-        const size = yield* Schema.decodeUnknownEffect(ByteSize)(
+        const size = yield* Schema.decodeEffect(ByteSize)(
           Number(response.headers.get('content-length')),
         ).pipe(Effect.mapError(cause => new FileStorageError({ cause })))
 

@@ -4,8 +4,9 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
-import { changeContent, lockWrittenQuestion } from './content-editing.service.js'
+import { changeContent } from './content-editing.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
+import { lockWrittenQuestion } from './written-editing.service.js'
 
 export const openWrittenDraft = Effect.fn('LearningContent.openWrittenDraft')(
   (userId: UserId, questionId: WrittenQuestionId) =>

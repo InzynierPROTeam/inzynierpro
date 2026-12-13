@@ -1,4 +1,4 @@
-import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
+import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import { DocumentsResponse } from '@inzpro/api-contracts/modules/written-study/responses'
 import {
   contentEditPermission,

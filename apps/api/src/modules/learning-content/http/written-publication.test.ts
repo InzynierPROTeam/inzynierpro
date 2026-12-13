@@ -1,6 +1,6 @@
-import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { ChangedWrittenQuestionsResponse } from '@inzpro/api-contracts/modules/material-updates/responses'
 import { NotificationsResponse } from '@inzpro/api-contracts/modules/notifications/responses'
+import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import {
   ReviewPreview,
   SessionPreview,

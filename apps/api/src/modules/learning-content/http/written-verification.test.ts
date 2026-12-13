@@ -1,4 +1,4 @@
-import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
+import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'

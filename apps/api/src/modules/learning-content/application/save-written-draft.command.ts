@@ -6,12 +6,11 @@ import { Effect } from 'effect'
 import type { WrittenDraftContent, WrittenDraftRef } from '../domain/written-draft.model.js'
 import {
   changeContent,
-  lockWrittenQuestion,
-  requireOpenDraft,
   requireReferenceDocuments,
   requireStoredAssets,
 } from './content-editing.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
+import { lockWrittenQuestion, requireOpenWrittenDraft } from './written-editing.service.js'
 
 export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef, content: WrittenDraftContent) =>
@@ -23,7 +22,7 @@ export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 
-        yield* requireOpenDraft(yield* lockWrittenQuestion(target.questionId), target)
+        yield* requireOpenWrittenDraft(yield* lockWrittenQuestion(target.questionId), target)
 
         yield* requireStoredAssets(content.explanation)
         yield* requireReferenceDocuments(content.references)

@@ -110,6 +110,9 @@ export const OralSessionQuizReaderLive = Layer.effect(
 
     const compatibleChecks = sql`FROM oral_study_session_questions sq
  JOIN oral_revisions pr ON pr.id=sq.oral_revision_id AND pr.withdrawn_at IS NULL
+ JOIN oral_questions q ON q.id=sq.question_id
+ JOIN oral_revisions current ON current.id=q.current_revision_id AND current.withdrawn_at IS NULL
+   AND current.substantive_revision_id=pr.substantive_revision_id
  JOIN oral_knowledge_checks k ON k.question_id=sq.question_id
  JOIN oral_knowledge_check_revisions kr ON kr.id=k.current_revision_id AND kr.published_at IS NOT NULL
  JOIN oral_revisions lr ON lr.id=kr.oral_revision_id AND lr.substantive_revision_id=pr.substantive_revision_id`

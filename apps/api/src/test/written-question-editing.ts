@@ -1,21 +1,23 @@
+import { QuestionWorkItemsResponse } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
+import type {
+  PublishDraftPayload,
+  VerifyDraftPayload,
+  WithdrawRevisionPayload,
+} from '@inzpro/api-contracts/modules/learning-content/requests'
+import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import type {
+  CreateWrittenQuestionPayload,
+  SaveWrittenDraftPayload,
+} from '@inzpro/api-contracts/modules/written-content/requests'
 import {
-  QuestionPathChangesResponse,
-  QuestionWorkItemsResponse,
+  WrittenPathChangesResponse,
   WrittenQuestionCatalogueResponse,
   WrittenQuestionDetails,
   WrittenRevision,
   WrittenRevisionsResponse,
-} from '@inzpro/api-contracts/modules/content-catalogue/responses'
-import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
-import type {
-  CreateWrittenQuestionPayload,
-  PublishWrittenDraftPayload,
-  SaveWrittenDraftPayload,
-  VerifyWrittenDraftPayload,
-  WithdrawWrittenRevisionPayload,
-} from '@inzpro/api-contracts/modules/learning-content/requests'
-import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
-import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+} from '@inzpro/api-contracts/modules/written-content/responses'
+import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import {
   SessionQuestion,
   StudySession,
@@ -160,7 +162,7 @@ export const writtenQuestionsClient = (api: TestApi) => {
   const verify = (
     visitor: TestVisitor,
     { questionId, revisionId }: { questionId: string; revisionId: string },
-    payload: typeof VerifyWrittenDraftPayload.Encoded,
+    payload: typeof VerifyDraftPayload.Encoded,
   ) =>
     send(
       visitor,
@@ -172,7 +174,7 @@ export const writtenQuestionsClient = (api: TestApi) => {
   const publish = (
     visitor: TestVisitor,
     { questionId, revisionId }: { questionId: string; revisionId: string },
-    payload: typeof PublishWrittenDraftPayload.Encoded,
+    payload: typeof PublishDraftPayload.Encoded,
   ) =>
     send(
       visitor,
@@ -184,7 +186,7 @@ export const writtenQuestionsClient = (api: TestApi) => {
   const withdraw = (
     visitor: TestVisitor,
     { questionId, revisionId }: { questionId: string; revisionId: string },
-    payload: typeof WithdrawWrittenRevisionPayload.Encoded,
+    payload: typeof WithdrawRevisionPayload.Encoded,
   ) =>
     send(
       visitor,
@@ -215,7 +217,7 @@ export const writtenQuestionsClient = (api: TestApi) => {
     )
 
   const pathChanges = async (visitor: TestVisitor, questionId: string) =>
-    decodeBody(QuestionPathChangesResponse)(
+    decodeBody(WrittenPathChangesResponse)(
       await send(visitor, `written-questions/${questionId}/path-changes?limit=50`),
     )
 

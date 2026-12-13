@@ -66,7 +66,7 @@ export const seedOralCatalogue = Effect.fn('seedOralCatalogue')(function* (
     const body = yield* contentJson([paragraph(plain(entry.question))])
     const answer = yield* contentJson(entry.answer)
 
-    yield* sql`INSERT INTO oral_questions (id,category_id,category_position) VALUES (${questionId},${categoryId},${position}) ON CONFLICT DO NOTHING`
+    yield* sql`INSERT INTO oral_questions (id,category_id,category_position) VALUES (${questionId},${categoryId},${position}) ON CONFLICT (id) DO NOTHING`
     yield* sql`INSERT INTO oral_revisions (id,question_id,body,answer,change_kind,substantive_revision_id)
     VALUES (${revisionId},${questionId},${body}::jsonb,${answer}::jsonb,${initialRevision},${revisionId}) ON CONFLICT DO NOTHING`
 

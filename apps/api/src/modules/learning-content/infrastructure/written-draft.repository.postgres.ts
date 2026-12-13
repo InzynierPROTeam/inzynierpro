@@ -1,9 +1,7 @@
-import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
   QuestionDraftVersion,
   manualQuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
-import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import {
   cosmeticChange,
   initialRevision,
@@ -14,11 +12,13 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Array as Arr, DateTime, Effect, Layer, Option, Schema } from 'effect'
+import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient, type SqlError } from 'effect/sql'
 import { LearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
 import { WrittenDraftRepository } from '~api/modules/learning-content/application/written-draft.repository.js'
 import type { WrittenDraftContent } from '~api/modules/learning-content/domain/written-draft.model.js'
+
+import { questionDraftReferences } from './question-draft-references.repository.postgres.js'
 
 const EditableQuestionRows = Schema.Array(
   Schema.Struct({
@@ -29,15 +29,6 @@ const EditableQuestionRows = Schema.Array(
     draftRevisionId: Schema.OptionFromNullOr(QuestionRevisionId),
     draftVersion: Schema.OptionFromNullOr(QuestionDraftVersion),
     draftVerified: Schema.Boolean,
-  }),
-)
-
-const EssentialReferenceRows = Schema.Array(
-  Schema.Struct({
-    position: QuestionReferencePosition,
-    currentEditionId: Schema.OptionFromNullOr(DocumentEditionId),
-    isCitedInCurrentEdition: Schema.Boolean,
-    isLocated: Schema.Boolean,
   }),
 )
 
@@ -70,19 +61,7 @@ export const WrittenDraftRepositoryLive = Layer.effect(
       }
     })
 
-    const insertReferences = Effect.fnUntraced(function* (
-      revisionId: QuestionRevisionId,
-      references: WrittenDraftContent['references'],
-    ) {
-      for (const [index, reference] of references.entries()) {
-        const position = index + 1
-        const address = Option.getOrNull(reference.address)
-        const page = Option.getOrNull(reference.page)
-
-        yield* sql`INSERT INTO question_references (written_revision_id,position,document_id,address,pdf_page,kind,is_critical)
- VALUES (${revisionId},${position},${reference.documentId},${address},${page},${reference.kind},${reference.isCritical})`
-      }
-    })
+    const references = questionDraftReferences(sql, 'written_revision_id')
 
     const deleteRevision = Effect.fnUntraced(function* (revisionId: QuestionRevisionId) {
       yield* sql`DELETE FROM question_references WHERE written_revision_id=${revisionId}`
@@ -114,17 +93,6 @@ export const WrittenDraftRepositoryLive = Layer.effect(
             draft => ({ ...draft, verified: row.draftVerified }),
           ),
         }))
-      }, toWriteError),
-      documentsExist: Effect.fn('WrittenDraftRepository.documentsExist')(function* (documentIds) {
-        const ids = Arr.dedupe(documentIds)
-
-        if (!Arr.isReadonlyArrayNonEmpty(ids)) {
-          return true
-        }
-
-        const rows = yield* sql`SELECT 1 FROM reference_documents WHERE id IN ${sql.in(ids)}`
-
-        return rows.length === ids.length
       }, toWriteError),
       pathIdsWithDocument: Effect.fn('WrittenDraftRepository.pathIdsWithDocument')(function* (
         documentId,
@@ -163,7 +131,7 @@ export const WrittenDraftRepositoryLive = Layer.effect(
         )
 
         yield* insertAnswers(draft.revisionId, content.answers)
-        yield* insertReferences(draft.revisionId, content.references)
+        yield* references.insertReferences(draft.revisionId, content.references)
         yield* sql`UPDATE written_questions SET current_revision_id=${draft.revisionId} WHERE id=${questionId}`
 
         return { questionId, ...draft }
@@ -198,33 +166,16 @@ export const WrittenDraftRepositoryLive = Layer.effect(
         yield* sql`DELETE FROM question_answers WHERE question_revision_id=${revisionId}`
         yield* insertAnswers(revisionId, content.answers)
         yield* sql`DELETE FROM question_references WHERE written_revision_id=${revisionId}`
-        yield* insertReferences(revisionId, content.references)
+        yield* references.insertReferences(revisionId, content.references)
 
         return version
       }, toWriteError),
-      essentialReferences: Effect.fn('WrittenDraftRepository.essentialReferences')(function* (
-        revisionId,
-      ) {
-        const rows = yield* sql`SELECT r.position,e.id AS current_edition_id,
- (e.id IS NOT NULL
- AND (r.address IS NULL OR EXISTS(SELECT 1 FROM document_section_contents s WHERE s.edition_id=e.id AND s.address=r.address))
- AND (r.pdf_page IS NULL OR r.pdf_page<=pdf.page_count)) IS TRUE AS is_cited_in_current_edition,
- (r.address IS NOT NULL OR r.pdf_page IS NOT NULL OR (pdf.page_count IS NULL
- AND NOT EXISTS(SELECT 1 FROM document_section_contents s WHERE s.edition_id=e.id))) AS is_located
- FROM question_references r
- JOIN reference_documents d ON d.id=r.document_id
- LEFT JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL
- LEFT JOIN content_assets pdf ON pdf.id=e.pdf_asset_id
- WHERE r.written_revision_id=${revisionId} AND r.is_critical ORDER BY r.position`
-
-        return yield* Schema.decodeUnknownEffect(EssentialReferenceRows)(rows)
-      }, toWriteError),
+      essentialReferences: Effect.fn('WrittenDraftRepository.essentialReferences')(revisionId =>
+        references.essentialReferences(revisionId).pipe(toWriteError),
+      ),
       recordReferenceVerification: Effect.fn('WrittenDraftRepository.recordReferenceVerification')(
-        function* (revisionId, { position, editionId, reasoning }) {
-          yield* sql`UPDATE question_references SET verified_edition_id=${editionId},verification_reasoning=${reasoning}
- WHERE written_revision_id=${revisionId} AND position=${position}`
-        },
-        toWriteError,
+        (revisionId, verification) =>
+          references.recordReferenceVerification(revisionId, verification).pipe(toWriteError),
       ),
       recordVerification: Effect.fn('WrittenDraftRepository.recordVerification')(function* (
         revisionId,

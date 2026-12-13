@@ -3,15 +3,16 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { createWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
-import { UnknownQuestionDocument } from '../domain/errors.js'
+import { UnknownQuestionDocument } from '../domain/written-draft.errors.js'
 import type { NewWrittenQuestionDraft } from '../domain/written-draft.model.js'
 import {
-  changeQuestionPaths,
   changeContent,
   requireReferenceDocuments,
   requireStoredAssets,
 } from './content-editing.service.js'
+import { ReferenceDocumentReader } from './reference-document.reader.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
+import { changeWrittenQuestionPaths } from './written-editing.service.js'
 
 export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQuestion')(
   (userId: UserId, { documentId, pathIds, ...content }: NewWrittenQuestionDraft) =>
@@ -23,7 +24,9 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 
-        if (!(yield* writtenDraftRepository.documentsExist([documentId]))) {
+        const referenceDocumentReader = yield* ReferenceDocumentReader
+
+        if (!(yield* referenceDocumentReader.documentsExist([documentId]))) {
           return yield* new UnknownQuestionDocument()
         }
 
@@ -36,7 +39,7 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
           content,
         })
 
-        yield* changeQuestionPaths({
+        yield* changeWrittenQuestionPaths({
           question: { id: draft.questionId, documentId },
           actorId: userId,
           pathIds: pathIds ?? (yield* writtenDraftRepository.pathIdsWithDocument(documentId)),

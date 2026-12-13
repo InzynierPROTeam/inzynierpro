@@ -1,7 +1,7 @@
-import type { WrittenDraftContent as WrittenDraftContentDto } from '@inzpro/api-contracts/modules/learning-content/requests'
-import { Option } from 'effect'
+import type { WrittenDraftContent as WrittenDraftContentDto } from '@inzpro/api-contracts/modules/written-content/requests'
 
 import type { WrittenDraftContent } from '../domain/written-draft.model.js'
+import { toDraftReferences } from './question-drafts.mappers.js'
 
 export const toDraftContent = ({
   body,
@@ -12,9 +12,5 @@ export const toDraftContent = ({
   body,
   answers,
   explanation,
-  references: references.map(reference => ({
-    ...reference,
-    address: Option.fromNullOr(reference.address),
-    page: Option.fromNullOr(reference.page),
-  })),
+  references: toDraftReferences(references),
 })

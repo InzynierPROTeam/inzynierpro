@@ -8,9 +8,17 @@ import {
   AccountDeletionRequestServices,
 } from '~api/modules/account-deletion/http/handlers.js'
 import {
+  OralCatalogueLive,
+  OralCatalogueRequestServices,
+} from '~api/modules/content-catalogue/http/oral-catalogue.handlers.js'
+import {
   ContentCatalogueLive,
   ContentCatalogueRequestServices,
-} from '~api/modules/content-catalogue/http/handlers.js'
+} from '~api/modules/content-catalogue/http/reference-catalogue.handlers.js'
+import {
+  WrittenCatalogueLive,
+  WrittenCatalogueRequestServices,
+} from '~api/modules/content-catalogue/http/written-catalogue.handlers.js'
 import {
   ExamCalendarLive,
   ExamCalendarRequestServices,
@@ -22,6 +30,10 @@ import {
   ContentAssetsRequestServices,
 } from '~api/modules/learning-content/http/content-assets.handlers.js'
 import { SourcesLive, SourcesRequestServices } from '~api/modules/learning-content/http/handlers.js'
+import {
+  OralDraftsLive,
+  OralDraftsRequestServices,
+} from '~api/modules/learning-content/http/oral-drafts.handlers.js'
 import {
   WrittenDraftsLive,
   WrittenDraftsRequestServices,
@@ -87,7 +99,10 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SourcesLive,
       ContentAssetsLive,
       WrittenDraftsLive,
+      OralDraftsLive,
       ContentCatalogueLive,
+      WrittenCatalogueLive,
+      OralCatalogueLive,
       QualificationProcessLive,
       SubmissionsLive,
       NotificationsLive,
@@ -116,7 +131,10 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       SourcesRequestServices,
       ContentAssetsRequestServices,
       WrittenDraftsRequestServices,
+      OralDraftsRequestServices,
       ContentCatalogueRequestServices,
+      WrittenCatalogueRequestServices,
+      OralCatalogueRequestServices,
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
       NotificationsRequestServices,
