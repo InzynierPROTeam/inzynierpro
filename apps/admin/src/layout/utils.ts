@@ -7,7 +7,14 @@ import {
   type Permission,
 } from '@inzpro/domain/common/permission'
 import type { LinkProps } from '@tanstack/react-router'
-import { BookOpen, House, Inbox, type LucideIcon, Users } from 'lucide-react'
+import {
+  ClipboardList,
+  House,
+  Inbox,
+  type LucideIcon,
+  MessageSquareText,
+  Users,
+} from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
 export type NavigationSection = {
@@ -21,8 +28,14 @@ export const navigationSections: ReadonlyArray<NavigationSection> = [
   { to: '/', label: m['nav.start'], icon: House },
   {
     to: '/content/written-questions',
-    label: m['content.title'],
-    icon: BookOpen,
+    label: m['writtenContent.questions'],
+    icon: ClipboardList,
+    permissions: contentPermissions,
+  },
+  {
+    to: '/content/oral-questions',
+    label: m['oralContent.questions'],
+    icon: MessageSquareText,
     permissions: contentPermissions,
   },
   { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },

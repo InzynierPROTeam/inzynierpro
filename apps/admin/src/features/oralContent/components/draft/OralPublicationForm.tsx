@@ -1,0 +1,114 @@
+import type { PublishOralDraftError } from '@inzpro/api-client/modules/oral-content'
+import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
+import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
+import { plainText } from '@inzpro/rich-content/rich-content'
+import { Button } from '@inzpro/ui/components/button'
+import { DialogClose, DialogFooter } from '@inzpro/ui/components/dialog'
+import { toast } from '@inzpro/ui/components/toast'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { Match, Schema } from 'effect'
+import { LoaderCircle } from 'lucide-react'
+import { publicationForm } from '~admin/features/content/validation'
+import { m } from '~admin/paraglide/messages.js'
+
+import { usePublishOralDraft } from '../../hooks/usePublishOralDraft'
+import { oralQuestionRoute } from '../../utils/routes'
+import { OralChangeKindField } from './OralChangeKindField'
+
+type OralPublicationFormProps = {
+  draft: OralRevision
+  published: OralRevision | null
+  onPublished: VoidFunction
+  children: React.ReactNode
+}
+
+export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
+  draft,
+  published,
+  onPublished,
+  children,
+}) => {
+  const { questionId } = oralQuestionRoute.useParams()
+  const mutation = usePublishOralDraft(onPublished)
+
+  const form = useForm({
+    defaultValues: { version: draft.version, changeKind: '' },
+    validationLogic: revalidateLogic(),
+    validators: {
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationForm(published === null))),
+    },
+    onSubmit: ({ value }) => {
+      const request = {
+        params: { questionId, revisionId: draft.revisionId },
+        payload: {
+          version: value.version,
+          changeKind: Schema.is(RevisionChangeKind)(value.changeKind) ? value.changeKind : null,
+        },
+      }
+
+      void toast.promise(mutation.mutateAsync(request), {
+        loading: { title: m['content.publishing']() },
+        success: { title: m['content.publicationDone']() },
+        error: (error: PublishOralDraftError) => ({
+          title: Match.value(error).pipe(
+            Match.tag('OralDraftConflict', 'ChangeKindMismatch', () => m['content.conflict']()),
+            Match.tag('OralDraftNotVerified', () => m['content.publishNotVerified']()),
+            Match.tag('OralDraftContentInvalid', () => m['oralContent.invalidDraftContent']()),
+            Match.orElse(() => m['content.publishFailed']()),
+          ),
+        }),
+      })
+    },
+  })
+
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    void form.handleSubmit()
+  }
+
+  return (
+    <form
+      className="flex min-w-0 flex-col gap-5"
+      onSubmit={submitForm}
+      noValidate
+    >
+      {children}
+      {published && (
+        <form.Field name="changeKind">
+          {field => (
+            <OralChangeKindField
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              suggestsSubstantive={
+                plainText(published.answer.content) !== plainText(draft.answer.content)
+              }
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      )}
+      <DialogFooter>
+        <DialogClose
+          render={
+            <Button
+              type="button"
+              variant="outline"
+            />
+          }
+        >
+          {m['common.cancel']()}
+        </DialogClose>
+        <Button
+          type="submit"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending && <LoaderCircle className="animate-spin" />}
+          {m['content.publish']()}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}

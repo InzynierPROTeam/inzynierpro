@@ -1,0 +1,186 @@
+import type { SaveOralDraftError } from '@inzpro/api-client/modules/oral-content'
+import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
+import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { Button } from '@inzpro/ui/components/button'
+import { FieldGroup } from '@inzpro/ui/components/field'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { toast } from '@inzpro/ui/components/toast'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { Match, Schema } from 'effect'
+import { LoaderCircle } from 'lucide-react'
+import { useId } from 'react'
+import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
+import { m } from '~admin/paraglide/messages.js'
+
+import { useSaveOralDraft } from '../../hooks/useSaveOralDraft'
+import { toOralDraft, toOralDraftContent } from '../../utils/draft'
+import { oralQuestionRoute } from '../../utils/routes'
+import { oralDraftForm } from '../../validation'
+import { RichContentField } from '../RichContentField'
+import { DiscardOralDraft } from './DiscardOralDraft'
+import { OralDraftDecisions, OralDraftDecisionsSkeleton } from './OralDraftDecisions'
+import { OutdatedOralDraftAlert } from './OutdatedOralDraftAlert'
+
+type OralDraftEditorProps = {
+  revision: OralRevision
+  publishedRevisionId: OralRevisionId | null
+}
+
+export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
+  revision,
+  publishedRevisionId,
+}) => {
+  const { questionId } = oralQuestionRoute.useParams()
+  const formId = useId()
+  const mutation = useSaveOralDraft()
+
+  const form = useForm({
+    defaultValues: toOralDraft(revision),
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(oralDraftForm())) },
+    onSubmit: ({ value }) => {
+      const request = {
+        params: { questionId, revisionId: revision.revisionId },
+        payload: { version: value.version, ...toOralDraftContent(value) },
+      }
+
+      const saved = mutation.mutateAsync(request, {
+        onSuccess: ({ version }) => form.reset({ ...value, version }),
+      })
+
+      void toast.promise(saved, {
+        loading: { title: m['content.saving']() },
+        success: { title: m['content.saved']() },
+        error: (error: SaveOralDraftError) => ({
+          title: Match.value(error).pipe(
+            Match.tag('OralDraftConflict', () => m['content.conflict']()),
+            Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
+            Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
+            Match.orElse(() => m['content.saveFailed']()),
+          ),
+        }),
+      })
+    },
+  })
+
+  const loadLatest = () => form.reset(toOralDraft(revision))
+
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    void form.handleSubmit()
+  }
+
+  return (
+    <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
+      <form.Subscribe selector={state => revision.version > state.values.version}>
+        {isOutdated => isOutdated && <OutdatedOralDraftAlert onLoadLatest={loadLatest} />}
+      </form.Subscribe>
+      <VerificationStatus verification={revision.verification} />
+      <form
+        id={formId}
+        onSubmit={submitForm}
+        noValidate
+      >
+        <FieldGroup>
+          <form.Field name="body">
+            {field => (
+              <RichContentField
+                label={m['content.body']()}
+                value={field.state.value}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                disabled={mutation.isPending}
+                assets={revision.body.assets}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field name="answer">
+            {field => (
+              <RichContentField
+                label={m['oralContent.answer']()}
+                value={field.state.value}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                disabled={mutation.isPending}
+                assets={revision.answer.assets}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field
+            name="references"
+            mode="array"
+          >
+            {field => (
+              <ReferenceFields
+                references={field.state.value}
+                defaultDocumentId=""
+                disabled={mutation.isPending}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                onChange={field.replaceValue}
+                onMove={field.moveValue}
+                onRemove={field.removeValue}
+                onAdd={field.pushValue}
+              />
+            )}
+          </form.Field>
+        </FieldGroup>
+      </form>
+      <div className="flex flex-wrap gap-2">
+        <form.Subscribe selector={state => revision.version > state.values.version}>
+          {isOutdated => (
+            <Button
+              type="submit"
+              form={formId}
+              disabled={mutation.isPending || isOutdated}
+            >
+              {mutation.isPending && <LoaderCircle className="animate-spin" />}
+              {m['content.save']()}
+            </Button>
+          )}
+        </form.Subscribe>
+        <form.Subscribe
+          selector={state => state.isDefaultValue && revision.version <= state.values.version}
+        >
+          {isSaved => (
+            <OralDraftDecisions
+              revision={revision}
+              publishedRevisionId={publishedRevisionId}
+              disabled={mutation.isPending || !isSaved}
+            />
+          )}
+        </form.Subscribe>
+        <form.Subscribe selector={state => state.values.version}>
+          {version => (
+            <DiscardOralDraft
+              revisionId={revision.revisionId}
+              version={version}
+              publishedRevisionId={publishedRevisionId}
+              disabled={mutation.isPending || revision.version > version}
+            />
+          )}
+        </form.Subscribe>
+      </div>
+    </div>
+  )
+}
+
+export const OralDraftEditorSkeleton = () => (
+  <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
+    <Skeleton className="h-5 w-32" />
+    <FieldGroup>
+      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-8 w-40 rounded-4xl" />
+    </FieldGroup>
+    <div className="flex flex-wrap gap-2">
+      <Skeleton className="h-9 w-44 rounded-4xl" />
+      <OralDraftDecisionsSkeleton />
+      <Skeleton className="h-9 w-40 rounded-4xl" />
+    </div>
+  </div>
+)

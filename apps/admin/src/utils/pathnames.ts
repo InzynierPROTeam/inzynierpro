@@ -22,6 +22,18 @@ export const translatedPathnames = {
     pl: '/tresci/pytania-pisemne/$questionId',
     en: '/en/content/written-questions/$questionId',
   },
+  '/content/oral-questions': {
+    pl: '/tresci/pytania-ustne',
+    en: '/en/content/oral-questions',
+  },
+  '/content/oral-questions/add': {
+    pl: '/tresci/pytania-ustne/dodaj',
+    en: '/en/content/oral-questions/add',
+  },
+  '/content/oral-questions/$questionId': {
+    pl: '/tresci/pytania-ustne/$questionId',
+    en: '/en/content/oral-questions/$questionId',
+  },
   '/work': { pl: '/zgloszenia', en: '/en/work' },
   '/work/add': { pl: '/zgloszenia/dodaj', en: '/en/work/add' },
   '/work/$id': { pl: '/zgloszenia/$id', en: '/en/work/$id' },

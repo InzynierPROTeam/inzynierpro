@@ -36,14 +36,18 @@ test('only handlers see the submission queue', () => {
   ).toContain('/work')
 })
 
-test('the content section is hidden without a content permission', () => {
-  expect(visibleSections({ role: staffRole, permissions: [] }).map(s => s.to)).not.toContain(
-    '/content/written-questions',
-  )
+test('both question catalogues are hidden without a content permission', () => {
+  const links = visibleSections({ role: staffRole, permissions: [] }).map(section => section.to)
+
+  expect(links).not.toContain('/content/written-questions')
+  expect(links).not.toContain('/content/oral-questions')
 })
 
-test.each(contentPermissions)('%s opens the content section', permission => {
-  expect(visibleSections({ role: staffRole, permissions: [permission] }).map(s => s.to)).toContain(
-    '/content/written-questions',
+test.each(contentPermissions)('%s opens both question catalogues', permission => {
+  const links = visibleSections({ role: staffRole, permissions: [permission] }).map(
+    section => section.to,
   )
+
+  expect(links).toContain('/content/written-questions')
+  expect(links).toContain('/content/oral-questions')
 })
