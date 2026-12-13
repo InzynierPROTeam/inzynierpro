@@ -176,3 +176,6 @@ export const plainText = (content: AnyRichContent): string => {
 
   return blocks.join(' ')
 }
+
+export const hasRichContent = (content: AnyRichContent): boolean =>
+  plainText(content).trim().length > 0 || imageAssetIds(content).length > 0

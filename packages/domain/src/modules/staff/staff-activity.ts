@@ -52,6 +52,18 @@ export const withdrawWrittenRevisionOperation = 'withdraw_written_revision'
 export const discardWrittenDraftOperation = 'discard_written_draft'
 export const setWrittenQuestionPathsOperation = 'set_written_question_paths'
 
+export const createOralQuestionOperation = 'create_oral_question'
+export const openOralDraftOperation = 'open_oral_draft'
+export const saveOralDraftOperation = 'save_oral_draft'
+export const verifyOralDraftOperation = 'verify_oral_draft'
+export const publishOralDraftOperation = 'publish_oral_draft'
+export const withdrawOralRevisionOperation = 'withdraw_oral_revision'
+export const discardOralDraftOperation = 'discard_oral_draft'
+export const setOralQuestionPathsOperation = 'set_oral_question_paths'
+export const reorderOralQuestionOperation = 'reorder_oral_question'
+export const addOralRegionalLinkOperation = 'add_oral_regional_link'
+export const removeOralRegionalLinkOperation = 'remove_oral_regional_link'
+
 export const questionOperations = [
   createWrittenQuestionOperation,
   openWrittenDraftOperation,
@@ -61,6 +73,17 @@ export const questionOperations = [
   withdrawWrittenRevisionOperation,
   discardWrittenDraftOperation,
   setWrittenQuestionPathsOperation,
+  createOralQuestionOperation,
+  openOralDraftOperation,
+  saveOralDraftOperation,
+  verifyOralDraftOperation,
+  publishOralDraftOperation,
+  withdrawOralRevisionOperation,
+  discardOralDraftOperation,
+  setOralQuestionPathsOperation,
+  reorderOralQuestionOperation,
+  addOralRegionalLinkOperation,
+  removeOralRegionalLinkOperation,
 ] as const
 
 export const requestContentUploadOperation = 'request_content_upload'
