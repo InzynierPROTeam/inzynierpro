@@ -84,6 +84,7 @@
     "columns": "Columns",
     "loading": "Loading data",
     "error": "Could not load the data.",
+    "viewDetails": "View details",
     "rowActions": "Actions",
     "selectAllRows": "Select all rows",
     "selectRow": "Select row",

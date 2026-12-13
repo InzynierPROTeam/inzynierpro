@@ -12,7 +12,7 @@ import {
   TableRow,
 } from '~ui/components/table.js'
 
-import { type dataTableFeatures, useDataTableContext } from './columns.js'
+import { type dataTableFeatures, actionCellClassName, useDataTableContext } from './columns.js'
 import { type DataTableLabels, DataTableLabelsContext, useDataTableLabels } from './context.js'
 
 type DataTableProps = React.ComponentProps<'div'> & {
@@ -64,6 +64,7 @@ function DataTableHeadings() {
         return (
           <TableHead
             key={header.id}
+            className={actionCellClassName(column.id)}
             aria-sort={sorted === undefined ? undefined : ariaSort[sorted]}
           >
             {column.getCanSort() ? (
@@ -117,7 +118,10 @@ export function DataTableRows() {
       data-state={row.getIsSelected() ? 'selected' : undefined}
     >
       {row.getVisibleCells().map(cell => (
-        <TableCell key={cell.id}>
+        <TableCell
+          key={cell.id}
+          className={actionCellClassName(cell.column.id)}
+        >
           <table.FlexRender cell={cell} />
         </TableCell>
       ))}

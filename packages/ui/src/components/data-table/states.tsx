@@ -4,7 +4,7 @@ import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '~ui/components/emp
 import { Skeleton } from '~ui/components/skeleton.js'
 import { TableCell, TableRow } from '~ui/components/table.js'
 
-import { useDataTableContext } from './columns.js'
+import { actionCellClassName, useDataTableContext } from './columns.js'
 import { useDataTableLabels } from './context.js'
 
 const skeletonRowCount = 5
@@ -17,7 +17,10 @@ export function DataTableLoading() {
   return Array.from({ length: skeletonRowCount }, (_, row) => (
     <TableRow key={row}>
       {columns.map((column, index) => (
-        <TableCell key={column.id}>
+        <TableCell
+          key={column.id}
+          className={actionCellClassName(column.id)}
+        >
           {row === 0 && index === 0 && <span className="sr-only">{labels.loading}</span>}
           <Skeleton className="h-5 w-full max-w-40" />
         </TableCell>

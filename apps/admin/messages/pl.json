@@ -84,6 +84,7 @@
     "columns": "Kolumny",
     "loading": "Wczytywanie danych",
     "error": "Nie udało się wczytać danych.",
+    "viewDetails": "Przejdź do szczegółów",
     "rowActions": "Akcje",
     "selectAllRows": "Zaznacz wszystkie wiersze",
     "selectRow": "Zaznacz wiersz",

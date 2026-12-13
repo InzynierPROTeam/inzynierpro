@@ -17,14 +17,19 @@ const MemberActionsContext = createContext<MemberActionsContextValue | null>(nul
 type MemberActionsProps = {
   member: TeamMember
   children: React.ReactNode
+  fallback?: React.ReactNode
 }
 
-export const MemberActions: React.FC<MemberActionsProps> = ({ member, children }) => {
+export const MemberActions: React.FC<MemberActionsProps> = ({
+  member,
+  children,
+  fallback = null,
+}) => {
   const { session } = staffRouteApi.useRouteContext()
   const [dialog, setDialog] = useState<MemberDialog>()
 
   if (!canChangeMember(session, member)) {
-    return null
+    return fallback
   }
 
   return (

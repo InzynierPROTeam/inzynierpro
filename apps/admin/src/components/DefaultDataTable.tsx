@@ -1,4 +1,7 @@
 import { pageLimitOptions } from '@inzpro/domain/common/pagination'
+import { Button } from '@inzpro/ui/components/button'
+import { DataTableActionsHeader } from '@inzpro/ui/components/data-table/cells'
+import { dataTableActionsColumn } from '@inzpro/ui/components/data-table/columns'
 import { DataTableContent, DataTableRows } from '@inzpro/ui/components/data-table/data-table'
 import {
   DataTablePageButtons,
@@ -13,7 +16,9 @@ import {
   DataTableLoading,
 } from '@inzpro/ui/components/data-table/states'
 import type { UseQueryResult } from '@tanstack/react-query'
+import { ChevronRight } from 'lucide-react'
 import { QueryBoundary } from '~admin/components/QueryBoundary'
+import { m } from '~admin/paraglide/messages.js'
 
 type DefaultDataTableContentProps<Response, Failure extends Error> = {
   query: UseQueryResult<Response, Failure>
@@ -45,4 +50,22 @@ export const DefaultDataTablePagination = () => (
     <DataTablePageJump />
     <DataTablePageButtons />
   </DataTablePagination>
+)
+
+export const actionsColumn = {
+  ...dataTableActionsColumn,
+  header: () => <DataTableActionsHeader />,
+}
+
+type TableDetailsLinkProps = { link: React.ReactElement }
+
+export const TableDetailsLink = ({ link }: TableDetailsLinkProps) => (
+  <Button
+    variant="ghost"
+    size="icon-sm"
+    render={link}
+    aria-label={m['table.viewDetails']()}
+  >
+    <ChevronRight />
+  </Button>
 )
