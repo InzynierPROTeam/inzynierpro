@@ -19,6 +19,7 @@ import { bootstrapStaff } from '../application/bootstrap-staff.command.js'
 import { changeTeamMemberAccess } from '../application/change-team-member-access.command.js'
 import { getTeamMember } from '../application/get-team-member.query.js'
 import { listAccessHistory } from '../application/list-access-history.query.js'
+import { listStaffActivity } from '../application/list-staff-activity.query.js'
 import { listTeam } from '../application/list-team.query.js'
 import { removeTeamMember } from '../application/remove-team-member.command.js'
 import { StaffReaderLive } from '../infrastructure/staff.reader.postgres.js'
@@ -37,7 +38,12 @@ import {
   teamMemberExists,
   teamMemberNotFound,
 } from './errors.js'
-import { toAccessHistoryEntryDto, toStaffAccess, toTeamMemberDto } from './mappers.js'
+import {
+  toAccessHistoryEntryDto,
+  toStaffActivityEntryDto,
+  toStaffAccess,
+  toTeamMemberDto,
+} from './mappers.js'
 
 export const AdminBootstrapToken = Context.Reference<Option.Option<Redacted.Redacted>>(
   'api/modules/staff/AdminBootstrapToken',
@@ -55,6 +61,19 @@ const isBearerOf = (authorization: string | undefined, token: Redacted.Redacted)
 
 export const StaffLive = HttpApiBuilder.group(Api, 'Staff', handlers =>
   handlers
+    .handle('ListStaffActivity', ({ query }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user =>
+          listStaffActivity(user.id, { ...query, actorId: Option.fromUndefinedOr(query.actorId) }),
+        ),
+        Effect.map(page => mapOffsetPage(page, toStaffActivityEntryDto)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+        }),
+      ),
+    )
     .handle('ListTeam', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),

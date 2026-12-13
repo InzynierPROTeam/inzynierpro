@@ -2,6 +2,7 @@ import { Email } from '@inzpro/domain/common/email'
 import { Permission } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { activitySortColumns } from '@inzpro/domain/modules/staff/staff-activity'
 import {
   accessHistorySortColumns,
   maximumTeamSearchLength,
@@ -59,3 +60,9 @@ export const AccessHistoryQuery = Schema.Struct({
 })
 
 export type AccessHistoryQuery = typeof AccessHistoryQuery.Type
+
+export const StaffActivityQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  ...offsetSort(activitySortColumns).fields,
+  actorId: Schema.optional(UserId),
+})

@@ -25,6 +25,7 @@ const account = (name: string, access: UserAccess) => ({
 })
 
 const noTeamReads = TeamReader.of({
+  activity: () => Effect.die('not read'),
   members: () => Effect.die('not read'),
   member: () => Effect.die('not read'),
   accessHistory: () => Effect.die('not read'),

@@ -19,6 +19,7 @@ import {
 } from './errors.js'
 import {
   AccessHistoryQuery,
+  StaffActivityQuery,
   AddTeamMemberPayload,
   BootstrapStaffPayload,
   ChangeTeamMemberAccessPayload,
@@ -27,6 +28,7 @@ import {
 } from './requests.js'
 import {
   AccessHistoryResponse,
+  StaffActivityResponse,
   BootstrapStaffResponse,
   TeamMember,
   TeamResponse,
@@ -131,8 +133,19 @@ export const BootstrapStaffEndpoint = HttpApiEndpoint.post('BootstrapStaff', '/a
   ],
 })
 
+export const ListStaffActivityEndpoint = HttpApiEndpoint.get(
+  'ListStaffActivity',
+  '/admin/activity',
+  {
+    query: StaffActivityQuery,
+    success: StaffActivityResponse,
+    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  },
+)
+
 export const StaffApi = HttpApiGroup.make('Staff')
   .add(ListTeamEndpoint)
+  .add(ListStaffActivityEndpoint)
   .add(GetTeamMemberEndpoint)
   .add(AddTeamMemberEndpoint)
   .add(ChangeTeamMemberAccessEndpoint)
