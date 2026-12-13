@@ -10,6 +10,8 @@ import { StaffPermissionRequired } from '../staff/errors.js'
 import { WorkConflict } from './errors.js'
 import {
   WorkPageQuery,
+  WorkAssigneesQuery,
+  WorkPathsQuery,
   WorkTargetsQuery,
   WorkParams,
   WorkQuery,
@@ -132,14 +134,14 @@ export const ListWorkAssigneesEndpoint = HttpApiEndpoint.get(
   'ListWorkAssignees',
   '/admin/work-assignees',
   {
-    query: WorkPageQuery,
+    query: WorkAssigneesQuery,
     success: WorkAssigneesResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
 export const ListWorkPathsEndpoint = HttpApiEndpoint.get('ListWorkPaths', '/admin/work-paths', {
-  query: WorkPageQuery,
+  query: WorkPathsQuery,
   success: WorkPathsResponse,
   error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
 })

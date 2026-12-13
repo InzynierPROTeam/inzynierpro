@@ -6,6 +6,7 @@ import {
   defaultPageLimit,
   pageLimitOptions,
 } from '@inzpro/domain/common/pagination'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { toast } from '@inzpro/ui/components/toast'
 import { getRouteApi } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -33,6 +34,9 @@ export const QueueSearch = Schema.Struct({
 })
 
 export type QueueSearch = typeof QueueSearch.Type
+
+export const chosenAssigneeId = (assignee: QueueSearch['assignee']) =>
+  Schema.is(UserId)(assignee) ? assignee : undefined
 
 export const workRequest = ({
   page = PageNumber.make(1),

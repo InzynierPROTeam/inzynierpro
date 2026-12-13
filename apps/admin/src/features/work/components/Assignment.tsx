@@ -1,22 +1,19 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Button } from '@inzpro/ui/components/button'
+import { ComboboxItem } from '@inzpro/ui/components/combobox'
 import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@inzpro/ui/components/select'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+  ChoiceCombobox,
+  ChoiceComboboxContent,
+  ChoiceComboboxTrigger,
+} from '~admin/components/ChoiceCombobox'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useAssignWork } from '../hooks/useAssignWork'
 import { showWorkProgress } from '../utils'
-import { AssigneeOptions } from './AssigneeOptions'
+import { AssigneeChoices } from './AssigneeChoices'
 
 type AssignmentProps = { item: WorkItem }
 
@@ -27,36 +24,41 @@ export const Assignment = ({ item }: AssignmentProps) => {
   const assign = (assigneeId: UserId | null) =>
     showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { assigneeId } }))
 
+  const assigneeName = item.assigneeName ?? m['work.deleted']()
+  const lostAssignee = `${assigneeName} · ${m['work.lost']()}`
+  const eligibleAssignee = item.assigneeId ? assigneeName : m['work.unassigned']()
+
   return (
     <div className="flex min-w-0 flex-wrap items-end gap-2">
       <Field className="w-auto min-w-0">
         <FieldLabel htmlFor="assignee">{m['work.assignee']()}</FieldLabel>
-        <SuspenseQueryWrapper fallback={<Skeleton className="h-9 w-48" />}>
-          <Select
-            value={item.assigneeId ?? ''}
-            onValueChange={value => assign(value ? UserId.make(value) : null)}
-            disabled={mutation.isPending}
+        <ChoiceCombobox
+          value={item.assigneeId ?? ''}
+          onValueChange={value => assign(value ? UserId.make(value) : null)}
+          disabled={mutation.isPending}
+        >
+          <ChoiceComboboxTrigger
+            id="assignee"
+            className="max-w-full min-w-0"
           >
-            <SelectTrigger
-              id="assignee"
-              className="max-w-full min-w-0"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">{m['work.unassigned']()}</SelectItem>
+            <span className="truncate">
+              {item.needsReassignment ? lostAssignee : eligibleAssignee}
+            </span>
+          </ChoiceComboboxTrigger>
+          <ChoiceComboboxContent searchLabel={m['common.searchPerson']()}>
+            <AssigneeChoices>
+              <ComboboxItem value="">{m['work.unassigned']()}</ComboboxItem>
               {item.needsReassignment && (
-                <SelectItem
+                <ComboboxItem
                   disabled
                   value={item.assigneeId ?? ''}
                 >
-                  {(item.assigneeName ?? m['work.deleted']()) + ' · ' + m['work.lost']()}
-                </SelectItem>
+                  {lostAssignee}
+                </ComboboxItem>
               )}
-              <AssigneeOptions />
-            </SelectContent>
-          </Select>
-        </SuspenseQueryWrapper>
+            </AssigneeChoices>
+          </ChoiceComboboxContent>
+        </ChoiceCombobox>
       </Field>
       {item.assigneeId !== session.user.id && (
         <Button

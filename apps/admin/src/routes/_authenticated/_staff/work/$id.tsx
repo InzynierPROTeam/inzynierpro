@@ -3,7 +3,6 @@ import { PageNumber } from '@inzpro/domain/common/pagination'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
-  listWorkAssigneesQueryOptions,
   listWorkSourcesQueryOptions,
   listWorkTargetsQueryOptions,
   listWorkRedactionsQueryOptions,
@@ -33,12 +32,6 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
     void queryClient
       .query(getWorkItemQueryOptions(apiHttpClient, session.user.id, { params }))
       .then(item => {
-        if (item.status !== 'merged') {
-          void queryClient
-            .query(listWorkAssigneesQueryOptions(apiHttpClient, session.user.id))
-            .catch(constVoid)
-        }
-
         if (item.submissionCount > 0) {
           void queryClient
             .query(

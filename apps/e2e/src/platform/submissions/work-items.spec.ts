@@ -48,7 +48,8 @@ test('an editor takes a question issue and the learner receives the reply', asyn
   await admin.goto(
     '/zgloszenia?kind=question_issue&status=open&sortBy=createdAt&sortDirection=desc',
   )
-  await admin.getByRole('combobox', { name: 'Ścieżka' }).click()
+  await admin.getByRole('button', { name: 'Ścieżka', exact: true }).click()
+  await admin.getByRole('combobox', { name: 'Szukaj ścieżki' }).fill(pathName)
   await admin.getByRole('option', { name: pathName, exact: true }).click()
   await expect(admin).toHaveURL(/pathId=/)
   await admin.reload()
