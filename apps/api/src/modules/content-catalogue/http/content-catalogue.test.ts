@@ -117,7 +117,7 @@ describe('written question catalogue', () => {
       questionId: draft.questionId,
       body: 'Zupełnie nowe pytanie',
       state: 'unpublished',
-      hasDraft: true,
+      draftState: 'unverified',
       pathCount: 0,
       openWorkItemCount: 0,
     })

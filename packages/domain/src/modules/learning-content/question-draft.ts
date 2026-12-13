@@ -5,6 +5,8 @@ export const writtenAnswerCount = 3
 export const maximumQuestionBodyLength = 2000
 export const maximumQuestionAnswerLength = 1000
 export const maximumQuestionSearchLength = 200
+export const maximumVerificationReasoningLength = 2000
+export const maximumWithdrawalReasonLength = 1000
 
 const questionText = (maximumLength: number) =>
   Schema.String.check(Schema.isTrimmed(), Schema.isNonEmpty(), Schema.isMaxLength(maximumLength))
@@ -24,6 +26,13 @@ export type LearnerAnswerCount = typeof LearnerAnswerCount.Type
 export const QuestionBodyText = questionText(maximumQuestionBodyLength)
 
 export const QuestionAnswerText = questionText(maximumQuestionAnswerLength)
+
+export const VerificationReasoning = questionText(maximumVerificationReasoningLength)
+
+export const WithdrawalReason = questionText(maximumWithdrawalReasonLength)
+
+export const sourceVerification = 'sources'
+export const expertVerification = 'expert'
 
 export const QuestionDraftVersion = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
   Schema.brand('QuestionDraftVersion'),
@@ -59,10 +68,26 @@ export const QuestionState = Schema.Literals(questionStateValues)
 
 export type QuestionState = typeof QuestionState.Type
 
+export const noQuestionDraft = 'none'
+export const unverifiedQuestionDraft = 'unverified'
+export const verifiedQuestionDraft = 'verified'
+
+export const questionDraftStateValues = [
+  noQuestionDraft,
+  unverifiedQuestionDraft,
+  verifiedQuestionDraft,
+] as const
+
+export const QuestionDraftState = Schema.Literals(questionDraftStateValues)
+
+export type QuestionDraftState = typeof QuestionDraftState.Type
+
 export const draftQuestionFilter = 'draft'
+export const verifiedQuestionFilter = 'verified'
 
 export const questionStateFilterValues = [
   draftQuestionFilter,
+  verifiedQuestionFilter,
   publishedQuestionState,
   withdrawnQuestionState,
 ] as const

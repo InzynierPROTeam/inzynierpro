@@ -1,15 +1,22 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import {
+  ChangeKindMismatch,
   ContentUploadNotFound,
   ContentUploadRejected,
   DocumentDownloadNotAllowed,
   QuestionDocumentNotFound,
   QuestionImageUnknown,
   QuestionPathUnavailable,
+  QuestionReferenceDocumentUnknown,
+  QuestionReferenceUnavailable,
+  QuestionReferenceUnlocated,
   ReferenceDocumentNotFound,
   WrittenDraftConflict,
+  WrittenDraftNotVerified,
+  WrittenDraftVerificationMismatch,
   WrittenQuestionNotFound,
+  WrittenRevisionNotWithdrawable,
 } from '~api-contracts/modules/learning-content/errors.js'
 import {
   ContentUploadParams,
@@ -18,9 +25,12 @@ import {
   GetReferenceDocumentParams,
   GetReferenceDocumentsParams,
   LinkedQuestionsQuery,
+  PublishWrittenDraftPayload,
   RequestContentUploadPayload,
   SaveWrittenDraftPayload,
   SetWrittenQuestionPathsPayload,
+  VerifyWrittenDraftPayload,
+  WithdrawWrittenRevisionPayload,
   WrittenDraftParams,
   WrittenQuestionParams,
 } from '~api-contracts/modules/learning-content/requests.js'
@@ -222,6 +232,7 @@ export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
       QuestionDocumentNotFound,
       QuestionPathUnavailable,
       QuestionImageUnknown,
+      QuestionReferenceDocumentUnknown,
     ],
   },
 )
@@ -248,7 +259,51 @@ export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       QuestionImageUnknown,
+      QuestionReferenceDocumentUnknown,
     ],
+  },
+)
+
+export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
+  'VerifyWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId/verification',
+  {
+    params: WrittenDraftParams,
+    payload: VerifyWrittenDraftPayload,
+    error: [
+      ...staffWriteErrors,
+      WrittenQuestionNotFound,
+      WrittenDraftConflict,
+      WrittenDraftVerificationMismatch,
+      QuestionReferenceUnavailable,
+      QuestionReferenceUnlocated,
+    ],
+  },
+)
+
+export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
+  'PublishWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId/publication',
+  {
+    params: WrittenDraftParams,
+    payload: PublishWrittenDraftPayload,
+    error: [
+      ...staffWriteErrors,
+      WrittenQuestionNotFound,
+      WrittenDraftConflict,
+      WrittenDraftNotVerified,
+      ChangeKindMismatch,
+    ],
+  },
+)
+
+export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
+  'WithdrawWrittenRevision',
+  '/admin/written-questions/:questionId/revisions/:revisionId/withdrawal',
+  {
+    params: WrittenDraftParams,
+    payload: WithdrawWrittenRevisionPayload,
+    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
   },
 )
 
@@ -277,6 +332,9 @@ export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
   .add(CreateWrittenQuestionEndpoint)
   .add(OpenWrittenDraftEndpoint)
   .add(SaveWrittenDraftEndpoint)
+  .add(VerifyWrittenDraftEndpoint)
+  .add(PublishWrittenDraftEndpoint)
+  .add(WithdrawWrittenRevisionEndpoint)
   .add(DiscardWrittenDraftEndpoint)
   .add(SetWrittenQuestionPathsEndpoint)
   .middleware(Authentication)

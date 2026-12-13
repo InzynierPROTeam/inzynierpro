@@ -1,14 +1,25 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import {
+  DocumentEditionId,
+  DocumentPageNumber,
+  DocumentPageCount,
+} from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import {
   LearnerAnswerCount,
   QuestionPathCount,
+  QuestionDraftState,
   QuestionDraftVersion,
   QuestionOrigin,
   QuestionPathChange,
   QuestionPathChangeId,
   QuestionState,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  QuestionReferenceKind,
+  QuestionReferencePosition,
+} from '@inzpro/domain/modules/learning-content/question-reference'
 import { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
@@ -27,7 +38,10 @@ import {
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
-import { ResolvedRichContent } from '~api-contracts/modules/learning-content/responses.js'
+import {
+  DocumentSection,
+  ResolvedRichContent,
+} from '~api-contracts/modules/learning-content/responses.js'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 export const WrittenQuestionSummary = Schema.Struct({
@@ -35,7 +49,7 @@ export const WrittenQuestionSummary = Schema.Struct({
   documentAbbreviation: Schema.NonEmptyString,
   body: Schema.NonEmptyString,
   state: QuestionState,
-  hasDraft: Schema.Boolean,
+  draftState: QuestionDraftState,
   pathCount: QuestionPathCount,
   openWorkItemCount: WorkItemCount,
   updatedAt: UtcIsoDateTime,
@@ -65,11 +79,23 @@ export const ContentPathsResponse = OffsetPaginatedResponse(ContentPath)
 
 export type ContentPathsResponse = typeof ContentPathsResponse.Type
 
+export const ContentDocumentEdition = Schema.Struct({
+  id: DocumentEditionId,
+  label: Schema.NonEmptyString,
+  // CONTRACT: False when the edition has no units to cite, so a reference names a PDF page instead.
+  hasStructure: Schema.Boolean,
+  pageCount: Schema.NullOr(DocumentPageCount),
+})
+
+export type ContentDocumentEdition = typeof ContentDocumentEdition.Type
+
 export const ContentDocument = Schema.Struct({
   id: ReferenceDocumentId,
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   paths: Schema.Array(ContentPath),
+  // CONTRACT: Null when the document has no published current edition.
+  currentEdition: Schema.NullOr(ContentDocumentEdition),
 })
 
 export type ContentDocument = typeof ContentDocument.Type
@@ -77,6 +103,14 @@ export type ContentDocument = typeof ContentDocument.Type
 export const ContentDocumentsResponse = OffsetPaginatedResponse(ContentDocument)
 
 export type ContentDocumentsResponse = typeof ContentDocumentsResponse.Type
+
+// CONTRACT: The cited unit first, then everything nested in it, in document order.
+export const CatalogueDocumentFragment = Schema.Struct({
+  edition: Schema.Struct({ id: DocumentEditionId, label: Schema.NonEmptyString }),
+  sections: Schema.Array(DocumentSection),
+})
+
+export type CatalogueDocumentFragment = typeof CatalogueDocumentFragment.Type
 
 export const QuestionPathAssignment = Schema.Struct({
   ...ContentPath.fields,
@@ -135,6 +169,41 @@ export const WrittenRevisionAnswer = Schema.Struct({
 
 export type WrittenRevisionAnswer = typeof WrittenRevisionAnswer.Type
 
+export const WrittenRevisionReference = Schema.Struct({
+  position: QuestionReferencePosition,
+  document: Schema.Struct({
+    id: ReferenceDocumentId,
+    abbreviation: Schema.NonEmptyString,
+    title: Schema.NonEmptyString,
+  }),
+  address: Schema.NullOr(DocumentSectionAddress),
+  page: Schema.NullOr(DocumentPageNumber),
+  kind: QuestionReferenceKind,
+  isCritical: Schema.Boolean,
+  // CONTRACT: Null when the document has no published current edition.
+  currentEdition: Schema.NullOr(
+    Schema.Struct({ id: DocumentEditionId, label: Schema.NonEmptyString }),
+  ),
+  verification: Schema.NullOr(
+    Schema.Struct({
+      editionId: DocumentEditionId,
+      editionLabel: Schema.NonEmptyString,
+      reasoning: Schema.NonEmptyString,
+    }),
+  ),
+})
+
+export type WrittenRevisionReference = typeof WrittenRevisionReference.Type
+
+export const WrittenRevisionVerification = Schema.Struct({
+  verifiedAt: UtcIsoDateTime,
+  verifierName: Schema.NullOr(Schema.String),
+  // CONTRACT: Set only for expert judgement; otherwise each essential reference carries its reasoning.
+  expertReasoning: Schema.NullOr(Schema.NonEmptyString),
+})
+
+export type WrittenRevisionVerification = typeof WrittenRevisionVerification.Type
+
 export const WrittenRevision = Schema.Struct({
   ...revisionSummaryFields,
   version: QuestionDraftVersion,
@@ -142,6 +211,8 @@ export const WrittenRevision = Schema.Struct({
   answers: Schema.Array(WrittenRevisionAnswer),
   explanation: ResolvedRichContent,
   withdrawalReason: Schema.NullOr(Schema.String),
+  references: Schema.Array(WrittenRevisionReference),
+  verification: Schema.NullOr(WrittenRevisionVerification),
   answerCount: LearnerAnswerCount,
   correctCount: LearnerAnswerCount,
 })

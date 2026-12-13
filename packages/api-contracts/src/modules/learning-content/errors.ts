@@ -76,3 +76,58 @@ export class WrittenDraftConflict extends Schema.TaggedError<
   WrittenDraftConflict,
   { readonly brand: unique symbol }
 >()('WrittenDraftConflict', errorFields('written_draft_conflict'), ConflictAnnotations()) {}
+
+export class QuestionReferenceDocumentUnknown extends Schema.TaggedError<
+  QuestionReferenceDocumentUnknown,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionReferenceDocumentUnknown',
+  errorFields('question_reference_document_unknown'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class QuestionReferenceUnavailable extends Schema.TaggedError<
+  QuestionReferenceUnavailable,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionReferenceUnavailable',
+  errorFields('question_reference_unavailable'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class QuestionReferenceUnlocated extends Schema.TaggedError<
+  QuestionReferenceUnlocated,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionReferenceUnlocated',
+  errorFields('question_reference_unlocated'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class WrittenDraftVerificationMismatch extends Schema.TaggedError<
+  WrittenDraftVerificationMismatch,
+  { readonly brand: unique symbol }
+>()(
+  'WrittenDraftVerificationMismatch',
+  errorFields('written_draft_verification_mismatch'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class WrittenDraftNotVerified extends Schema.TaggedError<
+  WrittenDraftNotVerified,
+  { readonly brand: unique symbol }
+>()('WrittenDraftNotVerified', errorFields('written_draft_not_verified'), ConflictAnnotations()) {}
+
+export class ChangeKindMismatch extends Schema.TaggedError<
+  ChangeKindMismatch,
+  { readonly brand: unique symbol }
+>()('ChangeKindMismatch', errorFields('change_kind_mismatch'), UnprocessableEntityAnnotations()) {}
+
+export class WrittenRevisionNotWithdrawable extends Schema.TaggedError<
+  WrittenRevisionNotWithdrawable,
+  { readonly brand: unique symbol }
+>()(
+  'WrittenRevisionNotWithdrawable',
+  errorFields('written_revision_not_withdrawable'),
+  ConflictAnnotations(),
+) {}

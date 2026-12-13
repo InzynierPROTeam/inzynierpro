@@ -9,3 +9,12 @@ export class CatalogueQuestionNotFound extends Schema.TaggedError<
   errorFields('catalogue_question_not_found'),
   NotFoundAnnotations(),
 ) {}
+
+export class CatalogueDocumentMaterialNotFound extends Schema.TaggedError<
+  CatalogueDocumentMaterialNotFound,
+  { readonly brand: unique symbol }
+>()(
+  'CatalogueDocumentMaterialNotFound',
+  errorFields('catalogue_document_material_not_found'),
+  NotFoundAnnotations(),
+) {}

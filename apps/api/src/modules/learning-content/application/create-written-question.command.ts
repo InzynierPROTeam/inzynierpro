@@ -1,23 +1,31 @@
+import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
 import { UnknownQuestionDocument } from '../domain/errors.js'
 import type { NewWrittenQuestionDraft } from '../domain/written-draft.model.js'
-import { changeQuestionPaths, editContent, requireStoredAssets } from './content-editing.service.js'
+import {
+  changeQuestionPaths,
+  changeContent,
+  requireReferenceDocuments,
+  requireStoredAssets,
+} from './content-editing.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
 
 export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQuestion')(
   (userId: UserId, { documentId, pathIds, ...content }: NewWrittenQuestionDraft) =>
-    editContent(
+    changeContent(
       userId,
+      contentEditPermission,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 
-        if (!(yield* writtenDraftRepository.documentExists(documentId))) {
+        if (!(yield* writtenDraftRepository.documentsExist([documentId]))) {
           return yield* new UnknownQuestionDocument()
         }
 
         yield* requireStoredAssets(content.explanation)
+        yield* requireReferenceDocuments(content.references)
 
         const draft = yield* writtenDraftRepository.createQuestion({
           documentId,

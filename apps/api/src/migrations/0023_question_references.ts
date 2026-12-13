@@ -14,6 +14,8 @@ export default Effect.gen(function* () {
     kind text NOT NULL CHECK (kind IN ('direct_basis','aid','topic')),
     is_critical boolean NOT NULL DEFAULT false,
     verified_edition_id uuid,
+    verification_reasoning text CHECK (length(verification_reasoning) > 0),
+    CHECK ((verified_edition_id IS NULL) = (verification_reasoning IS NULL)),
     CHECK (num_nonnulls(written_revision_id, oral_revision_id) = 1),
     CHECK (num_nonnulls(address, pdf_page) <= 1),
     FOREIGN KEY (verified_edition_id, document_id) REFERENCES document_editions(id, document_id),

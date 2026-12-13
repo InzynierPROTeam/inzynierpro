@@ -3,6 +3,7 @@ import type {
   QuestionDraftVersion,
   QuestionPathChange,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import type { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   QuestionRevisionId,
@@ -12,6 +13,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
   EditableWrittenQuestion,
+  EssentialReference,
+  ReferenceVerification,
   WrittenDraftContent,
   WrittenDraftRef,
 } from '~api/modules/learning-content/domain/written-draft.model.js'
@@ -29,8 +32,8 @@ export class WrittenDraftRepository extends Context.Service<
     readonly lockQuestion: (
       questionId: WrittenQuestionId,
     ) => Effect.Effect<Option.Option<EditableWrittenQuestion>, LearningContentWriteError>
-    readonly documentExists: (
-      documentId: ReferenceDocumentId,
+    readonly documentsExist: (
+      documentIds: ReadonlyArray<ReferenceDocumentId>,
     ) => Effect.Effect<boolean, LearningContentWriteError>
     readonly pathIdsWithDocument: (
       documentId: ReferenceDocumentId,
@@ -52,6 +55,26 @@ export class WrittenDraftRepository extends Context.Service<
       revisionId: QuestionRevisionId,
       content: WrittenDraftContent,
     ) => Effect.Effect<QuestionDraftVersion, LearningContentWriteError>
+    readonly essentialReferences: (
+      revisionId: QuestionRevisionId,
+    ) => Effect.Effect<ReadonlyArray<EssentialReference>, LearningContentWriteError>
+    readonly recordReferenceVerification: (
+      revisionId: QuestionRevisionId,
+      verification: ReferenceVerification,
+    ) => Effect.Effect<void, LearningContentWriteError>
+    readonly recordVerification: (
+      revisionId: QuestionRevisionId,
+      verification: {
+        readonly verifierId: UserId
+        readonly verifiedAt: DateTime.Utc
+        readonly expertReasoning: Option.Option<string>
+      },
+    ) => Effect.Effect<void, LearningContentWriteError>
+    readonly publishDraft: (publication: {
+      readonly questionId: WrittenQuestionId
+      readonly revisionId: QuestionRevisionId
+      readonly changeKind: RecordedChangeKind
+    }) => Effect.Effect<void, LearningContentWriteError>
     readonly discardDraft: (
       revisionId: QuestionRevisionId,
     ) => Effect.Effect<void, LearningContentWriteError>

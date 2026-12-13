@@ -1,4 +1,6 @@
 import type {
+  CatalogueDocumentFragment as CatalogueDocumentFragmentDto,
+  ContentDocument as ContentDocumentDto,
   QuestionPathChangeEntry as QuestionPathChangeEntryDto,
   QuestionWorkItem as QuestionWorkItemDto,
   WrittenQuestionDetails as WrittenQuestionDetailsDto,
@@ -9,16 +11,40 @@ import type {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import {
+  toDocumentSectionDtos,
+  toResolvedRichContentDto,
+} from '~api/modules/learning-content/http/mappers.js'
 
 import type {
+  ContentDocument,
+  DocumentFragment,
   LinkedWorkItem,
   PathChangeEntry,
   QuestionDetails,
   QuestionSummary,
   Revision,
+  RevisionReference,
   RevisionSummary,
 } from '../domain/content-catalogue.model.js'
+
+export const toContentDocumentDto = (document: ContentDocument): ContentDocumentDto => ({
+  ...document,
+  currentEdition: Option.getOrNull(
+    Option.map(document.currentEdition, edition => ({
+      ...edition,
+      pageCount: Option.getOrNull(edition.pageCount),
+    })),
+  ),
+})
+
+export const toDocumentFragmentDto = (
+  fragment: DocumentFragment,
+  addresses: ContentAssetAddresses,
+): CatalogueDocumentFragmentDto => ({
+  edition: fragment.edition,
+  sections: toDocumentSectionDtos(fragment.sections, addresses),
+})
 
 export const toQuestionSummaryDto = (question: QuestionSummary): WrittenQuestionSummaryDto => ({
   ...question,
@@ -51,6 +77,31 @@ export const toRevisionSummaryDto = (revision: RevisionSummary): WrittenRevision
   isCurrent: revision.isCurrent,
 })
 
+const toRevisionReferenceDto = (
+  reference: RevisionReference,
+): WrittenRevisionDto['references'][number] => ({
+  position: reference.position,
+  document: {
+    id: reference.documentId,
+    abbreviation: reference.documentAbbreviation,
+    title: reference.documentTitle,
+  },
+  address: Option.getOrNull(reference.address),
+  page: Option.getOrNull(reference.page),
+  kind: reference.kind,
+  isCritical: reference.isCritical,
+  currentEdition: Option.getOrNull(
+    Option.all({ id: reference.currentEditionId, label: reference.currentEditionLabel }),
+  ),
+  verification: Option.getOrNull(
+    Option.all({
+      editionId: reference.verifiedEditionId,
+      editionLabel: reference.verifiedEditionLabel,
+      reasoning: reference.verificationReasoning,
+    }),
+  ),
+})
+
 export const toRevisionDto = (
   revision: Revision,
   addresses: ContentAssetAddresses,
@@ -61,6 +112,14 @@ export const toRevisionDto = (
   answers: revision.answers,
   explanation: toResolvedRichContentDto(revision.explanation, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
+  references: revision.references.map(toRevisionReferenceDto),
+  verification: Option.getOrNull(
+    Option.map(revision.verifiedAt, verifiedAt => ({
+      verifiedAt: dateTimeUtcToUtcIsoDateTime(verifiedAt),
+      verifierName: Option.getOrNull(revision.verifierName),
+      expertReasoning: Option.getOrNull(revision.expertReasoning),
+    })),
+  ),
   answerCount: revision.answerCount,
   correctCount: revision.correctCount,
 })

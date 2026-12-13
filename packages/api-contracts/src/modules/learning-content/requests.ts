@@ -4,15 +4,30 @@ import {
   ImageMediaType,
   maxImageUploadSize,
 } from '@inzpro/domain/modules/learning-content/content-asset'
+import {
+  DocumentEditionId,
+  DocumentPageNumber,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   hasDistinctAnswers,
+  expertVerification,
   hasSingleCorrectAnswer,
   QuestionAnswerText,
   QuestionBodyText,
   QuestionDraftVersion,
+  sourceVerification,
+  VerificationReasoning,
+  WithdrawalReason,
   writtenAnswerCount,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  hasDistinctReferences,
+  maximumQuestionReferences,
+  QuestionReferenceKind,
+  QuestionReferencePosition,
+} from '@inzpro/domain/modules/learning-content/question-reference'
+import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -54,6 +69,20 @@ export const WrittenDraftAnswer = Schema.Struct({
 
 export type WrittenDraftAnswer = typeof WrittenDraftAnswer.Type
 
+export const WrittenDraftReference = Schema.Struct({
+  documentId: ReferenceDocumentId,
+  address: Schema.NullOr(DocumentSectionAddress),
+  page: Schema.NullOr(DocumentPageNumber),
+  kind: QuestionReferenceKind,
+  isCritical: Schema.Boolean,
+}).check(
+  Schema.makeFilter(reference => reference.address === null || reference.page === null, {
+    message: 'A reference cites an address or a page, not both.',
+  }),
+)
+
+export type WrittenDraftReference = typeof WrittenDraftReference.Type
+
 export const WrittenDraftContent = Schema.Struct({
   body: QuestionBodyText,
   answers: Schema.Array(WrittenDraftAnswer).check(
@@ -63,6 +92,10 @@ export const WrittenDraftContent = Schema.Struct({
     Schema.makeFilter(hasSingleCorrectAnswer, { message: 'Exactly one answer must be correct.' }),
   ),
   explanation: RichContent,
+  references: Schema.Array(WrittenDraftReference).check(
+    Schema.isMaxLength(maximumQuestionReferences),
+    Schema.makeFilter(hasDistinctReferences, { message: 'The references must differ.' }),
+  ),
 })
 
 export type WrittenDraftContent = typeof WrittenDraftContent.Type
@@ -88,6 +121,45 @@ export const SaveWrittenDraftPayload = Schema.Struct({
 })
 
 export type SaveWrittenDraftPayload = typeof SaveWrittenDraftPayload.Type
+
+export const ReferenceVerification = Schema.Struct({
+  position: QuestionReferencePosition,
+  editionId: DocumentEditionId,
+  reasoning: VerificationReasoning,
+})
+
+export type ReferenceVerification = typeof ReferenceVerification.Type
+
+export const DraftVerification = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal(sourceVerification),
+    references: Schema.Array(ReferenceVerification).check(
+      Schema.isMaxLength(maximumQuestionReferences),
+    ),
+  }),
+  Schema.Struct({ kind: Schema.Literal(expertVerification), reasoning: VerificationReasoning }),
+])
+
+export type DraftVerification = typeof DraftVerification.Type
+
+export const VerifyWrittenDraftPayload = Schema.Struct({
+  version: QuestionDraftVersion,
+  verification: DraftVerification,
+})
+
+export type VerifyWrittenDraftPayload = typeof VerifyWrittenDraftPayload.Type
+
+export const PublishWrittenDraftPayload = Schema.Struct({
+  version: QuestionDraftVersion,
+  // CONTRACT: Null for the first publication of a question, and only then.
+  changeKind: Schema.NullOr(RevisionChangeKind),
+})
+
+export type PublishWrittenDraftPayload = typeof PublishWrittenDraftPayload.Type
+
+export const WithdrawWrittenRevisionPayload = Schema.Struct({ reason: WithdrawalReason })
+
+export type WithdrawWrittenRevisionPayload = typeof WithdrawWrittenRevisionPayload.Type
 
 export const DiscardWrittenDraftQuery = Schema.Struct({
   version: Schema.FiniteFromString.pipe(Schema.decodeTo(QuestionDraftVersion)),

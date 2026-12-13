@@ -33,3 +33,17 @@ export class UnknownQuestionDocument extends Data.TaggedError('UnknownQuestionDo
 export class UnavailableQuestionPath extends Data.TaggedError('UnavailableQuestionPath') {}
 
 export class StaleWrittenDraft extends Data.TaggedError('StaleWrittenDraft') {}
+
+export class DraftVerificationMismatch extends Data.TaggedError('DraftVerificationMismatch') {}
+
+export class UnlocatedQuestionReference extends Data.TaggedError('UnlocatedQuestionReference') {}
+
+export class UnavailableQuestionReference extends Data.TaggedError(
+  'UnavailableQuestionReference',
+) {}
+
+export class UnverifiedWrittenDraft extends Data.TaggedError('UnverifiedWrittenDraft') {}
+
+export class MismatchedChangeKind extends Data.TaggedError('MismatchedChangeKind') {}
+
+export class UnwithdrawableRevision extends Data.TaggedError('UnwithdrawableRevision') {}
