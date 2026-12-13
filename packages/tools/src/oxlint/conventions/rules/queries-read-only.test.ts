@@ -21,6 +21,11 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   ],
   invalid: [
     {
+      filename: filename.replace('documents.query.ts', 'path-access.policy.ts'),
+      code: "import { PreparationRepository } from './preparation.repository.js'",
+      errors: [error],
+    },
+    {
       filename,
       code: "import { PreparationRepository as Repository } from '~api/modules/preparation/preparation.repository.js'",
       errors: [error],
