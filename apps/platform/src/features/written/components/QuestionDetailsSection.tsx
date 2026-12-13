@@ -16,6 +16,7 @@ import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import { Check, Flag, Lightbulb, TrendingUp } from 'lucide-react'
 import type React from 'react'
@@ -163,7 +164,10 @@ const QuestionLearning = ({ learning }: QuestionLearningProps) => {
           icon={<TrendingUp />}
           label="Skuteczność"
         >
-          {correctCount}/{answerCount} poprawnych · {correctPercent}%
+          {joinWithDivider(
+            [`${correctCount}/${answerCount} poprawnych`, `${correctPercent}%`],
+            ' · ',
+          )}
         </QuestionLearningMetric>
       }
       lastAttempt={

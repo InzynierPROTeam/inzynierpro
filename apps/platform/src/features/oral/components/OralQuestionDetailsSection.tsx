@@ -7,6 +7,7 @@ import { Button } from '@inzpro/ui/components/button'
 import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import { Flag, ListChecks } from 'lucide-react'
 import type React from 'react'
@@ -118,7 +119,10 @@ const OralQuestionLearning = ({ learning }: OralQuestionLearningProps) => {
           icon={<ListChecks />}
           label="Samooceny"
         >
-          {hardCount} trudne · {mediumCount} średnie · {easyCount} łatwe
+          {joinWithDivider(
+            [`${hardCount} trudne`, `${mediumCount} średnie`, `${easyCount} łatwe`],
+            ' · ',
+          )}
         </QuestionLearningMetric>
       }
       lastAttempt={

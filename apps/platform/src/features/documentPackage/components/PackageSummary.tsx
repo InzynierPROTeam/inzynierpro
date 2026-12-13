@@ -3,6 +3,7 @@ import { effectQueryOptions } from '@inzpro/queries/lib/effect-query-options'
 import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate, getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { ClientOnly } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
 import type React from 'react'
@@ -44,7 +45,10 @@ export const PackageSummary: React.FC<PackageSummaryProps> = ({ documents }) => 
           {pageCount => (
             <div className="flex flex-col gap-3">
               <p className="text-sm">
-                Dokumenty: {documents.length} · Liczba stron: {pageCount}
+                {joinWithDivider(
+                  [`Dokumenty: ${documents.length}`, `Liczba stron: ${pageCount}`],
+                  ' · ',
+                )}
               </p>
               {pageCount > largePackagePageCount && (
                 <Alert>

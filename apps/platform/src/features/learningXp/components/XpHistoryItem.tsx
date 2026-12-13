@@ -68,7 +68,7 @@ export const XpHistoryItem: React.FC<XpHistoryItemProps> = ({ entry }) => {
         <ItemTitle>{xpHistoryEntryTitle(entry)}</ItemTitle>
         <ItemDescription className="text-xs">
           <time dateTime={entry.lastAwardedAt}>{formatDate(entry.lastAwardedAt)}</time>
-          {count !== null && ` · ${count}`}
+          {count !== null && <> · {count}</>}
         </ItemDescription>
       </ItemContent>
       <ItemActions className="text-primary font-semibold">

@@ -1,6 +1,7 @@
 import { POLAND_TIME_ZONE, POLISH_LANGUAGE } from '@inzpro/config/localization'
 import { unrestrictedQualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { demolitionSpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { DateTime, Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -83,7 +84,15 @@ export const seedQualificationCatalogue = Effect.gen(function* () {
         }
 
         cataloguePathIds.push(id)
-        const name = `${specialization.name}${specialization.description === null ? '' : ` (${specialization.description})`} — ${kind.pathLabel} ${scope.name.toLocaleLowerCase(POLISH_LANGUAGE)}`
+
+        const name = joinWithDivider(
+          [
+            `${specialization.name}${specialization.description === null ? '' : ` (${specialization.description})`}`,
+            `${kind.pathLabel} ${scope.name.toLocaleLowerCase(POLISH_LANGUAGE)}`,
+          ],
+          ' — ',
+        )
+
         yield* sql`INSERT INTO qualification_paths (id,name,specialization_id,qualification_kind_id,qualification_scope_id,published) VALUES (${id},${name},${specialization.id},${kind.id},${scope.id},true) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,published=EXCLUDED.published`
       }
     }

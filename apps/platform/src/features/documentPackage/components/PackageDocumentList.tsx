@@ -9,6 +9,7 @@ import {
   ItemGroup,
   ItemMedia,
 } from '@inzpro/ui/components/item'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 import { useId } from 'react'
 import { cx } from 'tailwind-variants'
@@ -104,8 +105,10 @@ const PackageDocumentItem: React.FC<PackageDocumentItemProps> = ({
           className="line-clamp-none"
         />
         <ItemDescription className="line-clamp-none">
-          {candidate.editionLabel}
-          {pdf !== null && ` · Liczba stron: ${pdf.pageCount}`}
+          {joinWithDivider(
+            [candidate.editionLabel, pdf !== null && `Liczba stron: ${pdf.pageCount}`],
+            ' · ',
+          )}
         </ItemDescription>
         {!included && (
           <ItemDescription
