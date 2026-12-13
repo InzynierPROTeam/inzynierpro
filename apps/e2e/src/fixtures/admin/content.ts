@@ -1,8 +1,8 @@
 import type {
-  PublishWrittenDraftPayload,
-  VerifyWrittenDraftPayload,
+  PublishDraftPayload,
+  VerifyDraftPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
-import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
+import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import type { CookieJar } from '@inzpro/testing/cookie-jar'
 import { expect, type Page } from '@playwright/test'
 import { Schema } from 'effect'
@@ -101,7 +101,7 @@ export const publishQuestion = async (
     JSON.stringify({
       version: draft.version,
       verification: { kind: 'expert', reasoning: 'Ocena ekspercka.' },
-    } satisfies typeof VerifyWrittenDraftPayload.Encoded),
+    } satisfies typeof VerifyDraftPayload.Encoded),
   )
 
   await sendJson(
@@ -111,7 +111,7 @@ export const publishQuestion = async (
     JSON.stringify({
       version: draft.version,
       changeKind: null,
-    } satisfies typeof PublishWrittenDraftPayload.Encoded),
+    } satisfies typeof PublishDraftPayload.Encoded),
   )
 
   return draft.questionId
