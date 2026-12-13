@@ -1,4 +1,4 @@
-import { type Block } from '@inzpro/rich-content/rich-content'
+import { type AnyRichContentNode } from '@inzpro/rich-content/rich-content'
 
 import { bold, italic, plain } from './rich-text.js'
 import { paragraph } from './rich-text.js'
@@ -6,12 +6,12 @@ import { heading } from './rich-text.js'
 import { bulletList } from './rich-text.js'
 import { orderedList } from './rich-text.js'
 import { table } from './rich-text.js'
-// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 20, 22, 29–30, 34, 35, 37, 54) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 62, 68, 72, 298).
+// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 20, 22, 24, 28, 29–30, 34, 35, 37, 54) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 62, 68, 72, 298).
 
 export const questions: ReadonlyArray<{
   readonly category: number
   readonly question: string
-  readonly answer: ReadonlyArray<Block>
+  readonly answer: ReadonlyArray<AnyRichContentNode>
 }> = [
   {
     category: 1,

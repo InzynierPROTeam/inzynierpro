@@ -1,5 +1,5 @@
-import type { Block, TableCell } from '@inzpro/rich-content/rich-content'
 import {
+  type AnyRichContentNode,
   boldMark,
   italicMark,
   subscriptMark,
@@ -7,6 +7,8 @@ import {
   type Text,
 } from '@inzpro/rich-content/rich-content'
 import { Predicate } from 'effect'
+
+type CellType = 'tableCell' | 'tableHeader'
 
 export const plain = (text: string): Text => ({ type: 'text', text })
 
@@ -18,12 +20,12 @@ export const italic = (text: string): Text => ({
   marks: [{ type: italicMark }],
 })
 
-export const paragraph = (...content: ReadonlyArray<Text>): Block => ({
+export const paragraph = (...content: ReadonlyArray<Text>): AnyRichContentNode => ({
   type: 'paragraph',
   content,
 })
 
-export const heading = (value: string): Block => ({
+export const heading = (value: string): AnyRichContentNode => ({
   type: 'heading',
   attrs: { level: 3 },
   content: [plain(value)],
@@ -32,17 +34,17 @@ export const heading = (value: string): Block => ({
 export const listItems = (items: ReadonlyArray<ReadonlyArray<Text>>) =>
   items.map(item => ({ type: 'listItem' as const, content: [paragraph(...item)] }))
 
-export const bulletList = (...items: ReadonlyArray<ReadonlyArray<Text>>): Block => ({
+export const bulletList = (...items: ReadonlyArray<ReadonlyArray<Text>>): AnyRichContentNode => ({
   type: 'bulletList',
   content: listItems(items),
 })
 
-export const orderedList = (...items: ReadonlyArray<ReadonlyArray<Text>>): Block => ({
+export const orderedList = (...items: ReadonlyArray<ReadonlyArray<Text>>): AnyRichContentNode => ({
   type: 'orderedList',
   content: listItems(items),
 })
 
-export const cell = (type: TableCell['type'], value: string): TableCell => ({
+export const cell = (type: CellType, value: string): AnyRichContentNode => ({
   type,
   content: [paragraph(plain(value))],
 })
@@ -50,7 +52,7 @@ export const cell = (type: TableCell['type'], value: string): TableCell => ({
 export const table = (
   header: ReadonlyArray<string>,
   ...rows: ReadonlyArray<ReadonlyArray<string>>
-): Block => ({
+): AnyRichContentNode => ({
   type: 'table',
   content: [
     { type: 'tableRow', content: header.map(value => cell('tableHeader', value)) },
@@ -77,14 +79,18 @@ type InlinePart = string | Text
 
 const inlineText = (part: InlinePart): Text => (Predicate.isString(part) ? plain(part) : part)
 
-export const p = (...parts: ReadonlyArray<InlinePart>): Block => paragraph(...parts.map(inlineText))
+export const p = (...parts: ReadonlyArray<InlinePart>): AnyRichContentNode =>
+  paragraph(...parts.map(inlineText))
 
 type CellSpan = { readonly colspan?: number; readonly rowspan?: number }
 
 const spannedCell =
-  (type: TableCell['type']) =>
-  (content: ReadonlyArray<InlinePart>, { colspan = 1, rowspan = 1 }: CellSpan = {}): TableCell => {
-    const cell: TableCell = { type, content: [p(...content)] }
+  (type: CellType) =>
+  (
+    content: ReadonlyArray<InlinePart>,
+    { colspan = 1, rowspan = 1 }: CellSpan = {},
+  ): AnyRichContentNode => {
+    const cell = { type, content: [p(...content)] }
 
     return colspan > 1 || rowspan > 1 ? { ...cell, attrs: { colspan, rowspan } } : cell
   }
@@ -93,7 +99,9 @@ export const th = spannedCell('tableHeader')
 
 export const td = spannedCell('tableCell')
 
-export const tableOf = (...rows: ReadonlyArray<ReadonlyArray<TableCell>>): Block => ({
+export const tableOf = (
+  ...rows: ReadonlyArray<ReadonlyArray<AnyRichContentNode>>
+): AnyRichContentNode => ({
   type: 'table',
   content: rows.map(content => ({ type: 'tableRow' as const, content })),
 })

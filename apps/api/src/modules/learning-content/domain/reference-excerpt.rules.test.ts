@@ -3,8 +3,8 @@ import {
   type DocumentSectionStatus,
   repealedSection,
 } from '@inzpro/domain/modules/learning-content/document-section-status'
-import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
-import { Option } from 'effect'
+import { paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
+import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
 import type { ReferenceExcerpt } from './question-reference.model.js'
@@ -156,7 +156,7 @@ test('repealed units are shown among siblings without counting towards their len
 })
 
 test('an enumeration with a table is omitted however short its text', () => {
-  const table: RichContent = {
+  const table = Schema.decodeUnknownSync(RichContent)({
     version: 1,
     doc: {
       type: 'doc',
@@ -172,7 +172,7 @@ test('an enumeration with a table is omitted however short its text', () => {
         },
       ],
     },
-  }
+  })
 
   expect(
     outline(

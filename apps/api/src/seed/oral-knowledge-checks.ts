@@ -4,7 +4,7 @@ import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './catalogue-id.js'
-import { plain } from './rich-text.js'
+import { paragraph, plain } from './rich-text.js'
 
 type SeedKnowledgeCheck = {
   readonly questionNumber: number
@@ -92,7 +92,7 @@ const knowledgeChecks: ReadonlyArray<SeedKnowledgeCheck> = [
 const explanationJson = (text: string) =>
   Schema.decodeEffect(RichContent)({
     version: richContentVersion,
-    doc: { type: 'doc', content: [{ type: 'paragraph', content: [plain(text)] }] },
+    doc: { type: 'doc', content: [paragraph(plain(text))] },
   }).pipe(Effect.map(content => JSON.stringify(content)))
 
 export const seedOralKnowledgeChecks = Effect.fn('seedOralKnowledgeChecks')(function* () {

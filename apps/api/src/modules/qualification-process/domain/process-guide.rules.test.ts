@@ -6,6 +6,7 @@ import {
   ProcessStageId,
   writtenExamProcessStageCode,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
@@ -22,7 +23,7 @@ const stage = (index: number, code: string): ProcessStage => ({
   code: ProcessStageCode.make(code),
   name: code,
   phase: formalitiesProcessStagePhase,
-  description: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } },
+  description: paragraphs('Stage description'),
   sourceUrl: 'https://example.com/stage',
   checkedAt: day('2026-11-01'),
 })
