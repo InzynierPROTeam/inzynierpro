@@ -26,6 +26,7 @@ import { m } from '~admin/paraglide/messages.js'
 import type { DraftForm } from '../hooks/useDraftForm'
 import { uploadContentImage } from '../lib/upload-image'
 import { editorLabels } from '../utils/editor-labels'
+import { ReferenceFields } from './ReferenceFields'
 
 type DraftFieldsProps = {
   form: DraftForm
@@ -145,6 +146,10 @@ export const DraftFields: React.FC<DraftFieldsProps> = ({ form, assets, disabled
         </Field>
       )}
     </form.Field>
+    <ReferenceFields
+      form={form}
+      disabled={disabled}
+    />
   </>
 )
 
@@ -176,5 +181,9 @@ export const DraftFieldsSkeleton = () => (
       <Skeleton className="h-4 w-16" />
       <Skeleton className="h-16 w-full rounded-2xl" />
     </Field>
+    <FieldSet>
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-8 w-40 rounded-4xl" />
+    </FieldSet>
   </>
 )

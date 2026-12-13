@@ -2,6 +2,8 @@ import type {
   WrittenQuestionDetails,
   WrittenRevision,
 } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { contentPublishPermission, hasPermission } from '@inzpro/domain/common/permission'
+import { withdrawnQuestionState } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   getWrittenQuestionQueryOptions,
@@ -9,6 +11,7 @@ import {
 } from '@inzpro/queries/modules/content-catalogue/queries'
 import {
   SectionHeader,
+  SectionHeaderActions,
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
@@ -24,6 +27,7 @@ import { correctShare } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
 import { QuestionBoundary } from './QuestionBoundary'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
+import { WithdrawRevision } from './WithdrawRevision'
 
 export const PublishedSection = () => (
   <section
@@ -36,7 +40,11 @@ export const PublishedSection = () => (
   </section>
 )
 
-const publishedRevisionOf = ({ publishedRevisionId }: WrittenQuestionDetails) => publishedRevisionId
+const publishedRevisionOf = ({ publishedRevisionId, state }: WrittenQuestionDetails) =>
+  publishedRevisionId && {
+    revisionId: publishedRevisionId,
+    isWithdrawn: state === withdrawnQuestionState,
+  }
 
 const PublishedContent = () => {
   const { session } = staffRouteApi.useRouteContext()
@@ -51,7 +59,7 @@ const PublishedContent = () => {
       isDataEmpty={Predicate.isNull}
       noDataFallback={null}
     >
-      {revisionId => (
+      {({ revisionId, isWithdrawn }) => (
         <>
           <SectionHeader>
             <SectionHeaderContent>
@@ -59,6 +67,11 @@ const PublishedContent = () => {
                 {m['content.publishedRevision']()}
               </SectionHeaderTitle>
             </SectionHeaderContent>
+            {!isWithdrawn && hasPermission(session, contentPublishPermission) && (
+              <SectionHeaderActions>
+                <WithdrawRevision revisionId={revisionId} />
+              </SectionHeaderActions>
+            )}
           </SectionHeader>
           <SuspenseQueryWrapper fallback={<PublishedSkeleton />}>
             <PublishedRevision revisionId={revisionId} />

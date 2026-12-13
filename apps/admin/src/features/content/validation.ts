@@ -4,11 +4,19 @@ import {
   maximumQuestionAnswerLength,
   maximumQuestionBodyLength,
   maximumQuestionSearchLength,
+  maximumVerificationReasoningLength,
+  maximumWithdrawalReasonLength,
   OpenWorkItemFilter,
   QuestionSortColumn,
   QuestionStateFilter,
   writtenAnswerCount,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  hasDistinctReferences,
+  maximumQuestionReferences,
+  QuestionReferenceKind,
+} from '@inzpro/domain/modules/learning-content/question-reference'
+import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -50,6 +58,46 @@ const requiredText = (maximumLength: number, message: string) =>
 
 const pathIds = () => Schema.mutable(Schema.Array(QualificationPathId))
 
+const documentId = () =>
+  Schema.String.check(
+    Schema.makeFilter(Schema.is(ReferenceDocumentId), {
+      message: m['content.documentRequired'](),
+    }),
+  )
+
+const referenceFields = () => ({
+  key: Schema.String,
+  documentId: documentId(),
+  address: Schema.String,
+  page: Schema.String.check(
+    Schema.isPattern(/^([1-9][0-9]{0,5})?$/, { message: m['content.pageInvalid']() }),
+  ),
+  kind: QuestionReferenceKind,
+  isCritical: Schema.Boolean,
+})
+
+const references = () =>
+  Schema.mutable(Schema.Array(Schema.Struct(referenceFields()))).check(
+    Schema.isMaxLength(maximumQuestionReferences),
+    Schema.makeFilter(
+      (
+        values: ReadonlyArray<{
+          readonly documentId: string
+          readonly address: string
+          readonly page: string
+        }>,
+      ) =>
+        hasDistinctReferences(
+          values.map(value => ({
+            documentId: value.documentId,
+            address: value.address || null,
+            page: value.page ? Number(value.page) : null,
+          })),
+        ),
+      { message: m['content.referencesDistinct']() },
+    ),
+  )
+
 const draftFields = () => ({
   pathIds: Schema.UndefinedOr(pathIds()),
   body: requiredText(maximumQuestionBodyLength, m['content.bodyRequired']()),
@@ -64,20 +112,39 @@ const draftFields = () => ({
   ),
   correctAnswerIndex: Schema.Int,
   explanation: RichContent,
+  references: references(),
 })
 
 export const pathsForm = () => Schema.Struct({ pathIds: pathIds() })
 
 export const draftForm = () => Schema.Struct({ documentId: Schema.String, ...draftFields() })
 
-export const newQuestionForm = () =>
+export const newQuestionForm = () => Schema.Struct({ ...draftFields(), documentId: documentId() })
+
+export const publicationForm = (isFirstPublication: boolean) =>
   Schema.Struct({
-    documentId: Schema.String.check(
-      Schema.makeFilter(Schema.is(ReferenceDocumentId), {
-        message: m['content.documentRequired'](),
-      }),
-    ),
-    ...draftFields(),
+    changeKind: isFirstPublication
+      ? Schema.String
+      : Schema.String.check(
+          Schema.makeFilter(Schema.is(RevisionChangeKind), {
+            message: m['content.changeKindRequired'](),
+          }),
+        ),
   })
+
+export const withdrawalForm = () =>
+  Schema.Struct({
+    reason: requiredText(maximumWithdrawalReasonLength, m['content.withdrawReasonRequired']()),
+  })
+
+export const verificationForm = (essentialReferenceCount: number) => {
+  const reasoning = () =>
+    requiredText(maximumVerificationReasoningLength, m['content.reasoningRequired']())
+
+  return Schema.Struct({
+    expertReasoning: essentialReferenceCount === 0 ? reasoning() : Schema.String,
+    reasonings: Schema.mutable(Schema.Array(reasoning())),
+  })
+}
 
 export type DraftValues = ReturnType<typeof draftForm>['Type']

@@ -6,9 +6,12 @@ import { CircleCheck } from 'lucide-react'
 import { cx } from 'tailwind-variants'
 import { m } from '~admin/paraglide/messages.js'
 
+import { ReferenceList } from './ReferenceList'
+import { VerificationStatus } from './VerificationStatus'
+
 type RevisionContentProps = {
   revision: WrittenRevision
-  changed?: { body: boolean; answers: boolean; explanation: boolean }
+  changed?: { body: boolean; answers: boolean; explanation: boolean; references: boolean }
 }
 
 export const RevisionContent: React.FC<RevisionContentProps> = ({ revision, changed }) => (
@@ -61,6 +64,15 @@ export const RevisionContent: React.FC<RevisionContentProps> = ({ revision, chan
         assets={revision.explanation.assets}
       />
     </RevisionPart>
+    {(revision.references.length > 0 || changed?.references) && (
+      <RevisionPart
+        title={m['content.references']()}
+        changed={changed?.references}
+      >
+        <ReferenceList references={revision.references} />
+      </RevisionPart>
+    )}
+    {revision.verification && <VerificationStatus verification={revision.verification} />}
   </div>
 )
 

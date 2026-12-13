@@ -27,7 +27,7 @@ import { questionsRequest } from '../utils/requests'
 import { questionsRouteApi } from '../utils/routes'
 import type { WrittenQuestionsSearch } from '../validation'
 import { QuestionsSearchInput } from './QuestionsSearchInput'
-import { QuestionStateBadges } from './QuestionStateBadges'
+import { DraftStateBadge, QuestionStateBadges } from './QuestionStateBadges'
 
 const hideableColumns = ['document', 'state', 'pathCount', 'openWorkItemCount', 'updatedAt']
 
@@ -56,10 +56,9 @@ const questionColumns = () =>
       header: m['content.state'](),
       enableSorting: false,
       cell: ({ row }) => (
-        <QuestionStateBadges
-          state={row.original.state}
-          hasDraft={row.original.hasDraft}
-        />
+        <QuestionStateBadges state={row.original.state}>
+          <DraftStateBadge draftState={row.original.draftState} />
+        </QuestionStateBadges>
       ),
     }),
     helper.accessor('pathCount', {

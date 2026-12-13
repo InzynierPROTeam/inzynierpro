@@ -1,10 +1,13 @@
+import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import {
   type QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import {
+  getCatalogueDocumentFragmentQueryOptions,
   getWrittenQuestionQueryOptions,
   getWrittenRevisionQueryOptions,
+  listContentDocumentsQueryOptions,
   listQuestionPathChangesQueryOptions,
   listQuestionWorkItemsQueryOptions,
   listWrittenRevisionsQueryOptions,
@@ -21,6 +24,7 @@ import {
 } from '~admin/features/content/utils/requests'
 import { WrittenQuestionSearch } from '~admin/features/content/validation'
 import { apiHttpClient } from '~admin/lib/api-client'
+import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 import { m } from '~admin/paraglide/messages.js'
 
 export const Route = createFileRoute(
@@ -34,20 +38,57 @@ export const Route = createFileRoute(
   loader: ({ context: { queryClient, session }, params: { questionId }, deps }) => {
     const userId = session.user.id
 
+    const revisionOptions = (revisionId: QuestionRevisionId) =>
+      getWrittenRevisionQueryOptions(apiHttpClient, userId, {
+        params: { questionId, revisionId },
+      })
+
     const prefetchRevision = (revisionId: QuestionRevisionId | null | undefined) => {
       if (revisionId) {
-        const request = { params: { questionId, revisionId } }
-
-        void queryClient
-          .query(getWrittenRevisionQueryOptions(apiHttpClient, userId, request))
-          .catch(constVoid)
+        void queryClient.query(revisionOptions(revisionId)).catch(constVoid)
       }
     }
+
+    const prefetchDraftEditor = (revisionId: QuestionRevisionId) =>
+      void queryClient
+        .query(revisionOptions(revisionId))
+        .then(revision => {
+          if (!hasPermission(session, contentEditPermission)) {
+            return
+          }
+
+          for (const { document, address } of revision.references) {
+            if (address !== null) {
+              void queryClient
+                .query(
+                  getCatalogueDocumentFragmentQueryOptions(apiHttpClient, userId, {
+                    params: { documentId: document.id },
+                    query: { address },
+                  }),
+                )
+                .catch(constVoid)
+            }
+
+            void queryClient
+              .query(
+                listContentDocumentsQueryOptions(
+                  apiHttpClient,
+                  userId,
+                  selectedChoiceRequest(document.id),
+                ),
+              )
+              .catch(constVoid)
+          }
+        })
+        .catch(constVoid)
 
     void queryClient
       .query(getWrittenQuestionQueryOptions(apiHttpClient, userId, { params: { questionId } }))
       .then(question => {
-        prefetchRevision(question.draft?.revisionId)
+        if (question.draft) {
+          prefetchDraftEditor(question.draft.revisionId)
+        }
+
         prefetchRevision(question.publishedRevisionId)
       })
       .catch(constVoid)

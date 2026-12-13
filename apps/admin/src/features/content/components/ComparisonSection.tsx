@@ -26,6 +26,7 @@ import { questionRouteApi } from '../utils/routes'
 import { QuestionBoundary } from './QuestionBoundary'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
 import { RevisionOptions } from './RevisionOptions'
+import { SideBySide } from './SideBySide'
 
 export const ComparisonSection = () => (
   <section
@@ -154,17 +155,15 @@ const ComparedRevisions = () => {
           isDataEmpty={() => false}
         >
           {second => (
-            <div className="flex min-w-0 flex-col gap-6 md:flex-row">
-              <div className="min-w-0 md:flex-1">
-                <RevisionContent revision={first} />
-              </div>
-              <div className="min-w-0 border-t pt-6 md:flex-1 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+            <SideBySide
+              first={<RevisionContent revision={first} />}
+              second={
                 <RevisionContent
                   revision={second}
                   changed={revisionDifferences(first, second)}
                 />
-              </div>
-            </div>
+              }
+            />
           )}
         </SuspenseQuery>
       )}
@@ -173,12 +172,8 @@ const ComparedRevisions = () => {
 }
 
 const ComparisonSkeleton = () => (
-  <div className="flex min-w-0 flex-col gap-6 md:flex-row">
-    <div className="min-w-0 md:flex-1">
-      <RevisionContentSkeleton />
-    </div>
-    <div className="min-w-0 border-t pt-6 md:flex-1 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-      <RevisionContentSkeleton />
-    </div>
-  </div>
+  <SideBySide
+    first={<RevisionContentSkeleton />}
+    second={<RevisionContentSkeleton />}
+  />
 )
