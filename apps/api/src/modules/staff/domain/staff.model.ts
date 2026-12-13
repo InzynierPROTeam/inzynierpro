@@ -1,7 +1,10 @@
 import type { Email } from '@inzpro/domain/common/email'
+import type { Uuid } from '@inzpro/domain/common/id'
 import { type Permission } from '@inzpro/domain/common/permission'
 import { type UserRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   type AccessChangeKind,
   type accountActor,
@@ -11,6 +14,16 @@ import {
   type StaffAccessChangeId,
   type StaffAccessItem,
 } from '@inzpro/domain/modules/staff/staff-access-change'
+import type {
+  StaffActivityId,
+  StaffOperation,
+  teamOperations,
+  bootstrapStaffOperation,
+  workOperations,
+  questionOperations,
+  assetOperations,
+} from '@inzpro/domain/modules/staff/staff-activity'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Data, type DateTime, type Option } from 'effect'
 
 export type AccessActor = Data.TaggedEnum<{
@@ -35,7 +48,7 @@ export type TeamMember = {
   readonly permissions: ReadonlyArray<Permission>
 }
 
-export type AccessHistoryActor =
+export type StaffActivityActor =
   | {
       readonly kind: typeof accountActor
       readonly userId: UserId
@@ -43,11 +56,41 @@ export type AccessHistoryActor =
       readonly email: Email
     }
   | { readonly kind: typeof bootstrapActor }
-  | { readonly kind: typeof seedActor }
   | { readonly kind: typeof deletedActor }
+
+export type AccessHistoryActor = StaffActivityActor | { readonly kind: typeof seedActor }
 
 export type AccessHistoryEntry = AccessChange & {
   readonly id: StaffAccessChangeId
   readonly actor: AccessHistoryActor
   readonly changedAt: DateTime.Utc
+}
+
+export type StaffActivity =
+  | { readonly operation: typeof bootstrapStaffOperation; readonly targetId: UserId }
+  | ({ readonly actorId: UserId } & (
+      | {
+          readonly operation: Exclude<
+            (typeof teamOperations)[number],
+            typeof bootstrapStaffOperation
+          >
+          readonly targetId: UserId
+        }
+      | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
+      | {
+          readonly operation: (typeof questionOperations)[number]
+          readonly resourceId: WrittenQuestionId
+        }
+      | {
+          readonly operation: (typeof assetOperations)[number]
+          readonly resourceId: ContentAssetId
+        }
+    ))
+
+export type StaffActivityEntry = {
+  readonly id: StaffActivityId
+  readonly actor: StaffActivityActor
+  readonly operation: StaffOperation
+  readonly targetId: Option.Option<Uuid>
+  readonly occurredAt: DateTime.Utc
 }

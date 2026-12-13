@@ -2,6 +2,7 @@ import type { Email } from '@inzpro/domain/common/email'
 import { type UserAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import { isAdmin, isTeamRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { addTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
@@ -44,6 +45,11 @@ export const addTeamMember = Effect.fn('Staff.addTeamMember')(function* (
       }
 
       yield* saveStaffAccess(account.value, access, AccessActor.Account({ userId: actorId }))
+      yield* staffRepository.recordActivity({
+        actorId,
+        operation: addTeamMemberOperation,
+        targetId: account.value,
+      })
 
       return yield* requireTeamMember(account.value)
     }),

@@ -9,6 +9,7 @@ import {
   type StaffAccessSave,
   StaffRepository,
 } from '~api/modules/staff/application/staff.repository.js'
+import type { StaffActivity } from '~api/modules/staff/domain/staff.model.js'
 
 type InMemoryAccount = {
   readonly userId: UserId
@@ -18,6 +19,7 @@ type InMemoryAccount = {
 
 export const inMemoryStaff = (accounts: ReadonlyArray<InMemoryAccount>) => {
   const access = new Map(accounts.map(account => [account.userId, account.access ?? noTeamAccess]))
+  const activities: Array<StaffActivity> = []
   const saves: Array<StaffAccessSave> = []
   const accessOf = (userId: UserId) => access.get(userId) ?? noTeamAccess
   const admins = () => [...access].flatMap(([userId, held]) => (isAdmin(held) ? [userId] : []))
@@ -25,6 +27,7 @@ export const inMemoryStaff = (accounts: ReadonlyArray<InMemoryAccount>) => {
   return {
     accessOf,
     saves,
+    activities,
     layer: Layer.mergeAll(
       Layer.succeed(Transaction, { run: operation => operation }),
       Layer.succeed(StaffReader, {
@@ -38,6 +41,7 @@ export const inMemoryStaff = (accounts: ReadonlyArray<InMemoryAccount>) => {
       }),
       Layer.succeed(StaffRepository, {
         lockStaffManagement: Effect.void,
+        recordActivity: entry => Effect.sync(() => void activities.push(entry)),
         saveAccess: save =>
           Effect.sync(() => {
             saves.push(save)

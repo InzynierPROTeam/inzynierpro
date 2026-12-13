@@ -8,11 +8,12 @@ import {
   tooLargeRejection,
   unsupportedTypeRejection,
 } from '@inzpro/domain/modules/learning-content/content-asset'
+import { confirmContentUploadOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 
-import type { ImageAsset } from '../domain/content-upload.model.js'
 import {
   contentAssetKey,
   isConfirmable,
@@ -53,6 +54,7 @@ const readStagedImage = Effect.fn('LearningContent.readStagedImage')(function* (
 })
 
 const recordStagedImage = Effect.fn('LearningContent.recordStagedImage')(function* (
+  userId: UserId,
   assetId: ContentAssetId,
 ) {
   const contentAssetReader = yield* ContentAssetReader
@@ -61,6 +63,25 @@ const recordStagedImage = Effect.fn('LearningContent.recordStagedImage')(functio
   const learningContentRepository = yield* LearningContentRepository
   const fileStorage = yield* FileStorage
   const transaction = yield* Transaction
+  const staffRepository = yield* StaffRepository
+
+  const recordConfirmation = Effect.gen(function* () {
+    yield* staffRepository.lockStaffManagement
+    yield* requirePermission(userId, contentEditPermission)
+    yield* staffRepository.recordActivity({
+      actorId: userId,
+      operation: confirmContentUploadOperation,
+      resourceId: assetId,
+    })
+  })
+
+  const existing = yield* contentAssetReader.image(assetId)
+
+  if (Option.isSome(existing)) {
+    yield* transaction.run(recordConfirmation)
+
+    return existing.value
+  }
 
   const upload = yield* contentUploadReader.find(assetId)
 
@@ -73,6 +94,7 @@ const recordStagedImage = Effect.fn('LearningContent.recordStagedImage')(functio
 
   return yield* transaction.run(
     Effect.gen(function* () {
+      yield* recordConfirmation
       yield* contentUploadRepository.lock(assetId)
 
       const recorded = yield* contentAssetReader.image(assetId)
@@ -95,16 +117,10 @@ export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpl
 ) {
   yield* requirePermission(userId, contentEditPermission)
 
-  const contentAssetReader = yield* ContentAssetReader
   const fileStorage = yield* FileStorage
 
-  const recorded = yield* contentAssetReader.image(assetId)
-
-  const asset: ImageAsset = Option.isSome(recorded)
-    ? recorded.value
-    : yield* recordStagedImage(assetId)
-
   const url = yield* fileStorage.signedGetUrl(contentAssetKey(assetId), contentAssetAddressLifetime)
+  const asset = yield* recordStagedImage(userId, assetId)
 
   return { ...asset, url }
 })

@@ -4,6 +4,7 @@ import {
   expertVerification,
   sourceVerification,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import { verifyWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 
 import {
@@ -25,6 +26,8 @@ export const verifyWrittenDraft = Effect.fn('LearningContent.verifyWrittenDraft'
     changeContent(
       userId,
       contentVerifyPermission,
+      verifyWrittenDraftOperation,
+      () => target.questionId,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 

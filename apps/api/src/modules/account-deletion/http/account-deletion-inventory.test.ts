@@ -46,6 +46,7 @@ const anonymizedTables = [
   'question_revisions',
   'recalled_question_sets',
   'staff_access_changes',
+  'staff_activity',
   'work_items',
   'work_events',
   'work_redactions',

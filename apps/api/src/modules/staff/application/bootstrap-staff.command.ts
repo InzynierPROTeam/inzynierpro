@@ -1,5 +1,6 @@
 import type { Email } from '@inzpro/domain/common/email'
 import { adminRole } from '@inzpro/domain/common/role'
+import { bootstrapStaffOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
@@ -33,6 +34,11 @@ export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email
         { role: adminRole, permissions: [] },
         AccessActor.Bootstrap(),
       )
+
+      yield* staffRepository.recordActivity({
+        operation: bootstrapStaffOperation,
+        targetId: account.value,
+      })
 
       return { userId: account.value }
     }),

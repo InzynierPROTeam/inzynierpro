@@ -1,6 +1,20 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import {
+  type workOperations,
+  assignWorkOperation,
+  prioritizeWorkOperation,
+  noteWorkOperation,
+  changeWorkStatusOperation,
+  createTaskOperation,
+  mergeWorkOperation,
+  moveSourceOperation,
+  detachSourceOperation,
+  assessRecallOperation,
+  redactFieldOperation,
+  restoreFieldOperation,
+} from '@inzpro/domain/modules/staff/staff-activity'
 import type { EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId, WorkPriority } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
@@ -40,6 +54,7 @@ const lock = Effect.fn('WorkItems.lock')(function* (id: WorkItemId) {
 const edit = <E, R>(
   actor: UserId,
   id: WorkItemId,
+  activity: (typeof workOperations)[number],
   operation: (
     workRepository: typeof WorkRepository.Service,
     item: LockedItem,
@@ -52,6 +67,9 @@ const edit = <E, R>(
         yield* WorkRepository.use(repo => repo.lockIdentities(id))
         const item = yield* lock(id)
         yield* operation(yield* WorkRepository, item)
+        yield* StaffRepository.use(repo =>
+          repo.recordActivity({ actorId: actor, operation: activity, resourceId: id }),
+        )
 
         return { id }
       }),
@@ -60,7 +78,7 @@ const edit = <E, R>(
 
 export const assignWork = Effect.fn('WorkItems.assignWork')(
   (actor: UserId, id: WorkItemId, assigneeId: Option.Option<UserId>) =>
-    edit(actor, id, workRepository =>
+    edit(actor, id, assignWorkOperation, workRepository =>
       Effect.gen(function* () {
         if (
           Option.isSome(assigneeId) &&
@@ -80,7 +98,7 @@ export const assignWork = Effect.fn('WorkItems.assignWork')(
 
 export const prioritizeWork = Effect.fn('WorkItems.prioritizeWork')(
   (actor: UserId, id: WorkItemId, { priority }: { priority: WorkPriority }) =>
-    edit(actor, id, workRepository =>
+    edit(actor, id, prioritizeWorkOperation, workRepository =>
       Effect.gen(function* () {
         yield* workRepository.prioritize(id, priority)
         yield* workRepository.record(actor, id, { kind: 'priority', value: priority })
@@ -90,7 +108,7 @@ export const prioritizeWork = Effect.fn('WorkItems.prioritizeWork')(
 
 export const noteWork = Effect.fn('WorkItems.noteWork')(
   (actor: UserId, id: WorkItemId, { note }: { note: string }) =>
-    edit(actor, id, workRepository =>
+    edit(actor, id, noteWorkOperation, workRepository =>
       workRepository.record(actor, id, { kind: 'note', value: note }),
     ),
 )
@@ -110,7 +128,7 @@ const submissionStatus = {
 
 export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
   (actor: UserId, id: WorkItemId, { status, reply, overrides }: Transition) =>
-    edit(actor, id, (workRepository, item) =>
+    edit(actor, id, changeWorkStatusOperation, (workRepository, item) =>
       Effect.gen(function* () {
         const closed = item.status === 'done' || item.status === 'dismissed'
         const closing = status === 'done' || status === 'dismissed'
@@ -173,6 +191,9 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
         }
 
         yield* workRepository.record(actor, id, { kind: 'status', value: 'open' })
+        yield* StaffRepository.use(repo =>
+          repo.recordActivity({ actorId: actor, operation: createTaskOperation, resourceId: id }),
+        )
 
         return { id }
       }),
@@ -260,7 +281,9 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
 
 export const mergeWork = Effect.fn('WorkItems.mergeWork')(
   (actor: UserId, id: WorkItemId, { targetId }: { targetId: WorkItemId }) =>
-    edit(actor, id, (_, item) => transfer(actor, item, targetId, Option.none())),
+    edit(actor, id, mergeWorkOperation, (_, item) =>
+      transfer(actor, item, targetId, Option.none()),
+    ),
 )
 
 export const moveSource = Effect.fn('WorkItems.moveSource')(
@@ -268,12 +291,15 @@ export const moveSource = Effect.fn('WorkItems.moveSource')(
     actor: UserId,
     id: WorkItemId,
     { targetId, sourceId }: { targetId: WorkItemId; sourceId: Uuid },
-  ) => edit(actor, id, (_, item) => transfer(actor, item, targetId, Option.some(sourceId))),
+  ) =>
+    edit(actor, id, moveSourceOperation, (_, item) =>
+      transfer(actor, item, targetId, Option.some(sourceId)),
+    ),
 )
 
 export const detachSource = Effect.fn('WorkItems.detachSource')(
   (actor: UserId, id: WorkItemId, { sourceId, reply }: { sourceId: Uuid; reply: EditorReply }) =>
-    edit(actor, id, (workRepository, item) =>
+    edit(actor, id, detachSourceOperation, (workRepository, item) =>
       Effect.gen(function* () {
         const source = item.sources.find(s => s.id === sourceId)
 
@@ -290,7 +316,7 @@ export const detachSource = Effect.fn('WorkItems.detachSource')(
 
 export const assessRecall = Effect.fn('WorkItems.assessRecall')(
   (actor: UserId, id: WorkItemId, evaluation: Evaluation) =>
-    edit(actor, id, (workRepository, item) =>
+    edit(actor, id, assessRecallOperation, (workRepository, item) =>
       Effect.gen(function* () {
         const { sourceId, position, assessment, questionId } = evaluation
 
@@ -317,7 +343,7 @@ const retention = Duration.days(30)
 
 export const redactField = Effect.fn('WorkItems.redactField')(
   (actor: UserId, id: WorkItemId, input: Field) =>
-    edit(actor, id, (workRepository, item) =>
+    edit(actor, id, redactFieldOperation, (workRepository, item) =>
       Effect.gen(function* () {
         const source = item.sources.find(s => s.id === input.sourceId)
 
@@ -352,7 +378,7 @@ export const redactField = Effect.fn('WorkItems.redactField')(
 
 export const restoreField = Effect.fn('WorkItems.restoreField')(
   (actor: UserId, id: WorkItemId, { redactionId }: { redactionId: Uuid }) =>
-    edit(actor, id, workRepository =>
+    edit(actor, id, restoreFieldOperation, workRepository =>
       Effect.gen(function* () {
         const now = yield* DateTime.now
         const result = yield* RedactionRepository.use(store => store.restore(id, redactionId, now))

@@ -10,8 +10,13 @@ import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastruc
 import { ContentUploadReaderLive } from '~api/modules/learning-content/infrastructure/content-upload.reader.postgres.js'
 import { ContentUploadRepositoryLive } from '~api/modules/learning-content/infrastructure/content-upload.repository.postgres.js'
 import { LearningContentRepositoryLive } from '~api/modules/learning-content/infrastructure/learning-content.repository.postgres.js'
-import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
+import {
+  failStaffWrite,
+  failStaffRead,
+  staffPermissionRequired,
+} from '~api/modules/staff/http/errors.js'
 import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
+import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 
 import {
   contentUploadNotFound,
@@ -32,6 +37,8 @@ export const ContentAssetsLive = HttpApiBuilder.group(Api, 'ContentAssets', hand
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
           LearningContentWriteError: failContentUploadWrite,
           FileStorageError: failContentUploadStorage,
         }),
@@ -44,6 +51,7 @@ export const ContentAssetsLive = HttpApiBuilder.group(Api, 'ContentAssets', hand
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
           ContentUploadMissing: () => contentUploadNotFound,
           ContentUploadRejected: ({ reason }) => contentUploadRejected(reason),
           LearningContentReadError: failContentUploadRead,
@@ -61,5 +69,6 @@ export const ContentAssetsRequestServices = Layer.mergeAll(
   ContentUploadRepositoryLive,
   LearningContentRepositoryLive,
   StaffReaderLive,
+  StaffRepositoryLive,
   TransactionLive,
 )

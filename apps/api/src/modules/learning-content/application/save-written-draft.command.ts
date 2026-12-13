@@ -1,5 +1,6 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { saveWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
 import type { WrittenDraftContent, WrittenDraftRef } from '../domain/written-draft.model.js'
@@ -17,6 +18,8 @@ export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
     changeContent(
       userId,
       contentEditPermission,
+      saveWrittenDraftOperation,
+      () => target.questionId,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 
