@@ -23,7 +23,7 @@ The ports differ from local development, so the suite runs beside `pnpm dev`. Af
 ## Writing tests
 
 - Add platform specs under `src/platform/<area>/`. The current areas are `account`, `written`, `oral`, `mock-exams`, `sources`, `chamber`, `submissions`, `motivation`, and `path`. Playwright runs them in the `platform` project.
-- Add admin specs under `src/admin/<area>/`; they run in the `admin` project. The current areas are `access` and `team`.
+- Add admin specs under `src/admin/<area>/`; they run in the `admin` project. The current areas are `access`, `content`, `team` and `work`.
 - Add application fixtures under `src/fixtures/platform/` or `src/fixtures/admin/`, and application-independent fixture code under `src/fixtures/shared/`.
 - In admin specs, `createStaffAccount(role, ...permissions)` signs an account in and gives it that role and those permissions, and `shareSession(page, jar, adminUrl)` opens the panel with that session.
 - Place reusable helpers (for example, outbox reads, live-region locators and poster downloads) in `src/support/`. Specs import fixtures and helpers without importing other specs.

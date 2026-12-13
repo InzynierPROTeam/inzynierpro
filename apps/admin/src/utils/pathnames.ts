@@ -10,6 +10,18 @@ export const translatedPathnames = {
   '/sign-in': { pl: '/logowanie', en: '/en/sign-in' },
   '/verify-code': { pl: '/zweryfikuj-kod', en: '/en/verify-code' },
   '/no-access': { pl: '/brak-dostepu', en: '/en/no-access' },
+  '/content/written-questions': {
+    pl: '/tresci/pytania-pisemne',
+    en: '/en/content/written-questions',
+  },
+  '/content/written-questions/add': {
+    pl: '/tresci/pytania-pisemne/dodaj',
+    en: '/en/content/written-questions/add',
+  },
+  '/content/written-questions/$questionId': {
+    pl: '/tresci/pytania-pisemne/$questionId',
+    en: '/en/content/written-questions/$questionId',
+  },
   '/work': { pl: '/zgloszenia', en: '/en/work' },
   '/work/add': { pl: '/zgloszenia/dodaj', en: '/en/work/add' },
   '/work/$id': { pl: '/zgloszenia/$id', en: '/en/work/$id' },
