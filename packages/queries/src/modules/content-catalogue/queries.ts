@@ -15,6 +15,12 @@ import {
   type ListContentDocumentsRequest,
   listContentPaths,
   type ListContentPathsRequest,
+  getCatalogueDocumentFragment,
+  type GetCatalogueDocumentFragmentRequest,
+  getCatalogueDocumentPdf,
+  type GetCatalogueDocumentPdfRequest,
+  getCatalogueDocumentSections,
+  type GetCatalogueDocumentSectionsRequest,
 } from '@inzpro/api-client/modules/content-catalogue'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { HttpClient } from 'effect/http'
@@ -107,5 +113,38 @@ export const listContentPathsQueryOptions = (
   effectQueryOptions(
     contentCatalogueKeys.listContentPaths(userId, req),
     listContentPaths(req),
+    httpClient,
+  )
+
+export const getCatalogueDocumentFragmentQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetCatalogueDocumentFragmentRequest,
+) =>
+  effectQueryOptions(
+    contentCatalogueKeys.getCatalogueDocumentFragment(userId, req),
+    getCatalogueDocumentFragment(req),
+    httpClient,
+  )
+
+export const getCatalogueDocumentSectionsQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetCatalogueDocumentSectionsRequest,
+) =>
+  effectQueryOptions(
+    contentCatalogueKeys.getCatalogueDocumentSections(userId, req),
+    getCatalogueDocumentSections(req),
+    httpClient,
+  )
+
+export const getCatalogueDocumentPdfQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetCatalogueDocumentPdfRequest,
+) =>
+  effectQueryOptions(
+    contentCatalogueKeys.getCatalogueDocumentPdf(userId, req),
+    getCatalogueDocumentPdf(req),
     httpClient,
   )

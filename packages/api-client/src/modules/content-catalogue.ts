@@ -7,6 +7,9 @@ import type {
   ListQuestionWorkItemsEndpoint,
   ListContentDocumentsEndpoint,
   ListContentPathsEndpoint,
+  GetCatalogueDocumentFragmentEndpoint,
+  GetCatalogueDocumentSectionsEndpoint,
+  GetCatalogueDocumentPdfEndpoint,
 } from '@inzpro/api-contracts/modules/content-catalogue/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
@@ -87,3 +90,44 @@ export type ListContentPathsRequest = InferEndpointRequest<typeof ListContentPat
 export type ListContentPathsRes = Effect.Success<ReturnType<typeof listContentPaths>>
 
 export type ListContentPathsError = Effect.Error<ReturnType<typeof listContentPaths>>
+
+export const getCatalogueDocumentFragment = (req: GetCatalogueDocumentFragmentRequest) =>
+  apiAction(api => api.ContentCatalogue.GetCatalogueDocumentFragment(req))
+
+export type GetCatalogueDocumentFragmentRequest = InferEndpointRequest<
+  typeof GetCatalogueDocumentFragmentEndpoint
+>
+
+export type GetCatalogueDocumentFragmentRes = Effect.Success<
+  ReturnType<typeof getCatalogueDocumentFragment>
+>
+
+export type GetCatalogueDocumentFragmentError = Effect.Error<
+  ReturnType<typeof getCatalogueDocumentFragment>
+>
+
+export const getCatalogueDocumentSections = (req: GetCatalogueDocumentSectionsRequest) =>
+  apiAction(api => api.ContentCatalogue.GetCatalogueDocumentSections(req))
+
+export type GetCatalogueDocumentSectionsRequest = InferEndpointRequest<
+  typeof GetCatalogueDocumentSectionsEndpoint
+>
+
+export type GetCatalogueDocumentSectionsRes = Effect.Success<
+  ReturnType<typeof getCatalogueDocumentSections>
+>
+
+export type GetCatalogueDocumentSectionsError = Effect.Error<
+  ReturnType<typeof getCatalogueDocumentSections>
+>
+
+export const getCatalogueDocumentPdf = (req: GetCatalogueDocumentPdfRequest) =>
+  apiAction(api => api.ContentCatalogue.GetCatalogueDocumentPdf(req))
+
+export type GetCatalogueDocumentPdfRequest = InferEndpointRequest<
+  typeof GetCatalogueDocumentPdfEndpoint
+>
+
+export type GetCatalogueDocumentPdfRes = Effect.Success<ReturnType<typeof getCatalogueDocumentPdf>>
+
+export type GetCatalogueDocumentPdfError = Effect.Error<ReturnType<typeof getCatalogueDocumentPdf>>
