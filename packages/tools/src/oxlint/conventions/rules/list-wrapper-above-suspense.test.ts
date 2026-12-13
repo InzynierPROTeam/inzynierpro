@@ -10,6 +10,57 @@ tester.run('conventions/list-wrapper-above-suspense', listWrapperAboveSuspenseRu
   valid: [
     {
       filename,
+      code: `const Draft = () => (
+          <SuspenseQuery isDataEmpty={isNull} noDataFallback={null}>
+            {draft => (
+              <>
+                <SectionHeader>
+                  <SectionHeaderContent>
+                    <SectionHeaderTitle>{m['content.draft']()}</SectionHeaderTitle>
+                  </SectionHeaderContent>
+                </SectionHeader>
+                <Editor draft={draft} />
+              </>
+            )}
+          </SuspenseQuery>
+        )`,
+    },
+    {
+      filename,
+      code: 'const Title = () => <SuspenseQuery>{item => item.closed && <h2>Closed</h2>}</SuspenseQuery>',
+    },
+    {
+      filename,
+      code: `const Title = () => (
+          <SuspenseQuery>{item => <h2>{m.title({ name: item.name })}</h2>}</SuspenseQuery>
+        )`,
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQueryWrapper fallback={<div className="skeleton" />}>
+            <SuspenseQuery>{data => <div className="results">{data}</div>}</SuspenseQuery>
+          </SuspenseQueryWrapper>
+        )`,
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <section className="app-layout-section">
+            <h2>History</h2>
+            <SuspenseQueryWrapper fallback={<RowsSkeleton />}>
+              <Rows />
+            </SuspenseQueryWrapper>
+          </section>
+        )`,
+    },
+    {
+      filename,
+      code: 'const Title = () => <SuspenseQuery>{item => <h2>{item.name}</h2>}</SuspenseQuery>',
+    },
+    { filename, code: 'const RowSkeleton=()=> <div className="layout-section-extra"/>' },
+    {
+      filename,
       code: `const NoteList = () => (
         <ItemGroup render={<ul />}>
           <SuspenseQueryWrapper fallback={<NoteListSkeleton />}>
@@ -51,6 +102,87 @@ tester.run('conventions/list-wrapper-above-suspense', listWrapperAboveSuspenseRu
     },
   ],
   invalid: [
+    {
+      filename,
+      code: "const Title = () => <SuspenseQuery>{item => <h2>{m['work.history']()}</h2>}</SuspenseQuery>",
+      errors: [error],
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQueryWrapper
+            fallback={
+              <ol className="divide-y">
+                <Skeleton />
+              </ol>
+            }
+          >
+            <SuspenseQuery>{data => <ol className="divide-y">{data}</ol>}</SuspenseQuery>
+          </SuspenseQueryWrapper>
+        )`,
+      errors: [error],
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQuery>
+            {data => (
+              <>
+                <SectionHeader>
+                  <SectionHeaderContent>
+                    <SectionHeaderTitle>Entries</SectionHeaderTitle>
+                  </SectionHeaderContent>
+                </SectionHeader>
+                {data}
+              </>
+            )}
+          </SuspenseQuery>
+        )`,
+      errors: [error],
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQueryWrapper
+            fallback={
+              <section className="app-layout-section gap-4">
+                <Skeleton />
+              </section>
+            }
+          >
+            <Content />
+          </SuspenseQueryWrapper>
+        )`,
+      errors: [error],
+    },
+    {
+      filename,
+      code: 'const SectionSkeleton = () => <section className="gap-8 layout-section" />',
+      errors: [error],
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQuery>
+            {item => <section className="app-layout-section">{item.name}</section>}
+          </SuspenseQuery>
+        )`,
+      errors: [error],
+    },
+    {
+      filename,
+      code: `const Section = () => (
+          <SuspenseQuery>
+            {item => (
+              <>
+                <h2>History</h2>
+                {item.name}
+              </>
+            )}
+          </SuspenseQuery>
+        )`,
+      errors: [error],
+    },
     {
       filename,
       code: `const NoteList = () => (
