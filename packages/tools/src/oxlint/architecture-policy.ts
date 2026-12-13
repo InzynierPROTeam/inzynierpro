@@ -58,6 +58,7 @@ export const apiModuleDependencies = {
   health: [],
   identity: ['staff'],
   'learning-content': ['preparation', 'qualification-paths', 'staff'],
+  'content-catalogue': ['learning-content', 'staff'],
   preparation: ['exam-calendar', 'qualification-paths'],
   'qualification-paths': [],
   'qualification-process': ['exam-calendar', 'preparation', 'learning-content'],

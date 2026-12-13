@@ -25,7 +25,11 @@ import {
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { teamManagePermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import {
+  contentEditPermission,
+  teamManagePermission,
+  workItemsHandlePermission,
+} from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Option, Schema } from 'effect'
@@ -58,6 +62,7 @@ import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
 } from '~api/test/written-learning-fixtures.js'
+import { draftContent } from '~api/test/written-question-editing.js'
 
 let api: TestApi
 
@@ -242,7 +247,7 @@ const studyOnIsolatedPath = async (learner: TestVisitor & { readonly userId: Use
     oralKnowledgeCheck: await oralKnowledgeCheckStatistics(path.knowledgeCheck.revisionId),
   })
 
-  return { questionReport, anonymousStatistics }
+  return { questionReport, anonymousStatistics, studyPath: path }
 }
 
 const prepareOnTechnicalPath = async (learner: TestVisitor) => {
@@ -322,7 +327,7 @@ const keepStreakForAWeek = async (userId: UserId) => {
 const studiedLearner = async (email: string) => {
   const learner = await signedIn(email)
   const recalledQuestionSet = await prepareOnTechnicalPath(learner)
-  const { questionReport, anonymousStatistics } = await studyOnIsolatedPath(learner)
+  const { questionReport, anonymousStatistics, studyPath } = await studyOnIsolatedPath(learner)
 
   const appReport = await decode(AppReportSubmission)(
     await send(learner, 'POST', '/submissions/app-reports', {
@@ -350,8 +355,18 @@ const studiedLearner = async (email: string) => {
   )
   await setFixtureStaffAccess(
     learner.userId,
-    { role: staffRole, permissions: [teamManagePermission, workItemsHandlePermission] },
+    {
+      role: staffRole,
+      permissions: [teamManagePermission, workItemsHandlePermission, contentEditPermission],
+    },
     learner.userId,
+  )
+  await succeeded(
+    await send(learner, 'POST', '/admin/written-questions', {
+      documentId: studyPath.documentId,
+      pathIds: [studyPath.pathId],
+      ...draftContent(),
+    }),
   )
 
   return {

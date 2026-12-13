@@ -20,9 +20,14 @@ export default Effect.gen(function* () {
     published_at timestamptz(3),
     withdrawn_at timestamptz(3),
     withdrawal_reason text CHECK (length(withdrawal_reason) > 0),
-    change_kind text NOT NULL CHECK (change_kind IN ('initial','cosmetic','substantive')),
-    substantive_revision_id uuid NOT NULL,
+    change_kind text CHECK (change_kind IN ('initial','cosmetic','substantive')),
+    substantive_revision_id uuid,
+    draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
+    author_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
     CHECK ((change_kind='cosmetic') = (substantive_revision_id<>id)),
+    CHECK ((change_kind IS NULL) = (substantive_revision_id IS NULL)),
+    CHECK (published_at IS NULL OR change_kind IS NOT NULL),
     CHECK ((withdrawn_at IS NULL) = (withdrawal_reason IS NULL)),
     CHECK (withdrawn_at IS NULL OR published_at IS NOT NULL),
     UNIQUE (question_id, id),
@@ -32,6 +37,7 @@ export default Effect.gen(function* () {
   )`
   yield* sql`ALTER TABLE written_questions ADD CONSTRAINT written_questions_current_revision_fk
     FOREIGN KEY (id, current_revision_id) REFERENCES question_revisions(question_id, id)`
+  yield* sql`CREATE UNIQUE INDEX question_revisions_one_draft ON question_revisions (question_id) WHERE published_at IS NULL`
   yield* sql`CREATE TRIGGER question_revisions_updated_at BEFORE UPDATE ON question_revisions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE path_questions (
     qualification_path_id uuid NOT NULL,
@@ -87,7 +93,8 @@ export default Effect.gen(function* () {
         RETURN OLD;
       END IF;
       IF TG_OP='UPDATE' AND OLD.published_at IS NOT NULL AND
-        (to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'updated_at') THEN
+        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'updated_at')
+        OR (NEW.author_id IS NOT NULL AND NEW.author_id IS DISTINCT FROM OLD.author_id)) THEN
         RAISE EXCEPTION 'Published question revisions are immutable';
       END IF;
       IF TG_OP='UPDATE' AND OLD.withdrawn_at IS NOT NULL AND
@@ -102,4 +109,14 @@ export default Effect.gen(function* () {
     END;
   $$`
   yield* sql`CREATE TRIGGER question_revision_immutable BEFORE INSERT OR UPDATE OR DELETE ON question_revisions FOR EACH ROW EXECUTE FUNCTION protect_published_question_revision()`
+  yield* sql`CREATE TABLE written_question_path_changes (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    question_id uuid NOT NULL REFERENCES written_questions(id) ON DELETE CASCADE,
+    qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
+    actor_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    change text NOT NULL CHECK (change IN ('added','removed')),
+    changed_at timestamptz(3) NOT NULL
+  )`
+  yield* sql`CREATE INDEX written_question_path_changes_by_question ON written_question_path_changes (question_id, changed_at DESC, id DESC)`
+  yield* sql`CREATE INDEX written_question_path_changes_by_actor ON written_question_path_changes (actor_id)`
 })

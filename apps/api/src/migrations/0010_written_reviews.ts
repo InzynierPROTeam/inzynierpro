@@ -51,7 +51,6 @@ export default Effect.gen(function* () {
     updated_at timestamptz(3) NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, qualification_path_id, question_id),
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
-    FOREIGN KEY (qualification_path_id, question_id) REFERENCES path_questions(qualification_path_id, question_id),
     FOREIGN KEY (question_id, substantive_revision_id) REFERENCES question_revisions(question_id, id)
   )`
   yield* sql`CREATE TRIGGER written_review_states_updated_at BEFORE UPDATE ON written_review_states FOR EACH ROW EXECUTE FUNCTION set_updated_at()`

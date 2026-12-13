@@ -1,4 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import {
+  type RevisionChangeKind,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   QuestionRevisionId,
@@ -15,8 +19,6 @@ import {
   NewQuestionReference,
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
-  type RevisionChangeKind,
-  substantiveChange,
 } from '~api/modules/learning-content/domain/learning-content.model.js'
 import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'

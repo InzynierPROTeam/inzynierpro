@@ -43,11 +43,13 @@ const deletedTables = [
 const anonymizedTables = [
   'app_reports',
   'question_reports',
+  'question_revisions',
   'recalled_question_sets',
   'staff_access_changes',
   'work_items',
   'work_events',
   'work_redactions',
+  'written_question_path_changes',
 ]
 
 test('every table referencing a user is either deleted or anonymized with the account', async () => {

@@ -25,3 +25,11 @@ export class ContentUploadMissing extends Data.TaggedError('ContentUploadMissing
 export class ContentUploadRejected extends Data.TaggedError('ContentUploadRejected')<{
   readonly reason: ContentUploadRejection
 }> {}
+
+export class UnknownWrittenQuestion extends Data.TaggedError('UnknownWrittenQuestion') {}
+
+export class UnknownQuestionDocument extends Data.TaggedError('UnknownQuestionDocument') {}
+
+export class UnavailableQuestionPath extends Data.TaggedError('UnavailableQuestionPath') {}
+
+export class StaleWrittenDraft extends Data.TaggedError('StaleWrittenDraft') {}
