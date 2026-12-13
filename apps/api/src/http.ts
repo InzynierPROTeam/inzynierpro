@@ -4,13 +4,13 @@ import { NodeHttpServer } from '@effect/platform-node'
 import { layer as AuthLayer } from '@inzpro/auth'
 import { databaseLayer } from '@inzpro/db'
 import { pgPoolLayer } from '@inzpro/db/pool'
-import { layerResend as EmailResendLayer } from '@inzpro/email/email-service'
 import { layer as RedisLayer, type Redis } from '@inzpro/redis'
 import { layer as RateLimiterLayer, type RateLimiter } from '@inzpro/redis/rate-limiter'
 import { Effect, Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { HttpEffect, HttpRouter, HttpServerResponse } from 'effect/http'
 import { ApiLive } from '~api/api.js'
+import { EmailLocal, EmailResend, EmailTest } from '~api/lib/email.js'
 import { env, type Env } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
 import { processTelemetryLayer, untracedRequestsLayer } from '~api/lib/observability.js'
@@ -95,12 +95,18 @@ export const httpServerLayer = (
     ]),
   )
 
+const emailLayers = {
+  development: EmailLocal,
+  test: EmailTest,
+  production: EmailResend,
+}
+
 export const HttpLive = Layer.unwrap(
   Effect.map(env, config =>
     httpServerLayer(config).pipe(
       Layer.provide(
         Layer.mergeAll(
-          EmailResendLayer({ apiKey: config.RESEND_API_KEY }),
+          emailLayers[config.NODE_ENV],
           NodeHttpServer.layer(createServer, { port: config.PORT }),
           processTelemetryLayer('inzpro-api', config),
         ),
