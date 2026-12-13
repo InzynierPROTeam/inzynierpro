@@ -4,6 +4,17 @@ Rules shared by every web application under `apps/`: `platform`, `admin` and any
 
 `apps/platform` is the reference. Before adding a page, layout, boundary or guard to another application, find how the platform does it and use the same shape and names. A second copy that would stay identical moves to a package.
 
+## Reference implementations
+
+| When building                                                  | Start with                                                                                                                                |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A details section with static navigation and loading states    | [QuestionDetailsSection](../apps/platform/src/features/written/components/QuestionDetailsSection.tsx)                                     |
+| A list with a shared container for loading, results and errors | [FavoriteQuestionList](../apps/platform/src/features/favorites/components/FavoriteQuestionList.tsx)                                       |
+| A question row with a matching skeleton                        | [QuestionListItem](../apps/platform/src/components/QuestionListItem.tsx)                                                                  |
+| A validated form                                               | [SignInForm](../apps/platform/src/features/auth/components/SignInForm.tsx)                                                                |
+| Application defaults for loading, errors and empty results     | [SuspenseQueryBoundary](../apps/platform/src/components/SuspenseQueryBoundary.tsx)                                                        |
+| An admin selector with server-side search                      | [ChoiceCombobox](../apps/admin/src/components/ChoiceCombobox.tsx) and [useDebouncedSearch](../apps/admin/src/hooks/useDebouncedSearch.ts) |
+
 ## Routes and guards
 
 - `_notauthenticated` holds guest-only pages and `_authenticated` pages that need a session. Narrower guards nest under `_authenticated`.
