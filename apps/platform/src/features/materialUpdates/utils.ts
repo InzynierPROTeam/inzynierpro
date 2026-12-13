@@ -6,6 +6,7 @@ import {
   withdrawnQuestion,
 } from '@inzpro/domain/modules/material-updates/material-update'
 import { type PolishPluralForm, polishPluralForm } from '@inzpro/utils/plural'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { getRouteApi } from '@tanstack/react-router'
 
 export const materialUpdateRouteApi = getRouteApi(
@@ -45,7 +46,7 @@ export const materialUpdateSummary = ({
       : `${count} ${changeAdjectives[change][form]}`
   })
 
-  return `Na Twojej ścieżce: ${parts.join(', ')}`
+  return `Na Twojej ścieżce: ${joinWithDivider(parts, ', ')}`
 }
 
 export const questionChangeLabels: Record<QuestionChange, string> = {

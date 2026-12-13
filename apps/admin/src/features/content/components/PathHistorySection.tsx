@@ -8,6 +8,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
@@ -84,7 +85,7 @@ const PathChangeRow: React.FC<PathChangeRowProps> = ({ entry }) => (
         : m['content.pathRemoved']({ path: entry.pathName })}
     </span>
     <span className="text-muted-foreground">
-      {`${authorName(entry.actorName)} · ${formatTime(entry.changedAt)}`}
+      {joinWithDivider([authorName(entry.actorName), formatTime(entry.changedAt)], ' · ')}
     </span>
   </li>
 )

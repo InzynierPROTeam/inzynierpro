@@ -2,6 +2,7 @@ import { PageNumber } from '@inzpro/domain/common/pagination'
 import { searchCatalogueQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { ComboboxList, ComboboxItem } from '@inzpro/ui/components/combobox'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { useState } from 'react'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
@@ -32,7 +33,7 @@ export const QuestionResults: React.FC<QuestionResultsProps> = ({ search }) => {
                 key={question.id}
                 value={question}
               >
-                {label(question.type)} · {question.name}
+                {joinWithDivider([label(question.type), question.name], ' · ')}
               </ComboboxItem>
             ))}
           </ComboboxList>

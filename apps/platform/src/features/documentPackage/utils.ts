@@ -12,7 +12,7 @@ import type { QualificationKindCode } from '@inzpro/domain/modules/qualification
 import type { QualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import type { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { type DateInput, formatWarsawIsoDate } from '@inzpro/utils/date'
-import { getKebabCaseInitials } from '@inzpro/utils/string'
+import { getKebabCaseInitials, joinWithDivider } from '@inzpro/utils/string'
 
 export type PackageSelection = {
   readonly selected: ReadonlyArray<ReferenceDocumentCode>
@@ -126,4 +126,7 @@ export const packagePathName = (path: {
   readonly qualificationKind: { readonly name: string }
   readonly qualificationScope: { readonly name: string }
 }) =>
-  [path.specialization.name, path.qualificationKind.name, path.qualificationScope.name].join(' · ')
+  joinWithDivider(
+    [path.specialization.name, path.qualificationKind.name, path.qualificationScope.name],
+    ' · ',
+  )

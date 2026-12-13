@@ -5,6 +5,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQueryWrapper, SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
@@ -53,7 +54,8 @@ const RedactionsContent = () => {
               className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"
             >
               <span>
-                {label(redaction.field)} · {redaction.sourceId.slice(-8)} {redaction.position || ''}
+                {joinWithDivider([label(redaction.field), redaction.sourceId.slice(-8)], ' · ')}{' '}
+                {redaction.position || ''}
               </span>
               <Restore redaction={redaction} />
             </div>

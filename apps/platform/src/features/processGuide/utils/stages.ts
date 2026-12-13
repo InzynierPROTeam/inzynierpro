@@ -11,6 +11,7 @@ import {
   type StageDateScope,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { formatDate } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 
 export const processStagePhaseLabels: Record<ProcessStagePhase, string> = {
   [formalitiesProcessStagePhase]: 'Formalności',
@@ -29,7 +30,7 @@ export const formatStageDate = (date: Pick<StageDate, 'startsAt' | 'endsAt' | 'i
   const days =
     date.endsAt === null
       ? formatDate(date.startsAt)
-      : `${formatDate(date.startsAt)} – ${formatDate(date.endsAt)}`
+      : joinWithDivider([formatDate(date.startsAt), formatDate(date.endsAt)], ' – ')
 
   return date.isConfirmed ? days : `~ ${days}`
 }

@@ -1,6 +1,7 @@
 import type { RecalledQuestionSetSubmission } from '@inzpro/api-contracts/modules/submissions/responses'
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@inzpro/ui/components/item'
 import { formatDate } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import type React from 'react'
 import {
   examPartLabels,
@@ -38,7 +39,9 @@ export const RecalledQuestionSetItem: React.FC<RecalledQuestionSetItemProps> = (
             {examPartLabels[recalledSet.examPart]}, {recalledSet.examSession.name}
           </ItemTitle>
           {examDetails.length > 0 && (
-            <ItemDescription className="text-xs">{examDetails.join(', ')}</ItemDescription>
+            <ItemDescription className="text-xs">
+              {joinWithDivider(examDetails, ', ')}
+            </ItemDescription>
           )}
         </div>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">

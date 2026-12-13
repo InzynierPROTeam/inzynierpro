@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@inzpro/ui/components/select'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import {
   ChoiceCombobox,
@@ -42,7 +43,7 @@ const useQueueFilter = (name: 'status' | 'kind' | 'priority' | 'assignee' | 'pat
   return { search, changeFilter }
 }
 
-const allLabel = (title: string) => `${title} · ${m['work.all']()}`
+const allLabel = (title: string) => joinWithDivider([title, m['work.all']()], ' · ')
 
 type QueueFilterProps = {
   name: 'status' | 'kind' | 'priority'

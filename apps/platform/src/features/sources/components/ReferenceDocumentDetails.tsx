@@ -12,6 +12,7 @@ import {
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { ExternalLink as ExternalLinkIcon } from 'lucide-react'
 import type React from 'react'
 import { ExternalLink } from '~platform/components/ExternalLink'
@@ -40,8 +41,14 @@ export const ReferenceDocumentDetails: React.FC<ReferenceDocumentDetailsProps> =
     </CardContent>
     <CardFooter className="flex-wrap justify-between gap-x-4 gap-y-2">
       <p className="text-muted-foreground text-xs">
-        {document.edition.label} · {textKindLabel(document.edition.textKind)} · obowiązuje od{' '}
-        {formatDate(document.edition.effectiveFrom)}
+        {joinWithDivider(
+          [
+            document.edition.label,
+            textKindLabel(document.edition.textKind),
+            `obowiązuje od ${formatDate(document.edition.effectiveFrom)}`,
+          ],
+          ' · ',
+        )}
       </p>
       <ExternalLink
         href={document.edition.externalUrl}

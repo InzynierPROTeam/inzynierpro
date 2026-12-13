@@ -1,4 +1,5 @@
 import type { WorkSourceDetails } from '@inzpro/api-contracts/modules/work-items/responses'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Link } from '@tanstack/react-router'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -23,8 +24,14 @@ export const Revision: React.FC<RevisionProps> = ({ source }) => {
         })}
         hash="work-targets"
       >
-        {m['work.revision']()} · {source.current ? m['work.current']() : m['work.old']()} ·{' '}
-        {source.revisionId}
+        {joinWithDivider(
+          [
+            m['work.revision'](),
+            source.current ? m['work.current']() : m['work.old'](),
+            source.revisionId,
+          ],
+          ' · ',
+        )}
       </Link>
       {(source.questionText || source.oralBody) && (
         <QuestionPreview

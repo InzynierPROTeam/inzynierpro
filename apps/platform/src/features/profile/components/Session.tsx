@@ -15,6 +15,7 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { toast } from '@inzpro/ui/components/toast'
 import { formatDateTime } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { useMutation } from '@tanstack/react-query'
 import { Laptop, Smartphone } from 'lucide-react'
 import { UAParser } from 'ua-parser-js'
@@ -35,7 +36,7 @@ export const Session = ({ session }: SessionProps) => {
   const isNativeApp = isAndroidApp || isIosApp
   const system = os.name ?? (isAndroidApp ? 'Android' : undefined)
   const client = browser.name ?? (isNativeApp ? 'Aplikacja mobilna' : undefined)
-  const name = [device.model, client, system].filter(Boolean).join(', ') || 'Nieznane urządzenie'
+  const name = joinWithDivider([device.model, client, system], ', ') || 'Nieznane urządzenie'
   const signedInAt = formatDateTime(session.createdAt, { dateStyle: 'medium', timeStyle: 'medium' })
 
   return (

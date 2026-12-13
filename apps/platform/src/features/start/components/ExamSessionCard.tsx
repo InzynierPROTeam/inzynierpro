@@ -13,6 +13,7 @@ import { ItemGroup } from '@inzpro/ui/components/item'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { formatDate, formatRelativeDate } from '@inzpro/utils/date'
 import { hasExamAccess } from '@inzpro/utils/exam-access'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { CalendarDays, MapPin } from 'lucide-react'
 import type React from 'react'
 import { CardSubsection } from '~platform/components/CardSubsection'
@@ -36,8 +37,14 @@ export const ExamSessionCard = () => {
           <h3>{selectedPath.goal.sessionName}</h3>
         </CardTitle>
         <CardDescription>
-          {selectedPath.specialization.name} · {selectedPath.qualificationKind.name} ·{' '}
-          {selectedPath.qualificationScope.name}
+          {joinWithDivider(
+            [
+              selectedPath.specialization.name,
+              selectedPath.qualificationKind.name,
+              selectedPath.qualificationScope.name,
+            ],
+            ' · ',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-8">

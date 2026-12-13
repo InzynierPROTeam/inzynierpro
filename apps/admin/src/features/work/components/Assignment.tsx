@@ -3,6 +3,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Button } from '@inzpro/ui/components/button'
 import { ComboboxItem } from '@inzpro/ui/components/combobox'
 import { Field, FieldLabel } from '@inzpro/ui/components/field'
+import { joinWithDivider } from '@inzpro/utils/string'
 import {
   ChoiceCombobox,
   ChoiceComboboxContent,
@@ -25,7 +26,7 @@ export const Assignment = ({ item }: AssignmentProps) => {
     showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { assigneeId } }))
 
   const assigneeName = item.assigneeName ?? m['work.deleted']()
-  const lostAssignee = `${assigneeName} · ${m['work.lost']()}`
+  const lostAssignee = joinWithDivider([assigneeName, m['work.lost']()], ' · ')
   const eligibleAssignee = item.assigneeId ? assigneeName : m['work.unassigned']()
 
   return (
