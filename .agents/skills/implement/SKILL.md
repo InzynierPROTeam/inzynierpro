@@ -14,7 +14,7 @@ During implementation, type-check the affected workspaces and run focused tests 
 
 ## Review before repeating a pattern
 
-When several parts of a task will follow the same pattern, finish one representative behaviour through the affected layers first. Once its focused tests pass, start one independent reviewer with a fresh context before implementing the remaining parts. Skip this checkpoint for a one-off change.
+When several parts of a task will follow the same pattern, finish one representative behaviour first, through every layer that will repeat the pattern, UI included. Once its focused tests pass, start one independent reviewer with a fresh context before implementing the remaining parts. Skip this checkpoint for a one-off change.
 
 Give the reviewer the acceptance criteria for that behaviour, the working-tree scope from [code-review](../code-review/SKILL.md), `CODING_STANDARDS.md` and the closest existing implementation. For UI work include `docs/frontend.md` and the matching platform example. Ask for findings only, with file locations and concrete corrections. Focus on contract shape, ownership, reuse and differences from the reference that would spread if copied. Leave the remaining scope for final review.
 

@@ -18,7 +18,7 @@ Leave changes uncommitted for the user to review in the editor. Commit, push, or
 
 After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back.
 
-For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account. Ask for the address if unknown. Once the code is sent, request it through the private `request_secret` input. Never ask for the code in chat or log it. If the preview cannot accept a secret securely, let the user enter it directly on the sign-in page. Resume verification on the requested page after sign-in.
+For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
 
 ### Search
 
