@@ -11,6 +11,9 @@ type PriorityFieldProps = { item: WorkItem }
 export const PriorityField = ({ item }: PriorityFieldProps) => {
   const mutation = usePrioritizeWork()
 
+  const changePriority = (priority: WorkItem['priority']) =>
+    showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { priority } }))
+
   return (
     <Field className="w-auto min-w-0">
       <FieldLabel htmlFor="priority">{m['work.priority']()}</FieldLabel>
@@ -18,9 +21,7 @@ export const PriorityField = ({ item }: PriorityFieldProps) => {
         id="priority"
         value={item.priority}
         disabled={mutation.isPending}
-        onValueChange={priority =>
-          showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { priority } }))
-        }
+        onValueChange={changePriority}
       />
     </Field>
   )

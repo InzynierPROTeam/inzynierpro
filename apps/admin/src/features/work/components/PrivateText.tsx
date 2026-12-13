@@ -25,6 +25,14 @@ export const PrivateText = ({ sourceId, field, position = 0, value, locked }: Pr
   const [open, setOpen] = useState(false)
   const mutation = useRedactField()
 
+  const redact = (close: () => void) =>
+    showWorkProgress(
+      mutation.mutateAsync(
+        { params, payload: { sourceId, field, position } },
+        { onSuccess: close },
+      ),
+    )
+
   if (!value) {
     return null
   }
@@ -54,14 +62,7 @@ export const PrivateText = ({ sourceId, field, position = 0, value, locked }: Pr
               <Button
                 variant="destructive"
                 disabled={mutation.isPending}
-                onClick={() =>
-                  showWorkProgress(
-                    mutation.mutateAsync(
-                      { params, payload: { sourceId, field, position } },
-                      { onSuccess: close },
-                    ),
-                  )
-                }
+                onClick={() => redact(close)}
               >
                 {m['work.confirm']()}
               </Button>

@@ -1,3 +1,4 @@
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   SectionHeader,
   SectionHeaderContent,
@@ -13,6 +14,13 @@ import { NewQuestionForm } from './NewQuestionForm'
 export const NewQuestionSection = () => {
   const navigate = useNavigate()
 
+  const openCreatedQuestion = (questionId: WrittenQuestionId) =>
+    void navigate({
+      to: '/content/written-questions/$questionId',
+      params: { questionId },
+      replace: true,
+    })
+
   return (
     <section className="app-layout-section gap-6">
       <BackLink fallback={{ to: '/content/written-questions' }} />
@@ -24,15 +32,7 @@ export const NewQuestionSection = () => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>
-      <NewQuestionForm
-        onCreated={questionId =>
-          void navigate({
-            to: '/content/written-questions/$questionId',
-            params: { questionId },
-            replace: true,
-          })
-        }
-      />
+      <NewQuestionForm onCreated={openCreatedQuestion} />
     </section>
   )
 }

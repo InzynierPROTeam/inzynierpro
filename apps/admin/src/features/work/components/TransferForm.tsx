@@ -17,14 +17,13 @@ export const MergeForm = ({ close }: MergeFormProps) => {
   const params = detailRoute.useParams()
   const mutation = useMergeWork()
 
+  const merge = (targetId: WorkItemId) =>
+    showWorkProgress(mutation.mutateAsync({ params, payload: { targetId } }, { onSuccess: close }))
+
   return (
     <TargetForm
       pending={mutation.isPending}
-      onSubmit={targetId =>
-        showWorkProgress(
-          mutation.mutateAsync({ params, payload: { targetId } }, { onSuccess: close }),
-        )
-      }
+      onSubmit={merge}
     />
   )
 }
@@ -35,14 +34,15 @@ export const MoveForm = ({ sourceId, close }: MoveFormProps) => {
   const params = detailRoute.useParams()
   const mutation = useMoveSource()
 
+  const move = (targetId: WorkItemId) =>
+    showWorkProgress(
+      mutation.mutateAsync({ params, payload: { sourceId, targetId } }, { onSuccess: close }),
+    )
+
   return (
     <TargetForm
       pending={mutation.isPending}
-      onSubmit={targetId =>
-        showWorkProgress(
-          mutation.mutateAsync({ params, payload: { sourceId, targetId } }, { onSuccess: close }),
-        )
-      }
+      onSubmit={move}
     />
   )
 }

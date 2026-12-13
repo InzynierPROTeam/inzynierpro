@@ -52,6 +52,12 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
   const fieldId = useId()
   const hasDocument = Schema.is(ReferenceDocumentId)(reference.documentId)
 
+  const changeDocument = (documentId: string) =>
+    onChange({ ...reference, documentId, address: '', page: '' })
+
+  const changeKind = (kind: string | null) =>
+    Schema.is(QuestionReferenceKind)(kind) && onChange({ ...reference, kind })
+
   return (
     <div
       role="group"
@@ -97,9 +103,7 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
         <FieldLabel htmlFor={`${fieldId}-document`}>{m['content.document']()}</FieldLabel>
         <ChoiceCombobox
           value={reference.documentId}
-          onValueChange={documentId =>
-            onChange({ ...reference, documentId, address: '', page: '' })
-          }
+          onValueChange={changeDocument}
           disabled={disabled}
         >
           <ChoiceComboboxTrigger
@@ -129,9 +133,7 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
         <FieldLabel htmlFor={`${fieldId}-kind`}>{m['content.referenceKind']()}</FieldLabel>
         <Select
           value={reference.kind}
-          onValueChange={kind =>
-            Schema.is(QuestionReferenceKind)(kind) && onChange({ ...reference, kind })
-          }
+          onValueChange={changeKind}
           disabled={disabled}
         >
           <SelectTrigger

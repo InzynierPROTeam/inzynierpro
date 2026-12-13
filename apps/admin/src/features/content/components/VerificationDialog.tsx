@@ -50,6 +50,9 @@ export const VerificationDialog: React.FC<VerificationDialogProps> = ({
 }) => {
   const [open, setOpen] = useState(false)
 
+  const verify = (verification: DraftVerification, checkedVersion: QuestionDraftVersion) =>
+    onVerify(verification, checkedVersion, () => setOpen(false))
+
   return (
     <Dialog
       open={open}
@@ -75,9 +78,7 @@ export const VerificationDialog: React.FC<VerificationDialogProps> = ({
           references={references}
           version={version}
           pending={pending}
-          onSubmit={(verification, checkedVersion) =>
-            onVerify(verification, checkedVersion, () => setOpen(false))
-          }
+          onSubmit={verify}
         />
       </DialogContent>
     </Dialog>
