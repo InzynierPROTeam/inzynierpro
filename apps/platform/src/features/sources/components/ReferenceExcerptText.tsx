@@ -4,11 +4,14 @@ import type {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
+import {
+  isNumberedUnit,
+  UnitBody,
+  UnitChildren,
+  UnitContent,
+} from '@inzpro/ui/components/document-units'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
-
-import { isNumberedUnit } from '../utils'
-import { UnitBody, UnitChildren, UnitContent } from './DocumentUnitParts'
 
 type ExcerptTree = ReadonlyMap<DocumentSectionAddress | null, ReadonlyArray<ReferenceExcerptItem>>
 

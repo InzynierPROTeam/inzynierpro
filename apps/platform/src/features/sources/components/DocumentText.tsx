@@ -4,24 +4,17 @@ import type {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { documentQuestionCountsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
+import { type DocumentTree, DocumentUnits } from '@inzpro/ui/components/document-units'
 import { useQuery } from '@tanstack/react-query'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useScrollToUnit } from '../hooks/useScrollToUnit'
-import {
-  isNumberedUnit,
-  referenceDocumentRouteApi,
-  sectionAnchor,
-  type SectionTree,
-} from '../utils'
-import { UnitBody, UnitChildren, UnitContent } from './DocumentUnitParts'
+import { referenceDocumentRouteApi } from '../utils'
 import { UnitLinkedQuestions } from './UnitLinkedQuestions'
 
-type QuestionCounts = ReadonlyMap<DocumentSectionAddress, DocumentUnitQuestionCount>
-
-type DocumentTextProps = { tree: SectionTree }
+type DocumentTextProps = { tree: DocumentTree<DocumentSection> }
 
 export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
   const {
@@ -38,7 +31,9 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
     }),
   )
 
-  const questionCounts: QuestionCounts = new Map(data?.units.map(unit => [unit.address, unit]))
+  const questionCounts = new Map<DocumentSectionAddress, DocumentUnitQuestionCount>(
+    data?.units.map(unit => [unit.address, unit]),
+  )
 
   useScrollToUnit(jednostka)
 
@@ -47,65 +42,15 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
       aria-label="Treść dokumentu"
       className="relative flex flex-col gap-6"
     >
-      {(tree.get(null) ?? []).map(section => (
-        <DocumentUnit
-          key={section.address}
-          section={section}
-          tree={tree}
-          questionCounts={questionCounts}
-          depth={0}
-        />
-      ))}
-    </article>
-  )
-}
+      <DocumentUnits
+        tree={tree}
+        unitProps={section => ({ 'data-highlighted': section.address === jednostka })}
+        gutter={section => {
+          const linkedQuestions = questionCounts.get(section.address)
 
-type DocumentUnitProps = {
-  section: DocumentSection
-  tree: SectionTree
-  questionCounts: QuestionCounts
-  depth: number
-}
-
-const headingTags = ['h2', 'h3', 'h4'] as const
-
-const DocumentUnit: React.FC<DocumentUnitProps> = ({ section, tree, questionCounts, depth }) => {
-  const { jednostka } = referenceDocumentRouteApi.useSearch()
-
-  if (!isNumberedUnit(section)) {
-    return <UnitContent section={section} />
-  }
-
-  const children = tree.get(section.address) ?? []
-  const linkedQuestions = questionCounts.get(section.address)
-
-  return (
-    <div
-      id={sectionAnchor(section.address)}
-      tabIndex={-1}
-      data-highlighted={section.address === jednostka}
-      className="ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 flex scroll-mt-32 flex-col gap-2 rounded-md outline-none data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4"
-    >
-      <UnitBody
-        section={section}
-        heading={headingTags[Math.min(depth, headingTags.length - 1)] ?? 'h4'}
-        gutter={
-          linkedQuestions === undefined ? undefined : <UnitLinkedQuestions unit={linkedQuestions} />
-        }
+          return linkedQuestions && <UnitLinkedQuestions unit={linkedQuestions} />
+        }}
       />
-      {children.length > 0 && (
-        <UnitChildren section={section}>
-          {children.map(child => (
-            <DocumentUnit
-              key={child.address}
-              section={child}
-              tree={tree}
-              questionCounts={questionCounts}
-              depth={depth + 1}
-            />
-          ))}
-        </UnitChildren>
-      )}
-    </div>
+    </article>
   )
 }
