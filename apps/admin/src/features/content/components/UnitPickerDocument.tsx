@@ -82,12 +82,12 @@ export const UnitPickerDocument: React.FC<UnitPickerDocumentProps> = ({
               <Button
                 type="button"
                 variant="ghost"
-                size="empty"
-                className="size-3.5 rounded-sm opacity-0 focus-visible:opacity-100 aria-pressed:opacity-100 max-sm:size-2.5 max-sm:-translate-x-0.5"
+                size="icon-2xs"
+                className="rounded-sm opacity-0 focus-visible:opacity-100 aria-pressed:opacity-100 max-sm:-translate-x-0.5"
                 aria-label={m['content.markUnit']({ unit: documentSectionLabel(section.address) })}
                 aria-pressed={section.address === selected}
               >
-                <Check className="size-full" />
+                <Check />
               </Button>
             )}
           />

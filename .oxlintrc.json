@@ -87,6 +87,7 @@
     "conventions/english-identifiers": "error",
     "conventions/form-revalidate-logic": "error",
     "conventions/justified-test-ids": "error",
+    "conventions/button-size-prop": "error",
     "conventions/joined-labels": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",

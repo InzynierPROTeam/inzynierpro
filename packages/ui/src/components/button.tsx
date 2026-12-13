@@ -37,6 +37,7 @@ const buttonVariants = tv({
       'icon-md': "size-8 [&_svg:not([class*='size-'])]:size-3",
       'icon-sm': "size-7 [&_svg:not([class*='size-'])]:size-3",
       'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-2.5",
+      'icon-2xs': "size-3.5 max-sm:size-2.5 [&_svg:not([class*='size-'])]:size-full",
     },
   },
   defaultVariants: {

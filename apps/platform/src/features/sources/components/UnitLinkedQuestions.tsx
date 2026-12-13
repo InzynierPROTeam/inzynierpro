@@ -30,8 +30,8 @@ export const UnitLinkedQuestions: React.FC<UnitLinkedQuestionsProps> = ({ unit }
         render={
           <Button
             variant="outline"
-            size="empty"
-            className="relative size-7 max-md:size-6 max-sm:size-5"
+            size="icon-xs"
+            className="relative max-sm:translate-x-0.5"
             aria-label={`${title}: ${label}`}
           />
         }

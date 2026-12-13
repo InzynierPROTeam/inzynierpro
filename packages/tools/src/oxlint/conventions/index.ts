@@ -3,6 +3,7 @@ import { eslintCompatPlugin } from '@oxlint/plugins'
 import { apiClientContractsRule } from './rules/api-client-contracts.ts'
 import { appSuspenseBoundaryRule } from './rules/app-suspense-boundary.ts'
 import { backendBoundariesRule } from './rules/backend-boundaries.ts'
+import { buttonSizePropRule } from './rules/button-size-prop.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
 import { dateBoundariesRule } from './rules/date-boundaries.ts'
 import { directoryNamesRule } from './rules/directory-names.ts'
@@ -83,6 +84,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'english-identifiers': englishIdentifiersRule,
     'form-revalidate-logic': formRevalidateLogicRule,
     'justified-test-ids': justifiedTestIdsRule,
+    'button-size-prop': buttonSizePropRule,
     'joined-labels': joinedLabelsRule,
   },
 })
