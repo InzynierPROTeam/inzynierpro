@@ -7,6 +7,7 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import {
   ExamFeedbackSessionNotCurrent,
@@ -18,7 +19,6 @@ import {
 import {
   DismissExamFeedbackPayload,
   ExamFeedbackParams,
-  MySubmissionsQuery,
   ReportQuestionPayload,
   SaveExamFeedbackPayload,
   SubmitAppReportPayload,
@@ -77,7 +77,7 @@ export const SubmitAppReportEndpoint = HttpApiEndpoint.post('SubmitAppReport', '
 })
 
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
-  query: MySubmissionsQuery,
+  query: CursorPagination,
   success: MySubmissionsResponse,
   error: [InternalServerError, RateLimitExceeded, InvalidRequest],
 })

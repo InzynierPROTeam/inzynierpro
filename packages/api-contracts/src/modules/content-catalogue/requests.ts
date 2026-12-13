@@ -34,8 +34,6 @@ export const CatalogueRevisionParams = Schema.Struct({
   revisionId: QuestionRevisionId,
 })
 
-export const CataloguePageQuery = OffsetPagination
-
 export const ContentDocumentsQuery = Schema.Struct({
   ...OffsetPagination.fields,
   search,

@@ -18,7 +18,6 @@ import {
   GetReferenceDocumentParams,
   GetReferenceDocumentsParams,
   LinkedQuestionsQuery,
-  ReferenceDocumentsQuery,
   RequestContentUploadPayload,
   SaveWrittenDraftPayload,
   SetWrittenQuestionPathsPayload,
@@ -46,13 +45,14 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetReferenceDocumentsEndpoint = HttpApiEndpoint.get(
   'GetReferenceDocuments',
   '/paths/:qualificationPathId/documents',
   {
     params: GetReferenceDocumentsParams,
-    query: ReferenceDocumentsQuery,
+    query: CursorPagination,
     success: ReferenceDocumentsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },

@@ -6,9 +6,10 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { MaterialUpdateNotFound } from './errors.js'
-import { ChangedQuestionsQuery, MaterialUpdateParams } from './requests.js'
+import { MaterialUpdateParams } from './requests.js'
 import { ChangedOralQuestionsResponse, ChangedWrittenQuestionsResponse } from './responses.js'
 
 export const GetChangedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
@@ -16,7 +17,7 @@ export const GetChangedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/material-updates/:materialUpdateId/written-questions',
   {
     params: MaterialUpdateParams,
-    query: ChangedQuestionsQuery,
+    query: CursorPagination,
     success: ChangedWrittenQuestionsResponse,
     error: [
       InternalServerError,
@@ -33,7 +34,7 @@ export const GetChangedOralQuestionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/material-updates/:materialUpdateId/oral-questions',
   {
     params: MaterialUpdateParams,
-    query: ChangedQuestionsQuery,
+    query: CursorPagination,
     success: ChangedOralQuestionsResponse,
     error: [
       InternalServerError,

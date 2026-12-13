@@ -7,9 +7,10 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { ChecklistItemNotFound, ChecklistNotCurrent } from './errors.js'
-import { ChecklistHistoryQuery, ChecklistItemParams } from './requests.js'
+import { ChecklistItemParams } from './requests.js'
 import {
   ChecklistHistoryResponse,
   ProcessGuideResponse,
@@ -73,7 +74,7 @@ export const GetChecklistHistoryEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/checklists',
   {
     params: PathParams,
-    query: ChecklistHistoryQuery,
+    query: CursorPagination,
     success: ChecklistHistoryResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },

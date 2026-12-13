@@ -6,7 +6,6 @@ import {
 import {
   AnswerOralQuizCheckPayload,
   OralQuizCheckParams,
-  OralQuizChecksQuery,
 } from '@inzpro/api-contracts/modules/oral-study/requests'
 import {
   OralSessionQuiz,
@@ -14,6 +13,7 @@ import {
   OralReviewPreview,
   OralStudySession,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
+import { CursorPagination } from '@inzpro/api-contracts/utils/pagination'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -86,7 +86,7 @@ const check = {
 }
 
 const pageLimit = (limit: number) =>
-  Schema.decodeSync(OralQuizChecksQuery)({ limit: String(limit) }).limit
+  Schema.decodeSync(CursorPagination)({ limit: String(limit) }).limit
 
 const quizPath = `${path}/sessions/${session.id}/quiz` as const
 

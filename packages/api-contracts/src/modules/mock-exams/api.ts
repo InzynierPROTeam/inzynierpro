@@ -17,7 +17,6 @@ import {
   MockExamPathParams,
   SaveAttemptAnswerPayload,
 } from '~api-contracts/modules/mock-exams/requests.js'
-import { MockExamPageQuery } from '~api-contracts/modules/mock-exams/requests.js'
 import {
   AttemptReviewResponse,
   MockExamHistoryResponse,
@@ -35,6 +34,7 @@ import {
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { InternalServerError, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetMockExamPreviewEndpoint = HttpApiEndpoint.get(
   'GetMockExamPreview',
@@ -183,7 +183,7 @@ export const GetAttemptReviewEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/attempts/:attemptId/review',
   {
     params: MockExamAttemptParams,
-    query: MockExamPageQuery,
+    query: CursorPagination,
     success: AttemptReviewResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, InvalidRequest],
   },
@@ -194,7 +194,7 @@ export const GetMockExamHistoryEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/history',
   {
     params: MockExamPathParams,
-    query: MockExamPageQuery,
+    query: CursorPagination,
     success: MockExamHistoryResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, InvalidRequest],
   },

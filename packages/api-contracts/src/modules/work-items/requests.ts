@@ -31,10 +31,6 @@ export const WorkQuery = Schema.Struct({
 
 export type WorkQuery = typeof WorkQuery.Type
 
-export const WorkPageQuery = OffsetPagination
-
-export type WorkPageQuery = typeof WorkPageQuery.Type
-
 const choiceSearch = Schema.optional(Schema.String.check(Schema.isMaxLength(150)))
 
 export const WorkAssigneesQuery = Schema.Struct({

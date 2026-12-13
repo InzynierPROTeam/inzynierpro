@@ -1,4 +1,4 @@
-import { XpHistoryQuery } from '@inzpro/api-contracts/modules/learning-xp/requests'
+import { CursorPagination } from '@inzpro/api-contracts/utils/pagination'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -44,7 +44,7 @@ test('the XP history is read by cursor page', () =>
     async ({ httpClient }) => {
       expect(
         await runApi(
-          getXpHistory({ query: Schema.decodeSync(XpHistoryQuery)({ cursor: 'next' }) }),
+          getXpHistory({ query: Schema.decodeSync(CursorPagination)({ cursor: 'next' }) }),
           httpClient,
         ),
       ).toEqual({ data: [historyEntry], meta: { hasMore: false } })

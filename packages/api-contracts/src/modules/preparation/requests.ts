@@ -8,7 +8,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
-import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const CompleteOnboardingPayload = Schema.Struct({
   specializationId: SpecializationId,
@@ -36,7 +35,3 @@ export const SetDistrictChamberPayload = Schema.Struct({
 })
 
 export type SetDistrictChamberPayload = typeof SetDistrictChamberPayload.Type
-
-export const PathsQuery = CursorPagination
-export const GoalHistoryQuery = CursorPagination
-export const GoalOptionsQuery = CursorPagination
