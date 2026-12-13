@@ -3,6 +3,7 @@ import type {
   QuestionPathAssignment,
   WrittenQuestionDetails,
 } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import { getWrittenQuestionQueryOptions } from '@inzpro/queries/modules/content-catalogue/queries'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -74,6 +75,8 @@ const PathsContent = () => {
 type PathsFormProps = { paths: ReadonlyArray<QuestionPathAssignment> }
 
 const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
+  const { session } = staffRouteApi.useRouteContext()
+  const canEdit = hasPermission(session, contentEditPermission)
   const { questionId } = questionRouteApi.useParams()
   const mutation = useSetQuestionPaths()
 
@@ -113,11 +116,11 @@ const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
             paths={paths}
             value={field.state.value}
             onValueChange={field.handleChange}
-            disabled={mutation.isPending}
+            disabled={!canEdit || mutation.isPending}
           />
         )}
       </form.Field>
-      {paths.length > 0 && (
+      {canEdit && paths.length > 0 && (
         <Button
           type="submit"
           variant="secondary"
@@ -132,9 +135,15 @@ const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
   )
 }
 
-const PathsSkeleton = () => (
-  <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4">
-    <PathTreeSkeleton />
-    <Skeleton className="h-9 w-36 rounded-4xl" />
-  </div>
-)
+const PathsSkeleton = () => {
+  const { session } = staffRouteApi.useRouteContext()
+
+  return (
+    <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4">
+      <PathTreeSkeleton />
+      {hasPermission(session, contentEditPermission) && (
+        <Skeleton className="h-9 w-36 rounded-4xl" />
+      )}
+    </div>
+  )
+}

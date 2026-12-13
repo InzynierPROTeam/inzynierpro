@@ -9,7 +9,10 @@ import {
 import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import type {
   CreateWrittenQuestionPayload,
+  PublishWrittenDraftPayload,
   SaveWrittenDraftPayload,
+  VerifyWrittenDraftPayload,
+  WithdrawWrittenRevisionPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { WrittenDraftRef } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
@@ -17,7 +20,12 @@ import {
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { contentEditPermission, type UserAccess } from '@inzpro/domain/common/permission'
+import {
+  contentEditPermission,
+  contentPublishPermission,
+  contentVerifyPermission,
+  type UserAccess,
+} from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -40,6 +48,11 @@ type StudyFixture = Awaited<ReturnType<typeof createStudyFixture>>
 export const editorAccess = {
   role: staffRole,
   permissions: [contentEditPermission],
+} satisfies UserAccess
+
+export const editorialAccess = {
+  role: staffRole,
+  permissions: [contentEditPermission, contentVerifyPermission, contentPublishPermission],
 } satisfies UserAccess
 
 export const staffAccount = async (
@@ -92,6 +105,7 @@ export const draftContent = (body = `Test-only question ${crypto.randomUUID()}`)
     { text: '5 m', isCorrect: false },
   ],
   explanation: paragraphs('Test-only explanation'),
+  references: [],
 })
 
 export const decodeBody =
@@ -143,6 +157,42 @@ export const writtenQuestionsClient = (api: TestApi) => {
       'DELETE',
     )
 
+  const verify = (
+    visitor: TestVisitor,
+    { questionId, revisionId }: { questionId: string; revisionId: string },
+    payload: typeof VerifyWrittenDraftPayload.Encoded,
+  ) =>
+    send(
+      visitor,
+      `written-questions/${questionId}/drafts/${revisionId}/verification`,
+      'PUT',
+      JSON.stringify(payload),
+    )
+
+  const publish = (
+    visitor: TestVisitor,
+    { questionId, revisionId }: { questionId: string; revisionId: string },
+    payload: typeof PublishWrittenDraftPayload.Encoded,
+  ) =>
+    send(
+      visitor,
+      `written-questions/${questionId}/drafts/${revisionId}/publication`,
+      'POST',
+      JSON.stringify(payload),
+    )
+
+  const withdraw = (
+    visitor: TestVisitor,
+    { questionId, revisionId }: { questionId: string; revisionId: string },
+    payload: typeof WithdrawWrittenRevisionPayload.Encoded,
+  ) =>
+    send(
+      visitor,
+      `written-questions/${questionId}/revisions/${revisionId}/withdrawal`,
+      'POST',
+      JSON.stringify(payload),
+    )
+
   const setPaths = (visitor: TestVisitor, questionId: string, pathIds: ReadonlyArray<string>) =>
     send(visitor, `written-questions/${questionId}/paths`, 'PUT', JSON.stringify({ pathIds }))
 
@@ -186,6 +236,9 @@ export const writtenQuestionsClient = (api: TestApi) => {
     openDraft,
     save,
     discard,
+    verify,
+    publish,
+    withdraw,
     setPaths,
     details,
     revisions,
@@ -250,5 +303,5 @@ export const learnerOnFirstQuestion = async (api: TestApi, fixture: StudyFixture
       },
     )
 
-  return { question, answer, reload, report }
+  return { visitor, question, answer, reload, report }
 }

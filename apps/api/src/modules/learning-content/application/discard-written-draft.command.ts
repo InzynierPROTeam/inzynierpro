@@ -1,14 +1,16 @@
+import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
 import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { editContent, lockWrittenQuestion, requireOpenDraft } from './content-editing.service.js'
+import { changeContent, lockWrittenQuestion, requireOpenDraft } from './content-editing.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
 
 export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef) =>
-    editContent(
+    changeContent(
       userId,
+      contentEditPermission,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
         const question = yield* lockWrittenQuestion(target.questionId)

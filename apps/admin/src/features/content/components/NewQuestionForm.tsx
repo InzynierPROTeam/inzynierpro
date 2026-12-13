@@ -38,6 +38,7 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) =
           title: Match.value(error).pipe(
             Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
+            Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
             Match.orElse(() => m['content.createFailed']()),
           ),
         }),

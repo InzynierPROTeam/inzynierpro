@@ -1,4 +1,6 @@
 import type { WrittenQuestionDetails } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   getWrittenQuestionQueryOptions,
@@ -18,6 +20,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { questionRouteApi } from '../utils/routes'
 import { DraftEditor, DraftEditorSkeleton } from './DraftEditor'
+import { DraftReview, DraftReviewSkeleton } from './DraftReview'
 import { QuestionBoundary } from './QuestionBoundary'
 
 export const DraftSection = () => (
@@ -31,8 +34,12 @@ export const DraftSection = () => (
   </section>
 )
 
-const draftOf = ({ draft, publishedRevisionId }: WrittenQuestionDetails) =>
-  draft && { revisionId: draft.revisionId, published: publishedRevisionId !== null }
+const draftOf = ({ draft, publishedRevisionId, document }: WrittenQuestionDetails) =>
+  draft && {
+    revisionId: draft.revisionId,
+    documentId: document.id,
+    publishedRevisionId,
+  }
 
 const DraftContent = () => {
   const { session } = staffRouteApi.useRouteContext()
@@ -47,21 +54,33 @@ const DraftContent = () => {
       isDataEmpty={Predicate.isNull}
       noDataFallback={null}
     >
-      {({ revisionId, published }) => (
+      {({ revisionId, documentId, publishedRevisionId }) => (
         <>
           <SectionHeader>
             <SectionHeaderContent>
               <SectionHeaderTitle id="question-draft">{m['content.draft']()}</SectionHeaderTitle>
               <SectionHeaderDescription>
-                {published ? m['content.draftOfPublished']() : m['content.draftOfNew']()}
+                {publishedRevisionId ? m['content.draftOfPublished']() : m['content.draftOfNew']()}
               </SectionHeaderDescription>
             </SectionHeaderContent>
           </SectionHeader>
-          <SuspenseQueryWrapper fallback={<DraftEditorSkeleton />}>
+          <SuspenseQueryWrapper
+            fallback={
+              hasPermission(session, contentEditPermission) ? (
+                <DraftEditorSkeleton />
+              ) : (
+                <DraftReviewSkeleton />
+              )
+            }
+          >
             <DraftRevision
               revisionId={revisionId}
+              documentId={documentId}
+              publishedRevisionId={publishedRevisionId}
               discardWarning={
-                published ? m['content.discardDescription']() : m['content.discardNewDescription']()
+                publishedRevisionId
+                  ? m['content.discardDescription']()
+                  : m['content.discardNewDescription']()
               }
             />
           </SuspenseQueryWrapper>
@@ -73,10 +92,17 @@ const DraftContent = () => {
 
 type DraftRevisionProps = {
   revisionId: QuestionRevisionId
+  documentId: ReferenceDocumentId
+  publishedRevisionId: QuestionRevisionId | null
   discardWarning: string
 }
 
-const DraftRevision: React.FC<DraftRevisionProps> = ({ revisionId, discardWarning }) => {
+const DraftRevision: React.FC<DraftRevisionProps> = ({
+  revisionId,
+  documentId,
+  publishedRevisionId,
+  discardWarning,
+}) => {
   const { session } = staffRouteApi.useRouteContext()
   const { questionId } = questionRouteApi.useParams()
 
@@ -87,13 +113,22 @@ const DraftRevision: React.FC<DraftRevisionProps> = ({ revisionId, discardWarnin
       })}
       isDataEmpty={() => false}
     >
-      {revision => (
-        <DraftEditor
-          key={revision.revisionId}
-          revision={revision}
-          discardWarning={discardWarning}
-        />
-      )}
+      {revision =>
+        hasPermission(session, contentEditPermission) ? (
+          <DraftEditor
+            key={revision.revisionId}
+            revision={revision}
+            documentId={documentId}
+            publishedRevisionId={publishedRevisionId}
+            discardWarning={discardWarning}
+          />
+        ) : (
+          <DraftReview
+            revision={revision}
+            publishedRevisionId={publishedRevisionId}
+          />
+        )
+      }
     </SuspenseQuery>
   )
 }

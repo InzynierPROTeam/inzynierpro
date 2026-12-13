@@ -11,6 +11,7 @@ import {
   ItemDescription,
 } from '@inzpro/ui/components/item'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { formatTime } from '~admin/utils/format-time'
 
 import { label } from '../utils'
@@ -25,19 +26,20 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
   const locked = status === 'merged'
   const active = status === 'open' || status === 'in_progress'
 
-  const context = [
-    source.path,
-    source.location && label(source.location),
-    source.locationId,
-    source.pageUrl,
-    source.clientVersion,
-    source.examSession,
-    source.chamber,
-    source.examPart && label(source.examPart),
-    source.examDate && formatTime(source.examDate),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const context = joinWithDivider(
+    [
+      source.path,
+      source.location && label(source.location),
+      source.locationId,
+      source.pageUrl,
+      source.clientVersion,
+      source.examSession,
+      source.chamber,
+      source.examPart && label(source.examPart),
+      source.examDate && formatTime(source.examDate),
+    ],
+    ' · ',
+  )
 
   return (
     <Item
@@ -52,7 +54,7 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
             className="line-clamp-none"
             render={<h3 />}
           >
-            {label(source.category ?? source.type)} · {source.id.slice(-8)}
+            {joinWithDivider([label(source.category ?? source.type), source.id.slice(-8)], ' · ')}
           </ItemTitle>
           {active && (
             <ItemActions>

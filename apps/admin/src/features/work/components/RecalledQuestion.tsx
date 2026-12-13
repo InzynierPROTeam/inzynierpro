@@ -1,4 +1,5 @@
 import type { WorkRecall } from '@inzpro/api-contracts/modules/work-items/responses'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { m } from '~admin/paraglide/messages.js'
 
 import { label } from '../utils'
@@ -28,7 +29,8 @@ export const RecalledQuestion: React.FC<RecalledQuestionProps> = ({ recall, lock
     />
     {recall.assessment && (
       <p>
-        {m['work.assessment']()} · {label(recall.assessment)} {recall.questionId}
+        {joinWithDivider([m['work.assessment'](), label(recall.assessment)], ' · ')}{' '}
+        {recall.questionId}
       </p>
     )}
     {!locked && <AssessmentControls recall={recall} />}

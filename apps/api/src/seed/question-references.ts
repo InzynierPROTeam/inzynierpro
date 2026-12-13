@@ -82,6 +82,11 @@ export const writtenQuestionReferences: ReadonlyArray<ReadonlyArray<SeedReferenc
   [basis(technicalConditions, 'par:57/ust:2'), aid(technicalConditions, 'par:57/ust:1')],
 ]
 
+export const verifiedDraftReferences: ReadonlyArray<SeedReference> = [
+  basis(buildingLaw, 'art:18/ust:1'),
+  aid(buildingLaw, 'art:17/pkt:1'),
+]
+
 export const writtenLaterRevisionReferences: ReadonlyMap<
   number,
   ReadonlyArray<SeedReference>

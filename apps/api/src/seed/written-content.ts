@@ -235,6 +235,32 @@ export const draftQuestion = {
   ],
 } as const
 
+export const verifiedDraftQuestion = {
+  documentId: buildingLaw,
+  body: 'Do czyich obowiązków należy zorganizowanie procesu budowy?',
+  answers: ['Inwestora', 'Kierownika budowy', 'Projektanta'],
+  explanation: [
+    italic('Art. 18 ust. 1 Prawa budowlanego'),
+    plain(' powierza zorganizowanie procesu budowy '),
+    bold('inwestorowi'),
+    plain('.'),
+  ],
+  verificationReasoning:
+    'Art. 18 ust. 1 wprost zalicza zorganizowanie procesu budowy do obowiązków inwestora.',
+} as const
+
+export const publishedQuestionFix = {
+  questionNumber: 1,
+  body: 'Która z wymienionych osób jest uczestnikiem procesu budowlanego w rozumieniu art. 17 Prawa budowlanego?',
+  answers: ['Projektant', 'Rzeczoznawca majątkowy', 'Pośrednik w obrocie nieruchomościami'],
+  explanation: [
+    italic('Art. 17 pkt 3 Prawa budowlanego'),
+    plain(' zalicza '),
+    bold('projektanta'),
+    plain(' do uczestników procesu budowlanego.'),
+  ],
+} as const
+
 // EXTERNAL: Source for the substantive revision: Prawo budowlane, art. 37 ust. 1.
 export const laterRevisions = [
   {

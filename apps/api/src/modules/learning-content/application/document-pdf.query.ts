@@ -14,7 +14,7 @@ import { ContentAssetReader } from './content-asset.reader.js'
 import { FileStorage } from './file-storage.service.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
 
-const documentPdfAddressLifetime = Duration.hours(1)
+export const documentPdfAddressLifetime = Duration.hours(1)
 
 const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   userId: UserId,

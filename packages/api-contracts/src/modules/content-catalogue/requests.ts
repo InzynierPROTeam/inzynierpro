@@ -1,3 +1,4 @@
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   maximumQuestionSearchLength,
   OpenWorkItemFilter,
@@ -41,6 +42,10 @@ export const ContentDocumentsQuery = Schema.Struct({
 })
 
 export type ContentDocumentsQuery = typeof ContentDocumentsQuery.Type
+
+export const CatalogueDocumentParams = Schema.Struct({ documentId: ReferenceDocumentId })
+
+export const CatalogueDocumentFragmentQuery = Schema.Struct({ address: DocumentSectionAddress })
 
 export const ContentPathsQuery = Schema.Struct({
   ...OffsetPagination.fields,

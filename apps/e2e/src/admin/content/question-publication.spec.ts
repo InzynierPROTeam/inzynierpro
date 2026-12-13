@@ -1,0 +1,125 @@
+import { expect, type Page } from '@playwright/test'
+import { adminUrl } from '~e2e/environment'
+import {
+  collectMaterialUpdate,
+  prepareContentDocument,
+  publishQuestion,
+  test,
+} from '~e2e/fixtures/admin/content'
+import { createStaffAccount } from '~e2e/fixtures/admin/staff'
+import { onboardLearner } from '~e2e/fixtures/platform/test'
+import { shareSession } from '~e2e/fixtures/shared/browser'
+import { statusesOn } from '~e2e/support/live-regions'
+
+const createEditorialAccount = () =>
+  createStaffAccount('staff', 'content:edit', 'content:verify', 'content:publish')
+
+const openQuestion = (page: Page, questionId: string) =>
+  page.goto(`/tresci/pytania-pisemne/${questionId}`)
+
+const confirmed = (page: Page, message: string) =>
+  expect(statusesOn(page).filter({ hasText: message })).toHaveCount(1)
+
+test('publishing a substantive fix gives the learner a material update notice', async ({
+  visitor: editorPage,
+  learner,
+}) => {
+  const editor = await createEditorialAccount()
+  const source = await prepareContentDocument(7)
+  const body = `Kto organizuje proces budowy? ${crypto.randomUUID()}`
+  const questionId = await publishQuestion(editor.jar, source, body)
+  await collectMaterialUpdate(source.pathId)
+  await onboardLearner(learner, source.configuration)
+
+  await shareSession(editorPage, editor.jar, adminUrl)
+  await openQuestion(editorPage, questionId)
+  await editorPage.getByRole('button', { name: 'Edytuj' }).click()
+
+  await editorPage.getByRole('button', { name: 'Dodaj powiązanie' }).click()
+  const reference = editorPage.getByRole('group', { name: 'Powiązanie 1' })
+  await reference.getByRole('button', { name: 'Dokument', exact: true }).click()
+  await editorPage.getByRole('combobox', { name: 'Szukaj dokumentu' }).fill('PB')
+  await editorPage
+    .getByRole('option')
+    .filter({ has: editorPage.getByText('PB', { exact: true }) })
+    .click()
+  await reference.getByRole('button', { name: 'Jednostka redakcyjna' }).click()
+  const picker = editorPage.getByRole('dialog', { name: 'Wybierz jednostkę redakcyjną' })
+  await picker.getByRole('button', { name: 'Spis treści' }).click()
+  await editorPage
+    .getByRole('navigation', { name: 'Spis treści' })
+    .getByRole('button', { name: /^Art\. 18\./ })
+    .click()
+  const citedUnit = picker.locator('[id="jednostka-art:18/ust:1"]')
+  await citedUnit.getByText(/^Do obowiązków inwestora/).click()
+  await expect(citedUnit).toHaveAttribute('data-highlighted', 'true')
+  await picker.getByRole('button', { name: 'Wybierz art. 18 ust. 1' }).click()
+  await expect(picker).toBeHidden()
+  await editorPage.getByRole('radio', { name: 'Odpowiedź 2 jest poprawna' }).click()
+  await editorPage.getByRole('button', { name: 'Zapisz wersję roboczą' }).click()
+  await confirmed(editorPage, 'Zapisano.')
+
+  await editorPage.getByRole('button', { name: 'Zweryfikuj' }).click()
+  const verification = editorPage.getByRole('dialog')
+  await verification
+    .getByRole('textbox', { name: 'PB · art. 18 ust. 1' })
+    .fill('Przepis wskazuje inwestora.')
+  await verification.getByRole('button', { name: 'Zweryfikuj' }).click()
+  await confirmed(editorPage, 'Zweryfikowano.')
+
+  await editorPage.getByRole('button', { name: 'Opublikuj' }).click()
+  const publication = editorPage.getByRole('dialog')
+  await expect(publication).toContainText('to raczej zmiana merytoryczna')
+  await publication.getByRole('radio', { name: /Zmiana merytoryczna/ }).click()
+  await publication.getByRole('button', { name: 'Opublikuj' }).click()
+  await confirmed(editorPage, 'Opublikowano.')
+
+  await collectMaterialUpdate(source.pathId)
+  await learner.goto('/start')
+  await learner.getByRole('button', { name: 'Powiadomienia, nieprzeczytane: 1' }).click()
+  await learner
+    .getByRole('list', { name: 'Lista powiadomień' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Aktualizacja materiału' })
+    .getByRole('button', { name: 'Zobacz zmiany' })
+    .click()
+
+  const changes = learner.getByRole('region', { name: 'Pytania pisemne' })
+  await expect(changes.getByRole('link', { name: /Zaktualizowane/ })).toContainText(body)
+})
+
+test('withdrawing a question removes it from a new session', async ({
+  visitor: editorPage,
+  learner,
+}) => {
+  const editor = await createEditorialAccount()
+  const source = await prepareContentDocument(9)
+  const withdrawnBody = `Kto ustanawia inspektora nadzoru? ${crypto.randomUUID()}`
+  const keptBody = `Kto sporządza projekt budowlany? ${crypto.randomUUID()}`
+  const questionId = await publishQuestion(editor.jar, source, withdrawnBody)
+  await publishQuestion(editor.jar, source, keptBody)
+  await onboardLearner(learner, source.configuration)
+
+  await learner.goto('/pisemny')
+  const category = learner.getByRole('link', { name: new RegExp(source.title) })
+  await expect(category).toContainText('0 / 2')
+
+  await shareSession(editorPage, editor.jar, adminUrl)
+  await openQuestion(editorPage, questionId)
+  await editorPage.getByRole('button', { name: 'Wycofaj' }).click()
+  const withdrawal = editorPage.getByRole('dialog')
+  await withdrawal.getByRole('textbox', { name: 'Powód wycofania' }).fill('Przepis uchylony.')
+  await withdrawal.getByRole('button', { name: 'Wycofaj' }).click()
+  await confirmed(editorPage, 'Wycofano pytanie.')
+
+  await learner.reload()
+  await expect(category).toContainText('0 / 1')
+  await category.click()
+  await expect(learner.getByRole('heading', { level: 1, name: 'TEST', exact: true })).toBeVisible()
+  await learner.getByRole('link', { name: 'Zacznij naukę' }).click()
+  await learner.getByRole('button', { name: 'Zacznij sesję' }).click()
+
+  await expect(learner.getByRole('heading', { level: 1, name: 'Pytanie 1 z 1' })).toBeVisible()
+  await expect(learner.getByText(keptBody)).toBeVisible()
+  await expect(learner.getByText(withdrawnBody)).toBeHidden()
+})

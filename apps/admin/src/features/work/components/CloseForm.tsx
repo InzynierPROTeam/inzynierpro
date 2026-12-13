@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@inzpro/ui/components/select'
 import { Textarea } from '@inzpro/ui/components/textarea'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
@@ -144,7 +145,7 @@ export const CloseForm = ({ close }: CloseFormProps) => {
                 {field => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>
-                      {m['work.override']()} · {sourceId.slice(-8)}
+                      {joinWithDivider([m['work.override'](), sourceId.slice(-8)], ' · ')}
                     </FieldLabel>
                     <Textarea
                       id={field.name}

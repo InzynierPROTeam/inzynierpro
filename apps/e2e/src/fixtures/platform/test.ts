@@ -41,6 +41,33 @@ const declineOptionalCookies = (page: Page) =>
     },
   ])
 
+export const prepareLearnerPage = async (page: Page) => {
+  await useOwnClientAddress(page)
+  await page.clock.setFixedTime(businessTime)
+  await declineOptionalCookies(page)
+}
+
+export const onboardLearner = async (
+  page: Page,
+  payload: typeof CompleteOnboardingPayload.Encoded,
+  emailDomain = 'example.com',
+): Promise<Account> => {
+  const email = uniqueEmail('onboarded', emailDomain)
+  const jar = await signInThroughApi(email, platformUrl)
+
+  const response = await jar.fetch(`${apiUrl}/api/v1/preparation/onboarding`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+
+  expect(response.ok).toBe(true)
+
+  await shareSession(page, jar, platformUrl)
+
+  return { email }
+}
+
 export const test = base.extend<{
   pathConfiguration: typeof CompleteOnboardingPayload.Encoded
   accessScope: typeof CompleteOnboardingPayload.Encoded.accessScope
@@ -53,9 +80,7 @@ export const test = base.extend<{
   accessScope: ['both', { option: true }],
   emailDomain: ['example.com', { option: true }],
   visitor: async ({ page }, use) => {
-    await useOwnClientAddress(page)
-    await page.clock.setFixedTime(businessTime)
-    await declineOptionalCookies(page)
+    await prepareLearnerPage(page)
     await use(page)
   },
   signedIn: async ({ visitor }, use) => {
@@ -65,18 +90,12 @@ export const test = base.extend<{
     await use({ page: visitor, account: { email } })
   },
   onboarded: async ({ visitor, pathConfiguration, accessScope, emailDomain }, use) => {
-    const email = uniqueEmail('onboarded', emailDomain)
-    const jar = await signInThroughApi(email, platformUrl)
+    const account = await onboardLearner(
+      visitor,
+      { ...pathConfiguration, accessScope },
+      emailDomain,
+    )
 
-    const response = await jar.fetch(`${apiUrl}/api/v1/preparation/onboarding`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...pathConfiguration, accessScope }),
-    })
-
-    expect(response.ok).toBe(true)
-
-    await shareSession(visitor, jar, platformUrl)
-    await use({ page: visitor, account: { email } })
+    await use({ page: visitor, account })
   },
 })

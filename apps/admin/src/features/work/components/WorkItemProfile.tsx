@@ -8,6 +8,7 @@ import {
   SectionHeaderActions,
 } from '@inzpro/ui/components/section-header'
 import { toast } from '@inzpro/ui/components/toast'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Copy } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
@@ -38,7 +39,10 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
             {item.title ?? label(item.kind)}
           </SectionHeaderTitle>
           <SectionHeaderDescription>
-            {label(item.kind)} · {label(item.status)} · {formatTime(item.createdAt)}
+            {joinWithDivider(
+              [label(item.kind), label(item.status), formatTime(item.createdAt)],
+              ' · ',
+            )}
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>

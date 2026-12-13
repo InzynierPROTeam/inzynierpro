@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@inzpro/ui/components/select'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import {
   ChoiceCombobox,
@@ -25,6 +26,7 @@ import { DocumentChoices, DocumentLabel } from './DocumentChoices'
 
 const stateFilterNames = {
   draft: m['content.filterWithDraft'],
+  verified: m['content.filterVerified'],
   published: m['content.statePublished'],
   withdrawn: m['content.stateWithdrawn'],
 }
@@ -52,7 +54,7 @@ const useCatalogueFilter = (name: 'state' | 'openWorkItems' | 'documentId' | 'pa
   return { search, changeFilter }
 }
 
-const allLabel = (title: string) => `${title} · ${m['content.filterAll']()}`
+const allLabel = (title: string) => joinWithDivider([title, m['content.filterAll']()], ' · ')
 
 type CatalogueFilterProps = {
   name: 'state' | 'openWorkItems'

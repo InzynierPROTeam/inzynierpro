@@ -12,6 +12,7 @@ import {
 } from '@inzpro/ui/components/select'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { formatDate } from '@inzpro/utils/date'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -52,7 +53,10 @@ const WrittenExamSessionOptions = ({
       .filter(session => session.id !== selectedPath.goal.examSessionId)
       .map(session => ({
         value: session.id,
-        label: `${session.name} · ${session.isConfirmed ? '' : '~'}${formatDate(session.writtenAt)}`,
+        label: joinWithDivider(
+          [session.name, `${session.isConfirmed ? '' : '~'}${formatDate(session.writtenAt)}`],
+          ' · ',
+        ),
       }))
 
   return (

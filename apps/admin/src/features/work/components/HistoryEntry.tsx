@@ -1,5 +1,6 @@
 import type { WorkHistoryEntry } from '@inzpro/api-contracts/modules/work-items/responses'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
@@ -14,7 +15,7 @@ export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
   return (
     <li className="flex min-w-0 flex-col gap-1 py-4 text-sm [overflow-wrap:anywhere]">
       <p className="text-muted-foreground">
-        {formatTime(event.createdAt)} · {event.actor ?? m['work.deleted']()}
+        {joinWithDivider([formatTime(event.createdAt), event.actor ?? m['work.deleted']()], ' · ')}
       </p>
       <div>
         <strong>{label(event.kind)}</strong>{' '}

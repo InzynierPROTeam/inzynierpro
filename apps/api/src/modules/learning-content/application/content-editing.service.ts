@@ -1,4 +1,4 @@
-import { contentEditPermission } from '@inzpro/domain/common/permission'
+import type { Permission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   addedPathChange,
@@ -17,20 +17,29 @@ import {
   StaleWrittenDraft,
   UnavailableQuestionPath,
   UnknownContentAsset,
+  UnknownReferenceDocument,
   UnknownWrittenQuestion,
 } from '../domain/errors.js'
-import type { EditableWrittenQuestion, WrittenDraft } from '../domain/written-draft.model.js'
+import type {
+  EditableWrittenQuestion,
+  WrittenDraft,
+  WrittenDraftContent,
+} from '../domain/written-draft.model.js'
 import { ContentAssetReader } from './content-asset.reader.js'
 import { type RecordedPathChange, WrittenDraftRepository } from './written-draft.repository.js'
 
-export const editContent = <A, E, R>(userId: UserId, operation: Effect.Effect<A, E, R>) =>
+export const changeContent = <A, E, R>(
+  userId: UserId,
+  permission: Permission,
+  operation: Effect.Effect<A, E, R>,
+) =>
   Transaction.use(transaction =>
     transaction.run(
       Effect.gen(function* () {
         const staffRepository = yield* StaffRepository
 
         yield* staffRepository.lockStaffManagement
-        yield* requirePermission(userId, contentEditPermission)
+        yield* requirePermission(userId, permission)
 
         return yield* operation
       }),
@@ -85,6 +94,17 @@ export const requireStoredAssets = Effect.fn('LearningContent.requireStoredAsset
     })
   }
 })
+
+export const requireReferenceDocuments = Effect.fn('LearningContent.requireReferenceDocuments')(
+  function* (references: WrittenDraftContent['references']) {
+    const writtenDraftRepository = yield* WrittenDraftRepository
+    const documentIds = references.map(reference => reference.documentId)
+
+    if (!(yield* writtenDraftRepository.documentsExist(documentIds))) {
+      return yield* new UnknownReferenceDocument()
+    }
+  },
+)
 
 export const changeQuestionPaths = Effect.fn('LearningContent.changeQuestionPaths')(
   function* (change: {

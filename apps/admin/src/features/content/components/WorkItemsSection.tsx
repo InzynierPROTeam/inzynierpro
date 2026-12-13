@@ -9,6 +9,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Link } from '@tanstack/react-router'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
@@ -83,7 +84,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ item }) => (
       <Badge variant="outline">{label(item.status)}</Badge>
     </div>
     <span className="text-muted-foreground">
-      {`${label(item.priority)} · ${formatTime(item.createdAt)}`}
+      {joinWithDivider([label(item.priority), formatTime(item.createdAt)], ' · ')}
     </span>
   </li>
 )

@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { DocumentPdfResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
 import {
   InternalServerError,
@@ -8,8 +9,10 @@ import {
 } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
-import { CatalogueQuestionNotFound } from './errors.js'
+import { CatalogueDocumentMaterialNotFound, CatalogueQuestionNotFound } from './errors.js'
 import {
+  CatalogueDocumentFragmentQuery,
+  CatalogueDocumentParams,
   CatalogueQuestionParams,
   CatalogueRevisionParams,
   ContentDocumentsQuery,
@@ -17,6 +20,7 @@ import {
   WrittenQuestionCatalogueQuery,
 } from './requests.js'
 import {
+  CatalogueDocumentFragment,
   ContentDocumentsResponse,
   ContentPathsResponse,
   QuestionPathChangesResponse,
@@ -107,6 +111,37 @@ export const ListContentDocumentsEndpoint = HttpApiEndpoint.get(
   },
 )
 
+export const GetCatalogueDocumentFragmentEndpoint = HttpApiEndpoint.get(
+  'GetCatalogueDocumentFragment',
+  '/admin/content/documents/:documentId/fragment',
+  {
+    params: CatalogueDocumentParams,
+    query: CatalogueDocumentFragmentQuery,
+    success: CatalogueDocumentFragment,
+    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+  },
+)
+
+export const GetCatalogueDocumentSectionsEndpoint = HttpApiEndpoint.get(
+  'GetCatalogueDocumentSections',
+  '/admin/content/documents/:documentId/sections',
+  {
+    params: CatalogueDocumentParams,
+    success: CatalogueDocumentFragment,
+    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+  },
+)
+
+export const GetCatalogueDocumentPdfEndpoint = HttpApiEndpoint.get(
+  'GetCatalogueDocumentPdf',
+  '/admin/content/documents/:documentId/pdf',
+  {
+    params: CatalogueDocumentParams,
+    success: DocumentPdfResponse,
+    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+  },
+)
+
 export const ListContentPathsEndpoint = HttpApiEndpoint.get(
   'ListContentPaths',
   '/admin/content/paths',
@@ -125,5 +160,8 @@ export const ContentCatalogueApi = HttpApiGroup.make('ContentCatalogue')
   .add(ListQuestionPathChangesEndpoint)
   .add(ListQuestionWorkItemsEndpoint)
   .add(ListContentDocumentsEndpoint)
+  .add(GetCatalogueDocumentFragmentEndpoint)
+  .add(GetCatalogueDocumentSectionsEndpoint)
+  .add(GetCatalogueDocumentPdfEndpoint)
   .add(ListContentPathsEndpoint)
   .middleware(Authentication)

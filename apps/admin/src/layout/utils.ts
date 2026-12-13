@@ -2,7 +2,7 @@ import {
   hasPermission,
   workItemsHandlePermission,
   teamManagePermission,
-  contentEditPermission,
+  contentPermissions,
   type UserAccess,
   type Permission,
 } from '@inzpro/domain/common/permission'
@@ -14,7 +14,7 @@ export type NavigationSection = {
   to: NonNullable<LinkProps['to']>
   label: () => string
   icon: LucideIcon
-  permission?: Permission
+  permissions?: ReadonlyArray<Permission>
 }
 
 export const navigationSections: ReadonlyArray<NavigationSection> = [
@@ -23,14 +23,18 @@ export const navigationSections: ReadonlyArray<NavigationSection> = [
     to: '/content/written-questions',
     label: m['content.title'],
     icon: BookOpen,
-    permission: contentEditPermission,
+    permissions: contentPermissions,
   },
-  { to: '/work', label: m['work.title'], icon: Inbox, permission: workItemsHandlePermission },
-  { to: '/team', label: m['nav.team'], icon: Users, permission: teamManagePermission },
+  { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },
+  { to: '/team', label: m['nav.team'], icon: Users, permissions: [teamManagePermission] },
 ]
 
 export const visibleSections = (
   access: UserAccess,
   sections: ReadonlyArray<NavigationSection> = navigationSections,
 ) =>
-  sections.filter(({ permission }) => permission === undefined || hasPermission(access, permission))
+  sections.filter(
+    ({ permissions }) =>
+      permissions === undefined ||
+      permissions.some(permission => hasPermission(access, permission)),
+  )

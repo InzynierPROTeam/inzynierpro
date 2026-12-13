@@ -6,11 +6,19 @@ export const teamManagePermission = 'team:manage'
 
 export const workItemsHandlePermission = 'work_items:handle'
 export const contentEditPermission = 'content:edit'
+export const contentVerifyPermission = 'content:verify'
+export const contentPublishPermission = 'content:publish'
+
+export const contentPermissions = [
+  contentEditPermission,
+  contentVerifyPermission,
+  contentPublishPermission,
+] as const
 
 export const allPermissions = [
   teamManagePermission,
   workItemsHandlePermission,
-  contentEditPermission,
+  ...contentPermissions,
 ] as const
 
 export const Permission = Schema.Literals(allPermissions)
@@ -26,3 +34,6 @@ export const noTeamAccess: UserAccess = { role: userRole, permissions: [] }
 
 export const hasPermission = (access: UserAccess, permission: Permission) =>
   isAdmin(access) || (access.role === staffRole && access.permissions.includes(permission))
+
+export const hasContentAccess = (access: UserAccess) =>
+  contentPermissions.some(permission => hasPermission(access, permission))

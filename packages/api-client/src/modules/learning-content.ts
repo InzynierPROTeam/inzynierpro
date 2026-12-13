@@ -13,6 +13,9 @@ import type {
   SaveWrittenDraftEndpoint,
   DiscardWrittenDraftEndpoint,
   SetWrittenQuestionPathsEndpoint,
+  VerifyWrittenDraftEndpoint,
+  PublishWrittenDraftEndpoint,
+  WithdrawWrittenRevisionEndpoint,
   RequestContentUploadEndpoint,
   ConfirmContentUploadEndpoint,
 } from '@inzpro/api-contracts/modules/learning-content/api'
@@ -191,3 +194,32 @@ export type ConfirmContentUploadRequest = InferEndpointRequest<typeof ConfirmCon
 export type ConfirmContentUploadRes = Effect.Success<ReturnType<typeof confirmContentUpload>>
 
 export type ConfirmContentUploadError = Effect.Error<ReturnType<typeof confirmContentUpload>>
+
+export const verifyWrittenDraft = (req: VerifyWrittenDraftRequest) =>
+  apiAction(api => api.WrittenDrafts.VerifyWrittenDraft(req))
+
+export type VerifyWrittenDraftRequest = InferEndpointRequest<typeof VerifyWrittenDraftEndpoint>
+
+export type VerifyWrittenDraftRes = Effect.Success<ReturnType<typeof verifyWrittenDraft>>
+
+export type VerifyWrittenDraftError = Effect.Error<ReturnType<typeof verifyWrittenDraft>>
+
+export const publishWrittenDraft = (req: PublishWrittenDraftRequest) =>
+  apiAction(api => api.WrittenDrafts.PublishWrittenDraft(req))
+
+export type PublishWrittenDraftRequest = InferEndpointRequest<typeof PublishWrittenDraftEndpoint>
+
+export type PublishWrittenDraftRes = Effect.Success<ReturnType<typeof publishWrittenDraft>>
+
+export type PublishWrittenDraftError = Effect.Error<ReturnType<typeof publishWrittenDraft>>
+
+export const withdrawWrittenRevision = (req: WithdrawWrittenRevisionRequest) =>
+  apiAction(api => api.WrittenDrafts.WithdrawWrittenRevision(req))
+
+export type WithdrawWrittenRevisionRequest = InferEndpointRequest<
+  typeof WithdrawWrittenRevisionEndpoint
+>
+
+export type WithdrawWrittenRevisionRes = Effect.Success<ReturnType<typeof withdrawWrittenRevision>>
+
+export type WithdrawWrittenRevisionError = Effect.Error<ReturnType<typeof withdrawWrittenRevision>>

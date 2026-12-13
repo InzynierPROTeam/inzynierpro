@@ -1,14 +1,25 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import {
+  DocumentEditionId,
+  type DocumentPageCount,
+  DocumentPageNumber,
+} from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import {
   LearnerAnswerCount,
   QuestionPathCount,
+  QuestionDraftState,
   QuestionDraftVersion,
   QuestionOrigin,
   QuestionPathChange,
   QuestionPathChangeId,
   QuestionState,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  QuestionReferenceKind,
+  QuestionReferencePosition,
+} from '@inzpro/domain/modules/learning-content/question-reference'
 import { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
@@ -27,14 +38,15 @@ import {
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
-import { Schema } from 'effect'
+import { type Option, Schema } from 'effect'
+import type { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
 
 export const QuestionSummary = Schema.Struct({
   questionId: WrittenQuestionId,
   documentAbbreviation: Schema.NonEmptyString,
   body: Schema.NonEmptyString,
   state: QuestionState,
-  hasDraft: Schema.Boolean,
+  draftState: QuestionDraftState,
   pathCount: QuestionPathCount,
   openWorkItemCount: WorkItemCount,
   updatedAt: DateTimeUtc,
@@ -56,14 +68,25 @@ export const ContentPath = Schema.Struct({
 
 export type ContentPath = typeof ContentPath.Type
 
-export const ContentDocument = Schema.Struct({
-  id: ReferenceDocumentId,
-  abbreviation: Schema.NonEmptyString,
-  title: Schema.NonEmptyString,
-  paths: Schema.Array(ContentPath),
-})
+export type ContentDocumentEdition = {
+  readonly id: DocumentEditionId
+  readonly label: string
+  readonly hasStructure: boolean
+  readonly pageCount: Option.Option<DocumentPageCount>
+}
 
-export type ContentDocument = typeof ContentDocument.Type
+export type ContentDocument = {
+  readonly id: ReferenceDocumentId
+  readonly abbreviation: string
+  readonly title: string
+  readonly paths: ReadonlyArray<ContentPath>
+  readonly currentEdition: Option.Option<ContentDocumentEdition>
+}
+
+export type DocumentFragment = {
+  readonly edition: { readonly id: DocumentEditionId; readonly label: string }
+  readonly sections: ReadonlyArray<DocumentSection>
+}
 
 export const QuestionPathAssignment = Schema.Struct({
   ...ContentPath.fields,
@@ -111,19 +134,43 @@ export const RevisionAnswer = Schema.Struct({
 
 export type RevisionAnswer = typeof RevisionAnswer.Type
 
+export const RevisionReference = Schema.Struct({
+  position: QuestionReferencePosition,
+  documentId: ReferenceDocumentId,
+  documentAbbreviation: Schema.NonEmptyString,
+  documentTitle: Schema.NonEmptyString,
+  address: Schema.OptionFromNullOr(DocumentSectionAddress),
+  page: Schema.OptionFromNullOr(DocumentPageNumber),
+  kind: QuestionReferenceKind,
+  isCritical: Schema.Boolean,
+  currentEditionId: Schema.OptionFromNullOr(DocumentEditionId),
+  currentEditionLabel: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  verifiedEditionId: Schema.OptionFromNullOr(DocumentEditionId),
+  verifiedEditionLabel: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  verificationReasoning: Schema.OptionFromNullOr(Schema.NonEmptyString),
+})
+
+export type RevisionReference = typeof RevisionReference.Type
+
 export const RevisionHead = Schema.Struct({
   ...RevisionSummary.fields,
   version: QuestionDraftVersion,
   body: Schema.NonEmptyString,
   explanation: AnyRichContent,
   withdrawalReason: Schema.OptionFromNullOr(Schema.String),
+  verifiedAt: Schema.OptionFromNullOr(DateTimeUtc),
+  verifierName: Schema.OptionFromNullOr(Schema.String),
+  expertReasoning: Schema.OptionFromNullOr(Schema.NonEmptyString),
   answerCount: LearnerAnswerCount,
   correctCount: LearnerAnswerCount,
 })
 
 export type RevisionHead = typeof RevisionHead.Type
 
-export type Revision = RevisionHead & { readonly answers: ReadonlyArray<RevisionAnswer> }
+export type Revision = RevisionHead & {
+  readonly answers: ReadonlyArray<RevisionAnswer>
+  readonly references: ReadonlyArray<RevisionReference>
+}
 
 export const PathChangeEntry = Schema.Struct({
   id: QuestionPathChangeId,

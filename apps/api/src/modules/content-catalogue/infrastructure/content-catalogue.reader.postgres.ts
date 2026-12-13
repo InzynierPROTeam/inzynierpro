@@ -1,12 +1,21 @@
 import { descendingSort } from '@inzpro/domain/common/pagination'
+import {
+  DocumentEditionId,
+  DocumentPageCount,
+  metadataOnlyAvailability,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import {
   draftQuestionFilter,
+  noQuestionDraft,
   publishedQuestionState,
   questionBodyColumn,
   questionDocumentColumn,
   questionUpdatedAtColumn,
   unpublishedQuestionState,
+  unverifiedQuestionDraft,
+  verifiedQuestionDraft,
+  verifiedQuestionFilter,
   withdrawnQuestionState,
   withOpenWorkItems,
 } from '@inzpro/domain/modules/learning-content/question-draft'
@@ -18,6 +27,11 @@ import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/s
 import { Array as Arr, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient, type SqlError, type Statement } from 'effect/sql'
 import { makeOffsetPaginator, mapOffsetPage } from '~api/lib/offset-pagination.js'
+import {
+  documentTree,
+  inDocumentOrder,
+} from '~api/modules/learning-content/domain/document-section.rules.js'
+import { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
 
 import {
   type CatalogueFilter,
@@ -32,6 +46,7 @@ import {
   QuestionSummary,
   RevisionAnswer,
   RevisionHead,
+  RevisionReference,
   RevisionSummary,
 } from '../domain/content-catalogue.model.js'
 
@@ -39,7 +54,19 @@ const DocumentRow = Schema.Struct({
   id: ReferenceDocumentId,
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
+  editionId: Schema.OptionFromNullOr(DocumentEditionId),
+  editionLabel: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  hasStructure: Schema.Boolean,
+  pageCount: Schema.OptionFromNullOr(DocumentPageCount),
 })
+
+const FragmentRow = Schema.Struct({
+  ...DocumentSection.fields,
+  editionId: DocumentEditionId,
+  editionLabel: Schema.NonEmptyString,
+})
+
+const StorageKeyRows = Schema.Array(Schema.Struct({ storageKey: Schema.NonEmptyString }))
 
 const pathRowFields = {
   id: QualificationPathId,
@@ -91,13 +118,16 @@ export const ContentCatalogueReaderLive = Layer.effect(
  ELSE ${publishedQuestionState} END`
 
     const catalogue = sql`(SELECT q.id AS question_id,q.document_id,d.abbreviation AS document_abbreviation,current.body,${state} AS state,
- EXISTS(SELECT 1 FROM question_revisions draft WHERE draft.question_id=q.id AND draft.published_at IS NULL) AS has_draft,
+ CASE WHEN draft.id IS NULL THEN ${noQuestionDraft}
+ WHEN draft.verified_at IS NULL THEN ${unverifiedQuestionDraft}
+ ELSE ${verifiedQuestionDraft} END AS draft_state,
  (SELECT count(*)::int FROM path_questions pq WHERE pq.question_id=q.id) AS path_count,
  (SELECT count(*)::int FROM ${linkedWork} AS linked JOIN work_items w ON w.id=linked.item_id WHERE linked.question_id=q.id AND w.status IN ('open','in_progress')) AS open_work_item_count,
  greatest(q.updated_at,(SELECT max(r.updated_at) FROM question_revisions r WHERE r.question_id=q.id)) AS updated_at
  FROM written_questions q
  JOIN reference_documents d ON d.id=q.document_id
- JOIN question_revisions current ON current.id=q.current_revision_id) AS catalogue`
+ JOIN question_revisions current ON current.id=q.current_revision_id
+ LEFT JOIN question_revisions draft ON draft.question_id=q.id AND draft.published_at IS NULL) AS catalogue`
 
     const catalogueConditions = (filter: CatalogueFilter) => {
       const conditions: Array<Statement.Fragment> = [sql`true`]
@@ -114,7 +144,9 @@ export const ContentCatalogueReaderLive = Layer.effect(
       }
 
       if (filter.state === draftQuestionFilter) {
-        conditions.push(sql`has_draft`)
+        conditions.push(sql`draft_state<>${noQuestionDraft}`)
+      } else if (filter.state === verifiedQuestionFilter) {
+        conditions.push(sql`draft_state=${verifiedQuestionDraft}`)
       } else if (filter.state) {
         conditions.push(sql`state=${filter.state}`)
       }
@@ -171,8 +203,11 @@ export const ContentCatalogueReaderLive = Layer.effect(
     const paginateDocuments = makeOffsetPaginator(sql, {
       columns: { abbreviation: sql`abbreviation` },
       defaultColumn: 'abbreviation',
-      uniqueColumn: sql`id`,
+      uniqueColumn: sql`d.id`,
     })
+
+    const currentEditions = sql`reference_documents d
+ JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL`
 
     const paginatePaths = makeOffsetPaginator(sql, {
       columns: { name: sql`p.name` },
@@ -247,6 +282,7 @@ export const ContentCatalogueReaderLive = Layer.effect(
       revision: Effect.fn('ContentCatalogueReader.revision')(function* (questionId, revisionId) {
         const rows =
           yield* sql`SELECT ${revisionSummary},r.draft_version AS version,r.body,r.explanation,r.withdrawal_reason,
+ r.verified_at,(SELECT name FROM users WHERE id=r.verified_by) AS verifier_name,r.verification_reasoning AS expert_reasoning,
  (SELECT coalesce(sum(answer_count),0)::int FROM written_question_statistics s WHERE s.question_revision_id=r.id) AS answer_count,
  (SELECT coalesce(sum(correct_count),0)::int FROM written_question_statistics s WHERE s.question_revision_id=r.id) AS correct_count
  FROM ${revisionSource} WHERE r.question_id=${questionId} AND r.id=${revisionId} LIMIT 1`
@@ -263,7 +299,19 @@ export const ContentCatalogueReaderLive = Layer.effect(
           Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(RevisionAnswer))),
         )
 
-        return Option.some({ ...head, answers })
+        const references =
+          yield* sql`SELECT f.position,d.id AS document_id,d.abbreviation AS document_abbreviation,d.title AS document_title,
+ f.address,f.pdf_page AS page,f.kind,f.is_critical,latest.id AS current_edition_id,latest.label AS current_edition_label,
+ checked.id AS verified_edition_id,checked.label AS verified_edition_label,f.verification_reasoning
+ FROM question_references f
+ JOIN reference_documents d ON d.id=f.document_id
+ LEFT JOIN document_editions latest ON latest.id=d.current_edition_id AND latest.published_at IS NOT NULL
+ LEFT JOIN document_editions checked ON checked.id=f.verified_edition_id
+ WHERE f.written_revision_id=${revisionId} ORDER BY f.position`.pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(RevisionReference))),
+          )
+
+        return Option.some({ ...head, answers, references })
       }, toReadError),
       pathChanges: Effect.fn('ContentCatalogueReader.pathChanges')(function* (questionId, page) {
         return yield* paginatePathChanges(page, {
@@ -294,14 +342,21 @@ export const ContentCatalogueReaderLive = Layer.effect(
         const search = filter.search?.trim()
 
         const where = sql.and([
-          search ? sql`strpos(lower(abbreviation || ' ' || title),lower(${search}))>0` : sql`true`,
-          filter.id ? sql`id=${filter.id}` : sql`true`,
+          search
+            ? sql`strpos(lower(d.abbreviation || ' ' || d.title),lower(${search}))>0`
+            : sql`true`,
+          filter.id ? sql`d.id=${filter.id}` : sql`true`,
         ])
 
         const documents = yield* paginateDocuments(filter, {
-          count: sql`SELECT count(*)::int AS total FROM reference_documents WHERE ${where}`,
+          count: sql`SELECT count(*)::int AS total FROM reference_documents d WHERE ${where}`,
           select: ({ orderBy, limit, offset }) =>
-            sql`SELECT id,abbreviation,title FROM reference_documents WHERE ${where} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
+            sql`SELECT d.id,d.abbreviation,d.title,e.id AS edition_id,e.label AS edition_label,pdf.page_count,
+ EXISTS(SELECT 1 FROM document_section_contents s WHERE s.edition_id=e.id) AS has_structure
+ FROM reference_documents d
+ LEFT JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL
+ LEFT JOIN content_assets pdf ON pdf.id=e.pdf_asset_id
+ WHERE ${where} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(DocumentRow))),
             ),
         })
@@ -317,10 +372,71 @@ export const ContentCatalogueReaderLive = Layer.effect(
             )
           : []
 
-        return mapOffsetPage(documents, document => ({
-          ...document,
-          paths: paths.filter(path => path.documentId === document.id).map(toContentPath),
+        return mapOffsetPage(
+          documents,
+          ({ id, abbreviation, title, editionId, editionLabel, hasStructure, pageCount }) => ({
+            id,
+            abbreviation,
+            title,
+            paths: paths.filter(path => path.documentId === id).map(toContentPath),
+            currentEdition: Option.map(
+              Option.all({ id: editionId, label: editionLabel }),
+              edition => ({ ...edition, hasStructure, pageCount }),
+            ),
+          }),
+        )
+      }, toReadError),
+      documentFragment: Effect.fn('ContentCatalogueReader.documentFragment')(function* (
+        documentId,
+        address,
+      ) {
+        const rows = yield* sql`WITH RECURSIVE unit AS (
+ SELECT s.edition_id,e.label AS edition_label,s.address,s.parent_address,s.position,s.title,s.marker,s.status,s.content
+ FROM ${currentEditions}
+ JOIN document_section_contents s ON s.edition_id=e.id AND s.address=${address}
+ WHERE d.id=${documentId}
+ UNION ALL
+ SELECT s.edition_id,unit.edition_label,s.address,s.parent_address,s.position,s.title,s.marker,s.status,s.content
+ FROM unit
+ JOIN document_section_contents s ON s.edition_id=unit.edition_id AND s.parent_address=unit.address
+ )
+ SELECT * FROM unit ORDER BY position`.pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(FragmentRow))),
+        )
+
+        return Option.map(
+          Arr.findFirst(rows, row => row.address === address),
+          root => ({
+            edition: { id: root.editionId, label: root.editionLabel },
+            sections: documentTree(rows).unitWithDescendants(root),
+          }),
+        )
+      }, toReadError),
+      documentSections: Effect.fn('ContentCatalogueReader.documentSections')(function* (
+        documentId,
+      ) {
+        const rows =
+          yield* sql`SELECT s.edition_id,e.label AS edition_label,s.address,s.parent_address,s.title,s.marker,s.status,s.content
+ FROM ${currentEditions}
+ JOIN document_section_contents s ON s.edition_id=e.id
+ WHERE d.id=${documentId}
+ ORDER BY s.position`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(FragmentRow))))
+
+        return Option.map(Arr.head(rows), row => ({
+          edition: { id: row.editionId, label: row.editionLabel },
+          sections: inDocumentOrder(rows),
         }))
+      }, toReadError),
+      documentPdfStorageKey: Effect.fn('ContentCatalogueReader.documentPdfStorageKey')(function* (
+        documentId,
+      ) {
+        const rows = yield* sql`SELECT a.storage_key FROM ${currentEditions}
+ JOIN content_assets a ON a.id=e.pdf_asset_id
+ WHERE d.id=${documentId} AND e.availability<>${metadataOnlyAvailability} LIMIT 1`.pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(StorageKeyRows)),
+        )
+
+        return Option.map(Arr.head(rows), row => row.storageKey)
       }, toReadError),
       paths: Effect.fn('ContentCatalogueReader.paths')(function* (filter) {
         const search = filter.search?.trim()

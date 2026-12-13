@@ -1,82 +1,23 @@
 // @vitest-environment jsdom
-import { WrittenRevision } from '@inzpro/api-contracts/modules/content-catalogue/responses'
-import { UserId } from '@inzpro/domain/modules/identity/user'
-import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from '@tanstack/react-router'
-import { Schema } from 'effect'
+import type { WrittenRevision } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { contentEditPermission, contentVerifyPermission } from '@inzpro/domain/common/permission'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { contentCatalogueKeys } from '@inzpro/queries/modules/content-catalogue/keys'
 import React, { act, useEffect, useState } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
+import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 
+import { button, press, questionPage, revision, type, userId } from '../test/QuestionRouteHarness'
 import { DraftEditor } from './DraftEditor'
 
-const api = vi.fn((_url: URL, _init?: RequestInit) => new Promise<Response>(() => {}))
+const documentId = ReferenceDocumentId.make('50000000-0000-4000-8000-000000000001')
 
-const sentPayload = async () => new Response(api.mock.calls[0]?.[1]?.body).json()
+const page = questionPage()
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const questionId = WrittenQuestionId.make('20000000-0000-4000-8000-000000000001')
-
-const revision = (version: number, body: string) =>
-  Schema.decodeSync(WrittenRevision)({
-    revisionId: '30000000-0000-4000-8000-000000000001',
-    changeKind: null,
-    origin: 'manual',
-    authorName: 'Anna Nowak',
-    createdAt: '2026-01-01T12:00:00.000Z',
-    publishedAt: null,
-    withdrawnAt: null,
-    isCurrent: false,
-    version,
-    body,
-    answers: ['Pierwsza', 'Druga', 'Trzecia'].map((text, index) => ({
-      id: `40000000-0000-4000-8000-00000000000${index + 1}`,
-      text,
-      isCorrect: index === 0,
-      selectionCount: 0,
-    })),
-    explanation: {
-      content: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } },
-      assets: [],
-    },
-    withdrawalReason: null,
-    answerCount: 0,
-    correctCount: 0,
-  })
-
-let root: Root
-let container: HTMLDivElement
-let queryClient: QueryClient
 let receive: (next: WrittenRevision) => void
 
-beforeEach(() => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('scrollTo', () => undefined)
-  vi.stubGlobal('fetch', api)
-  container = document.createElement('div')
-  document.body.append(container)
-  root = createRoot(container)
-  queryClient = new QueryClient()
-})
-
-afterEach(async () => {
-  await act(async () => root.unmount())
-  queryClient.clear()
-  document.body.replaceChildren()
-  vi.unstubAllGlobals()
-  vi.clearAllMocks()
-})
-
 const Editor = () => {
-  const [current, setCurrent] = useState(() => revision(1, 'Treść pierwsza'))
+  const [current, setCurrent] = useState(() => revision())
 
   useEffect(() => {
     receive = setCurrent
@@ -85,74 +26,23 @@ const Editor = () => {
   return (
     <DraftEditor
       revision={current}
+      documentId={documentId}
+      publishedRevisionId={null}
       discardWarning="Wersja robocza zniknie."
     />
   )
 }
 
-const render = async () => {
-  const rootRoute = createRootRoute({ component: Outlet })
-
-  const authenticated = createRoute({
-    getParentRoute: () => rootRoute,
-    id: '_authenticated',
-    component: Outlet,
-  })
-
-  const staff = createRoute({
-    getParentRoute: () => authenticated,
-    id: '_staff',
-    beforeLoad: () => ({ session: { user: { id: userId } } }),
-    component: Outlet,
-  })
-
-  const page = createRoute({
-    getParentRoute: () => staff,
-    path: 'content/written-questions/$questionId',
-    component: Editor,
-  })
-
-  const router = createRouter({
-    routeTree: rootRoute.addChildren([authenticated.addChildren([staff.addChildren([page])])]),
-    history: createMemoryHistory({ initialEntries: [`/content/written-questions/${questionId}`] }),
-  })
-
-  await router.load()
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    ),
-  )
-}
-
-const bodyField = () => container.querySelector<HTMLTextAreaElement>('textarea[name="body"]')!
+const bodyField = () => document.querySelector<HTMLTextAreaElement>('textarea[name="body"]')!
 
 const answerField = (number: number) =>
-  container.querySelector<HTMLTextAreaElement>(`textarea[aria-label="Odpowiedź ${number}"]`)!
-
-const type = async (field: HTMLTextAreaElement, value: string) => {
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, value)
-    field.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-}
-
-const button = (name: string) =>
-  [...container.querySelectorAll('button')].find(element => element.textContent === name)
-
-const press = async (name: string) => {
-  const element = button(name)
-  expect(element).toBeTruthy()
-  await act(async () => element?.click())
-}
+  document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="Odpowiedź ${number}"]`)!
 
 test('a newer draft replaces the unsaved fields only when asked', async () => {
-  await render()
+  await page.render(Editor, contentEditPermission)
   await type(bodyField(), 'Moja niezapisana treść')
 
-  await act(async () => receive(revision(2, 'Treść druga')))
+  await act(async () => receive(revision({ version: 2, body: 'Treść druga' })))
 
   expect(bodyField().value).toBe('Moja niezapisana treść')
 
@@ -163,14 +53,14 @@ test('a newer draft replaces the unsaved fields only when asked', async () => {
 })
 
 test('saving over a newer draft states the version the editor started from', async () => {
-  await render()
-  await act(async () => receive(revision(2, 'Treść druga')))
+  await page.render(Editor, contentEditPermission)
+  await act(async () => receive(revision({ version: 2, body: 'Treść druga' })))
 
   await press('Zapisz wersję roboczą')
 
-  await vi.waitFor(() => expect(api).toHaveBeenCalledOnce())
+  await vi.waitFor(() => expect(page.api).toHaveBeenCalledOnce())
 
-  expect(await sentPayload()).toMatchObject({
+  expect(await page.sentPayload()).toMatchObject({
     version: 1,
     body: 'Treść pierwsza',
     answers: [
@@ -183,11 +73,40 @@ test('saving over a newer draft states the version the editor started from', asy
 })
 
 test('answers that read the same are not saved', async () => {
-  await render()
+  await page.render(Editor, contentEditPermission)
   await type(answerField(2), ' Pierwsza ')
 
   await press('Zapisz wersję roboczą')
 
-  expect(container.textContent).toContain('Odpowiedzi muszą się różnić.')
-  expect(api).not.toHaveBeenCalled()
+  expect(document.body.textContent).toContain('Odpowiedzi muszą się różnić.')
+  expect(page.api).not.toHaveBeenCalled()
+})
+
+test('a reference added to the draft is saved as an essential basis in the question document', async () => {
+  await page.render(Editor, contentEditPermission)
+  page.preload(
+    contentCatalogueKeys.listContentDocuments(userId, selectedChoiceRequest(documentId)),
+    { data: [], meta: { total: 0, page: 1, limit: 20, offset: 0 } },
+  )
+
+  await press('Dodaj powiązanie')
+  await press('Zapisz wersję roboczą')
+
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toMatchObject({
+      references: [
+        { documentId, address: null, page: null, kind: 'direct_basis', isCritical: true },
+      ],
+    }),
+  )
+})
+
+test('a draft with unsaved changes cannot be verified', async () => {
+  await page.render(Editor, contentEditPermission, contentVerifyPermission)
+
+  expect(button('Zweryfikuj')?.disabled).toBe(false)
+
+  await type(bodyField(), 'Moja niezapisana treść')
+
+  expect(button('Zweryfikuj')?.disabled).toBe(true)
 })

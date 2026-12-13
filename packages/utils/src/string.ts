@@ -14,5 +14,7 @@ export const getKebabCaseInitials = (value: string, locale: string) =>
     .join('')
     .toLocaleUpperCase(locale)
 
-export const joinWithDivider = (parts: ReadonlyArray<string>, divider = ' ◦ ') =>
-  parts.join(divider)
+export const joinWithDivider = (
+  parts: ReadonlyArray<string | false | null | undefined>,
+  divider = ' ◦ ',
+) => parts.filter(Boolean).join(divider)

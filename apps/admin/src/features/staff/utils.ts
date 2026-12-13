@@ -1,5 +1,7 @@
 import {
   contentEditPermission,
+  contentPublishPermission,
+  contentVerifyPermission,
   workItemsHandlePermission,
   teamManagePermission,
   type Permission,
@@ -22,4 +24,6 @@ export const permissionNames = {
   [workItemsHandlePermission]: m['permissions.workItems'],
   [teamManagePermission]: m['permissions.teamManage'],
   [contentEditPermission]: m['permissions.contentEdit'],
+  [contentVerifyPermission]: m['permissions.contentVerify'],
+  [contentPublishPermission]: m['permissions.contentPublish'],
 } satisfies Record<Permission, () => string>

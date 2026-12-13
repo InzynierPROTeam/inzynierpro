@@ -1,4 +1,5 @@
 import { appName } from '@inzpro/config/app'
+import { joinWithDivider } from '@inzpro/utils/string'
 import fontkit from '@pdf-lib/fontkit'
 import { Effect, Match } from 'effect'
 import { degrees, PageSizes, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage } from 'pdf-lib'
@@ -127,7 +128,7 @@ const writeCover = (
   cover.paragraph('Wydania w pakiecie:')
 
   for (const document of documents) {
-    cover.paragraph(`${document.title} — ${document.editionLabel}`)
+    cover.paragraph(joinWithDivider([document.title, document.editionLabel], ' - '))
   }
 }
 
@@ -138,7 +139,7 @@ const writeContents = (
 ) => {
   const tocLines = documents.flatMap((document, index) =>
     wrapText(
-      `${index + 1}. ${document.title} — ${document.editionLabel}`,
+      `${index + 1}. ${joinWithDivider([document.title, document.editionLabel], ' - ')}`,
       font,
       bodySize,
       contentWidth - 48,

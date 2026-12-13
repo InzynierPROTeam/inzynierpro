@@ -1,3 +1,4 @@
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type {
   OpenWorkItemFilter,
   QuestionSortColumn,
@@ -15,6 +16,7 @@ import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.j
 import type {
   ContentDocument,
   ContentPath,
+  DocumentFragment,
   LinkedWorkItem,
   PathChangeEntry,
   QuestionDetails,
@@ -70,6 +72,16 @@ export class ContentCatalogueReader extends Context.Service<
       page: CataloguePageRequest,
     ) => CatalogueRead<OffsetPage<LinkedWorkItem>>
     readonly documents: (filter: DocumentFilter) => CatalogueRead<OffsetPage<ContentDocument>>
+    readonly documentFragment: (
+      documentId: ReferenceDocumentId,
+      address: DocumentSectionAddress,
+    ) => CatalogueRead<Option.Option<DocumentFragment>>
+    readonly documentSections: (
+      documentId: ReferenceDocumentId,
+    ) => CatalogueRead<Option.Option<DocumentFragment>>
+    readonly documentPdfStorageKey: (
+      documentId: ReferenceDocumentId,
+    ) => CatalogueRead<Option.Option<string>>
     readonly paths: (filter: PathFilter) => CatalogueRead<OffsetPage<ContentPath>>
   }
 >()('api/modules/content-catalogue/ContentCatalogueReader') {}

@@ -46,6 +46,7 @@ for (const viewport of [
 
     await page.goto('/tresci/pytania-pisemne')
     await page.getByRole('link', { name: 'Dodaj pytanie' }).click()
+    await expect(page.getByRole('heading', { name: 'Nowe pytanie' })).toBeVisible()
     await chooseDocument(page, 'PB')
     await fillDraft(page, body)
     await expectNoSidewaysScroll(page)

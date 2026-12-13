@@ -17,6 +17,7 @@ import {
   usefulnessExamFeedbackStep,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { toast } from '@inzpro/ui/components/toast'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import type React from 'react'
 import { Steps } from '~platform/components/Steps'
@@ -45,7 +46,11 @@ export const ExamFeedbackSurvey: React.FC<ExamFeedbackSurveyProps> = ({ feedback
   const navigate = examFeedbackRouteApi.useNavigate()
   const saveStep = useSaveExamFeedbackStep(feedback)
   const step = krok ?? examFeedbackStepNumber(feedback.nextStep)
-  const examName = `${examPartLabels[feedback.examPart]}, ${feedback.examSession.name}`
+
+  const examName = joinWithDivider(
+    [examPartLabels[feedback.examPart], feedback.examSession.name],
+    ', ',
+  )
 
   const goToStep = (next: number) =>
     void navigate({ search: { egzamin: feedback.examPart, krok: next } })

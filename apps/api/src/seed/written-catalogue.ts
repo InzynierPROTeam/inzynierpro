@@ -16,12 +16,20 @@ import { catalogueId } from './catalogue-id.js'
 import { seedContentAssets } from './content-assets.js'
 import {
   seedQuestionReferences,
+  verifiedDraftReferences,
   writtenLaterRevisionReferences,
   writtenQuestionReferences,
 } from './question-references.js'
 import { seededReferenceDocumentIds, seedReferenceDocuments } from './reference-documents.js'
 import { paragraph } from './rich-text.js'
-import { buildingLaw, draftQuestion, questions, laterRevisions } from './written-content.js'
+import {
+  buildingLaw,
+  draftQuestion,
+  laterRevisions,
+  publishedQuestionFix,
+  questions,
+  verifiedDraftQuestion,
+} from './written-content.js'
 
 const explanationJson = (text: ReadonlyArray<Text>, figure?: Image['attrs']) => {
   const blocks: ReadonlyArray<AnyRichContentNode> = [
@@ -35,28 +43,46 @@ const explanationJson = (text: ReadonlyArray<Text>, figure?: Image['attrs']) => 
   }).pipe(Effect.map(content => JSON.stringify(content)))
 }
 
-const seedDraftQuestion = Effect.fn('seedDraftQuestion')(function* (
+type SeedDraft = {
+  readonly questionId: string
+  readonly revisionId: string
+  readonly answerGroup: number
+  readonly body: string
+  readonly answers: ReadonlyArray<string>
+  readonly explanation: ReadonlyArray<Text>
+}
+
+const insertDraft = Effect.fn('insertDraft')(function* (draft: SeedDraft) {
+  const sql = yield* SqlClient.SqlClient
+  const explanation = yield* explanationJson(draft.explanation)
+
+  const inserted =
+    yield* sql`INSERT INTO question_revisions (id,question_id,body,explanation) VALUES (${draft.revisionId},${draft.questionId},${draft.body},${explanation}::jsonb) ON CONFLICT DO NOTHING RETURNING id`
+
+  if (inserted.length === 0) {
+    return false
+  }
+
+  for (const [index, text] of draft.answers.entries()) {
+    const answerId = catalogueId('49', draft.answerGroup * 10 + index + 1)
+    const isCorrect = index === 0
+    yield* sql`INSERT INTO question_answers (id,question_revision_id,text,is_correct) VALUES (${answerId},${draft.revisionId},${text},${isCorrect})`
+  }
+
+  return true
+})
+
+const seedNewQuestionDraft = Effect.fn('seedNewQuestionDraft')(function* (
+  draft: SeedDraft & { readonly documentId: string },
   cataloguePathIds: ReadonlyArray<string>,
 ) {
   const sql = yield* SqlClient.SqlClient
-  const questionId = catalogueId('30', 100)
-  const revisionId = catalogueId('48', 1)
-  const { documentId } = draftQuestion
-  const explanation = yield* explanationJson(draftQuestion.explanation)
+  const { documentId, questionId, revisionId } = draft
 
   yield* sql`INSERT INTO written_questions (id, document_id) VALUES (${questionId}, ${documentId}) ON CONFLICT DO NOTHING`
 
-  const inserted =
-    yield* sql`INSERT INTO question_revisions (id,question_id,body,explanation) VALUES (${revisionId},${questionId},${draftQuestion.body},${explanation}::jsonb) ON CONFLICT DO NOTHING RETURNING id`
-
-  if (inserted.length === 0) {
-    return
-  }
-
-  for (const [index, text] of draftQuestion.answers.entries()) {
-    const answerId = catalogueId('49', index + 1)
-    const isCorrect = index === 0
-    yield* sql`INSERT INTO question_answers (id,question_revision_id,text,is_correct) VALUES (${answerId},${revisionId},${text},${isCorrect})`
+  if (!(yield* insertDraft(draft))) {
+    return false
   }
 
   yield* sql`UPDATE written_questions SET current_revision_id=${revisionId} WHERE id=${questionId}`
@@ -64,6 +90,48 @@ const seedDraftQuestion = Effect.fn('seedDraftQuestion')(function* (
   for (const pathId of cataloguePathIds) {
     yield* sql`INSERT INTO path_questions (qualification_path_id, document_id, question_id)
         VALUES (${pathId}, ${documentId}, ${questionId}) ON CONFLICT DO NOTHING`
+  }
+
+  return true
+})
+
+const seedVerifiedDraftQuestion = Effect.fn('seedVerifiedDraftQuestion')(function* (
+  cataloguePathIds: ReadonlyArray<string>,
+) {
+  const sql = yield* SqlClient.SqlClient
+  const revisionId = catalogueId('48', 2)
+
+  const inserted = yield* seedNewQuestionDraft(
+    { ...verifiedDraftQuestion, questionId: catalogueId('30', 101), revisionId, answerGroup: 1 },
+    cataloguePathIds,
+  )
+
+  if (!inserted) {
+    return
+  }
+
+  yield* seedQuestionReferences({ writtenRevisionId: revisionId }, verifiedDraftReferences)
+  yield* sql`UPDATE question_references r SET verified_edition_id=d.current_edition_id,verification_reasoning=${verifiedDraftQuestion.verificationReasoning}
+      FROM reference_documents d WHERE d.id=r.document_id AND r.written_revision_id=${revisionId} AND r.is_critical`
+  yield* sql`UPDATE question_revisions SET verified_at=clock_timestamp() WHERE id=${revisionId}`
+})
+
+const seedPublishedQuestionFix = Effect.fn('seedPublishedQuestionFix')(function* () {
+  const { questionNumber } = publishedQuestionFix
+  const revisionId = catalogueId('48', 3)
+
+  const inserted = yield* insertDraft({
+    ...publishedQuestionFix,
+    questionId: catalogueId('30', questionNumber),
+    revisionId,
+    answerGroup: 2,
+  })
+
+  if (inserted) {
+    yield* seedQuestionReferences(
+      { writtenRevisionId: revisionId },
+      writtenQuestionReferences[questionNumber - 1] ?? [],
+    )
   }
 })
 
@@ -161,5 +229,15 @@ export const seedWrittenCatalogue = Effect.fn('seedWrittenCatalogue')(function* 
     yield* sql`INSERT INTO path_questions (qualification_path_id,document_id,question_id) SELECT ${pathId},q.document_id,q.id FROM written_questions q WHERE q.id IN ${sql.in(questions.map((_, index) => catalogueId('30', index + 1)))} ON CONFLICT DO NOTHING`
   }
 
-  yield* seedDraftQuestion(cataloguePathIds)
+  yield* seedNewQuestionDraft(
+    {
+      ...draftQuestion,
+      questionId: catalogueId('30', 100),
+      revisionId: catalogueId('48', 1),
+      answerGroup: 0,
+    },
+    cataloguePathIds,
+  )
+  yield* seedVerifiedDraftQuestion(cataloguePathIds)
+  yield* seedPublishedQuestionFix()
 })

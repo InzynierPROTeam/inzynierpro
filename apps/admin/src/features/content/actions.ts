@@ -22,3 +22,12 @@ export const requestContentUpload = (req: learningContent.RequestContentUploadRe
 
 export const confirmContentUpload = (req: learningContent.ConfirmContentUploadRequest) =>
   runApi(learningContent.confirmContentUpload(req), apiHttpClient)
+
+export const verifyWrittenDraft = (req: learningContent.VerifyWrittenDraftRequest) =>
+  runApi(learningContent.verifyWrittenDraft(req), apiHttpClient)
+
+export const publishWrittenDraft = (req: learningContent.PublishWrittenDraftRequest) =>
+  runApi(learningContent.publishWrittenDraft(req), apiHttpClient)
+
+export const withdrawWrittenRevision = (req: learningContent.WithdrawWrittenRevisionRequest) =>
+  runApi(learningContent.withdrawWrittenRevision(req), apiHttpClient)

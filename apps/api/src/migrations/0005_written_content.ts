@@ -25,6 +25,10 @@ export default Effect.gen(function* () {
     draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
+    verified_at timestamptz(3),
+    verified_by uuid REFERENCES users(id) ON DELETE SET NULL,
+    verification_reasoning text CHECK (length(verification_reasoning) > 0),
+    CHECK (verified_at IS NOT NULL OR (verified_by IS NULL AND verification_reasoning IS NULL)),
     CHECK ((change_kind='cosmetic') = (substantive_revision_id<>id)),
     CHECK ((change_kind IS NULL) = (substantive_revision_id IS NULL)),
     CHECK (published_at IS NULL OR change_kind IS NOT NULL),
@@ -93,8 +97,9 @@ export default Effect.gen(function* () {
         RETURN OLD;
       END IF;
       IF TG_OP='UPDATE' AND OLD.published_at IS NOT NULL AND
-        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'updated_at')
-        OR (NEW.author_id IS NOT NULL AND NEW.author_id IS DISTINCT FROM OLD.author_id)) THEN
+        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at')
+        OR (NEW.author_id IS NOT NULL AND NEW.author_id IS DISTINCT FROM OLD.author_id)
+        OR (NEW.verified_by IS NOT NULL AND NEW.verified_by IS DISTINCT FROM OLD.verified_by)) THEN
         RAISE EXCEPTION 'Published question revisions are immutable';
       END IF;
       IF TG_OP='UPDATE' AND OLD.withdrawn_at IS NOT NULL AND

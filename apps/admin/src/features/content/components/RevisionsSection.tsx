@@ -7,6 +7,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
@@ -83,7 +84,7 @@ const RevisionRow: React.FC<RevisionRowProps> = ({ revision }) => (
       {revision.withdrawnAt && <Badge variant="destructive">{m['content.stateWithdrawn']()}</Badge>}
     </div>
     <span className="text-muted-foreground">
-      {`${authorName(revision.authorName)} · ${originNames[revision.origin]()}`}
+      {joinWithDivider([authorName(revision.authorName), originNames[revision.origin]()], ' · ')}
     </span>
   </li>
 )
