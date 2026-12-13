@@ -3,7 +3,7 @@ import { getWorkCountsQueryOptions } from '@inzpro/queries/modules/work-items/qu
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { seo } from '~admin/config/app'
-import { StartPage } from '~admin/features/staff/StartPage'
+import { StartPage } from '~admin/features/start/StartPage'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 

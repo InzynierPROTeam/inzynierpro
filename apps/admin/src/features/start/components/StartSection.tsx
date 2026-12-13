@@ -5,11 +5,10 @@ import {
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { PermissionBadges } from '~admin/features/staff/components/AccessBadges'
+import { roleNames, staffRouteApi } from '~admin/features/staff/utils'
 import { Counters } from '~admin/features/work/components/Counters'
 import { m } from '~admin/paraglide/messages.js'
-
-import { roleNames, staffRouteApi } from '../utils'
-import { PermissionBadges } from './AccessBadges'
 
 export const StartSection = () => {
   const { session } = staffRouteApi.useRouteContext()
