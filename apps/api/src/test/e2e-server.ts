@@ -1,4 +1,4 @@
-import { appendFile, mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { dirname } from 'node:path'
 
@@ -6,10 +6,9 @@ import { NodeHttpServer, NodeRuntime } from '@effect/platform-node'
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { layer as EmailLayer } from '@inzpro/email/email-service'
-import type { EmailAdapter } from '@opencoredev/email-sdk'
-import { memoryAdapter } from '@opencoredev/email-sdk/testing'
 import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
 import { httpServerLayer } from '~api/http.js'
+import { outboxAdapter } from '~api/lib/email-outbox.js'
 import { env } from '~api/lib/env.js'
 import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
@@ -30,19 +29,6 @@ const noticeMaterialUpdateLearners = seedMaterialUpdateNoticesForEmailDomain(
   Effect.provide(databaseLayerFromConfig),
 )
 
-const outboxAdapter = (path: string): EmailAdapter => {
-  const memory = memoryAdapter('e2e-outbox')
-
-  return {
-    ...memory,
-    send: async (message, context) => {
-      await appendFile(path, `${JSON.stringify({ to: message.to, text: message.text })}\n`)
-
-      return memory.send(message, context)
-    },
-  }
-}
-
 const program = Effect.gen(function* () {
   const config = yield* env
   const outbox = yield* Config.String('E2E_OUTBOX')
@@ -50,7 +36,7 @@ const program = Effect.gen(function* () {
 
   yield* Effect.promise(async () => {
     await mkdir(dirname(outbox), { recursive: true })
-    await writeFile(outbox, '')
+    await writeFile(outbox, '', { mode: 0o600 })
   })
 
   yield* seedTechnicalCatalogue.pipe(
