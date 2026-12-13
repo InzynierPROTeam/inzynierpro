@@ -53,7 +53,11 @@ test('an editor takes a question issue and the learner receives the reply', asyn
   await admin.getByRole('option', { name: pathName, exact: true }).click()
   await expect(admin).toHaveURL(/pathId=/)
   await admin.reload()
-  await admin.getByRole('row').filter({ hasText: 'Błąd w pytaniu' }).getByRole('link').click()
+  await admin
+    .getByRole('row')
+    .filter({ hasText: 'Błąd w pytaniu' })
+    .getByRole('link', { name: /Błąd w pytaniu/ })
+    .click()
   await expect(admin.getByText(comment)).toBeVisible()
   await admin.getByRole('button', { name: 'Przypisz do mnie' }).click()
   await expect(admin.getByRole('button', { name: 'Przypisz do mnie' })).toBeHidden()
