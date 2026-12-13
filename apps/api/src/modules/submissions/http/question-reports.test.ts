@@ -328,7 +328,8 @@ test('editors see one high priority item per question and learners cannot read t
   const { visitor, fixture, writtenReport, question } = await learnerWithQuestion()
   const created = await reported(visitor, fixture.pathId, writtenReport())
   const revision = await publishFixtureRevision(question.id)
-  await reported(
+
+  const secondReport = await reported(
     visitor,
     fixture.pathId,
     writtenReport({
@@ -437,18 +438,29 @@ test('editors see one high priority item per question and learners cannot read t
     ]),
   )
 
-  const notices = async () =>
-    Schema.decodeUnknownSync(Schema.toCodecJson(NotificationsResponse))(
-      await (await visitor.jar.fetch(new URL('/api/v1/notifications', api.baseUrl))).json(),
-    ).data
+  const reportIds = [created.id, secondReport.id].sort()
+  const twiceResolvedReportIds = [...reportIds, ...reportIds].sort()
 
-  expect(await notices()).toHaveLength(2)
+  const resolvedReportIds = async () =>
+    Schema.decodeUnknownSync(Schema.toCodecJson(NotificationsResponse))(
+      await (
+        await visitor.jar.fetch(new URL('/api/v1/notifications?limit=100', api.baseUrl))
+      ).json(),
+    )
+      .data.flatMap(notice =>
+        notice.kind === 'report_resolved' && notice.submission.type === 'question_report'
+          ? [notice.submission.id]
+          : [],
+      )
+      .sort()
+
+  expect(await resolvedReportIds()).toEqual(reportIds)
   expect(
     (await change('status', { status: 'in_progress', reply: null, overrides: [] })).status,
   ).toBe(200)
-  expect(await notices()).toHaveLength(2)
+  expect(await resolvedReportIds()).toEqual(reportIds)
   expect((await change('status', close)).status).toBe(200)
-  expect(await notices()).toHaveLength(4)
+  expect(await resolvedReportIds()).toEqual(twiceResolvedReportIds)
   const next = await reported(visitor, fixture.pathId, writtenReport())
 
   const nextPage = await visitor.jar.fetch(
@@ -459,7 +471,7 @@ test('editors see one high priority item per question and learners cannot read t
   expect(
     (await change('status', { status: 'in_progress', reply: null, overrides: [] })).status,
   ).toBe(409)
-  expect(await notices()).toHaveLength(4)
+  expect(await resolvedReportIds()).toEqual(twiceResolvedReportIds)
 
   const task = await visitor.jar.fetch(new URL('/api/v1/admin/work-items', api.baseUrl), {
     method: 'POST',
