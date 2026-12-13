@@ -33,7 +33,7 @@ const packageFolders = {
   'rich-content': [],
   ui: ['components', 'containers', 'hooks', 'side-effects', 'providers', 'styles', 'test'],
   testing: [],
-  tools: ['oxlint', 'test'],
+  tools: ['oxlint', 'repository', 'test'],
 } satisfies SourceRoles
 
 const pageComponent = /^[A-Z][A-Za-z0-9]*Page$/

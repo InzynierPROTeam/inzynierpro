@@ -5,11 +5,11 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import { StaffPermissionRequired } from '../staff/errors.js'
 import { WorkConflict } from './errors.js'
 import {
-  WorkPageQuery,
   WorkAssigneesQuery,
   WorkPathsQuery,
   WorkTargetsQuery,
@@ -151,7 +151,7 @@ export const ListWorkSourcesEndpoint = HttpApiEndpoint.get(
   '/admin/work-items/:id/sources',
   {
     params: WorkParams,
-    query: WorkPageQuery,
+    query: OffsetPagination,
     success: WorkSourcesResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
@@ -173,7 +173,7 @@ export const ListWorkRedactionsEndpoint = HttpApiEndpoint.get(
   '/admin/work-items/:id/redactions',
   {
     params: WorkParams,
-    query: WorkPageQuery,
+    query: OffsetPagination,
     success: WorkRedactionsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
@@ -184,7 +184,7 @@ export const ListWorkHistoryEndpoint = HttpApiEndpoint.get(
   '/admin/work-items/:id/history',
   {
     params: WorkParams,
-    query: WorkPageQuery,
+    query: OffsetPagination,
     success: WorkHistoryResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },

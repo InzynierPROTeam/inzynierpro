@@ -10,6 +10,8 @@ import { Link } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { useState } from 'react'
 import {
+  actionsColumn,
+  TableDetailsLink,
   DefaultDataTableContent,
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
@@ -72,6 +74,19 @@ const questionColumns = () =>
       header: m['content.updatedAt'](),
       cell: ({ row }) => (
         <span className="whitespace-nowrap">{formatTime(row.original.updatedAt)}</span>
+      ),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <TableDetailsLink
+          link={
+            <Link
+              to="/content/written-questions/$questionId"
+              params={{ questionId: row.original.questionId }}
+            />
+          }
+        />
       ),
     }),
   ])

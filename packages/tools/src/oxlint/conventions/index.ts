@@ -8,11 +8,15 @@ import { dateBoundariesRule } from './rules/date-boundaries.ts'
 import { directoryNamesRule } from './rules/directory-names.ts'
 import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
+import { englishIdentifiersRule } from './rules/english-identifiers.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
+import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
 import { handlerRateLimitRule } from './rules/handler-rate-limit.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
+import { inlineContractValuesRule } from './rules/inline-contract-values.ts'
+import { justifiedTestIdsRule } from './rules/justified-test-ids.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
@@ -22,6 +26,7 @@ import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
 import { pageSectionsRule } from './rules/page-sections.ts'
+import { paginatedResponseRule } from './rules/paginated-response.ts'
 import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
@@ -38,6 +43,8 @@ import { translatedTextRule } from './rules/translated-text.ts'
 const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
   rules: {
+    'paginated-response': paginatedResponseRule,
+    'inline-contract-values': inlineContractValuesRule,
     'comment-policy': commentPolicyRule,
     'query-keys': queryKeysRule,
     'infinite-query-names': infiniteQueryNamesRule,
@@ -72,6 +79,9 @@ const conventionsPlugin = eslintCompatPlugin({
     'route-head': routeHeadRule,
     'app-suspense-boundary': appSuspenseBoundaryRule,
     'shared-formatting': sharedFormattingRule,
+    'english-identifiers': englishIdentifiersRule,
+    'form-revalidate-logic': formRevalidateLogicRule,
+    'justified-test-ids': justifiedTestIdsRule,
   },
 })
 

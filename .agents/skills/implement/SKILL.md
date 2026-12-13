@@ -10,11 +10,21 @@ If the user passes a ticket reference, fetch it from the issue tracker and state
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+During implementation, type-check the affected workspaces and run focused tests as described in AGENTS.md.
 
-For the final `pnpm check`, save the full output to a temporary log and bring only its last 20 lines and the command's exit code into context. A successful tail is not proof of success: preserve pnpm's exit code. On failure, identify the failed stage from the saved log, then run that component separately (for example `pnpm lint`, `pnpm type-check`, `pnpm test` or `pnpm build`) and inspect its relevant diagnostics. Narrow to the affected workspace or test file when useful. Fix the failure, verify that component, and rerun `pnpm check` before handing back completed changes.
+## Review before repeating a pattern
 
-Once done, call the Skill tool with "code-review" to review the work.
+When several parts of a task will follow the same pattern, finish one representative behaviour through the affected layers first. Once its focused tests pass, start one independent reviewer with a fresh context before implementing the remaining parts. Skip this checkpoint for a one-off change.
+
+Give the reviewer the acceptance criteria for that behaviour, the working-tree scope from [code-review](../code-review/SKILL.md), `CODING_STANDARDS.md` and the closest existing implementation. For UI work include `docs/frontend.md` and the matching platform example. Ask for findings only, with file locations and concrete corrections. Focus on contract shape, ownership, reuse and differences from the reference that would spread if copied. Leave the remaining scope for final review.
+
+Verify the findings, fix confirmed issues and rerun the affected checks. Continue with the corrected pattern once the checks pass. This checkpoint needs no user approval.
+
+## Final verification
+
+Run the `code-review` skill on the complete working-tree change with the original task or ticket as the spec. Address confirmed findings and rerun the affected checks. For visible changes, verify the resulting pages at both widths specified in AGENTS.md. Run the relevant E2E scenarios for changed user flows. If a fix changes the behaviour or layout, repeat the affected verification before the final gate.
+
+For the final `pnpm check`, save the full output to a temporary log and bring only its last 20 lines and the command's exit code into context. Preserve pnpm's exit code when printing the tail. On failure, identify the failed stage from the saved log, then run that component separately (for example `pnpm lint`, `pnpm type-check`, `pnpm test` or `pnpm build`) and inspect its relevant diagnostics. Narrow to the affected workspace or test file when useful. Fix the failure, verify that component, and rerun `pnpm check` before handing back completed changes.
 
 Leave the implementation as uncommitted working-tree changes for the user to inspect in the editor. Report what changed and the checks performed, then incorporate the user's feedback.
 

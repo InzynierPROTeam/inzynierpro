@@ -5,8 +5,8 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
-import { XpHistoryQuery } from './requests.js'
 import { LearningXpResponse, XpHistoryResponse } from './responses.js'
 
 export const GetLearningXpEndpoint = HttpApiEndpoint.get('GetLearningXp', '/learning-xp', {
@@ -15,7 +15,7 @@ export const GetLearningXpEndpoint = HttpApiEndpoint.get('GetLearningXp', '/lear
 })
 
 export const GetXpHistoryEndpoint = HttpApiEndpoint.get('GetXpHistory', '/learning-xp/history', {
-  query: XpHistoryQuery,
+  query: CursorPagination,
   success: XpHistoryResponse,
   error: [InternalServerError, RateLimitExceeded, InvalidRequest],
 })

@@ -30,8 +30,6 @@ export const GetReferenceDocumentsParams = Schema.Struct({
   qualificationPathId: QualificationPathId,
 })
 
-export const ReferenceDocumentsQuery = CursorPagination
-
 export const GetReferenceDocumentParams = Schema.Struct({
   qualificationPathId: QualificationPathId,
   code: ReferenceDocumentCode,

@@ -4,6 +4,17 @@ Rules shared by every web application under `apps/`: `platform`, `admin` and any
 
 `apps/platform` is the reference. Before adding a page, layout, boundary or guard to another application, find how the platform does it and use the same shape and names. A second copy that would stay identical moves to a package.
 
+## Reference implementations
+
+| When building                                                  | Start with                                                                                                                                |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A details section with static navigation and loading states    | [QuestionDetailsSection](../apps/platform/src/features/written/components/QuestionDetailsSection.tsx)                                     |
+| A list with a shared container for loading, results and errors | [FavoriteQuestionList](../apps/platform/src/features/favorites/components/FavoriteQuestionList.tsx)                                       |
+| A question row with a matching skeleton                        | [QuestionListItem](../apps/platform/src/components/QuestionListItem.tsx)                                                                  |
+| A validated form                                               | [SignInForm](../apps/platform/src/features/auth/components/SignInForm.tsx)                                                                |
+| Application defaults for loading, errors and empty results     | [SuspenseQueryBoundary](../apps/platform/src/components/SuspenseQueryBoundary.tsx)                                                        |
+| An admin selector with server-side search                      | [ChoiceCombobox](../apps/admin/src/components/ChoiceCombobox.tsx) and [useDebouncedSearch](../apps/admin/src/hooks/useDebouncedSearch.ts) |
+
 ## Routes and guards
 
 - `_notauthenticated` holds guest-only pages and `_authenticated` pages that need a session. Narrower guards nest under `_authenticated`.
@@ -12,7 +23,6 @@ Rules shared by every web application under `apps/`: `platform`, `admin` and any
 
 ## Page layout
 
-- A `*Page` only composes `*Section` components.
 - A section is a `<section>` with `app-layout-section` inside an application shell and `layout-section` on public and sign-in pages.
 - A section heading is a `SectionHeader`. The page title renders as `h1` and its actions sit in `SectionHeaderActions`.
 
@@ -26,7 +36,7 @@ Only routes with `staticData.backLabel` are back targets, and the label names th
 
 ## Loading data
 
-- `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features import those, not the containers from `@inzpro/ui`, and may replace any state.
+- `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features may replace any state.
 - A component renders query data with `SuspenseQueryWrapper`, its skeleton as `fallback`, around `SuspenseQuery` with render-prop children.
 - A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
 - Ordinary catalogue queries cache one page per key; infinite queries use their own keys.

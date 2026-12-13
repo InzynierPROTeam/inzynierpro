@@ -17,10 +17,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
-export const OralMaterialsQuery = CursorPagination
-
-export const OralCategoryQuestionsQuery = CursorPagination
-
 export const OralPathParams = Schema.Struct({ qualificationPathId: QualificationPathId })
 
 export const OralCategoryParams = Schema.Struct({
@@ -60,8 +56,6 @@ export const OralSessionQuestionParams = Schema.Struct({
   sessionId: OralStudySessionId,
   position: Schema.FiniteFromString.pipe(Schema.decodeTo(SessionQuestionPosition)),
 })
-
-export const OralSessionResultsQuery = CursorPagination
 
 export const SubmitOralSelfAssessmentPayload = Schema.Struct({
   oralRevisionId: OralRevisionId,
@@ -116,8 +110,6 @@ export const OralQuestionDetailsParams = Schema.Struct({
 export const StartOralSessionQuizPayload = Schema.Struct({
   formats: Schema.NonEmptyArray(KnowledgeCheckFormat),
 })
-
-export const OralQuizChecksQuery = CursorPagination
 
 export const OralQuizCheckParams = Schema.Struct({
   qualificationPathId: QualificationPathId,

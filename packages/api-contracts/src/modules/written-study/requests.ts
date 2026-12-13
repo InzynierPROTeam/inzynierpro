@@ -24,12 +24,6 @@ export const GetDocumentParams = Schema.Struct({
   documentId: ReferenceDocumentId,
 })
 
-export const DocumentsQuery = CursorPagination
-
-export const DocumentQuestionsQuery = CursorPagination
-
-export const SessionResultsQuery = CursorPagination
-
 export const SessionPreviewQuery = Schema.Struct({
   documentId: Schema.optional(ReferenceDocumentId),
   // CONTRACT: fromDocumentId is a continuation hint used only when documentId is omitted.

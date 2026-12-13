@@ -6,10 +6,10 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import { CatalogueQuestionNotFound } from './errors.js'
 import {
-  CataloguePageQuery,
   CatalogueQuestionParams,
   CatalogueRevisionParams,
   ContentDocumentsQuery,
@@ -59,7 +59,7 @@ export const ListWrittenRevisionsEndpoint = HttpApiEndpoint.get(
   '/admin/written-questions/:questionId/revisions',
   {
     params: CatalogueQuestionParams,
-    query: CataloguePageQuery,
+    query: OffsetPagination,
     success: WrittenRevisionsResponse,
     error: readErrors,
   },
@@ -80,7 +80,7 @@ export const ListQuestionPathChangesEndpoint = HttpApiEndpoint.get(
   '/admin/written-questions/:questionId/path-changes',
   {
     params: CatalogueQuestionParams,
-    query: CataloguePageQuery,
+    query: OffsetPagination,
     success: QuestionPathChangesResponse,
     error: readErrors,
   },
@@ -91,7 +91,7 @@ export const ListQuestionWorkItemsEndpoint = HttpApiEndpoint.get(
   '/admin/written-questions/:questionId/work-items',
   {
     params: CatalogueQuestionParams,
-    query: CataloguePageQuery,
+    query: OffsetPagination,
     success: QuestionWorkItemsResponse,
     error: readErrors,
   },

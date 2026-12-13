@@ -4,13 +4,9 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
-import {
-  QualificationKindsQuery,
-  QualificationScopesQuery,
-  ResolvePathQuery,
-  SpecializationsQuery,
-} from './requests.js'
+import { QualificationKindsQuery, QualificationScopesQuery, ResolvePathQuery } from './requests.js'
 import {
   QualificationKindsResponse,
   QualificationScopesResponse,
@@ -22,7 +18,7 @@ export const ListSpecializationsEndpoint = HttpApiEndpoint.get(
   'ListSpecializations',
   '/specializations',
   {
-    query: SpecializationsQuery,
+    query: CursorPagination,
     success: SpecializationsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest],
   },

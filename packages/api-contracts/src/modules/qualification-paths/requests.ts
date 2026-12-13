@@ -4,8 +4,6 @@ import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/spe
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
-export const SpecializationsQuery = CursorPagination
-
 export const QualificationKindsQuery = Schema.Struct({
   ...CursorPagination.fields,
   specializationId: SpecializationId,

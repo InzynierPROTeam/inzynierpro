@@ -29,7 +29,6 @@ import {
 } from '~api-contracts/modules/oral-study/errors.js'
 import {
   OralQuizCheckParams,
-  OralQuizChecksQuery,
   AnswerOralQuizCheckPayload,
   StartOralSessionQuizPayload,
   OralFavoriteQuestionParams,
@@ -41,13 +40,10 @@ import {
   StartOralReviewSessionPayload,
   LatestOralSessionQuery,
   OralCategoryParams,
-  OralCategoryQuestionsQuery,
   OralPathParams,
   OralSessionParams,
   OralSessionPreviewQuery,
   OralSessionQuestionParams,
-  OralMaterialsQuery,
-  OralSessionResultsQuery,
   StartOralSessionPayload,
   SubmitOralSelfAssessmentPayload,
   OralQuestionDetailsParams,
@@ -83,13 +79,14 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetOralMaterialsEndpoint = HttpApiEndpoint.get(
   'GetOralMaterials',
   '/paths/:qualificationPathId/oral',
   {
     params: OralPathParams,
-    query: OralMaterialsQuery,
+    query: CursorPagination,
     success: OralMaterialsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
@@ -110,7 +107,7 @@ export const GetOralCategoryQuestionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/oral/categories/:categoryId/questions',
   {
     params: OralCategoryParams,
-    query: OralCategoryQuestionsQuery,
+    query: CursorPagination,
     success: OralCategoryQuestionsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
@@ -193,7 +190,7 @@ export const GetOralSessionResultsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/oral/sessions/:sessionId/results',
   {
     params: OralSessionParams,
-    query: OralSessionResultsQuery,
+    query: CursorPagination,
     success: OralSessionResultsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
@@ -458,7 +455,7 @@ export const GetOralQuizChecksEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/oral/sessions/:sessionId/quiz/checks',
   {
     params: OralSessionParams,
-    query: OralQuizChecksQuery,
+    query: CursorPagination,
     success: OralQuizChecksResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },

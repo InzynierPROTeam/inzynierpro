@@ -10,7 +10,7 @@ When V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an
 
 The frontend sections apply to every web application under `apps/`: `platform`, `admin` and any added later. Routes, page layout and data loading are in [docs/frontend.md](docs/frontend.md).
 
-Place code with its business owner. Feature-owned helpers and controls may be imported by other features without becoming global. Keep cross-feature imports acyclic. A helper with nothing feature-specific belongs in app-level utilities; an adapter to an external library or system belongs in `lib`. Types stay with their consumer unless sharing justifies extracting them.
+Place code with its business owner. Feature-owned helpers and controls may be imported by other features without becoming global. A helper with nothing feature-specific belongs in app-level utilities; an adapter to an external library or system belongs in `lib`. Types stay with their consumer unless sharing justifies extracting them.
 
 Components read route state (search params, route context) through the feature's route API constant at the place that uses it. Props carry component inputs, not route state passed down the tree.
 
@@ -38,7 +38,7 @@ A route loader prefetches every query its page renders on entry, with the exact 
 
 ## Forms
 
-Forms use TanStack `useForm` with `revalidateLogic()` and an Effect schema through `Schema.toStandardSchemaV1`, as in `features/auth/components/SignInForm.tsx`. Field state lives in the form, not in `useState`. Failed submissions surface through `toast.promise`; auth failures use `getAuthErrorMessage` from `@inzpro/auth-client/error`.
+Forms use TanStack `useForm` with an Effect schema through `Schema.toStandardSchemaV1`, as in `features/auth/components/SignInForm.tsx`. Field state lives in the form, not in `useState`. Failed submissions surface through `toast.promise`; auth failures use `getAuthErrorMessage` from `@inzpro/auth-client/error`.
 
 ## Effect
 
@@ -57,7 +57,7 @@ Polish is for UI text, validation feedback shown by applications, e-mails, SEO, 
 
 Default to comment-free code. Names, types, structure and tests express our own behaviour, including business rules, transactions, cache invalidation and navigation choices. Internal models, reader/repository ports and exported functions earn no automatic documentation. Put lasting design decisions in their owning ADR. Remove narration, paraphrases, section banners and commented-out code; a small rename is preferable to an explanation.
 
-`conventions/comment-policy` lists the allowed exception prefixes. Review their substance: a prefix does not make narration acceptable, and `EXTERNAL:` is not a label for our own decisions.
+`conventions/comment-policy` lists the allowed exception prefixes. Code review checks only the exception comments a change adds or edits, as part of its standards pass: a prefix does not make narration acceptable, and `EXTERNAL:` is not a label for our own decisions.
 
 ## Semantic primitives
 
@@ -75,7 +75,7 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 - Map an unexpected infrastructure failure with `logAndFailInternalServerError(message)` from `~api/lib/internal-server-error.js`, bound once in `http/errors.ts` (`failPreparationRead`): it logs the cause, tags the span with `error.type` and fails with HTTP 500. Do not log it by hand. Business failures keep their own responses.
 - A handler group reads its services per request (`StudyReader.use(...)`, or a query/command that yields them) and does not provide them itself. Its `handlers.ts` exports `<Module>RequestServices` with the `...Live` layers the handlers need, and `ApiLive` passes all of them to `HttpRouter.provideRequest` after the groups.
 - Log levels: `error` for failures someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration; spans retain the matching request context. Never put e-mail addresses, IP addresses, tokens, codes or note content into a log message or annotation. Span attributes follow OpenTelemetry semantic conventions; our own attributes take the `app.` prefix.
-- API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL. Test bodies do not implement independent persistence queries.
+- API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL.
 
 ## Testing
 
@@ -92,13 +92,13 @@ ADR-0015 sets the strategy; this section is how to apply it. Name tests after be
 Data and isolation:
 
 - Every test creates its own account with a unique e-mail. Tests never truncate tables or depend on order, so files and workers run in parallel against one database.
-- Test bodies and fixtures write no SQL. The only exception is a file in `apps/api/src/test/sql/` listed with its reason in `testSqlFiles` of the `conventions/backend-boundaries` lint rule, such as the PostgreSQL catalogue read behind the path reset table inventory. A new entry needs a check that repositories cannot express.
-- The catalogue comes from the idempotent technical seed. Test-specific content goes through module repositories (`apps/api/src/test/{content,preparation,written-learning,oral-learning}-fixtures.ts`); test bodies write no SQL.
+- A new `testSqlFiles` entry needs a check that repositories cannot express.
+- The catalogue comes from the idempotent technical seed. Test-specific content goes through module repositories (`apps/api/src/test/{content,preparation,written-learning,oral-learning}-fixtures.ts`).
 - Business time is fixed (`catalogueTestTime`), so exam sessions do not expire under the suite.
 
 E2E:
 
-- Select by role and Polish accessible name, as a user reads the page (`getByRole('button', { name: 'Zaloguj się' })`). A `data-testid` needs a comment explaining why no accessible name fits.
+- Select by role and Polish accessible name, as a user reads the page (`getByRole('button', { name: 'Zaloguj się' })`).
 - Sign in through the UI only when signing in is part of the behaviour under test, as in sign-in or guest onboarding. Other tests start from the `signedIn` or `onboarded` fixtures, which sign in through the API and share the session cookie.
 - Read sign-in codes from the outbox file; never add test-only endpoints to the API.
 - Assert what the user sees and where they land, not request payloads or internal state.

@@ -18,7 +18,7 @@ Leave changes uncommitted for the user to review in the editor. Commit, push, or
 
 After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back.
 
-Before handing back code changes, use [no-comments](.agents/skills/no-comments/SKILL.md) for an independent review of comments in the change, including staged, unstaged and new files. Address verified findings before handoff.
+For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account. Ask for the address if unknown. Once the code is sent, request it through the private `request_secret` input. Never ask for the code in chat or log it. If the preview cannot accept a secret securely, let the user enter it directly on the sign-in page. Resume verification on the requested page after sign-in.
 
 ### Search
 

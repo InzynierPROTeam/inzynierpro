@@ -23,8 +23,6 @@ import {
   StudySessionAlreadyStarted,
 } from '~api-contracts/modules/written-study/errors.js'
 import {
-  DocumentQuestionsQuery,
-  DocumentsQuery,
   FavoriteQuestionParams,
   FavoritesScopeQuery,
   GetDocumentsParams,
@@ -37,7 +35,6 @@ import {
   ReviewScopeQuery,
   SessionParams,
   SessionQuestionParams,
-  SessionResultsQuery,
   StartFavoritesSessionPayload,
   StartReviewSessionPayload,
   StartSessionPayload,
@@ -74,13 +71,14 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetDocumentsEndpoint = HttpApiEndpoint.get(
   'GetDocuments',
   '/paths/:qualificationPathId/documents',
   {
     params: GetDocumentsParams,
-    query: DocumentsQuery,
+    query: CursorPagination,
     success: DocumentsResponse,
     error: [
       InternalServerError,
@@ -107,7 +105,7 @@ export const GetDocumentQuestionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:documentId/questions',
   {
     params: GetDocumentParams,
-    query: DocumentQuestionsQuery,
+    query: CursorPagination,
     success: DocumentQuestionsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
@@ -370,7 +368,7 @@ export const GetSessionResultsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/sessions/:sessionId/results',
   {
     params: SessionParams,
-    query: SessionResultsQuery,
+    query: CursorPagination,
     success: SessionResultsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },

@@ -1,7 +1,6 @@
 import type { TeamMember } from '@inzpro/api-contracts/modules/staff/responses'
 import { TeamSortColumn } from '@inzpro/domain/modules/staff/team'
 import { teamQueryOptions } from '@inzpro/queries/modules/staff/queries'
-import { DataTableActionsHeader } from '@inzpro/ui/components/data-table/cells'
 import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { DataTable, DataTableToolbar } from '@inzpro/ui/components/data-table/data-table'
 import { useDataTable } from '@inzpro/ui/components/data-table/use-data-table'
@@ -10,6 +9,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
@@ -62,9 +62,7 @@ const teamColumns = () =>
       ),
     }),
     helper.display({
-      id: 'actions',
-      enableHiding: false,
-      header: () => <DataTableActionsHeader />,
+      ...actionsColumn,
       cell: ({ row }) => <TeamMemberRowMenu member={row.original} />,
     }),
   ])

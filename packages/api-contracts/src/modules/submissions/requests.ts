@@ -40,7 +40,6 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
-import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const QuestionReportTarget = Schema.Union([
   Schema.Struct({ kind: Schema.Literal(writtenQuestionRevision), revisionId: QuestionRevisionId }),
@@ -95,8 +94,6 @@ export const SubmitAppReportPayload = Schema.Struct({
 })
 
 export type SubmitAppReportPayload = typeof SubmitAppReportPayload.Type
-
-export const MySubmissionsQuery = CursorPagination
 
 export const ExamFeedbackParams = Schema.Struct({
   qualificationPathId: QualificationPathId,

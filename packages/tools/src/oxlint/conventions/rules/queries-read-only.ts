@@ -9,16 +9,18 @@ export const queriesReadOnlyRule = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: 'Query operations depend on readers, not write repositories or commands.',
+      description: 'Queries and policies depend on readers, not write repositories or commands.',
     },
     schema: [],
     messages: {
       write:
-        'Use readers and read-only policies in queries. Write repositories and commands belong in command operations.',
+        'Queries and policies only read: use readers. Write repositories and commands belong in command operations.',
     },
   },
   create(context) {
-    if (!/\/apps\/api\/src\/modules\/.*\.query\.ts$/.test(normalizedPath(context.filename))) {
+    if (
+      !/\/apps\/api\/src\/modules\/.*\.(?:query|policy)\.ts$/.test(normalizedPath(context.filename))
+    ) {
       return {}
     }
 

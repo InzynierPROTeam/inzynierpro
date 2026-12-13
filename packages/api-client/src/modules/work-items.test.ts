@@ -1,4 +1,4 @@
-import { WorkPageQuery } from '@inzpro/api-contracts/modules/work-items/requests'
+import { WorkAssigneesQuery } from '@inzpro/api-contracts/modules/work-items/requests'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -24,7 +24,7 @@ test('the queue counters describe the signed-in editor', () =>
     },
   ))
 
-test('the assignee picker requests the specified offset page', () =>
+test('the assignee picker preserves the search when requesting another page', () =>
   withHttpServer(
     [
       HttpRouter.route(
@@ -33,7 +33,7 @@ test('the assignee picker requests the specified offset page', () =>
         Effect.gen(function* () {
           const request = yield* HttpServerRequest.HttpServerRequest
           expect(Object.fromEntries(new URL(request.url, 'http://localhost').searchParams)).toEqual(
-            { page: '2', limit: '10' },
+            { page: '2', limit: '10', search: 'Anna' },
           )
 
           return HttpServerResponse.jsonUnsafe({
@@ -44,7 +44,12 @@ test('the assignee picker requests the specified offset page', () =>
       ),
     ],
     async ({ httpClient }) => {
-      const query = Schema.decodeSync(WorkPageQuery)({ page: '2', limit: '10' })
+      const query = Schema.decodeSync(WorkAssigneesQuery)({
+        page: '2',
+        limit: '10',
+        search: 'Anna',
+      })
+
       const options = await runApi(listWorkAssignees({ query }), httpClient)
       expect(options.meta.offset).toBe(10)
     },

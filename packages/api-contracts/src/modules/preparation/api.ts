@@ -11,14 +11,12 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
+import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import {
   ChangeGoalPayload,
   CompleteOnboardingPayload,
-  GoalHistoryQuery,
-  GoalOptionsQuery,
   PathParams,
-  PathsQuery,
   SetDistrictChamberPayload,
 } from './requests.js'
 import { MyChamberResponse } from './responses.js'
@@ -31,7 +29,7 @@ import {
 } from './responses.js'
 
 export const GetPathsEndpoint = HttpApiEndpoint.get('GetPaths', '/paths', {
-  query: PathsQuery,
+  query: CursorPagination,
   success: QualificationPathsResponse,
   error: [InternalServerError, RateLimitExceeded, InvalidRequest],
 })
@@ -115,7 +113,7 @@ export const GetGoalHistoryEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/goals',
   {
     params: PathParams,
-    query: GoalHistoryQuery,
+    query: CursorPagination,
     success: GoalHistoryResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
@@ -126,7 +124,7 @@ export const GetGoalOptionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/goal-options',
   {
     params: PathParams,
-    query: GoalOptionsQuery,
+    query: CursorPagination,
     success: GoalOptionsResponse,
     error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },

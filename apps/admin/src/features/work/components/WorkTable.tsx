@@ -11,6 +11,8 @@ import { Schema } from 'effect'
 import { useState } from 'react'
 import { cx } from 'tailwind-variants'
 import {
+  actionsColumn,
+  TableDetailsLink,
   DefaultDataTableContent,
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
@@ -91,6 +93,19 @@ const workColumns = () =>
     helper.accessor('createdAt', {
       header: m['work.createdAt'](),
       cell: ({ row }) => formatTime(row.original.createdAt),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <TableDetailsLink
+          link={
+            <Link
+              to="/work/$id"
+              params={{ id: row.original.id }}
+            />
+          }
+        />
+      ),
     }),
   ])
 
