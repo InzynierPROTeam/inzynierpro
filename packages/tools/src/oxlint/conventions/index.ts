@@ -15,6 +15,7 @@ import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
 import { handlerRateLimitRule } from './rules/handler-rate-limit.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
+import { inlineContractValuesRule } from './rules/inline-contract-values.ts'
 import { justifiedTestIdsRule } from './rules/justified-test-ids.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
@@ -43,6 +44,7 @@ const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
   rules: {
     'paginated-response': paginatedResponseRule,
+    'inline-contract-values': inlineContractValuesRule,
     'comment-policy': commentPolicyRule,
     'query-keys': queryKeysRule,
     'infinite-query-names': infiniteQueryNamesRule,

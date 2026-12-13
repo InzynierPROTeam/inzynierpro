@@ -66,6 +66,7 @@
     "conventions/no-try-catch": "error",
     "conventions/queries-wrap-actions": "error",
     "conventions/paginated-response": "error",
+    "conventions/inline-contract-values": "error",
     "conventions/request-schemas": "error",
     "conventions/traced-backend-operations": "error",
     "conventions/infinite-query-names": "error",
