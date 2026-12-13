@@ -18,6 +18,8 @@ Components read route state (search params, route context) through the feature's
 
 Build new UI from what already exists. Look at how other pages solve the same shape (the written counterpart of an oral page, another list, another tile), reuse the application's global components in `src/components` and `@inzpro/ui`, mirror what another application already does (`apps/platform` first), and when none fits, check whether a shadcn/ui component does before writing one by hand.
 
+A file holds one component and the pieces that make no sense without it: its skeleton, empty and error states, and small presentational parts (a row, a label) that take props and that only it renders. The parts of one compound component, sharing its context, count as one component. A piece moves to its own file once it has its own query, mutation, form or state, gains a second user, or is a part of the page a reader looks up by name (a section, a form, a dialog, a field). Apply this to the components a change adds or reshapes.
+
 Compose components from pieces, the shadcn/ui way: a component takes children or element slots (`trigger?: React.ReactElement`) and the caller assembles the whole, rather than mode props that switch between variants inside it.
 
 Creating a record is its own page with its own route. Dialogs hold confirmations and short edits of an existing record.
@@ -39,6 +41,8 @@ A route loader prefetches every query its page renders on entry, with the exact 
 ## Forms
 
 Forms use TanStack `useForm` with an Effect schema through `Schema.toStandardSchemaV1`, as in `features/auth/components/SignInForm.tsx`. Field state lives in the form, not in `useState`. Failed submissions surface through `toast.promise`; auth failures use `getAuthErrorMessage` from `@inzpro/auth-client/error`.
+
+Write each form out in its component: the `useForm` call, default values, submit and fields. Similar forms repeat these, because a shared form factory or config helper costs more to read than the repetition saves. `useForm` takes `defaultValues` straight from the query data, and a value the submit needs, such as the version being edited, is one of the form values.
 
 ## Effect
 
