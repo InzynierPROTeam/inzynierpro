@@ -7,13 +7,13 @@ import { getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
 import { useQueryClient } from '@tanstack/react-query'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useBadgeCelebration } from '../components/BadgeCelebrations'
 import {
   celebratedBadge,
   type EarnedLearningXp,
   learningRewardToasts,
   withEarnedXp,
 } from '../utils/rewards'
+import { useBadgeCelebration } from './useBadgeCelebration'
 
 export const useCollectLearningRewards = (userId: UserId) => {
   const client = useQueryClient()

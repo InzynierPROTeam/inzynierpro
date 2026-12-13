@@ -13,7 +13,6 @@ import {
   SelectValue,
 } from '@inzpro/ui/components/select'
 import { joinWithDivider } from '@inzpro/utils/string'
-import { Schema } from 'effect'
 import {
   ChoiceCombobox,
   ChoiceComboboxContent,
@@ -21,27 +20,10 @@ import {
 } from '~admin/components/ChoiceCombobox'
 import { m } from '~admin/paraglide/messages.js'
 
-import { chosenAssigneeId, workRoute, label, QueueSearch } from '../utils'
+import { useQueueFilter } from '../hooks/useQueueFilter'
+import { chosenAssigneeId, label } from '../utils'
 import { AssigneeChoices, AssigneeLabel } from './AssigneeChoices'
 import { WorkPathChoices, WorkPathLabel } from './WorkPathChoices'
-
-const useQueueFilter = (name: 'status' | 'kind' | 'priority' | 'assignee' | 'pathId') => {
-  const search = workRoute.useSearch()
-  const navigate = workRoute.useNavigate()
-
-  const changeFilter = (value: string | null) =>
-    void navigate({
-      search: previous =>
-        Schema.decodeSync(QueueSearch)({
-          ...previous,
-          [name]: value || undefined,
-          page: undefined,
-        }),
-      replace: true,
-    })
-
-  return { search, changeFilter }
-}
 
 const allLabel = (title: string) => joinWithDivider([title, m['work.all']()], ' · ')
 

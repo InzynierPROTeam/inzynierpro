@@ -1,21 +1,13 @@
 import type { LearningRewards } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import { Button } from '@inzpro/ui/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@inzpro/ui/components/dialog'
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { badgeNames } from '../config/badges'
+import { BadgeCelebrationContext, type Celebration } from '../hooks/useBadgeCelebration'
 import { formatBricks } from '../utils/bricks'
 import { celebratedBadge, roundRewardTitle } from '../utils/rewards'
 import { BadgeArtwork } from './BadgeArtwork'
-
-type Celebration = {
-  rewards: LearningRewards
-  afterFeedback: boolean
-}
-
-const BadgeCelebrationContext = createContext<((celebration: Celebration) => void) | null>(null)
-
-export const useBadgeCelebration = () => useContext(BadgeCelebrationContext)
 
 type BadgeCelebrationsProps = { children: ReactNode }
 

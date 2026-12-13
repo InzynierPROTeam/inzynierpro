@@ -11,9 +11,10 @@ import {
 import { Empty, EmptyHeader, EmptyTitle } from '@inzpro/ui/components/empty'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import type { DefaultError, QueryKey, UseSuspenseQueryOptions } from '@tanstack/react-query'
-import { createContext, use, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { ChoiceComboboxContext, useChoiceCombobox } from '~admin/hooks/useChoiceCombobox'
 import { useDebouncedSearch } from '~admin/hooks/useDebouncedSearch'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -23,25 +24,6 @@ export type ChoicePage = {
 }
 
 export type ChoiceRequest = { search: string | undefined; page: PageNumber }
-
-type ChoiceComboboxContextValue = ReturnType<typeof useDebouncedSearch> & {
-  trigger: HTMLButtonElement | null
-  setTrigger: (trigger: HTMLButtonElement | null) => void
-  page: PageNumber
-  setPage: (page: number) => void
-}
-
-const ChoiceComboboxContext = createContext<ChoiceComboboxContextValue | null>(null)
-
-const useChoiceCombobox = () => {
-  const context = use(ChoiceComboboxContext)
-
-  if (!context) {
-    throw new Error('ChoiceCombobox parts must be used inside <ChoiceCombobox>.')
-  }
-
-  return context
-}
 
 type ComboboxQueryChange = NonNullable<
   React.ComponentProps<typeof Combobox<string>>['onQueryChange']
