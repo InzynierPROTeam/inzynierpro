@@ -25,6 +25,7 @@ import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
 import { pageSectionsRule } from './rules/page-sections.ts'
+import { paginatedResponseRule } from './rules/paginated-response.ts'
 import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
@@ -41,6 +42,7 @@ import { translatedTextRule } from './rules/translated-text.ts'
 const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
   rules: {
+    'paginated-response': paginatedResponseRule,
     'comment-policy': commentPolicyRule,
     'query-keys': queryKeysRule,
     'infinite-query-names': infiniteQueryNamesRule,

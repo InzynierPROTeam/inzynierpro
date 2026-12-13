@@ -65,6 +65,7 @@
     "conventions/no-spread-route-hooks": "error",
     "conventions/no-try-catch": "error",
     "conventions/queries-wrap-actions": "error",
+    "conventions/paginated-response": "error",
     "conventions/request-schemas": "error",
     "conventions/traced-backend-operations": "error",
     "conventions/infinite-query-names": "error",
