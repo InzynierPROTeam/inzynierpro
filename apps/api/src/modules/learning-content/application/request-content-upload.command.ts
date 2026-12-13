@@ -5,8 +5,11 @@ import {
   ContentAssetId,
   type ImageMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
+import { requestContentUploadOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 
 import type { IssuedContentUpload } from '../domain/content-upload.model.js'
 import { stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
@@ -30,11 +33,25 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   const assetId = ContentAssetId.make(crypto.randomUUID())
   const createdAt = yield* DateTime.now
 
-  yield* contentUploadRepository.create({ id: assetId, createdAt })
+  const transaction = yield* Transaction
+  const staffRepository = yield* StaffRepository
 
   const uploadUrl = yield* fileStorage.signedPutUrl(
     { key: stagedUploadKey(assetId), mediaType, size },
     uploadUrlLifetime,
+  )
+
+  yield* transaction.run(
+    Effect.gen(function* () {
+      yield* staffRepository.lockStaffManagement
+      yield* requirePermission(userId, contentEditPermission)
+      yield* contentUploadRepository.create({ id: assetId, createdAt })
+      yield* staffRepository.recordActivity({
+        actorId: userId,
+        operation: requestContentUploadOperation,
+        resourceId: assetId,
+      })
+    }),
   )
 
   return {

@@ -7,6 +7,7 @@ import {
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { type questionOperations } from '@inzpro/domain/modules/staff/staff-activity'
 import { imageAssetIds, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
@@ -31,6 +32,8 @@ import { type RecordedPathChange, WrittenDraftRepository } from './written-draft
 export const changeContent = <A, E, R>(
   userId: UserId,
   permission: Permission,
+  activity: (typeof questionOperations)[number],
+  questionId: (result: A) => WrittenQuestionId,
   operation: Effect.Effect<A, E, R>,
 ) =>
   Transaction.use(transaction =>
@@ -41,7 +44,14 @@ export const changeContent = <A, E, R>(
         yield* staffRepository.lockStaffManagement
         yield* requirePermission(userId, permission)
 
-        return yield* operation
+        const result = yield* operation
+        yield* staffRepository.recordActivity({
+          actorId: userId,
+          operation: activity,
+          resourceId: questionId(result),
+        })
+
+        return result
       }),
     ),
   )

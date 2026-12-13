@@ -1,5 +1,6 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { createWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
 import { UnknownQuestionDocument } from '../domain/errors.js'
@@ -17,6 +18,8 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
     changeContent(
       userId,
       contentEditPermission,
+      createWrittenQuestionOperation,
+      draft => draft.questionId,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
 

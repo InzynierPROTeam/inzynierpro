@@ -1,5 +1,6 @@
 import { type UserAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { changeTeamMemberAccessOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
@@ -21,6 +22,11 @@ export const changeTeamMemberAccess = Effect.fn('Staff.changeTeamMemberAccess')(
       yield* staffRepository.lockStaffManagement
       yield* requirePermission(actorId, teamManagePermission)
       yield* replaceTeamMemberAccess(actorId, userId, access)
+      yield* staffRepository.recordActivity({
+        actorId,
+        operation: changeTeamMemberAccessOperation,
+        targetId: userId,
+      })
 
       return yield* requireTeamMember(userId)
     }),

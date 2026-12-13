@@ -4,6 +4,7 @@ import type {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
+import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
 import { UnwithdrawableRevision } from '../domain/errors.js'
@@ -19,6 +20,8 @@ export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWritte
     changeContent(
       userId,
       contentPublishPermission,
+      withdrawWrittenRevisionOperation,
+      () => target.questionId,
       Effect.gen(function* () {
         const learningContentRepository = yield* LearningContentRepository
         const question = yield* lockWrittenQuestion(target.questionId)

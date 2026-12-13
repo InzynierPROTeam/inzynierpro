@@ -1,3 +1,4 @@
+import { Api } from '@inzpro/api-contracts/api'
 import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import type {
   AddTeamMemberPayload,
@@ -9,12 +10,21 @@ import {
   TeamMember,
   TeamResponse,
 } from '@inzpro/api-contracts/modules/staff/responses'
+import { WorkParams } from '@inzpro/api-contracts/modules/work-items/requests'
 import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
-import { Schema } from 'effect'
+import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
+import { Schema, String as Str } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { contentAssetsClient } from '~api/test/content-assets.js'
+import { pngBytes } from '~api/test/image-fixtures.js'
 import { revokeFixtureStaffAccessBefore, setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
+import {
+  documentOnTwoPaths,
+  draftContent,
+  writtenQuestionsClient,
+} from '~api/test/written-question-editing.js'
 
 let api: TestApi
 
@@ -116,6 +126,7 @@ describe('team access', () => {
     await setFixtureStaffAccess(other.userId, asStaff)
 
     for (const response of [
+      await request(outsider, 'activity'),
       await request(outsider, 'team'),
       await request(outsider, `team/${other.userId}`),
       await request(outsider, `team/${other.userId}/access-history`),
@@ -273,6 +284,8 @@ describe('team members', () => {
     )
 
     expect(deletion.ok, await deletion.clone().text()).toBe(true)
+    const filtered = await request(reviewer, `activity?actorId=${lead.userId}`)
+    expect(await filtered.json()).toMatchObject({ data: [], meta: { total: 0 } })
     expect((await history(reviewer, person.userId)).data[0]?.actor).toEqual({ kind: 'deleted' })
     expect((await request(reviewer, `team/${lead.userId}`)).status).toBe(404)
   })
@@ -398,4 +411,118 @@ describe('team list', () => {
       )
     },
   )
+})
+
+test('team management records one activity per successful operation, without access details', async () => {
+  const lead = await manager()
+  const member = await account()
+  await readMember(await add(lead, { email: member.email, access: asManager }))
+  expect((await add(lead, { email: member.email, access: asStaff })).status).toBe(409)
+  const response = await request(lead, `activity?actorId=${lead.userId}`)
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    data: [
+      {
+        id: expect.any(String),
+        operation: 'add_team_member',
+        actor: { kind: 'account', userId: lead.userId, name: 'Anna Nowak', email: lead.email },
+        targetId: member.userId,
+        occurredAt: expect.any(String),
+      },
+    ],
+    meta: expect.objectContaining({ total: 1 }),
+  })
+  const other = await account()
+  await readMember(await add(lead, { email: other.email, access: asStaff }))
+  const second = await request(lead, `activity?actorId=${lead.userId}&limit=1&page=2`)
+  expect(await second.json()).toMatchObject({
+    data: [{ targetId: member.userId }],
+    meta: { total: 2, page: 2 },
+  })
+
+  const deletion = await member.jar.fetch(
+    new URL('/api/v1/account-deletion/account', api.baseUrl),
+    { method: 'DELETE' },
+  )
+
+  expect(deletion.status).toBe(204)
+  const after = await request(lead, `activity?actorId=${lead.userId}&limit=1&page=2`)
+  expect(await after.json()).toMatchObject({ data: [{ targetId: null }] })
+})
+
+test('every mutating admin endpoint declares an activity operation', () => {
+  const mutations = Object.values(Api.groups).flatMap(group =>
+    Object.entries(group.endpoints)
+      .filter(
+        ([, endpoint]) => endpoint.path.startsWith('/api/v1/admin/') && endpoint.method !== 'GET',
+      )
+      .map(([name]) => Str.pascalToSnake(name)),
+  )
+
+  expect([...staffOperations].sort()).toEqual(mutations.sort())
+})
+
+test('the activity log combines team, work and question changes in reverse order', async () => {
+  const boss = await admin()
+  const member = await account()
+  await readMember(await add(boss, { email: member.email, access: asStaff }))
+  await readMember(await change(boss, member.userId, { access: asManager }))
+  expect((await remove(boss, member.userId)).status).toBe(204)
+  const client = writtenQuestionsClient(api)
+  const draft = await client.created(boss, { ...(await documentOnTwoPaths()), ...draftContent() })
+  expect((await client.setPaths(boss, draft.questionId, [])).status).toBe(204)
+
+  const created = await request(
+    boss,
+    'work-items',
+    'POST',
+    JSON.stringify({
+      title: 'Review question',
+      description: '',
+      priority: 'high',
+      targets: [],
+    }),
+  )
+
+  expect(created.status, await created.clone().text()).toBe(200)
+  const { id } = Schema.decodeUnknownSync(WorkParams)(await created.json())
+
+  const note = await request(
+    boss,
+    `work-items/${id}/notes`,
+    'POST',
+    JSON.stringify({ note: 'Private note' }),
+  )
+
+  expect(note.status).toBe(200)
+  const response = await request(boss, `activity?actorId=${boss.userId}`)
+  expect(await response.json()).toMatchObject({
+    data: [
+      { operation: 'note_work', targetId: id },
+      { operation: 'create_task', targetId: id },
+      { operation: 'set_written_question_paths', targetId: draft.questionId },
+      { operation: 'create_written_question', targetId: draft.questionId },
+      { operation: 'remove_team_member', targetId: member.userId },
+      { operation: 'change_team_member_access', targetId: member.userId },
+      { operation: 'add_team_member', targetId: member.userId },
+    ],
+  })
+})
+
+test('each successful upload and confirmation is logged without signed URLs', async () => {
+  const boss = await admin()
+  const assets = contentAssetsClient(api)
+  const { assetId } = await assets.upload(boss, 'image/png', pngBytes(24, 24))
+  expect((await assets.confirm(boss, assetId)).status).toBe(200)
+  expect((await assets.confirm(boss, assetId)).status).toBe(200)
+  const response = await request(boss, `activity?actorId=${boss.userId}`)
+  const body = await response.text()
+  expect(body).not.toContain('http')
+  expect(JSON.parse(body)).toMatchObject({
+    data: [
+      { operation: 'confirm_content_upload', targetId: assetId },
+      { operation: 'confirm_content_upload', targetId: assetId },
+      { operation: 'request_content_upload', targetId: assetId },
+    ],
+  })
 })

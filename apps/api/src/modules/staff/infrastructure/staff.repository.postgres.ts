@@ -27,6 +27,19 @@ export const StaffRepositoryLive = Layer.effect(
         Effect.mapError(cause => new StaffWriteError({ cause })),
         Effect.withSpan('StaffRepository.lockStaffManagement'),
       ),
+      recordActivity: Effect.fn('StaffRepository.recordActivity')(
+        function* (activity) {
+          const { operation } = activity
+          const actorId = 'actorId' in activity ? activity.actorId : null
+          const kind = actorId === null ? bootstrapActor : accountActor
+          const targetId = 'targetId' in activity ? activity.targetId : null
+          const resourceId = 'resourceId' in activity ? activity.resourceId : null
+          const occurredAt = DateTime.formatIso(yield* DateTime.now)
+          yield* sql`INSERT INTO staff_activity (actor_kind,actor_user_id,operation,target_user_id,resource_id,occurred_at)
+ VALUES (${kind},${actorId},${operation},${targetId},${resourceId},${occurredAt})`
+        },
+        Effect.mapError(cause => new StaffWriteError({ cause })),
+      ),
       saveAccess: Effect.fn('StaffRepository.saveAccess')(
         function* ({ userId, access, changes, actor, changedAt }) {
           const { kind, actorUserId } = AccessActor.$match(actor, {

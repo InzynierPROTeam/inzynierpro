@@ -1,5 +1,6 @@
 import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { removeTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
@@ -19,6 +20,11 @@ export const removeTeamMember = Effect.fn('Staff.removeTeamMember')(function* (
       yield* staffRepository.lockStaffManagement
       yield* requirePermission(actorId, teamManagePermission)
       yield* replaceTeamMemberAccess(actorId, userId, noTeamAccess)
+      yield* staffRepository.recordActivity({
+        actorId,
+        operation: removeTeamMemberOperation,
+        targetId: userId,
+      })
     }),
   )
 })

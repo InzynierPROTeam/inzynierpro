@@ -1,5 +1,6 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Email } from '@inzpro/domain/common/email'
+import { Uuid } from '@inzpro/domain/common/id'
 import { descendingSort } from '@inzpro/domain/common/pagination'
 import { Permission } from '@inzpro/domain/common/permission'
 import { teamRoles, UserRole } from '@inzpro/domain/common/role'
@@ -15,6 +16,11 @@ import {
   StaffAccessItem,
 } from '@inzpro/domain/modules/staff/staff-access-change'
 import {
+  StaffActivityId,
+  StaffOperation,
+  occurredAtColumn,
+} from '@inzpro/domain/modules/staff/staff-activity'
+import {
   accessChangedAtColumn,
   teamEmailColumn,
   teamNameColumn,
@@ -25,7 +31,7 @@ import { makeOffsetPaginator, mapOffsetPage } from '~api/lib/offset-pagination.j
 
 import { StaffReadError } from '../application/errors.js'
 import { TeamReader } from '../application/team.reader.js'
-import type { AccessHistoryActor, TeamMember } from '../domain/staff.model.js'
+import type { AccessHistoryEntry, StaffActivityActor, TeamMember } from '../domain/staff.model.js'
 
 const AccountRows = Schema.Array(
   Schema.Struct({
@@ -39,24 +45,42 @@ const AccountRows = Schema.Array(
 
 const PermissionRows = Schema.Array(Schema.Struct({ userId: UserId, permission: Permission }))
 
+const ActorRow = Schema.Struct({
+  actorUserId: Schema.NullOr(UserId),
+  actorName: Schema.NullOr(Schema.String),
+  actorEmail: Schema.NullOr(Email),
+})
+
+const ActivityRows = Schema.Array(
+  Schema.Struct({
+    ...ActorRow.fields,
+    actorKind: Schema.Literals([accountActor, bootstrapActor]),
+    id: StaffActivityId,
+    operation: StaffOperation,
+    targetId: Schema.NullOr(Uuid),
+    occurredAt: DateTimeUtc,
+  }),
+)
+
 const HistoryRows = Schema.Array(
   Schema.Struct({
     id: StaffAccessChangeId,
     item: StaffAccessItem,
     change: AccessChangeKind,
     changedAt: DateTimeUtc,
+    ...ActorRow.fields,
     actorKind: StoredAccessActor,
-    actorUserId: Schema.NullOr(UserId),
-    actorName: Schema.NullOr(Schema.String),
-    actorEmail: Schema.NullOr(Email),
   }),
 )
 
 const likePattern = (search: string) => `%${search.replaceAll(/[\\%_]/g, '\\$&')}%`
 
-const historyActor = (row: (typeof HistoryRows.Type)[number]): AccessHistoryActor => {
-  if (row.actorKind === bootstrapActor || row.actorKind === seedActor) {
-    return { kind: row.actorKind }
+const activityActor = (
+  row: typeof ActorRow.Type,
+  kind: typeof accountActor | typeof bootstrapActor,
+): StaffActivityActor => {
+  if (kind === bootstrapActor) {
+    return { kind }
   }
 
   if (row.actorUserId === null || row.actorName === null || row.actorEmail === null) {
@@ -85,6 +109,13 @@ export const TeamReaderLive = Layer.effect(
       uniqueColumn: sql`u.id`,
     })
 
+    const paginateActivity = makeOffsetPaginator(sql, {
+      columns: { [occurredAtColumn]: sql`c.occurred_at` },
+      defaultColumn: occurredAtColumn,
+      uniqueColumn: sql`c.id`,
+      defaultDirection: descendingSort,
+    })
+
     const paginateHistory = makeOffsetPaginator(sql, {
       columns: { [accessChangedAtColumn]: sql`c.changed_at` },
       defaultColumn: accessChangedAtColumn,
@@ -111,6 +142,37 @@ export const TeamReaderLive = Layer.effect(
     })
 
     return TeamReader.of({
+      activity: Effect.fn('TeamReader.activity')(
+        function* (request) {
+          const filter = Option.isSome(request.actorId)
+            ? sql`a.id=${request.actorId.value}`
+            : sql`TRUE`
+
+          const activities = sql`FROM staff_activity c
+ LEFT JOIN users a ON a.id=c.actor_user_id AND a.deletion_requested_at IS NULL`
+
+          const page = yield* paginateActivity(request, {
+            count: sql`SELECT count(*)::integer AS total ${activities} WHERE ${filter}`,
+            select: ({ orderBy, limit, offset }) =>
+              sql`SELECT c.id,c.operation,c.occurred_at,c.actor_kind,coalesce(t.id,c.resource_id) AS target_id,
+ a.id AS actor_user_id,a.name AS actor_name,a.email AS actor_email
+ ${activities}
+ LEFT JOIN users t ON t.id=c.target_user_id AND t.deletion_requested_at IS NULL
+ WHERE ${filter} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
+                Effect.flatMap(Schema.decodeUnknownEffect(ActivityRows)),
+              ),
+          })
+
+          return mapOffsetPage(page, row => ({
+            id: row.id,
+            operation: row.operation,
+            targetId: Option.fromNullOr(row.targetId),
+            actor: activityActor(row, row.actorKind),
+            occurredAt: row.occurredAt,
+          }))
+        },
+        Effect.mapError(cause => new StaffReadError({ cause })),
+      ),
       members: Effect.fn('TeamReader.members')(
         function* (request) {
           const pattern = likePattern(request.search ?? '')
@@ -162,11 +224,12 @@ export const TeamReaderLive = Layer.effect(
               ),
           })
 
-          return mapOffsetPage(page, row => ({
+          return mapOffsetPage(page, (row): AccessHistoryEntry => ({
             id: row.id,
             item: row.item,
             change: row.change,
-            actor: historyActor(row),
+            actor:
+              row.actorKind === seedActor ? { kind: seedActor } : activityActor(row, row.actorKind),
             changedAt: row.changedAt,
           }))
         },

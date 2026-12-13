@@ -4,6 +4,7 @@ import {
   initialRevision,
   type RevisionChangeKind,
 } from '@inzpro/domain/modules/learning-content/question-revision'
+import { publishWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
 import { MismatchedChangeKind, UnverifiedWrittenDraft } from '../domain/errors.js'
@@ -16,6 +17,8 @@ export const publishWrittenDraft = Effect.fn('LearningContent.publishWrittenDraf
     changeContent(
       userId,
       contentPublishPermission,
+      publishWrittenDraftOperation,
+      () => target.questionId,
       Effect.gen(function* () {
         const writtenDraftRepository = yield* WrittenDraftRepository
         const question = yield* lockWrittenQuestion(target.questionId)

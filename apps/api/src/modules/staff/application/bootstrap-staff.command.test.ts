@@ -25,6 +25,7 @@ describe('bootstrapStaff', () => {
     ).resolves.toEqual({ userId: anna.userId })
 
     expect(staff.accessOf(anna.userId)).toEqual({ role: adminRole, permissions: [] })
+    expect(staff.activities).toEqual([{ operation: 'bootstrap_staff', targetId: anna.userId }])
     expect(staff.saves).toMatchObject([
       { actor: AccessActor.Bootstrap(), changes: [{ item: 'admin', change: 'added' }] },
     ])
