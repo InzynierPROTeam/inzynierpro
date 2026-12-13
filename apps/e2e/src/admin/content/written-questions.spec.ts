@@ -102,3 +102,47 @@ for (const viewport of [
     await expect(page.getByText('Brak pytań.')).toBeVisible()
   })
 }
+
+test('an editor inserts a picture without submitting the question', async ({ visitor: page }) => {
+  const editor = await createStaffAccount('staff', 'content:edit')
+  await shareSession(page, editor.jar, adminUrl)
+  await page.goto('/tresci/pytania-pisemne/dodaj')
+  await chooseDocument(page, 'PB')
+  await fillDraft(page, 'Pytanie z obrazem')
+  await page.getByRole('button', { name: 'Wstaw obraz' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel(/Plik/).setInputFiles({
+    name: 'plan.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 32, height: 32 } }),
+  })
+  await dialog.getByLabel('Tekst alternatywny').fill('Plan budowy')
+  await dialog.getByRole('button', { name: 'Wstaw', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('textbox', { name: 'Treść pytania' })).toHaveValue(
+    'Pytanie z obrazem',
+  )
+  await expect(page.getByRole('img', { name: 'Plan budowy' })).toHaveCount(2)
+
+  await expect(page.getByRole('textbox', { name: 'Odpowiedź 1', exact: true })).toHaveValue(
+    'Inwestor',
+  )
+  await expect(page.getByRole('textbox', { name: 'Wyjaśnienie' })).toContainText(
+    'Uzasadnienie odpowiedzi.',
+  )
+  await page.getByRole('button', { name: 'Utwórz wersję roboczą' }).click()
+  await expect(page.getByRole('heading', { name: 'Pytanie pisemne' })).toBeVisible()
+
+  const body = page.getByRole('textbox', { name: 'Treść pytania' })
+  await body.fill('Poprawiona treść')
+  await page.getByRole('button', { name: 'Edytuj obraz' }).click()
+  await dialog.getByLabel('Podpis').fill('Rysunek 1')
+  await dialog.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(body).toHaveValue('Poprawiona treść')
+  await expect(page.getByText('Rysunek 1', { exact: true })).toHaveCount(2)
+  await page.getByRole('button', { name: 'Zapisz wersję roboczą' }).click()
+  await expect(statusesOn(page).filter({ hasText: 'Zapisano.' })).toHaveCount(1)
+  await page.reload()
+  await expect(page.getByText('Rysunek 1', { exact: true })).toHaveCount(2)
+})

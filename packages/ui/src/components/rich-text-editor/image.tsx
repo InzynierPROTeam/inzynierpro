@@ -103,6 +103,7 @@ function ImageDialog({ title, submitLabel, form, open, onOpenChange, children }:
 
   return (
     <Dialog
+      container={document.body}
       open={open}
       onOpenChange={changeOpen}
     >

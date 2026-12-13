@@ -509,13 +509,16 @@ describe('images', () => {
     expect(view.changes).toEqual([])
   })
 
-  test('a failed upload is reported and inserts nothing', async () => {
-    const view = await open(paragraphs('Stan'), {
-      onUpload: () => Promise.reject(new Error('offline')),
-    })
+  test('a failed upload can be retried with the same file and description', async () => {
+    const onUpload = vi
+      .fn(async () => ({ id: uploadedAssetId, url: 'https://a.test/new.png' }))
+      .mockRejectedValueOnce(new Error('offline'))
+
+    const view = await open(paragraphs('Stan'), { onUpload })
+    const chosen = file()
 
     await click('Wstaw obraz')
-    await chooseFile(file())
+    await chooseFile(chosen)
     await type('Tekst alternatywny', 'Schody')
     await submit('Wstaw')
 
@@ -523,6 +526,11 @@ describe('images', () => {
       'Nie udało się przesłać obrazu.',
     )
     expect(view.changes).toEqual([])
+
+    await submit('Wstaw')
+
+    expect(onUpload).toHaveBeenNthCalledWith(2, chosen)
+    expect(view.preview()?.querySelector('img')?.alt).toBe('Schody')
   })
 
   test('the texts of an image can be changed, but not emptied', async () => {
