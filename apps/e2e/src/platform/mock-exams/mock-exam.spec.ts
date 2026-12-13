@@ -190,6 +190,36 @@ test('a learner who answered every question finishes the exam from the last ques
   await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
 })
 
+test('finishing straight after the last answer waits until that answer is saved', async ({
+  onboarded: { page },
+}) => {
+  await page.goto('/pisemny/egzamin/start')
+  await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
+
+  const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
+  const release = Promise.withResolvers<void>()
+  await page.route('**/questions/10/answer', async route => {
+    await release.promise
+    await route.continue()
+  })
+
+  for (const position of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Pytanie ${position} z 10` }),
+    ).toBeVisible()
+    await answers.first().click()
+    await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
+  }
+
+  const finish = page.getByRole('button', { name: 'Zakończ egzamin' })
+  await expect(finish).toBeDisabled()
+  release.resolve()
+  await finish.click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Podsumowanie egzaminu' })).toBeVisible()
+  await expect(page.getByText('W tym bez odpowiedzi').locator('..')).toContainText('0')
+})
+
 test('exam writes reconcile their own state without refetching unrelated reads', async ({
   onboarded: { page },
 }) => {

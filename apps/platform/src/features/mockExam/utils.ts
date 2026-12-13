@@ -13,6 +13,7 @@ import {
 import {
   abandonedAttempt,
   inProgressAttempt,
+  type MockExamAttemptId,
   pausedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { getRouteApi } from '@tanstack/react-router'
@@ -61,6 +62,11 @@ export const attemptProgressOf = (attempt: MockExamAttempt) => {
     percent: ratioToPercent(calculateCompletionRatio(answered, attempt.questionCount)),
   }
 }
+
+export const saveAnswerMutationKey = (attemptId: MockExamAttemptId) => [
+  'saveAttemptAnswer',
+  attemptId,
+]
 
 export const openQuestionsOf = (attempt: MockExamAttempt | null) => ({
   unanswered: attempt?.questions.filter(({ isAnswered }) => !isAnswered).length ?? 0,

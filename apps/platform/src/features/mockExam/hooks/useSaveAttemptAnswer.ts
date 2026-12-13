@@ -11,6 +11,7 @@ import { Predicate } from 'effect'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { saveAnswer } from '../actions'
+import { saveAnswerMutationKey } from '../utils'
 
 const saveAnswerErrorMessage = (error: SaveAttemptAnswerError | Error) => {
   if (Predicate.isTagged(error, 'MockExamAttemptPaused')) {
@@ -41,6 +42,7 @@ export const useSaveAttemptAnswer = (
   const attempt = mockExamAttemptQueryOptions(apiHttpClient, userId, { params: attemptParams })
 
   return useMutation({
+    mutationKey: saveAnswerMutationKey(attemptParams.attemptId),
     mutationFn: saveAnswer,
     onMutate: async req => {
       const question = attemptQuestionQueryOptions(apiHttpClient, userId, { params: req.params })
