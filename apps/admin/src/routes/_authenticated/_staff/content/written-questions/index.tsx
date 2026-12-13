@@ -1,15 +1,15 @@
 import {
   listContentDocumentsQueryOptions,
   listContentPathsQueryOptions,
-  listWrittenQuestionsQueryOptions,
 } from '@inzpro/queries/modules/content-catalogue/queries'
+import { listWrittenQuestionsQueryOptions } from '@inzpro/queries/modules/written-content/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { seo } from '~admin/config/app'
-import { QuestionsPage } from '~admin/features/content/QuestionsPage'
-import { questionsRequest } from '~admin/features/content/utils/requests'
-import { WrittenQuestionsSearch } from '~admin/features/content/validation'
+import { QuestionsPage } from '~admin/features/writtenContent/QuestionsPage'
+import { questionsRequest } from '~admin/features/writtenContent/utils/requests'
+import { WrittenQuestionsSearch } from '~admin/features/writtenContent/validation'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 import { m } from '~admin/paraglide/messages.js'
@@ -48,7 +48,7 @@ export const Route = createFileRoute('/_authenticated/_staff/content/written-que
         .catch(constVoid)
     }
   },
-  head: () => ({ meta: seo({ title: m['content.questions']() }) }),
+  head: () => ({ meta: seo({ title: m['writtenContent.questions']() }) }),
   component: QuestionsPage,
-  staticData: { backLabel: m['content.questions'] },
+  staticData: { backLabel: m['writtenContent.questions'] },
 })

@@ -1,7 +1,5 @@
-import type {
-  WrittenRevisionReference,
-  WrittenRevisionSummary,
-} from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import type { RevisionReference } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { documentSectionLabel } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   manualQuestionOrigin,
@@ -59,7 +57,7 @@ export const referenceKindNames = {
 export const referenceLocation = ({
   address,
   page,
-}: Pick<WrittenRevisionReference, 'address' | 'page'>) => {
+}: Pick<RevisionReference, 'address' | 'page'>) => {
   if (address !== null) {
     return documentSectionLabel(address)
   }
@@ -67,12 +65,19 @@ export const referenceLocation = ({
   return page === null ? m['content.wholeDocument']() : m['content.pageLabel']({ page })
 }
 
-export const referenceTitle = (reference: WrittenRevisionReference) =>
+export const referenceTitle = (reference: RevisionReference) =>
   joinWithDivider([reference.document.abbreviation, referenceLocation(reference)], ' · ')
 
 export const authorName = (name: string | null) => name ?? m['content.unknownAuthor']()
 
-export const revisionLabel = (revision: WrittenRevisionSummary) =>
+type LabelledRevision = {
+  createdAt: UtcIsoDateTime
+  publishedAt: UtcIsoDateTime | null
+  changeKind: RecordedChangeKind | null
+  authorName: string | null
+}
+
+export const revisionLabel = (revision: LabelledRevision) =>
   joinWithDivider(
     [
       formatTime(revision.createdAt),

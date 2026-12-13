@@ -1,11 +1,11 @@
-import type { WrittenRevisionReference } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import type { RevisionReference } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import { Badge } from '@inzpro/ui/components/badge'
 import { m } from '~admin/paraglide/messages.js'
 
 import { referenceKindNames, referenceTitle } from '../utils/labels'
 import { ReferencePreview } from './ReferencePreview'
 
-type ReferenceListProps = { references: ReadonlyArray<WrittenRevisionReference> }
+type ReferenceListProps = { references: ReadonlyArray<RevisionReference> }
 
 export const ReferenceList: React.FC<ReferenceListProps> = ({ references }) => (
   <ol className="flex min-w-0 flex-col gap-2">

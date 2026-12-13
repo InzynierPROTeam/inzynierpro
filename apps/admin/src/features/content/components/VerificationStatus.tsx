@@ -1,10 +1,10 @@
-import type { WrittenRevisionVerification } from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import type { RevisionVerification } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
 import { authorName } from '../utils/labels'
 
-type VerificationStatusProps = { verification: WrittenRevisionVerification | null }
+type VerificationStatusProps = { verification: RevisionVerification | null }
 
 export const VerificationStatus: React.FC<VerificationStatusProps> = ({ verification }) =>
   verification ? (

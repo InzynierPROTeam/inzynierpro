@@ -5,24 +5,26 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   getCatalogueDocumentFragmentQueryOptions,
+  listContentDocumentsQueryOptions,
+} from '@inzpro/queries/modules/content-catalogue/queries'
+import {
   getWrittenQuestionQueryOptions,
   getWrittenRevisionQueryOptions,
-  listContentDocumentsQueryOptions,
-  listQuestionPathChangesQueryOptions,
-  listQuestionWorkItemsQueryOptions,
+  listWrittenPathChangesQueryOptions,
+  listWrittenWorkItemsQueryOptions,
   listWrittenRevisionsQueryOptions,
-} from '@inzpro/queries/modules/content-catalogue/queries'
+} from '@inzpro/queries/modules/written-content/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { seo } from '~admin/config/app'
-import { QuestionPage } from '~admin/features/content/QuestionPage'
+import { QuestionPage } from '~admin/features/writtenContent/QuestionPage'
 import {
   pathChangesRequest,
   revisionsRequest,
   workItemsRequest,
-} from '~admin/features/content/utils/requests'
-import { WrittenQuestionSearch } from '~admin/features/content/validation'
+} from '~admin/features/writtenContent/utils/requests'
+import { WrittenQuestionSearch } from '~admin/features/writtenContent/validation'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 import { m } from '~admin/paraglide/messages.js'
@@ -104,13 +106,13 @@ export const Route = createFileRoute(
       .query(listWrittenRevisionsQueryOptions(apiHttpClient, userId, revisions))
       .catch(constVoid)
     void queryClient
-      .query(listQuestionPathChangesQueryOptions(apiHttpClient, userId, pathChanges))
+      .query(listWrittenPathChangesQueryOptions(apiHttpClient, userId, pathChanges))
       .catch(constVoid)
     void queryClient
-      .query(listQuestionWorkItemsQueryOptions(apiHttpClient, userId, workItems))
+      .query(listWrittenWorkItemsQueryOptions(apiHttpClient, userId, workItems))
       .catch(constVoid)
   },
-  head: () => ({ meta: seo({ title: m['content.questionTitle']() }) }),
-  staticData: { backLabel: m['content.questionTitle'] },
+  head: () => ({ meta: seo({ title: m['writtenContent.questionTitle']() }) }),
+  staticData: { backLabel: m['writtenContent.questionTitle'] },
   component: QuestionPage,
 })
