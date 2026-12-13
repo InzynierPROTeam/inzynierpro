@@ -1,0 +1,86 @@
+import { Schema } from 'effect'
+import { Uuid } from '~domain/common/id.js'
+
+export const StaffActivityId = Uuid.pipe(Schema.brand('StaffActivityId'))
+
+export type StaffActivityId = typeof StaffActivityId.Type
+
+export const addTeamMemberOperation = 'add_team_member'
+export const changeTeamMemberAccessOperation = 'change_team_member_access'
+export const removeTeamMemberOperation = 'remove_team_member'
+export const bootstrapStaffOperation = 'bootstrap_staff'
+
+export const teamOperations = [
+  addTeamMemberOperation,
+  changeTeamMemberAccessOperation,
+  removeTeamMemberOperation,
+  bootstrapStaffOperation,
+] as const
+
+export const assignWorkOperation = 'assign_work'
+export const prioritizeWorkOperation = 'prioritize_work'
+export const noteWorkOperation = 'note_work'
+export const changeWorkStatusOperation = 'change_work_status'
+export const createTaskOperation = 'create_task'
+export const mergeWorkOperation = 'merge_work'
+export const moveSourceOperation = 'move_source'
+export const detachSourceOperation = 'detach_source'
+export const assessRecallOperation = 'assess_recall'
+export const redactFieldOperation = 'redact_field'
+export const restoreFieldOperation = 'restore_field'
+
+export const workOperations = [
+  assignWorkOperation,
+  prioritizeWorkOperation,
+  noteWorkOperation,
+  changeWorkStatusOperation,
+  createTaskOperation,
+  mergeWorkOperation,
+  moveSourceOperation,
+  detachSourceOperation,
+  assessRecallOperation,
+  redactFieldOperation,
+  restoreFieldOperation,
+] as const
+
+export const createWrittenQuestionOperation = 'create_written_question'
+export const openWrittenDraftOperation = 'open_written_draft'
+export const saveWrittenDraftOperation = 'save_written_draft'
+export const verifyWrittenDraftOperation = 'verify_written_draft'
+export const publishWrittenDraftOperation = 'publish_written_draft'
+export const withdrawWrittenRevisionOperation = 'withdraw_written_revision'
+export const discardWrittenDraftOperation = 'discard_written_draft'
+export const setWrittenQuestionPathsOperation = 'set_written_question_paths'
+
+export const questionOperations = [
+  createWrittenQuestionOperation,
+  openWrittenDraftOperation,
+  saveWrittenDraftOperation,
+  verifyWrittenDraftOperation,
+  publishWrittenDraftOperation,
+  withdrawWrittenRevisionOperation,
+  discardWrittenDraftOperation,
+  setWrittenQuestionPathsOperation,
+] as const
+
+export const requestContentUploadOperation = 'request_content_upload'
+export const confirmContentUploadOperation = 'confirm_content_upload'
+
+export const assetOperations = [
+  requestContentUploadOperation,
+  confirmContentUploadOperation,
+] as const
+
+export const staffOperations = [
+  ...teamOperations,
+  ...workOperations,
+  ...questionOperations,
+  ...assetOperations,
+] as const
+
+export const StaffOperation = Schema.Literals(staffOperations)
+
+export type StaffOperation = typeof StaffOperation.Type
+
+export const occurredAtColumn = 'occurredAt'
+export const activitySortColumns = [occurredAtColumn] as const
