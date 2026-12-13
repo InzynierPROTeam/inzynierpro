@@ -224,6 +224,30 @@ test('work counts, assignees and paths are independently protected and paginated
 
   expect(paths.data).toHaveLength(1)
   expect(paths.meta.limit).toBe(1)
+
+  const assigneesFor = async (query: string) =>
+    Schema.decodeUnknownSync(WorkAssigneesResponse)(
+      await (await get(`work-assignees?${query}`)).json(),
+    )
+
+  const pathsFor = async (query: string) =>
+    Schema.decodeUnknownSync(WorkPathsResponse)(await (await get(`work-paths?${query}`)).json())
+
+  const assignee = assignees.data[0]!
+  const path = paths.data[0]!
+
+  expect((await assigneesFor(`id=${assignee.id}`)).data).toEqual([assignee])
+  expect(
+    (
+      await assigneesFor(`search=${encodeURIComponent(assignee.name.toUpperCase())}&limit=100`)
+    ).data.map(found => found.id),
+  ).toContain(assignee.id)
+  expect((await assigneesFor('search=no-such-person')).meta.total).toBe(0)
+  expect((await pathsFor(`id=${path.id}`)).data).toEqual([path])
+  expect(
+    (await pathsFor(`search=${encodeURIComponent(path.name.toUpperCase())}&limit=100`)).data,
+  ).toContainEqual(path)
+  expect((await pathsFor('search=no-such-path')).meta.total).toBe(0)
 })
 
 test('changing priority updates the item and records the new priority in its history', async () => {

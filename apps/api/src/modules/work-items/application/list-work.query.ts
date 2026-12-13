@@ -11,7 +11,13 @@ import {
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
 
 import { InvalidWorkChange } from '../domain/errors.js'
-import { type TargetFilter, type QueueFilter, WorkReader } from './work.reader.js'
+import {
+  type AssigneeFilter,
+  type TargetFilter,
+  type QueueFilter,
+  type WorkPathFilter,
+  WorkReader,
+} from './work.reader.js'
 
 export const listWork = Effect.fn('WorkItems.listWork')(function* (
   user: UserId,
@@ -122,7 +128,7 @@ export const getWorkCounts = Effect.fn('WorkItems.getWorkCounts')(function* (use
 
 export const listWorkAssignees = Effect.fn('WorkItems.listWorkAssignees')(function* (
   user: UserId,
-  filter: OffsetPageRequest<never>,
+  filter: AssigneeFilter,
 ) {
   yield* requirePermission(user, workItemsHandlePermission)
 
@@ -131,7 +137,7 @@ export const listWorkAssignees = Effect.fn('WorkItems.listWorkAssignees')(functi
 
 export const listWorkPaths = Effect.fn('WorkItems.listWorkPaths')(function* (
   user: UserId,
-  filter: OffsetPageRequest<never>,
+  filter: WorkPathFilter,
 ) {
   yield* requirePermission(user, workItemsHandlePermission)
 

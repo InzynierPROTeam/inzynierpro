@@ -77,7 +77,8 @@ export const writtenMaterialReader = Effect.gen(function* () {
     sql`FROM path_documents pd JOIN reference_documents d ON d.id=pd.document_id
  LEFT JOIN path_questions pq ON pq.qualification_path_id=pd.qualification_path_id AND pq.document_id=d.id
  LEFT JOIN written_questions q ON q.id=pq.question_id
- LEFT JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+ LEFT JOIN question_revisions publication ON publication.id=q.current_revision_id AND publication.published_at IS NOT NULL
+ LEFT JOIN question_revisions r ON r.id=publication.id AND r.withdrawn_at IS NULL
  ${roundCoverage(userId, round)}
  WHERE pd.qualification_path_id=${pathId}`
 
@@ -118,7 +119,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
         return yield* documentsPage(
           req,
           page =>
-            sql`SELECT ${columns},pd.position ${documentPools(userId, pathId, round)} AND ${page.after} GROUP BY d.id,d.abbreviation,d.title,pd.position HAVING count(pq.question_id)>0 ORDER BY ${page.orderBy} LIMIT ${page.limit}`.pipe(
+            sql`SELECT ${columns},pd.position ${documentPools(userId, pathId, round)} AND ${page.after} GROUP BY d.id,d.abbreviation,d.title,pd.position HAVING count(publication.id)>0 ORDER BY ${page.orderBy} LIMIT ${page.limit}`.pipe(
               Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(DocumentPoolRow))),
             ),
           row => ({ position: row.position }),
@@ -206,7 +207,9 @@ export const writtenMaterialReader = Effect.gen(function* () {
     isPathQuestion: Effect.fn('StudyReader.isPathQuestion')(
       function* (pathId, questionId) {
         const rows =
-          yield* sql`SELECT EXISTS (SELECT 1 FROM path_questions WHERE qualification_path_id=${pathId} AND question_id=${questionId}) AS is_on_path`
+          yield* sql`SELECT EXISTS (SELECT 1 FROM path_questions pq JOIN written_questions q ON q.id=pq.question_id
+ JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL
+ WHERE pq.qualification_path_id=${pathId} AND pq.question_id=${questionId}) AS is_on_path`
 
         const [{ isOnPath }] = yield* Schema.decodeUnknownEffect(
           Schema.Tuple([Schema.Struct({ isOnPath: Schema.Boolean })]),

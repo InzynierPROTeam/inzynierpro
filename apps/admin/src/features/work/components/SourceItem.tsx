@@ -11,8 +11,9 @@ import {
   ItemDescription,
 } from '@inzpro/ui/components/item'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { formatTime } from '~admin/utils/format-time'
 
-import { formatTime, label } from '../utils'
+import { label } from '../utils'
 import { PrivateText } from './PrivateText'
 import { RecalledQuestion } from './RecalledQuestion'
 import { Revision } from './Revision'

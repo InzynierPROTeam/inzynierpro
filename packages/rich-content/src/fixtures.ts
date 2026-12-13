@@ -1,6 +1,6 @@
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 
-import type { AnyRichContent, RichContent } from './rich-content.js'
+import type { AnyRichContent } from './rich-content.js'
 
 export const fixtureAssetId = ContentAssetId.make('70000000-0000-4000-8000-000000000001')
 
@@ -163,7 +163,7 @@ export const richContentNodeFixtures = {
       ],
     },
   },
-} as const satisfies Record<string, RichContent>
+} as const satisfies Record<string, AnyRichContent>
 
 export const unsupportedNodeFixture = {
   version: 1,

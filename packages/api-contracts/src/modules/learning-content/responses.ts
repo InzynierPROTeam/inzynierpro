@@ -17,6 +17,7 @@ import { PackageAvailability } from '@inzpro/domain/modules/learning-content/doc
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   excerptOmission,
   excerptUnit,
@@ -28,7 +29,10 @@ import {
   ReferenceDocumentId,
   ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
-import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import {
+  QuestionRevisionId,
+  WrittenQuestionId,
+} from '@inzpro/domain/modules/learning-content/written-question'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
@@ -208,3 +212,15 @@ export const UploadedImage = Schema.Struct({
 })
 
 export type UploadedImage = typeof UploadedImage.Type
+
+export const WrittenDraftRef = Schema.Struct({
+  questionId: WrittenQuestionId,
+  revisionId: QuestionRevisionId,
+  version: QuestionDraftVersion,
+})
+
+export type WrittenDraftRef = typeof WrittenDraftRef.Type
+
+export const DiscardedWrittenDraft = Schema.Struct({ questionRemoved: Schema.Boolean })
+
+export type DiscardedWrittenDraft = typeof DiscardedWrittenDraft.Type

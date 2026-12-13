@@ -20,7 +20,7 @@ export const PageControls = ({ meta, onPageChange }: PageControlsProps) => {
         disabled={meta.page === 1}
         onClick={() => onPageChange(meta.page - 1)}
       >
-        {m['work.back']()}
+        {m['common.previousPage']()}
       </Button>
       <Button
         type="button"
@@ -28,7 +28,7 @@ export const PageControls = ({ meta, onPageChange }: PageControlsProps) => {
         disabled={meta.offset + meta.limit >= meta.total}
         onClick={() => onPageChange(meta.page + 1)}
       >
-        {m['work.next']()}
+        {m['common.nextPage']()}
       </Button>
     </div>
   )

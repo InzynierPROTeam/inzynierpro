@@ -1,14 +1,14 @@
-import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   cosmeticChange,
   substantiveChange,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 
 import { catalogueId } from './catalogue-id.js'
 import { stairRiserHeightAssetId } from './content-assets.js'
 import { bold, italic, plain } from './rich-text.js'
 
-// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 18, 24, 37, 41, 45, 47a, 62, 82) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 57, 62, 68, 72, 298).
+// EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 18, 24, 37, 41, 45, 47a, 47c, 62, 82) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 57, 62, 68, 72, 298).
 export const buildingLaw = ReferenceDocumentId.make(catalogueId('20', 1))
 
 export const technicalConditions = ReferenceDocumentId.make(catalogueId('20', 2))
@@ -218,6 +218,22 @@ export const questions = [
     ],
   },
 ]
+
+export const draftQuestion = {
+  documentId: buildingLaw,
+  body: 'Czy dziennik budowy może być prowadzony w postaci elektronicznej?',
+  answers: [
+    'Tak, jest to system Elektroniczny Dziennik Budowy (EDB).',
+    'Nie, dziennik budowy ma wyłącznie postać papierową.',
+    'Tak, ale tylko dla budynków jednorodzinnych.',
+  ],
+  explanation: [
+    italic('Art. 47c ust. 1 pkt 2 Prawa budowlanego'),
+    plain(' dopuszcza dziennik budowy w postaci '),
+    bold('elektronicznej'),
+    plain('.'),
+  ],
+} as const
 
 // EXTERNAL: Source for the substantive revision: Prawo budowlane, art. 37 ust. 1.
 export const laterRevisions = [

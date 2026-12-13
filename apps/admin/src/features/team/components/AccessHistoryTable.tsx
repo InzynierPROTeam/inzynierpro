@@ -31,8 +31,9 @@ import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
 import { dataTableLabels } from '~admin/utils/data-table-labels'
 import { formatHiddenColumns, parseHiddenColumns } from '~admin/utils/hidden-columns'
+import { pageSearch } from '~admin/utils/table-search'
 
-import { accessHistoryRequest, memberName, pageSearch, teamMemberRouteApi } from '../utils'
+import { accessHistoryRequest, memberName, teamMemberRouteApi } from '../utils'
 import type { TeamMemberSearch } from '../validation'
 
 const hideableColumns = ['change', 'item', 'actor']

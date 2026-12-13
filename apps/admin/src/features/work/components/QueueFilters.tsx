@@ -4,6 +4,7 @@ import {
   workStatusValues,
   workPriorityValues,
 } from '@inzpro/domain/modules/work-items/work-item'
+import { ComboboxItem } from '@inzpro/ui/components/combobox'
 import {
   Select,
   SelectContent,
@@ -11,27 +12,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@inzpro/ui/components/select'
-import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { Schema } from 'effect'
-import { SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import {
+  ChoiceCombobox,
+  ChoiceComboboxContent,
+  ChoiceComboboxTrigger,
+} from '~admin/components/ChoiceCombobox'
 import { m } from '~admin/paraglide/messages.js'
 
-import { workRoute, label, QueueSearch } from '../utils'
-import { AssigneeOptions } from './AssigneeOptions'
-import { PathOptions } from './PathOptions'
+import { chosenAssigneeId, workRoute, label, QueueSearch } from '../utils'
+import { AssigneeChoices, AssigneeLabel } from './AssigneeChoices'
+import { WorkPathChoices, WorkPathLabel } from './WorkPathChoices'
 
-type QueueFilterProps = {
-  name: 'status' | 'kind' | 'priority' | 'assignee' | 'pathId'
-  title: string
-  values?: readonly string[]
-  children?: React.ReactNode
-}
-
-const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values = [], children }) => {
+const useQueueFilter = (name: 'status' | 'kind' | 'priority' | 'assignee' | 'pathId') => {
   const search = workRoute.useSearch()
   const navigate = workRoute.useNavigate()
 
-  const changeFilter = (value: string | null) => {
+  const changeFilter = (value: string | null) =>
     void navigate({
       search: previous =>
         Schema.decodeSync(QueueSearch)({
@@ -41,7 +38,20 @@ const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values = [], chi
         }),
       replace: true,
     })
-  }
+
+  return { search, changeFilter }
+}
+
+const allLabel = (title: string) => `${title} · ${m['work.all']()}`
+
+type QueueFilterProps = {
+  name: 'status' | 'kind' | 'priority'
+  title: string
+  values: readonly string[]
+}
+
+const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values }) => {
+  const { search, changeFilter } = useQueueFilter(name)
 
   return (
     <Select
@@ -55,7 +65,7 @@ const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values = [], chi
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="">{title + ' · ' + m['work.all']()}</SelectItem>
+        <SelectItem value="">{allLabel(title)}</SelectItem>
         {values.map(value => (
           <SelectItem
             key={value}
@@ -64,9 +74,75 @@ const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values = [], chi
             {label(value)}
           </SelectItem>
         ))}
-        {children}
       </SelectContent>
     </Select>
+  )
+}
+
+const AssigneeFilter = () => {
+  const { search, changeFilter } = useQueueFilter('assignee')
+  const title = m['work.assignee']()
+  const assigneeId = chosenAssigneeId(search.assignee)
+
+  return (
+    <ChoiceCombobox
+      value={search.assignee ?? ''}
+      onValueChange={changeFilter}
+    >
+      <ChoiceComboboxTrigger
+        aria-label={title}
+        className="max-w-full min-w-0"
+      >
+        {assigneeId ? (
+          <AssigneeLabel assigneeId={assigneeId} />
+        ) : (
+          <span className="truncate">
+            {(search.assignee && label(search.assignee)) || allLabel(title)}
+          </span>
+        )}
+      </ChoiceComboboxTrigger>
+      <ChoiceComboboxContent searchLabel={m['common.searchPerson']()}>
+        <AssigneeChoices>
+          <ComboboxItem value="">{allLabel(title)}</ComboboxItem>
+          {workAssigneeValues.map(value => (
+            <ComboboxItem
+              key={value}
+              value={value}
+            >
+              {label(value)}
+            </ComboboxItem>
+          ))}
+        </AssigneeChoices>
+      </ChoiceComboboxContent>
+    </ChoiceCombobox>
+  )
+}
+
+const PathFilter = () => {
+  const { search, changeFilter } = useQueueFilter('pathId')
+  const title = m['work.path']()
+
+  return (
+    <ChoiceCombobox
+      value={search.pathId ?? ''}
+      onValueChange={changeFilter}
+    >
+      <ChoiceComboboxTrigger
+        aria-label={title}
+        className="max-w-full min-w-0"
+      >
+        {search.pathId ? (
+          <WorkPathLabel pathId={search.pathId} />
+        ) : (
+          <span className="truncate">{allLabel(title)}</span>
+        )}
+      </ChoiceComboboxTrigger>
+      <ChoiceComboboxContent searchLabel={m['common.searchPath']()}>
+        <WorkPathChoices>
+          <ComboboxItem value="">{allLabel(title)}</ComboboxItem>
+        </WorkPathChoices>
+      </ChoiceComboboxContent>
+    </ChoiceCombobox>
   )
 }
 
@@ -87,22 +163,7 @@ export const QueueFilters = () => (
       title={m['work.priority']()}
       values={workPriorityValues}
     />
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-9 w-52 rounded-3xl" />}>
-      <QueueFilter
-        name="assignee"
-        title={m['work.assignee']()}
-        values={workAssigneeValues}
-      >
-        <AssigneeOptions />
-      </QueueFilter>
-    </SuspenseQueryWrapper>
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-9 w-44 rounded-3xl" />}>
-      <QueueFilter
-        name="pathId"
-        title={m['work.path']()}
-      >
-        <PathOptions />
-      </QueueFilter>
-    </SuspenseQueryWrapper>
+    <AssigneeFilter />
+    <PathFilter />
   </div>
 )

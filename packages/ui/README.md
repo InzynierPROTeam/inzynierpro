@@ -108,6 +108,10 @@ return (
 
 The root, content and `RichTextEditorPreview` (the learner renderer on the current value) come from `editor`, the toolbar parts from `toolbar` and `RichTextEditorImageButton` from `image`. `onUpload(file)` resolves with the asset's `id` and `url`; a rejection is reported in a toast as `labels.imageUploadFailed`, so the application mounts `Toaster`.
 
+## Tree
+
+`components/tree` styles the ui-sdk Tree parts for hierarchies with checkboxes or selection. The root keeps ui-sdk's state and keyboard behaviour; a caller composes each `TreeItem` from a `TreeItemRow` (indicator, checkbox, label and anything else, such as a count) and a `TreeGroup` with the child items.
+
 ## Back link
 
 `components/back-link` links to the page the user came from and names it by that route's `staticData.backLabel`, or follows `fallback`. It declares that route option. The application passes `fallbackLabel` and tracks origins with `@inzpro/react-utils/back-navigation`; see [frontend.md](../../docs/frontend.md#back-navigation).

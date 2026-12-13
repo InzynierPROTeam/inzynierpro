@@ -18,7 +18,6 @@ export default Effect.gen(function* () {
     round_number integer NOT NULL CHECK (round_number > 0),
     covered_at timestamptz(3) NOT NULL DEFAULT now(), PRIMARY KEY (user_id, qualification_path_id, question_id),
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
-    FOREIGN KEY (qualification_path_id, question_id) REFERENCES path_questions(qualification_path_id, question_id),
     FOREIGN KEY (question_id, question_revision_id) REFERENCES question_revisions(question_id, id),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()

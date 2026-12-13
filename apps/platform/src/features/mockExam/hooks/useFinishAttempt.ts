@@ -2,14 +2,14 @@ import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-e
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { constVoid } from 'effect/Function'
 import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { finishExam } from '../actions'
-import { openQuestionsOf } from '../utils'
+import { openQuestionsOf, saveAnswerMutationKey } from '../utils'
 
 export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
   const {
@@ -19,6 +19,7 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
 
   const client = useQueryClient()
   const collectRewards = useCollectLearningRewards(user.id)
+  const isSavingAnswer = useIsMutating({ mutationKey: saveAnswerMutationKey(attemptId) }) > 0
   const params = { qualificationPathId: selectedPath.id, attemptId }
 
   const { data: needsConfirmation = false } = useQuery({
@@ -55,5 +56,5 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
       })
       .catch(constVoid)
 
-  return { isPending: mutation.isPending, needsConfirmation, finish }
+  return { isPending: mutation.isPending || isSavingAnswer, needsConfirmation, finish }
 }

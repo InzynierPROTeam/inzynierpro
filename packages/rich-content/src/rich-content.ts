@@ -1,5 +1,5 @@
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
-import { Schema } from 'effect'
+import { type Brand, Schema } from 'effect'
 
 export const richContentVersion = 1
 
@@ -46,48 +46,11 @@ export const Image = Schema.Struct({
 
 export type Image = typeof Image.Type
 
-export interface ListItem {
-  readonly type: 'listItem'
-  readonly content: ReadonlyArray<Block>
-}
-
-export interface BulletList {
-  readonly type: 'bulletList'
-  readonly content: ReadonlyArray<ListItem>
-}
-
-export interface OrderedList {
-  readonly type: 'orderedList'
-  readonly attrs?: { readonly start: number }
-  readonly content: ReadonlyArray<ListItem>
-}
-
-export interface Blockquote {
-  readonly type: 'blockquote'
-  readonly content: ReadonlyArray<Block>
-}
-
-export interface TableCell {
-  readonly type: 'tableCell' | 'tableHeader'
-  readonly attrs?: { readonly colspan: number; readonly rowspan: number }
-  readonly content: ReadonlyArray<Block>
-}
-
-export interface TableRow {
-  readonly type: 'tableRow'
-  readonly content: ReadonlyArray<TableCell>
-}
-
-export interface Table {
-  readonly type: 'table'
-  readonly content: ReadonlyArray<TableRow>
-}
-
-export type Block = Paragraph | Heading | Image | BulletList | OrderedList | Blockquote | Table
+type BlockNode = { readonly type: string }
 
 const nonEmpty = <S extends Schema.Top>(item: S) => Schema.Array(item).check(Schema.isMinLength(1))
 
-const Blocks = nonEmpty(Schema.suspend((): Schema.Codec<Block, unknown> => Block))
+const Blocks = nonEmpty(Schema.suspend((): Schema.Codec<BlockNode> => Block))
 
 const ListItem = Schema.Struct({ type: Schema.Literal('listItem'), content: Blocks })
 
@@ -116,7 +79,7 @@ const TableRow = Schema.Struct({ type: Schema.Literal('tableRow'), content: nonE
 
 const Table = Schema.Struct({ type: Schema.Literal('table'), content: nonEmpty(TableRow) })
 
-const Block: Schema.Codec<Block, unknown> = Schema.Union([
+const Block: Schema.Codec<BlockNode> = Schema.Union([
   Paragraph,
   Heading,
   Image,
@@ -126,24 +89,30 @@ const Block: Schema.Codec<Block, unknown> = Schema.Union([
   Table,
 ])
 
-export const RichContent = Schema.Struct({
+type RichContentDocument = {
+  readonly version: typeof richContentVersion
+  readonly doc: { readonly type: 'doc'; readonly content: ReadonlyArray<BlockNode> }
+}
+
+export type RichContent = RichContentDocument & Brand.Brand<'RichContent'>
+
+export const RichContent: Schema.Codec<RichContent, RichContentDocument> = Schema.Struct({
   version: Schema.Literal(richContentVersion),
   doc: Schema.Struct({ type: Schema.Literal('doc'), content: Blocks }),
-})
+}).pipe(Schema.brand('RichContent'))
 
-export type RichContent = typeof RichContent.Type
-
-export const paragraphs = (text: string): RichContent => ({
-  version: richContentVersion,
-  doc: {
-    type: 'doc',
-    content: text
-      .split(/\n\s*\n/)
-      .map(paragraph => paragraph.trim())
-      .filter(paragraph => paragraph.length > 0)
-      .map(paragraph => ({ type: 'paragraph', content: [{ type: 'text', text: paragraph }] })),
-  },
-})
+export const paragraphs = (text: string): RichContent =>
+  Schema.decodeSync(RichContent)({
+    version: richContentVersion,
+    doc: {
+      type: 'doc',
+      content: text
+        .split(/\n\s*\n/)
+        .map(paragraph => paragraph.trim())
+        .filter(paragraph => paragraph.length > 0)
+        .map(paragraph => ({ type: 'paragraph', content: [{ type: 'text', text: paragraph }] })),
+    },
+  })
 
 export interface AnyRichContentNode {
   readonly type: string

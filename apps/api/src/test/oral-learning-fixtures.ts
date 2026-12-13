@@ -9,6 +9,10 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
+  type RevisionChangeKind,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import {
   type RegionalSourceKind,
   recollectionRegionalSource,
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
@@ -28,8 +32,6 @@ import {
   OralQuestionCategory,
   OralRevisionWithdrawal,
   RegionalQuestionLink,
-  type RevisionChangeKind,
-  substantiveChange,
 } from '~api/modules/learning-content/domain/learning-content.model.js'
 import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
 import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'

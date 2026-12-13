@@ -1,8 +1,9 @@
 import type { WorkHistoryEntry } from '@inzpro/api-contracts/modules/work-items/responses'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { m } from '~admin/paraglide/messages.js'
+import { formatTime } from '~admin/utils/format-time'
 
-import { formatTime, label } from '../utils'
+import { label } from '../utils'
 import { ItemLink } from './ItemLink'
 
 type HistoryEntryProps = { event: WorkHistoryEntry }

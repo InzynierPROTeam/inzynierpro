@@ -1,10 +1,14 @@
-import { type Block, RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
-import { Effect, Schema } from 'effect'
-import { SqlClient } from 'effect/sql'
 import {
   initialRevision,
   substantiveChange,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  type AnyRichContentNode,
+  RichContent,
+  richContentVersion,
+} from '@inzpro/rich-content/rich-content'
+import { Effect, Schema } from 'effect'
+import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './catalogue-id.js'
 import { questions, substantiveRevision } from './oral-content.js'
@@ -18,7 +22,7 @@ import {
 import { plain } from './rich-text.js'
 import { paragraph } from './rich-text.js'
 
-const contentJson = (blocks: ReadonlyArray<Block>) =>
+const contentJson = (blocks: ReadonlyArray<AnyRichContentNode>) =>
   Schema.decodeEffect(RichContent)({
     version: richContentVersion,
     doc: { type: 'doc', content: blocks },

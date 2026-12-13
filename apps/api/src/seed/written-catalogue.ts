@@ -1,4 +1,9 @@
 import {
+  cosmeticChange,
+  initialRevision,
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  type AnyRichContentNode,
   type Image,
   RichContent,
   richContentVersion,
@@ -6,10 +11,6 @@ import {
 } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import {
-  cosmeticChange,
-  initialRevision,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
 
 import { catalogueId } from './catalogue-id.js'
 import { seedContentAssets } from './content-assets.js'
@@ -19,19 +20,52 @@ import {
   writtenQuestionReferences,
 } from './question-references.js'
 import { seededReferenceDocumentIds, seedReferenceDocuments } from './reference-documents.js'
-import { buildingLaw, questions, laterRevisions } from './written-content.js'
+import { paragraph } from './rich-text.js'
+import { buildingLaw, draftQuestion, questions, laterRevisions } from './written-content.js'
 
-const explanationJson = (paragraph: ReadonlyArray<Text>, figure?: Image['attrs']) =>
-  Schema.decodeEffect(RichContent)({
+const explanationJson = (text: ReadonlyArray<Text>, figure?: Image['attrs']) => {
+  const blocks: ReadonlyArray<AnyRichContentNode> = [
+    paragraph(...text),
+    ...(figure === undefined ? [] : [{ type: 'image', attrs: figure }]),
+  ]
+
+  return Schema.decodeEffect(RichContent)({
     version: richContentVersion,
-    doc: {
-      type: 'doc',
-      content: [
-        { type: 'paragraph', content: paragraph },
-        ...(figure === undefined ? [] : [{ type: 'image' as const, attrs: figure }]),
-      ],
-    },
+    doc: { type: 'doc', content: blocks },
   }).pipe(Effect.map(content => JSON.stringify(content)))
+}
+
+const seedDraftQuestion = Effect.fn('seedDraftQuestion')(function* (
+  cataloguePathIds: ReadonlyArray<string>,
+) {
+  const sql = yield* SqlClient.SqlClient
+  const questionId = catalogueId('30', 100)
+  const revisionId = catalogueId('48', 1)
+  const { documentId } = draftQuestion
+  const explanation = yield* explanationJson(draftQuestion.explanation)
+
+  yield* sql`INSERT INTO written_questions (id, document_id) VALUES (${questionId}, ${documentId}) ON CONFLICT DO NOTHING`
+
+  const inserted =
+    yield* sql`INSERT INTO question_revisions (id,question_id,body,explanation) VALUES (${revisionId},${questionId},${draftQuestion.body},${explanation}::jsonb) ON CONFLICT DO NOTHING RETURNING id`
+
+  if (inserted.length === 0) {
+    return
+  }
+
+  for (const [index, text] of draftQuestion.answers.entries()) {
+    const answerId = catalogueId('49', index + 1)
+    const isCorrect = index === 0
+    yield* sql`INSERT INTO question_answers (id,question_revision_id,text,is_correct) VALUES (${answerId},${revisionId},${text},${isCorrect})`
+  }
+
+  yield* sql`UPDATE written_questions SET current_revision_id=${revisionId} WHERE id=${questionId}`
+
+  for (const pathId of cataloguePathIds) {
+    yield* sql`INSERT INTO path_questions (qualification_path_id, document_id, question_id)
+        VALUES (${pathId}, ${documentId}, ${questionId}) ON CONFLICT DO NOTHING`
+  }
+})
 
 export const seedWrittenCatalogue = Effect.fn('seedWrittenCatalogue')(function* (
   cataloguePathIds: ReadonlyArray<string>,
@@ -126,4 +160,6 @@ export const seedWrittenCatalogue = Effect.fn('seedWrittenCatalogue')(function* 
 
     yield* sql`INSERT INTO path_questions (qualification_path_id,document_id,question_id) SELECT ${pathId},q.document_id,q.id FROM written_questions q WHERE q.id IN ${sql.in(questions.map((_, index) => catalogueId('30', index + 1)))} ON CONFLICT DO NOTHING`
   }
+
+  yield* seedDraftQuestion(cataloguePathIds)
 })

@@ -7,7 +7,7 @@ import {
   inForceSection,
   repealedSection,
 } from '@inzpro/domain/modules/learning-content/document-section-status'
-import type { Block } from '@inzpro/rich-content/rich-content'
+import type { AnyRichContentNode } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 
 import { bold, italic, p, sup, tableOf, td, th } from './rich-text.js'
@@ -18,7 +18,7 @@ export type SeedSection = {
   readonly title: string | null
   readonly marker: string | null
   readonly status: DocumentSectionStatus
-  readonly content: ReadonlyArray<Block> | null
+  readonly content: ReadonlyArray<AnyRichContentNode> | null
 }
 
 type SectionOptions = {
@@ -30,7 +30,7 @@ type SectionOptions = {
 const section = (
   address: string,
   parentAddress: string | null,
-  content: ReadonlyArray<Block> | null,
+  content: ReadonlyArray<AnyRichContentNode> | null,
   { title, marker, status = inForceSection }: SectionOptions = {},
 ): SeedSection => ({
   address,
@@ -42,7 +42,7 @@ const section = (
   content,
 })
 
-// EXTERNAL: Prawo budowlane, Dz.U. 2024 poz. 725 (t.j.), https://eli.gov.pl/api/acts/DU/2024/725/text.html; the full text of each article the seeded questions use, with spaced hyphens replaced by en dashes.
+// EXTERNAL: Prawo budowlane, Dz.U. 2024 poz. 725 (t.j.), https://eli.gov.pl/api/acts/DU/2024/725/text.html; the full text of each article the published seeded questions use, with spaced hyphens replaced by en dashes.
 export const buildingLawSections: ReadonlyArray<SeedSection> = [
   section('rozdz:3', null, null, { title: 'Prawa i obowiązki uczestników procesu budowlanego' }),
   section('art:17', 'rozdz:3', [p('Uczestnikami procesu budowlanego, w rozumieniu ustawy, są:')]),

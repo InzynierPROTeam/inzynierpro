@@ -1,6 +1,7 @@
 import { ContentUploadRejection } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
 import {
+  ConflictAnnotations,
   errorFields,
   ForbiddenAnnotations,
   NotFoundAnnotations,
@@ -38,3 +39,40 @@ export class ContentUploadRejected extends Schema.TaggedError<
   { ...errorFields('content_upload_rejected'), reason: ContentUploadRejection },
   UnprocessableEntityAnnotations(),
 ) {}
+
+export class WrittenQuestionNotFound extends Schema.TaggedError<
+  WrittenQuestionNotFound,
+  { readonly brand: unique symbol }
+>()('WrittenQuestionNotFound', errorFields('written_question_not_found'), NotFoundAnnotations()) {}
+
+export class QuestionDocumentNotFound extends Schema.TaggedError<
+  QuestionDocumentNotFound,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionDocumentNotFound',
+  errorFields('question_document_not_found'),
+  NotFoundAnnotations(),
+) {}
+
+export class QuestionPathUnavailable extends Schema.TaggedError<
+  QuestionPathUnavailable,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionPathUnavailable',
+  errorFields('question_path_unavailable'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class QuestionImageUnknown extends Schema.TaggedError<
+  QuestionImageUnknown,
+  { readonly brand: unique symbol }
+>()(
+  'QuestionImageUnknown',
+  errorFields('question_image_unknown'),
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class WrittenDraftConflict extends Schema.TaggedError<
+  WrittenDraftConflict,
+  { readonly brand: unique symbol }
+>()('WrittenDraftConflict', errorFields('written_draft_conflict'), ConflictAnnotations()) {}

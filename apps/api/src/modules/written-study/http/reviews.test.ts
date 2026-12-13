@@ -12,11 +12,11 @@ import {
   StudySessionSummary,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { databaseLayerFromConfig } from '@inzpro/db'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
-import { cosmeticChange } from '~api/modules/learning-content/domain/learning-content.model.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
 import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'

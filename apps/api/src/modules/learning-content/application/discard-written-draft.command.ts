@@ -1,0 +1,27 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { Effect } from 'effect'
+
+import type { WrittenDraftRef } from '../domain/written-draft.model.js'
+import { editContent, lockWrittenQuestion, requireOpenDraft } from './content-editing.service.js'
+import { WrittenDraftRepository } from './written-draft.repository.js'
+
+export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(
+  (userId: UserId, target: WrittenDraftRef) =>
+    editContent(
+      userId,
+      Effect.gen(function* () {
+        const writtenDraftRepository = yield* WrittenDraftRepository
+        const question = yield* lockWrittenQuestion(target.questionId)
+
+        yield* requireOpenDraft(question, target)
+
+        if (question.published) {
+          yield* writtenDraftRepository.discardDraft(target.revisionId)
+        } else {
+          yield* writtenDraftRepository.removeUnpublishedQuestion(target.questionId)
+        }
+
+        return { questionRemoved: !question.published }
+      }),
+    ),
+)

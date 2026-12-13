@@ -621,6 +621,9 @@ importers:
       '@inzpro/react-utils':
         specifier: workspace:*
         version: link:../../packages/react-utils
+      '@inzpro/rich-content':
+        specifier: workspace:*
+        version: link:../../packages/rich-content
       '@inzpro/ui':
         specifier: workspace:*
         version: link:../../packages/ui

@@ -1,0 +1,140 @@
+import type { SetWrittenQuestionPathsError } from '@inzpro/api-client/modules/learning-content'
+import type {
+  QuestionPathAssignment,
+  WrittenQuestionDetails,
+} from '@inzpro/api-contracts/modules/content-catalogue/responses'
+import { getWrittenQuestionQueryOptions } from '@inzpro/queries/modules/content-catalogue/queries'
+import { Button } from '@inzpro/ui/components/button'
+import {
+  SectionHeader,
+  SectionHeaderContent,
+  SectionHeaderDescription,
+  SectionHeaderTitle,
+} from '@inzpro/ui/components/section-header'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { toast } from '@inzpro/ui/components/toast'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { Match, Schema } from 'effect'
+import { LoaderCircle } from 'lucide-react'
+import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
+import { staffRouteApi } from '~admin/features/staff/utils'
+import { apiHttpClient } from '~admin/lib/api-client'
+import { m } from '~admin/paraglide/messages.js'
+
+import { useSetQuestionPaths } from '../hooks/useSetQuestionPaths'
+import { questionRouteApi } from '../utils/routes'
+import { pathsForm } from '../validation'
+import { PathTree, PathTreeSkeleton } from './PathTree'
+import { QuestionBoundary } from './QuestionBoundary'
+
+export const PathsSection = () => (
+  <section
+    aria-labelledby="question-paths"
+    className="app-layout-section gap-4 has-[>header:only-child]:hidden"
+  >
+    <SectionHeader>
+      <SectionHeaderContent>
+        <SectionHeaderTitle id="question-paths">{m['content.pathAssignment']()}</SectionHeaderTitle>
+        <SectionHeaderDescription>{m['content.pathsHint']()}</SectionHeaderDescription>
+      </SectionHeaderContent>
+    </SectionHeader>
+    <QuestionBoundary fallback={<PathsSkeleton />}>
+      <PathsContent />
+    </QuestionBoundary>
+  </section>
+)
+
+const assignedPathIds = (paths: ReadonlyArray<QuestionPathAssignment>) =>
+  paths.flatMap(path => (path.assigned ? [path.id] : []))
+
+const pathsOf = ({ paths }: WrittenQuestionDetails) => paths
+
+const PathsContent = () => {
+  const { session } = staffRouteApi.useRouteContext()
+  const params = questionRouteApi.useParams()
+
+  return (
+    <SuspenseQuery
+      options={{
+        ...getWrittenQuestionQueryOptions(apiHttpClient, session.user.id, { params }),
+        select: pathsOf,
+      }}
+      isDataEmpty={() => false}
+    >
+      {paths => (
+        <PathsForm
+          key={assignedPathIds(paths).join()}
+          paths={paths}
+        />
+      )}
+    </SuspenseQuery>
+  )
+}
+
+type PathsFormProps = { paths: ReadonlyArray<QuestionPathAssignment> }
+
+const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
+  const { questionId } = questionRouteApi.useParams()
+  const mutation = useSetQuestionPaths()
+
+  const form = useForm({
+    defaultValues: { pathIds: assignedPathIds(paths) },
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(pathsForm())) },
+    onSubmit: ({ value }) => {
+      void toast.promise(mutation.mutateAsync({ params: { questionId }, payload: value }), {
+        loading: { title: m['content.saving']() },
+        success: { title: m['content.pathsSaved']() },
+        error: (error: SetWrittenQuestionPathsError) => ({
+          title: Match.value(error).pipe(
+            Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
+            Match.orElse(() => m['content.pathsFailed']()),
+          ),
+        }),
+      })
+    },
+  })
+
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    void form.handleSubmit()
+  }
+
+  return (
+    <form
+      className="flex w-full max-w-3xl min-w-0 flex-col gap-4"
+      onSubmit={submitForm}
+      noValidate
+    >
+      <form.Field name="pathIds">
+        {field => (
+          <PathTree
+            paths={paths}
+            value={field.state.value}
+            onValueChange={field.handleChange}
+            disabled={mutation.isPending}
+          />
+        )}
+      </form.Field>
+      {paths.length > 0 && (
+        <Button
+          type="submit"
+          variant="secondary"
+          className="self-start"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending && <LoaderCircle className="animate-spin" />}
+          {m['content.savePaths']()}
+        </Button>
+      )}
+    </form>
+  )
+}
+
+const PathsSkeleton = () => (
+  <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4">
+    <PathTreeSkeleton />
+    <Skeleton className="h-9 w-36 rounded-4xl" />
+  </div>
+)

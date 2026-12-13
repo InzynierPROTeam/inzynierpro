@@ -5,10 +5,10 @@ import {
   StudySession,
   SubmitSessionAnswerResponse,
 } from '@inzpro/api-contracts/modules/written-study/responses'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { cosmeticChange } from '~api/modules/learning-content/domain/learning-content.model.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
 import { learningRequest, loginForPreparation } from '~api/test/preparation.js'

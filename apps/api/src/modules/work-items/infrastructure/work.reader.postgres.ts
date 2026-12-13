@@ -201,10 +201,18 @@ export const WorkReaderLive = Layer.effect(
       ),
       assignees: Effect.fn('WorkReader.assignees')(
         function* (filter) {
+          const search = filter.search?.trim()
+
+          const where = sql.and([
+            sql`${eligible}`,
+            search ? sql`strpos(lower(u.name),lower(${search}))>0` : sql`true`,
+            filter.id ? sql`u.id=${filter.id}` : sql`true`,
+          ])
+
           return yield* paginateMembers(filter, {
-            count: sql`SELECT count(*)::int AS total FROM users u WHERE ${eligible}`,
+            count: sql`SELECT count(*)::int AS total FROM users u WHERE ${where}`,
             select: ({ orderBy, limit, offset }) =>
-              sql`SELECT id,name FROM users u WHERE ${eligible} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
+              sql`SELECT id,name FROM users u WHERE ${where} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(MemberRows)),
               ),
           })
@@ -213,10 +221,17 @@ export const WorkReaderLive = Layer.effect(
       ),
       paths: Effect.fn('WorkReader.paths')(
         function* (filter) {
+          const search = filter.search?.trim()
+
+          const where = sql.and([
+            search ? sql`strpos(lower(name),lower(${search}))>0` : sql`true`,
+            filter.id ? sql`id=${filter.id}` : sql`true`,
+          ])
+
           return yield* paginatePaths(filter, {
-            count: sql`SELECT count(*)::int AS total FROM qualification_paths`,
+            count: sql`SELECT count(*)::int AS total FROM qualification_paths WHERE ${where}`,
             select: ({ orderBy, limit, offset }) =>
-              sql`SELECT id,name FROM qualification_paths ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
+              sql`SELECT id,name FROM qualification_paths WHERE ${where} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`.pipe(
                 Effect.flatMap(Schema.decodeUnknownEffect(ChoiceRows)),
               ),
           })

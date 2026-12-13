@@ -36,6 +36,7 @@ import {
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
+import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -189,15 +190,6 @@ export const NewQuestion = Schema.Struct({
 }).check(Schema.makeFilter(hasValidAnswers, { message: validAnswersMessage }))
 
 export type NewQuestion = typeof NewQuestion.Type
-
-export const initialRevision = 'initial'
-export const cosmeticChange = 'cosmetic'
-export const substantiveChange = 'substantive'
-export const revisionChangeKindValues = [cosmeticChange, substantiveChange] as const
-
-export const RevisionChangeKind = Schema.Literals(revisionChangeKindValues)
-
-export type RevisionChangeKind = typeof RevisionChangeKind.Type
 
 export const NewQuestionRevision = Schema.Struct({
   questionId: WrittenQuestionId,

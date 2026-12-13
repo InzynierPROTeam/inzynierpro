@@ -5,14 +5,12 @@ import {
   defaultPageLimit,
   descendingSort,
   PageLimit,
-  pageLimitOptions,
   PageNumber,
 } from '@inzpro/domain/common/pagination'
 import type { UserAccess } from '@inzpro/domain/common/permission'
 import { adminRole, isAdmin, isTeamRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { accessChangedAtColumn, teamNameColumn } from '@inzpro/domain/modules/staff/team'
-import type { DataTablePageState } from '@inzpro/ui/components/data-table/use-data-table'
 import { getRouteApi } from '@tanstack/react-router'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -33,11 +31,6 @@ export const canChangeMember = (viewer: UserAccess, member: TeamMember) =>
 
 export const toTeamAccess = ({ role, permissions }: AccessDraft): TeamAccess =>
   role === adminRole ? { role } : { role, permissions }
-
-export const pageSearch = ({ page, pageSize }: DataTablePageState) => ({
-  page: PageNumber.make(page),
-  pageSize: pageLimitOptions.find(option => option === pageSize),
-})
 
 export const teamRequest = ({
   page = PageNumber.make(1),

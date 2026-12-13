@@ -4,6 +4,10 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { PathOralCategoryPosition } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  initialRevision,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import { PathDocumentPosition } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -13,11 +17,7 @@ import { SqlClient, type Statement } from 'effect/sql'
 import { LearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import { UnknownContentAsset } from '~api/modules/learning-content/domain/errors.js'
-import {
-  initialRevision,
-  type NewQuestionReference,
-  substantiveChange,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
+import { type NewQuestionReference } from '~api/modules/learning-content/domain/learning-content.model.js'
 
 type ReferenceRevision =
   | { readonly writtenRevisionId: QuestionRevisionId }

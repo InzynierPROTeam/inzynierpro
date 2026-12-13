@@ -15,13 +15,14 @@ import {
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
 import { staffRouteApi } from '~admin/features/staff/utils'
-import { pageSearch } from '~admin/features/team/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 import { dataTableLabels } from '~admin/utils/data-table-labels'
+import { formatTime } from '~admin/utils/format-time'
 import { formatHiddenColumns, parseHiddenColumns } from '~admin/utils/hidden-columns'
+import { pageSearch } from '~admin/utils/table-search'
 
-import { workRoute, workRequest, label, formatTime, QueueSearch } from '../utils'
+import { workRoute, workRequest, label, QueueSearch } from '../utils'
 import { QueueFilters } from './QueueFilters'
 
 const hideableColumns = [

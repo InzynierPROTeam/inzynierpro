@@ -76,6 +76,9 @@ A group of oral questions that organizes study, such as a practical topic or a g
 **Question** (UI: _pytanie_):
 The stable identity of an educational question whose content appears in successive revisions. One question may belong to the material of many paths, with separate learning history on each.
 
+**QuestionDraft** (UI: _wersja robocza_):
+The one open, unpublished revision of a question that the team edits. It records its author and origin, and learners never see it.
+
 **WrittenQuestion** (UI: _pytanie pisemne_):
 A question for the written exam, with three answer options and exactly one correct.
 

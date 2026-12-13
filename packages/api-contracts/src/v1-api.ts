@@ -1,9 +1,14 @@
 import { HttpApi } from 'effect/http-api'
 import { AccountDeletionApi } from '~api-contracts/modules/account-deletion/api.js'
+import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/api.js'
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
-import { ContentAssetsApi, SourcesApi } from '~api-contracts/modules/learning-content/api.js'
+import {
+  ContentAssetsApi,
+  SourcesApi,
+  WrittenDraftsApi,
+} from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
@@ -37,6 +42,8 @@ export class V1Api extends HttpApi.make('v1')
   .add(PathResetApi)
   .add(SourcesApi)
   .add(ContentAssetsApi)
+  .add(WrittenDraftsApi)
+  .add(ContentCatalogueApi)
   .add(QualificationProcessApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)

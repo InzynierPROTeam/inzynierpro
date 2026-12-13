@@ -30,7 +30,7 @@ export default Effect.gen(function* () {
     SELECT 'written_question' AS type,q.id AS question_id,r.id AS revision_id,
     q.current_revision_id=r.id AS current,r.body AS question_text,NULL::jsonb AS oral_body,r.explanation AS solution
     FROM written_questions q
-    JOIN question_revisions r ON r.question_id=q.id
+    JOIN question_revisions r ON r.question_id=q.id AND r.published_at IS NOT NULL
     UNION ALL
     SELECT 'oral_question',q.id,r.id,q.current_revision_id=r.id,NULL,r.body,r.answer
     FROM oral_questions q

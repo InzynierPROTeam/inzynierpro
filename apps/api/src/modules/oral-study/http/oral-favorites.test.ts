@@ -4,9 +4,9 @@ import {
   OralSessionQuestion,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { cosmeticChange } from '~api/modules/learning-content/domain/learning-content.model.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import {
   addFixtureOralCategory,

@@ -35,6 +35,24 @@ export const WorkPageQuery = OffsetPagination
 
 export type WorkPageQuery = typeof WorkPageQuery.Type
 
+const choiceSearch = Schema.optional(Schema.String.check(Schema.isMaxLength(150)))
+
+export const WorkAssigneesQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  search: choiceSearch,
+  id: Schema.optional(UserId),
+})
+
+export type WorkAssigneesQuery = typeof WorkAssigneesQuery.Type
+
+export const WorkPathsQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  search: choiceSearch,
+  id: Schema.optional(QualificationPathId),
+})
+
+export type WorkPathsQuery = typeof WorkPathsQuery.Type
+
 export const WorkTargetsQuery = Schema.Struct({
   ...OffsetPagination.fields,
   targetId: Schema.optional(Uuid),

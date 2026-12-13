@@ -1,5 +1,4 @@
 import { WorkQuery } from '@inzpro/api-contracts/modules/work-items/requests'
-import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   ascendingSort,
   PageNumber,
@@ -7,12 +6,11 @@ import {
   defaultPageLimit,
   pageLimitOptions,
 } from '@inzpro/domain/common/pagination'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { toast } from '@inzpro/ui/components/toast'
-import { formatDateTime } from '@inzpro/utils/date'
 import { getRouteApi } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
-import { getLocale } from '~admin/paraglide/runtime.js'
 
 export const workRoute = getRouteApi('/_authenticated/_staff/work/')
 export const createTaskRoute = getRouteApi('/_authenticated/_staff/work/add')
@@ -36,6 +34,9 @@ export const QueueSearch = Schema.Struct({
 })
 
 export type QueueSearch = typeof QueueSearch.Type
+
+export const chosenAssigneeId = (assignee: QueueSearch['assignee']) =>
+  Schema.is(UserId)(assignee) ? assignee : undefined
 
 export const workRequest = ({
   page = PageNumber.make(1),
@@ -62,9 +63,6 @@ export const workRequest = ({
     sortDirection: direction,
   },
 })
-
-export const formatTime = (date: UtcIsoDateTime) =>
-  formatDateTime(date, { dateStyle: 'medium', timeStyle: 'short' }, getLocale())
 
 const names = {
   priority: m['work.priority'],

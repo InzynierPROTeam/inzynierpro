@@ -8,6 +8,13 @@ import type {
   GetReferenceDocumentsEndpoint,
   GetLinkedOralQuestionsEndpoint,
   GetLinkedWrittenQuestionsEndpoint,
+  CreateWrittenQuestionEndpoint,
+  OpenWrittenDraftEndpoint,
+  SaveWrittenDraftEndpoint,
+  DiscardWrittenDraftEndpoint,
+  SetWrittenQuestionPathsEndpoint,
+  RequestContentUploadEndpoint,
+  ConfirmContentUploadEndpoint,
 } from '@inzpro/api-contracts/modules/learning-content/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
@@ -117,3 +124,70 @@ export type GetLinkedOralQuestionsRequest = InferEndpointRequest<
 export type GetLinkedOralQuestionsRes = Effect.Success<ReturnType<typeof getLinkedOralQuestions>>
 
 export type GetLinkedOralQuestionsError = Effect.Error<ReturnType<typeof getLinkedOralQuestions>>
+
+export const createWrittenQuestion = (req: CreateWrittenQuestionRequest) =>
+  apiAction(api => api.WrittenDrafts.CreateWrittenQuestion(req))
+
+export type CreateWrittenQuestionRequest = InferEndpointRequest<
+  typeof CreateWrittenQuestionEndpoint
+>
+
+export type CreateWrittenQuestionRes = Effect.Success<ReturnType<typeof createWrittenQuestion>>
+
+export type CreateWrittenQuestionError = Effect.Error<ReturnType<typeof createWrittenQuestion>>
+
+export const openWrittenDraft = (req: OpenWrittenDraftRequest) =>
+  apiAction(api => api.WrittenDrafts.OpenWrittenDraft(req))
+
+export type OpenWrittenDraftRequest = InferEndpointRequest<typeof OpenWrittenDraftEndpoint>
+
+export type OpenWrittenDraftRes = Effect.Success<ReturnType<typeof openWrittenDraft>>
+
+export type OpenWrittenDraftError = Effect.Error<ReturnType<typeof openWrittenDraft>>
+
+export const saveWrittenDraft = (req: SaveWrittenDraftRequest) =>
+  apiAction(api => api.WrittenDrafts.SaveWrittenDraft(req))
+
+export type SaveWrittenDraftRequest = InferEndpointRequest<typeof SaveWrittenDraftEndpoint>
+
+export type SaveWrittenDraftRes = Effect.Success<ReturnType<typeof saveWrittenDraft>>
+
+export type SaveWrittenDraftError = Effect.Error<ReturnType<typeof saveWrittenDraft>>
+
+export const discardWrittenDraft = (req: DiscardWrittenDraftRequest) =>
+  apiAction(api => api.WrittenDrafts.DiscardWrittenDraft(req))
+
+export type DiscardWrittenDraftRequest = InferEndpointRequest<typeof DiscardWrittenDraftEndpoint>
+
+export type DiscardWrittenDraftRes = Effect.Success<ReturnType<typeof discardWrittenDraft>>
+
+export type DiscardWrittenDraftError = Effect.Error<ReturnType<typeof discardWrittenDraft>>
+
+export const setWrittenQuestionPaths = (req: SetWrittenQuestionPathsRequest) =>
+  apiAction(api => api.WrittenDrafts.SetWrittenQuestionPaths(req))
+
+export type SetWrittenQuestionPathsRequest = InferEndpointRequest<
+  typeof SetWrittenQuestionPathsEndpoint
+>
+
+export type SetWrittenQuestionPathsRes = Effect.Success<ReturnType<typeof setWrittenQuestionPaths>>
+
+export type SetWrittenQuestionPathsError = Effect.Error<ReturnType<typeof setWrittenQuestionPaths>>
+
+export const requestContentUpload = (req: RequestContentUploadRequest) =>
+  apiAction(api => api.ContentAssets.RequestContentUpload(req))
+
+export type RequestContentUploadRequest = InferEndpointRequest<typeof RequestContentUploadEndpoint>
+
+export type RequestContentUploadRes = Effect.Success<ReturnType<typeof requestContentUpload>>
+
+export type RequestContentUploadError = Effect.Error<ReturnType<typeof requestContentUpload>>
+
+export const confirmContentUpload = (req: ConfirmContentUploadRequest) =>
+  apiAction(api => api.ContentAssets.ConfirmContentUpload(req))
+
+export type ConfirmContentUploadRequest = InferEndpointRequest<typeof ConfirmContentUploadEndpoint>
+
+export type ConfirmContentUploadRes = Effect.Success<ReturnType<typeof confirmContentUpload>>
+
+export type ConfirmContentUploadError = Effect.Error<ReturnType<typeof confirmContentUpload>>

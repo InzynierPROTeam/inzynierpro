@@ -6,7 +6,11 @@ import {
   type ProcessStagePhase,
   writtenExamProcessStageCode,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
-import { type Block, RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
+import {
+  type AnyRichContentNode,
+  RichContent,
+  richContentVersion,
+} from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -377,7 +381,7 @@ const descriptionJson = (texts: ReadonlyArray<string>) =>
     version: richContentVersion,
     doc: {
       type: 'doc',
-      content: texts.map((text): Block => paragraph(plain(text))),
+      content: texts.map((text): AnyRichContentNode => paragraph(plain(text))),
     },
   }).pipe(Effect.map(content => JSON.stringify(content)))
 

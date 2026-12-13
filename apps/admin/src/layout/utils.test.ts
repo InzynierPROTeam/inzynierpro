@@ -31,3 +31,12 @@ test('only handlers see the submission queue', () => {
     visibleSections({ role: staffRole, permissions: ['work_items:handle'] }).map(s => s.to),
   ).toContain('/work')
 })
+
+test('only content editors see the content section', () => {
+  expect(visibleSections({ role: staffRole, permissions: [] }).map(s => s.to)).not.toContain(
+    '/content/written-questions',
+  )
+  expect(
+    visibleSections({ role: staffRole, permissions: ['content:edit'] }).map(s => s.to),
+  ).toContain('/content/written-questions')
+})

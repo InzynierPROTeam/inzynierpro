@@ -1,8 +1,8 @@
 import type { CatalogueQuestion } from '@inzpro/api-contracts/modules/work-items/responses'
 import { Combobox, ComboboxChip } from '@inzpro/ui/components/combobox'
+import { useDebouncedSearch } from '~admin/hooks/useDebouncedSearch'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useQuestionSearch } from '../hooks/useQuestionSearch'
 import { QuestionSearch, questionOptions } from './QuestionSearch'
 
 type RelatedQuestionsProps = {
@@ -12,7 +12,7 @@ type RelatedQuestionsProps = {
 }
 
 export const RelatedQuestions: React.FC<RelatedQuestionsProps> = ({ id, value, onValueChange }) => {
-  const { query, onQueryChange, waiting } = useQuestionSearch()
+  const { query, onQueryChange, waiting } = useDebouncedSearch()
 
   return (
     <Combobox<CatalogueQuestion, true>

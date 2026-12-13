@@ -1,5 +1,10 @@
 import { fixtureAssetId, richContentNodeFixtures } from '@inzpro/rich-content/fixtures'
-import { paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
+import {
+  type AnyRichContent,
+  type AnyRichContentNode,
+  paragraphs,
+  RichContent,
+} from '@inzpro/rich-content/rich-content'
 import type { Editor } from '@tiptap/core'
 import { Schema } from 'effect'
 import { act, useState } from 'react'
@@ -66,7 +71,7 @@ type Options = {
 }
 
 const open = async (
-  initial: RichContent,
+  initial: AnyRichContent,
   {
     assets,
     disabled,
@@ -74,6 +79,7 @@ const open = async (
   }: Options = {},
 ) => {
   const changes: Array<RichContent> = []
+  const decode = Schema.decodeUnknownSync(RichContent)
 
   const Harness = ({ value }: { value: RichContent }) => {
     const [current, setCurrent] = useState(value)
@@ -111,7 +117,7 @@ const open = async (
     )
   }
 
-  const container = await render(<Harness value={initial} />)
+  const container = await render(<Harness value={decode(initial)} />)
 
   const content = () => {
     const element = container.querySelector<HTMLElement & { editor: Editor }>('[role="textbox"]')
@@ -129,8 +135,8 @@ const open = async (
     content,
     editor: () => content().editor,
     preview: () => container.querySelector('[aria-label="Podgląd"]'),
-    latest: () => Schema.decodeUnknownSync(RichContent)(changes.at(-1)),
-    replace: (value: RichContent) => render(<Harness value={value} />),
+    blocks: (): ReadonlyArray<AnyRichContentNode> => decode(changes.at(-1)).doc.content,
+    replace: (value: AnyRichContent) => render(<Harness value={decode(value)} />),
   }
 }
 
@@ -176,14 +182,14 @@ describe('schema round-trip', () => {
 
       await appendParagraph(view.editor())
 
-      const [first] = view.latest().doc.content
+      const [first] = view.blocks()
 
       expect(first).toMatchObject(fixture.doc.content[0])
     },
   )
 
   test('keeps a list item that starts with something other than a paragraph', async () => {
-    const list: RichContent = {
+    const list: AnyRichContent = {
       version: 1,
       doc: {
         type: 'doc',
@@ -202,7 +208,7 @@ describe('schema round-trip', () => {
 
     await appendParagraph(view.editor())
 
-    expect(view.latest().doc.content[0]).toMatchObject(list.doc.content[0] ?? {})
+    expect(view.blocks()[0]).toMatchObject(list.doc.content?.[0] ?? {})
   })
 
   test('loading a value reports no change', async () => {
@@ -235,7 +241,7 @@ describe('formatting', () => {
     await run(() => view.editor().commands.selectAll())
     await click(name)
 
-    expect(view.latest().doc.content[0]).toMatchObject({ content: [{ marks: [{ type: mark }] }] })
+    expect(view.blocks()[0]).toMatchObject({ content: [{ marks: [{ type: mark }] }] })
     expect(button(name).getAttribute('aria-pressed')).toBe('true')
   })
 
@@ -250,7 +256,7 @@ describe('formatting', () => {
 
     await click(name)
 
-    expect(view.latest().doc.content[0]).toMatchObject(block)
+    expect(view.blocks()[0]).toMatchObject(block)
   })
 
   test('a table is inserted with a header row and gains rows', async () => {
@@ -259,10 +265,10 @@ describe('formatting', () => {
     await click('Wstaw tabelę')
     await click('Dodaj wiersz')
 
-    const table = view.latest().doc.content.find(node => node.type === 'table')
+    const table = view.blocks().find(node => node.type === 'table')
 
     expect(table?.content).toHaveLength(4)
-    expect(table?.content[0]?.content.map(cell => cell.type)).toEqual([
+    expect(table?.content?.[0]?.content?.map(cell => cell.type)).toEqual([
       'tableHeader',
       'tableHeader',
       'tableHeader',
@@ -292,7 +298,7 @@ describe('pasted content', () => {
     await run(() => view.editor().commands.selectAll())
     await paste(view.content(), html)
 
-    return view.latest().doc.content
+    return view.blocks()
   }
 
   test('keeps supported formatting and drops the rest', async () => {
@@ -389,7 +395,7 @@ describe('pasted content', () => {
     await paste(view.content(), html)
     await run(() => view.editor().commands.insertContent('!'))
 
-    expect(view.latest().doc.content.at(-1)).toEqual(paragraphs('trzeci').doc.content[0])
+    expect(view.blocks().at(-1)).toEqual(paragraphs('trzeci').doc.content[0])
   })
 })
 
@@ -426,7 +432,7 @@ describe('tables', () => {
     })
     await click('Usuń kolumnę')
 
-    expect(view.latest().doc.content[0]).toEqual({
+    expect(view.blocks()[0]).toEqual({
       type: 'table',
       content: [{ type: 'tableRow', content: [cell('a')] }],
     })
@@ -479,7 +485,7 @@ describe('images', () => {
     await submit('Wstaw')
 
     expect(onUpload).toHaveBeenCalledExactlyOnceWith(chosen)
-    expect(view.latest().doc.content).toContainEqual({
+    expect(view.blocks()).toContainEqual({
       type: 'image',
       attrs: { assetId: uploadedAssetId, alt: 'Przekrój', caption: 'Rys. 1' },
     })
@@ -532,7 +538,7 @@ describe('images', () => {
     await type('Podpis', '')
     await submit('Zapisz')
 
-    expect(view.latest().doc.content[0]).toEqual({
+    expect(view.blocks()[0]).toEqual({
       type: 'image',
       attrs: { assetId: fixtureAssetId, alt: 'Bieg schodów', caption: null },
     })
@@ -553,7 +559,7 @@ describe('images', () => {
     await insert('Drugi')
     await run(() => view.editor().commands.insertContent('Dopisek'))
 
-    expect(view.latest().doc.content).toMatchObject([
+    expect(view.blocks()).toMatchObject([
       { type: 'paragraph' },
       { type: 'image', attrs: { alt: 'Pierwszy' } },
       { type: 'image', attrs: { alt: 'Drugi' } },
@@ -570,7 +576,7 @@ describe('images', () => {
     await type('Tekst alternatywny', 'Drugi')
     await submit('Wstaw')
 
-    expect(view.latest().doc.content).toMatchObject([
+    expect(view.blocks()).toMatchObject([
       richContentNodeFixtures.image.doc.content[0],
       { type: 'image', attrs: { alt: 'Drugi' } },
       { type: 'paragraph' },
@@ -582,6 +588,6 @@ describe('images', () => {
 
     await click('Usuń obraz')
 
-    expect(view.latest().doc.content).toEqual([{ type: 'paragraph' }])
+    expect(view.blocks()).toEqual([{ type: 'paragraph' }])
   })
 })

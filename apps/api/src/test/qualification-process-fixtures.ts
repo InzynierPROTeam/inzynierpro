@@ -7,6 +7,7 @@ import {
   ProcessStageDateId,
   ProcessStageId,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option, Random, Schema } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
@@ -84,7 +85,7 @@ export const createProcessGuideFixture = () =>
             code: ProcessStageCode.make(`hidden-${crypto.randomUUID()}`),
             name: 'Hidden stage',
             phase: formalitiesProcessStagePhase,
-            description: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } },
+            description: paragraphs('Stage description'),
             sourceUrl: 'https://example.com/hidden',
             checkedAt: DateTime.makeUnsafe('2026-11-20T12:00:00.000Z'),
             sortOrder: yield* Random.nextIntBetween(-2_000_000_000, -1),

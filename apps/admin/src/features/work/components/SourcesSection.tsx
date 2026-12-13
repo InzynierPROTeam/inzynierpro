@@ -9,6 +9,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { PageControls } from '~admin/components/PageControls'
 import { SuspenseQueryWrapper, SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -16,7 +17,6 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { useWorkPage } from '../hooks/useWorkPage'
 import { detailRoute } from '../utils'
-import { PageControls } from './PageControls'
 import { SourceItem, SourceItemSkeleton } from './SourceItem'
 
 export const SourcesSection = () => (

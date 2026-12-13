@@ -27,6 +27,16 @@ import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.j
 import type { Item } from '../domain/work-item.model.js'
 import type { WorkError } from './errors.js'
 
+export type AssigneeFilter = OffsetPageRequest<never> & {
+  readonly search?: string | undefined
+  readonly id?: UserId | undefined
+}
+
+export type WorkPathFilter = OffsetPageRequest<never> & {
+  readonly search?: string | undefined
+  readonly id?: QualificationPathId | undefined
+}
+
 export class WorkReader extends Context.Service<
   WorkReader,
   {
@@ -37,10 +47,10 @@ export class WorkReader extends Context.Service<
     ) => Effect.Effect<Option.Option<string>, WorkError>
     counts: (user: UserId) => Effect.Effect<WorkCounts, WorkError>
     assignees: (
-      filter: OffsetPageRequest<never>,
+      filter: AssigneeFilter,
     ) => Effect.Effect<OffsetPage<{ id: UserId; name: string }>, WorkError>
     paths: (
-      filter: OffsetPageRequest<never>,
+      filter: WorkPathFilter,
     ) => Effect.Effect<OffsetPage<{ id: QualificationPathId; name: string }>, WorkError>
     history: (
       id: WorkItemId,

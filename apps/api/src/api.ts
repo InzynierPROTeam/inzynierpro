@@ -8,6 +8,10 @@ import {
   AccountDeletionRequestServices,
 } from '~api/modules/account-deletion/http/handlers.js'
 import {
+  ContentCatalogueLive,
+  ContentCatalogueRequestServices,
+} from '~api/modules/content-catalogue/http/handlers.js'
+import {
   ExamCalendarLive,
   ExamCalendarRequestServices,
 } from '~api/modules/exam-calendar/http/handlers.js'
@@ -18,6 +22,10 @@ import {
   ContentAssetsRequestServices,
 } from '~api/modules/learning-content/http/content-assets.handlers.js'
 import { SourcesLive, SourcesRequestServices } from '~api/modules/learning-content/http/handlers.js'
+import {
+  WrittenDraftsLive,
+  WrittenDraftsRequestServices,
+} from '~api/modules/learning-content/http/written-drafts.handlers.js'
 import {
   LearningXpLive,
   LearningXpRequestServices,
@@ -78,6 +86,8 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       PathResetLive,
       SourcesLive,
       ContentAssetsLive,
+      WrittenDraftsLive,
+      ContentCatalogueLive,
       QualificationProcessLive,
       SubmissionsLive,
       NotificationsLive,
@@ -105,6 +115,8 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       PathResetRequestServices,
       SourcesRequestServices,
       ContentAssetsRequestServices,
+      WrittenDraftsRequestServices,
+      ContentCatalogueRequestServices,
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
       NotificationsRequestServices,

@@ -1,6 +1,6 @@
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { richContentNodeFixtures, unsupportedNodeFixture } from '@inzpro/rich-content/fixtures'
-import { paragraphs } from '@inzpro/rich-content/rich-content'
+import { type AnyRichContentNode, paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 import { LearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
@@ -38,7 +38,7 @@ test('a question with an explanation of every node, including an image of a stor
       type: 'doc',
       content: [
         ...Object.values(nodesWithoutImage).flatMap(
-          (fixture): ReadonlyArray<unknown> => fixture.doc.content,
+          (fixture): ReadonlyArray<AnyRichContentNode> => fixture.doc.content,
         ),
         { type: 'image', attrs: { assetId, alt: 'Rysunek', caption: 'Rys. 1' } },
       ],

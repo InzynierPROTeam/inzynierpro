@@ -5,6 +5,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { PageControls } from '~admin/components/PageControls'
 import {
   DefaultErrorFallback,
   SuspenseQueryWrapper,
@@ -18,7 +19,6 @@ import { useWorkPage } from '../hooks/useWorkPage'
 import { detailRoute } from '../utils'
 import { HistoryEntry } from './HistoryEntry'
 import { NoteForm } from './NoteForm'
-import { PageControls } from './PageControls'
 
 export const HistorySection = () => (
   <section

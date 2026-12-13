@@ -1,10 +1,5 @@
 import type { CatalogueQuestion } from '@inzpro/api-contracts/modules/work-items/responses'
-import {
-  ComboboxContent,
-  ComboboxChips,
-  ComboboxChipsInput,
-  useComboboxAnchor,
-} from '@inzpro/ui/components/combobox'
+import { ComboboxContent, ComboboxChips, ComboboxChipsInput } from '@inzpro/ui/components/combobox'
 import { SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -25,11 +20,9 @@ type QuestionSearchProps = {
 }
 
 export const QuestionSearch: React.FC<QuestionSearchProps> = ({ query, waiting, id, children }) => {
-  const anchor = useComboboxAnchor()
-
   return (
     <>
-      <ComboboxChips ref={anchor}>
+      <ComboboxChips>
         {children}
         <ComboboxChipsInput
           id={id}
@@ -38,7 +31,7 @@ export const QuestionSearch: React.FC<QuestionSearchProps> = ({ query, waiting, 
           placeholder={m['work.search']()}
         />
       </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
+      <ComboboxContent>
         {waiting ? (
           <QuestionResultsSkeleton />
         ) : (
