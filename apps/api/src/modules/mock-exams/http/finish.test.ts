@@ -106,6 +106,46 @@ it('finishes at the pass threshold, counts unanswered as wrong and preserves the
   ).toBe(409)
 })
 
+it(
+  'finishes every attempt submitted at the same moment by learners who drew the same questions',
+  { timeout: 30_000 },
+  async () => {
+    const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+    const pathId = await resolveFixturePath(configuration)
+    await createMockExamFixture(pathId, [{ questionCount: 12, eligibleQuestions: 12 }], 2)
+
+    const submissions = await Promise.all(
+      Array.from({ length: 6 }, async () => {
+        const learner = await mockExamLearner(api, configuration)
+        const attempt = await learner.started()
+
+        for (const question of await learner.questions(attempt)) {
+          const [answer] = question.answers
+
+          if (answer === undefined) {
+            throw new Error('Missing fixture answer')
+          }
+
+          await learner.saveAnswer(attempt.id, question.position, {
+            answerId: answer.id,
+            expectedVersion: question.version,
+          })
+        }
+
+        return { learner, attemptId: attempt.id }
+      }),
+    )
+
+    const responses = await Promise.all(
+      submissions.map(({ learner, attemptId }) =>
+        learner.request(`/attempts/${attemptId}/finish`, 'POST'),
+      ),
+    )
+
+    expect(responses.map(response => response.status)).toStrictEqual(submissions.map(() => 200))
+  },
+)
+
 it('retries only incorrect and unanswered questions until all remaining answers are correct', async () => {
   const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)

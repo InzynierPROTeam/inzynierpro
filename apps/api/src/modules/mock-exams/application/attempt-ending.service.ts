@@ -14,7 +14,7 @@ import { submittedAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-at
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
-import { type DateTime, Effect, Option } from 'effect'
+import { Array as Arr, type DateTime, Effect, Option, Order } from 'effect'
 import {
   awardXp,
   grantLearningRewards,
@@ -87,7 +87,13 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
 
   const finalAnswers = yield* mockExamReader.finalAnswers(attemptId)
 
-  for (const answer of finalAnswers) {
+  const answersInSharedStatisticsLockOrder = Arr.sortWith(
+    finalAnswers,
+    answer => answer.questionRevisionId,
+    Order.String,
+  )
+
+  for (const answer of answersInSharedStatisticsLockOrder) {
     const awarded = yield* awardXp({
       userId,
       pathId,
