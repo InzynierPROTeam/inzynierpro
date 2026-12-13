@@ -1,5 +1,17 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { CatalogueDocumentMaterialNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
+import {
+  CatalogueDocumentFragmentQuery,
+  CatalogueDocumentParams,
+  ContentDocumentsQuery,
+  ContentPathsQuery,
+} from '~api-contracts/modules/content-catalogue/requests.js'
+import {
+  CatalogueDocumentFragment,
+  ContentDocumentsResponse,
+  ContentPathsResponse,
+} from '~api-contracts/modules/content-catalogue/responses.js'
 import { DocumentPdfResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
 import {
@@ -7,99 +19,13 @@ import {
   InvalidRequest,
   RateLimitExceeded,
 } from '~api-contracts/utils/api-error.js'
-import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
-import { CatalogueDocumentMaterialNotFound, CatalogueQuestionNotFound } from './errors.js'
-import {
-  CatalogueDocumentFragmentQuery,
-  CatalogueDocumentParams,
-  CatalogueQuestionParams,
-  CatalogueRevisionParams,
-  ContentDocumentsQuery,
-  ContentPathsQuery,
-  WrittenQuestionCatalogueQuery,
-} from './requests.js'
-import {
-  CatalogueDocumentFragment,
-  ContentDocumentsResponse,
-  ContentPathsResponse,
-  QuestionPathChangesResponse,
-  QuestionWorkItemsResponse,
-  WrittenQuestionCatalogueResponse,
-  WrittenQuestionDetails,
-  WrittenRevision,
-  WrittenRevisionsResponse,
-} from './responses.js'
-
-const readErrors = [
+export const catalogueReadErrors = [
   InternalServerError,
   RateLimitExceeded,
   InvalidRequest,
   StaffPermissionRequired,
 ] as const
-
-export const ListWrittenQuestionsEndpoint = HttpApiEndpoint.get(
-  'ListWrittenQuestions',
-  '/admin/written-questions',
-  {
-    query: WrittenQuestionCatalogueQuery,
-    success: WrittenQuestionCatalogueResponse,
-    error: readErrors,
-  },
-)
-
-export const GetWrittenQuestionEndpoint = HttpApiEndpoint.get(
-  'GetWrittenQuestion',
-  '/admin/written-questions/:questionId',
-  {
-    params: CatalogueQuestionParams,
-    success: WrittenQuestionDetails,
-    error: [...readErrors, CatalogueQuestionNotFound],
-  },
-)
-
-export const ListWrittenRevisionsEndpoint = HttpApiEndpoint.get(
-  'ListWrittenRevisions',
-  '/admin/written-questions/:questionId/revisions',
-  {
-    params: CatalogueQuestionParams,
-    query: OffsetPagination,
-    success: WrittenRevisionsResponse,
-    error: readErrors,
-  },
-)
-
-export const GetWrittenRevisionEndpoint = HttpApiEndpoint.get(
-  'GetWrittenRevision',
-  '/admin/written-questions/:questionId/revisions/:revisionId',
-  {
-    params: CatalogueRevisionParams,
-    success: WrittenRevision,
-    error: [...readErrors, CatalogueQuestionNotFound],
-  },
-)
-
-export const ListQuestionPathChangesEndpoint = HttpApiEndpoint.get(
-  'ListQuestionPathChanges',
-  '/admin/written-questions/:questionId/path-changes',
-  {
-    params: CatalogueQuestionParams,
-    query: OffsetPagination,
-    success: QuestionPathChangesResponse,
-    error: readErrors,
-  },
-)
-
-export const ListQuestionWorkItemsEndpoint = HttpApiEndpoint.get(
-  'ListQuestionWorkItems',
-  '/admin/written-questions/:questionId/work-items',
-  {
-    params: CatalogueQuestionParams,
-    query: OffsetPagination,
-    success: QuestionWorkItemsResponse,
-    error: readErrors,
-  },
-)
 
 export const ListContentDocumentsEndpoint = HttpApiEndpoint.get(
   'ListContentDocuments',
@@ -107,7 +33,7 @@ export const ListContentDocumentsEndpoint = HttpApiEndpoint.get(
   {
     query: ContentDocumentsQuery,
     success: ContentDocumentsResponse,
-    error: readErrors,
+    error: catalogueReadErrors,
   },
 )
 
@@ -118,7 +44,7 @@ export const GetCatalogueDocumentFragmentEndpoint = HttpApiEndpoint.get(
     params: CatalogueDocumentParams,
     query: CatalogueDocumentFragmentQuery,
     success: CatalogueDocumentFragment,
-    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+    error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
 )
 
@@ -128,7 +54,7 @@ export const GetCatalogueDocumentSectionsEndpoint = HttpApiEndpoint.get(
   {
     params: CatalogueDocumentParams,
     success: CatalogueDocumentFragment,
-    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+    error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
 )
 
@@ -138,7 +64,7 @@ export const GetCatalogueDocumentPdfEndpoint = HttpApiEndpoint.get(
   {
     params: CatalogueDocumentParams,
     success: DocumentPdfResponse,
-    error: [...readErrors, CatalogueDocumentMaterialNotFound],
+    error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
 )
 
@@ -148,17 +74,11 @@ export const ListContentPathsEndpoint = HttpApiEndpoint.get(
   {
     query: ContentPathsQuery,
     success: ContentPathsResponse,
-    error: readErrors,
+    error: catalogueReadErrors,
   },
 )
 
 export const ContentCatalogueApi = HttpApiGroup.make('ContentCatalogue')
-  .add(ListWrittenQuestionsEndpoint)
-  .add(GetWrittenQuestionEndpoint)
-  .add(ListWrittenRevisionsEndpoint)
-  .add(GetWrittenRevisionEndpoint)
-  .add(ListQuestionPathChangesEndpoint)
-  .add(ListQuestionWorkItemsEndpoint)
   .add(ListContentDocumentsEndpoint)
   .add(GetCatalogueDocumentFragmentEndpoint)
   .add(GetCatalogueDocumentSectionsEndpoint)

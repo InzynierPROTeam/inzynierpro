@@ -5,11 +5,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { setWrittenQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
-import {
-  changeQuestionPaths,
-  changeContent,
-  lockWrittenQuestion,
-} from './content-editing.service.js'
+import { changeContent } from './content-editing.service.js'
+import { changeWrittenQuestionPaths, lockWrittenQuestion } from './written-editing.service.js'
 
 export const setWrittenQuestionPaths = Effect.fn('LearningContent.setWrittenQuestionPaths')(
   (userId: UserId, questionId: WrittenQuestionId, pathIds: ReadonlyArray<QualificationPathId>) =>
@@ -19,7 +16,7 @@ export const setWrittenQuestionPaths = Effect.fn('LearningContent.setWrittenQues
       setWrittenQuestionPathsOperation,
       () => questionId,
       Effect.gen(function* () {
-        yield* changeQuestionPaths({
+        yield* changeWrittenQuestionPaths({
           question: yield* lockWrittenQuestion(questionId),
           actorId: userId,
           pathIds,

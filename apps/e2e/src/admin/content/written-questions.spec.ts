@@ -83,7 +83,7 @@ for (const viewport of [
     await expect(page.getByText(/^Usunięto ze ścieżki: /)).toBeVisible()
     await expectNoSidewaysScroll(page)
 
-    await page.getByRole('link', { name: 'Pytania pisemne' }).first().click()
+    await page.getByRole('main').getByRole('link', { name: 'Pytania pisemne', exact: true }).click()
     await page.getByRole('searchbox', { name: 'Szukaj w treści pytania' }).fill(body)
     await expect(page.getByRole('link', { name: `${body} Poprawka.` })).toBeVisible()
     await chooseDocument(page, 'PB')

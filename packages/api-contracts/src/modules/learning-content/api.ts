@@ -1,42 +1,20 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import {
-  ChangeKindMismatch,
   ContentUploadNotFound,
   ContentUploadRejected,
   DocumentDownloadNotAllowed,
-  QuestionDocumentNotFound,
-  QuestionImageUnknown,
-  QuestionPathUnavailable,
-  QuestionReferenceDocumentUnknown,
-  QuestionReferenceUnavailable,
-  QuestionReferenceUnlocated,
   ReferenceDocumentNotFound,
-  WrittenDraftConflict,
-  WrittenDraftNotVerified,
-  WrittenDraftVerificationMismatch,
-  WrittenQuestionNotFound,
-  WrittenRevisionNotWithdrawable,
 } from '~api-contracts/modules/learning-content/errors.js'
 import {
   ContentUploadParams,
-  CreateWrittenQuestionPayload,
-  DiscardWrittenDraftQuery,
   GetReferenceDocumentParams,
   GetReferenceDocumentsParams,
   LinkedQuestionsQuery,
-  PublishWrittenDraftPayload,
   RequestContentUploadPayload,
-  SaveWrittenDraftPayload,
-  SetWrittenQuestionPathsPayload,
-  VerifyWrittenDraftPayload,
-  WithdrawWrittenRevisionPayload,
-  WrittenDraftParams,
-  WrittenQuestionParams,
 } from '~api-contracts/modules/learning-content/requests.js'
 import {
   ContentUpload,
-  DiscardedWrittenDraft,
   DocumentPackageCandidatesResponse,
   DocumentPdfResponse,
   DocumentQuestionCountsResponse,
@@ -46,7 +24,6 @@ import {
   ReferenceDocumentResponse,
   ReferenceDocumentsResponse,
   UploadedImage,
-  WrittenDraftRef,
 } from '~api-contracts/modules/learning-content/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
@@ -214,127 +191,9 @@ export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
   .middleware(Authentication)
   .prefix('/admin/content-assets')
 
-const staffWriteErrors = [
+export const staffWriteErrors = [
   InternalServerError,
   RateLimitExceeded,
   InvalidRequest,
   StaffPermissionRequired,
 ] as const
-
-export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
-  'CreateWrittenQuestion',
-  '/admin/written-questions',
-  {
-    payload: CreateWrittenQuestionPayload,
-    success: WrittenDraftRef,
-    error: [
-      ...staffWriteErrors,
-      QuestionDocumentNotFound,
-      QuestionPathUnavailable,
-      QuestionImageUnknown,
-      QuestionReferenceDocumentUnknown,
-    ],
-  },
-)
-
-export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
-  'OpenWrittenDraft',
-  '/admin/written-questions/:questionId/draft',
-  {
-    params: WrittenQuestionParams,
-    success: WrittenDraftRef,
-    error: [...staffWriteErrors, WrittenQuestionNotFound],
-  },
-)
-
-export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
-  'SaveWrittenDraft',
-  '/admin/written-questions/:questionId/drafts/:revisionId',
-  {
-    params: WrittenDraftParams,
-    payload: SaveWrittenDraftPayload,
-    success: WrittenDraftRef,
-    error: [
-      ...staffWriteErrors,
-      WrittenQuestionNotFound,
-      WrittenDraftConflict,
-      QuestionImageUnknown,
-      QuestionReferenceDocumentUnknown,
-    ],
-  },
-)
-
-export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
-  'VerifyWrittenDraft',
-  '/admin/written-questions/:questionId/drafts/:revisionId/verification',
-  {
-    params: WrittenDraftParams,
-    payload: VerifyWrittenDraftPayload,
-    error: [
-      ...staffWriteErrors,
-      WrittenQuestionNotFound,
-      WrittenDraftConflict,
-      WrittenDraftVerificationMismatch,
-      QuestionReferenceUnavailable,
-      QuestionReferenceUnlocated,
-    ],
-  },
-)
-
-export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
-  'PublishWrittenDraft',
-  '/admin/written-questions/:questionId/drafts/:revisionId/publication',
-  {
-    params: WrittenDraftParams,
-    payload: PublishWrittenDraftPayload,
-    error: [
-      ...staffWriteErrors,
-      WrittenQuestionNotFound,
-      WrittenDraftConflict,
-      WrittenDraftNotVerified,
-      ChangeKindMismatch,
-    ],
-  },
-)
-
-export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
-  'WithdrawWrittenRevision',
-  '/admin/written-questions/:questionId/revisions/:revisionId/withdrawal',
-  {
-    params: WrittenDraftParams,
-    payload: WithdrawWrittenRevisionPayload,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
-  },
-)
-
-export const DiscardWrittenDraftEndpoint = HttpApiEndpoint.delete(
-  'DiscardWrittenDraft',
-  '/admin/written-questions/:questionId/drafts/:revisionId',
-  {
-    params: WrittenDraftParams,
-    query: DiscardWrittenDraftQuery,
-    success: DiscardedWrittenDraft,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenDraftConflict],
-  },
-)
-
-export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
-  'SetWrittenQuestionPaths',
-  '/admin/written-questions/:questionId/paths',
-  {
-    params: WrittenQuestionParams,
-    payload: SetWrittenQuestionPathsPayload,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, QuestionPathUnavailable],
-  },
-)
-
-export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
-  .add(CreateWrittenQuestionEndpoint)
-  .add(OpenWrittenDraftEndpoint)
-  .add(SaveWrittenDraftEndpoint)
-  .add(VerifyWrittenDraftEndpoint)
-  .add(PublishWrittenDraftEndpoint)
-  .add(WithdrawWrittenRevisionEndpoint)
-  .add(DiscardWrittenDraftEndpoint)
-  .add(SetWrittenQuestionPathsEndpoint)
-  .middleware(Authentication)

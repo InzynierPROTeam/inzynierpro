@@ -98,8 +98,10 @@ export const oralMaterialReader = Effect.gen(function* () {
   return {
     isPathQuestion: Effect.fn('OralStudyReader.isPathQuestion')(
       function* (pathId, questionId) {
-        const rows =
-          yield* sql`SELECT EXISTS (SELECT 1 FROM path_oral_questions WHERE qualification_path_id=${pathId} AND question_id=${questionId}) AS present`
+        const rows = yield* sql`SELECT EXISTS (SELECT 1 FROM path_oral_questions pq
+ JOIN oral_questions q ON q.id=pq.question_id
+ JOIN oral_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL
+ WHERE pq.qualification_path_id=${pathId} AND pq.question_id=${questionId}) AS present`
 
         const [row] = yield* Schema.decodeUnknownEffect(
           Schema.Tuple([Schema.Struct({ present: Schema.Boolean })]),

@@ -10,22 +10,21 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
-  hasDistinctAnswers,
-  expertVerification,
-  hasSingleCorrectAnswer,
-  QuestionAnswerText,
-  QuestionBodyText,
+  OralQuestionId,
+  OralRevisionId,
+} from '@inzpro/domain/modules/learning-content/oral-question'
+import {
   QuestionDraftVersion,
-  sourceVerification,
   VerificationReasoning,
   WithdrawalReason,
-  writtenAnswerCount,
+  expertVerification,
+  sourceVerification,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
-  hasDistinctReferences,
-  maximumQuestionReferences,
   QuestionReferenceKind,
   QuestionReferencePosition,
+  hasDistinctReferences,
+  maximumQuestionReferences,
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
@@ -37,9 +36,22 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
+
+export const WrittenQuestionParams = Schema.Struct({ questionId: WrittenQuestionId })
+
+export const WrittenDraftParams = Schema.Struct({
+  questionId: WrittenQuestionId,
+  revisionId: QuestionRevisionId,
+})
+
+export const OralQuestionParams = Schema.Struct({ questionId: OralQuestionId })
+
+export const OralDraftParams = Schema.Struct({
+  ...OralQuestionParams.fields,
+  revisionId: OralRevisionId,
+})
 
 export const GetReferenceDocumentsParams = Schema.Struct({
   qualificationPathId: QualificationPathId,
@@ -62,14 +74,7 @@ export const RequestContentUploadPayload = Schema.Struct({
 
 export const ContentUploadParams = Schema.Struct({ assetId: ContentAssetId })
 
-export const WrittenDraftAnswer = Schema.Struct({
-  text: QuestionAnswerText,
-  isCorrect: Schema.Boolean,
-})
-
-export type WrittenDraftAnswer = typeof WrittenDraftAnswer.Type
-
-export const WrittenDraftReference = Schema.Struct({
+export const DraftReference = Schema.Struct({
   documentId: ReferenceDocumentId,
   address: Schema.NullOr(DocumentSectionAddress),
   page: Schema.NullOr(DocumentPageNumber),
@@ -81,46 +86,14 @@ export const WrittenDraftReference = Schema.Struct({
   }),
 )
 
-export type WrittenDraftReference = typeof WrittenDraftReference.Type
+export type DraftReference = typeof DraftReference.Type
 
-export const WrittenDraftContent = Schema.Struct({
-  body: QuestionBodyText,
-  answers: Schema.Array(WrittenDraftAnswer).check(
-    Schema.isMinLength(writtenAnswerCount),
-    Schema.isMaxLength(writtenAnswerCount),
-    Schema.makeFilter(hasDistinctAnswers, { message: 'The answers must differ.' }),
-    Schema.makeFilter(hasSingleCorrectAnswer, { message: 'Exactly one answer must be correct.' }),
-  ),
-  explanation: RichContent,
-  references: Schema.Array(WrittenDraftReference).check(
-    Schema.isMaxLength(maximumQuestionReferences),
-    Schema.makeFilter(hasDistinctReferences, { message: 'The references must differ.' }),
-  ),
-})
+export const draftReferences = Schema.Array(DraftReference).check(
+  Schema.isMaxLength(maximumQuestionReferences),
+  Schema.makeFilter(hasDistinctReferences, { message: 'The references must differ.' }),
+)
 
-export type WrittenDraftContent = typeof WrittenDraftContent.Type
-
-export const WrittenQuestionParams = Schema.Struct({ questionId: WrittenQuestionId })
-
-export const WrittenDraftParams = Schema.Struct({
-  questionId: WrittenQuestionId,
-  revisionId: QuestionRevisionId,
-})
-
-export const CreateWrittenQuestionPayload = Schema.Struct({
-  documentId: ReferenceDocumentId,
-  pathIds: Schema.optionalKey(Schema.Array(QualificationPathId)),
-  ...WrittenDraftContent.fields,
-})
-
-export type CreateWrittenQuestionPayload = typeof CreateWrittenQuestionPayload.Type
-
-export const SaveWrittenDraftPayload = Schema.Struct({
-  version: QuestionDraftVersion,
-  ...WrittenDraftContent.fields,
-})
-
-export type SaveWrittenDraftPayload = typeof SaveWrittenDraftPayload.Type
+export const draftPathIds = Schema.optionalKey(Schema.Array(QualificationPathId))
 
 export const ReferenceVerification = Schema.Struct({
   position: QuestionReferencePosition,
@@ -142,29 +115,29 @@ export const DraftVerification = Schema.Union([
 
 export type DraftVerification = typeof DraftVerification.Type
 
-export const VerifyWrittenDraftPayload = Schema.Struct({
+export const VerifyDraftPayload = Schema.Struct({
   version: QuestionDraftVersion,
   verification: DraftVerification,
 })
 
-export type VerifyWrittenDraftPayload = typeof VerifyWrittenDraftPayload.Type
+export type VerifyDraftPayload = typeof VerifyDraftPayload.Type
 
-export const PublishWrittenDraftPayload = Schema.Struct({
+export const PublishDraftPayload = Schema.Struct({
   version: QuestionDraftVersion,
   // CONTRACT: Null for the first publication of a question, and only then.
   changeKind: Schema.NullOr(RevisionChangeKind),
 })
 
-export type PublishWrittenDraftPayload = typeof PublishWrittenDraftPayload.Type
+export type PublishDraftPayload = typeof PublishDraftPayload.Type
 
-export const WithdrawWrittenRevisionPayload = Schema.Struct({ reason: WithdrawalReason })
+export const WithdrawRevisionPayload = Schema.Struct({ reason: WithdrawalReason })
 
-export type WithdrawWrittenRevisionPayload = typeof WithdrawWrittenRevisionPayload.Type
+export type WithdrawRevisionPayload = typeof WithdrawRevisionPayload.Type
 
-export const DiscardWrittenDraftQuery = Schema.Struct({
+export const DiscardDraftQuery = Schema.Struct({
   version: Schema.FiniteFromString.pipe(Schema.decodeTo(QuestionDraftVersion)),
 })
 
-export const SetWrittenQuestionPathsPayload = Schema.Struct({
+export const SetQuestionPathsPayload = Schema.Struct({
   pathIds: Schema.Array(QualificationPathId),
 })

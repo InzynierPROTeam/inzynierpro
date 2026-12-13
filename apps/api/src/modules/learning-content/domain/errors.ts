@@ -1,6 +1,6 @@
-import type {
-  ContentAssetId,
-  ContentUploadRejection,
+import {
+  type ContentAssetId,
+  type ContentUploadRejection,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Data } from 'effect'
 
@@ -26,13 +26,7 @@ export class ContentUploadRejected extends Data.TaggedError('ContentUploadReject
   readonly reason: ContentUploadRejection
 }> {}
 
-export class UnknownWrittenQuestion extends Data.TaggedError('UnknownWrittenQuestion') {}
-
-export class UnknownQuestionDocument extends Data.TaggedError('UnknownQuestionDocument') {}
-
 export class UnavailableQuestionPath extends Data.TaggedError('UnavailableQuestionPath') {}
-
-export class StaleWrittenDraft extends Data.TaggedError('StaleWrittenDraft') {}
 
 export class DraftVerificationMismatch extends Data.TaggedError('DraftVerificationMismatch') {}
 
@@ -41,8 +35,6 @@ export class UnlocatedQuestionReference extends Data.TaggedError('UnlocatedQuest
 export class UnavailableQuestionReference extends Data.TaggedError(
   'UnavailableQuestionReference',
 ) {}
-
-export class UnverifiedWrittenDraft extends Data.TaggedError('UnverifiedWrittenDraft') {}
 
 export class MismatchedChangeKind extends Data.TaggedError('MismatchedChangeKind') {}
 

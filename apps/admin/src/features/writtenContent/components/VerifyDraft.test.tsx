@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { contentVerifyPermission } from '@inzpro/domain/common/permission'
+import React, { act, useEffect, useState } from 'react'
+import { expect, test, vi } from 'vitest'
+import { dialog, press, type } from '~admin/features/content/test/RouteHarness'
+
+import { questionPage, revision } from '../test/QuestionRouteHarness'
+import { VerifyDraft } from './VerifyDraft'
+
+const editionId = '60000000-0000-4000-8000-000000000001'
+
+const page = questionPage()
+
+let saveDraft: VoidFunction
+
+const essentialReference = {
+  position: 1,
+  document: {
+    id: '50000000-0000-4000-8000-000000000001',
+    abbreviation: 'PB',
+    title: 'Prawo budowlane',
+  },
+  address: 'art:18/ust:1',
+  page: null,
+  kind: 'direct_basis' as const,
+  isCritical: true,
+  currentEdition: { id: editionId, label: 'Tekst jednolity' },
+  verification: null,
+}
+
+const verification = (initial: Parameters<typeof revision>[0]) => () => {
+  const [current, setCurrent] = useState(() => revision(initial))
+
+  useEffect(() => {
+    saveDraft = () => setCurrent(revision({ ...initial, version: 2 }))
+  }, [])
+
+  return (
+    <VerifyDraft
+      revision={current}
+      disabled={false}
+    />
+  )
+}
+
+const reasoning = () => dialog().querySelector('textarea')!
+
+test('a question without an essential reference is verified by expert judgement', async () => {
+  await page.render(verification({}), contentVerifyPermission)
+  await press('Zweryfikuj')
+
+  await type(reasoning(), ' Praktyka budowlana. ')
+  await press('Zweryfikuj', dialog())
+
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toEqual({
+      version: 1,
+      verification: { kind: 'expert', reasoning: 'Praktyka budowlana.' },
+    }),
+  )
+})
+
+test('an essential reference is verified against its current edition with a reasoning', async () => {
+  await page.render(verification({ references: [essentialReference] }), contentVerifyPermission)
+  await press('Zweryfikuj')
+
+  await press('Zweryfikuj', dialog())
+
+  expect(dialog().textContent).toContain('Wpisz uzasadnienie.')
+  expect(page.api).not.toHaveBeenCalled()
+
+  await type(reasoning(), 'Przepis wskazuje inwestora.')
+  await press('Zweryfikuj', dialog())
+
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toEqual({
+      version: 1,
+      verification: {
+        kind: 'sources',
+        references: [{ position: 1, editionId, reasoning: 'Przepis wskazuje inwestora.' }],
+      },
+    }),
+  )
+})
+
+test('a verification states the version that was read when the dialog opened', async () => {
+  await page.render(verification({}), contentVerifyPermission)
+  await press('Zweryfikuj')
+  await act(async () => saveDraft())
+
+  await type(reasoning(), 'Praktyka budowlana.')
+  await press('Zweryfikuj', dialog())
+
+  await vi.waitFor(async () => expect(await page.sentPayload()).toMatchObject({ version: 1 }))
+})

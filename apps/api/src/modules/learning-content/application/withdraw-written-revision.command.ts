@@ -8,8 +8,9 @@ import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/s
 import { Effect } from 'effect'
 
 import { UnwithdrawableRevision } from '../domain/errors.js'
-import { changeContent, lockWrittenQuestion } from './content-editing.service.js'
+import { changeContent } from './content-editing.service.js'
 import { LearningContentRepository } from './learning-content.repository.js'
+import { lockWrittenQuestion } from './written-editing.service.js'
 
 export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWrittenRevision')(
   (

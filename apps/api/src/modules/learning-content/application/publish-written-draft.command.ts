@@ -7,10 +7,12 @@ import {
 import { publishWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
-import { MismatchedChangeKind, UnverifiedWrittenDraft } from '../domain/errors.js'
+import { MismatchedChangeKind } from '../domain/errors.js'
+import { UnverifiedWrittenDraft } from '../domain/written-draft.errors.js'
 import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { changeContent, lockWrittenQuestion, requireOpenDraft } from './content-editing.service.js'
+import { changeContent } from './content-editing.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
+import { lockWrittenQuestion, requireOpenWrittenDraft } from './written-editing.service.js'
 
 export const publishWrittenDraft = Effect.fn('LearningContent.publishWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef, changeKind: Option.Option<RevisionChangeKind>) =>
@@ -23,7 +25,7 @@ export const publishWrittenDraft = Effect.fn('LearningContent.publishWrittenDraf
         const writtenDraftRepository = yield* WrittenDraftRepository
         const question = yield* lockWrittenQuestion(target.questionId)
 
-        yield* requireOpenDraft(question, target)
+        yield* requireOpenWrittenDraft(question, target)
 
         if (!Option.exists(question.draft, draft => draft.verified)) {
           return yield* new UnverifiedWrittenDraft()

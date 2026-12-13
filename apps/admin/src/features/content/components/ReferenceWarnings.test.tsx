@@ -7,12 +7,12 @@ import { Schema } from 'effect'
 import React, { act } from 'react'
 import { expect, test, vi } from 'vitest'
 
-import { questionPage } from '../test/QuestionRouteHarness'
+import { staffPage } from '../test/RouteHarness'
 import { ReferenceWarnings } from './ReferenceWarnings'
 
 const documentId = ReferenceDocumentId.make('50000000-0000-4000-8000-000000000001')
 
-const page = questionPage()
+const page = staffPage('content', '/content')
 
 const warnings = () =>
   [...document.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)

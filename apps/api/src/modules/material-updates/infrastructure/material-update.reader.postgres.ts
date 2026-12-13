@@ -108,7 +108,7 @@ export const MaterialUpdateReaderLive = Layer.effect(
  WHERE pq.qualification_path_id=${pathId} AND r.published_at>${from} AND r.published_at<=${until}
  UNION ALL
  SELECT r.question_id,${revisionWithdrawal},r.withdrawn_at
- FROM path_oral_questions pq JOIN oral_questions q ON q.id=pq.question_id JOIN oral_revisions r ON r.id=q.current_revision_id
+ FROM path_oral_questions pq JOIN oral_revisions r ON r.question_id=pq.question_id
  WHERE pq.qualification_path_id=${pathId} AND r.withdrawn_at>${from} AND r.withdrawn_at<=${until}`.pipe(
             Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(OralEventRow))),
           )

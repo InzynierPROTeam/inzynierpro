@@ -14,6 +14,7 @@ import { verifyWrittenDraft } from '~api/modules/learning-content/application/ve
 import { withdrawWrittenRevision } from '~api/modules/learning-content/application/withdraw-written-revision.command.js'
 import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
 import { LearningContentRepositoryLive } from '~api/modules/learning-content/infrastructure/learning-content.repository.postgres.js'
+import { ReferenceDocumentReaderLive } from '~api/modules/learning-content/infrastructure/reference-document.reader.postgres.js'
 import { WrittenDraftRepositoryLive } from '~api/modules/learning-content/infrastructure/written-draft.repository.postgres.js'
 import {
   failStaffRead,
@@ -25,13 +26,15 @@ import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.rep
 
 import {
   changeKindMismatch,
-  failWrittenDraftWrite,
-  questionDocumentNotFound,
+  failQuestionDraftWrite,
   questionImageUnknown,
-  questionPathUnavailable,
   questionReferenceDocumentUnknown,
   questionReferenceUnavailable,
   questionReferenceUnlocated,
+} from './question-drafts.errors.js'
+import {
+  questionDocumentNotFound,
+  questionPathUnavailable,
   writtenDraftConflict,
   writtenDraftNotVerified,
   writtenDraftVerificationMismatch,
@@ -56,8 +59,8 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           UnavailableQuestionPath: () => questionPathUnavailable,
           UnknownContentAsset: () => questionImageUnknown,
           UnknownReferenceDocument: () => questionReferenceDocumentUnknown,
-          LearningContentReadError: failWrittenDraftWrite,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentReadError: failQuestionDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -71,7 +74,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -94,8 +97,8 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaleWrittenDraft: () => writtenDraftConflict,
           UnknownContentAsset: () => questionImageUnknown,
           UnknownReferenceDocument: () => questionReferenceDocumentUnknown,
-          LearningContentReadError: failWrittenDraftWrite,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentReadError: failQuestionDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -119,7 +122,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           DraftVerificationMismatch: () => writtenDraftVerificationMismatch,
           UnavailableQuestionReference: () => questionReferenceUnavailable,
           UnlocatedQuestionReference: () => questionReferenceUnlocated,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -142,7 +145,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaleWrittenDraft: () => writtenDraftConflict,
           UnverifiedWrittenDraft: () => writtenDraftNotVerified,
           MismatchedChangeKind: () => changeKindMismatch,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -157,7 +160,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaffWriteError: failStaffWrite,
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           UnwithdrawableRevision: () => writtenRevisionNotWithdrawable,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -172,7 +175,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaffWriteError: failStaffWrite,
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           StaleWrittenDraft: () => writtenDraftConflict,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -189,7 +192,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
           StaffWriteError: failStaffWrite,
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           UnavailableQuestionPath: () => questionPathUnavailable,
-          LearningContentWriteError: failWrittenDraftWrite,
+          LearningContentWriteError: failQuestionDraftWrite,
           TransactionError: failTransaction,
         }),
       ),
@@ -199,6 +202,7 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
 export const WrittenDraftsRequestServices = Layer.mergeAll(
   ContentAssetReaderLive,
   LearningContentRepositoryLive,
+  ReferenceDocumentReaderLive,
   WrittenDraftRepositoryLive,
   StaffReaderLive,
   StaffRepositoryLive,

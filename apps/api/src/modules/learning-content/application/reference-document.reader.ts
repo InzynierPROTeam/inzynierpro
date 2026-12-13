@@ -1,5 +1,8 @@
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
-import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
+import type {
+  ReferenceDocumentCode,
+  ReferenceDocumentId,
+} from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
 import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
@@ -15,6 +18,9 @@ import type { LearningContentReadError } from './errors.js'
 export class ReferenceDocumentReader extends Context.Service<
   ReferenceDocumentReader,
   {
+    readonly documentsExist: (
+      documentIds: ReadonlyArray<ReferenceDocumentId>,
+    ) => Effect.Effect<boolean, LearningContentReadError>
     readonly pathDocuments: (
       pathId: QualificationPathId,
       page: CursorPageRequest,

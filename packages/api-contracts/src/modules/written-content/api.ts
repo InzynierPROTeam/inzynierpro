@@ -1,0 +1,236 @@
+import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
+import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
+import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
+import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
+import { staffWriteErrors } from '~api-contracts/modules/learning-content/api.js'
+import {
+  ChangeKindMismatch,
+  QuestionImageUnknown,
+  QuestionPathUnavailable,
+  QuestionReferenceDocumentUnknown,
+  QuestionReferenceUnavailable,
+  QuestionReferenceUnlocated,
+} from '~api-contracts/modules/learning-content/errors.js'
+import {
+  DiscardDraftQuery,
+  PublishDraftPayload,
+  SetQuestionPathsPayload,
+  VerifyDraftPayload,
+  WithdrawRevisionPayload,
+} from '~api-contracts/modules/learning-content/requests.js'
+import { DiscardedDraft } from '~api-contracts/modules/learning-content/responses.js'
+import {
+  QuestionDocumentNotFound,
+  WrittenDraftConflict,
+  WrittenDraftNotVerified,
+  WrittenDraftVerificationMismatch,
+  WrittenQuestionNotFound,
+  WrittenRevisionNotWithdrawable,
+} from '~api-contracts/modules/written-content/errors.js'
+import {
+  CreateWrittenQuestionPayload,
+  SaveWrittenDraftPayload,
+  WrittenDraftParams,
+  WrittenQuestionCatalogueQuery,
+  WrittenQuestionParams,
+} from '~api-contracts/modules/written-content/requests.js'
+import {
+  WrittenDraftRef,
+  WrittenPathChangesResponse,
+  WrittenQuestionCatalogueResponse,
+  WrittenQuestionDetails,
+  WrittenRevision,
+  WrittenRevisionsResponse,
+} from '~api-contracts/modules/written-content/responses.js'
+import { OffsetPagination } from '~api-contracts/utils/pagination.js'
+
+export const ListWrittenQuestionsEndpoint = HttpApiEndpoint.get(
+  'ListWrittenQuestions',
+  '/admin/written-questions',
+  {
+    query: WrittenQuestionCatalogueQuery,
+    success: WrittenQuestionCatalogueResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const GetWrittenQuestionEndpoint = HttpApiEndpoint.get(
+  'GetWrittenQuestion',
+  '/admin/written-questions/:questionId',
+  {
+    params: WrittenQuestionParams,
+    success: WrittenQuestionDetails,
+    error: [...catalogueReadErrors, CatalogueQuestionNotFound],
+  },
+)
+
+export const ListWrittenRevisionsEndpoint = HttpApiEndpoint.get(
+  'ListWrittenRevisions',
+  '/admin/written-questions/:questionId/revisions',
+  {
+    params: WrittenQuestionParams,
+    query: OffsetPagination,
+    success: WrittenRevisionsResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const GetWrittenRevisionEndpoint = HttpApiEndpoint.get(
+  'GetWrittenRevision',
+  '/admin/written-questions/:questionId/revisions/:revisionId',
+  {
+    params: WrittenDraftParams,
+    success: WrittenRevision,
+    error: [...catalogueReadErrors, CatalogueQuestionNotFound],
+  },
+)
+
+export const ListWrittenPathChangesEndpoint = HttpApiEndpoint.get(
+  'ListWrittenPathChanges',
+  '/admin/written-questions/:questionId/path-changes',
+  {
+    params: WrittenQuestionParams,
+    query: OffsetPagination,
+    success: WrittenPathChangesResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const ListWrittenWorkItemsEndpoint = HttpApiEndpoint.get(
+  'ListWrittenWorkItems',
+  '/admin/written-questions/:questionId/work-items',
+  {
+    params: WrittenQuestionParams,
+    query: OffsetPagination,
+    success: QuestionWorkItemsResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const WrittenCatalogueApi = HttpApiGroup.make('WrittenCatalogue')
+  .add(ListWrittenQuestionsEndpoint)
+  .add(GetWrittenQuestionEndpoint)
+  .add(ListWrittenRevisionsEndpoint)
+  .add(GetWrittenRevisionEndpoint)
+  .add(ListWrittenPathChangesEndpoint)
+  .add(ListWrittenWorkItemsEndpoint)
+  .middleware(Authentication)
+
+export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
+  'CreateWrittenQuestion',
+  '/admin/written-questions',
+  {
+    payload: CreateWrittenQuestionPayload,
+    success: WrittenDraftRef,
+    error: [
+      ...staffWriteErrors,
+      QuestionDocumentNotFound,
+      QuestionPathUnavailable,
+      QuestionImageUnknown,
+      QuestionReferenceDocumentUnknown,
+    ],
+  },
+)
+
+export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
+  'OpenWrittenDraft',
+  '/admin/written-questions/:questionId/draft',
+  {
+    params: WrittenQuestionParams,
+    success: WrittenDraftRef,
+    error: [...staffWriteErrors, WrittenQuestionNotFound],
+  },
+)
+
+export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
+  'SaveWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId',
+  {
+    params: WrittenDraftParams,
+    payload: SaveWrittenDraftPayload,
+    success: WrittenDraftRef,
+    error: [
+      ...staffWriteErrors,
+      WrittenQuestionNotFound,
+      WrittenDraftConflict,
+      QuestionImageUnknown,
+      QuestionReferenceDocumentUnknown,
+    ],
+  },
+)
+
+export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
+  'VerifyWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId/verification',
+  {
+    params: WrittenDraftParams,
+    payload: VerifyDraftPayload,
+    error: [
+      ...staffWriteErrors,
+      WrittenQuestionNotFound,
+      WrittenDraftConflict,
+      WrittenDraftVerificationMismatch,
+      QuestionReferenceUnavailable,
+      QuestionReferenceUnlocated,
+    ],
+  },
+)
+
+export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
+  'PublishWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId/publication',
+  {
+    params: WrittenDraftParams,
+    payload: PublishDraftPayload,
+    error: [
+      ...staffWriteErrors,
+      WrittenQuestionNotFound,
+      WrittenDraftConflict,
+      WrittenDraftNotVerified,
+      ChangeKindMismatch,
+    ],
+  },
+)
+
+export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
+  'WithdrawWrittenRevision',
+  '/admin/written-questions/:questionId/revisions/:revisionId/withdrawal',
+  {
+    params: WrittenDraftParams,
+    payload: WithdrawRevisionPayload,
+    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
+  },
+)
+
+export const DiscardWrittenDraftEndpoint = HttpApiEndpoint.delete(
+  'DiscardWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId',
+  {
+    params: WrittenDraftParams,
+    query: DiscardDraftQuery,
+    success: DiscardedDraft,
+    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenDraftConflict],
+  },
+)
+
+export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
+  'SetWrittenQuestionPaths',
+  '/admin/written-questions/:questionId/paths',
+  {
+    params: WrittenQuestionParams,
+    payload: SetQuestionPathsPayload,
+    error: [...staffWriteErrors, WrittenQuestionNotFound, QuestionPathUnavailable],
+  },
+)
+
+export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
+  .add(CreateWrittenQuestionEndpoint)
+  .add(OpenWrittenDraftEndpoint)
+  .add(SaveWrittenDraftEndpoint)
+  .add(VerifyWrittenDraftEndpoint)
+  .add(PublishWrittenDraftEndpoint)
+  .add(WithdrawWrittenRevisionEndpoint)
+  .add(DiscardWrittenDraftEndpoint)
+  .add(SetWrittenQuestionPathsEndpoint)
+  .middleware(Authentication)

@@ -123,6 +123,21 @@ export const ReferenceDocumentReaderLive = Layer.effect(
     )
 
     return ReferenceDocumentReader.of({
+      documentsExist: Effect.fn('ReferenceDocumentReader.documentsExist')(
+        function* (documentIds) {
+          const ids = Arr.dedupe(documentIds)
+
+          if (!Arr.isReadonlyArrayNonEmpty(ids)) {
+            return true
+          }
+
+          const rows = yield* sql`SELECT 1 FROM reference_documents WHERE id IN ${sql.in(ids)}`
+
+          return rows.length === ids.length
+        },
+        Effect.mapError(cause => new LearningContentReadError({ cause })),
+      ),
+
       pathDocuments: Effect.fn('ReferenceDocumentReader.pathDocuments')(
         function* (pathId, req) {
           return yield* documentsPage(

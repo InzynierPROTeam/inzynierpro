@@ -1,27 +1,19 @@
-import type {
-  GetDocumentPackageCandidatesEndpoint,
-  GetDocumentPdfDownloadEndpoint,
-  GetDocumentPdfEndpoint,
-  GetDocumentQuestionCountsEndpoint,
-  GetDocumentSectionsEndpoint,
-  GetReferenceDocumentEndpoint,
-  GetReferenceDocumentsEndpoint,
-  GetLinkedOralQuestionsEndpoint,
-  GetLinkedWrittenQuestionsEndpoint,
-  CreateWrittenQuestionEndpoint,
-  OpenWrittenDraftEndpoint,
-  SaveWrittenDraftEndpoint,
-  DiscardWrittenDraftEndpoint,
-  SetWrittenQuestionPathsEndpoint,
-  VerifyWrittenDraftEndpoint,
-  PublishWrittenDraftEndpoint,
-  WithdrawWrittenRevisionEndpoint,
-  RequestContentUploadEndpoint,
-  ConfirmContentUploadEndpoint,
+import {
+  type ConfirmContentUploadEndpoint,
+  type GetDocumentPackageCandidatesEndpoint,
+  type GetDocumentPdfDownloadEndpoint,
+  type GetDocumentPdfEndpoint,
+  type GetDocumentQuestionCountsEndpoint,
+  type GetDocumentSectionsEndpoint,
+  type GetLinkedOralQuestionsEndpoint,
+  type GetLinkedWrittenQuestionsEndpoint,
+  type GetReferenceDocumentEndpoint,
+  type GetReferenceDocumentsEndpoint,
+  type RequestContentUploadEndpoint,
 } from '@inzpro/api-contracts/modules/learning-content/api'
-import type { Effect } from 'effect'
+import { type Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
-import type { InferEndpointRequest } from '~api-client/lib/types.js'
+import { type InferEndpointRequest } from '~api-client/lib/types.js'
 
 export const getReferenceDocuments = (req: GetReferenceDocumentsRequest) =>
   apiAction(api => api.Sources.GetReferenceDocuments(req))
@@ -128,55 +120,6 @@ export type GetLinkedOralQuestionsRes = Effect.Success<ReturnType<typeof getLink
 
 export type GetLinkedOralQuestionsError = Effect.Error<ReturnType<typeof getLinkedOralQuestions>>
 
-export const createWrittenQuestion = (req: CreateWrittenQuestionRequest) =>
-  apiAction(api => api.WrittenDrafts.CreateWrittenQuestion(req))
-
-export type CreateWrittenQuestionRequest = InferEndpointRequest<
-  typeof CreateWrittenQuestionEndpoint
->
-
-export type CreateWrittenQuestionRes = Effect.Success<ReturnType<typeof createWrittenQuestion>>
-
-export type CreateWrittenQuestionError = Effect.Error<ReturnType<typeof createWrittenQuestion>>
-
-export const openWrittenDraft = (req: OpenWrittenDraftRequest) =>
-  apiAction(api => api.WrittenDrafts.OpenWrittenDraft(req))
-
-export type OpenWrittenDraftRequest = InferEndpointRequest<typeof OpenWrittenDraftEndpoint>
-
-export type OpenWrittenDraftRes = Effect.Success<ReturnType<typeof openWrittenDraft>>
-
-export type OpenWrittenDraftError = Effect.Error<ReturnType<typeof openWrittenDraft>>
-
-export const saveWrittenDraft = (req: SaveWrittenDraftRequest) =>
-  apiAction(api => api.WrittenDrafts.SaveWrittenDraft(req))
-
-export type SaveWrittenDraftRequest = InferEndpointRequest<typeof SaveWrittenDraftEndpoint>
-
-export type SaveWrittenDraftRes = Effect.Success<ReturnType<typeof saveWrittenDraft>>
-
-export type SaveWrittenDraftError = Effect.Error<ReturnType<typeof saveWrittenDraft>>
-
-export const discardWrittenDraft = (req: DiscardWrittenDraftRequest) =>
-  apiAction(api => api.WrittenDrafts.DiscardWrittenDraft(req))
-
-export type DiscardWrittenDraftRequest = InferEndpointRequest<typeof DiscardWrittenDraftEndpoint>
-
-export type DiscardWrittenDraftRes = Effect.Success<ReturnType<typeof discardWrittenDraft>>
-
-export type DiscardWrittenDraftError = Effect.Error<ReturnType<typeof discardWrittenDraft>>
-
-export const setWrittenQuestionPaths = (req: SetWrittenQuestionPathsRequest) =>
-  apiAction(api => api.WrittenDrafts.SetWrittenQuestionPaths(req))
-
-export type SetWrittenQuestionPathsRequest = InferEndpointRequest<
-  typeof SetWrittenQuestionPathsEndpoint
->
-
-export type SetWrittenQuestionPathsRes = Effect.Success<ReturnType<typeof setWrittenQuestionPaths>>
-
-export type SetWrittenQuestionPathsError = Effect.Error<ReturnType<typeof setWrittenQuestionPaths>>
-
 export const requestContentUpload = (req: RequestContentUploadRequest) =>
   apiAction(api => api.ContentAssets.RequestContentUpload(req))
 
@@ -194,32 +137,3 @@ export type ConfirmContentUploadRequest = InferEndpointRequest<typeof ConfirmCon
 export type ConfirmContentUploadRes = Effect.Success<ReturnType<typeof confirmContentUpload>>
 
 export type ConfirmContentUploadError = Effect.Error<ReturnType<typeof confirmContentUpload>>
-
-export const verifyWrittenDraft = (req: VerifyWrittenDraftRequest) =>
-  apiAction(api => api.WrittenDrafts.VerifyWrittenDraft(req))
-
-export type VerifyWrittenDraftRequest = InferEndpointRequest<typeof VerifyWrittenDraftEndpoint>
-
-export type VerifyWrittenDraftRes = Effect.Success<ReturnType<typeof verifyWrittenDraft>>
-
-export type VerifyWrittenDraftError = Effect.Error<ReturnType<typeof verifyWrittenDraft>>
-
-export const publishWrittenDraft = (req: PublishWrittenDraftRequest) =>
-  apiAction(api => api.WrittenDrafts.PublishWrittenDraft(req))
-
-export type PublishWrittenDraftRequest = InferEndpointRequest<typeof PublishWrittenDraftEndpoint>
-
-export type PublishWrittenDraftRes = Effect.Success<ReturnType<typeof publishWrittenDraft>>
-
-export type PublishWrittenDraftError = Effect.Error<ReturnType<typeof publishWrittenDraft>>
-
-export const withdrawWrittenRevision = (req: WithdrawWrittenRevisionRequest) =>
-  apiAction(api => api.WrittenDrafts.WithdrawWrittenRevision(req))
-
-export type WithdrawWrittenRevisionRequest = InferEndpointRequest<
-  typeof WithdrawWrittenRevisionEndpoint
->
-
-export type WithdrawWrittenRevisionRes = Effect.Success<ReturnType<typeof withdrawWrittenRevision>>
-
-export type WithdrawWrittenRevisionError = Effect.Error<ReturnType<typeof withdrawWrittenRevision>>

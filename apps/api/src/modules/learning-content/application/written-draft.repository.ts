@@ -12,9 +12,11 @@ import type {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
-  EditableWrittenQuestion,
   EssentialReference,
   ReferenceVerification,
+} from '~api/modules/learning-content/domain/question-draft.model.js'
+import type {
+  EditableWrittenQuestion,
   WrittenDraftContent,
   WrittenDraftRef,
 } from '~api/modules/learning-content/domain/written-draft.model.js'
@@ -32,9 +34,6 @@ export class WrittenDraftRepository extends Context.Service<
     readonly lockQuestion: (
       questionId: WrittenQuestionId,
     ) => Effect.Effect<Option.Option<EditableWrittenQuestion>, LearningContentWriteError>
-    readonly documentsExist: (
-      documentIds: ReadonlyArray<ReferenceDocumentId>,
-    ) => Effect.Effect<boolean, LearningContentWriteError>
     readonly pathIdsWithDocument: (
       documentId: ReferenceDocumentId,
     ) => Effect.Effect<ReadonlyArray<QualificationPathId>, LearningContentWriteError>

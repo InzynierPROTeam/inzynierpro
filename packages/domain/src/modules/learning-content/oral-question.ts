@@ -14,3 +14,19 @@ export const OralCategoryPosition = Schema.Int.check(Schema.isGreaterThan(0)).pi
 )
 
 export type OralCategoryPosition = typeof OralCategoryPosition.Type
+
+export const OralRegionalLinkId = Uuid.pipe(Schema.brand('OralRegionalLinkId'))
+
+export type OralRegionalLinkId = typeof OralRegionalLinkId.Type
+
+export const oralStructureChangeKinds = [
+  'path_added',
+  'path_removed',
+  'chamber_added',
+  'chamber_removed',
+  'reordered',
+] as const
+
+export const OralStructureChangeKind = Schema.Literals(oralStructureChangeKinds)
+
+export type OralStructureChangeKind = typeof OralStructureChangeKind.Type

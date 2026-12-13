@@ -204,6 +204,20 @@ describe('quiz offer', () => {
     expect((await learner.startQuiz(session.id, ['single_choice'])).status).toBe(409)
   })
 
+  test('stops offering a new quiz for an answer that now needs re-approval', async () => {
+    const learner = await learnerWithQuestions(1)
+    const question = learner.question(0)
+    await addFixtureKnowledgeCheck(question.id, question.revisionId, 'true_false', trueFalse)
+    const session = await learner.finishedSession()
+
+    expect(await learner.quizState(session.id)).toMatchObject({ availableFormats: ['true_false'] })
+
+    await publishFixtureOralRevision(question.id)
+
+    expect(await learner.quizState(session.id)).toEqual({ quiz: null, availableFormats: [] })
+    expect((await learner.startQuiz(session.id)).status).toBe(409)
+  })
+
   test('keeps a cosmetic oral revision compatible with its checks', async () => {
     const learner = await learnerWithQuestions(1)
     const question = learner.question(0)

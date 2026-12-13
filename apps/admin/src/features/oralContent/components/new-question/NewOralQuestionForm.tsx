@@ -1,0 +1,157 @@
+import type { CreateOralQuestionError } from '@inzpro/api-client/modules/oral-content'
+import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { Button } from '@inzpro/ui/components/button'
+import { FieldGroup } from '@inzpro/ui/components/field'
+import { toast } from '@inzpro/ui/components/toast'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { useNavigate } from '@tanstack/react-router'
+import { Match, Schema } from 'effect'
+import { LoaderCircle } from 'lucide-react'
+import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { m } from '~admin/paraglide/messages.js'
+
+import { useCreateOralQuestion } from '../../hooks/useCreateOralQuestion'
+import { emptyOralQuestion, toOralDraftContent } from '../../utils/draft'
+import { newOralQuestionForm } from '../../validation'
+import { RichContentField } from '../RichContentField'
+import { CategoryField } from './CategoryField'
+import { CategoryPaths } from './CategoryPaths'
+
+export const NewOralQuestionForm = () => {
+  const navigate = useNavigate()
+
+  const mutation = useCreateOralQuestion(
+    questionId =>
+      void navigate({
+        to: '/content/oral-questions/$questionId',
+        params: { questionId },
+        replace: true,
+      }),
+  )
+
+  const form = useForm({
+    defaultValues: emptyOralQuestion(),
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newOralQuestionForm())) },
+    onSubmit: ({ value }) => {
+      const payload = {
+        categoryId: OralQuestionCategoryId.make(value.categoryId),
+        ...(value.pathIds && { pathIds: value.pathIds }),
+        ...toOralDraftContent(value),
+      }
+
+      void toast.promise(mutation.mutateAsync({ payload }), {
+        loading: { title: m['content.creating']() },
+        success: { title: m['content.created']() },
+        error: (error: CreateOralQuestionError) => ({
+          title: Match.value(error).pipe(
+            Match.tag('OralCategoryNotFound', () => m['oralContent.categoryRequired']()),
+            Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
+            Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
+            Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
+            Match.orElse(() => m['content.createFailed']()),
+          ),
+        }),
+      })
+    },
+  })
+
+  const resetPaths = () => form.setFieldValue('pathIds', undefined)
+
+  const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    void form.handleSubmit()
+  }
+
+  return (
+    <form
+      className="flex w-full max-w-3xl min-w-0 flex-col gap-5"
+      onSubmit={submitForm}
+      noValidate
+    >
+      <FieldGroup>
+        <form.Field
+          name="categoryId"
+          listeners={{ onChange: resetPaths }}
+        >
+          {field => (
+            <CategoryField
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Subscribe selector={state => state.values.categoryId}>
+          {categoryId =>
+            Schema.is(OralQuestionCategoryId)(categoryId) && (
+              <form.Field name="pathIds">
+                {field => (
+                  <CategoryPaths
+                    categoryId={categoryId}
+                    value={field.state.value}
+                    disabled={mutation.isPending}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            )
+          }
+        </form.Subscribe>
+        <form.Field name="body">
+          {field => (
+            <RichContentField
+              label={m['content.body']()}
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Field name="answer">
+          {field => (
+            <RichContentField
+              label={m['oralContent.answer']()}
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Field
+          name="references"
+          mode="array"
+        >
+          {field => (
+            <ReferenceFields
+              references={field.state.value}
+              defaultDocumentId=""
+              disabled={mutation.isPending}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              onChange={field.replaceValue}
+              onMove={field.moveValue}
+              onRemove={field.removeValue}
+              onAdd={field.pushValue}
+            />
+          )}
+        </form.Field>
+      </FieldGroup>
+      <Button
+        type="submit"
+        className="self-start"
+        disabled={mutation.isPending}
+      >
+        {mutation.isPending && <LoaderCircle className="animate-spin" />}
+        {m['content.createDraft']()}
+      </Button>
+    </form>
+  )
+}

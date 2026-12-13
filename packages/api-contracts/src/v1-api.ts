@@ -4,15 +4,12 @@ import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/ap
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
-import {
-  ContentAssetsApi,
-  SourcesApi,
-  WrittenDraftsApi,
-} from '~api-contracts/modules/learning-content/api.js'
+import { ContentAssetsApi, SourcesApi } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
 import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
+import { OralCatalogueApi, OralDraftsApi } from '~api-contracts/modules/oral-content/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
@@ -24,6 +21,10 @@ import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
 import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
 import { WorkItemsApi } from '~api-contracts/modules/work-items/api.js'
+import {
+  WrittenCatalogueApi,
+  WrittenDraftsApi,
+} from '~api-contracts/modules/written-content/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
 export class V1Api extends HttpApi.make('v1')
@@ -42,8 +43,11 @@ export class V1Api extends HttpApi.make('v1')
   .add(PathResetApi)
   .add(SourcesApi)
   .add(ContentAssetsApi)
-  .add(WrittenDraftsApi)
   .add(ContentCatalogueApi)
+  .add(WrittenCatalogueApi)
+  .add(WrittenDraftsApi)
+  .add(OralCatalogueApi)
+  .add(OralDraftsApi)
   .add(QualificationProcessApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)

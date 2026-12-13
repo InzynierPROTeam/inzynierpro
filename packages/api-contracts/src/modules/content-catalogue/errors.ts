@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { errorFields, NotFoundAnnotations } from '~api-contracts/utils/api-error.js'
+import { NotFoundAnnotations, errorFields } from '~api-contracts/utils/api-error.js'
 
 export class CatalogueQuestionNotFound extends Schema.TaggedError<
   CatalogueQuestionNotFound,

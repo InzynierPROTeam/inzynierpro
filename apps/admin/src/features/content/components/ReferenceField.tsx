@@ -16,6 +16,7 @@ import {
 } from '@inzpro/ui/components/select'
 import { Schema } from 'effect'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import { useId } from 'react'
 import {
   ChoiceCombobox,
   ChoiceComboboxContent,
@@ -23,13 +24,14 @@ import {
 } from '~admin/components/ChoiceCombobox'
 import { m } from '~admin/paraglide/messages.js'
 
-import type { DraftForm } from '../hooks/useDraftForm'
 import { referenceKindNames } from '../utils/labels'
+import type { DraftReferenceValue } from '../validation'
 import { DocumentChoices, DocumentLabel } from './DocumentChoices'
 import { ReferenceLocator } from './ReferenceLocator'
 
 type ReferenceFieldProps = {
-  form: DraftForm
+  reference: DraftReferenceValue
+  onChange: (value: DraftReferenceValue) => void
   index: number
   count: number
   disabled: boolean
@@ -38,7 +40,8 @@ type ReferenceFieldProps = {
 }
 
 export const ReferenceField: React.FC<ReferenceFieldProps> = ({
-  form,
+  reference,
+  onChange,
   index,
   count,
   disabled,
@@ -46,6 +49,8 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
   onRemove,
 }) => {
   const number = index + 1
+  const fieldId = useId()
+  const hasDocument = Schema.is(ReferenceDocumentId)(reference.documentId)
 
   return (
     <div
@@ -88,94 +93,73 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
           <Trash2 />
         </Button>
       </div>
-      <form.Field name={`references[${index}].documentId`}>
-        {field => {
-          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-
-          const changeDocument = (documentId: string) => {
-            field.handleChange(documentId)
-            form.setFieldValue(`references[${index}].address`, '')
-            form.setFieldValue(`references[${index}].page`, '')
+      <Field data-invalid={!hasDocument}>
+        <FieldLabel htmlFor={`${fieldId}-document`}>{m['content.document']()}</FieldLabel>
+        <ChoiceCombobox
+          value={reference.documentId}
+          onValueChange={documentId =>
+            onChange({ ...reference, documentId, address: '', page: '' })
           }
-
-          return (
-            <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>{m['content.document']()}</FieldLabel>
-              <ChoiceCombobox
-                value={field.state.value}
-                onValueChange={changeDocument}
-                disabled={disabled}
-              >
-                <ChoiceComboboxTrigger
-                  id={field.name}
-                  className="w-full"
-                  aria-invalid={isInvalid}
-                >
-                  {Schema.is(ReferenceDocumentId)(field.state.value) ? (
-                    <DocumentLabel documentId={field.state.value} />
-                  ) : (
-                    <span className="text-muted-foreground truncate">
-                      {m['content.chooseDocument']()}
-                    </span>
-                  )}
-                </ChoiceComboboxTrigger>
-                <ChoiceComboboxContent searchLabel={m['common.searchDocument']()}>
-                  <DocumentChoices />
-                </ChoiceComboboxContent>
-              </ChoiceCombobox>
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </Field>
-          )
-        }}
-      </form.Field>
+          disabled={disabled}
+        >
+          <ChoiceComboboxTrigger
+            id={`${fieldId}-document`}
+            className="w-full"
+          >
+            {Schema.is(ReferenceDocumentId)(reference.documentId) ? (
+              <DocumentLabel documentId={reference.documentId} />
+            ) : (
+              <span className="text-muted-foreground truncate">
+                {m['content.chooseDocument']()}
+              </span>
+            )}
+          </ChoiceComboboxTrigger>
+          <ChoiceComboboxContent searchLabel={m['common.searchDocument']()}>
+            <DocumentChoices />
+          </ChoiceComboboxContent>
+        </ChoiceCombobox>
+        {!hasDocument && <FieldError>{m['content.documentRequired']()}</FieldError>}
+      </Field>
       <ReferenceLocator
-        form={form}
-        index={index}
+        reference={reference}
+        onChange={onChange}
         disabled={disabled}
       />
-      <form.Field name={`references[${index}].kind`}>
-        {field => (
-          <Field>
-            <FieldLabel htmlFor={field.name}>{m['content.referenceKind']()}</FieldLabel>
-            <Select
-              value={field.state.value}
-              onValueChange={value =>
-                Schema.is(QuestionReferenceKind)(value) && field.handleChange(value)
-              }
-              disabled={disabled}
-            >
-              <SelectTrigger
-                id={field.name}
-                className="w-full"
+      <Field>
+        <FieldLabel htmlFor={`${fieldId}-kind`}>{m['content.referenceKind']()}</FieldLabel>
+        <Select
+          value={reference.kind}
+          onValueChange={kind =>
+            Schema.is(QuestionReferenceKind)(kind) && onChange({ ...reference, kind })
+          }
+          disabled={disabled}
+        >
+          <SelectTrigger
+            id={`${fieldId}-kind`}
+            className="w-full"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {questionReferenceKindValues.map(kind => (
+              <SelectItem
+                key={kind}
+                value={kind}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {questionReferenceKindValues.map(kind => (
-                  <SelectItem
-                    key={kind}
-                    value={kind}
-                  >
-                    {referenceKindNames[kind]()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
-      </form.Field>
-      <form.Field name={`references[${index}].isCritical`}>
-        {field => (
-          <Label>
-            <Checkbox
-              checked={field.state.value}
-              onCheckedChange={field.handleChange}
-              disabled={disabled}
-            />
-            {m['content.essential']()}
-          </Label>
-        )}
-      </form.Field>
+                {referenceKindNames[kind]()}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      <Label>
+        <Checkbox
+          checked={reference.isCritical}
+          onCheckedChange={isCritical => onChange({ ...reference, isCritical })}
+          disabled={disabled}
+        />
+        {m['content.essential']()}
+      </Label>
     </div>
   )
 }

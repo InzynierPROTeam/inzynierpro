@@ -1,65 +1,30 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   DocumentEditionId,
-  DocumentPageNumber,
   DocumentPageCount,
+  DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
-import {
-  LearnerAnswerCount,
-  QuestionPathCount,
-  QuestionDraftState,
-  QuestionDraftVersion,
-  QuestionOrigin,
-  QuestionPathChange,
-  QuestionPathChangeId,
-  QuestionState,
-} from '@inzpro/domain/modules/learning-content/question-draft'
+import { QuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   QuestionReferenceKind,
   QuestionReferencePosition,
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import {
-  QuestionRevisionId,
-  WrittenQuestionId,
-} from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import {
-  WorkItemCount,
   WorkItemId,
   WorkKind,
   WorkPriority,
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
-import {
-  DocumentSection,
-  ResolvedRichContent,
-} from '~api-contracts/modules/learning-content/responses.js'
+import { DocumentSection } from '~api-contracts/modules/learning-content/responses.js'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
-
-export const WrittenQuestionSummary = Schema.Struct({
-  questionId: WrittenQuestionId,
-  documentAbbreviation: Schema.NonEmptyString,
-  body: Schema.NonEmptyString,
-  state: QuestionState,
-  draftState: QuestionDraftState,
-  pathCount: QuestionPathCount,
-  openWorkItemCount: WorkItemCount,
-  updatedAt: UtcIsoDateTime,
-})
-
-export type WrittenQuestionSummary = typeof WrittenQuestionSummary.Type
-
-export const WrittenQuestionCatalogueResponse = OffsetPaginatedResponse(WrittenQuestionSummary)
-
-export type WrittenQuestionCatalogueResponse = typeof WrittenQuestionCatalogueResponse.Type
 
 export const ContentPath = Schema.Struct({
   id: QualificationPathId,
@@ -119,30 +84,7 @@ export const QuestionPathAssignment = Schema.Struct({
 
 export type QuestionPathAssignment = typeof QuestionPathAssignment.Type
 
-export const CatalogueDraft = Schema.Struct({
-  revisionId: QuestionRevisionId,
-  version: QuestionDraftVersion,
-})
-
-export type CatalogueDraft = typeof CatalogueDraft.Type
-
-export const WrittenQuestionDetails = Schema.Struct({
-  questionId: WrittenQuestionId,
-  document: Schema.Struct({
-    id: ReferenceDocumentId,
-    abbreviation: Schema.NonEmptyString,
-    title: Schema.NonEmptyString,
-  }),
-  state: QuestionState,
-  publishedRevisionId: Schema.NullOr(QuestionRevisionId),
-  draft: Schema.NullOr(CatalogueDraft),
-  paths: Schema.Array(QuestionPathAssignment),
-})
-
-export type WrittenQuestionDetails = typeof WrittenQuestionDetails.Type
-
-const revisionSummaryFields = {
-  revisionId: QuestionRevisionId,
+export const revisionSummaryFields = {
   changeKind: Schema.NullOr(RecordedChangeKind),
   origin: QuestionOrigin,
   authorName: Schema.NullOr(Schema.String),
@@ -152,24 +94,7 @@ const revisionSummaryFields = {
   isCurrent: Schema.Boolean,
 }
 
-export const WrittenRevisionSummary = Schema.Struct(revisionSummaryFields)
-
-export type WrittenRevisionSummary = typeof WrittenRevisionSummary.Type
-
-export const WrittenRevisionsResponse = OffsetPaginatedResponse(WrittenRevisionSummary)
-
-export type WrittenRevisionsResponse = typeof WrittenRevisionsResponse.Type
-
-export const WrittenRevisionAnswer = Schema.Struct({
-  id: QuestionAnswerId,
-  text: Schema.NonEmptyString,
-  isCorrect: Schema.Boolean,
-  selectionCount: LearnerAnswerCount,
-})
-
-export type WrittenRevisionAnswer = typeof WrittenRevisionAnswer.Type
-
-export const WrittenRevisionReference = Schema.Struct({
+export const RevisionReference = Schema.Struct({
   position: QuestionReferencePosition,
   document: Schema.Struct({
     id: ReferenceDocumentId,
@@ -193,45 +118,16 @@ export const WrittenRevisionReference = Schema.Struct({
   ),
 })
 
-export type WrittenRevisionReference = typeof WrittenRevisionReference.Type
+export type RevisionReference = typeof RevisionReference.Type
 
-export const WrittenRevisionVerification = Schema.Struct({
+export const RevisionVerification = Schema.Struct({
   verifiedAt: UtcIsoDateTime,
   verifierName: Schema.NullOr(Schema.String),
   // CONTRACT: Set only for expert judgement; otherwise each essential reference carries its reasoning.
   expertReasoning: Schema.NullOr(Schema.NonEmptyString),
 })
 
-export type WrittenRevisionVerification = typeof WrittenRevisionVerification.Type
-
-export const WrittenRevision = Schema.Struct({
-  ...revisionSummaryFields,
-  version: QuestionDraftVersion,
-  body: Schema.NonEmptyString,
-  answers: Schema.Array(WrittenRevisionAnswer),
-  explanation: ResolvedRichContent,
-  withdrawalReason: Schema.NullOr(Schema.String),
-  references: Schema.Array(WrittenRevisionReference),
-  verification: Schema.NullOr(WrittenRevisionVerification),
-  answerCount: LearnerAnswerCount,
-  correctCount: LearnerAnswerCount,
-})
-
-export type WrittenRevision = typeof WrittenRevision.Type
-
-export const QuestionPathChangeEntry = Schema.Struct({
-  id: QuestionPathChangeId,
-  pathName: Schema.NonEmptyString,
-  change: QuestionPathChange,
-  actorName: Schema.NullOr(Schema.String),
-  changedAt: UtcIsoDateTime,
-})
-
-export type QuestionPathChangeEntry = typeof QuestionPathChangeEntry.Type
-
-export const QuestionPathChangesResponse = OffsetPaginatedResponse(QuestionPathChangeEntry)
-
-export type QuestionPathChangesResponse = typeof QuestionPathChangesResponse.Type
+export type RevisionVerification = typeof RevisionVerification.Type
 
 export const QuestionWorkItem = Schema.Struct({
   id: WorkItemId,
