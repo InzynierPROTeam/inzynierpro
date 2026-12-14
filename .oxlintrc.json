@@ -64,6 +64,13 @@
     "conventions/no-module-defects": "error",
     "conventions/no-spread-route-hooks": "error",
     "conventions/no-try-catch": "error",
+    "conventions/no-uuid-v4": "error",
+    "conventions/typed-sql": "error",
+    "conventions/paginated-queries": "error",
+    "conventions/error-mappers": "error",
+    "conventions/persistence-adapters": "error",
+    "conventions/statement-writes": "error",
+    "conventions/typed-effect-fn-parameters": "error",
     "conventions/queries-wrap-actions": "error",
     "conventions/paginated-response": "error",
     "conventions/inline-contract-values": "error",
@@ -308,6 +315,10 @@
     {
       "files": ["packages/tools/**/*.ts"],
       "rules": { "conventions/no-magic-strings": "off" }
+    },
+    {
+      "files": ["packages/tools/src/oxlint/**/*.test.ts"],
+      "rules": { "conventions/no-uuid-v4": "off" }
     },
     {
       "files": ["apps/*/src/routeTree.gen.ts"],

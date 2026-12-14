@@ -211,7 +211,7 @@ const expectedRole = (filename: string) => {
 
     const folders =
       app === 'api'
-        ? ['lib', 'middleware', 'migrations', 'modules', 'seed', 'test', 'worker']
+        ? ['database', 'lib', 'middleware', 'migrations', 'modules', 'seed', 'test', 'worker']
         : frontendFolderRoles
 
     const roots =

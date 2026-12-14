@@ -20,8 +20,17 @@ tester.run('conventions/flat-sql-selects', flatSqlSelectsRule, {
       filename: '/repo/apps/api/src/migrations/0005_written_content.ts',
       code: 'const migrate = sql`UPDATE revisions SET body=to_jsonb(body_text)`',
     },
+    {
+      filename: adapter,
+      code: 'const column = Table.expression(Schema.String)`lower(${users.email})`',
+    },
   ],
   invalid: [
+    {
+      filename: adapter,
+      code: 'const column = Table.expression(Schema.Unknown)`to_jsonb(${users.email})`',
+      errors: [error],
+    },
     {
       filename: adapter,
       code: "const rows = sql`SELECT json_build_object('id', s.id) FROM sessions s`",

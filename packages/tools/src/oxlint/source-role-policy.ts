@@ -46,9 +46,9 @@ export const apiLayerRoles = {
   },
   infrastructure: {
     pattern:
-      /^[a-z0-9-]+\.(?:reader|repository|service|client)\.(?:postgres|http|redis|file|auth|s3)\.ts$/,
+      /^[a-z0-9-]+\.(?:(?:reader|repository|service|client)\.(?:postgres|http|redis|file|auth|s3)|statements\.postgres)\.ts$/,
     description:
-      '<concept>.<reader|repository|service|client>.<postgres|http|redis|file|auth|s3>.ts',
+      '<concept>.<reader|repository|service|client>.<postgres|http|redis|file|auth|s3>.ts and <concept>.statements.postgres.ts',
   },
   http: {
     pattern: /^(?:[a-z0-9-]+\.)?(?:handlers|mappers|errors)\.ts$/,

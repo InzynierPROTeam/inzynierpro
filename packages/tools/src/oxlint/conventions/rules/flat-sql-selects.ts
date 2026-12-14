@@ -1,6 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 
 import { normalizedPath } from './path.ts'
+import { isSqlTag } from './sql-tag.ts'
 
 const adapterFile =
   /\/apps\/api\/src\/(?:modules\/[^/]+\/infrastructure\/.*\.postgres|lib\/transaction)\.ts$/
@@ -28,7 +29,7 @@ export const flatSqlSelectsRule = defineRule({
 
     return {
       TaggedTemplateExpression(node) {
-        if (node.tag.type !== 'Identifier' || node.tag.name !== 'sql') {
+        if (!isSqlTag(node.tag)) {
           return
         }
 

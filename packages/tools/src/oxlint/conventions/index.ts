@@ -10,6 +10,7 @@ import { directoryNamesRule } from './rules/directory-names.ts'
 import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
 import { englishIdentifiersRule } from './rules/english-identifiers.ts'
+import { errorMappersRule } from './rules/error-mappers.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
 import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
@@ -30,8 +31,11 @@ import { noMagicStringsRule } from './rules/no-magic-strings.ts'
 import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
+import { noUuidV4Rule } from './rules/no-uuid-v4.ts'
 import { pageSectionsRule } from './rules/page-sections.ts'
+import { paginatedQueriesRule } from './rules/paginated-queries.ts'
 import { paginatedResponseRule } from './rules/paginated-response.ts'
+import { persistenceAdaptersRule } from './rules/persistence-adapters.ts'
 import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
@@ -42,8 +46,11 @@ import { requestSchemasRule } from './rules/request-schemas.ts'
 import { routeHeadRule } from './rules/route-head.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
+import { statementWritesRule } from './rules/statement-writes.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
 import { translatedTextRule } from './rules/translated-text.ts'
+import { typedEffectFnParametersRule } from './rules/typed-effect-fn-parameters.ts'
+import { typedSqlRule } from './rules/typed-sql.ts'
 
 const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
@@ -73,6 +80,13 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-module-defects': noModuleDefectsRule,
     'no-spread-route-hooks': noSpreadRouteHooksRule,
     'no-try-catch': noTryCatchRule,
+    'no-uuid-v4': noUuidV4Rule,
+    'typed-sql': typedSqlRule,
+    'paginated-queries': paginatedQueriesRule,
+    'error-mappers': errorMappersRule,
+    'persistence-adapters': persistenceAdaptersRule,
+    'statement-writes': statementWritesRule,
+    'typed-effect-fn-parameters': typedEffectFnParametersRule,
     'queries-wrap-actions': queriesWrapActionsRule,
     'request-schemas': requestSchemasRule,
     'traced-backend-operations': tracedBackendOperationsRule,

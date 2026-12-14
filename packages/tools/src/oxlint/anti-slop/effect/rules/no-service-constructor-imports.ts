@@ -3,6 +3,7 @@ import type { ESTree } from '@oxlint/plugins'
 
 const SERVICE_CONSTRUCTOR_NAME = /^make[A-Z]/u
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/u
+const SQL_STATEMENTS_MODULE = /\.statements\.postgres\.[cm]?[jt]s$/u
 
 function isProjectLocalImport(source: string): boolean {
   return source.startsWith('./') || source.startsWith('../')
@@ -33,7 +34,11 @@ export const noServiceConstructorImportsRule = defineRule({
 
     return {
       ImportDeclaration(node) {
-        if (isTestFile || !isProjectLocalImport(node.source.value)) {
+        if (
+          isTestFile ||
+          !isProjectLocalImport(node.source.value) ||
+          SQL_STATEMENTS_MODULE.test(node.source.value)
+        ) {
           return
         }
 
