@@ -55,6 +55,7 @@
     "conventions/domain-identifiers": "error",
     "conventions/directory-names": "error",
     "conventions/domain-vocabulary": "error",
+    "conventions/effect-layers": "error",
     "conventions/module-layers": "error",
     "conventions/file-roles": "error",
     "conventions/date-boundaries": "error",

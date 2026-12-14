@@ -9,6 +9,7 @@ const accepted = [
   'apps/api/src/database/table.ts',
   'apps/api/src/database/tables/submissions.ts',
   'apps/api/src/lib/transaction.ts',
+  'apps/api/src/layers.ts',
   'apps/platform/src/lib/env.server.ts',
   'apps/platform/src/features/editor/lib/editor.client.ts',
   'apps/platform/src/types/environment.d.ts',

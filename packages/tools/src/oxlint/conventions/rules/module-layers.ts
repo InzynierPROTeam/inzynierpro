@@ -108,6 +108,8 @@ export const moduleLayersRule = defineRule({
         '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are a StorageFailure from ~api/lib/storage-failure.js.',
       repository:
         'http/ calls commands and queries. A repository is read and written by the application.',
+      foreignRepository:
+        'A repository is private to {{target}}. Call a command or an application service of that module.',
       transport: '{{layer}}/ must not use HTTP. Transport belongs in http/.',
       module:
         '{{module}} must not depend on {{target}}. Module dependencies follow apiModuleDependencies in packages/tools/src/oxlint/architecture-policy.ts and must stay acyclic.',
@@ -130,6 +132,29 @@ export const moduleLayersRule = defineRule({
       return {
         Program(node) {
           context.report({ node, messageId: 'undeclared', data: { module: ownModule } })
+        },
+      }
+    }
+
+    if (match[2] === 'layers.ts') {
+      return {
+        ImportDeclaration(node) {
+          const path = node.source.value
+          const [binding] = node.specifiers
+
+          const local =
+            (binding?.type === 'ImportSpecifier' &&
+              /^\.\/application\/[^.]+\.(?:service|queue)\.js$/.test(path)) ||
+            (binding?.type === 'ImportNamespaceSpecifier' &&
+              /^\.\/infrastructure\/[^.]+\.(?:port|reader|repository)\.\w+\.js$/.test(path))
+
+          if (path !== 'effect' && (!local || node.specifiers.length !== 1)) {
+            context.report({
+              node,
+              messageId: 'inward',
+              data: { layer: 'layers.ts', target: node.source.value },
+            })
+          }
         },
       }
     }
@@ -161,6 +186,12 @@ export const moduleLayersRule = defineRule({
           messageId: 'module',
           data: { module: ownModule, target: target.module },
         })
+
+        return
+      }
+
+      if (target?.kind === 'layer' && target.module !== ownModule && repositoryPort.test(source)) {
+        context.report({ node, messageId: 'foreignRepository', data: { target: target.module } })
 
         return
       }

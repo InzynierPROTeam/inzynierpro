@@ -216,7 +216,7 @@ const expectedRole = (filename: string) => {
 
     const roots =
       app === 'api'
-        ? ['api.ts', 'http.ts', 'main.ts']
+        ? ['api.ts', 'http.ts', 'main.ts', 'layers.ts']
         : ['router.tsx', 'routeTree.gen.ts', 'vite-env.d.ts']
 
     if (parts.length === 1 ? !roots.includes(sourceName(relative)) : !folders.includes(folder)) {

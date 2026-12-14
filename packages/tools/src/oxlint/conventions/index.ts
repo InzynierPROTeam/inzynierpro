@@ -9,6 +9,7 @@ import { dateBoundariesRule } from './rules/date-boundaries.ts'
 import { directoryNamesRule } from './rules/directory-names.ts'
 import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
+import { effectLayersRule } from './rules/effect-layers.ts'
 import { englishIdentifiersRule } from './rules/english-identifiers.ts'
 import { errorMappersRule } from './rules/error-mappers.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
@@ -71,6 +72,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'domain-identifiers': domainIdentifiersRule,
     'directory-names': directoryNamesRule,
     'domain-vocabulary': domainVocabularyRule,
+    'effect-layers': effectLayersRule,
     'module-layers': moduleLayersRule,
     'file-roles': fileRolesRule,
     'date-boundaries': dateBoundariesRule,

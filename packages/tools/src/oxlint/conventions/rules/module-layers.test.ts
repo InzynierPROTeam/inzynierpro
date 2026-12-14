@@ -7,6 +7,15 @@ const file = (name: string) => `/repo/apps/api/src/modules/preparation/${name}`
 
 tester.run('conventions/module-layers', moduleLayersRule, {
   valid: [
+    {
+      filename: file('layers.ts'),
+      code: "import { Access } from './application/access.service.js'",
+    },
+    { filename: file('application/access.port.ts'), code: '' },
+    { filename: file('application/access.queue.ts'), code: '' },
+    { filename: file('application/access.transaction.ts'), code: '' },
+    { filename: file('application/access.projection.ts'), code: '' },
+
     { filename: file('domain/nested/goal.model.ts'), code: '' },
     { filename: file('domain/goal-changed.event.ts'), code: '' },
     { filename: file('application/reminders/send.job.ts'), code: '' },
@@ -17,7 +26,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     { filename: file('infrastructure/cache/goal.reader.redis.ts'), code: '' },
     { filename: file('infrastructure/profile.repository.auth.ts'), code: '' },
-    { filename: file('infrastructure/file-storage.service.s3.ts'), code: '' },
+    { filename: file('infrastructure/file-storage.port.s3.ts'), code: '' },
     { filename: file('infrastructure/goal.statements.postgres.ts'), code: '' },
     { filename: file('http/goal/goal.mappers.ts'), code: '' },
     { filename: file('http/goal/goal.errors.ts'), code: '' },
@@ -42,7 +51,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('http/handlers.ts'),
-      code: "import type { PreparationRepository } from '../application/preparation.repository.js'; import { PreparationRepositoryLive } from '../infrastructure/preparation.repository.postgres.js'",
+      code: "import type { PreparationRepository } from '../application/preparation.repository.js'",
     },
     {
       filename: file('application/preparation.reader.ts'),
@@ -88,6 +97,32 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
   ],
   invalid: [
+    {
+      filename: file('layers.ts'),
+      code: "import { layer } from './infrastructure/access.repository.postgres.js'",
+      errors: [{ messageId: 'inward' }],
+    },
+    {
+      filename: file('layers.ts'),
+      code: "import { Access } from '~api/modules/staff/application/access.service.js'",
+      errors: [{ messageId: 'inward' }],
+    },
+
+    {
+      filename: file('application/change-goal.command.ts'),
+      code: "import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+    },
+    {
+      filename: file('infrastructure/preparation.reader.postgres.ts'),
+      code: "import type { ExamCalendarRepository } from '../../exam-calendar/application/exam-calendar.repository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+    },
+    {
+      filename: file('http/handlers.ts'),
+      code: "import type { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+    },
     {
       filename: file('infrastructure/goal.statements.redis.ts'),
       code: '',
