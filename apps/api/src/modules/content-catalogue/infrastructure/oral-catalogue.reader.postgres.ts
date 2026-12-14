@@ -48,6 +48,9 @@ export const OralCatalogueReaderLive = Layer.effect(
       revisionReferences,
       workItems,
       questionStateConditions,
+      onOralPathConditions,
+      knowledgeCheckReapprovalSource,
+      knowledgeCheckNeedsReapproval,
     } = catalogueFragments(sql)
 
     const revisionSource = sql`oral_revisions r
@@ -77,11 +80,7 @@ export const OralCatalogueReaderLive = Layer.effect(
         sql`true`,
         ...questionStateConditions(filter),
         ...(filter.categoryId ? [sql`category_id=${filter.categoryId}`] : []),
-        ...(filter.pathId
-          ? [
-              sql`EXISTS(SELECT 1 FROM path_oral_questions pq WHERE pq.question_id=catalogue.question_id AND pq.qualification_path_id=${filter.pathId})`,
-            ]
-          : []),
+        ...onOralPathConditions(filter.pathId),
         ...(search
           ? [sql`(strpos(lower(body),lower(${search}))>0 OR question_id::text=lower(${search}))`]
           : []),
@@ -131,10 +130,8 @@ export const OralCatalogueReaderLive = Layer.effect(
           yield* sql`SELECT c.id AS category_id,c.name AS category_name,q.category_position AS position,${state} AS state,
  CASE WHEN current.published_at IS NOT NULL THEN current.id END AS published_revision_id,
  draft.id AS draft_revision_id,draft.draft_version,
- (SELECT count(*)::int FROM oral_knowledge_checks k
- JOIN oral_knowledge_check_revisions ck ON ck.id=k.current_revision_id AND ck.published_at IS NOT NULL
- JOIN oral_revisions basis ON basis.id=ck.oral_revision_id
- WHERE k.question_id=q.id AND current.published_at IS NOT NULL AND basis.substantive_revision_id<>current.substantive_revision_id
+ (SELECT count(*)::int FROM ${knowledgeCheckReapprovalSource}
+ WHERE k.question_id=${questionId} AND ${knowledgeCheckNeedsReapproval}
  ) AS knowledge_checks_to_reapprove
  FROM oral_questions q
  JOIN oral_question_categories c ON c.id=q.category_id

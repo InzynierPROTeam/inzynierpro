@@ -36,6 +36,7 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
@@ -91,6 +92,10 @@ export type DraftReference = typeof DraftReference.Type
 export const draftReferences = Schema.Array(DraftReference).check(
   Schema.isMaxLength(maximumQuestionReferences),
   Schema.makeFilter(hasDistinctReferences, { message: 'The references must differ.' }),
+)
+
+export const draftRichContent = RichContent.check(
+  Schema.makeFilter(hasRichContent, { message: 'Enter text or add an image.' }),
 )
 
 export const draftPathIds = Schema.optionalKey(Schema.Array(QualificationPathId))

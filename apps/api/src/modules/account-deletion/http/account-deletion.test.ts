@@ -404,6 +404,15 @@ const studiedLearner = async (email: string) => {
 
   expect(published.status, await published.text()).toBe(204)
 
+  await succeeded(
+    await send(learner, 'POST', `/admin/oral-questions/${oralDraft.questionId}/knowledge-checks`, {
+      format: 'true_false',
+      prompt: 'Test-only knowledge check by the account',
+      correctAnswer: true,
+      explanation: paragraphs('Test-only check explanation'),
+    }),
+  )
+
   return {
     ...learner,
     submissions: [questionReport, recalledQuestionSet, appReport],

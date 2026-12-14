@@ -1,0 +1,178 @@
+import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
+import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
+import {
+  KnowledgeCheckBasisUnavailable,
+  KnowledgeCheckContentInvalid,
+  KnowledgeCheckDraftConflict,
+  KnowledgeCheckNotFound,
+  KnowledgeCheckNotReapprovable,
+  KnowledgeCheckNotWithdrawable,
+} from '~api-contracts/modules/knowledge-check-content/errors.js'
+import {
+  KnowledgeCheckCatalogueQuery,
+  KnowledgeCheckContent,
+  KnowledgeCheckParams,
+  KnowledgeCheckRevisionParams,
+  PublishKnowledgeCheckDraftPayload,
+  ReapproveKnowledgeCheckPayload,
+  SaveKnowledgeCheckDraftPayload,
+} from '~api-contracts/modules/knowledge-check-content/requests.js'
+import {
+  DiscardedKnowledgeCheckDraft,
+  KnowledgeCheckCatalogueResponse,
+  KnowledgeCheckDraftRef,
+  KnowledgeChecksResponse,
+} from '~api-contracts/modules/knowledge-check-content/responses.js'
+import { staffWriteErrors } from '~api-contracts/modules/learning-content/api.js'
+import { QuestionImageUnknown } from '~api-contracts/modules/learning-content/errors.js'
+import {
+  DiscardDraftQuery,
+  WithdrawRevisionPayload,
+} from '~api-contracts/modules/learning-content/requests.js'
+import { OralQuestionNotFound } from '~api-contracts/modules/oral-content/errors.js'
+import { OralQuestionParams } from '~api-contracts/modules/oral-content/requests.js'
+import { OffsetPagination } from '~api-contracts/utils/pagination.js'
+
+export const ListKnowledgeChecksEndpoint = HttpApiEndpoint.get(
+  'ListKnowledgeChecks',
+  '/admin/knowledge-checks',
+  {
+    query: KnowledgeCheckCatalogueQuery,
+    success: KnowledgeCheckCatalogueResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const ListOralKnowledgeChecksEndpoint = HttpApiEndpoint.get(
+  'ListOralKnowledgeChecks',
+  '/admin/oral-questions/:questionId/knowledge-checks',
+  {
+    params: OralQuestionParams,
+    query: OffsetPagination,
+    success: KnowledgeChecksResponse,
+    error: catalogueReadErrors,
+  },
+)
+
+export const KnowledgeCheckCatalogueApi = HttpApiGroup.make('KnowledgeCheckCatalogue')
+  .add(ListOralKnowledgeChecksEndpoint)
+  .add(ListKnowledgeChecksEndpoint)
+  .middleware(Authentication)
+
+export const CreateKnowledgeCheckEndpoint = HttpApiEndpoint.post(
+  'CreateKnowledgeCheck',
+  '/admin/oral-questions/:questionId/knowledge-checks',
+  {
+    params: OralQuestionParams,
+    payload: KnowledgeCheckContent,
+    success: KnowledgeCheckDraftRef,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckBasisUnavailable,
+      QuestionImageUnknown,
+    ],
+  },
+)
+
+export const OpenKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
+  'OpenKnowledgeCheckDraft',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/draft',
+  {
+    params: KnowledgeCheckParams,
+    success: KnowledgeCheckDraftRef,
+    error: [...staffWriteErrors, OralQuestionNotFound, KnowledgeCheckNotFound],
+  },
+)
+
+export const SaveKnowledgeCheckDraftEndpoint = HttpApiEndpoint.put(
+  'SaveKnowledgeCheckDraft',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/drafts/:revisionId',
+  {
+    params: KnowledgeCheckRevisionParams,
+    payload: SaveKnowledgeCheckDraftPayload,
+    success: KnowledgeCheckDraftRef,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckNotFound,
+      KnowledgeCheckDraftConflict,
+      QuestionImageUnknown,
+    ],
+  },
+)
+
+export const PublishKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
+  'PublishKnowledgeCheckDraft',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/drafts/:revisionId/publication',
+  {
+    params: KnowledgeCheckRevisionParams,
+    payload: PublishKnowledgeCheckDraftPayload,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckNotFound,
+      KnowledgeCheckDraftConflict,
+      KnowledgeCheckBasisUnavailable,
+      KnowledgeCheckContentInvalid,
+    ],
+  },
+)
+
+export const ReapproveKnowledgeCheckEndpoint = HttpApiEndpoint.post(
+  'ReapproveKnowledgeCheck',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/revisions/:revisionId/reapproval',
+  {
+    params: KnowledgeCheckRevisionParams,
+    payload: ReapproveKnowledgeCheckPayload,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckNotFound,
+      KnowledgeCheckBasisUnavailable,
+      KnowledgeCheckNotReapprovable,
+    ],
+  },
+)
+
+export const WithdrawKnowledgeCheckRevisionEndpoint = HttpApiEndpoint.post(
+  'WithdrawKnowledgeCheckRevision',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/revisions/:revisionId/withdrawal',
+  {
+    params: KnowledgeCheckRevisionParams,
+    payload: WithdrawRevisionPayload,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckNotFound,
+      KnowledgeCheckNotWithdrawable,
+    ],
+  },
+)
+
+export const DiscardKnowledgeCheckDraftEndpoint = HttpApiEndpoint.delete(
+  'DiscardKnowledgeCheckDraft',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/drafts/:revisionId',
+  {
+    params: KnowledgeCheckRevisionParams,
+    query: DiscardDraftQuery,
+    success: DiscardedKnowledgeCheckDraft,
+    error: [
+      ...staffWriteErrors,
+      OralQuestionNotFound,
+      KnowledgeCheckNotFound,
+      KnowledgeCheckDraftConflict,
+    ],
+  },
+)
+
+export const KnowledgeCheckDraftsApi = HttpApiGroup.make('KnowledgeCheckDrafts')
+  .add(CreateKnowledgeCheckEndpoint)
+  .add(OpenKnowledgeCheckDraftEndpoint)
+  .add(SaveKnowledgeCheckDraftEndpoint)
+  .add(PublishKnowledgeCheckDraftEndpoint)
+  .add(ReapproveKnowledgeCheckEndpoint)
+  .add(WithdrawKnowledgeCheckRevisionEndpoint)
+  .add(DiscardKnowledgeCheckDraftEndpoint)
+  .middleware(Authentication)

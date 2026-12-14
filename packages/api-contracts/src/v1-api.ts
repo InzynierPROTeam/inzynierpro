@@ -4,6 +4,10 @@ import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/ap
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
+import {
+  KnowledgeCheckCatalogueApi,
+  KnowledgeCheckDraftsApi,
+} from '~api-contracts/modules/knowledge-check-content/api.js'
 import { ContentAssetsApi, SourcesApi } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
@@ -48,6 +52,8 @@ export class V1Api extends HttpApi.make('v1')
   .add(WrittenDraftsApi)
   .add(OralCatalogueApi)
   .add(OralDraftsApi)
+  .add(KnowledgeCheckCatalogueApi)
+  .add(KnowledgeCheckDraftsApi)
   .add(QualificationProcessApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)
