@@ -1,21 +1,11 @@
-import { expect, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
+import { chooseCategory, expectNoSidewaysScroll } from '~e2e/support/admin-content'
 
 const categoryName = 'Proces inwestycyjny i pozwolenie na budowę'
-
-const chooseCategory = async (page: Page) => {
-  await page.getByRole('button', { name: 'Kategoria', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Szukaj kategorii' }).fill(categoryName)
-  await page.getByRole('option', { name: categoryName }).click()
-}
-
-const expectNoSidewaysScroll = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    await page.evaluate(() => window.innerWidth),
-  )
 
 for (const width of [1280, 375]) {
   test(`an editor creates, verifies, publishes and withdraws an oral question at ${width} px`, async ({
@@ -44,14 +34,14 @@ for (const width of [1280, 375]) {
     ).toBeVisible()
     await navigation.getByRole('link', { name: 'Pytania ustne', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Pytania ustne', exact: true })).toBeVisible()
-    await chooseCategory(page)
+    await chooseCategory(page, categoryName)
     await expect(page).toHaveURL(/categoryId=/)
     await expectNoSidewaysScroll(page)
     await page.getByRole('link', { name: 'Dodaj pytanie' }).click()
     await expect(
       page.getByRole('heading', { name: 'Dodaj pytanie ustne', exact: true }),
     ).toBeVisible()
-    await chooseCategory(page)
+    await chooseCategory(page, categoryName)
     await page.getByRole('textbox', { name: 'Treść pytania' }).fill(question)
     await page
       .getByRole('textbox', { name: 'Opracowanie odpowiedzi' })

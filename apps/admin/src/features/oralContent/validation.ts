@@ -26,6 +26,7 @@ export const OralQuestionSearch = Schema.Struct({
   structurePage: Schema.optional(PageNumber),
   regionalPage: Schema.optional(PageNumber),
   workItemsPage: Schema.optional(PageNumber),
+  checksPage: Schema.optional(PageNumber),
   left: Schema.optional(OralRevisionId),
   right: Schema.optional(OralRevisionId),
 })

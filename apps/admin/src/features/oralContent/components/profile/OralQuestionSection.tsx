@@ -2,9 +2,9 @@ import { CatalogueQuestionNotFound } from '@inzpro/api-contracts/modules/content
 import { Schema } from 'effect'
 import { BackLink } from '~admin/components/BackLink'
 import { DefaultErrorFallback, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { OralQuestionMissing } from '~admin/features/content/components/OralQuestionMissing'
 
 import { OralQuestionContent } from './OralQuestionContent'
-import { OralQuestionMissing } from './OralQuestionMissing'
 import { OralQuestionProfileSkeleton } from './OralQuestionProfile'
 
 export const OralQuestionSection = () => (

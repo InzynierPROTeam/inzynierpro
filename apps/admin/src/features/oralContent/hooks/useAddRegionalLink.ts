@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
 import { addOralRegionalLink } from '~admin/features/oralContent/actions'
-
-import { useInvalidateOralQuestion } from './useInvalidateOralQuestion'
 
 export const useAddRegionalLink = (onAdded: VoidFunction) => {
   const invalidateQuestion = useInvalidateOralQuestion()

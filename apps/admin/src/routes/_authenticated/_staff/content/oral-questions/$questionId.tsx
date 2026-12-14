@@ -7,6 +7,7 @@ import {
   getCatalogueDocumentFragmentQueryOptions,
   listContentDocumentsQueryOptions,
 } from '@inzpro/queries/modules/content-catalogue/queries'
+import { listOralKnowledgeChecksQueryOptions } from '@inzpro/queries/modules/knowledge-check-content/queries'
 import {
   getOralQuestionQueryOptions,
   getOralRevisionQueryOptions,
@@ -27,6 +28,7 @@ import {
   workItemsRequest,
 } from '~admin/features/oralContent/utils/requests'
 import { OralQuestionSearch } from '~admin/features/oralContent/validation'
+import { knowledgeChecksRequest } from '~admin/features/oralKnowledgeCheck/utils/requests'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 import { m } from '~admin/paraglide/messages.js'
@@ -98,11 +100,15 @@ export const Route = createFileRoute('/_authenticated/_staff/content/oral-questi
     prefetchRevision(deps.left)
     prefetchRevision(deps.right)
 
+    const knowledgeChecks = knowledgeChecksRequest(questionId, deps)
     const revisions = revisionsRequest(questionId, deps)
     const structureChanges = structureChangesRequest(questionId, deps)
     const regionalLinks = regionalLinksRequest(questionId, deps)
     const workItems = workItemsRequest(questionId, deps)
 
+    void queryClient
+      .query(listOralKnowledgeChecksQueryOptions(apiHttpClient, userId, knowledgeChecks))
+      .catch(constVoid)
     void queryClient
       .query(listOralRevisionsQueryOptions(apiHttpClient, userId, revisions))
       .catch(constVoid)

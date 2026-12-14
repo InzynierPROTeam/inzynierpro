@@ -1,10 +1,9 @@
 import { oralContentKeys } from '@inzpro/queries/modules/oral-content/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
 import { discardOralDraft } from '~admin/features/oralContent/actions'
 import { staffRouteApi } from '~admin/features/staff/utils'
-
-import { useInvalidateOralQuestion } from './useInvalidateOralQuestion'
 
 export const useDiscardOralDraft = (onDiscarded: VoidFunction) => {
   const { session } = staffRouteApi.useRouteContext()

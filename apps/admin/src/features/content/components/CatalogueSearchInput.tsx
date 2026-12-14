@@ -2,14 +2,14 @@ import { maximumQuestionSearchLength } from '@inzpro/domain/modules/learning-con
 import { DataTableSearch } from '@inzpro/ui/components/data-table/search'
 import { useForm } from '@tanstack/react-form'
 
-import { oralQuestionsRoute } from '../../utils/routes'
-
 const searchDelayMilliseconds = 300
 
-export const OralQuestionsSearchInput = () => {
-  const { search = '' } = oralQuestionsRoute.useSearch()
-  const navigate = oralQuestionsRoute.useNavigate()
+type CatalogueSearchInputProps = {
+  search: string
+  onSearch: (search: string | undefined) => void
+}
 
+export const CatalogueSearchInput: React.FC<CatalogueSearchInputProps> = ({ search, onSearch }) => {
   const form = useForm({
     defaultValues: { search },
     listeners: {
@@ -17,10 +17,7 @@ export const OralQuestionsSearchInput = () => {
         const { search: value } = formApi.state.values
 
         formApi.reset({ search: value }, { keepDefaultValues: true })
-        void navigate({
-          search: previous => ({ ...previous, search: value || undefined, page: undefined }),
-          replace: true,
-        })
+        onSearch(value || undefined)
       },
       onChangeDebounceMs: searchDelayMilliseconds,
     },

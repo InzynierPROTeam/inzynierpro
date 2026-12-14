@@ -13,27 +13,21 @@ import { joinWithDivider } from '@inzpro/utils/string'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { oralQuestionsRoute } from '../../utils/routes'
-
 const workItemNames = {
   with: m['content.filterWithWorkItems'],
   without: m['content.filterWithoutWorkItems'],
 }
 
-export const WorkItemsFilter = () => {
-  const openWorkItems = oralQuestionsRoute.useSearch({ select: search => search.openWorkItems })
-  const navigate = oralQuestionsRoute.useNavigate()
+type WorkItemsFilterProps = {
+  openWorkItems: OpenWorkItemFilter | undefined
+  onChange: (openWorkItems: OpenWorkItemFilter | undefined) => void
+}
+
+export const WorkItemsFilter: React.FC<WorkItemsFilterProps> = ({ openWorkItems, onChange }) => {
   const title = m['content.workItems']()
 
   const changeOpenWorkItems = (value: string | null) =>
-    void navigate({
-      search: previous => ({
-        ...previous,
-        openWorkItems: value ? Schema.decodeUnknownSync(OpenWorkItemFilter)(value) : undefined,
-        page: undefined,
-      }),
-      replace: true,
-    })
+    onChange(value ? Schema.decodeUnknownSync(OpenWorkItemFilter)(value) : undefined)
 
   return (
     <Select

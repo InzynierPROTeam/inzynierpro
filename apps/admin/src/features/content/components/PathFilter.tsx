@@ -13,23 +13,17 @@ import {
 } from '~admin/features/content/components/ContentPathChoices'
 import { m } from '~admin/paraglide/messages.js'
 
-import { oralQuestionsRoute } from '../../utils/routes'
+type PathFilterProps = {
+  pathId: QualificationPathId | undefined
+  onChange: (pathId: QualificationPathId | undefined) => void
+}
 
-export const PathFilter = () => {
-  const pathId = oralQuestionsRoute.useSearch({ select: search => search.pathId })
-  const navigate = oralQuestionsRoute.useNavigate()
+export const PathFilter: React.FC<PathFilterProps> = ({ pathId, onChange }) => {
   const title = m['content.path']()
   const allLabel = joinWithDivider([title, m['content.filterAll']()], ' · ')
 
   const changePath = (value: string | null) =>
-    void navigate({
-      search: previous => ({
-        ...previous,
-        pathId: value ? Schema.decodeSync(QualificationPathId)(value) : undefined,
-        page: undefined,
-      }),
-      replace: true,
-    })
+    onChange(value ? Schema.decodeSync(QualificationPathId)(value) : undefined)
 
   return (
     <ChoiceCombobox

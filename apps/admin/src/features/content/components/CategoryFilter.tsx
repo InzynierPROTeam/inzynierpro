@@ -9,25 +9,20 @@ import {
 } from '~admin/components/ChoiceCombobox'
 import { m } from '~admin/paraglide/messages.js'
 
-import { oralQuestionsRoute } from '../../utils/routes'
-import { CategoryChoices } from '../CategoryChoices'
-import { CategoryLabel } from '../CategoryLabel'
+import { CategoryChoices } from './CategoryChoices'
+import { CategoryLabel } from './CategoryLabel'
 
-export const CategoryFilter = () => {
-  const categoryId = oralQuestionsRoute.useSearch({ select: search => search.categoryId })
-  const navigate = oralQuestionsRoute.useNavigate()
+type CategoryFilterProps = {
+  categoryId: OralQuestionCategoryId | undefined
+  onChange: (categoryId: OralQuestionCategoryId | undefined) => void
+}
+
+export const CategoryFilter: React.FC<CategoryFilterProps> = ({ categoryId, onChange }) => {
   const title = m['oralContent.category']()
   const allLabel = joinWithDivider([title, m['content.filterAll']()], ' · ')
 
   const changeCategory = (value: string | null) =>
-    void navigate({
-      search: previous => ({
-        ...previous,
-        categoryId: value ? Schema.decodeSync(OralQuestionCategoryId)(value) : undefined,
-        page: undefined,
-      }),
-      replace: true,
-    })
+    onChange(value ? Schema.decodeSync(OralQuestionCategoryId)(value) : undefined)
 
   return (
     <ChoiceCombobox

@@ -7,10 +7,9 @@ import {
   ChoiceComboboxContent,
   ChoiceComboboxTrigger,
 } from '~admin/components/ChoiceCombobox'
+import { CategoryChoices } from '~admin/features/content/components/CategoryChoices'
+import { CategoryLabel } from '~admin/features/content/components/CategoryLabel'
 import { m } from '~admin/paraglide/messages.js'
-
-import { CategoryChoices } from '../CategoryChoices'
-import { CategoryLabel } from '../CategoryLabel'
 
 type CategoryFieldProps = {
   value: string

@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
 import { withdrawOralRevision } from '~admin/features/oralContent/actions'
-
-import { useInvalidateOralQuestion } from './useInvalidateOralQuestion'
 
 export const useWithdrawOralRevision = (onWithdrawn: VoidFunction) => {
   const invalidateQuestion = useInvalidateOralQuestion()

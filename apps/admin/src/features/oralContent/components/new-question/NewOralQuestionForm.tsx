@@ -9,12 +9,12 @@ import { useNavigate } from '@tanstack/react-router'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { draftReferences, pathIds } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCreateOralQuestion } from '../../hooks/useCreateOralQuestion'
 import { emptyOralQuestion, toOralDraftContent } from '../../utils/draft'
-import { RichContentField } from '../RichContentField'
 import { CategoryField } from './CategoryField'
 import { CategoryPaths } from './CategoryPaths'
 

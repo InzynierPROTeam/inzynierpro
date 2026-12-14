@@ -18,6 +18,7 @@ import { Route as NotauthenticatedVerifyCodeRouteImport } from './routes/_notaut
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/_staff/index'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/_staff/team'
 import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authenticated/_staff/work'
+import { Route as AuthenticatedStaffContentKnowledgeChecksRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks'
 import { Route as AuthenticatedStaffContentOralQuestionsRouteImport } from './routes/_authenticated/_staff/content/oral-questions'
 import { Route as AuthenticatedStaffContentWrittenQuestionsRouteImport } from './routes/_authenticated/_staff/content/written-questions'
 import { Route as AuthenticatedStaffTeamIndexRouteImport } from './routes/_authenticated/_staff/team/index'
@@ -26,12 +27,14 @@ import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authent
 import { Route as AuthenticatedStaffWorkIndexRouteImport } from './routes/_authenticated/_staff/work/index'
 import { Route as AuthenticatedStaffWorkIdRouteImport } from './routes/_authenticated/_staff/work/$id'
 import { Route as AuthenticatedStaffWorkAddRouteImport } from './routes/_authenticated/_staff/work/add'
+import { Route as AuthenticatedStaffContentKnowledgeChecksIndexRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks/index'
 import { Route as AuthenticatedStaffContentOralQuestionsIndexRouteImport } from './routes/_authenticated/_staff/content/oral-questions/index'
 import { Route as AuthenticatedStaffContentOralQuestionsQuestionIdRouteImport } from './routes/_authenticated/_staff/content/oral-questions/$questionId'
 import { Route as AuthenticatedStaffContentOralQuestionsAddRouteImport } from './routes/_authenticated/_staff/content/oral-questions/add'
 import { Route as AuthenticatedStaffContentWrittenQuestionsIndexRouteImport } from './routes/_authenticated/_staff/content/written-questions/index'
 import { Route as AuthenticatedStaffContentWrittenQuestionsQuestionIdRouteImport } from './routes/_authenticated/_staff/content/written-questions/$questionId'
 import { Route as AuthenticatedStaffContentWrittenQuestionsAddRouteImport } from './routes/_authenticated/_staff/content/written-questions/add'
+import { Route as AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRouteImport } from './routes/_authenticated/_staff/content/oral-questions/$questionId_.knowledge-checks.add'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -76,6 +79,12 @@ const AuthenticatedStaffWorkRoute = AuthenticatedStaffWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => AuthenticatedStaffRoute,
 } as any)
+const AuthenticatedStaffContentKnowledgeChecksRoute =
+  AuthenticatedStaffContentKnowledgeChecksRouteImport.update({
+    id: '/content/knowledge-checks',
+    path: '/content/knowledge-checks',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffContentOralQuestionsRoute =
   AuthenticatedStaffContentOralQuestionsRouteImport.update({
     id: '/content/oral-questions',
@@ -124,6 +133,12 @@ const AuthenticatedStaffWorkAddRoute =
     path: '/add',
     getParentRoute: () => AuthenticatedStaffWorkRoute,
   } as any)
+const AuthenticatedStaffContentKnowledgeChecksIndexRoute =
+  AuthenticatedStaffContentKnowledgeChecksIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffContentKnowledgeChecksRoute,
+  } as any)
 const AuthenticatedStaffContentOralQuestionsIndexRoute =
   AuthenticatedStaffContentOralQuestionsIndexRouteImport.update({
     id: '/',
@@ -160,6 +175,14 @@ const AuthenticatedStaffContentWrittenQuestionsAddRoute =
     path: '/add',
     getParentRoute: () => AuthenticatedStaffContentWrittenQuestionsRoute,
   } as any)
+const AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute =
+  AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRouteImport.update(
+    {
+      id: '/$questionId_/knowledge-checks/add',
+      path: '/$questionId/knowledge-checks/add',
+      getParentRoute: () => AuthenticatedStaffContentOralQuestionsRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedStaffIndexRoute
@@ -168,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/work': typeof AuthenticatedStaffWorkRouteWithChildren
+  '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
@@ -180,8 +204,10 @@ export interface FileRoutesByFullPath {
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
   '/content/written-questions/add': typeof AuthenticatedStaffContentWrittenQuestionsAddRoute
+  '/content/knowledge-checks/': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/content/oral-questions/$questionId/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedStaffIndexRoute
@@ -198,8 +224,10 @@ export interface FileRoutesByTo {
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
   '/content/written-questions/add': typeof AuthenticatedStaffContentWrittenQuestionsAddRoute
+  '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/content/oral-questions/$questionId/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -212,6 +240,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/_authenticated/_staff/work': typeof AuthenticatedStaffWorkRouteWithChildren
   '/_authenticated/_staff/': typeof AuthenticatedStaffIndexRoute
+  '/_authenticated/_staff/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/_authenticated/_staff/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/_authenticated/_staff/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
   '/_authenticated/_staff/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
@@ -224,8 +253,10 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/_authenticated/_staff/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
   '/_authenticated/_staff/content/written-questions/add': typeof AuthenticatedStaffContentWrittenQuestionsAddRoute
+  '/_authenticated/_staff/content/knowledge-checks/': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/_authenticated/_staff/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/_authenticated/_staff/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -236,6 +267,7 @@ export interface FileRouteTypes {
     | '/verify-code'
     | '/team'
     | '/work'
+    | '/content/knowledge-checks'
     | '/content/oral-questions'
     | '/content/written-questions'
     | '/team/$userId'
@@ -248,8 +280,10 @@ export interface FileRouteTypes {
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
     | '/content/written-questions/add'
+    | '/content/knowledge-checks/'
     | '/content/oral-questions/'
     | '/content/written-questions/'
+    | '/content/oral-questions/$questionId/knowledge-checks/add'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -266,8 +300,10 @@ export interface FileRouteTypes {
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
     | '/content/written-questions/add'
+    | '/content/knowledge-checks'
     | '/content/oral-questions'
     | '/content/written-questions'
+    | '/content/oral-questions/$questionId/knowledge-checks/add'
   id:
     | '__root__'
     | '/_authenticated'
@@ -279,6 +315,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/team'
     | '/_authenticated/_staff/work'
     | '/_authenticated/_staff/'
+    | '/_authenticated/_staff/content/knowledge-checks'
     | '/_authenticated/_staff/content/oral-questions'
     | '/_authenticated/_staff/content/written-questions'
     | '/_authenticated/_staff/team/$userId'
@@ -291,8 +328,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/oral-questions/add'
     | '/_authenticated/_staff/content/written-questions/$questionId'
     | '/_authenticated/_staff/content/written-questions/add'
+    | '/_authenticated/_staff/content/knowledge-checks/'
     | '/_authenticated/_staff/content/oral-questions/'
     | '/_authenticated/_staff/content/written-questions/'
+    | '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -365,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffWorkRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/content/knowledge-checks': {
+      id: '/_authenticated/_staff/content/knowledge-checks'
+      path: '/content/knowledge-checks'
+      fullPath: '/content/knowledge-checks'
+      preLoaderRoute: typeof AuthenticatedStaffContentKnowledgeChecksRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/content/oral-questions': {
       id: '/_authenticated/_staff/content/oral-questions'
       path: '/content/oral-questions'
@@ -421,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffWorkAddRouteImport
       parentRoute: typeof AuthenticatedStaffWorkRoute
     }
+    '/_authenticated/_staff/content/knowledge-checks/': {
+      id: '/_authenticated/_staff/content/knowledge-checks/'
+      path: '/'
+      fullPath: '/content/knowledge-checks/'
+      preLoaderRoute: typeof AuthenticatedStaffContentKnowledgeChecksIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffContentKnowledgeChecksRoute
+    }
     '/_authenticated/_staff/content/oral-questions/': {
       id: '/_authenticated/_staff/content/oral-questions/'
       path: '/'
@@ -463,6 +516,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffContentWrittenQuestionsAddRouteImport
       parentRoute: typeof AuthenticatedStaffContentWrittenQuestionsRoute
     }
+    '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add': {
+      id: '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add'
+      path: '/$questionId/knowledge-checks/add'
+      fullPath: '/content/oral-questions/$questionId/knowledge-checks/add'
+      preLoaderRoute: typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRouteImport
+      parentRoute: typeof AuthenticatedStaffContentOralQuestionsRoute
+    }
   }
 }
 
@@ -502,10 +562,26 @@ const AuthenticatedStaffWorkRouteWithChildren =
     AuthenticatedStaffWorkRouteChildren,
   )
 
+interface AuthenticatedStaffContentKnowledgeChecksRouteChildren {
+  AuthenticatedStaffContentKnowledgeChecksIndexRoute: typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
+}
+
+const AuthenticatedStaffContentKnowledgeChecksRouteChildren: AuthenticatedStaffContentKnowledgeChecksRouteChildren =
+  {
+    AuthenticatedStaffContentKnowledgeChecksIndexRoute:
+      AuthenticatedStaffContentKnowledgeChecksIndexRoute,
+  }
+
+const AuthenticatedStaffContentKnowledgeChecksRouteWithChildren =
+  AuthenticatedStaffContentKnowledgeChecksRoute._addFileChildren(
+    AuthenticatedStaffContentKnowledgeChecksRouteChildren,
+  )
+
 interface AuthenticatedStaffContentOralQuestionsRouteChildren {
   AuthenticatedStaffContentOralQuestionsQuestionIdRoute: typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   AuthenticatedStaffContentOralQuestionsAddRoute: typeof AuthenticatedStaffContentOralQuestionsAddRoute
   AuthenticatedStaffContentOralQuestionsIndexRoute: typeof AuthenticatedStaffContentOralQuestionsIndexRoute
+  AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute: typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
 }
 
 const AuthenticatedStaffContentOralQuestionsRouteChildren: AuthenticatedStaffContentOralQuestionsRouteChildren =
@@ -516,6 +592,8 @@ const AuthenticatedStaffContentOralQuestionsRouteChildren: AuthenticatedStaffCon
       AuthenticatedStaffContentOralQuestionsAddRoute,
     AuthenticatedStaffContentOralQuestionsIndexRoute:
       AuthenticatedStaffContentOralQuestionsIndexRoute,
+    AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute:
+      AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute,
   }
 
 const AuthenticatedStaffContentOralQuestionsRouteWithChildren =
@@ -548,6 +626,7 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffTeamRoute: typeof AuthenticatedStaffTeamRouteWithChildren
   AuthenticatedStaffWorkRoute: typeof AuthenticatedStaffWorkRouteWithChildren
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
+  AuthenticatedStaffContentKnowledgeChecksRoute: typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   AuthenticatedStaffContentOralQuestionsRoute: typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   AuthenticatedStaffContentWrittenQuestionsRoute: typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
 }
@@ -556,6 +635,8 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
   AuthenticatedStaffTeamRoute: AuthenticatedStaffTeamRouteWithChildren,
   AuthenticatedStaffWorkRoute: AuthenticatedStaffWorkRouteWithChildren,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,
+  AuthenticatedStaffContentKnowledgeChecksRoute:
+    AuthenticatedStaffContentKnowledgeChecksRouteWithChildren,
   AuthenticatedStaffContentOralQuestionsRoute:
     AuthenticatedStaffContentOralQuestionsRouteWithChildren,
   AuthenticatedStaffContentWrittenQuestionsRoute:
