@@ -13,6 +13,7 @@ import { englishIdentifiersRule } from './rules/english-identifiers.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
 import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
+import { formSchemaLocationRule } from './rules/form-schema-location.ts'
 import { handlerRateLimitRule } from './rules/handler-rate-limit.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
@@ -24,6 +25,8 @@ import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
 import { noFeaturePrefixRule } from './rules/no-feature-prefix.ts'
+import { noMagicNumbersRule } from './rules/no-magic-numbers.ts'
+import { noMagicStringsRule } from './rules/no-magic-strings.ts'
 import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
@@ -86,6 +89,9 @@ const conventionsPlugin = eslintCompatPlugin({
     'justified-test-ids': justifiedTestIdsRule,
     'button-size-prop': buttonSizePropRule,
     'joined-labels': joinedLabelsRule,
+    'no-magic-numbers': noMagicNumbersRule,
+    'no-magic-strings': noMagicStringsRule,
+    'form-schema-location': formSchemaLocationRule,
   },
 })
 
