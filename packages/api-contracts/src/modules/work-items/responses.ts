@@ -41,6 +41,7 @@ export const WorkItem = Schema.Struct({
   createdAt: UtcIsoDateTime,
   updatedAt: UtcIsoDateTime,
   previousId: Schema.NullOr(WorkItemId),
+  resolvingRevisionId: Schema.NullOr(Uuid),
   mergedInto: Schema.NullOr(WorkItemId),
 })
 

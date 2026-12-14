@@ -12,6 +12,7 @@ import {
   QuestionReferenceUnavailable,
   QuestionReferenceUnlocated,
 } from '~api-contracts/modules/learning-content/errors.js'
+import { OpenDraftQuery } from '~api-contracts/modules/learning-content/requests.js'
 import {
   DiscardDraftQuery,
   PublishDraftPayload,
@@ -19,7 +20,9 @@ import {
   VerifyDraftPayload,
   WithdrawRevisionPayload,
 } from '~api-contracts/modules/learning-content/requests.js'
+import { PublishDraftResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { DiscardedDraft } from '~api-contracts/modules/learning-content/responses.js'
+import { WorkConflict } from '~api-contracts/modules/work-items/errors.js'
 import {
   QuestionDocumentNotFound,
   WrittenDraftConflict,
@@ -125,6 +128,7 @@ export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
     success: WrittenDraftRef,
     error: [
       ...staffWriteErrors,
+      WorkConflict,
       QuestionDocumentNotFound,
       QuestionPathUnavailable,
       QuestionImageUnknown,
@@ -138,8 +142,9 @@ export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
   '/admin/written-questions/:questionId/draft',
   {
     params: WrittenQuestionParams,
+    query: OpenDraftQuery,
     success: WrittenDraftRef,
-    error: [...staffWriteErrors, WrittenQuestionNotFound],
+    error: [...staffWriteErrors, WorkConflict, WrittenQuestionNotFound],
   },
 )
 
@@ -183,6 +188,7 @@ export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
   {
     params: WrittenDraftParams,
     payload: PublishDraftPayload,
+    success: PublishDraftResponse,
     error: [
       ...staffWriteErrors,
       WrittenQuestionNotFound,

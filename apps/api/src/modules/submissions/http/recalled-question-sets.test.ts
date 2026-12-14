@@ -7,11 +7,13 @@ import {
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
+import { WorkHistoryResponse } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
   Catalogue,
   WorkPage,
   WorkSourcesResponse,
 } from '@inzpro/api-contracts/modules/work-items/responses'
+import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
@@ -24,6 +26,11 @@ import {
 } from '~api/test/preparation.js'
 import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+import {
+  draftContent,
+  documentOnTwoPaths,
+  writtenQuestionsClient,
+} from '~api/test/written-question-editing.js'
 
 let api: TestApi
 
@@ -271,7 +278,10 @@ const editorFor = async (visitor: TestVisitor, sourceId: string) => {
     await (await visitor.session()).json(),
   )
 
-  await setFixtureStaffAccess(user.id, { role: 'staff', permissions: ['work_items:handle'] })
+  await setFixtureStaffAccess(user.id, {
+    role: 'staff',
+    permissions: ['work_items:handle', 'content:edit'],
+  })
   const base = '/api/v1/admin/work-items'
 
   const request = async (path: string, payload?: Record<string, Schema.Json>) =>
@@ -361,4 +371,43 @@ test('a duplicate points to a catalogue question and only the selected note is r
       }),
     ]),
   })
+})
+
+test('only an attached candidate can become a recalled draft and its source remains in history', async () => {
+  const visitor = await onboardedLearner()
+  const set = await submitted(visitor, oralSet())
+  const { item, request, change } = await editorFor(visitor, set.id)
+  const client = writtenQuestionsClient(api)
+  const recall = { itemId: item.id, sourceId: set.id, position: RecalledQuestionPosition.make(1) }
+  const payload = { ...(await documentOnTwoPaths()), ...draftContent(set.items[0]!.text), recall }
+  expect((await client.create(visitor, payload)).status).toBe(409)
+  expect(
+    (
+      await change('assess', {
+        sourceId: set.id,
+        position: 1,
+        assessment: 'candidate',
+        questionId: null,
+      })
+    ).status,
+  ).toBe(200)
+  const draft = await client.created(visitor, payload)
+  expect(await client.revision(visitor, draft.questionId, draft.revisionId)).toMatchObject({
+    origin: 'recalled',
+    body: payload.body,
+  })
+
+  const history = Schema.decodeUnknownSync(WorkHistoryResponse)(
+    await (await request('/' + item.id + '/history')).json(),
+  )
+
+  expect(history.data).toContainEqual(
+    expect.objectContaining({
+      kind: 'developed',
+      value: 'written_question',
+      sourceId: set.id,
+      position: 1,
+      relatedId: draft.questionId,
+    }),
+  )
 })

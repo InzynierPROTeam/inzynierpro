@@ -1,4 +1,6 @@
 import { WorkQuery } from '@inzpro/api-contracts/modules/work-items/requests'
+import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import type { Uuid } from '@inzpro/domain/common/id'
 import {
   ascendingSort,
   PageNumber,
@@ -7,6 +9,11 @@ import {
   pageLimitOptions,
 } from '@inzpro/domain/common/pagination'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import {
+  type WorkStatus,
+  workStatusOpen,
+  workStatusInProgress,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { toast } from '@inzpro/ui/components/toast'
 import { getRouteApi } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -90,6 +97,8 @@ const names = {
   candidate: m['work.candidate'],
   duplicate: m['work.duplicate'],
   unusable: m['work.unusable'],
+  fix: m['work.fix'],
+  developed: m['work.developed'],
   assessment: m['work.assessment'],
   attached: m['work.attached'],
   detached: m['work.detached'],
@@ -142,3 +151,14 @@ export const showWorkProgress = (request: Promise<unknown>) => {
     error: { title: m['work.error']() },
   })
 }
+
+export const isActiveWorkStatus = (status: WorkStatus) =>
+  status === workStatusOpen || status === workStatusInProgress
+
+export const shouldOfferClosure = (
+  item: Pick<WorkItem, 'status' | 'resolvingRevisionId'>,
+  revisionId: Uuid | undefined,
+) =>
+  isActiveWorkStatus(item.status) &&
+  revisionId !== undefined &&
+  item.resolvingRevisionId === revisionId

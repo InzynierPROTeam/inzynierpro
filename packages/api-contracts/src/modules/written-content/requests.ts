@@ -18,6 +18,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { catalogueSearch } from '~api-contracts/modules/content-catalogue/requests.js'
+import { RecallSource } from '~api-contracts/modules/learning-content/requests.js'
 import { draftPathIds, draftReferences } from '~api-contracts/modules/learning-content/requests.js'
 import { OffsetPagination, offsetSort } from '~api-contracts/utils/pagination.js'
 
@@ -62,6 +63,7 @@ export const WrittenDraftContent = Schema.Struct({
 export type WrittenDraftContent = typeof WrittenDraftContent.Type
 
 export const CreateWrittenQuestionPayload = Schema.Struct({
+  recall: Schema.optional(RecallSource),
   documentId: ReferenceDocumentId,
   pathIds: draftPathIds,
   ...WrittenDraftContent.fields,

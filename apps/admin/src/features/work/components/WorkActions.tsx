@@ -7,6 +7,7 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { Match } from 'effect'
 import { CircleCheck, Merge, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
@@ -14,7 +15,7 @@ import { ActionMenu } from '~admin/components/ActionMenu'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
-import { label, showWorkProgress } from '../utils'
+import { detailRoute, label, showWorkProgress, shouldOfferClosure } from '../utils'
 import { ActionModal } from './ActionDialog'
 import { CloseForm } from './CloseForm'
 import { MergeForm } from './TransferForm'
@@ -26,8 +27,20 @@ type WorkActionsProps = { item: WorkItem }
 
 export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
   const mutation = useChangeWorkStatus()
+  const closeRevision = detailRoute.useSearch({ select: search => search.closeRevision })
+  const navigate = detailRoute.useNavigate()
   const [dialog, setDialog] = useState<typeof closeDialog | typeof mergeDialog | null>(null)
-  const dismiss = () => setDialog(null)
+
+  const dismiss = () => {
+    setDialog(null)
+
+    if (closeRevision) {
+      void navigate({
+        replace: true,
+        search: previous => ({ ...previous, closeRevision: undefined }),
+      })
+    }
+  }
 
   const start = () =>
     showWorkProgress(
@@ -85,10 +98,17 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
     <>
       <ActionMenu label={m['work.taskOptions']()}>{actions}</ActionMenu>
       <ActionModal
-        open={dialog === closeDialog}
+        open={dialog === closeDialog || shouldOfferClosure(item, closeRevision)}
         onClose={dismiss}
         title={m['work.close']()}
-        description={m['work.common']()}
+        description={
+          item.resolvingRevisionId
+            ? joinWithDivider(
+                [m['work.resolvingRevision'](), item.resolvingRevisionId, m['work.common']()],
+                ' · ',
+              )
+            : m['work.common']()
+        }
       >
         {close => <CloseForm close={close} />}
       </ActionModal>

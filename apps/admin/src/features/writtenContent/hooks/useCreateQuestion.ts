@@ -1,16 +1,21 @@
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
+import { useInvalidateWork } from '~admin/features/work/hooks/useInvalidateWork'
 import { createWrittenQuestion } from '~admin/features/writtenContent/actions'
 
-import { useInvalidateQuestion } from './useInvalidateQuestion'
-
 export const useCreateQuestion = (onCreated: (questionId: WrittenQuestionId) => void) => {
-  const invalidateQuestion = useInvalidateQuestion()
+  const invalidateWork = useInvalidateWork()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['createWrittenQuestion'],
     mutationFn: createWrittenQuestion,
-    onSuccess: async ({ questionId }) => {
+    onSuccess: async ({ questionId }, { payload }) => {
+      if (payload.recall) {
+        await invalidateWork()
+      }
+
       onCreated(questionId)
       await invalidateQuestion(questionId)
     },

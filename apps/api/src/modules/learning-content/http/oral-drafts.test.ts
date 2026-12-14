@@ -1,3 +1,4 @@
+import { QuestionWorkItemsResponse } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import type { DraftVerification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { ChangedOralQuestionsResponse } from '@inzpro/api-contracts/modules/material-updates/responses'
 import { NotificationsResponse } from '@inzpro/api-contracts/modules/notifications/responses'
@@ -252,7 +253,7 @@ test('records essential source verification and clears it on save before initial
   })
   await expectRefusal(await publish(editor, saved, null), 409, 'oral_draft_not_verified')
   await expectNoContent(await verify(editor, saved, evidence))
-  await expectNoContent(await publish(editor, saved, null))
+  expect(await (await publish(editor, saved, null)).json()).toEqual({ workItemId: null })
   expect(await revision(editor, draft.questionId, draft.revisionId)).toMatchObject({
     isCurrent: true,
     changeKind: 'initial',
@@ -303,14 +304,14 @@ test('cosmetic publication preserves coverage and checks while substantive publi
   const cosmetic = await open(editor, question.id)
   await expectNoContent(await verify(editor, cosmetic))
   await expectRefusal(await publish(editor, cosmetic, null), 422, 'change_kind_mismatch')
-  await expectNoContent(await publish(editor, cosmetic, 'cosmetic'))
+  expect(await (await publish(editor, cosmetic, 'cosmetic')).json()).toEqual({ workItemId: null })
   expect((await details(editor, question.id)).knowledgeChecksToReapprove).toBe(0)
   expect((await preview())?.category.completedQuestionCount).toBe(1)
 
   const substantive = await open(editor, question.id)
   const saved = await save(editor, substantive).then(decodeBody(OralDraftRef))
   await expectNoContent(await verify(editor, saved))
-  await expectNoContent(await publish(editor, saved, 'substantive'))
+  expect(await (await publish(editor, saved, 'substantive')).json()).toEqual({ workItemId: null })
   expect((await details(editor, question.id)).knowledgeChecksToReapprove).toBe(1)
   expect((await preview())?.category.completedQuestionCount).toBe(0)
   expect((await pinned()).oralRevisionId).toBe(question.revisionId)
@@ -514,4 +515,45 @@ test('moves a question before a neighbour in either direction', async () => {
   await moveBefore(third, second)
 
   expect(await order()).toEqual([question.id, third, second])
+})
+
+test('an oral issue opens a draft and offers closure after publication', async () => {
+  const { fixture, question } = await questionFixture()
+  const { visitor } = await onboardedLearner(api, fixture)
+
+  const report = await visitor.jar.fetch(
+    new URL(`/api/v1/submissions/paths/${fixture.pathId}/question-reports`, api.baseUrl),
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        target: { kind: 'oral_question', revisionId: question.revisionId },
+        kind: 'wrong_answer',
+        comment: null,
+        location: 'oral_session',
+        locationId: null,
+        clientVersion: 'web-test',
+      }),
+    },
+  )
+
+  expect(report.status).toBe(200)
+
+  const editor = await staffAccount(api, {
+    role: 'staff',
+    permissions: [...editorialAccess.permissions, 'work_items:handle'],
+  })
+
+  const items = await send(editor, `/${question.id}/work-items`, 'GET').then(
+    decodeBody(QuestionWorkItemsResponse),
+  )
+
+  const workItemId = items.data[0]!.id
+
+  const draft = await send(editor, `/${question.id}/draft?workItemId=${workItemId}`, 'POST').then(
+    decodeBody(OralDraftRef),
+  )
+
+  expect((await verify(editor, draft)).status).toBe(204)
+  expect(await (await publish(editor, draft, 'substantive')).json()).toEqual({ workItemId })
 })

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
+import { openOralDraft } from '~admin/features/content/actions'
 import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
-import { openOralDraft } from '~admin/features/oralContent/actions'
 
 export const useOpenOralDraft = () => {
   const invalidateQuestion = useInvalidateOralQuestion()

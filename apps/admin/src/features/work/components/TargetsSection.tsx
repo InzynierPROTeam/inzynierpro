@@ -1,3 +1,5 @@
+import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
+import { knowledgeCheckRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { listWorkTargetsQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import {
   SectionHeader,
@@ -14,6 +16,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { useWorkPage } from '../hooks/useWorkPage'
 import { detailRoute, label } from '../utils'
+import { FixQuestion } from './FixQuestion'
 import { QuestionPreview } from './QuestionPreview'
 
 export const TargetsSection = () => (
@@ -75,6 +78,8 @@ const TargetsContent = () => {
                 <span>{label(target.type)}</span>
                 <span className="font-mono break-all">{target.targetId}</span>
               </div>
+              {hasPermission(session, contentEditPermission) &&
+                target.type !== knowledgeCheckRevision && <FixQuestion target={target} />}
               {(target.questionText || target.oralBody) && (
                 <QuestionPreview
                   oralBody={target.oralBody}

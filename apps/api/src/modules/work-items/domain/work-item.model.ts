@@ -1,3 +1,4 @@
+import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   WorkKind,
@@ -22,5 +23,6 @@ export type Item = {
   createdAt: DateTime.Utc
   updatedAt: DateTime.Utc
   previousId: Option.Option<WorkItemId>
+  resolvingRevisionId: Option.Option<Uuid>
   mergedInto: Option.Option<WorkItemId>
 }

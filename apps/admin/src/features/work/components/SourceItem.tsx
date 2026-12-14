@@ -2,11 +2,7 @@ import type {
   WorkItem,
   WorkSourceDetails,
 } from '@inzpro/api-contracts/modules/work-items/responses'
-import {
-  workStatusInProgress,
-  workStatusMerged,
-  workStatusOpen,
-} from '@inzpro/domain/modules/work-items/work-item'
+import { workStatusMerged } from '@inzpro/domain/modules/work-items/work-item'
 import {
   Item,
   ItemActions,
@@ -19,7 +15,8 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { formatTime } from '~admin/utils/format-time'
 
-import { label, shortId } from '../utils'
+import { label, shortId, isActiveWorkStatus } from '../utils'
+import { DevelopCandidate } from './DevelopCandidate'
 import { PrivateText } from './PrivateText'
 import { RecalledQuestion } from './RecalledQuestion'
 import { Revision } from './Revision'
@@ -29,7 +26,7 @@ type SourceItemProps = { source: WorkSourceDetails; status: WorkItem['status'] }
 
 export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
   const locked = status === workStatusMerged
-  const active = status === workStatusOpen || status === workStatusInProgress
+  const active = isActiveWorkStatus(status)
 
   const context = joinWithDivider(
     [
@@ -86,7 +83,9 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
             key={recall.position}
             recall={recall}
             locked={locked}
-          />
+          >
+            {active && <DevelopCandidate recall={recall} />}
+          </RecalledQuestion>
         ))}
         {source.editorReply && (
           <blockquote className="border-l-2 pl-4">{source.editorReply}</blockquote>

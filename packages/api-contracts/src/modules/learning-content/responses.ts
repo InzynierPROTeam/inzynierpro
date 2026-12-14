@@ -29,6 +29,7 @@ import {
   ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
@@ -212,3 +213,5 @@ export type UploadedImage = typeof UploadedImage.Type
 export const DiscardedDraft = Schema.Struct({ questionRemoved: Schema.Boolean })
 
 export type DiscardedDraft = typeof DiscardedDraft.Type
+
+export const PublishDraftResponse = Schema.Struct({ workItemId: Schema.NullOr(WorkItemId) })

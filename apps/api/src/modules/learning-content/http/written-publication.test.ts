@@ -192,7 +192,8 @@ describe('written question publication', () => {
 
     const response = await client.publish(visitor, draft, { version: 1, changeKind: null })
 
-    expect(response.status, await response.clone().text()).toBe(204)
+    expect(response.status, await response.clone().text()).toBe(200)
+    expect(await response.json()).toEqual({ workItemId: null })
     expect(await client.revision(visitor, draft.questionId, draft.revisionId)).toMatchObject({
       changeKind: 'initial',
       isCurrent: true,
@@ -228,7 +229,8 @@ describe('written question publication', () => {
       changeKind: 'substantive',
     })
 
-    expect(response.status, await response.clone().text()).toBe(204)
+    expect(response.status, await response.clone().text()).toBe(200)
+    expect(await response.json()).toEqual({ workItemId: null })
     await collectFixtureMaterialUpdate(fixture.pathId)
 
     expect(await coveredCount()).toBe(0)
@@ -251,7 +253,8 @@ describe('written question publication', () => {
       changeKind: 'cosmetic',
     })
 
-    expect(response.status, await response.clone().text()).toBe(204)
+    expect(response.status, await response.clone().text()).toBe(200)
+    expect(await response.json()).toEqual({ workItemId: null })
     await collectFixtureMaterialUpdate(fixture.pathId)
 
     expect(await coveredCount()).toBe(1)
@@ -329,7 +332,7 @@ describe('written question withdrawal', () => {
       403,
       'staff_permission_required',
     )
-    expect((await client.publish(publisher, draft, publication)).status).toBe(204)
+    expect((await client.publish(publisher, draft, publication)).status).toBe(200)
 
     await expectRefusal(
       await client.withdraw(plainEditor, draft, { reason: 'Błąd.' }),
@@ -337,5 +340,46 @@ describe('written question withdrawal', () => {
       'staff_permission_required',
     )
     expect((await client.withdraw(publisher, draft, { reason: 'Błąd.' })).status).toBe(204)
+  })
+})
+
+test('publishing a linked draft records its revision and leaves the issue open for a reply', async () => {
+  const { learner, question } = await answeredQuestion()
+  expect((await learner.report()).status).toBe(200)
+
+  const visitor = await staffAccount(api, {
+    role: staffRole,
+    permissions: [...editorialAccess.permissions, 'work_items:handle'],
+  })
+
+  const [item] = (await client.workItems(visitor, question.id)).data
+  const draft = await revisedDraft(visitor, question.id, 'Corrected question')
+
+  const fix = (actor: TestVisitor) =>
+    actor.jar.fetch(
+      new URL(
+        `/api/v1/admin/written-questions/${question.id}/draft?workItemId=${item!.id}`,
+        api.baseUrl,
+      ),
+      { method: 'POST' },
+    )
+
+  expect((await fix(await editor())).status).toBe(403)
+  expect(await decodeBody(WrittenDraftRef)(await fix(visitor))).toEqual(draft)
+
+  const published = await client.publish(visitor, draft, {
+    version: draft.version,
+    changeKind: 'substantive',
+  })
+
+  expect(await published.json()).toEqual({ workItemId: item!.id })
+
+  const details = await visitor.jar.fetch(
+    new URL(`/api/v1/admin/work-items/${item!.id}`, api.baseUrl),
+  )
+
+  expect(await details.json()).toMatchObject({
+    status: 'open',
+    resolvingRevisionId: draft.revisionId,
   })
 })

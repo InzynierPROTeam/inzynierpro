@@ -1,3 +1,4 @@
+import { RecallSource } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { PageNumber, pageLimitOptions } from '@inzpro/domain/common/pagination'
 import {
   OpenWorkItemFilter,
@@ -73,3 +74,10 @@ export const draftReferences = () =>
   )
 
 export type DraftReferenceValue = ReturnType<typeof draftReferences>['Type'][number]
+
+export const RecallSearch = Schema.Struct({
+  recall: Schema.optional(RecallSource),
+  sourcePage: Schema.optional(PageNumber),
+})
+
+export type RecallSearch = typeof RecallSearch.Type

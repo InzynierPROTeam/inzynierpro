@@ -1,6 +1,14 @@
 import type { WorkHistoryEntry } from '@inzpro/api-contracts/modules/work-items/responses'
+import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import {
+  oralQuestionRevision,
+  writtenQuestionRevision,
+} from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   WorkItemId,
+  workEventFix,
+  workEventDeveloped,
   workEventAssessment,
   workEventAssignment,
   workEventMerged,
@@ -8,6 +16,7 @@ import {
   workEventNote,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { joinWithDivider } from '@inzpro/utils/string'
+import { Link } from '@tanstack/react-router'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
@@ -32,7 +41,29 @@ export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
         {link && event.relatedId && (
           <ItemLink id={WorkItemId.make(event.relatedId)}>{shortId(event.relatedId)}</ItemLink>
         )}
-        {event.kind === workEventAssessment && event.relatedId}
+        {event.kind === workEventDeveloped &&
+          event.relatedId &&
+          event.value === writtenQuestionRevision && (
+            <Link
+              className="underline underline-offset-4"
+              to="/content/written-questions/$questionId"
+              params={{ questionId: WrittenQuestionId.make(event.relatedId) }}
+            >
+              {shortId(event.relatedId)}
+            </Link>
+          )}
+        {event.kind === workEventDeveloped &&
+          event.relatedId &&
+          event.value === oralQuestionRevision && (
+            <Link
+              className="underline underline-offset-4"
+              to="/content/oral-questions/$questionId"
+              params={{ questionId: OralQuestionId.make(event.relatedId) }}
+            >
+              {shortId(event.relatedId)}
+            </Link>
+          )}
+        {(event.kind === workEventAssessment || event.kind === workEventFix) && event.relatedId}
       </div>
     </li>
   )

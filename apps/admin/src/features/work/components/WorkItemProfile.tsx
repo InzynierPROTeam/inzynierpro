@@ -61,6 +61,11 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
         >
           <Copy className="size-4" />
         </Button>
+        {item.resolvingRevisionId && (
+          <span className="break-all">
+            {joinWithDivider([m['work.resolvingRevision'](), item.resolvingRevisionId], ' · ')}
+          </span>
+        )}
         {item.previousId && <ItemLink id={item.previousId}>{m['work.previous']()}</ItemLink>}
         {item.mergedInto && <ItemLink id={item.mergedInto}>{m['work.destination']()}</ItemLink>}
       </div>

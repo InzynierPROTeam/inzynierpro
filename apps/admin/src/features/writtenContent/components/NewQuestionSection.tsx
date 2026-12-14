@@ -7,6 +7,8 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { useNavigate } from '@tanstack/react-router'
 import { BackLink } from '~admin/components/BackLink'
+import { CandidateSource } from '~admin/features/content/components/CandidateSource'
+import { newWrittenQuestionRoute } from '~admin/features/writtenContent/utils/routes'
 import { m } from '~admin/paraglide/messages.js'
 
 import { NewQuestionForm } from './NewQuestionForm'
@@ -32,7 +34,14 @@ export const NewQuestionSection = () => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>
-      <NewQuestionForm onCreated={openCreatedQuestion} />
+      <CandidateSource search={newWrittenQuestionRoute.useSearch()}>
+        {candidate => (
+          <NewQuestionForm
+            onCreated={openCreatedQuestion}
+            candidate={candidate}
+          />
+        )}
+      </CandidateSource>
     </section>
   )
 }

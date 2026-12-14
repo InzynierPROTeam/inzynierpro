@@ -20,6 +20,7 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
   params: { parse: params => ({ id: Schema.decodeSync(WorkItemId)(params.id) }) },
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
+      closeRevision: Schema.optional(Uuid),
       sourcePage: Schema.optional(PageNumber),
       targetId: Schema.optional(Uuid),
       targetPage: Schema.optional(PageNumber),

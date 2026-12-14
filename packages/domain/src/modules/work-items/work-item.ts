@@ -88,6 +88,9 @@ export const workEventRedaction = 'redaction'
 export const workEventRestored = 'restored'
 export const workEventAssessment = 'assessment'
 
+export const workEventDeveloped = 'developed'
+export const workEventFix = 'fix'
+
 export const workEventValues = [
   workEventStatus,
   workEventPriority,
@@ -100,6 +103,8 @@ export const workEventValues = [
   workEventRedaction,
   workEventRestored,
   workEventAssessment,
+  workEventFix,
+  workEventDeveloped,
 ] as const
 
 export const WorkEvent = Schema.Literals(workEventValues)

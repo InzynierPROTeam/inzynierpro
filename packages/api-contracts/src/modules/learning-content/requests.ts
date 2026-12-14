@@ -36,6 +36,11 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import {
+  RecalledQuestionSetId,
+  RecalledQuestionPosition,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
@@ -146,3 +151,13 @@ export const DiscardDraftQuery = Schema.Struct({
 export const SetQuestionPathsPayload = Schema.Struct({
   pathIds: Schema.Array(QualificationPathId),
 })
+
+export const OpenDraftQuery = Schema.Struct({ workItemId: Schema.optional(WorkItemId) })
+
+export const RecallSource = Schema.Struct({
+  itemId: WorkItemId,
+  sourceId: RecalledQuestionSetId,
+  position: RecalledQuestionPosition,
+})
+
+export type RecallSource = typeof RecallSource.Type

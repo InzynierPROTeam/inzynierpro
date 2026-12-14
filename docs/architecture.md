@@ -79,6 +79,7 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 | `streak`                | Daily answer count, account streak and streak bridges.                                                                                                                                            |
 | `submission-processing` | Coordinates learner submissions and work item intake in one transaction. Owns the Submissions HTTP group.                                                                                         |
 | `submissions`           | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                          |
+| `work-drafts`           | Coordinates question creation, draft opening and publication with work items (ADR-0029, ADR-0030).                                                                                                |
 | `work-items`            | The editorial work item queue (ADR-0029).                                                                                                                                                         |
 | `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                            |
 
@@ -94,6 +95,7 @@ Rules that no single module shows:
 - **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup reuses the `path-reset` deletions.
 - **Anonymous statistics** (ADR-0023) have no user column or foreign key to private data, are updated in the answer transaction and survive resets and account deletion.
 - **Pending deletion.** The deletion request marks the user, offers the cleanup job and revokes every session in one transaction. Such a user cannot get a sign-in code or a session, and rankings, public profiles and notifications skip them.
+- **Drafts and work items.** Commands in `work-drafts` call the learning content and work item services inside one editing transaction. Work items own the links, history and resolving revisions. The queue read side uses the learning content reader for question previews. Only one question issue can be active per identity. Publication uses the latest link to an active issue.
 - **Staff access.** The role is a `users` column that Better Auth does not know about, and every policy reads it from the database. A staff endpoint sits behind `Authentication` alone, so its command or query checks the permission; route guards and navigation only hide pages. Access changes take one advisory lock, so two concurrent changes cannot remove the last admin.
 - **Profile names** change only through `profiles`. Better Auth's `/update-user` route stays disabled so names cannot bypass validation.
 - **Time.** Business days are Europe/Warsaw days computed from the API clock.

@@ -103,6 +103,7 @@ const WorkItemRow = Schema.Struct({
   createdAt: DateTimeUtc,
   updatedAt: DateTimeUtc,
   previousId: Schema.OptionFromNullOr(WorkItemId),
+  resolvingRevisionId: Schema.OptionFromNullOr(Uuid),
   mergedInto: Schema.OptionFromNullOr(WorkItemId),
 })
 

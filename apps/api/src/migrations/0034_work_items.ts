@@ -39,12 +39,13 @@ export default Effect.gen(function* () {
     item_id uuid NOT NULL REFERENCES work_items,
     actor_id uuid REFERENCES users ON DELETE SET NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
-    kind text NOT NULL CHECK (kind IN ('status','priority','assignment','attached','detached','moved','merged','note','redaction','restored','assessment')),
+    kind text NOT NULL CHECK (kind IN ('status','priority','assignment','attached','detached','moved','merged','note','redaction','restored','assessment','fix','developed')),
     value text,
     source_id uuid,
     related_id uuid,
     assignee_id uuid REFERENCES users ON DELETE SET NULL,
     position smallint
   )`
+  yield* sql`CREATE INDEX work_events_fix ON work_events(related_id, id DESC) WHERE kind = 'fix'`
   yield* sql`CREATE INDEX work_events_item ON work_events(item_id,id)`
 })

@@ -9,6 +9,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
+import type { Candidate } from '~admin/features/content/components/CandidateSource'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import {
   draftReferences,
@@ -39,17 +40,21 @@ const newQuestionSchema = () =>
     references: draftReferences(),
   })
 
-type NewQuestionFormProps = { onCreated: (questionId: WrittenQuestionId) => void }
+type NewQuestionFormProps = {
+  candidate: Candidate | null
+  onCreated: (questionId: WrittenQuestionId) => void
+}
 
-export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) => {
+export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated, candidate }) => {
   const mutation = useCreateQuestion(onCreated)
 
   const form = useForm({
-    defaultValues: emptyQuestion(),
+    defaultValues: { ...emptyQuestion(), body: candidate?.text ?? '' },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newQuestionSchema())) },
     onSubmit: ({ value }) => {
       const payload = {
+        ...(candidate && { recall: candidate.recall }),
         documentId: ReferenceDocumentId.make(value.documentId),
         ...(value.pathIds && { pathIds: value.pathIds }),
         ...toDraftContent(value),
@@ -63,6 +68,7 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) =
             Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
+            Match.tag('WorkConflict', () => m['work.candidateUnavailable']()),
             Match.orElse(() => m['content.createFailed']()),
           ),
         }),

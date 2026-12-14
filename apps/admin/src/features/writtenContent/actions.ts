@@ -5,9 +5,6 @@ import { apiHttpClient } from '~admin/lib/api-client'
 export const createWrittenQuestion = (req: writtenContent.CreateWrittenQuestionRequest) =>
   runApi(writtenContent.createWrittenQuestion(req), apiHttpClient)
 
-export const openWrittenDraft = (req: writtenContent.OpenWrittenDraftRequest) =>
-  runApi(writtenContent.openWrittenDraft(req), apiHttpClient)
-
 export const saveWrittenDraft = (req: writtenContent.SaveWrittenDraftRequest) =>
   runApi(writtenContent.saveWrittenDraft(req), apiHttpClient)
 
