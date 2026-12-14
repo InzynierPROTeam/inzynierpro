@@ -8,6 +8,10 @@ import {
   AccountDeletionRequestServices,
 } from '~api/modules/account-deletion/http/handlers.js'
 import {
+  KnowledgeCheckCatalogueLive,
+  KnowledgeCheckCatalogueRequestServices,
+} from '~api/modules/content-catalogue/http/knowledge-check-catalogue.handlers.js'
+import {
   OralCatalogueLive,
   OralCatalogueRequestServices,
 } from '~api/modules/content-catalogue/http/oral-catalogue.handlers.js'
@@ -30,6 +34,10 @@ import {
   ContentAssetsRequestServices,
 } from '~api/modules/learning-content/http/content-assets.handlers.js'
 import { SourcesLive, SourcesRequestServices } from '~api/modules/learning-content/http/handlers.js'
+import {
+  KnowledgeCheckDraftsLive,
+  KnowledgeCheckDraftsRequestServices,
+} from '~api/modules/learning-content/http/knowledge-check-drafts.handlers.js'
 import {
   OralDraftsLive,
   OralDraftsRequestServices,
@@ -103,6 +111,8 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       ContentCatalogueLive,
       WrittenCatalogueLive,
       OralCatalogueLive,
+      KnowledgeCheckDraftsLive,
+      KnowledgeCheckCatalogueLive,
       QualificationProcessLive,
       SubmissionsLive,
       NotificationsLive,
@@ -135,6 +145,8 @@ export const ApiLive = HttpApiBuilder.layer(Api).pipe(
       ContentCatalogueRequestServices,
       WrittenCatalogueRequestServices,
       OralCatalogueRequestServices,
+      KnowledgeCheckDraftsRequestServices,
+      KnowledgeCheckCatalogueRequestServices,
       QualificationProcessRequestServices,
       SubmissionsRequestServices,
       NotificationsRequestServices,

@@ -26,8 +26,18 @@ import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
 import { referenceTitle } from '../utils/labels'
-import { verificationForm } from '../validation'
+import { requiredText } from '../validation'
 import { ReferencePreview } from './ReferencePreview'
+
+const verificationSchema = (essentialReferenceCount: number) => {
+  const reasoning = () =>
+    requiredText(maximumVerificationReasoningLength, m['content.reasoningRequired']())
+
+  return Schema.Struct({
+    expertReasoning: essentialReferenceCount === 0 ? reasoning() : Schema.String,
+    reasonings: Schema.mutable(Schema.Array(reasoning())),
+  })
+}
 
 type VerificationDialogProps = {
   references: ReadonlyArray<RevisionReference>
@@ -103,7 +113,7 @@ const VerificationForm: React.FC<VerificationFormProps> = ({
     defaultValues: { expertReasoning: '', reasonings: essential.map(() => '') },
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: Schema.toStandardSchemaV1(Schema.toType(verificationForm(essential.length))),
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(verificationSchema(essential.length))),
     },
     onSubmit: ({ value }) => {
       const verification: DraftVerification =

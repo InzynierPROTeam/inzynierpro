@@ -1,6 +1,6 @@
 import type { SubmitAppReportError } from '@inzpro/api-client/modules/submissions'
 import {
-  type AppReportCategory,
+  AppReportCategory,
   appReportCategoryValues,
   AppReportPageUrl,
   AppReportText,
@@ -33,7 +33,18 @@ import { env } from '~platform/lib/env'
 
 import { useSubmitAppReport } from '../../hooks/useSubmitAppReport'
 import { appReportCategoryLabels } from '../../utils'
-import { AppReportFormValues } from '../../validation'
+
+const appReportSchema = Schema.Struct({
+  category: Schema.String.check(
+    Schema.makeFilter(Schema.is(AppReportCategory), { message: 'Wybierz rodzaj zgłoszenia.' }),
+  ).pipe(Schema.decodeTo(AppReportCategory)),
+  text: Schema.String.check(
+    Schema.isPattern(/\S/, { message: 'Opisz problem lub pomysł.' }),
+    Schema.isMaxLength(appReportTextMaxLength, {
+      message: `Opis może mieć maksymalnie ${appReportTextMaxLength} znaków.`,
+    }),
+  ),
+})
 
 const reportErrorMessage = (error: SubmitAppReportError | Error) =>
   Predicate.isTagged(error, 'RateLimitExceeded')
@@ -46,7 +57,7 @@ const appReportCategoryIcons = {
   [otherAppReport]: MessageCircleMore,
 } satisfies Record<AppReportCategory, LucideIcon>
 
-const emptyValues: typeof AppReportFormValues.Encoded = { category: '', text: '' }
+const emptyValues: typeof appReportSchema.Encoded = { category: '', text: '' }
 
 const categoryFieldId = 'app-report-category'
 
@@ -63,9 +74,9 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
   const form = useForm({
     defaultValues: emptyValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(AppReportFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(appReportSchema) },
     onSubmit: ({ value }) => {
-      const { category, text } = Schema.decodeSync(AppReportFormValues)(value)
+      const { category, text } = Schema.decodeSync(appReportSchema)(value)
 
       return toast
         .promise(

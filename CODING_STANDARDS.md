@@ -42,6 +42,8 @@ A route loader prefetches every query its page renders on entry, with the exact 
 
 Forms use TanStack `useForm` with an Effect schema through `Schema.toStandardSchemaV1`, as in `features/auth/components/SignInForm.tsx`. Field state lives in the form, not in `useState`. Failed submissions surface through `toast.promise`; auth failures use `getAuthErrorMessage` from `@inzpro/auth-client/error`.
 
+A form's schema lives in the file that calls `useForm`, unexported: inline in `validators`, or as a constant above the component (a function when it reads Paraglide messages, so they follow the current locale). A feature's `validation.ts` holds URL search and route parameter schemas, plus a field schema several forms share, such as `draftReferences`, which each form composes into its own struct.
+
 Write each form out in its component: the `useForm` call, default values, submit and fields. Similar forms repeat these, because a shared form factory or config helper costs more to read than the repetition saves. `useForm` takes `defaultValues` straight from the query data, and a value the submit needs, such as the version being edited, is one of the form values.
 
 ## Effect
@@ -85,13 +87,13 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 
 ADR-0015 sets the strategy; this section is how to apply it. Name tests after behaviour in English and use glossary terms.
 
-| What changes                                                         | Test it with                                                                              |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A pure rule or policy (`*.rules.ts`, `*.policy.ts`, schema messages) | A unit test beside it. Supply services through layers with in-memory values, never mocks. |
-| An API endpoint, SQL adapter, auth or rate limit                     | An integration test through `startTestApi` against real PostgreSQL and Redis.             |
-| A client action, query or React hook in a package                    | A test beside it with the scoped HTTP test server from `@inzpro/testing`.                 |
-| A UI component with its own logic (state, branching, side effects)   | A behaviour test beside it. A pure styling wrapper over shadcn or ui-sdk gets no test.    |
-| A user flow across pages: sign-in, onboarding, guards, study         | An E2E test in `apps/e2e`.                                                                |
+| What changes                                                                                             | Test it with                                                                              |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A pure rule or policy (`*.rules.ts`, `*.policy.ts`, schema messages; a form's messages through the form) | A unit test beside it. Supply services through layers with in-memory values, never mocks. |
+| An API endpoint, SQL adapter, auth or rate limit                                                         | An integration test through `startTestApi` against real PostgreSQL and Redis.             |
+| A client action, query or React hook in a package                                                        | A test beside it with the scoped HTTP test server from `@inzpro/testing`.                 |
+| A UI component with its own logic (state, branching, side effects)                                       | A behaviour test beside it. A pure styling wrapper over shadcn or ui-sdk gets no test.    |
+| A user flow across pages: sign-in, onboarding, guards, study                                             | An E2E test in `apps/e2e`.                                                                |
 
 Data and isolation:
 

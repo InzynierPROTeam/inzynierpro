@@ -8,9 +8,8 @@ import { Schema } from 'effect'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { publicOnboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
-import type { SessionStepValues } from '../validation'
 import { PublicStartButton } from './PublicStartButton'
-import { SessionStep } from './SessionStep'
+import { SessionStep, type SessionSelection } from './SessionStep'
 
 export const PublicSessionStep = () => {
   const draft = publicOnboardingRouteApi.useSearch()
@@ -28,7 +27,7 @@ export const PublicSessionStep = () => {
 
   const goBack = () => void navigate({ search: updateOnboardingSearch(draft, { krok: 4 }) })
 
-  const startLearning = async (selection: SessionStepValues, userId: UserId) => {
+  const startLearning = async (selection: SessionSelection, userId: UserId) => {
     const payload = Schema.decodeUnknownSync(CompleteOnboardingPayload)({
       specializationId: draft.specjalnosc,
       qualificationKindId: draft.rodzaj,

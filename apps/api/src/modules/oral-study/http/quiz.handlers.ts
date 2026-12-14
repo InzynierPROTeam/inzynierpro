@@ -27,6 +27,7 @@ import {
   invalidOralQuizSelection,
   oralQuizCheckAlreadyAnswered,
   oralQuizCheckNotFound,
+  oralQuizCheckWithdrawn,
   oralQuizFormatUnsupported,
   oralQuizUnavailable,
 } from '~api/modules/oral-study/http/errors.js'
@@ -144,6 +145,7 @@ export const quizHandlers = {
         StudyWriteError: failStudyWrite,
         OralQuizCheckMissing: () => oralQuizCheckNotFound,
         OralQuizCheckAlreadyChecked: () => oralQuizCheckAlreadyAnswered,
+        OralQuizCheckRevoked: () => oralQuizCheckWithdrawn,
         OralQuizSelectionNotAllowed: () => invalidOralQuizSelection,
         StreakReadError: failStreakRead,
         StreakWriteError: failStreakWrite,

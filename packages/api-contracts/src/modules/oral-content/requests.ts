@@ -16,10 +16,13 @@ import {
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
-import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { catalogueSearch } from '~api-contracts/modules/content-catalogue/requests.js'
-import { draftPathIds, draftReferences } from '~api-contracts/modules/learning-content/requests.js'
+import {
+  draftPathIds,
+  draftReferences,
+  draftRichContent,
+} from '~api-contracts/modules/learning-content/requests.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 export const OralQuestionCatalogueQuery = Schema.Struct({
@@ -45,13 +48,9 @@ export const OralChambersQuery = Schema.Struct({
   id: Schema.optional(DistrictChamberId),
 })
 
-const oralDraftRichContent = RichContent.check(
-  Schema.makeFilter(hasRichContent, { message: 'Enter text or add an image.' }),
-)
-
 export const OralDraftContent = Schema.Struct({
-  body: oralDraftRichContent,
-  answer: oralDraftRichContent,
+  body: draftRichContent,
+  answer: draftRichContent,
   references: draftReferences,
 })
 

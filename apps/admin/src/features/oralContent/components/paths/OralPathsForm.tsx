@@ -8,7 +8,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { PathTree, PathTreeSkeleton } from '~admin/features/content/components/PathTree'
-import { pathsForm } from '~admin/features/content/validation'
+import { pathIds } from '~admin/features/content/validation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -26,7 +26,9 @@ export const OralPathsForm: React.FC<OralPathsFormProps> = ({ paths }) => {
   const form = useForm({
     defaultValues: { pathIds: paths.flatMap(path => (path.assigned ? [path.id] : [])) },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(pathsForm())) },
+    validators: {
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(Schema.Struct({ pathIds: pathIds() }))),
+    },
     onSubmit: ({ value }) => {
       void toast.promise(mutation.mutateAsync({ params: { questionId }, payload: value }), {
         loading: { title: m['content.saving']() },

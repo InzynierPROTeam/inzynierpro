@@ -5,8 +5,6 @@ import {
 import { Effect, Option, Random } from 'effect'
 import { againRating, type ReviewRating } from '~api/modules/learning/domain/review-state.model.js'
 
-export const oralQuizCheckLimit = 5
-
 export const drawKnowledgeChecks = <Check extends { readonly questionId: string }>(
   candidates: ReadonlyArray<Check>,
   limit: number,

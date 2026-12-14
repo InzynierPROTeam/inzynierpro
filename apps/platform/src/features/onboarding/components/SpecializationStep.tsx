@@ -1,4 +1,4 @@
-import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Button } from '@inzpro/ui/components/button'
 import {
   Field,
@@ -14,10 +14,17 @@ import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
 import { maxOnboardingStep } from '../config'
-import { SpecializationStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchQualificationKinds } from './PrefetchQualificationKinds'
 import { SpecializationChoices } from './SpecializationChoices'
+
+const specializationSchema = Schema.Struct({
+  specializationId: Schema.String.check(
+    Schema.makeFilter(Schema.is(SpecializationId), {
+      message: 'Wybierz specjalność, aby kontynuować.',
+    }),
+  ).pipe(Schema.decodeTo(SpecializationId)),
+})
 
 type SpecializationStepProps = {
   initialValue: SpecializationId | undefined
@@ -28,9 +35,9 @@ export const SpecializationStep: React.FC<SpecializationStepProps> = ({ initialV
   const form = useForm({
     defaultValues: { specializationId: initialValue ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(SpecializationStepValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(specializationSchema) },
     onSubmit: async ({ value }) => {
-      const selected = Schema.decodeSync(SpecializationStepValues)(value)
+      const selected = Schema.decodeSync(specializationSchema)(value)
       await onNext(selected.specializationId)
     },
   })

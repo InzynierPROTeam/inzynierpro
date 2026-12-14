@@ -6,6 +6,7 @@ import {
   allowsSeveralOptions,
   OralKnowledgeCheckOptionId,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
 import {
   AnswerCheckboxOption,
   AnswerOption,
@@ -19,7 +20,7 @@ import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
-import { CheckIcon, LoaderCircle, XIcon } from 'lucide-react'
+import { CheckIcon, Info, LoaderCircle, XIcon } from 'lucide-react'
 import type React from 'react'
 import {
   SessionAnswerExplanation,
@@ -95,6 +96,8 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
   })
 
   const isChecked = check.result !== null
+  const isRevoked = check.isWithdrawn && !isChecked
+  const isLocked = isChecked || isRevoked
   const severalOptions = allowsSeveralOptions(check.format)
   const selectionLabelId = `oral-quiz-check-${check.position}-label`
 
@@ -151,7 +154,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
                   aria-invalid={isInvalid}
                   value={[...field.state.value]}
                   onValueChange={(value: Array<string>) => field.handleChange(value)}
-                  disabled={isChecked}
+                  disabled={isLocked}
                   className="@container flex flex-col gap-4"
                 >
                   {options}
@@ -162,7 +165,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
                   aria-invalid={isInvalid}
                   value={field.state.value[0] ?? ''}
                   onValueChange={(value: string) => field.handleChange([value])}
-                  disabled={isChecked}
+                  disabled={isLocked}
                   className="@container flex flex-col gap-4"
                 >
                   {options}
@@ -181,7 +184,8 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
         </SessionAnswerExplanation>
       )}
 
-      {!isChecked && (
+      {isRevoked && <QuizCheckWithdrawn />}
+      {!isLocked && (
         <Button
           type="submit"
           disabled={answer.isPending}
@@ -193,6 +197,14 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
     </form>
   )
 }
+
+const QuizCheckWithdrawn = () => (
+  <Alert>
+    <Info />
+    <AlertTitle>To pytanie zostało wycofane</AlertTitle>
+    <AlertDescription>Nie można już na nie odpowiedzieć i nie liczy się do quizu.</AlertDescription>
+  </Alert>
+)
 
 type OralQuizOptionProps = {
   severalOptions: boolean

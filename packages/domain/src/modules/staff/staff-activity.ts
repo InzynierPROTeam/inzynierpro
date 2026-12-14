@@ -64,6 +64,14 @@ export const reorderOralQuestionOperation = 'reorder_oral_question'
 export const addOralRegionalLinkOperation = 'add_oral_regional_link'
 export const removeOralRegionalLinkOperation = 'remove_oral_regional_link'
 
+export const createKnowledgeCheckOperation = 'create_knowledge_check'
+export const openKnowledgeCheckDraftOperation = 'open_knowledge_check_draft'
+export const saveKnowledgeCheckDraftOperation = 'save_knowledge_check_draft'
+export const publishKnowledgeCheckDraftOperation = 'publish_knowledge_check_draft'
+export const reapproveKnowledgeCheckOperation = 'reapprove_knowledge_check'
+export const withdrawKnowledgeCheckRevisionOperation = 'withdraw_knowledge_check_revision'
+export const discardKnowledgeCheckDraftOperation = 'discard_knowledge_check_draft'
+
 export const questionOperations = [
   createWrittenQuestionOperation,
   openWrittenDraftOperation,
@@ -84,6 +92,13 @@ export const questionOperations = [
   reorderOralQuestionOperation,
   addOralRegionalLinkOperation,
   removeOralRegionalLinkOperation,
+  createKnowledgeCheckOperation,
+  openKnowledgeCheckDraftOperation,
+  saveKnowledgeCheckDraftOperation,
+  publishKnowledgeCheckDraftOperation,
+  reapproveKnowledgeCheckOperation,
+  withdrawKnowledgeCheckRevisionOperation,
+  discardKnowledgeCheckDraftOperation,
 ] as const
 
 export const requestContentUploadOperation = 'request_content_upload'

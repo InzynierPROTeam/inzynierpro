@@ -36,18 +36,20 @@ test('only handlers see the submission queue', () => {
   ).toContain('/work')
 })
 
-test('both question catalogues are hidden without a content permission', () => {
+test('the content catalogues are hidden without a content permission', () => {
   const links = visibleSections({ role: staffRole, permissions: [] }).map(section => section.to)
 
   expect(links).not.toContain('/content/written-questions')
   expect(links).not.toContain('/content/oral-questions')
+  expect(links).not.toContain('/content/knowledge-checks')
 })
 
-test.each(contentPermissions)('%s opens both question catalogues', permission => {
+test.each(contentPermissions)('%s opens the content catalogues', permission => {
   const links = visibleSections({ role: staffRole, permissions: [permission] }).map(
     section => section.to,
   )
 
   expect(links).toContain('/content/written-questions')
   expect(links).toContain('/content/oral-questions')
+  expect(links).toContain('/content/knowledge-checks')
 })

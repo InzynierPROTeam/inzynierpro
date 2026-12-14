@@ -13,10 +13,24 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { useAddRegionalLink } from '../../hooks/useAddRegionalLink'
 import { oralQuestionRoute } from '../../utils/routes'
-import { regionalLinkForm } from '../../validation'
 import { ChamberField } from './ChamberField'
 import { RecalledSourceField } from './RecalledSourceField'
 import { SourceKindField } from './SourceKindField'
+
+const regionalLinkSchema = () =>
+  Schema.Struct({
+    districtChamberId: Schema.String.check(
+      Schema.makeFilter(Schema.is(DistrictChamberId), {
+        message: m['oralContent.chamberRequired'](),
+      }),
+    ),
+    sourceKind: Schema.String,
+    source: Schema.String.check(
+      Schema.makeFilter(value => !value.trim() || Schema.is(RecalledQuestionSetId)(value.trim()), {
+        message: m['oralContent.sourceInvalid'](),
+      }),
+    ),
+  })
 
 type AddRegionalLinkFormProps = { onAdded: VoidFunction }
 
@@ -27,7 +41,7 @@ export const AddRegionalLinkForm: React.FC<AddRegionalLinkFormProps> = ({ onAdde
   const form = useForm({
     defaultValues: { districtChamberId: '', sourceKind: '', source: '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(regionalLinkForm()) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(regionalLinkSchema()) },
     onSubmit: ({ value }) => {
       const source = value.source.trim()
 

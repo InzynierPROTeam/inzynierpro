@@ -1,6 +1,8 @@
 import type { SaveOralDraftError } from '@inzpro/api-client/modules/oral-content'
 import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
+import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
@@ -9,18 +11,30 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { useId } from 'react'
+import { OutdatedOralDraftAlert } from '~admin/features/content/components/OutdatedOralDraftAlert'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
+import { draftReferences } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useSaveOralDraft } from '../../hooks/useSaveOralDraft'
 import { toOralDraft, toOralDraftContent } from '../../utils/draft'
 import { oralQuestionRoute } from '../../utils/routes'
-import { oralDraftForm } from '../../validation'
-import { RichContentField } from '../RichContentField'
 import { DiscardOralDraft } from './DiscardOralDraft'
 import { OralDraftDecisions, OralDraftDecisionsSkeleton } from './OralDraftDecisions'
-import { OutdatedOralDraftAlert } from './OutdatedOralDraftAlert'
+
+const oralDraftSchema = () =>
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    body: RichContent.check(
+      Schema.makeFilter(hasRichContent, { message: m['content.bodyRequired']() }),
+    ),
+    answer: RichContent.check(
+      Schema.makeFilter(hasRichContent, { message: m['content.answerRequired']() }),
+    ),
+    references: draftReferences(),
+  })
 
 type OralDraftEditorProps = {
   revision: OralRevision
@@ -38,7 +52,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
   const form = useForm({
     defaultValues: toOralDraft(revision),
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(oralDraftForm())) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(oralDraftSchema())) },
     onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId: revision.revisionId },

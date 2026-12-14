@@ -1,4 +1,4 @@
-import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
+import { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -15,10 +15,17 @@ import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
 import { maxOnboardingStep } from '../config'
-import { KindStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { KindChoices } from './KindChoices'
 import { PrefetchScopes } from './PrefetchScopes'
+
+const kindSchema = Schema.Struct({
+  qualificationKindId: Schema.String.check(
+    Schema.makeFilter(Schema.is(QualificationKindId), {
+      message: 'Wybierz rodzaj uprawnień, aby kontynuować.',
+    }),
+  ).pipe(Schema.decodeTo(QualificationKindId)),
+})
 
 type KindStepProps = {
   initialValue: QualificationKindId | undefined
@@ -36,9 +43,9 @@ export const KindStep: React.FC<KindStepProps> = ({
   const form = useForm({
     defaultValues: { qualificationKindId: initialValue ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(KindStepValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(kindSchema) },
     onSubmit: async ({ value }) => {
-      const selected = Schema.decodeSync(KindStepValues)(value)
+      const selected = Schema.decodeSync(kindSchema)(value)
       await onNext(selected.qualificationKindId)
     },
   })

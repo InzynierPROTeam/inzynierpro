@@ -3,6 +3,7 @@ import {
   type KnowledgeCheckFormat,
   trueFalseFormat,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import { oralQuizCheckLimit } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -16,10 +17,7 @@ import {
   OralQuizFormatNotSupported,
   OralQuizNotOffered,
 } from '~api/modules/oral-study/domain/errors.js'
-import {
-  drawKnowledgeChecks,
-  oralQuizCheckLimit,
-} from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
+import { drawKnowledgeChecks } from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 

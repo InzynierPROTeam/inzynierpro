@@ -4,6 +4,7 @@ import {
   type OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
+  type QuestionContentRevisionKind,
   oralQuestionRevision,
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
@@ -70,7 +71,7 @@ export const toReadError = Effect.mapError(
 
 export const catalogueFragments = (sql: SqlClient.SqlClient) => {
   const linkedWork = (
-    kind: typeof writtenQuestionRevision | typeof oralQuestionRevision,
+    kind: QuestionContentRevisionKind,
   ) => sql`(SELECT item_id,target_id AS question_id FROM work_targets WHERE type=${kind}
  UNION SELECT s.item_id,e.question_id FROM work_sources s
  JOIN question_reports report ON report.id=s.source_id AND s.type='question_report'
@@ -80,6 +81,16 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
   const state = sql`CASE WHEN current.published_at IS NULL THEN ${unpublishedQuestionState}
  WHEN current.withdrawn_at IS NOT NULL THEN ${withdrawnQuestionState}
  ELSE ${publishedQuestionState} END`
+
+  const openWorkItemConditions = (openWorkItems: QuestionStateCatalogueFilter['openWorkItems']) => {
+    if (!openWorkItems) {
+      return []
+    }
+
+    return openWorkItems === withOpenWorkItems
+      ? [sql`open_work_item_count>0`]
+      : [sql`open_work_item_count=0`]
+  }
 
   const questionStateConditions = (
     filter: Pick<QuestionStateCatalogueFilter, 'state' | 'openWorkItems'>,
@@ -94,16 +105,15 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
       conditions.push(sql`state=${filter.state}`)
     }
 
-    if (filter.openWorkItems) {
-      conditions.push(
-        filter.openWorkItems === withOpenWorkItems
-          ? sql`open_work_item_count>0`
-          : sql`open_work_item_count=0`,
-      )
-    }
-
-    return conditions
+    return [...conditions, ...openWorkItemConditions(filter.openWorkItems)]
   }
+
+  const onOralPathConditions = (pathId: QualificationPathId | undefined) =>
+    pathId
+      ? [
+          sql`EXISTS(SELECT 1 FROM path_oral_questions pq WHERE pq.question_id=catalogue.question_id AND pq.qualification_path_id=${pathId})`,
+        ]
+      : []
 
   const paginateRevisions = makeOffsetPaginator(sql, {
     columns: { createdAt: sql`r.created_at` },
@@ -125,6 +135,15 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
     uniqueColumn: sql`w.id`,
     defaultDirection: descendingSort,
   })
+
+  const knowledgeCheckReapprovalSource = sql`oral_knowledge_checks k
+ JOIN oral_knowledge_check_revisions current ON current.id=k.current_revision_id
+ JOIN oral_revisions basis ON basis.id=current.oral_revision_id
+ JOIN oral_questions q ON q.id=k.question_id
+ JOIN oral_revisions oral ON oral.id=q.current_revision_id`
+
+  const knowledgeCheckNeedsReapproval = sql`(current.published_at IS NOT NULL AND current.withdrawn_at IS NULL AND oral.published_at IS NOT NULL AND oral.withdrawn_at IS NULL
+ AND basis.substantive_revision_id<>oral.substantive_revision_id) IS TRUE`
 
   const revisionSummary = sql`r.id AS revision_id,r.change_kind,r.origin,u.name AS author_name,r.created_at,r.published_at,r.withdrawn_at,
  (r.published_at IS NOT NULL AND q.current_revision_id=r.id) IS TRUE AS is_current`
@@ -175,7 +194,11 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
   return {
     linkedWork,
     state,
+    knowledgeCheckReapprovalSource,
+    knowledgeCheckNeedsReapproval,
     questionStateConditions,
+    openWorkItemConditions,
+    onOralPathConditions,
     paginateRevisions,
     paginatePathChanges,
     revisionSummary,

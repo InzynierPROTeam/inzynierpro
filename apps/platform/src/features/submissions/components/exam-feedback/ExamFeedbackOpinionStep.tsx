@@ -17,9 +17,20 @@ import { revalidateLogic, useForm, useSelector } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import type React from 'react'
 
-import { ExamFeedbackOpinionFormValues } from '../../validation'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStep } from './ExamFeedbackStep'
+
+const feedbackText = Schema.String.check(
+  Schema.isMaxLength(examFeedbackTextMaxLength, {
+    message: `Odpowiedź może mieć maksymalnie ${examFeedbackTextMaxLength} znaków.`,
+  }),
+)
+
+const opinionSchema = Schema.Struct({
+  opinion: feedbackText,
+  opinionQuoteConsent: Schema.Boolean,
+  suggestions: feedbackText,
+})
 
 const optionalText = <T,>(text: string, make: (trimmed: string) => T) =>
   text.trim() === '' ? null : make(text.trim())
@@ -44,7 +55,7 @@ export const ExamFeedbackOpinionStep: React.FC<ExamFeedbackOpinionStepProps> = (
       suggestions: initialAnswers.suggestions ?? '',
     },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ExamFeedbackOpinionFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(opinionSchema) },
     onSubmit: ({ value }) =>
       onNext({
         opinion: optionalText(value.opinion, text => ExamFeedbackOpinion.make(text)),

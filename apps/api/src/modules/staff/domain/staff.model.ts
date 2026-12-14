@@ -4,6 +4,7 @@ import { type Permission } from '@inzpro/domain/common/permission'
 import { type UserRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
@@ -80,7 +81,7 @@ export type StaffActivity =
       | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
       | {
           readonly operation: (typeof questionOperations)[number]
-          readonly resourceId: WrittenQuestionId | OralQuestionId
+          readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
         }
       | {
           readonly operation: (typeof assetOperations)[number]

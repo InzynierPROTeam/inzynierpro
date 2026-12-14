@@ -1,5 +1,5 @@
 import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
-import { examPartValues } from '@inzpro/domain/modules/preparation/exam-access'
+import { examPartValues, ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
@@ -8,9 +8,14 @@ import { RadioCard } from '~platform/components/RadioCard'
 import { getExamTypeIcon } from '~platform/features/onboarding/utils/icons'
 
 import { defaultExamFeedbackPart, examFeedbackRouteApi, examPartLabels } from '../../utils'
-import { ExamFeedbackPartFormValues } from '../../validation'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStepTitle } from './ExamFeedbackStep'
+
+const examPartSchema = Schema.Struct({
+  examPart: Schema.String.check(
+    Schema.makeFilter(Schema.is(ExamPart), { message: 'Wybierz egzamin.' }),
+  ).pipe(Schema.decodeTo(ExamPart)),
+})
 
 const titleId = 'exam-feedback-part'
 
@@ -22,10 +27,10 @@ export const ExamFeedbackPartChoice: React.FC<ExamFeedbackPartChoiceProps> = ({ 
   const form = useForm({
     defaultValues: { examPart: defaultExamFeedbackPart(parts) ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ExamFeedbackPartFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(examPartSchema) },
     onSubmit: ({ value }) =>
       navigate({
-        search: { egzamin: Schema.decodeSync(ExamFeedbackPartFormValues)(value).examPart },
+        search: { egzamin: Schema.decodeSync(examPartSchema)(value).examPart },
       }),
   })
 

@@ -81,6 +81,11 @@ export class InvalidOralQuizSelection extends Schema.TaggedError<
   UnprocessableEntityAnnotations(),
 ) {}
 
+export class OralQuizCheckWithdrawn extends Schema.TaggedError<
+  OralQuizCheckWithdrawn,
+  { readonly brand: unique symbol }
+>()('OralQuizCheckWithdrawn', errorFields('oral_quiz_check_withdrawn'), ConflictAnnotations()) {}
+
 export class OralQuizCheckAlreadyAnswered extends Schema.TaggedError<
   OralQuizCheckAlreadyAnswered,
   { readonly brand: unique symbol }

@@ -14,6 +14,7 @@ import {
   DefaultDataTableContent,
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
+import { CatalogueSearchInput } from '~admin/features/content/components/CatalogueSearchInput'
 import {
   DraftStateBadge,
   QuestionStateBadges,
@@ -27,7 +28,6 @@ import { pageSearch } from '~admin/utils/table-search'
 
 import { oralQuestionsRequest } from '../../utils/requests'
 import { oralQuestionsRoute } from '../../utils/routes'
-import { OralQuestionsSearchInput } from './OralQuestionsSearchInput'
 import { ReorderOralQuestion } from './ReorderOralQuestion'
 
 const helper = createDataTableColumnHelper<OralQuestionSummary>()
@@ -82,6 +82,13 @@ export const OralQuestionsTable = () => {
   const navigate = oralQuestionsRoute.useNavigate()
   const request = oralQuestionsRequest(search)
   const [columns] = useState(questionColumns)
+
+  const searchFor = (value: string | undefined) =>
+    void navigate({
+      search: previous => ({ ...previous, search: value, page: undefined }),
+      replace: true,
+    })
+
   const canReorder = search.categoryId && hasPermission(session, contentEditPermission)
 
   const query = useQuery({
@@ -117,7 +124,10 @@ export const OralQuestionsTable = () => {
       })}
     >
       <DataTableToolbar>
-        <OralQuestionsSearchInput />
+        <CatalogueSearchInput
+          search={search.search ?? ''}
+          onSearch={searchFor}
+        />
       </DataTableToolbar>
       <DefaultDataTableContent query={query} />
       {query.data !== undefined && <DefaultDataTablePagination />}

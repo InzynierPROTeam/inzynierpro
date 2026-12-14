@@ -3,6 +3,7 @@ import {
   streakBadgeThresholds,
   totalXpBadgeThresholds,
 } from '@inzpro/domain/modules/learning-xp/badge'
+import { oralQuizCheckLimit } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import { formatNumber } from '@inzpro/utils/number'
 import { Record } from 'effect'
 import {
@@ -184,8 +185,7 @@ const studyDesigns = {
   perfect_oral_quiz: {
     icon: GraduationCap,
     tone: 'violet',
-    description:
-      'Odpowiedz poprawnie na wszystkie pytania mini-quizu ustnego liczącego co najmniej 5 pytań.',
+    description: `Odpowiedz poprawnie na wszystkie pytania mini-quizu ustnego liczącego co najmniej ${oralQuizCheckLimit} pytań.`,
   },
   written_exam_feedback: {
     icon: BookOpen,

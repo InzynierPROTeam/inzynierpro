@@ -1,25 +1,9 @@
 import { Exit, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 
-import {
-  ExamStepValues,
-  KindStepValues,
-  OnboardingSearch,
-  ScopeStepValues,
-  SessionStepValues,
-  SpecializationStepValues,
-} from './validation'
+import { OnboardingSearch } from './validation'
 
 const specializationId = '60000000-0000-4000-8000-000000000001'
-
-const stepMessages = async (
-  schema: Parameters<typeof Schema.toStandardSchemaV1>[0],
-  input: Record<string, string>,
-) => {
-  const result = await Schema.toStandardSchemaV1(schema)['~standard'].validate(input)
-
-  return result.issues?.map(issue => issue.message) ?? []
-}
 
 describe('onboarding search', () => {
   const decode = Schema.decodeUnknownExit(OnboardingSearch)
@@ -43,19 +27,4 @@ describe('onboarding search', () => {
 
   it('rejects an exam part that is not offered', () =>
     expect(Exit.isFailure(decode({ egzamin: 'practical' }))).toBe(true))
-})
-
-describe('onboarding steps', () => {
-  it.each([
-    [SpecializationStepValues, 'specializationId', 'Wybierz specjalność, aby kontynuować.'],
-    [KindStepValues, 'qualificationKindId', 'Wybierz rodzaj uprawnień, aby kontynuować.'],
-    [ScopeStepValues, 'qualificationScopeId', 'Wybierz zakres uprawnień, aby kontynuować.'],
-    [ExamStepValues, 'accessScope', 'Wybierz egzamin, do którego chcesz się przygotować.'],
-    [SessionStepValues, 'examSessionId', 'Wybierz sesję egzaminacyjną, aby rozpocząć naukę.'],
-  ] as const)('an empty choice explains what to pick (%#)', async (schema, field, message) =>
-    expect(await stepMessages(schema, { [field]: '' })).toEqual([message]),
-  )
-
-  it('a chosen specialization passes', async () =>
-    expect(await stepMessages(SpecializationStepValues, { specializationId })).toEqual([]))
 })

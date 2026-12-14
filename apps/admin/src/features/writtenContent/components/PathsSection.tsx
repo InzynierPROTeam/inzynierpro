@@ -17,7 +17,7 @@ import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { SuspenseQuery } from '~admin/components/SuspenseQueryBoundary'
 import { PathTree, PathTreeSkeleton } from '~admin/features/content/components/PathTree'
-import { pathsForm } from '~admin/features/content/validation'
+import { pathIds } from '~admin/features/content/validation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -81,7 +81,9 @@ const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
   const form = useForm({
     defaultValues: { pathIds: assignedPathIds(paths) },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(pathsForm())) },
+    validators: {
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(Schema.Struct({ pathIds: pathIds() }))),
+    },
     onSubmit: ({ value }) => {
       void toast.promise(mutation.mutateAsync({ params: { questionId }, payload: value }), {
         loading: { title: m['content.saving']() },

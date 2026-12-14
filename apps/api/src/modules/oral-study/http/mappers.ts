@@ -193,6 +193,7 @@ export const toOralQuizCheckDto = (
     explanation,
     answer,
     knowledgeCheckRevisionId,
+    isWithdrawn,
   }: OralQuizCheck,
   addresses: ContentAssetAddresses,
 ): OralQuizCheckDto => ({
@@ -200,6 +201,7 @@ export const toOralQuizCheckDto = (
   format,
   prompt,
   options: options.map(({ id, text }) => ({ id, text })),
+  isWithdrawn,
   result: Option.match(answer, {
     onNone: () => null,
     onSome: ({ isCorrect, selectedOptionIds, answeredAt }) => ({
@@ -220,14 +222,16 @@ export const toOralSessionQuizDto = ({
   id,
   sessionId,
   checkCount,
+  answerableCount,
   answeredCount,
   earnedXp,
 }: OralSessionQuiz): OralSessionQuizDto => ({
   id,
   sessionId,
   checkCount,
+  answerableCount,
   answeredCount,
-  isCompleted: answeredCount === checkCount,
+  isCompleted: answeredCount === answerableCount,
   earnedXp,
 })
 

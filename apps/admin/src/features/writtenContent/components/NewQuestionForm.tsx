@@ -1,6 +1,8 @@
 import type { CreateWrittenQuestionError } from '@inzpro/api-client/modules/written-content'
+import { maximumQuestionBodyLength } from '@inzpro/domain/modules/learning-content/question-draft'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
 import { toast } from '@inzpro/ui/components/toast'
@@ -8,8 +10,14 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import {
+  draftReferences,
+  requiredText,
+  documentId,
+  pathIds,
+} from '~admin/features/content/validation'
 import { emptyQuestion, toDraftContent } from '~admin/features/writtenContent/utils/draft'
-import { newQuestionForm } from '~admin/features/writtenContent/validation'
+import { writtenAnswers } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCreateQuestion } from '../hooks/useCreateQuestion'
@@ -20,6 +28,17 @@ import { DocumentPaths } from './DocumentPaths'
 import { ExplanationField } from './ExplanationField'
 import { QuestionBodyField } from './QuestionBodyField'
 
+const newQuestionSchema = () =>
+  Schema.Struct({
+    documentId: documentId(),
+    pathIds: Schema.UndefinedOr(pathIds()),
+    body: requiredText(maximumQuestionBodyLength, m['content.bodyRequired']()),
+    answers: writtenAnswers(),
+    correctAnswerIndex: Schema.Int,
+    explanation: RichContent,
+    references: draftReferences(),
+  })
+
 type NewQuestionFormProps = { onCreated: (questionId: WrittenQuestionId) => void }
 
 export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) => {
@@ -28,7 +47,7 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated }) =
   const form = useForm({
     defaultValues: emptyQuestion(),
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newQuestionForm())) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newQuestionSchema())) },
     onSubmit: ({ value }) => {
       const payload = {
         documentId: ReferenceDocumentId.make(value.documentId),

@@ -3,6 +3,7 @@ import {
   InvalidOralQuizSelection,
   OralQuizCheckAlreadyAnswered,
   OralQuizCheckNotFound,
+  OralQuizCheckWithdrawn,
   OralQuizFormatUnsupported,
   OralQuizUnavailable,
   InvalidOralSelfAssessment,
@@ -76,6 +77,13 @@ export const invalidOralQuizSelection = Effect.fail(
   new InvalidOralQuizSelection({
     type: 'invalid_oral_quiz_selection',
     message: 'The selected options do not fit this quiz check.',
+  }),
+)
+
+export const oralQuizCheckWithdrawn = Effect.fail(
+  new OralQuizCheckWithdrawn({
+    type: 'oral_quiz_check_withdrawn',
+    message: 'This quiz check was withdrawn and cannot be answered.',
   }),
 )
 

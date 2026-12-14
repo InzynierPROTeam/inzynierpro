@@ -9,11 +9,16 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
-import { withdrawalForm } from '~admin/features/content/validation'
+import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useWithdrawOralRevision } from '../hooks/useWithdrawOralRevision'
 import { oralQuestionRoute } from '../utils/routes'
+
+const withdrawalSchema = () =>
+  Schema.Struct({
+    reason: requiredText(maximumWithdrawalReasonLength, m['content.withdrawReasonRequired']()),
+  })
 
 type WithdrawOralRevisionFormProps = {
   revisionId: OralRevisionId
@@ -30,7 +35,7 @@ export const WithdrawOralRevisionForm: React.FC<WithdrawOralRevisionFormProps> =
   const form = useForm({
     defaultValues: { reason: '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(withdrawalForm())) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(withdrawalSchema())) },
     onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId },

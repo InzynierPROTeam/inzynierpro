@@ -9,7 +9,7 @@ import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { useId } from 'react'
 
-import { questionNoteFormSchema } from '../validation'
+import { questionNoteText } from '../validation'
 
 type QuestionDetailsNoteFormProps = {
   defaultText: string
@@ -29,7 +29,7 @@ export const QuestionDetailsNoteForm: React.FC<QuestionDetailsNoteFormProps> = (
   const form = useForm({
     defaultValues: { text: defaultText },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(questionNoteFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.Struct({ text: questionNoteText })) },
     onSubmit: ({ value }) =>
       toast
         .promise(onSave(value.text), {

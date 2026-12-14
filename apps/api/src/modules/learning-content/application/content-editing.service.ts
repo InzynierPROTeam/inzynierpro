@@ -1,5 +1,6 @@
 import { type Permission } from '@inzpro/domain/common/permission'
 import { type UserId } from '@inzpro/domain/modules/identity/user'
+import { type OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { type OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { type WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { type questionOperations } from '@inzpro/domain/modules/staff/staff-activity'
@@ -18,7 +19,7 @@ export const changeContent = <A, E, R>(
   userId: UserId,
   permission: Permission,
   activity: (typeof questionOperations)[number],
-  questionId: (result: A) => WrittenQuestionId | OralQuestionId,
+  resourceId: (result: A) => WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId,
   operation: Effect.Effect<A, E, R>,
 ) =>
   Transaction.use(transaction =>
@@ -33,7 +34,7 @@ export const changeContent = <A, E, R>(
         yield* staffRepository.recordActivity({
           actorId: userId,
           operation: activity,
-          resourceId: questionId(result),
+          resourceId: resourceId(result),
         })
 
         return result

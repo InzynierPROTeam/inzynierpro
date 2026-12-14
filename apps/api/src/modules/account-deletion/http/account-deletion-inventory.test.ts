@@ -44,6 +44,7 @@ const anonymizedTables = [
   'app_reports',
   'question_reports',
   'question_revisions',
+  'oral_knowledge_check_revisions',
   'oral_revisions',
   'oral_question_structure_changes',
   'recalled_question_sets',

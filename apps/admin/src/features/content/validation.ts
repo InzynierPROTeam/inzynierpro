@@ -1,18 +1,14 @@
 import { PageNumber, pageLimitOptions } from '@inzpro/domain/common/pagination'
 import {
   OpenWorkItemFilter,
-  QuestionDraftVersion,
   QuestionStateFilter,
   maximumQuestionSearchLength,
-  maximumVerificationReasoningLength,
-  maximumWithdrawalReasonLength,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   QuestionReferenceKind,
   hasDistinctReferences,
   maximumQuestionReferences,
 } from '@inzpro/domain/modules/learning-content/question-reference'
-import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
@@ -75,34 +71,5 @@ export const draftReferences = () =>
       { message: m['content.referencesDistinct']() },
     ),
   )
-
-export const pathsForm = () => Schema.Struct({ pathIds: pathIds() })
-
-export const publicationForm = (isFirstPublication: boolean) =>
-  Schema.Struct({
-    version: QuestionDraftVersion,
-    changeKind: isFirstPublication
-      ? Schema.String
-      : Schema.String.check(
-          Schema.makeFilter(Schema.is(RevisionChangeKind), {
-            message: m['content.changeKindRequired'](),
-          }),
-        ),
-  })
-
-export const withdrawalForm = () =>
-  Schema.Struct({
-    reason: requiredText(maximumWithdrawalReasonLength, m['content.withdrawReasonRequired']()),
-  })
-
-export const verificationForm = (essentialReferenceCount: number) => {
-  const reasoning = () =>
-    requiredText(maximumVerificationReasoningLength, m['content.reasoningRequired']())
-
-  return Schema.Struct({
-    expertReasoning: essentialReferenceCount === 0 ? reasoning() : Schema.String,
-    reasonings: Schema.mutable(Schema.Array(reasoning())),
-  })
-}
 
 export type DraftReferenceValue = ReturnType<typeof draftReferences>['Type'][number]

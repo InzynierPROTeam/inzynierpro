@@ -1,8 +1,7 @@
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
 import { createOralQuestion } from '~admin/features/oralContent/actions'
-
-import { useInvalidateOralQuestion } from './useInvalidateOralQuestion'
 
 export const useCreateOralQuestion = (onCreated: (questionId: OralQuestionId) => void) => {
   const invalidateQuestion = useInvalidateOralQuestion()

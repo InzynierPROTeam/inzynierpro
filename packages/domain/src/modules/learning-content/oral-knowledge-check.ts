@@ -1,6 +1,13 @@
 import { Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
 
+import {
+  draftQuestionFilter,
+  hasDistinctAnswers,
+  publishedQuestionState,
+  withdrawnQuestionState,
+} from './question-draft.js'
+
 export const OralKnowledgeCheckId = Uuid.pipe(Schema.brand('OralKnowledgeCheckId'))
 
 export type OralKnowledgeCheckId = typeof OralKnowledgeCheckId.Type
@@ -38,3 +45,46 @@ export const knowledgeCheckOptionCounts = {
 
 export const hasFormatOptionCount = (format: KnowledgeCheckFormat, optionCount: number): boolean =>
   optionCount === knowledgeCheckOptionCounts[format]
+
+export const trueFalseCheckOptions = (isTrue: boolean) => [
+  { text: 'Prawda', isCorrect: isTrue },
+  { text: 'Fałsz', isCorrect: !isTrue },
+]
+
+export const isTrueCorrect = (options: ReadonlyArray<{ readonly isCorrect: boolean }>): boolean =>
+  options[0]?.isCorrect === true
+
+export const hasValidCorrectOptionCount = (
+  format: KnowledgeCheckFormat,
+  options: ReadonlyArray<{ readonly isCorrect: boolean }>,
+): boolean => {
+  const correctCount = options.filter(option => option.isCorrect).length
+
+  return allowsSeveralOptions(format) ? correctCount >= 1 : correctCount === 1
+}
+
+export const hasValidKnowledgeCheckOptions = (
+  format: KnowledgeCheckFormat,
+  options: ReadonlyArray<{ readonly text: string; readonly isCorrect: boolean }>,
+): boolean =>
+  hasFormatOptionCount(format, options.length) &&
+  hasDistinctAnswers(options) &&
+  hasValidCorrectOptionCount(format, options)
+
+export const knowledgeCheckStateFilterValues = [
+  draftQuestionFilter,
+  publishedQuestionState,
+  withdrawnQuestionState,
+] as const
+
+export const KnowledgeCheckStateFilter = Schema.Literals(knowledgeCheckStateFilterValues)
+
+export type KnowledgeCheckStateFilter = typeof KnowledgeCheckStateFilter.Type
+
+export const reapprovalRequired = 'required'
+
+export const reapprovalFilterValues = [reapprovalRequired] as const
+
+export const ReapprovalFilter = Schema.Literals(reapprovalFilterValues)
+
+export type ReapprovalFilter = typeof ReapprovalFilter.Type

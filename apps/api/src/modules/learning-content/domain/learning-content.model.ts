@@ -25,8 +25,7 @@ import {
   OralKnowledgeCheckId,
   OralKnowledgeCheckOptionId,
   OralKnowledgeCheckRevisionId,
-  allowsSeveralOptions,
-  hasFormatOptionCount,
+  hasValidKnowledgeCheckOptions,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import {
   OralCategoryPosition,
@@ -277,15 +276,9 @@ const NewKnowledgeCheckOption = Schema.Struct({
 const hasValidOptions = (check: {
   readonly format: KnowledgeCheckFormat
   readonly options: ReadonlyArray<typeof NewKnowledgeCheckOption.Type>
-}) => {
-  const correctCount = check.options.filter(option => option.isCorrect).length
-
-  return (
-    new Set(check.options.map(option => option.id)).size === check.options.length &&
-    hasFormatOptionCount(check.format, check.options.length) &&
-    (allowsSeveralOptions(check.format) ? correctCount >= 1 : correctCount === 1)
-  )
-}
+}) =>
+  new Set(check.options.map(option => option.id)).size === check.options.length &&
+  hasValidKnowledgeCheckOptions(check.format, check.options)
 
 export const NewOralKnowledgeCheck = Schema.Struct({
   id: OralKnowledgeCheckId,

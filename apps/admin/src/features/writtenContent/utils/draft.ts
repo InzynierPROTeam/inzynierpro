@@ -1,5 +1,9 @@
 import { type WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
-import { writtenAnswerCount } from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  writtenAnswerCount,
+  type QuestionDraftVersion,
+} from '@inzpro/domain/modules/learning-content/question-draft'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import {
@@ -7,8 +11,21 @@ import {
   toReferencePayload,
   toReferenceValues,
 } from '~admin/features/content/utils/draft'
+import type { DraftReferenceValue } from '~admin/features/content/validation'
 
-import type { DraftValues, NewQuestionValues } from '../validation'
+type DraftValues = {
+  version: QuestionDraftVersion
+  body: string
+  answers: Array<string>
+  correctAnswerIndex: number
+  explanation: RichContent
+  references: Array<DraftReferenceValue>
+}
+
+type NewQuestionValues = Omit<DraftValues, 'version'> & {
+  documentId: string
+  pathIds: Array<QualificationPathId> | undefined
+}
 
 export const emptyQuestion = (): NewQuestionValues => ({
   documentId: '',

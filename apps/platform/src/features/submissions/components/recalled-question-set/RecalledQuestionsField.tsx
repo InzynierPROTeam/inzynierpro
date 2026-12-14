@@ -4,8 +4,10 @@ import { FieldDescription, FieldLegend, FieldSet } from '@inzpro/ui/components/f
 import { Plus } from 'lucide-react'
 import type React from 'react'
 
-import type { RecalledQuestionSetFormApi } from '../../hooks/useRecalledQuestionSetForm'
-import { emptyRecalledQuestion } from '../../validation'
+import {
+  type RecalledQuestionSetFormApi,
+  emptyRecalledQuestion,
+} from '../../hooks/useRecalledQuestionSetForm'
 import { RecalledQuestionFields } from './RecalledQuestionFields'
 
 type RecalledQuestionsFieldProps = {
