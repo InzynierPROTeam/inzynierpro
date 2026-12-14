@@ -10,8 +10,10 @@ import { Link } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { useState } from 'react'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { CatalogueSearchInput } from '~admin/features/content/components/CatalogueSearchInput'
 import {
@@ -77,6 +79,19 @@ const checkColumns = () =>
       enableSorting: false,
       cell: ({ row }) => (
         <span className="whitespace-nowrap">{formatTime(row.original.updatedAt)}</span>
+      ),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <TableDetailsLink
+          link={
+            <Link
+              to="/content/oral-questions/$questionId"
+              params={{ questionId: row.original.questionId }}
+            />
+          }
+        />
       ),
     }),
   ])

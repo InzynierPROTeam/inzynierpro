@@ -1,6 +1,5 @@
 import type { OralQuestionSummary } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { descendingSort } from '@inzpro/domain/common/pagination'
-import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import { listOralQuestionsQueryOptions } from '@inzpro/queries/modules/oral-content/queries'
 import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { DataTable, DataTableToolbar } from '@inzpro/ui/components/data-table/data-table'
@@ -13,6 +12,7 @@ import {
   actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { CatalogueSearchInput } from '~admin/features/content/components/CatalogueSearchInput'
 import {
@@ -72,7 +72,19 @@ const questionColumns = () =>
     }),
     helper.display({
       ...actionsColumn,
-      cell: ({ row }) => <ReorderOralQuestion question={row.original} />,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-end gap-1">
+          <ReorderOralQuestion question={row.original} />
+          <TableDetailsLink
+            link={
+              <Link
+                to="/content/oral-questions/$questionId"
+                params={{ questionId: row.original.questionId }}
+              />
+            }
+          />
+        </div>
+      ),
     }),
   ])
 
@@ -88,8 +100,6 @@ export const OralQuestionsTable = () => {
       search: previous => ({ ...previous, search: value, page: undefined }),
       replace: true,
     })
-
-  const canReorder = search.categoryId && hasPermission(session, contentEditPermission)
 
   const query = useQuery({
     ...listOralQuestionsQueryOptions(apiHttpClient, session.user.id, request),
@@ -109,7 +119,7 @@ export const OralQuestionsTable = () => {
       }),
     sorting: { column: '', direction: descendingSort },
     onSortingChange: constVoid,
-    hiddenColumns: canReorder ? [] : [actionsColumn.id],
+    hiddenColumns: [],
     onHiddenColumnsChange: constVoid,
   })
 
