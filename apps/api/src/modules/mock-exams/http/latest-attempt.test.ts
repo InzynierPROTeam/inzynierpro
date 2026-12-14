@@ -11,7 +11,7 @@ import {
 } from '~api/test/mock-exam-fixtures.js'
 import { decodeResponse, mockExamLearner } from '~api/test/mock-exam-learner.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000010', constructionKind)
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000010', constructionKind)
 let api: TestApi
 let lateApi: TestApi
 

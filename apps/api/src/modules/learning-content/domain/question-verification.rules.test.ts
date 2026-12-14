@@ -12,8 +12,8 @@ import {
 
 const position = (value: number) => QuestionReferencePosition.make(value)
 
-const current = DocumentEditionId.make('10000000-0000-4000-8000-000000000002')
-const superseded = DocumentEditionId.make('10000000-0000-4000-8000-000000000001')
+const current = DocumentEditionId.make('10000000-0000-7000-8000-000000000002')
+const superseded = DocumentEditionId.make('10000000-0000-7000-8000-000000000001')
 
 const essential = (value: number, isCitedInCurrentEdition = true): EssentialReference => ({
   position: position(value),

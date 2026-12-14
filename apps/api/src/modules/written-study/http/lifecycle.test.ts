@@ -11,6 +11,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
@@ -301,7 +302,7 @@ test('continuing points to the most recently used session of the path and each d
   const otherDocument = await runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
-      const id = yield* Schema.decodeEffect(ReferenceDocumentId)(crypto.randomUUID())
+      const id = yield* Schema.decodeEffect(ReferenceDocumentId)(SecureRandom.uuidV7Unsafe())
 
       yield* learningContentRepository.createDocument(
         fixtureReferenceDocument(id, 'Test-only second document'),

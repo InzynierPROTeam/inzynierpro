@@ -10,6 +10,7 @@ import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
+import { finishedAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { submittedAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -140,7 +141,14 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
     earnedXp = LearningXp.make(earnedXp + awarded)
   }
 
-  yield* mockExamRepository.finishAttempt(attemptId, ending, result, earnedXp)
+  yield* mockExamRepository.scoreWithdrawnQuestions(attemptId)
+  yield* mockExamRepository.endOpenPause(attemptId, ending.finishedAt)
+  yield* mockExamRepository.finishAttempt(
+    attemptId,
+    { ...ending, status: finishedAttempt },
+    result,
+    earnedXp,
+  )
 
   if (isFullExam) {
     yield* mockExamRepository.recordFinishedAttemptStatistic({

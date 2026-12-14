@@ -6,9 +6,10 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 
 import { InvalidOralStructure, UnknownOralQuestion } from '../domain/oral-draft.errors.js'
+import { oralQuestionMove } from '../domain/oral-question-order.rules.js'
 import { changeContent } from './content-editing.service.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
 import { lockOralQuestion } from './oral-editing.service.js'
@@ -27,7 +28,6 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
       () => questionId,
       Effect.gen(function* () {
         const oralDraftRepository = yield* OralDraftRepository
-        const staffRepository = yield* StaffRepository
 
         if (!(yield* oralDraftRepository.lockQuestionCategory(questionId))) {
           return yield* new UnknownOralQuestion()
@@ -46,11 +46,11 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
 
         const changedAt = yield* DateTime.now
 
-        const moved = yield* oralDraftRepository.moveQuestion(
-          question,
-          neighbor.value.position,
-          direction,
-        )
+        const move = oralQuestionMove(question.position, neighbor.value.position, direction)
+
+        const moved = Option.isSome(move)
+          ? yield* oralDraftRepository.moveQuestion(question, move.value)
+          : []
 
         for (const { id, previousPosition, position } of moved) {
           yield* oralDraftRepository.recordStructureChange({
@@ -63,7 +63,7 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
           })
 
           if (id !== questionId) {
-            yield* staffRepository.recordActivity({
+            yield* recordStaffActivity({
               actorId: userId,
               operation: reorderOralQuestionOperation,
               resourceId: id,

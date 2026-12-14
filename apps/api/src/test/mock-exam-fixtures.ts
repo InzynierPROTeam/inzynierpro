@@ -12,6 +12,7 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import type { NewQuestionReference } from '~api/modules/learning-content/domain/learning-content.model.js'
@@ -25,9 +26,9 @@ import { technicalConfiguration } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
 import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
 
-const combinedKind = '70000000-0000-4000-8000-000000000003'
-export const constructionKind = '70000000-0000-4000-8000-000000000001'
-const restrictedScope = '80000000-0000-4000-8000-000000000002'
+const combinedKind = '70000000-0000-7000-8000-000000000003'
+export const constructionKind = '70000000-0000-7000-8000-000000000001'
+const restrictedScope = '80000000-0000-7000-8000-000000000002'
 
 export const mockExamPathConfiguration = (
   specializationId: string,
@@ -58,7 +59,10 @@ export const addFixtureDocument = (pathId: QualificationPathId) =>
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
-      const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(crypto.randomUUID())
+
+      const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(
+        SecureRandom.uuidV7Unsafe(),
+      )
 
       yield* learningContentRepository.createDocument(
         fixtureReferenceDocument(documentId, `Test-only exam document ${documentId}`),
@@ -113,7 +117,7 @@ export const createMockExamFixture = async (
     }),
   )
 
-  const blueprintId = ExamBlueprintId.make(crypto.randomUUID())
+  const blueprintId = ExamBlueprintId.make(SecureRandom.uuidV7Unsafe())
 
   await publishFixtureBlueprint(
     blueprintId,

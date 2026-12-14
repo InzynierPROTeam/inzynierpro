@@ -388,7 +388,7 @@ test('reaching a seven-day streak earns the streak badge with the answer that qu
 
 test('the first passed mock exam earns its badge on the finishing request only', async () => {
   const configuration = mockExamPathConfiguration(
-    '60000000-0000-4000-8000-000000000011',
+    '60000000-0000-7000-8000-000000000011',
     constructionKind,
   )
 

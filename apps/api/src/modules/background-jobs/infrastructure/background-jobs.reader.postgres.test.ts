@@ -1,4 +1,5 @@
 import { Effect, Layer, Option, Schedule, type Scope } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { makeJobQueue } from '~api/lib/job-queue.js'
 import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
@@ -63,7 +64,7 @@ test('a job offered twice under one id is a single waiting job', async () => {
   const backlog = await run(
     Effect.gen(function* () {
       const queue = yield* makeJobQueue({ name, schema: Greeting, maxAttempts: 2 })
-      const id = crypto.randomUUID()
+      const id = SecureRandom.uuidV7Unsafe()
 
       yield* queue.offer({ name: 'Ewa' }, { id })
       yield* queue.offer({ name: 'Ewa' }, { id })

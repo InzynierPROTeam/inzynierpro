@@ -380,7 +380,7 @@ test('cosmetic publication preserves coverage and checks while substantive publi
 test('defaults to the category paths and records order, regional links and path removal without making a revision', async () => {
   const editor = await staffAccount(api, editorialAccess)
   const { fixture, categoryId, question } = await questionFixture()
-  const secondPath = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+  const secondPath = await createStudyFixture('60000000-0000-7000-8000-000000000006')
   await assignFixtureOralQuestion(secondPath.pathId, question)
   const learner = await onboardedLearner(api, fixture)
 
@@ -483,4 +483,35 @@ test('defaults to the category paths and records order, regional links and path 
   expect(history.data.map(row => row.kind)).toEqual(
     expect.arrayContaining(['chamber_added', 'chamber_removed', 'path_removed', 'reordered']),
   )
+})
+
+test('moves a question before a neighbour in either direction', async () => {
+  const editor = await staffAccount(api, editorialAccess)
+  const { categoryId, question } = await questionFixture()
+
+  const draft = () =>
+    send(editor, '', 'POST', { categoryId, ...content, pathIds: [] }).then(decodeBody(OralDraftRef))
+
+  const second = (await draft()).questionId
+  const third = (await draft()).questionId
+
+  const order = async () =>
+    (
+      await send(editor, `?categoryId=${categoryId}`, 'GET').then(
+        decodeBody(OralQuestionCatalogueResponse),
+      )
+    ).data.map(row => row.questionId)
+
+  const moveBefore = async (questionId: string, neighborId: string) =>
+    expectNoContent(
+      await send(editor, `/${questionId}/order`, 'PUT', { neighborId, direction: 'before' }),
+    )
+
+  await moveBefore(third, question.id)
+
+  expect(await order()).toEqual([third, question.id, second])
+
+  await moveBefore(third, second)
+
+  expect(await order()).toEqual([question.id, third, second])
 })

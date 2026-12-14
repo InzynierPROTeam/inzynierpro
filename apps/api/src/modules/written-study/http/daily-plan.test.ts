@@ -45,19 +45,19 @@ beforeAll(async () => {
 
 afterAll(() => Promise.all([today.close(), tomorrow.close(), onExamDay.close(), afterExam.close()]))
 
-const sessionInAWeek = '90000000-0000-4000-8000-000000000015'
+const sessionInAWeek = '90000000-0000-7000-8000-000000000015'
 
-const sessionInMay = '90000000-0000-4000-8000-000000000001'
+const sessionInMay = '90000000-0000-7000-8000-000000000001'
 
-const combinedKind = '70000000-0000-4000-8000-000000000003'
+const combinedKind = '70000000-0000-7000-8000-000000000003'
 
-const unrestrictedScope = '80000000-0000-4000-8000-000000000001'
+const unrestrictedScope = '80000000-0000-7000-8000-000000000001'
 
 const planSpecializations = {
-  freezing: '60000000-0000-4000-8000-000000000007',
-  counting: '60000000-0000-4000-8000-000000000008',
-  round: '60000000-0000-4000-8000-000000000009',
-  buffer: '60000000-0000-4000-8000-000000000010',
+  freezing: '60000000-0000-7000-8000-000000000007',
+  counting: '60000000-0000-7000-8000-000000000008',
+  round: '60000000-0000-7000-8000-000000000009',
+  buffer: '60000000-0000-7000-8000-000000000010',
 }
 
 const defaultSettings = { version: 1, preference: { mode: 'default' } }

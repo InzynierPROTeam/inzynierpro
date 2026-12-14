@@ -34,6 +34,7 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
@@ -63,7 +64,7 @@ export const staffAccount = async (
   name = 'Anna Nowak',
 ) => {
   const visitor = api.visitor()
-  const email = `editor-${crypto.randomUUID()}@example.com`
+  const email = `editor-${SecureRandom.uuidV7Unsafe()}@example.com`
 
   await visitor.sendCode(email)
   await visitor.signIn(email, api.lastCodeFor(email), name)
@@ -78,9 +79,9 @@ export const staffAccount = async (
 }
 
 export const documentOnTwoPaths = async () => {
-  const first = await createStudyFixture('60000000-0000-4000-8000-000000000003')
-  const second = await createStudyFixture('60000000-0000-4000-8000-000000000006')
-  const documentId = ReferenceDocumentId.make(crypto.randomUUID())
+  const first = await createStudyFixture('60000000-0000-7000-8000-000000000003')
+  const second = await createStudyFixture('60000000-0000-7000-8000-000000000006')
+  const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
 
   await runFixture(
     Effect.gen(function* () {
@@ -99,7 +100,7 @@ export const documentOnTwoPaths = async () => {
   return { documentId, pathIds }
 }
 
-export const draftContent = (body = `Test-only question ${crypto.randomUUID()}`) => ({
+export const draftContent = (body = `Test-only question ${SecureRandom.uuidV7Unsafe()}`) => ({
   body,
   answers: [
     { text: '4 m', isCorrect: true },

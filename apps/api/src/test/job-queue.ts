@@ -1,8 +1,9 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Data, Layer, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { type JobQueueStoreOptions, jobQueueStoreLayer } from '~api/lib/job-queue.js'
 
-export const uniqueQueue = () => `test-${crypto.randomUUID()}`
+export const uniqueQueue = () => `test-${SecureRandom.uuidV7Unsafe()}`
 
 export const makeTestStoreLayer = (options: JobQueueStoreOptions = {}) =>
   jobQueueStoreLayer({ pollInterval: '50 millis', ...options }).pipe(

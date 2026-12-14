@@ -1,5 +1,4 @@
 import type { Uuid } from '@inzpro/domain/common/id'
-import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type {
   WorkItemId,
@@ -28,10 +27,9 @@ export class IntakeRepository extends Context.Service<
     latest: (target: Target) => Result<Option.Option<Prior>>
     create: (input: Intake, previous: Option.Option<WorkItemId>) => Result<WorkItemId>
     target: (item: WorkItemId, target: Target) => Result<void>
-    attach: (
+    addSource: (
       item: WorkItemId,
       source: SubmissionReference,
-      author: UserId,
       path: Option.Option<QualificationPathId>,
     ) => Result<void>
   }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { DistrictChamberNotChosen } from '~api/modules/oral-study/domain/errors.js'
 import { oralQuestionFilter } from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
 
-const mazowiecka = Schema.decodeSync(DistrictChamberId)('51000000-0000-4000-8000-000000000007')
+const mazowiecka = Schema.decodeSync(DistrictChamberId)('51000000-0000-7000-8000-000000000007')
 
 describe('oral question filter', () => {
   it.each([Option.none(), Option.some({ id: mazowiecka })])(

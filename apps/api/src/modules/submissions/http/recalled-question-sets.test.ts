@@ -38,11 +38,11 @@ const decodeMySubmissions = Schema.decodeUnknownSync(Schema.toCodecJson(MySubmis
 const decodePath = Schema.decodeUnknownSync(Schema.toCodecJson(PathResponse))
 
 const goalSession = technicalConfiguration.examSessionId
-const laterSessionOfSameChamber = '90000000-0000-4000-8000-000000000003'
-const sessionOfAnotherChamber = '90000000-0000-4000-8000-000000000002'
-const mazowieckaEngineers = '51000000-0000-4000-8000-000000000007'
-const pomorskaEngineers = '51000000-0000-4000-8000-000000000011'
-const mazowieckaArchitects = '51000000-0000-4000-8000-000000000023'
+const laterSessionOfSameChamber = '90000000-0000-7000-8000-000000000003'
+const sessionOfAnotherChamber = '90000000-0000-7000-8000-000000000002'
+const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
+const pomorskaEngineers = '51000000-0000-7000-8000-000000000011'
+const mazowieckaArchitects = '51000000-0000-7000-8000-000000000023'
 
 type SetBody = typeof SubmitRecalledQuestionSetPayload.Encoded
 

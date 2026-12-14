@@ -32,8 +32,8 @@ beforeAll(async () => {
 afterAll(() => api.close())
 
 const roundPathSpecializations = {
-  completion: '60000000-0000-4000-8000-000000000004',
-  withdrawal: '60000000-0000-4000-8000-000000000005',
+  completion: '60000000-0000-7000-8000-000000000004',
+  withdrawal: '60000000-0000-7000-8000-000000000005',
 }
 
 const learnerOnPath = async (specializationId: string, questionCount = 0) => {

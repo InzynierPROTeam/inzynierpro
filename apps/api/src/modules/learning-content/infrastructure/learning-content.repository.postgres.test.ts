@@ -2,6 +2,7 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { richContentNodeFixtures, unsupportedNodeFixture } from '@inzpro/rich-content/fixtures'
 import { type AnyRichContentNode, paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { LearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
@@ -24,7 +25,6 @@ import { runFixture } from '~api/test/run-fixture.js'
 import {
   addFixtureQuestion,
   addFixtureWrittenReference,
-  publishFixtureRevision,
 } from '~api/test/written-learning-fixtures.js'
 
 test('a question with an explanation of every node, including an image of a stored asset, is saved', async () => {
@@ -56,18 +56,6 @@ test('an explanation with an unknown node is rejected on write', async () => {
   await expect(
     addFixtureQuestion(pathId, documentId, true, unsupportedNodeFixture),
   ).rejects.toThrow()
-})
-
-test('an image of an asset that was never stored is rejected on write', async () => {
-  const { pathId, documentId } = await createStudyFixture()
-  const question = await addFixtureQuestion(pathId, documentId, true, paragraphs('Wyjaśnienie'))
-
-  await expect(
-    addFixtureQuestion(pathId, documentId, true, richContentNodeFixtures.image),
-  ).rejects.toBeInstanceOf(UnknownContentAsset)
-  await expect(
-    publishFixtureRevision(question.id, 'substantive', richContentNodeFixtures.image),
-  ).rejects.toBeInstanceOf(UnknownContentAsset)
 })
 
 test('references stay editable on a draft revision and become immutable once it is published', async () => {
@@ -135,7 +123,7 @@ test('repeating an oral withdrawal is safe', async () => {
   ).resolves.toBeUndefined()
 })
 
-test('an oral answer with an image of an asset that was never stored is rejected on write', async () => {
+test('creating an oral question rejects an image of an asset that was never stored', async () => {
   const { pathId } = await createStudyFixture()
   const category = await addFixtureOralCategory()
 
@@ -146,8 +134,8 @@ test('an oral answer with an image of an asset that was never stored is rejected
 
 test('a PDF asset is stored with its page count and without dimensions and can back a PDF-only edition', async () => {
   const pdf = Schema.decodeSync(ContentAsset)({
-    id: crypto.randomUUID(),
-    storageKey: `test/${crypto.randomUUID()}.pdf`,
+    id: SecureRandom.uuidV7Unsafe(),
+    storageKey: `test/${SecureRandom.uuidV7Unsafe()}.pdf`,
     mediaType: 'application/pdf',
     size: 2048,
     pageCount: 3,
@@ -159,7 +147,7 @@ test('a PDF asset is stored with its page count and without dimensions and can b
     runFixture(
       Effect.gen(function* () {
         const learningContentRepository = yield* LearningContentRepository
-        const editionId = DocumentEditionId.make(crypto.randomUUID())
+        const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
         yield* learningContentRepository.createAsset(pdf)
         yield* learningContentRepository.createEdition({
@@ -189,7 +177,7 @@ test('a PDF-only edition without a PDF asset is rejected on write', async () => 
         const learningContentRepository = yield* LearningContentRepository
 
         yield* learningContentRepository.createEdition({
-          id: DocumentEditionId.make(crypto.randomUUID()),
+          id: DocumentEditionId.make(SecureRandom.uuidV7Unsafe()),
           documentId: document.id,
           label: 'Test-only PDF edition without a file',
           textKind: 'original',

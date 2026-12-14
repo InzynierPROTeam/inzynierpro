@@ -5,6 +5,7 @@ import {
 } from '@inzpro/api-contracts/modules/identity/responses'
 import { failingAdapter } from '@opencoredev/email-sdk/testing'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { sessionCookie, startTestApi, type TestApi, uniqueAddress } from '~api/test/api-server.js'
 
@@ -16,7 +17,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const uniqueEmail = (label: string) => `${label}-${crypto.randomUUID()}@example.com`
+const uniqueEmail = (label: string) => `${label}-${SecureRandom.uuidV7Unsafe()}@example.com`
 
 const lastCodeFor = (email: string) => api.lastCodeFor(email)
 

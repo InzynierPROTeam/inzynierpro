@@ -5,11 +5,11 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
-import {
-  type StaffAccessSave,
-  StaffRepository,
-} from '~api/modules/staff/application/staff.repository.js'
-import type { StaffActivity } from '~api/modules/staff/domain/staff.model.js'
+import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import type {
+  AccessChangeRecord,
+  StaffActivityRecord,
+} from '~api/modules/staff/domain/staff.model.js'
 
 type InMemoryAccount = {
   readonly userId: UserId
@@ -19,14 +19,14 @@ type InMemoryAccount = {
 
 export const inMemoryStaff = (accounts: ReadonlyArray<InMemoryAccount>) => {
   const access = new Map(accounts.map(account => [account.userId, account.access ?? noTeamAccess]))
-  const activities: Array<StaffActivity> = []
-  const saves: Array<StaffAccessSave> = []
+  const activities: Array<StaffActivityRecord> = []
+  const accessChanges: Array<AccessChangeRecord> = []
   const accessOf = (userId: UserId) => access.get(userId) ?? noTeamAccess
   const admins = () => [...access].flatMap(([userId, held]) => (isAdmin(held) ? [userId] : []))
 
   return {
     accessOf,
-    saves,
+    accessChanges,
     activities,
     layer: Layer.mergeAll(
       Layer.succeed(Transaction, { run: operation => operation }),
@@ -41,12 +41,25 @@ export const inMemoryStaff = (accounts: ReadonlyArray<InMemoryAccount>) => {
       }),
       Layer.succeed(StaffRepository, {
         lockStaffManagement: Effect.void,
-        recordActivity: entry => Effect.sync(() => void activities.push(entry)),
-        saveAccess: save =>
+        addActivity: activity => Effect.sync(() => void activities.push(activity)),
+        changeRole: (userId, role) =>
+          Effect.sync(() => void access.set(userId, { ...accessOf(userId), role })),
+        addPermission: ({ userId, permission }) =>
           Effect.sync(() => {
-            saves.push(save)
-            access.set(save.userId, save.access)
+            const held = accessOf(userId)
+
+            access.set(userId, { ...held, permissions: [...held.permissions, permission] })
           }),
+        deletePermission: ({ userId, permission }) =>
+          Effect.sync(() => {
+            const held = accessOf(userId)
+
+            access.set(userId, {
+              ...held,
+              permissions: held.permissions.filter(other => other !== permission),
+            })
+          }),
+        addAccessChange: change => Effect.sync(() => void accessChanges.push(change)),
         removeAccount: userId => Effect.sync(() => void access.delete(userId)),
       }),
     ),

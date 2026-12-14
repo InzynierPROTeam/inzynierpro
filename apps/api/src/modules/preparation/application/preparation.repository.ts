@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { bothExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
@@ -55,6 +56,7 @@ export class PreparationRepository extends Context.Service<
     readonly extend: (
       userId: UserId,
       pathId: QualificationPathId,
+      scope: typeof bothExamAccess,
     ) => Effect.Effect<void, PreparationWriteError>
     readonly lockAssignedPaths: (
       userId: UserId,

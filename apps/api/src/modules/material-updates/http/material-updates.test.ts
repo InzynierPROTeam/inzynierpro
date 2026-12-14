@@ -9,6 +9,7 @@ import {
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import {
@@ -36,7 +37,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const materialUpdatePath = '60000000-0000-4000-8000-000000000006'
+const materialUpdatePath = '60000000-0000-7000-8000-000000000006'
 
 type Fixture = Awaited<ReturnType<typeof createStudyFixture>>
 
@@ -228,7 +229,7 @@ describe('material update notices', () => {
 
   test("a learner gets only their own path's notices and cannot read another path's changes", async () => {
     const own = await pathWithMaterial()
-    const other = await pathWithMaterial('60000000-0000-4000-8000-000000000007')
+    const other = await pathWithMaterial('60000000-0000-7000-8000-000000000007')
     const learner = await onboard(own.fixture, 'both')
     const otherLearner = await onboard(other.fixture, 'both')
 
@@ -268,7 +269,7 @@ describe('material update notices', () => {
 
     const response = await learner.jar.fetch(
       new URL(
-        `/api/v1/paths/${fixture.pathId}/material-updates/${crypto.randomUUID()}/written-questions`,
+        `/api/v1/paths/${fixture.pathId}/material-updates/${SecureRandom.uuidV7Unsafe()}/written-questions`,
         api.baseUrl,
       ),
     )

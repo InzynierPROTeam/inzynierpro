@@ -17,7 +17,7 @@ import {
   decodeFinishedAttempt,
 } from '~api/test/mock-exam-learner.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000010')
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000010')
 let api: TestApi
 let lateApi: TestApi
 
@@ -133,7 +133,7 @@ it('refuses abandoning a finished attempt and hides foreign and missing attempts
   expect((await oralOnly.request(`/attempts/${attempt.id}/abandon`, 'POST')).status).toBe(403)
   expect(
     await (
-      await learner.request('/attempts/b0000000-0000-4000-8000-000000000099/abandon', 'POST')
+      await learner.request('/attempts/b0000000-0000-7000-8000-000000000099/abandon', 'POST')
     ).json(),
   ).toBeNull()
   expect((await learner.attempt(attempt.id))?.status).toBe('in-progress')

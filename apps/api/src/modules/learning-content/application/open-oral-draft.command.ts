@@ -1,6 +1,8 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
+import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
 import { openOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
@@ -29,6 +31,8 @@ export const openOralDraft = Effect.fn('LearningContent.openOralDraft')(
           questionId,
           sourceRevisionId: question.currentRevisionId,
           authorId: userId,
+          origin: manualQuestionOrigin,
+          changeKind: initialRevision,
         })
       }),
     ),

@@ -237,7 +237,7 @@ describe('question error reports', () => {
 
   test('a question outside the path or unpublished is not found', async () => {
     const learner = await learnerWithQuestion()
-    const otherFixture = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+    const otherFixture = await createStudyFixture('60000000-0000-7000-8000-000000000006')
     const elsewhere = await addFixtureQuestion(otherFixture.pathId, otherFixture.documentId)
 
     const draft = await addFixtureQuestion(

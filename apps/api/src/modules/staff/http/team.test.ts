@@ -15,6 +15,7 @@ import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permis
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
 import { Schema, String as Str } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { contentAssetsClient } from '~api/test/content-assets.js'
@@ -40,7 +41,7 @@ const asAdmin = { role: adminRole } satisfies TeamAccess
 
 const account = async (label = 'team', name = 'Jan Kowalski') => {
   const visitor = api.visitor()
-  const email = `${label}-${crypto.randomUUID()}@example.com`
+  const email = `${label}-${SecureRandom.uuidV7Unsafe()}@example.com`
 
   await visitor.sendCode(email)
   await visitor.signIn(email, api.lastCodeFor(email), name)
@@ -225,7 +226,7 @@ describe('team members', () => {
   test('adding an e-mail no account uses asks for a first sign-in', async () => {
     await expectRefusal(
       await add(await manager(), {
-        email: `missing-${crypto.randomUUID()}@example.com`,
+        email: `missing-${SecureRandom.uuidV7Unsafe()}@example.com`,
         access: asStaff,
       }),
       404,
@@ -329,7 +330,7 @@ describe('team list', () => {
   test('searches by name or e-mail, sorts and pages', async () => {
     const lead = await manager()
     const boss = await admin()
-    const tag = crypto.randomUUID().slice(0, 8)
+    const tag = SecureRandom.uuidV7Unsafe().slice(-8)
     const adam = await account(`b-${tag}`, `Adam ${tag}`)
     const beata = await account(`c-${tag}`, `Beata ${tag}`)
     const celina = await account(`a-${tag}`, `Celina ${tag}`)
@@ -367,7 +368,7 @@ describe('team list', () => {
 
   test('pages people with the same name without repeating or skipping anyone', async () => {
     const lead = await manager()
-    const tag = crypto.randomUUID().slice(0, 8)
+    const tag = SecureRandom.uuidV7Unsafe().slice(-8)
     const ids: Array<string> = []
 
     for (let index = 0; index < 3; index++) {

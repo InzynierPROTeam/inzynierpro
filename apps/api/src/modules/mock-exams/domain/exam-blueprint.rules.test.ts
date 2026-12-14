@@ -13,8 +13,8 @@ import {
   examUnavailableReason,
 } from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
 
-const buildingLaw = ReferenceDocumentId.make('20000000-0000-4000-8000-000000000001')
-const technicalConditions = ReferenceDocumentId.make('20000000-0000-4000-8000-000000000002')
+const buildingLaw = ReferenceDocumentId.make('20000000-0000-7000-8000-000000000001')
+const technicalConditions = ReferenceDocumentId.make('20000000-0000-7000-8000-000000000002')
 
 const section = (questionCount: number, documentIds = [buildingLaw]) => ({
   name: ExamSectionName.make('Prawo budowlane'),

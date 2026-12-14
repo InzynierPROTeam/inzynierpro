@@ -1,8 +1,4 @@
-import {
-  ChamberOfficeId,
-  ChamberWebsiteId,
-  websiteKind,
-} from '@inzpro/domain/modules/exam-calendar/chamber-contact'
+import { websiteKind } from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { DateTime, Effect, Option } from 'effect'
@@ -16,7 +12,7 @@ import type { ChamberWebsite } from '~api/modules/exam-calendar/domain/chamber-c
 import { runFixture } from './run-fixture.js'
 
 export const fixtureContactsDistrict = DistrictChamberId.make(
-  '51000000-0000-4000-8000-000000000011',
+  '51000000-0000-7000-8000-000000000011',
 )
 
 export const fixtureContactPublication: ChamberContactPublication = {
@@ -27,7 +23,6 @@ export const fixtureContactPublication: ChamberContactPublication = {
 }
 
 export const fixtureChamberOffice = () => ({
-  id: ChamberOfficeId.make(crypto.randomUUID()),
   name: 'Fixture office',
   address: 'Fixture address',
   isPrimary: false,
@@ -42,8 +37,8 @@ export const fixtureChamberOffice = () => ({
   ...fixtureContactPublication,
 })
 
-export const fixtureChamberWebsite = (): ChamberWebsite & ChamberContactPublication => ({
-  id: ChamberWebsiteId.make(crypto.randomUUID()),
+export const fixtureChamberWebsite = (): Omit<ChamberWebsite, 'id'> &
+  ChamberContactPublication => ({
   url: 'https://example.com/',
   label: Option.none<string>(),
   kind: websiteKind,
@@ -59,45 +54,48 @@ export const createChamberContactFixture = () =>
         Effect.gen(function* () {
           const chamberContactsRepository = yield* ChamberContactsRepository
 
-          const hiddenOffice = {
-            ...fixtureChamberOffice(),
-            published: false,
-            name: 'Hidden office',
-            sortOrder: -1,
+          const addOffice = (overrides: Partial<ReturnType<typeof fixtureChamberOffice>> = {}) => {
+            const office = { ...fixtureChamberOffice(), ...overrides }
+
+            return Effect.map(chamberContactsRepository.createOffice(office), id => ({
+              id,
+              ...office,
+            }))
           }
 
-          const laterOffice = { ...fixtureChamberOffice(), name: 'Later office', sortOrder: 2 }
+          const addWebsite = (
+            overrides: Partial<ReturnType<typeof fixtureChamberWebsite>> = {},
+          ) => {
+            const website = { ...fixtureChamberWebsite(), ...overrides }
 
-          const primaryOffice = {
-            ...fixtureChamberOffice(),
+            return Effect.map(chamberContactsRepository.createWebsite(website), id => ({
+              id,
+              ...website,
+            }))
+          }
+
+          yield* addOffice({ published: false, name: 'Hidden office', sortOrder: -1 })
+          const laterOffice = yield* addOffice({ name: 'Later office', sortOrder: 2 })
+
+          const primaryOffice = yield* addOffice({
             name: 'Primary office',
             isPrimary: true,
             sortOrder: 100,
-          }
+          })
 
-          const earlierOffice = { ...fixtureChamberOffice(), name: 'Earlier office', sortOrder: 1 }
+          const earlierOffice = yield* addOffice({ name: 'Earlier office', sortOrder: 1 })
 
-          for (const office of [hiddenOffice, laterOffice, primaryOffice, earlierOffice]) {
-            yield* chamberContactsRepository.createOffice(office)
-          }
+          yield* addWebsite({ published: false, sortOrder: -1 })
 
-          const hiddenWebsite = { ...fixtureChamberWebsite(), published: false, sortOrder: -1 }
-
-          const laterWebsite = {
-            ...fixtureChamberWebsite(),
+          const laterWebsite = yield* addWebsite({
             url: 'https://example.com/later',
             sortOrder: 2,
-          }
+          })
 
-          const earlierWebsite = {
-            ...fixtureChamberWebsite(),
+          const earlierWebsite = yield* addWebsite({
             url: 'https://example.com/earlier',
             sortOrder: 1,
-          }
-
-          for (const website of [hiddenWebsite, laterWebsite, earlierWebsite]) {
-            yield* chamberContactsRepository.createWebsite(website)
-          }
+          })
 
           return { primaryOffice, earlierOffice, laterOffice, earlierWebsite, laterWebsite }
         }),
@@ -105,4 +103,4 @@ export const createChamberContactFixture = () =>
     ),
   )
 
-export const fixtureGeneralChamberId = GeneralChamberId.make('50000000-0000-4000-8000-000000000001')
+export const fixtureGeneralChamberId = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')

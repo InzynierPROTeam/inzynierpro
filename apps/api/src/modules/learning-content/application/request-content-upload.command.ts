@@ -7,8 +7,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { requestContentUploadOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 
 import type { IssuedContentUpload } from '../domain/content-upload.model.js'
@@ -30,7 +32,8 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   const contentUploadRepository = yield* ContentUploadRepository
   const fileStorage = yield* FileStorage
 
-  const assetId = ContentAssetId.make(crypto.randomUUID())
+  const secureRandom = yield* SecureRandom.SecureRandom
+  const assetId = ContentAssetId.make(yield* secureRandom.uuidV7())
   const createdAt = yield* DateTime.now
 
   const transaction = yield* Transaction
@@ -46,7 +49,7 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
       yield* staffRepository.lockStaffManagement
       yield* requirePermission(userId, contentEditPermission)
       yield* contentUploadRepository.create({ id: assetId, createdAt })
-      yield* staffRepository.recordActivity({
+      yield* recordStaffActivity({
         actorId: userId,
         operation: requestContentUploadOperation,
         resourceId: assetId,

@@ -5,7 +5,7 @@ import { HttpServerResponse } from 'effect/http'
 const requestId = Effect.currentParentSpan.pipe(
   Effect.map(span => span.traceId),
   Effect.catchTag('NoSuchElementError', () =>
-    Effect.flatMap(SecureRandom.SecureRandom, secureRandom => secureRandom.uuidV4()).pipe(
+    Effect.flatMap(SecureRandom.SecureRandom, secureRandom => secureRandom.uuidV7()).pipe(
       Effect.map(uuid => uuid.replaceAll('-', '')),
     ),
   ),

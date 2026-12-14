@@ -11,6 +11,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { catalogueTestTime } from '~api/test/clock.js'
@@ -36,7 +37,7 @@ const decode =
   async (response: Response) =>
     Schema.decodeUnknownSync(schema)(await response.json())
 
-const otherPathSpecialization = '60000000-0000-4000-8000-000000000006'
+const otherPathSpecialization = '60000000-0000-7000-8000-000000000006'
 
 const favoriteRequest = (
   visitor: TestVisitor,
@@ -196,7 +197,7 @@ describe('marking favourites', () => {
     const elsewhere = await createStudyFixture(otherPathSpecialization)
     const foreign = await addFixtureQuestion(elsewhere.pathId, elsewhere.documentId)
 
-    for (const questionId of [foreign.id, crypto.randomUUID()]) {
+    for (const questionId of [foreign.id, SecureRandom.uuidV7Unsafe()]) {
       const refused = await learner.mark(questionId)
 
       expect(refused.status).toBe(404)

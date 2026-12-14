@@ -15,6 +15,7 @@ import type {
   ExamSectionName,
   ExamSectionPosition,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import type { inProgressAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import {
   AttemptQuestionPosition,
   type AttemptQuestionVersion,
@@ -146,6 +147,8 @@ export type NewMockExamAttempt = {
   readonly goalVersion: UserExamGoalVersion
   readonly retryOf: Option.Option<MockExamAttemptId>
   readonly startedAt: DateTimeUtc
+  readonly status: typeof inProgressAttempt
+  readonly questionVersion: AttemptQuestionVersion
   readonly questions: ReadonlyArray<DrawnQuestion>
 }
 

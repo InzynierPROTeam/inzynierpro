@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import { xpPeriodsOf, xpStudyDate } from './learning-xp.rules.js'
 
-const examSessionId = Schema.decodeSync(ExamSessionId)('90000000-0000-4000-8000-000000000002')
+const examSessionId = Schema.decodeSync(ExamSessionId)('90000000-0000-7000-8000-000000000002')
 
 test.each([
   { at: '2026-11-01T22:59:59Z', day: '2026-11-01', week: '2026-10-26', month: '2026-11-01' },

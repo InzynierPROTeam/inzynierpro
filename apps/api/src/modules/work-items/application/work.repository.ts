@@ -8,6 +8,9 @@ import type {
   WorkStatus,
   WorkKind,
   Assessment,
+  WorkSource,
+  workStatusMerged,
+  workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
 import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
@@ -38,6 +41,7 @@ export type EventData = EventFields &
     | { kind: 'priority'; value: WorkPriority }
     | { kind: 'assignment'; assigneeId: Option.Option<UserId> }
     | { kind: 'note'; value: string }
+    | { kind: 'attached'; value: WorkSource; sourceId: Uuid }
     | { kind: 'detached'; sourceId: Uuid }
     | { kind: 'moved'; sourceId: Uuid; relatedId: WorkItemId; value: 'in' | 'out' }
     | { kind: 'merged'; relatedId: WorkItemId; value: 'in' | 'out' }
@@ -60,10 +64,10 @@ export type EventData = EventFields &
 export class WorkRepository extends Context.Service<
   WorkRepository,
   {
-    create: (task: Task) => Write<WorkItemId>
+    create: (task: Task & { kind: typeof workKindTask }) => Write<WorkItemId>
     target: (id: WorkItemId, type: QuestionContentRevisionKind, targetId: Uuid) => Write<boolean>
     move: (from: WorkItemId, to: WorkItemId, source: SubmissionReference) => Write
-    merge: (from: WorkItemId, to: WorkItemId) => Write
+    merge: (from: WorkItemId, to: WorkItemId, status: typeof workStatusMerged) => Write
     detach: (id: WorkItemId, source: SubmissionReference) => Write
     assess: (evaluation: Evaluation) => Write<boolean>
     lockIdentities: (id: WorkItemId) => Write

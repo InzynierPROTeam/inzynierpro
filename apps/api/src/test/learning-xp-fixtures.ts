@@ -7,8 +7,9 @@ import {
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { awardXp } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import { technicalPathA } from '~api/test/preparation.js'
@@ -19,9 +20,8 @@ export const createFixtureExamSession = () =>
     Effect.gen(function* () {
       const examCalendarRepository = yield* ExamCalendarRepository
 
-      const session = yield* Schema.decodeEffect(CalendarSession)({
-        id: crypto.randomUUID(),
-        generalChamberId: '50000000-0000-4000-8000-000000000001',
+      const session = yield* Schema.decodeEffect(NewCalendarSession)({
+        generalChamberId: '50000000-0000-7000-8000-000000000001',
         name: 'Test-only ranking session',
         writtenAt: '2026-01-10T08:00:00.000Z',
         oralPlanningAt: '2026-01-20T08:00:00.000Z',
@@ -29,9 +29,7 @@ export const createFixtureExamSession = () =>
         isConfirmed: true,
       })
 
-      yield* examCalendarRepository.create(session)
-
-      return session.id
+      return yield* examCalendarRepository.create(session)
     }),
   )
 
@@ -57,7 +55,7 @@ const fixtureAward = ({
       pathId: yield* Schema.decodeEffect(QualificationPathId)(technicalPathA),
       examSessionId: yield* Schema.decodeEffect(ExamSessionId)(examSessionId),
       amount: LearningXp.make(amount),
-      awardKey: `fixture:${crypto.randomUUID()}`,
+      awardKey: `fixture:${SecureRandom.uuidV7Unsafe()}`,
       awardedAt: DateTime.makeUnsafe(awardedAt),
     })
   }).pipe(Effect.provide(fixedWallClockLayer(DateTime.makeUnsafe(awardedAt))))

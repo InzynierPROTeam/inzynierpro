@@ -20,6 +20,7 @@ import {
   inReviewSubmission,
   receivedSubmission,
   recalledQuestionSetSubmission,
+  redactedSubmissionText,
 } from '@inzpro/domain/modules/submissions/submission'
 import {
   type WorkItemId,
@@ -31,10 +32,12 @@ import {
   workStatusInProgress,
   workStatusMerged,
   workStatusOpen,
+  workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 import { changeSubmissionStatus } from '~api/modules/submissions/application/change-submission-status.command.js'
@@ -82,9 +85,7 @@ const edit = <E, R>(
         yield* WorkRepository.use(repo => repo.lockIdentities(id))
         const item = yield* lock(id)
         yield* operation(yield* WorkRepository, item)
-        yield* StaffRepository.use(repo =>
-          repo.recordActivity({ actorId: actor, operation: activity, resourceId: id }),
-        )
+        yield* recordStaffActivity({ actorId: actor, operation: activity, resourceId: id })
 
         return { id }
       }),
@@ -194,7 +195,7 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
         yield* authorize(actor)
 
         const workRepository = yield* WorkRepository
-        const id = yield* workRepository.create(task)
+        const id = yield* workRepository.create({ ...task, kind: workKindTask })
 
         for (const target of task.targets) {
           if (
@@ -206,9 +207,11 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
         }
 
         yield* workRepository.record(actor, id, { kind: 'status', value: 'open' })
-        yield* StaffRepository.use(repo =>
-          repo.recordActivity({ actorId: actor, operation: createTaskOperation, resourceId: id }),
-        )
+        yield* recordStaffActivity({
+          actorId: actor,
+          operation: createTaskOperation,
+          resourceId: id,
+        })
 
         return { id }
       }),
@@ -281,7 +284,7 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
 
   if (Option.isNone(sourceId)) {
     yield* RedactionRepository.use(store => store.transferAll(from.id, targetId))
-    yield* workRepository.merge(from.id, targetId)
+    yield* workRepository.merge(from.id, targetId, workStatusMerged)
     yield* workRepository.record(actor, from.id, {
       kind: 'merged',
       relatedId: targetId,
@@ -370,7 +373,7 @@ export const redactField = Effect.fn('WorkItems.redactField')(
         const expiry = DateTime.addDuration(yield* DateTime.now, retention)
 
         const result = yield* RedactionRepository.use(store =>
-          store.redact(actor, id, source, input, expiry),
+          store.redact(actor, id, source, input, expiry, redactedSubmissionText),
         )
 
         if (Option.isNone(result)) {

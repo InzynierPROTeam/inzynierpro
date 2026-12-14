@@ -1,3 +1,7 @@
+import type {
+  ChamberOfficeId,
+  ChamberWebsiteId,
+} from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Context, type Effect, type Option } from 'effect'
@@ -19,10 +23,10 @@ export class ChamberContactsRepository extends Context.Service<
   ChamberContactsRepository,
   {
     readonly createOffice: (
-      office: ChamberOffice & ChamberContactPublication,
-    ) => Effect.Effect<void, ExamCalendarWriteError>
+      office: Omit<ChamberOffice, 'id'> & ChamberContactPublication,
+    ) => Effect.Effect<ChamberOfficeId, ExamCalendarWriteError>
     readonly createWebsite: (
-      website: ChamberWebsite & ChamberContactPublication,
-    ) => Effect.Effect<void, ExamCalendarWriteError>
+      website: Omit<ChamberWebsite, 'id'> & ChamberContactPublication,
+    ) => Effect.Effect<ChamberWebsiteId, ExamCalendarWriteError>
   }
 >()('api/modules/exam-calendar/ChamberContactsRepository') {}

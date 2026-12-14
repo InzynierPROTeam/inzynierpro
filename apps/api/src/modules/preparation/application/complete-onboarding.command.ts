@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
@@ -43,7 +44,7 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
         return { qualificationPathId: path.id, existing: true, archived: existing.value.archived }
       }
 
-      if (yield* preparationReader.hasReachedPathLimit(userId)) {
+      if ((yield* preparationReader.assignmentCount(userId)) >= maxUserQualificationPaths) {
         return yield* new UserPathLimitReached()
       }
 

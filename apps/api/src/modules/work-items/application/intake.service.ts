@@ -1,18 +1,41 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
   appReportSubmission,
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
-import { workStatusInProgress, workStatusOpen } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  type WorkItemId,
+  workEventAttached,
+  workStatusInProgress,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Option } from 'effect'
+import { SubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
 import { SubmissionIntake } from '~api/modules/submissions/application/submission-intake.service.js'
+import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
 
 import { workKinds } from '../domain/work-item.rules.js'
 import { IntakeRepository } from './intake.repository.js'
+import { WorkRepository } from './work.repository.js'
 
 export const IntakeLive = Layer.effect(
   SubmissionIntake,
   Effect.gen(function* () {
     const intakeRepository = yield* IntakeRepository
+    const workRepository = yield* WorkRepository
+
+    const attachSource = Effect.fn('WorkItems.attachSource')(function* (
+      item: WorkItemId,
+      source: SubmissionReference,
+      author: UserId,
+      path: Option.Option<QualificationPathId>,
+    ) {
+      yield* intakeRepository.addSource(item, source, path)
+      yield* workRepository
+        .record(author, item, { kind: workEventAttached, sourceId: source.id, value: source.type })
+        .pipe(Effect.mapError(({ cause }) => new SubmissionsWriteError({ cause })))
+    })
 
     return SubmissionIntake.of({
       attach: Effect.fn('WorkItems.attach')(function* (author, submission) {
@@ -25,7 +48,7 @@ export const IntakeLive = Layer.effect(
             Option.none(),
           )
 
-          yield* intakeRepository.attach(
+          yield* attachSource(
             id,
             { type: submission.type, id: submission.report.id },
             author,
@@ -41,7 +64,7 @@ export const IntakeLive = Layer.effect(
             Option.none(),
           )
 
-          yield* intakeRepository.attach(
+          yield* attachSource(
             id,
             { type: submission.type, id: submission.set.id },
             author,
@@ -65,7 +88,7 @@ export const IntakeLive = Layer.effect(
         const path = Option.some(report.qualificationPathId)
 
         if (Option.isSome(active)) {
-          yield* intakeRepository.attach(active.value.id, source, author, path)
+          yield* attachSource(active.value.id, source, author, path)
 
           return active.value.status === workStatusInProgress
         }
@@ -76,7 +99,7 @@ export const IntakeLive = Layer.effect(
         )
 
         yield* intakeRepository.target(id, target)
-        yield* intakeRepository.attach(id, source, author, path)
+        yield* attachSource(id, source, author, path)
 
         return false
       }),

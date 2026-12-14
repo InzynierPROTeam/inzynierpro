@@ -377,7 +377,7 @@ test('oral self-assessments and mini-quiz checks count towards the day, and a re
 })
 
 test('draft mock exam answers never count, and the final answers count once the exam is finished', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000011')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000011')
 
   await createMockExamFixture(
     await resolveFixturePath(configuration),
@@ -426,7 +426,7 @@ test('answers on different paths add up to one account streak', async () => {
   await firstPath.answerFirst(3)
 
   const secondPath = await writtenLearner(2, {
-    specializationId: '60000000-0000-4000-8000-000000000006',
+    specializationId: '60000000-0000-7000-8000-000000000006',
     signedIn: firstPath.visitor,
   })
 
@@ -494,7 +494,7 @@ test('a gap longer than the held bridges breaks the streak and keeps the bridges
 })
 
 test('a passed mock exam earns one bridge a day', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000011')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000011')
 
   await createMockExamFixture(
     await resolveFixturePath(configuration),
@@ -575,7 +575,7 @@ test('a completed learning round fills the bridges up to the limit', async () =>
 })
 
 test('a bridge from a mock exam passed on the return day covers the gap, and a failed exam earns none', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000011')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000011')
 
   await createMockExamFixture(
     await resolveFixturePath(configuration),

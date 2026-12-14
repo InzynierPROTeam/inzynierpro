@@ -141,7 +141,7 @@ const pathLearner = async (configuration: typeof CompleteOnboardingPayload.Encod
 }
 
 const examConfiguration = {
-  ...mockExamPathConfiguration('60000000-0000-4000-8000-000000000002'),
+  ...mockExamPathConfiguration('60000000-0000-7000-8000-000000000002'),
   examSessionId: smallPathConfiguration.examSessionId,
   accessScope: 'both',
 } satisfies typeof CompleteOnboardingPayload.Encoded

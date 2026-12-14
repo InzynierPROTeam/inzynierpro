@@ -1,22 +1,20 @@
-import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { Effect, Schema } from 'effect'
+import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { StudyReadError } from '~api/modules/oral-study/application/errors.js'
-import { OralSelfAssessmentStatistics } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
+import type { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+
+import { makeStatisticsStatements } from './statistics.statements.postgres.js'
+
+type StatisticsReader = Pick<OralStudyReader['Service'], 'selfAssessmentStatistics'>
 
 export const oralStatisticsReader = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
+  const statements = makeStatisticsStatements(sql)
 
   return {
     selfAssessmentStatistics: Effect.fn('OralStudyReader.selfAssessmentStatistics')(
-      function* (oralRevisionId: OralRevisionId) {
-        const rows =
-          yield* sql`SELECT study_day,self_assessment,assessment_count FROM oral_self_assessment_statistics
- WHERE oral_revision_id=${oralRevisionId} ORDER BY study_day,self_assessment`
-
-        return yield* Schema.decodeUnknownEffect(Schema.Array(OralSelfAssessmentStatistics))(rows)
-      },
-      Effect.mapError(cause => new StudyReadError({ cause })),
+      oralRevisionId => statements.findSelfAssessmentStatistics(oralRevisionId),
+      toStudyReadError,
     ),
-  }
+  } satisfies StatisticsReader
 })

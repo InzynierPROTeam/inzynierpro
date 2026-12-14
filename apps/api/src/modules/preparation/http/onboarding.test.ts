@@ -21,7 +21,7 @@ import { demolitionSpecializationCode } from '@inzpro/domain/modules/qualificati
 import { Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { createStudyFixture } from '~api/test/preparation-fixtures.js'
 import {
@@ -43,7 +43,7 @@ afterAll(() => api.close())
 
 const pathId = technicalPathA
 
-const recentSeedSession = '90000000-0000-4000-8000-000000000017'
+const recentSeedSession = '90000000-0000-7000-8000-000000000017'
 
 const config = { ...technicalConfiguration, accessScope: 'written' }
 
@@ -64,7 +64,7 @@ test('guest onboarding uses separate cursor catalogues and only persistence requ
   ).json()
 
   expect(second).toMatchObject({
-    data: [{ id: '60000000-0000-4000-8000-000000000002' }],
+    data: [{ id: '60000000-0000-7000-8000-000000000002' }],
     meta: { hasMore: true },
   })
   expect((await publicRequest('/qualification-paths/specializations?cursor=bad')).status).toBe(400)
@@ -160,9 +160,9 @@ test('invalid combinations, foreign or closed sessions and malformed UTC dates l
   const visitor = await loginForPreparation(api)
 
   for (const patch of [
-    { qualificationScopeId: '80000000-0000-4000-8000-000000000099' },
-    { examSessionId: '90000000-0000-4000-8000-000000000002' },
-    { examSessionId: '90000000-0000-4000-8000-000000000004' },
+    { qualificationScopeId: '80000000-0000-7000-8000-000000000099' },
+    { examSessionId: '90000000-0000-7000-8000-000000000002' },
+    { examSessionId: '90000000-0000-7000-8000-000000000004' },
     { oralExamDate: '2027-02-31T00:00:00.000Z' },
     { oralExamDate: '2027-02-20' },
     { oralExamDate: '2027-02-20T00:00:00+01:00' },
@@ -232,10 +232,10 @@ test('archive and restore preserve assignments without a server-side selection',
   await request('/onboarding', config)
   await request('/onboarding', {
     ...config,
-    specializationId: '60000000-0000-4000-8000-000000000002',
-    qualificationKindId: '70000000-0000-4000-8000-000000000002',
-    qualificationScopeId: '80000000-0000-4000-8000-000000000002',
-    examSessionId: '90000000-0000-4000-8000-000000000002',
+    specializationId: '60000000-0000-7000-8000-000000000002',
+    qualificationKindId: '70000000-0000-7000-8000-000000000002',
+    qualificationScopeId: '80000000-0000-7000-8000-000000000002',
+    examSessionId: '90000000-0000-7000-8000-000000000002',
   })
   expect((await request('/selection')).status).toBe(404)
   expect((await request('/selection', { qualificationPathId: technicalPathB })).status).toBe(404)
@@ -257,9 +257,8 @@ test('archive and restore preserve assignments without a server-side selection',
 test('closing the selection window does not revoke access or break idempotent confirmation', async () => {
   const visitor = await loginForPreparation(api)
 
-  const session = Schema.decodeSync(CalendarSession)({
-    id: crypto.randomUUID(),
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+  const session = Schema.decodeSync(NewCalendarSession)({
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     name: 'Test session window',
     isConfirmed: true,
     writtenAt: '2026-11-13T00:00:00.000Z',
@@ -267,19 +266,21 @@ test('closing the selection window does not revoke access or break idempotent co
     selectionClosesAt: '2090-01-01T00:00:00.000Z',
   })
 
-  await runFixture(
+  const examSessionId = await runFixture(
     Effect.gen(function* () {
       const examCalendarRepository = yield* ExamCalendarRepository
-      yield* examCalendarRepository.create(session)
+
+      return yield* examCalendarRepository.create(session)
     }),
   )
-  const submitted = { ...config, examSessionId: session.id }
+
+  const submitted = { ...config, examSessionId }
   expect((await learningRequest(api, visitor, '/onboarding', submitted)).status).toBe(200)
   await runFixture(
     Effect.gen(function* () {
       const examCalendarRepository = yield* ExamCalendarRepository
       yield* examCalendarRepository.closeSelection(
-        session.id,
+        examSessionId,
         yield* Schema.decodeEffect(DateTimeUtc)('2026-11-13T06:00:00.000Z'),
       )
     }),
@@ -290,7 +291,7 @@ test('closing the selection window does not revoke access or break idempotent co
   ).toMatchObject({ existing: true, archived: false })
   expect(
     await (await learningRequest(api, visitor, `/paths/${pathId}/goals`)).json(),
-  ).toMatchObject({ data: [{ version: 1, examSessionId: session.id }] })
+  ).toMatchObject({ data: [{ version: 1, examSessionId }] })
 })
 
 test('assignment pages follow assignment updates, reads preserve order and cursors isolate accounts', async () => {
@@ -299,10 +300,10 @@ test('assignment pages follow assignment updates, reads preserve order and curso
   await request('/onboarding', config)
   await request('/onboarding', {
     ...config,
-    specializationId: '60000000-0000-4000-8000-000000000002',
-    qualificationKindId: '70000000-0000-4000-8000-000000000002',
-    qualificationScopeId: '80000000-0000-4000-8000-000000000002',
-    examSessionId: '90000000-0000-4000-8000-000000000002',
+    specializationId: '60000000-0000-7000-8000-000000000002',
+    qualificationKindId: '70000000-0000-7000-8000-000000000002',
+    qualificationScopeId: '80000000-0000-7000-8000-000000000002',
+    examSessionId: '90000000-0000-7000-8000-000000000002',
   })
   expect(await (await request('/paths?limit=1')).json()).toMatchObject({
     data: [{ id: technicalPathB }],
@@ -342,7 +343,7 @@ test('the account lock enforces the configured cap, including concurrent onboard
 
   const fixtures = await Promise.all(
     Array.from({ length: maxUserQualificationPaths + 1 }, (_, index) =>
-      createStudyFixture(`60000000-0000-4000-8000-${String(index + 4).padStart(12, '0')}`),
+      createStudyFixture(`60000000-0000-7000-8000-${String(index + 4).padStart(12, '0')}`),
     ),
   )
 
@@ -456,7 +457,7 @@ test('the full catalogue has stable codes, demolition restrictions and dated cha
 
   for (const specializationId of [
     config.specializationId,
-    '60000000-0000-4000-8000-000000000002',
+    '60000000-0000-7000-8000-000000000002',
   ]) {
     const result = Schema.decodeUnknownSync(Schema.toCodecJson(ExamSessionsResponse))(
       await (

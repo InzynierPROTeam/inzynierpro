@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import type { NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
@@ -17,7 +18,11 @@ export const submitAppReport = Effect.fn('Submissions.submitAppReport')(function
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const added = yield* submissionsRepository.addAppReport(userId, report, yield* DateTime.now)
+      const added = yield* submissionsRepository.addAppReport(userId, report, {
+        status: receivedSubmission,
+        createdAt: yield* DateTime.now,
+      })
+
       yield* intake.attach(userId, { type: 'app_report', report: added })
 
       return added

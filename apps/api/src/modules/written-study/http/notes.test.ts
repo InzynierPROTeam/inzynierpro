@@ -8,6 +8,7 @@ import {
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
@@ -32,7 +33,7 @@ const decode =
   async (response: Response) =>
     Schema.decodeUnknownSync(schema)(await response.json())
 
-const otherPathSpecialization = '60000000-0000-4000-8000-000000000006'
+const otherPathSpecialization = '60000000-0000-7000-8000-000000000006'
 
 const noteUrl = (pathId: QualificationPathId, questionId: string) =>
   new URL(`/api/v1/study/paths/${pathId}/notes/${questionId}`, api.baseUrl)
@@ -229,7 +230,7 @@ describe('personal notes', () => {
     const elsewhere = await createStudyFixture(otherPathSpecialization)
     const foreign = await addFixtureQuestion(elsewhere.pathId, elsewhere.documentId)
 
-    for (const questionId of [foreign.id, crypto.randomUUID()]) {
+    for (const questionId of [foreign.id, SecureRandom.uuidV7Unsafe()]) {
       const refused = await learner.save(questionId, 'Not here.')
 
       expect(refused.status).toBe(404)

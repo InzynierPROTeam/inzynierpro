@@ -1,6 +1,7 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { formatWarsawIsoDate, warsawStartOfDay } from '@inzpro/utils/date'
 import { Array as Arr, Context, DateTime, Duration, Effect, Layer, Option, Schedule } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { makeJobQueue } from '~api/lib/job-queue.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
 
@@ -51,9 +52,11 @@ const offerTodaysMaterialUpdateRun = Effect.gen(function* () {
   const materialUpdateRunQueue = yield* MaterialUpdateRunQueue
   const now = yield* DateTime.now
   const runAt = DateTime.addDuration(warsawStartOfDay(now), materialUpdateRunTime)
+  const secureRandom = yield* SecureRandom.SecureRandom
+  const runId = MaterialUpdateRunId.make(yield* secureRandom.uuidV7())
 
   yield* materialUpdateRunQueue.offer(
-    { runId: MaterialUpdateRunId.make(crypto.randomUUID()) },
+    { runId },
     {
       id: `material-update-run-${formatWarsawIsoDate(now)}`,
       delay: Duration.max(DateTime.distance(now, runAt), Duration.zero),

@@ -2,6 +2,7 @@ import type { BootstrapStaffPayload } from '@inzpro/api-contracts/modules/staff/
 import { adminRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, uniqueAddress } from '~api/test/api-server.js'
 import { loginForPreparation } from '~api/test/preparation.js'
@@ -42,7 +43,7 @@ const bootstrap = (email: string, authorization = `Bearer ${token}`, address = u
 
 const signedUp = async () => {
   const visitor = api.visitor()
-  const email = `bootstrap-${crypto.randomUUID()}@example.com`
+  const email = `bootstrap-${SecureRandom.uuidV7Unsafe()}@example.com`
 
   await visitor.sendCode(email)
   await visitor.signIn(email, api.lastCodeFor(email))

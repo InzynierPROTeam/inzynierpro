@@ -37,7 +37,7 @@ import {
   withdrawFixtureRevision,
 } from '~api/test/written-learning-fixtures.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000009')
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000009')
 const afterDeadline = DateTime.add(catalogueTestTime, { minutes: 10, seconds: 1 })
 
 let api: TestApi

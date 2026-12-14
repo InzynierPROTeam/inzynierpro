@@ -7,6 +7,7 @@ import {
 import { staffRole } from '@inzpro/domain/common/role'
 import { maxImageUploadSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { contentAssetsClient, signedInAccount } from '~api/test/content-assets.js'
@@ -165,7 +166,7 @@ describe('rejected uploads', () => {
   })
 
   test('an unknown upload cannot be confirmed', async () => {
-    await expectRefusal(await confirm(await editor(), crypto.randomUUID()), 404, {
+    await expectRefusal(await confirm(await editor(), SecureRandom.uuidV7Unsafe()), 404, {
       type: 'content_upload_not_found',
     })
   })

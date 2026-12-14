@@ -19,6 +19,8 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { Transaction } from '~api/lib/transaction.js'
 import { assignOralQuestion } from '~api/modules/learning-content/application/assign-oral-question.command.js'
 import { createOralQuestion } from '~api/modules/learning-content/application/create-oral-question.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
@@ -79,7 +81,7 @@ export const addFixtureOralCategory = (name = 'Test-only oral category') =>
       const learningContentRepository = yield* LearningContentRepository
 
       const category = yield* Schema.decodeEffect(OralQuestionCategory)({
-        id: crypto.randomUUID(),
+        id: SecureRandom.uuidV7Unsafe(),
         name,
       })
 
@@ -100,8 +102,8 @@ export const addFixtureOralQuestion = (
   runFixture(
     Effect.gen(function* () {
       const question = yield* Schema.decodeEffect(NewOralQuestion)({
-        id: crypto.randomUUID(),
-        revisionId: crypto.randomUUID(),
+        id: SecureRandom.uuidV7Unsafe(),
+        revisionId: SecureRandom.uuidV7Unsafe(),
         categoryId,
         position,
         qualificationPathId: pathId,
@@ -150,14 +152,16 @@ export const publishFixtureOralRevision = (
 
       const revision = yield* Schema.decodeEffect(NewOralRevision)({
         questionId,
-        revisionId: crypto.randomUUID(),
+        revisionId: SecureRandom.uuidV7Unsafe(),
         changeKind,
         body: paragraphs('Test-only revised oral question'),
         answer: paragraphs('Test-only revised oral answer'),
         references: [],
       })
 
-      yield* learningContentRepository.publishOralRevision(revision)
+      yield* Transaction.use(transaction =>
+        transaction.run(learningContentRepository.publishOralRevision(revision)),
+      )
 
       return revision
     }),
@@ -213,18 +217,20 @@ export const addFixtureKnowledgeCheck = (
       const learningContentRepository = yield* LearningContentRepository
 
       const check = yield* Schema.decodeEffect(NewOralKnowledgeCheck)({
-        id: crypto.randomUUID(),
-        revisionId: crypto.randomUUID(),
+        id: SecureRandom.uuidV7Unsafe(),
+        revisionId: SecureRandom.uuidV7Unsafe(),
         questionId,
         oralRevisionId,
         format,
         prompt: `Test-only ${format} check`,
-        options: options.map(option => ({ id: crypto.randomUUID(), ...option })),
+        options: options.map(option => ({ id: SecureRandom.uuidV7Unsafe(), ...option })),
         explanation,
         published,
       })
 
-      yield* learningContentRepository.createKnowledgeCheck(check)
+      yield* Transaction.use(transaction =>
+        transaction.run(learningContentRepository.createKnowledgeCheck(check)),
+      )
 
       return check
     }),

@@ -1,5 +1,6 @@
 import { databaseLayer } from '@inzpro/db'
 import { Duration, Effect, Layer, Schedule } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { PersistedQueue } from 'effect/persistence'
 import { processEnv } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
@@ -126,6 +127,7 @@ export const WorkerLive = Layer.effectDiscard(
 ).pipe(
   Layer.provideMerge(CleanupLive),
   Layer.provide(fileStorageS3LayerFromConfig),
+  Layer.provide(SecureRandom.layerWebCrypto),
   Layer.provideMerge(QueueReadinessLive),
   Layer.provideMerge(BackgroundJobsLive),
 )

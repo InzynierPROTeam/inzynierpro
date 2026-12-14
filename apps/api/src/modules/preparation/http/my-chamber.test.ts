@@ -62,7 +62,7 @@ test('the chamber page read follows the learner selection and includes sourced n
       },
     ],
   })
-  expect((await choose(learner, '51000000-0000-4000-8000-000000000001')).status).toBe(200)
+  expect((await choose(learner, '51000000-0000-7000-8000-000000000001')).status).toBe(200)
   const chosen = await read(learner)
   expect(chosen.districtChamber).toMatchObject({
     offices: [
@@ -73,7 +73,7 @@ test('the chamber page read follows the learner selection and includes sourced n
     ],
   })
   expect(chosen.generalChamber).toEqual(initial.generalChamber)
-  expect((await choose(learner, '51000000-0000-4000-8000-000000000002')).status).toBe(200)
+  expect((await choose(learner, '51000000-0000-7000-8000-000000000002')).status).toBe(200)
   expect((await read(learner)).districtChamber).toMatchObject({ offices: [], websites: [] })
   expect((await choose(learner, null)).status).toBe(200)
   expect((await read(learner)).districtChamber).toBeNull()

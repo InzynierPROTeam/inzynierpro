@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000007')
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000007')
 
 const startedExam = async (questionCount = 2) => {
   const pathId = await resolveFixturePath(examPath)

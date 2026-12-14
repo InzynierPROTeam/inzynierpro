@@ -30,17 +30,7 @@ export const mapOffsetPage = <A, B>(page: OffsetPage<A>, f: (item: A) => B): Off
   data: page.data.map(f),
 })
 
-export type OffsetWindow = {
-  readonly orderBy: Statement.Fragment
-  readonly limit: number
-  readonly offset: number
-}
-
-const TotalRows = Schema.Tuple([
-  Schema.Struct({
-    total: Schema.Union([Schema.Int, Schema.FiniteFromString]),
-  }),
-])
+const TotalRows = Schema.Tuple([Schema.Struct({ total: Schema.Int })])
 
 export type OffsetSortDeclaration<Column extends string> = {
   readonly columns: Readonly<Record<Column, Statement.Fragment>>
@@ -49,25 +39,34 @@ export type OffsetSortDeclaration<Column extends string> = {
   readonly defaultDirection?: SortDirection
 }
 
-export const makeOffsetPaginator = <Column extends string>(
+type OffsetDeclaration<
+  Request extends Schema.Constraint,
+  Result extends Schema.Constraint,
+  Column extends string,
+> = {
+  readonly Request: Request
+  readonly Result: Result
+  readonly sort: OffsetSortDeclaration<Column>
+  readonly rows: (params: Request['Encoded']) => Statement.Statement<unknown>
+}
+
+export const offsetQuery = <
+  Request extends Schema.Constraint,
+  Result extends Schema.Constraint,
+  Column extends string,
+>(
   sql: Statement.Constructor,
-  {
-    columns,
-    defaultColumn,
-    uniqueColumn,
-    defaultDirection = ascendingSort,
-  }: OffsetSortDeclaration<Column>,
+  { Request, Result, sort, rows }: OffsetDeclaration<Request, Result, Column>,
 ) => {
+  const encodeParams = Schema.encodeEffect(Request)
+  const decodeTotal = Schema.decodeUnknownEffect(TotalRows)
+  const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Result))
+  const { columns, defaultColumn, uniqueColumn, defaultDirection = ascendingSort } = sort
+
   const ordered = (expression: Statement.Fragment, direction: SortDirection) =>
     sql`${expression} ${sql.literal(direction === ascendingSort ? 'ASC' : 'DESC')}`
 
-  return <Row, E, R>(
-    request: OffsetPageRequest<Column>,
-    query: {
-      readonly select: (window: OffsetWindow) => Effect.Effect<ReadonlyArray<Row>, E, R>
-      readonly count: Effect.Effect<ReadonlyArray<unknown>, E, R>
-    },
-  ): Effect.Effect<OffsetPage<Row>, E | Schema.SchemaError, R> =>
+  return (params: Request['Type'], request: OffsetPageRequest<Column>) =>
     Effect.gen(function* () {
       const direction = request.sortDirection ?? defaultDirection
 
@@ -79,9 +78,18 @@ export const makeOffsetPaginator = <Column extends string>(
       const page = request.page ?? PageNumber.make(1)
       const limit = request.limit ?? PageLimit.make(defaultPageLimit)
       const offset = (page - 1) * limit
-      const [{ total }] = yield* Schema.decodeUnknownEffect(TotalRows)(yield* query.count)
-      const data = yield* query.select({ orderBy, limit, offset })
+      const matching = rows(yield* encodeParams(params))
 
-      return { data, meta: { total, page, limit, offset } }
+      const [counted, found] = yield* Effect.all(
+        [
+          sql`SELECT COUNT(*)::integer AS total FROM (${matching}) AS matching`,
+          sql`${matching} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`,
+        ],
+        { concurrency: 'unbounded' },
+      )
+
+      const [{ total }] = yield* decodeTotal(counted)
+
+      return { data: yield* decodeRows(found), meta: { total, page, limit, offset } }
     })
 }

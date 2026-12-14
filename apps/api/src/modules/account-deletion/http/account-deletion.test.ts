@@ -37,6 +37,7 @@ import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   cleanUpFixtureAccount,
@@ -76,7 +77,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const uniqueEmail = () => `account-deletion-${crypto.randomUUID()}@example.com`
+const uniqueEmail = () => `account-deletion-${SecureRandom.uuidV7Unsafe()}@example.com`
 
 const decode =
   <T, E>(schema: Schema.Codec<T, E>) =>

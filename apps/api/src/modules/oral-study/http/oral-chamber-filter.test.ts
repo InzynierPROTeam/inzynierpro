@@ -8,6 +8,7 @@ import {
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
@@ -31,13 +32,13 @@ import {
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
 import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
 
-const mazowieckaEngineers = '51000000-0000-4000-8000-000000000007'
+const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
 
-const opolskaEngineers = '51000000-0000-4000-8000-000000000008'
+const opolskaEngineers = '51000000-0000-7000-8000-000000000008'
 
-const pomorskaEngineers = '51000000-0000-4000-8000-000000000011'
+const pomorskaEngineers = '51000000-0000-7000-8000-000000000011'
 
-const firstSeededCategory = '32000000-0000-4000-8000-000000000001'
+const firstSeededCategory = '32000000-0000-7000-8000-000000000001'
 
 const reportedInMyChamber = 'questionScope=reported_in_my_chamber'
 
@@ -224,7 +225,7 @@ test('filtered previews and sessions include only questions reported in the chos
   expect(await learner.sessionQuestionIds(session)).toEqual(reported)
 
   const outsidePath = await learner.request('/sessions', {
-    categoryId: crypto.randomUUID(),
+    categoryId: SecureRandom.uuidV7Unsafe(),
     questionCount: 1,
     questionScope: 'reported_in_my_chamber',
   })

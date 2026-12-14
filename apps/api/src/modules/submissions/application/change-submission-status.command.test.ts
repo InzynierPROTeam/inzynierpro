@@ -17,6 +17,7 @@ import {
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Exit, Layer, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
@@ -345,8 +346,8 @@ describe('report resolved notifications', () => {
   })
 
   test('changing the status of an unknown submission fails', async () => {
-    await expect(changeAppReportStatus(crypto.randomUUID(), 'resolved')).rejects.toBeInstanceOf(
-      SubmissionNotFound,
-    )
+    await expect(
+      changeAppReportStatus(SecureRandom.uuidV7Unsafe(), 'resolved'),
+    ).rejects.toBeInstanceOf(SubmissionNotFound)
   })
 })

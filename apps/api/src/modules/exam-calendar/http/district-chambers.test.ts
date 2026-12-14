@@ -3,8 +3,8 @@ import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 
-const engineersChamber = '50000000-0000-4000-8000-000000000001'
-const architectsChamber = '50000000-0000-4000-8000-000000000002'
+const engineersChamber = '50000000-0000-7000-8000-000000000001'
+const architectsChamber = '50000000-0000-7000-8000-000000000002'
 
 let api: TestApi
 
@@ -35,7 +35,7 @@ test('the public catalogue lists the district chambers of one general chamber in
   expect(page.data.every(chamber => chamber.code.startsWith('piib-'))).toBe(true)
   expect(page.data.slice(0, 2)).toEqual([
     {
-      id: '51000000-0000-4000-8000-000000000001',
+      id: '51000000-0000-7000-8000-000000000001',
       code: 'piib-dolnoslaska',
       name: 'Dolnośląska Okręgowa Izba Inżynierów Budownictwa',
       shortName: 'Dolnośląska',

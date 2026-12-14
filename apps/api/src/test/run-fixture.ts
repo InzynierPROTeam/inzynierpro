@@ -5,8 +5,10 @@ import { ChamberContactsRepository } from '~api/modules/exam-calendar/applicatio
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
 import { ChamberContactsRepositoryLive } from '~api/modules/exam-calendar/infrastructure/chamber-contacts.repository.postgres.js'
 import { ExamCalendarRepositoryLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.repository.postgres.js'
+import { ContentAssetReader } from '~api/modules/learning-content/application/content-asset.reader.js'
 import type { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
+import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
 import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { LearningContentRepositoryLive } from '~api/modules/learning-content/infrastructure/learning-content.repository.postgres.js'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
@@ -86,6 +88,7 @@ const fixturesLayer = Layer.mergeAll(
   SubmissionsRepositoryLive,
   StaffReaderLive,
   StaffRepositoryLive,
+  ContentAssetReaderLive,
   fileStorageS3LayerFromConfig,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
@@ -121,5 +124,6 @@ export const runFixture = <A, E>(
     | StaffReader
     | StaffRepository
     | Transaction
+    | ContentAssetReader
   >,
 ) => Effect.runPromise(operation.pipe(Effect.provide(fixturesLayer), Effect.scoped))

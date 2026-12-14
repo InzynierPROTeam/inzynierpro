@@ -7,6 +7,7 @@ import { Transaction } from '~api/lib/transaction.js'
 import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/errors.js'
 import { AccessActor } from '../domain/staff.model.js'
 import { saveStaffAccess } from './save-staff-access.service.js'
+import { recordStaffActivity } from './staff-activity.service.js'
 import { StaffReader } from './staff.reader.js'
 import { StaffRepository } from './staff.repository.js'
 
@@ -35,7 +36,7 @@ export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email
         AccessActor.Bootstrap(),
       )
 
-      yield* staffRepository.recordActivity({
+      yield* recordStaffActivity({
         operation: bootstrapStaffOperation,
         targetId: account.value,
       })
