@@ -109,6 +109,7 @@ export const apiModuleDependencies = {
     'identity',
     'learning-xp',
   ],
+  'work-drafts': ['learning-content', 'staff', 'work-items'],
   'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
   submissions: [
     'identity',

@@ -4,20 +4,11 @@ import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { createWrittenQuestion } from '~api/modules/learning-content/application/create-written-question.command.js'
 import { discardWrittenDraft } from '~api/modules/learning-content/application/discard-written-draft.command.js'
-import { openWrittenDraft } from '~api/modules/learning-content/application/open-written-draft.command.js'
-import { publishWrittenDraft } from '~api/modules/learning-content/application/publish-written-draft.command.js'
 import { saveWrittenDraft } from '~api/modules/learning-content/application/save-written-draft.command.js'
 import { setWrittenQuestionPaths } from '~api/modules/learning-content/application/set-written-question-paths.command.js'
 import { verifyWrittenDraft } from '~api/modules/learning-content/application/verify-written-draft.command.js'
 import { withdrawWrittenRevision } from '~api/modules/learning-content/application/withdraw-written-revision.command.js'
-import {
-  failStaffRead,
-  failStaffWrite,
-  staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
-
 import {
   changeKindMismatch,
   failQuestionDraftWrite,
@@ -25,7 +16,7 @@ import {
   questionReferenceDocumentUnknown,
   questionReferenceUnavailable,
   questionReferenceUnlocated,
-} from './question-drafts.errors.js'
+} from '~api/modules/learning-content/http/question-drafts.errors.js'
 import {
   questionDocumentNotFound,
   questionPathUnavailable,
@@ -34,18 +25,33 @@ import {
   writtenDraftVerificationMismatch,
   writtenQuestionNotFound,
   writtenRevisionNotWithdrawable,
-} from './written-drafts.errors.js'
-import { toDraftContent } from './written-drafts.mappers.js'
+} from '~api/modules/learning-content/http/written-drafts.errors.js'
+import { toDraftContent } from '~api/modules/learning-content/http/written-drafts.mappers.js'
+import {
+  failStaffRead,
+  failStaffWrite,
+  staffPermissionRequired,
+} from '~api/modules/staff/http/errors.js'
+import { createWrittenQuestion } from '~api/modules/work-drafts/application/create-written-question.command.js'
+import { openWrittenDraft } from '~api/modules/work-drafts/application/open-written-draft.command.js'
+import { publishWrittenDraft } from '~api/modules/work-drafts/application/publish-written-draft.command.js'
+import { failWork, workConflict } from '~api/modules/work-items/http/errors.js'
 
 export const layer = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
   handlers
-    .handle('CreateWrittenQuestion', ({ payload }) =>
+    .handle('CreateWrittenQuestion', ({ payload: { recall, ...payload } }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user =>
-          createWrittenQuestion(user.id, { ...payload, ...toDraftContent(payload) }),
+          createWrittenQuestion(
+            user.id,
+            { ...payload, ...toDraftContent(payload) },
+            Option.fromUndefinedOr(recall),
+          ),
         ),
         Effect.catchTags({
+          WorkError: failWork,
+          InvalidWorkChange: () => workConflict,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,
@@ -59,11 +65,15 @@ export const layer = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
         }),
       ),
     )
-    .handle('OpenWrittenDraft', ({ params }) =>
+    .handle('OpenWrittenDraft', ({ params, query }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
-        Effect.flatMap(user => openWrittenDraft(user.id, params.questionId)),
+        Effect.flatMap(user =>
+          openWrittenDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
+        ),
         Effect.catchTags({
+          InvalidWorkChange: () => workConflict,
+          WorkError: failWork,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,
@@ -131,7 +141,9 @@ export const layer = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
             Option.fromNullOr(payload.changeKind),
           ),
         ),
+        Effect.map(item => ({ workItemId: Option.getOrNull(item) })),
         Effect.catchTags({
+          WorkError: failWork,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,

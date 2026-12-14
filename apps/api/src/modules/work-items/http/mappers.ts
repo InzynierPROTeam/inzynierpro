@@ -23,6 +23,7 @@ export const toWorkItemDto = (item: Item): WorkItemDto => ({
   assigneeName: Option.getOrNull(item.assigneeName),
   assigneeId: Option.getOrNull(item.assigneeId),
   previousId: Option.getOrNull(item.previousId),
+  resolvingRevisionId: Option.getOrNull(item.resolvingRevisionId),
   mergedInto: Option.getOrNull(item.mergedInto),
   createdAt: dateTimeUtcToUtcIsoDateTime(item.createdAt),
   updatedAt: dateTimeUtcToUtcIsoDateTime(item.updatedAt),

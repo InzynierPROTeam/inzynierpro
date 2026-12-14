@@ -6,8 +6,10 @@ import { ContentUploadPurgeQueue } from './application/content-upload-purge.queu
 import { DraftVerificationService } from './application/draft-verification.service.js'
 import { KnowledgeCheckEditingService } from './application/knowledge-check-editing.service.js'
 import { OralAssignmentService } from './application/oral-assignment.service.js'
+import { OralDraftService } from './application/oral-draft.service.js'
 import { OralEditingService } from './application/oral-editing.service.js'
 import { QuestionReferencesService } from './application/question-references.service.js'
+import { WrittenDraftService } from './application/written-draft.service.js'
 import { WrittenEditingService } from './application/written-editing.service.js'
 import * as ContentAssetReaderPostgres from './infrastructure/content-asset.reader.postgres.js'
 import * as ContentUploadReaderPostgres from './infrastructure/content-upload.reader.postgres.js'
@@ -52,3 +54,5 @@ export const services = Layer.mergeAll(
   OralEditingService.layer,
   WrittenEditingService.layer,
 )
+
+export const workflows = Layer.mergeAll(OralDraftService.layer, WrittenDraftService.layer)

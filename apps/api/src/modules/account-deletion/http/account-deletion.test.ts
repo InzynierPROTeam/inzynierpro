@@ -403,7 +403,7 @@ const studiedLearner = async (email: string) => {
     changeKind: null,
   })
 
-  expect(published.status, await published.text()).toBe(204)
+  expect(published.status, await published.text()).toBe(200)
 
   await succeeded(
     await send(learner, 'POST', `/admin/oral-questions/${oralDraft.questionId}/knowledge-checks`, {

@@ -71,6 +71,7 @@ export const services = Layer.mergeAll(
 )
 
 const dependentServices = Layer.mergeAll(
+  LearningContent.workflows,
   LearningXp.workflows,
   OralStudy.workflows,
   PathReset.workflows,

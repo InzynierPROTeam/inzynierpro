@@ -10,6 +10,7 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import type {
   QuestionDraftVersion,
   manualQuestionOrigin,
+  recalledQuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type {
   RecordedChangeKind,
@@ -62,7 +63,7 @@ export class OralDraftRepository extends Context.Service<
       readonly categoryId: OralQuestionCategoryId
       readonly authorId: UserId
       readonly content: OralDraftContent
-      readonly origin: typeof manualQuestionOrigin
+      readonly origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin
       readonly changeKind: typeof initialRevision
     }) => Effect.Effect<OralDraftRef, LearningContentWriteError>
     readonly copyRevisionToDraft: (copy: {

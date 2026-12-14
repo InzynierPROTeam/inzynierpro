@@ -5,23 +5,14 @@ import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { createOralQuestionDraft } from '~api/modules/learning-content/application/create-oral-question-draft.command.js'
+import { addOralRegionalLink } from '~api/modules/learning-content/application/add-oral-regional-link.command.js'
 import { discardOralDraft } from '~api/modules/learning-content/application/discard-oral-draft.command.js'
-import { openOralDraft } from '~api/modules/learning-content/application/open-oral-draft.command.js'
-import { publishOralDraft } from '~api/modules/learning-content/application/publish-oral-draft.command.js'
+import { removeOralRegionalLink } from '~api/modules/learning-content/application/remove-oral-regional-link.command.js'
+import { reorderOralQuestion } from '~api/modules/learning-content/application/reorder-oral-question.command.js'
 import { saveOralDraft } from '~api/modules/learning-content/application/save-oral-draft.command.js'
 import { setOralQuestionPaths } from '~api/modules/learning-content/application/set-oral-question-paths.command.js'
 import { verifyOralDraft } from '~api/modules/learning-content/application/verify-oral-draft.command.js'
 import { withdrawOralRevision } from '~api/modules/learning-content/application/withdraw-oral-revision.command.js'
-import {
-  failStaffRead,
-  failStaffWrite,
-  staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
-
-import { addOralRegionalLink } from '../application/add-oral-regional-link.command.js'
-import { removeOralRegionalLink } from '../application/remove-oral-regional-link.command.js'
-import { reorderOralQuestion } from '../application/reorder-oral-question.command.js'
 import {
   oralCategoryNotFound,
   oralStructureInvalid,
@@ -32,7 +23,7 @@ import {
   oralDraftNotVerified,
   oralQuestionNotFound,
   oralRevisionNotWithdrawable,
-} from './oral-drafts.errors.js'
+} from '~api/modules/learning-content/http/oral-drafts.errors.js'
 import {
   changeKindMismatch,
   failQuestionDraftWrite,
@@ -40,8 +31,17 @@ import {
   questionReferenceDocumentUnknown,
   questionReferenceUnavailable,
   questionReferenceUnlocated,
-} from './question-drafts.errors.js'
-import { toDraftReferences } from './question-drafts.mappers.js'
+} from '~api/modules/learning-content/http/question-drafts.errors.js'
+import { toDraftReferences } from '~api/modules/learning-content/http/question-drafts.mappers.js'
+import {
+  failStaffRead,
+  failStaffWrite,
+  staffPermissionRequired,
+} from '~api/modules/staff/http/errors.js'
+import { createOralQuestionDraft } from '~api/modules/work-drafts/application/create-oral-question-draft.command.js'
+import { openOralDraft } from '~api/modules/work-drafts/application/open-oral-draft.command.js'
+import { publishOralDraft } from '~api/modules/work-drafts/application/publish-oral-draft.command.js'
+import { failWork, workConflict } from '~api/modules/work-items/http/errors.js'
 
 const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => ({
   body,
@@ -51,13 +51,19 @@ const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => (
 
 export const layer = HttpApiBuilder.group(Api, 'OralDrafts', handlers =>
   handlers
-    .handle('CreateOralQuestion', ({ payload }) =>
+    .handle('CreateOralQuestion', ({ payload: { recall, ...payload } }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user =>
-          createOralQuestionDraft(user.id, { ...payload, ...toOralDraftContent(payload) }),
+          createOralQuestionDraft(
+            user.id,
+            { ...payload, ...toOralDraftContent(payload) },
+            Option.fromUndefinedOr(recall),
+          ),
         ),
         Effect.catchTags({
+          WorkError: failWork,
+          InvalidWorkChange: () => workConflict,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,
@@ -71,11 +77,15 @@ export const layer = HttpApiBuilder.group(Api, 'OralDrafts', handlers =>
         }),
       ),
     )
-    .handle('OpenOralDraft', ({ params }) =>
+    .handle('OpenOralDraft', ({ params, query }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
-        Effect.flatMap(user => openOralDraft(user.id, params.questionId)),
+        Effect.flatMap(user =>
+          openOralDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
+        ),
         Effect.catchTags({
+          InvalidWorkChange: () => workConflict,
+          WorkError: failWork,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,
@@ -139,7 +149,9 @@ export const layer = HttpApiBuilder.group(Api, 'OralDrafts', handlers =>
             Option.fromNullOr(payload.changeKind),
           ),
         ),
+        Effect.map(item => ({ workItemId: Option.getOrNull(item) })),
         Effect.catchTags({
+          WorkError: failWork,
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           StaffWriteError: failStaffWrite,

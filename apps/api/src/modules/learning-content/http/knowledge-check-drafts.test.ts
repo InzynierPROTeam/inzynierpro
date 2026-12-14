@@ -226,12 +226,13 @@ const publishSubstantiveAnswer = async (editor: TestVisitor, questionId: string)
       verification: { kind: 'expert', reasoning: 'Verified by practical judgement.' },
     }),
   )
-  await expectNoContent(
-    await send(editor, `${path}/publication`, 'POST', {
-      version: saved.version,
-      changeKind: 'substantive',
-    }),
-  )
+
+  const published = await send(editor, `${path}/publication`, 'POST', {
+    version: saved.version,
+    changeKind: 'substantive',
+  })
+
+  expect(await published.json()).toEqual({ workItemId: null })
 
   return saved.revisionId
 }

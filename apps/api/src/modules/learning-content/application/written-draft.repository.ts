@@ -3,6 +3,7 @@ import type {
   QuestionDraftVersion,
   QuestionPathChange,
   manualQuestionOrigin,
+  recalledQuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type {
   RecordedChangeKind,
@@ -48,7 +49,7 @@ export class WrittenDraftRepository extends Context.Service<
       readonly documentId: ReferenceDocumentId
       readonly authorId: UserId
       readonly content: WrittenDraftContent
-      readonly origin: typeof manualQuestionOrigin
+      readonly origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin
       readonly changeKind: typeof initialRevision
     }) => Effect.Effect<WrittenDraftRef, LearningContentWriteError>
     readonly copyRevisionToDraft: (copy: {
