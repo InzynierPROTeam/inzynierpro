@@ -25,11 +25,6 @@ tester.run('conventions/effect-layers', effectLayersRule, {
     },
     {
       filename,
-      code: service.replace("Effect.fn('Access.check')(() => Effect.void)", '() => Effect.void'),
-      errors: [{ messageId: 'method' }],
-    },
-    {
-      filename,
       code: service.replace('() => Effect.void', 'function*(){const repo = yield* Repo}'),
       errors: [{ messageId: 'contract' }],
     },
@@ -37,11 +32,6 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       filename,
       code: service.replace('Layer.effect(Access,', 'Layer.effect(Other,'),
       errors: [{ messageId: 'service' }],
-    },
-    {
-      filename: file('application/read.query.ts'),
-      code: "import { Repo } from './staff.repository.js'",
-      errors: [{ messageId: 'placement' }],
     },
     {
       filename: file('application/staff.job.ts'),
@@ -67,16 +57,6 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       filename: file('http/handlers.ts'),
       code: "export const handlersLayer = HttpApiBuilder.group(Api, 'Foo', handlers)",
       errors: [{ messageId: 'adapter' }],
-    },
-    {
-      filename: file('application/save.transaction.ts'),
-      code: "import { save } from './save.command.js'",
-      errors: [{ messageId: 'placement' }],
-    },
-    {
-      filename: file('application/save.service.ts'),
-      code: service + "; import { Transaction } from '~api/lib/transaction.js'",
-      errors: [{ messageId: 'transaction' }],
     },
 
     {
@@ -104,16 +84,6 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       filename: file('http/handlers.ts'),
       code: 'export const StaffRequestServices = Access.layer',
       errors: [{ messageId: 'composition' }],
-    },
-    {
-      filename: file('application/save.command.ts'),
-      code: "import {record} from './record.command.js'",
-      errors: [{ messageId: 'transaction' }],
-    },
-    {
-      filename: file('application/save.command.ts'),
-      code: 'export const save = () => Effect.void',
-      errors: [{ messageId: 'operation' }],
     },
     {
       filename: file('application/save.job.ts'),

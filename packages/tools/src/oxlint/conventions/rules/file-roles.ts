@@ -223,12 +223,29 @@ const expectedRole = (filename: string) => {
       return `application entry files or source folders: ${folders.join(', ')}`
     }
 
+    if (app === 'api' && folder === 'modules' && !/\.(test|spec)\.ts$/.test(relative)) {
+      const layer = parts[2]
+
+      if (
+        layer === 'application' ||
+        layer === 'infrastructure' ||
+        layer === 'domain' ||
+        layer === 'http'
+      ) {
+        const { pattern, description } = apiLayerRoles[layer]
+
+        if (!pattern.test(parts.at(-1) ?? '')) {
+          return layer + '/ holds ' + description
+        }
+      }
+    }
+
     if (
       app === 'api' &&
       folder === 'lib' &&
       apiLayerRoles.infrastructure.pattern.test(sourceName(parts.at(-1) ?? ''))
     ) {
-      return 'repository, reader and service adapters in the owning module infrastructure/'
+      return 'repository, reader and port adapters in the owning module infrastructure/'
     }
 
     if (

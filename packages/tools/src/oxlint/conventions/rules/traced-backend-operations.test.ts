@@ -30,6 +30,28 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
   ],
   invalid: [
     {
+      filename: command.replace('command', 'service'),
+      code: "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/preparation/Access') {static readonly layer = Layer.succeed(Access, Access.of({check: () => Effect.void}))}",
+      errors: [{ messageId: 'untraced' }],
+    },
+    {
+      filename: command,
+      code: 'export const save = Effect.gen(fn)',
+      errors: [{ messageId: 'untraced' }],
+    },
+    ...['account.port.auth', 'storage.port.s3', 'access.port.http', 'profile.repository.auth'].map(
+      adapter => ({
+        filename: reader.replace('study.reader.postgres', adapter),
+        code: 'Access.of({ run: () => Effect.void })',
+        errors: [{ messageId: 'untraced' as const }],
+      }),
+    ),
+    {
+      filename: command.replace('command', 'service'),
+      code: "export class Access extends Context.Service<Access, {readonly one: () => Effect.Effect<void>, readonly two: () => Effect.Effect<void>}>()('api/modules/preparation/Access') {static readonly layer = Layer.succeed(Access, Access.of({one: Effect.fn('Access.two')(fn), two: Effect.fn('Access.one')(fn)}))}",
+      errors: [{ messageId: 'misnamed' }, { messageId: 'misnamed' }],
+    },
+    {
       filename: '/repo/apps/api/src/modules/preparation/application/reminders/send.job.ts',
       code: 'export const sendReminder = () => Effect.gen(function* () {})',
       errors: [{ messageId: 'untraced' }],

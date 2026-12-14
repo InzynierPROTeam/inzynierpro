@@ -124,11 +124,6 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
     },
     {
-      filename: file('infrastructure/goal.statements.redis.ts'),
-      code: '',
-      errors: [{ messageId: 'role' }],
-    },
-    {
       filename: file('application/goals/change.command.ts'),
       code: "import { Goal } from '../../infrastructure/goals/goal.repository.postgres.js'",
       errors: [{ messageId: 'inward' }],
@@ -146,29 +141,6 @@ tester.run('conventions/module-layers', moduleLayersRule, {
 
     { filename: file('preparation.model.ts'), code: '', errors: [{ messageId: 'layer' }] },
     { filename: file('models/preparation.ts'), code: '', errors: [{ messageId: 'layer' }] },
-    { filename: file('domain/archive-path.command.ts'), code: '', errors: [{ messageId: 'role' }] },
-    {
-      filename: file('application/preparation.model.ts'),
-      code: '',
-      errors: [{ messageId: 'role' }],
-    },
-    {
-      filename: file('infrastructure/preparation.reader.ts'),
-      code: '',
-      errors: [{ messageId: 'role' }],
-    },
-    {
-      filename: file('infrastructure/profile.repository.better-auth.ts'),
-      code: '',
-      errors: [{ messageId: 'role' }],
-    },
-    {
-      filename: file('infrastructure/file-storage.service.r2.ts'),
-      code: '',
-      errors: [{ messageId: 'role' }],
-    },
-    { filename: file('http/presentation.ts'), code: '', errors: [{ messageId: 'role' }] },
-    { filename: file('http/http.ts'), code: '', errors: [{ messageId: 'role' }] },
     {
       filename: file('domain/preparation.model.ts'),
       code: "import { UserExamGoal } from '@inzpro/api-contracts/modules/preparation/responses'",

@@ -8,6 +8,10 @@ const sql = 'const rows = sql`SELECT id FROM users`'
 
 tester.run('conventions/backend-boundaries', backendBoundariesRule, {
   valid: [
+    {
+      filename: file('modules/study/infrastructure/access.port.http.ts'),
+      code: 'export const layer = Layer.empty',
+    },
     { filename: file('modules/study/infrastructure/notes/note.reader.postgres.ts'), code: sql },
     {
       filename: file('modules/study/infrastructure/editor/content.client.http.ts'),
@@ -129,16 +133,6 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
       filename: file('modules/study/application/access.policy.ts'),
       code: "import * as SqlClient from 'effect/sql/SqlClient'",
       errors: [{ messageId: 'sql' }],
-    },
-    {
-      filename: file('modules/study/application/service.ts'),
-      code: 'export const value = 1',
-      errors: [{ messageId: 'filename' }],
-    },
-    {
-      filename: file('modules/study/http/study.http.ts'),
-      code: 'export const value = 1',
-      errors: [{ messageId: 'filename' }],
     },
   ],
 })

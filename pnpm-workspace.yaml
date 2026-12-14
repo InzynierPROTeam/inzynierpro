@@ -28,6 +28,7 @@ catalog:
   lint-staged: 17.7.0
   jsdom: 31.0.1
   oxfmt: 0.82.0
+  oxc-parser: 0.148.0
   oxlint: 1.96.0
   oxlint-tsgolint: 7.0.2009
   effect: 4.2.1

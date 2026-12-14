@@ -32,11 +32,10 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 
 ## Adding a queue
 
-A module that needs background work:
-
-1. Declares its payload schema in `domain/` and a queue service in `application/` built with `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`).
-2. Offers jobs from its commands, optionally with a `delay` measured by the database clock. A handler receives the payload and `{ id, attempts }`, and makes its effect idempotent by the job ID.
-3. Is wired in `src/worker/worker.ts`: its layers merged into `backgroundJobs` and its `process` loop forked in `layer`.
+1. Declare the payload schema in `domain/`. Define the queue in `application/<concept>.queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.
+2. Register the queue once in the module’s `layers.ts`. In `apps/api/src/layers.ts`, add the module’s queue group to `requestQueues` when HTTP can enqueue jobs. The worker already receives that group. Add worker-only queues directly to `workerApplication`.
+3. Offer the job from a command, optionally with a `delay` measured by the database clock. In `application/<concept>.job.ts`, connect the queue’s `process` loop to the application operation. A handler receives the payload and `{ id, attempts }`. Make the effect idempotent by job ID.
+4. Fork the process loop in `layer` in `apps/api/src/worker/worker.ts`. Its `backgroundJobs` layer already receives `workerApplication`.
 
 Backlog reports, the gauge and `worker:status` cover every queue in the table, so they need no change. Payloads and failures are stored in the table and failures are logged, so they must not contain secrets or private content: pass IDs and load the data in the handler. A payload that no longer matches its schema, for example after a schema change, fails at once with the decoding error as its last failure, and that error can quote the stored values; with ID-only payloads it quotes only IDs.
 

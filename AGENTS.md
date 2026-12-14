@@ -4,6 +4,8 @@
 
 Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, backend responsibilities, collection contracts, dates and public onboarding; pass those standards to implementers.
 
+Before changing `apps/api`, read [ADR-0036](docs/adr/0036-effect-service-composition.md) for Effect services, transaction boundaries and layer registration. When adding a queue, follow [Adding a queue](docs/background-jobs.md#adding-a-queue).
+
 ### Frontend applications
 
 Before changing any application under `apps/` that renders UI (`platform`, `admin` and later ones), read [docs/frontend.md](docs/frontend.md). Its rules and the frontend sections of [CODING_STANDARDS.md](CODING_STANDARDS.md) apply to all of them.

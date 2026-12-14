@@ -1,10 +1,8 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { apiFileRole } from '../../source-role-policy.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
-
-const persistenceAdapter =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?!.*\.test\.ts$)[^/]+\.(reader|repository|statements)\.[^/]+\.ts$/
 
 const repositoryRole = 'repository'
 
@@ -67,9 +65,14 @@ export const persistenceAdaptersRule = defineRule({
     },
   },
   create(context) {
-    const role = normalizedPath(context.filename).match(persistenceAdapter)?.[1]
+    const path = normalizedPath(context.filename)
+    const { role, driver } = apiFileRole(path)
 
-    if (role === undefined) {
+    if (
+      !/\/apps\/api\/src\/modules\/[^/]+\/infrastructure\//.test(path) ||
+      !driver ||
+      (role !== 'repository' && role !== 'reader' && role !== 'statements')
+    ) {
       return {}
     }
 

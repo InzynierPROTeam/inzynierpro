@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "oxc-parser": "catalog:"
   }
 }

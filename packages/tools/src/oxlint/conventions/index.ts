@@ -22,6 +22,7 @@ import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
 import { inlineContractValuesRule } from './rules/inline-contract-values.ts'
 import { joinedLabelsRule } from './rules/joined-labels.ts'
 import { justifiedTestIdsRule } from './rules/justified-test-ids.ts'
+import { layerRegistrationRule } from './rules/layer-registration.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
@@ -49,6 +50,7 @@ import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { statementWritesRule } from './rules/statement-writes.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
+import { transactionBoundariesRule } from './rules/transaction-boundaries.ts'
 import { translatedTextRule } from './rules/translated-text.ts'
 import { typedEffectFnParametersRule } from './rules/typed-effect-fn-parameters.ts'
 import { typedSqlRule } from './rules/typed-sql.ts'
@@ -72,7 +74,9 @@ const conventionsPlugin = eslintCompatPlugin({
     'domain-identifiers': domainIdentifiersRule,
     'directory-names': directoryNamesRule,
     'domain-vocabulary': domainVocabularyRule,
+    'transaction-boundaries': transactionBoundariesRule,
     'effect-layers': effectLayersRule,
+    'layer-registration': layerRegistrationRule,
     'module-layers': moduleLayersRule,
     'file-roles': fileRolesRule,
     'date-boundaries': dateBoundariesRule,

@@ -1,12 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
-
-const operationFile =
-  /\/apps\/api\/src\/modules\/([^/]+)\/application\/(?:[^/]+\/)*[^/]+\.(command|query|job|event-handler)\.ts$/
-
-const adapterFile =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*[^/]+\.(reader|repository|service|client)\.(?:postgres|http|redis|file)\.ts$/
 
 const pascalCase = (kebab: string) =>
   kebab
@@ -41,7 +36,7 @@ export const tracedBackendOperationsRule = defineRule({
     type: 'suggestion',
     docs: {
       description:
-        'Build API commands, queries and PostgreSQL adapter methods with Effect.fn so each call gets a span.',
+        'Build commands, queries, service methods and adapter methods with Effect.fn so each call gets a span.',
     },
     schema: [],
     messages: {
@@ -52,32 +47,58 @@ export const tracedBackendOperationsRule = defineRule({
   create(context) {
     const filename = normalizedPath(context.filename)
 
+    const module = filename.match(/\/apps\/api\/src\/modules\/([^/]+)\//)?.[1]
+
+    if (!module) {
+      return {}
+    }
+
+    const { role, adapter } = apiFileRole(filename)
+    const service = role === 'service'
+    const operation = role === 'command' || role === 'query'
+    const methods = new Set<string>()
+    const bindings = new Map<string, ESTree.Node>()
+    let contract: ESTree.Node | undefined
+    let owner: string | undefined
+
     const check = (
       node: ESTree.Node,
       name: string,
       value: ESTree.Node | null | undefined,
       span: string,
     ) => {
-      if (value?.type === 'ArrowFunctionExpression' || value?.type === 'FunctionExpression') {
+      const actual = effectFnSpanName(value)
+
+      if (
+        (actual === undefined && (operation || service)) ||
+        value?.type === 'ArrowFunctionExpression' ||
+        value?.type === 'FunctionExpression'
+      ) {
         context.report({ node, messageId: 'untraced', data: { name, span } })
 
         return
       }
 
-      const actual = effectFnSpanName(value)
-
-      if (actual !== undefined && !actual.endsWith(`.${name}`)) {
+      if (actual !== undefined && (service ? actual !== span : !actual.endsWith(`.${name}`))) {
         context.report({ node, messageId: 'misnamed', data: { name, span } })
       }
     }
 
-    const operation = filename.match(operationFile)
-
-    if (operation !== null) {
-      const owner = pascalCase(operation[1] ?? '')
+    if (operation || role === 'job' || role === 'event-handler') {
+      const prefix = pascalCase(module)
 
       return {
         ExportNamedDeclaration(node) {
+          if (operation && node.declaration?.type === 'FunctionDeclaration') {
+            const name = node.declaration.id?.name ?? ''
+
+            context.report({
+              node,
+              messageId: 'untraced',
+              data: { name, span: prefix + '.' + name },
+            })
+          }
+
           if (node.declaration?.type !== 'VariableDeclaration') {
             return
           }
@@ -86,18 +107,49 @@ export const tracedBackendOperationsRule = defineRule({
             if (declarator.id.type === 'Identifier') {
               const { name } = declarator.id
 
-              check(declarator, name, declarator.init, `${owner}.${name}`)
+              check(declarator, name, declarator.init, `${prefix}.${name}`)
             }
           }
         },
       }
     }
 
-    if (!adapterFile.test(filename)) {
+    if (!adapter && !service) {
       return {}
     }
 
     return {
+      'Program:exit'(node) {
+        for (const name of methods) {
+          context.report({ node, messageId: 'untraced', data: { name, span: owner + '.' + name } })
+        }
+      },
+      ClassDeclaration(node) {
+        if (service && node.superClass && node.parent.type === 'ExportNamedDeclaration') {
+          contract = node.superClass
+          owner = node.id?.name
+        }
+      },
+      TSPropertySignature(node) {
+        const signature = node.typeAnnotation?.typeAnnotation
+
+        if (
+          contract &&
+          node.start >= contract.start &&
+          node.end <= contract.end &&
+          node.key.type === 'Identifier' &&
+          signature?.type === 'TSFunctionType' &&
+          signature.returnType &&
+          context.sourceCode.getText(signature.returnType).includes('Effect.Effect<')
+        ) {
+          methods.add(node.key.name)
+        }
+      },
+      VariableDeclarator(node) {
+        if (service && node.id.type === 'Identifier' && node.init) {
+          bindings.set(node.id.name, node.init)
+        }
+      },
       CallExpression(node) {
         const { callee } = node
         const [implementation] = node.arguments
@@ -107,6 +159,7 @@ export const tracedBackendOperationsRule = defineRule({
           callee.object.type !== 'Identifier' ||
           callee.property.type !== 'Identifier' ||
           callee.property.name !== 'of' ||
+          (service && callee.object.name !== owner) ||
           implementation?.type !== 'ObjectExpression'
         ) {
           return
@@ -116,7 +169,17 @@ export const tracedBackendOperationsRule = defineRule({
           if (property.type === 'Property' && property.key.type === 'Identifier') {
             const { name } = property.key
 
-            check(property, name, property.value, `${callee.object.name}.${name}`)
+            const value =
+              property.value.type === 'Identifier'
+                ? bindings.get(property.value.name)
+                : property.value
+
+            if (service && !methods.has(name) && effectFnSpanName(value) === undefined) {
+              continue
+            }
+
+            methods.delete(name)
+            check(property, name, value, `${callee.object.name}.${name}`)
           }
         }
       },

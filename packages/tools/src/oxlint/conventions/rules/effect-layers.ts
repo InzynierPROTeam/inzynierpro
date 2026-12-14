@@ -1,12 +1,8 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { apiFileRole } from '../../source-role-policy.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
-
-const layerClass = /\.(?:service|queue)\.ts$/
-const port = /\.(?:reader|repository|port)\.ts$/
-const operation = /\.(?:query|command)\.ts$/
-const adapter = /\.(?:reader|repository|port)\.\w+\.ts$/
 
 export const effectLayersRule = defineRule({
   meta: {
@@ -24,13 +20,8 @@ export const effectLayersRule = defineRule({
       adapter: 'Export the adapter as layer. Keep its port free of implementation details.',
       composition:
         'Register owned layers in layers.ts and wire dependencies in the composition root.',
-      transaction:
-        'Only commands and their transaction combinators own transactions. Extract shared operations from commands.',
       placement:
         'Keep service tags in application service, queue or port files. Keep queue construction in a queue file.',
-      method:
-        'Define effectful methods with Effect.fn and name the span after the service and method.',
-      operation: 'Declare an application operation with a named Effect.fn.',
     },
   },
   create(context) {
@@ -51,16 +42,13 @@ export const effectLayersRule = defineRule({
       return { VariableDeclarator: checkName }
     }
 
-    const service = layerClass.test(path)
+    const { role, adapter, driver } = apiFileRole(path)
+    const service = role === 'service' || role === 'queue'
+    const port = !driver && (role === 'reader' || role === 'repository' || role === 'port')
+    const operation = role === 'command' || role === 'query'
     const text = (node: ESTree.Node) => context.sourceCode.getText(node)
 
     const registered = path.endsWith('/layers.ts')
-    const projection = path.endsWith('.projection.ts')
-    const readOnly = /\.(?:policy|projection|query|job)\.ts$/.test(path)
-    let owner: string | undefined
-    let contract: ESTree.Node | undefined
-    const methods = new Set<string>()
-    const spans = new Set<string>()
 
     return {
       VariableDeclarator: checkName,
@@ -87,13 +75,8 @@ export const effectLayersRule = defineRule({
             continue
           }
 
-          if (!service && !port.test(path)) {
+          if (!service && !port) {
             context.report({ node: declaration, messageId: 'placement' })
-          }
-
-          if (service) {
-            owner = name
-            contract = base
           }
 
           const expected = 'api/modules/' + module + '/' + name
@@ -126,7 +109,7 @@ export const effectLayersRule = defineRule({
             context.report({ node: declaration, messageId: 'service' })
           }
 
-          if (port.test(path) && declaration.body.body.length) {
+          if (port && declaration.body.body.length) {
             context.report({ node: declaration, messageId: 'adapter' })
           }
         }
@@ -140,10 +123,6 @@ export const effectLayersRule = defineRule({
 
           if (service && value?.type !== 'ClassDeclaration') {
             context.report({ node: item, messageId: 'service' })
-          }
-
-          if (operation.test(path) && value?.type === 'FunctionDeclaration') {
-            context.report({ node: item, messageId: 'operation' })
           }
 
           if (value?.type !== 'VariableDeclaration') {
@@ -161,52 +140,18 @@ export const effectLayersRule = defineRule({
 
             if (
               d.init?.type === 'CallExpression' &&
-              ((adapter.test(path) && memberPath(d.init.callee)?.startsWith('Layer.')) ||
+              ((adapter && memberPath(d.init.callee)?.startsWith('Layer.')) ||
                 memberPath(d.init.callee) === 'HttpApiBuilder.group') &&
               d.id.name !== 'layer'
             ) {
               context.report({ node: d, messageId: 'adapter' })
             }
-
-            if (
-              operation.test(path) &&
-              !(
-                d.init?.type === 'CallExpression' &&
-                d.init.callee.type === 'CallExpression' &&
-                memberPath(d.init.callee.callee) === 'Effect.fn' &&
-                d.init.callee.arguments[0]?.type === 'Literal'
-              )
-            ) {
-              context.report({ node: d, messageId: 'operation' })
-            }
           }
         }
       },
       ExportDefaultDeclaration(node) {
-        if (service || registered || operation.test(path) || adapter.test(path)) {
+        if (service || registered || operation || adapter) {
           context.report({ node, messageId: 'composition' })
-        }
-      },
-      TSPropertySignature(node) {
-        const signature = node.typeAnnotation?.typeAnnotation
-
-        if (
-          contract &&
-          node.start >= contract.start &&
-          node.end <= contract.end &&
-          node.key.type === 'Identifier' &&
-          signature?.type === 'TSFunctionType' &&
-          signature.returnType &&
-          text(signature.returnType).includes('Effect.Effect<')
-        ) {
-          methods.add(node.key.name)
-        }
-      },
-      'Program:exit'(node) {
-        for (const name of methods) {
-          if (!spans.has(owner + '.' + name)) {
-            context.report({ node, messageId: 'method' })
-          }
         }
       },
       YieldExpression(node) {
@@ -246,23 +191,11 @@ export const effectLayersRule = defineRule({
       ImportDeclaration(node) {
         const source = node.source.value
 
-        if (
-          (path.endsWith('.command.ts') && source.endsWith('.command.js')) ||
-          (source.endsWith('/transaction.js') &&
-            !/\.(command|transaction)\.ts$/.test(path) &&
-            node.specifiers.some(
-              s => s.type === 'ImportSpecifier' && text(s.imported) === 'Transaction',
-            ))
-        ) {
-          context.report({ node, messageId: 'transaction' })
-        }
+        const target = apiFileRole(source).role
 
         if (
-          (readOnly && source.endsWith('.repository.js')) ||
-          (projection && /\.(?:reader|port|command)\.js$/.test(source)) ||
-          (source.endsWith('.transaction.js') && !path.endsWith('.command.ts')) ||
-          (source.endsWith('.command.js') &&
-            /\.(?:service|policy|query|projection|transaction)\.ts$/.test(path))
+          (role === 'job' && target === 'repository') ||
+          (role === 'projection' && (target === 'reader' || target === 'port'))
         ) {
           context.report({ node, messageId: 'placement' })
         }
@@ -279,16 +212,6 @@ export const effectLayersRule = defineRule({
 
         if (memberPath(callee) === 'makeJobQueue' && !path.endsWith('.queue.ts')) {
           context.report({ node, messageId: 'placement' })
-        }
-
-        if (service && memberPath(callee) === 'Effect.fn') {
-          const span = node.arguments[0]
-
-          if (span?.type !== 'Literal' || !String(span.value).startsWith(owner + '.')) {
-            context.report({ node, messageId: 'method' })
-          } else {
-            spans.add(String(span.value))
-          }
         }
 
         if (callee.type !== 'MemberExpression' || callee.object.type !== 'Identifier') {

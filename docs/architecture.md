@@ -2,7 +2,7 @@
 
 How the monorepo is split into workspaces and how they may depend on each other. Read it before adding a package, moving shared code or changing dependencies.
 
-Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification) and [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers). Each package README describes its own API, runtime and usage.
+Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers) and [ADR-0036](adr/0036-effect-service-composition.md) (Effect services and composition). Each package README describes its own API, runtime and usage.
 
 Application behaviour has its own documents:
 
@@ -48,6 +48,8 @@ Environment variables, credentials and environment loading always stay in the ap
 Static checks cannot judge whether a model is declared independently of its DTO, authorization order, bounded SQL cardinality, module ownership or whether a query wrapper earns its place. Review covers those under ADR-0012 and CODING_STANDARDS.md.
 
 ## API modules
+
+A module declares ports and services in `application/`, implements external ports in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands own transactions. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`apiModuleDependencies`), and lint keeps its layer folders and file roles. A new module or dependency starts with its entry there and its row here.
 

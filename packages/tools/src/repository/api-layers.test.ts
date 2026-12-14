@@ -1,92 +1,64 @@
-import { globSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-const root = new URL('../../../../apps/api/src/', import.meta.url)
-const read = (file: string) => readFileSync(new URL(file, root), 'utf8')
+import {
+  checkLayerGraph,
+  layerFacts,
+  layerProblems,
+} from '../oxlint/conventions/rules/api-layer-graph.ts'
 
-const files = globSync('modules/**/*.ts', { cwd: root.pathname }).filter(
-  file => !file.endsWith('.test.ts'),
-)
-
-const sources = files.map(file => ({ file, source: read(file) }))
-
-const implementations = sources.filter(
-  ({ file, source }) =>
-    /\.(?:queue|service)\.ts$/.test(file) ||
-    (file.includes('/infrastructure/') && /export const layer\s*=/.test(source)),
-)
-
-const registration = (file: string) => {
-  const [, module] = file.split('/')
-  const fileName = file.replace('modules/' + module + '/', './').replace(/\.ts$/, '.js')
-  const registry = read('modules/' + module + '/layers.ts')
-
-  const imports = [
-    ...registry.matchAll(/import (?:\* as (\w+)|\{\s*(\w+)\s*\}) from '([^']+)'/g),
-  ].filter(match => match[3] === fileName)
-
-  expect(imports, file).toHaveLength(1)
-
-  const [binding] = imports
-  const name = binding?.[1] ?? binding?.[2]
-
-  expect(
-    [...registry.matchAll(/\b(\w+)\.layer\b/g)].filter(match => match[1] === name),
-    file,
-  ).toHaveLength(1)
-}
+const root = fileURLToPath(new URL('../../../../apps/api/src/', import.meta.url))
 
 describe('API dependency graph', () => {
-  it('registers each implementation exactly once in its owning module', () => {
-    for (const { file } of implementations) {
-      registration(file)
-    }
+  it('registers each implementation once, connects module groups and pairs ports with adapters', () => {
+    expect(layerProblems(root)).toEqual([])
   })
 
-  it('connects each module group to a process', () => {
-    const roots = [read('layers.ts'), read('worker/worker.ts'), read('http.ts')].join('\n')
+  it('reports duplicate registrations, unused groups, duplicate service keys and missing adapters', () => {
+    const registry = 'modules/staff/layers.ts'
+    const service = 'modules/staff/application/access.service.ts'
+    const port = 'modules/staff/application/staff.repository.ts'
 
-    for (const { file, source } of sources.filter(entry => entry.file.endsWith('/layers.ts'))) {
-      const path = '~api/' + file.replace(/\.ts$/, '.js')
+    const sources = new Map([
+      [
+        registry,
+        "import {Access} from './application/access.service.js'; export const services = Layer.merge(Access.layer, Access.layer)",
+      ],
+      [
+        service,
+        "export class Access extends Context.Service<Access, {}>()('api/modules/staff/Access') {}",
+      ],
+      [
+        port,
+        "export class StaffRepository extends Context.Service<StaffRepository, {}>()('api/modules/staff/Access') {}",
+      ],
+    ])
 
-      const binding = [...roots.matchAll(/import \* as (\w+) from '([^']+)'/g)].find(
-        match => match[2] === path,
-      )?.[1]
+    const problems = checkLayerGraph([...sources.keys()], file =>
+      layerFacts(file, sources.get(file) ?? ''),
+    )
 
-      expect(binding, file).toBeDefined()
-
-      for (const [, group] of source.matchAll(/export const (\w+) =/g)) {
-        expect(roots, file).toContain(binding + '.' + group)
-      }
-    }
+    expect(problems).toEqual([
+      registry + ' exports unused group services',
+      port + ' duplicates api/modules/staff/Access from ' + service,
+      'Register ' + service + ' exactly once in ' + registry,
+      'Expected one port and one adapter for staff/Access',
+    ])
   })
 
-  it('assigns a unique key to each service and implements each port once', () => {
-    const keys = new Map<string, string>()
-    const ports: Array<string> = []
-    const adapters: Array<string> = []
+  it('resolves aliased imports and ignores comments and strings', () => {
+    const facts = layerFacts(
+      'layers.ts',
+      [
+        'import { Access as Staff } from "./application/access.service.js"',
+        '// Staff.layer',
+        "const label = 'Staff.layer'",
+        'export const services = Staff.layer',
+      ].join('\n'),
+    )
 
-    for (const { file, source } of sources) {
-      for (const [, key = ''] of source.matchAll(
-        /extends Context\.Service<[\s\S]*?>\(\)\(\s*'([^']+)'/g,
-      )) {
-        expect(keys.get(key), file + ' duplicates ' + key).toBeUndefined()
-        keys.set(key, file)
-
-        if (/\.(reader|repository|port)\.ts$/.test(file)) {
-          ports.push(file.split('/')[1] + '/' + key.split('/').at(-1))
-        }
-      }
-
-      if (file.includes('/infrastructure/')) {
-        for (const [, tag] of source.matchAll(/Layer\.(?:effect|sync|succeed)\(\s*(\w+),/g)) {
-          adapters.push(file.split('/')[1] + '/' + tag)
-        }
-      }
-    }
-
-    expect(ports.length).toBeGreaterThan(0)
-    expect(adapters.sort()).toEqual(ports.sort())
+    expect(facts.uses).toEqual(['./application/access.service.js#layer'])
+    expect([...facts.groups]).toEqual(['services'])
   })
 })

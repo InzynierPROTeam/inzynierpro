@@ -1,7 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { apiModuleDependencies } from '../../architecture-policy.ts'
-import { apiLayerRoles } from '../../source-role-policy.ts'
+import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
 const layers = ['domain', 'application', 'infrastructure', 'http'] as const
@@ -99,7 +99,6 @@ export const moduleLayersRule = defineRule({
     messages: {
       layer:
         'Place module files in a layer folder: domain/, application/, infrastructure/ or http/.',
-      role: '{{layer}}/ holds {{roles}}.',
       inward:
         '{{layer}}/ must not import {{target}}: http → application → domain, and infrastructure implements application ports.',
       contracts:
@@ -141,12 +140,16 @@ export const moduleLayersRule = defineRule({
         ImportDeclaration(node) {
           const path = node.source.value
           const [binding] = node.specifiers
+          const { role, adapter } = apiFileRole(path)
 
           const local =
             (binding?.type === 'ImportSpecifier' &&
-              /^\.\/application\/[^.]+\.(?:service|queue)\.js$/.test(path)) ||
+              /^\.\/application\/[^/]+\.js$/.test(path) &&
+              !adapter &&
+              (role === 'service' || role === 'queue')) ||
             (binding?.type === 'ImportNamespaceSpecifier' &&
-              /^\.\/infrastructure\/[^.]+\.(?:port|reader|repository)\.\w+\.js$/.test(path))
+              /^\.\/infrastructure\/[^/]+\.js$/.test(path) &&
+              adapter)
 
           if (path !== 'effect' && (!local || node.specifiers.length !== 1)) {
             context.report({
@@ -160,7 +163,6 @@ export const moduleLayersRule = defineRule({
     }
 
     const [folder, ...rest] = (match[2] ?? '').split('/')
-    const name = rest.at(-1) ?? ''
     const test = /\.(?:test|spec)\.ts$/.test(filename)
 
     if (!isLayer(folder) || rest.length === 0) {
@@ -236,15 +238,6 @@ export const moduleLayersRule = defineRule({
     }
 
     return {
-      Program(node) {
-        if (!test && !apiLayerRoles[layer].pattern.test(name)) {
-          context.report({
-            node,
-            messageId: 'role',
-            data: { layer, roles: apiLayerRoles[layer].description },
-          })
-        }
-      },
       ImportDeclaration(node) {
         if (test) {
           return

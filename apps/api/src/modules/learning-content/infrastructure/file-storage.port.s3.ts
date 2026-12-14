@@ -112,18 +112,21 @@ export const configured = (config: FileStorageS3Config) =>
           return yield* refused('DeleteObject', response)
         }
       }),
-      signedPutUrl: ({ key, mediaType, size }, lifetime) =>
+      signedPutUrl: Effect.fn('FileStorage.signedPutUrl')(({ key, mediaType, size }, lifetime) =>
         sign(objectUrl(key), lifetime, {
           method: 'PUT',
           headers: { 'content-type': mediaType, 'content-length': String(size) },
         }),
-      signedGetUrl: (key, lifetime) => signGet(objectUrl(key), lifetime),
-      signedDownloadUrl: (key, lifetime, fileName) => {
+      ),
+      signedGetUrl: Effect.fn('FileStorage.signedGetUrl')((key, lifetime) =>
+        signGet(objectUrl(key), lifetime),
+      ),
+      signedDownloadUrl: Effect.fn('FileStorage.signedDownloadUrl')((key, lifetime, fileName) => {
         const url = objectUrl(key)
         url.searchParams.set('response-content-disposition', `attachment; filename="${fileName}"`)
 
         return signGet(url, lifetime)
-      },
+      }),
     })
   })
 

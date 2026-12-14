@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins'
 
+import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
 export const testSqlFiles = [
@@ -33,30 +34,19 @@ export const backendBoundariesRule = defineRule({
     const testSqlFile = /\/apps\/api\/src\/test\/sql\/([^/]+)$/.exec(filename)?.[1]
     const sqlMessage = testSqlFile === undefined ? 'sql' : 'testSql'
 
+    const { role, driver } = apiFileRole(filename)
+
     const sqlAllowed =
       filename.endsWith('/apps/api/src/lib/offset-pagination.ts') ||
       /\/src\/(migrations|seed)\//.test(filename) ||
-      /\.(reader|repository|statements)\.postgres\.ts$/.test(filename) ||
+      (driver === 'postgres' &&
+        (role === 'reader' || role === 'repository' || role === 'statements')) ||
       testSqlFiles.some(({ file }) => file === testSqlFile)
 
     const inModule = filename.includes('/src/modules/')
     const httpBuilders = new Set<string>()
 
     return {
-      Program(node) {
-        if (
-          inModule &&
-          (/\/(service|reader|repository|query|command|policy|rules)(\.postgres)?\.ts$/.test(
-            filename,
-          ) ||
-            (/[^/]\.http\.ts$/.test(filename) &&
-              !/\/infrastructure\/(?:[^/]+\/)*[^/]+\.(?:reader|repository|service|client)\.http\.ts$/.test(
-                filename,
-              )))
-        ) {
-          context.report({ node, messageId: 'filename' })
-        }
-      },
       ImportDeclaration(node) {
         for (const specifier of node.specifiers) {
           if (
