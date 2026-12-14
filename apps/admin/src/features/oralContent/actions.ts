@@ -5,9 +5,6 @@ import { apiHttpClient } from '~admin/lib/api-client'
 export const createOralQuestion = (req: oralContent.CreateOralQuestionRequest) =>
   runApi(oralContent.createOralQuestion(req), apiHttpClient)
 
-export const openOralDraft = (req: oralContent.OpenOralDraftRequest) =>
-  runApi(oralContent.openOralDraft(req), apiHttpClient)
-
 export const saveOralDraft = (req: oralContent.SaveOralDraftRequest) =>
   runApi(oralContent.saveOralDraft(req), apiHttpClient)
 

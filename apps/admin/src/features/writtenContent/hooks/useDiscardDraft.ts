@@ -1,16 +1,15 @@
 import { writtenContentKeys } from '@inzpro/queries/modules/written-content/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { discardWrittenDraft } from '~admin/features/writtenContent/actions'
-
-import { useInvalidateQuestion } from './useInvalidateQuestion'
 
 export const useDiscardDraft = (onDiscarded: VoidFunction) => {
   const { session } = staffRouteApi.useRouteContext()
   const client = useQueryClient()
   const navigate = useNavigate()
-  const invalidateQuestion = useInvalidateQuestion()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['discardWrittenDraft'],

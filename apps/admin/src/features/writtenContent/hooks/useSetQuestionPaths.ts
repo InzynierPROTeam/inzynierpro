@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
 import { setWrittenQuestionPaths } from '~admin/features/writtenContent/actions'
 
-import { useInvalidateQuestion } from './useInvalidateQuestion'
-
 export const useSetQuestionPaths = () => {
-  const invalidateQuestion = useInvalidateQuestion()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['setWrittenQuestionPaths'],

@@ -1,17 +1,22 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
+import { useOfferWorkClosure } from '~admin/features/work/hooks/useOfferWorkClosure'
 import { publishWrittenDraft } from '~admin/features/writtenContent/actions'
 
-import { useInvalidateQuestion } from './useInvalidateQuestion'
-
 export const usePublishDraft = (onPublished: VoidFunction) => {
-  const invalidateQuestion = useInvalidateQuestion()
+  const offerClosure = useOfferWorkClosure()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['publishWrittenDraft'],
     mutationFn: publishWrittenDraft,
-    onSuccess: async (_, { params }) => {
+    onSuccess: async ({ workItemId }, { params }) => {
       onPublished()
       await invalidateQuestion(params.questionId)
+
+      if (workItemId !== null) {
+        await offerClosure(workItemId, params.revisionId)
+      }
     },
     onError: (_, { params }) => invalidateQuestion(params.questionId),
   })

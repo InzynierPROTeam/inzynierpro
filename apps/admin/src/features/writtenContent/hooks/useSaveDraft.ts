@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
 import { saveWrittenDraft } from '~admin/features/writtenContent/actions'
 
-import { useInvalidateQuestion } from './useInvalidateQuestion'
-
 export const useSaveDraft = () => {
-  const invalidateQuestion = useInvalidateQuestion()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['saveWrittenDraft'],

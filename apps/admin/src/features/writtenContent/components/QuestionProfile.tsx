@@ -17,10 +17,10 @@ import {
   DraftBadge,
   QuestionStateBadges,
 } from '~admin/features/content/components/QuestionStateBadges'
+import { useOpenWrittenDraft } from '~admin/features/content/hooks/useOpenWrittenDraft'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useOpenDraft } from '../hooks/useOpenDraft'
 import { questionRouteApi } from '../utils/routes'
 
 type QuestionProfileProps = { question: WrittenQuestionDetails }
@@ -52,10 +52,10 @@ export const QuestionProfile: React.FC<QuestionProfileProps> = ({ question }) =>
 
 const EditQuestionButton = () => {
   const { questionId } = questionRouteApi.useParams()
-  const mutation = useOpenDraft()
+  const mutation = useOpenWrittenDraft()
 
   const openDraft = () =>
-    void toast.promise(mutation.mutateAsync({ params: { questionId } }), {
+    void toast.promise(mutation.mutateAsync({ params: { questionId }, query: {} }), {
       loading: { title: m['writtenContent.opening']() },
       success: { title: m['writtenContent.opened']() },
       error: { title: m['writtenContent.openFailed']() },

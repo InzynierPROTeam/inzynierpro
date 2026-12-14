@@ -1,6 +1,6 @@
 import type { CreateOralQuestionError } from '@inzpro/api-client/modules/oral-content'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
-import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
+import { hasRichContent, paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
 import { toast } from '@inzpro/ui/components/toast'
@@ -8,6 +8,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
+import type { Candidate } from '~admin/features/content/components/CandidateSource'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { draftReferences, pathIds } from '~admin/features/content/validation'
@@ -35,7 +36,9 @@ const newOralQuestionSchema = () =>
     references: draftReferences(),
   })
 
-export const NewOralQuestionForm = () => {
+type NewOralQuestionFormProps = { candidate: Candidate | null }
+
+export const NewOralQuestionForm = ({ candidate }: NewOralQuestionFormProps) => {
   const navigate = useNavigate()
 
   const mutation = useCreateOralQuestion(
@@ -48,11 +51,15 @@ export const NewOralQuestionForm = () => {
   )
 
   const form = useForm({
-    defaultValues: emptyOralQuestion(),
+    defaultValues: {
+      ...emptyOralQuestion(),
+      ...(candidate && { body: paragraphs(candidate.text) }),
+    },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newOralQuestionSchema())) },
     onSubmit: ({ value }) => {
       const payload = {
+        ...(candidate && { recall: candidate.recall }),
         categoryId: OralQuestionCategoryId.make(value.categoryId),
         ...(value.pathIds && { pathIds: value.pathIds }),
         ...toOralDraftContent(value),
@@ -67,6 +74,7 @@ export const NewOralQuestionForm = () => {
             Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
+            Match.tag('WorkConflict', () => m['work.candidateUnavailable']()),
             Match.orElse(() => m['content.createFailed']()),
           ),
         }),

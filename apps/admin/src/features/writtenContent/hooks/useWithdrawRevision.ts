@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
+import { useInvalidateWrittenQuestion } from '~admin/features/content/hooks/useInvalidateWrittenQuestion'
 import { withdrawWrittenRevision } from '~admin/features/writtenContent/actions'
 
-import { useInvalidateQuestion } from './useInvalidateQuestion'
-
 export const useWithdrawRevision = (onWithdrawn: VoidFunction) => {
-  const invalidateQuestion = useInvalidateQuestion()
+  const invalidateQuestion = useInvalidateWrittenQuestion()
 
   return useMutation({
     mutationKey: ['withdrawWrittenRevision'],
