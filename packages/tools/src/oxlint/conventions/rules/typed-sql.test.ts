@@ -18,11 +18,29 @@ tester.run('conventions/typed-sql', typedSqlRule, {
     { filename: statements, code: 'const order = sql`created_at`' },
     { filename: reader, code: 'const rows = yield* statements.findByIds(ids)' },
     {
+      filename: reader,
+      code: 'const run = function* () { const sql = yield* SqlClient.SqlClient\n const statements = makeStudyStatements(sql) }',
+    },
+    {
+      filename: statements,
+      code: 'const run = function* () { const sql = yield* SqlClient.SqlClient\n return sql.literal(direction) }',
+    },
+    {
       filename: '/repo/apps/api/src/migrations/0001_identity.ts',
       code: 'const migrate = sql`UPDATE users SET name=email`',
     },
   ],
   invalid: [
+    {
+      filename: reader,
+      code: 'const run = function* () { const sql = yield* SqlClient.SqlClient\n return sql.unsafe(query) }',
+      errors: [{ messageId: 'composedOutside' }],
+    },
+    {
+      filename: `${infrastructure}/study.repository.postgres.ts`,
+      code: 'const run = function* () { const database = yield* SqlClient.SqlClient\n return database.and(conditions) }',
+      errors: [{ messageId: 'composedOutside' }],
+    },
     {
       filename: reader,
       code: 'const query = sql`SELECT 1`',

@@ -48,9 +48,20 @@ tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
       filename: repository,
       code: inMethod('yield* statements.copyTargets(id)\nyield* statements.markMerged(id)'),
     },
-    { filename: reader, code: "import { pageLimit } from '../domain/work.rules.js'" },
+    { filename: reader, code: "import type { WorkSummary } from '../domain/work.model.js'" },
+    { filename: reader, code: "import type { WorkRule } from '../domain/work.rules.js'" },
   ],
   invalid: [
+    {
+      filename: reader,
+      code: "import { workDeadline } from '../domain/work.rules.js'",
+      errors: [{ messageId: 'behaviour' }],
+    },
+    {
+      filename: '/repo/apps/api/src/modules/work/infrastructure/work.statements.postgres.ts',
+      code: "import { WorkNotFound } from '~api/modules/work/domain/errors.js'",
+      errors: [{ messageId: 'behaviour' }],
+    },
     {
       filename: repository,
       code: inMethod('yield* statements.addSource(id)\nyield* statements.addAttachedEvent(id)'),

@@ -19,6 +19,10 @@ const allowedLayers: Record<Layer, ReadonlyArray<Layer>> = {
 
 const declaredModules: Record<string, ReadonlyArray<string>> = apiModuleDependencies
 
+const databaseImport = /^effect\/(?:sql|persistence)(?:\/|$)/
+
+const repositoryPort = /(?:^|\/)application\/(?:[^/]+\/)*[^/]+\.repository\.js$/
+
 const modulePath = /\/apps\/api\/src\/modules\/([^/]+)\/(.+)$/
 
 type Target =
@@ -26,7 +30,7 @@ type Target =
   | { readonly kind: 'lib' }
   | { readonly kind: 'middleware' }
   | { readonly kind: 'contracts' }
-  | { readonly kind: 'sql' }
+  | { readonly kind: 'database' }
   | { readonly kind: 'transport' }
   | undefined
 
@@ -49,8 +53,8 @@ const targetOf = (filename: string, source: string): Target => {
     return { kind: 'contracts' }
   }
 
-  if (source === 'effect/sql' || source.startsWith('effect/sql/')) {
-    return { kind: 'sql' }
+  if (databaseImport.test(source)) {
+    return { kind: 'database' }
   }
 
   if (/^effect\/(?:http|http-api)(?:\/|$)/.test(source)) {
@@ -100,7 +104,10 @@ export const moduleLayersRule = defineRule({
         '{{layer}}/ must not import {{target}}: http → application → domain, and infrastructure implements application ports.',
       contracts:
         'Only http/ uses @inzpro/api-contracts. Map DTOs to module models in http/mappers.ts.',
-      sql: '{{layer}}/ must not use effect/sql. SQL belongs in infrastructure/ adapters.',
+      database:
+        '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are a StorageFailure from ~api/lib/storage-failure.js.',
+      repository:
+        'http/ calls commands and queries. A repository is read and written by the application.',
       transport: '{{layer}}/ must not use HTTP. Transport belongs in http/.',
       module:
         '{{module}} must not depend on {{target}}. Module dependencies follow apiModuleDependencies in packages/tools/src/oxlint/architecture-policy.ts and must stay acyclic.',
@@ -158,6 +165,10 @@ export const moduleLayersRule = defineRule({
         return
       }
 
+      if (layer === 'http' && !typeOnly && repositoryPort.test(source)) {
+        context.report({ node, messageId: 'repository' })
+      }
+
       if (target === undefined || layer === 'http') {
         return
       }
@@ -172,9 +183,9 @@ export const moduleLayersRule = defineRule({
         )) {
           context.report({ node, messageId: 'transport', data: { layer } })
         }
-      } else if (target.kind === 'sql') {
-        if (layer === 'domain' || (layer === 'application' && !typeOnly)) {
-          context.report({ node, messageId: 'sql', data: { layer } })
+      } else if (target.kind === 'database') {
+        if (layer !== 'infrastructure') {
+          context.report({ node, messageId: 'database', data: { layer } })
         }
       } else if (target.kind === 'lib') {
         if (layer === 'domain') {

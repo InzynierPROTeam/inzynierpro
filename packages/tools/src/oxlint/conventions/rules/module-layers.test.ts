@@ -38,7 +38,11 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/errors.ts'),
-      code: "import type { SqlError } from 'effect/sql'",
+      code: "import type { StorageFailure } from '~api/lib/storage-failure.js'",
+    },
+    {
+      filename: file('http/handlers.ts'),
+      code: "import type { PreparationRepository } from '../application/preparation.repository.js'; import { PreparationRepositoryLive } from '../infrastructure/preparation.repository.postgres.js'",
     },
     {
       filename: file('application/preparation.reader.ts'),
@@ -173,12 +177,32 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     {
       filename: file('domain/errors.ts'),
       code: "import type { SqlError } from 'effect/sql'",
-      errors: [{ messageId: 'sql' }],
+      errors: [{ messageId: 'database' }],
+    },
+    {
+      filename: file('application/errors.ts'),
+      code: "import type { SqlError } from 'effect/sql'",
+      errors: [{ messageId: 'database' }],
+    },
+    {
+      filename: file('application/errors.ts'),
+      code: "import type { PersistedQueue } from 'effect/persistence'",
+      errors: [{ messageId: 'database' }],
+    },
+    {
+      filename: file('http/handlers.ts'),
+      code: "import { PreparationRepository } from '../application/preparation.repository.js'",
+      errors: [{ messageId: 'repository' }],
+    },
+    {
+      filename: file('http/handlers.ts'),
+      code: "import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'",
+      errors: [{ messageId: 'repository' }],
     },
     {
       filename: file('application/preparation.reader.ts'),
       code: "import { SqlClient } from 'effect/sql'",
-      errors: [{ messageId: 'sql' }],
+      errors: [{ messageId: 'database' }],
     },
     {
       filename: file('application/archive-path.command.ts'),

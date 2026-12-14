@@ -3,8 +3,10 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 
-const repositoryAdapter =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?!.*\.test\.ts$)[^/]+\.repository\.[^/]+\.ts$/
+const persistenceAdapter =
+  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?!.*\.test\.ts$)[^/]+\.(reader|repository|statements)\.[^/]+\.ts$/
+
+const repositoryRole = 'repository'
 
 const domainBehaviour = /\/domain\/(?:[^/]+\/)*(?:[^/]*\.)?(?:rules|errors)\.js$/
 const domainPackage = /^@inzpro\/domain\//
@@ -51,13 +53,13 @@ export const persistenceAdaptersRule = defineRule({
     type: 'problem',
     docs: {
       description:
-        'A repository adapter persists what it is given. Domain decisions, business errors, transactions and history entries belong to the application.',
+        'Persistence adapters read and write what they are asked for. Domain rules, business errors, transactions and history entries belong to the application.',
     },
     schema: [],
     messages: {
       transaction: 'The command owns the transaction. Run it there with Transaction.run.',
       behaviour:
-        'A repository does not apply domain rules or raise business errors. Decide in the application and pass the result.',
+        'A persistence adapter does not apply domain rules or raise business errors. Return or take plain data and decide in the application.',
       value:
         'A repository only compares domain values. Take `{{name}}` from the caller instead of choosing it here.',
       history:
@@ -65,8 +67,20 @@ export const persistenceAdaptersRule = defineRule({
     },
   },
   create(context) {
-    if (!repositoryAdapter.test(normalizedPath(context.filename))) {
+    const role = normalizedPath(context.filename).match(persistenceAdapter)?.[1]
+
+    if (role === undefined) {
       return {}
+    }
+
+    const refuseBehaviour = (node: ESTree.ImportDeclaration) => {
+      if (node.importKind !== 'type' && domainBehaviour.test(node.source.value)) {
+        context.report({ node, messageId: 'behaviour' })
+      }
+    }
+
+    if (role !== repositoryRole) {
+      return { ImportDeclaration: refuseBehaviour }
     }
 
     const statements = new Set<string>()
@@ -74,19 +88,9 @@ export const persistenceAdaptersRule = defineRule({
 
     return {
       ImportDeclaration(node) {
-        if (node.importKind === 'type') {
-          return
-        }
+        refuseBehaviour(node)
 
-        const source = node.source.value
-
-        if (domainBehaviour.test(source)) {
-          context.report({ node, messageId: 'behaviour' })
-
-          return
-        }
-
-        if (!domainPackage.test(source)) {
+        if (node.importKind === 'type' || !domainPackage.test(node.source.value)) {
           return
         }
 

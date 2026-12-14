@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
@@ -28,6 +29,12 @@ const literalRelation = new RegExp(
 
 const decoders = new Set(['decodeUnknownEffect', 'decodeUnknownSync'])
 
+const isSqlClient = (init: ESTree.Expression | null) =>
+  init?.type === 'YieldExpression' &&
+  init.argument !== null &&
+  init.argument !== undefined &&
+  memberPath(init.argument) === 'SqlClient.SqlClient'
+
 export const typedSqlRule = defineRule({
   meta: {
     type: 'problem',
@@ -39,6 +46,8 @@ export const typedSqlRule = defineRule({
     messages: {
       outsideStatements:
         'Declare this query in a <topic>.statements.postgres.ts file and compose it here.',
+      composedOutside:
+        'A reader or repository only passes the SqlClient on. Build the query in a statements file.',
       literalRelation:
         'Interpolate the table or view definition from ~api/database/tables instead of writing its name.',
       uncheckedType:
@@ -54,7 +63,23 @@ export const typedSqlRule = defineRule({
       return {}
     }
 
+    const passedOn = (identifier: ESTree.Node) =>
+      identifier.parent?.type === 'CallExpression' && identifier.parent.callee !== identifier
+
     return {
+      VariableDeclarator(node) {
+        if (role === statementsRole || !isSqlClient(node.init)) {
+          return
+        }
+
+        for (const variable of context.sourceCode.getDeclaredVariables(node)) {
+          for (const { identifier } of variable.references) {
+            if (identifier !== node.id && !passedOn(identifier)) {
+              context.report({ node: identifier, messageId: 'composedOutside' })
+            }
+          }
+        }
+      },
       TaggedTemplateExpression(node) {
         if (!isSqlTag(node.tag)) {
           return
