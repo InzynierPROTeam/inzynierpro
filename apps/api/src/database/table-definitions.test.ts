@@ -1,0 +1,149 @@
+import { databaseLayerFromConfig } from '@inzpro/db'
+import { Effect, Match, Predicate, SchemaAST, String } from 'effect'
+import { expect, test } from 'vitest'
+import * as Table from '~api/database/table.js'
+import * as examCalendar from '~api/database/tables/exam-calendar.js'
+import * as identity from '~api/database/tables/identity.js'
+import * as learningContent from '~api/database/tables/learning-content.js'
+import * as learningXp from '~api/database/tables/learning-xp.js'
+import * as materialUpdates from '~api/database/tables/material-updates.js'
+import * as mockExams from '~api/database/tables/mock-exams.js'
+import * as notifications from '~api/database/tables/notifications.js'
+import * as oralStudy from '~api/database/tables/oral-study.js'
+import * as preparation from '~api/database/tables/preparation.js'
+import * as qualificationPaths from '~api/database/tables/qualification-paths.js'
+import * as qualificationProcess from '~api/database/tables/qualification-process.js'
+import * as staff from '~api/database/tables/staff.js'
+import * as streak from '~api/database/tables/streak.js'
+import * as submissions from '~api/database/tables/submissions.js'
+import * as workItems from '~api/database/tables/work-items.js'
+import * as writtenStudy from '~api/database/tables/written-study.js'
+import { jobQueueTable } from '~api/lib/job-queue.js'
+import { columnDefinitions, tableNames } from '~api/test/sql/database-catalogue.js'
+
+const definitions = [
+  ...Object.values(examCalendar),
+  ...Object.values(workItems),
+  ...Object.values(staff),
+  ...Object.values(materialUpdates),
+  ...Object.values(notifications),
+  ...Object.values(mockExams),
+  ...Object.values(oralStudy),
+  ...Object.values(writtenStudy),
+  ...Object.values(learningContent),
+  ...Object.values(preparation),
+  ...Object.values(qualificationPaths),
+  ...Object.values(identity),
+  ...Object.values(learningXp),
+  ...Object.values(qualificationProcess),
+  ...Object.values(streak),
+  ...Object.values(submissions),
+].map(Table.definitionOf)
+
+const libraryTables = new Set([
+  'effect_sql_migrations',
+  jobQueueTable,
+  `${jobQueueTable}_migrations`,
+])
+
+const views = new Set(['editorial_revisions'])
+
+const encodedTypesByColumnType = new Map([
+  ['uuid', ['string']],
+  ['text', ['string']],
+  ['smallint', ['number']],
+  ['integer', ['number']],
+  ['double precision', ['number']],
+  ['boolean', ['boolean']],
+  ['bigint', ['string']],
+  ['jsonb', ['json']],
+  ['timestamp with time zone', ['Declaration', 'string']],
+])
+
+const encodedTypes = (ast: SchemaAST.AST): ReadonlyArray<string> =>
+  Match.value(ast).pipe(
+    Match.tag('Union', union => union.types.flatMap(encodedTypes)),
+    Match.tag('Literal', ({ literal }) => [Predicate.isString(literal) ? 'string' : 'number']),
+    Match.tag('String', () => ['string']),
+    Match.tag('Number', () => ['number']),
+    Match.tag('Boolean', () => ['boolean']),
+    Match.orElse(({ _tag }) => [_tag]),
+  )
+
+const describeColumn = (types: ReadonlyArray<string>, isNullable: boolean) => ({
+  types: [...new Set(types)].toSorted(),
+  isNullable,
+})
+
+const migratedColumns = () =>
+  Effect.runPromise(
+    columnDefinitions(definitions.map(({ name }) => name)).pipe(
+      Effect.provide(databaseLayerFromConfig),
+      Effect.scoped,
+    ),
+  )
+
+test('table definitions match the migrated columns', async () => {
+  const columns = await migratedColumns()
+
+  const migrated = Object.fromEntries(
+    columns.map(({ tableName, columnName, dataType, isNullable }) => [
+      `${tableName}.${columnName}`,
+      describeColumn(
+        encodedTypesByColumnType.get(dataType) ?? [dataType],
+        !views.has(tableName) && isNullable === 'YES',
+      ),
+    ]),
+  )
+
+  const defined = Object.fromEntries(
+    definitions.flatMap(({ name, model }) =>
+      Object.entries(model.fields).map(([field, schema]) => {
+        const column = `${name}.${String.camelToSnake(field)}`
+        const types = encodedTypes(SchemaAST.toEncoded(schema.ast))
+        const isJson = migrated[column]?.types.includes('json') === true
+
+        return [
+          column,
+          describeColumn(
+            isJson ? ['json'] : types.filter(type => type !== 'Null'),
+            !views.has(name) && types.includes('Null'),
+          ),
+        ]
+      }),
+    ),
+  )
+
+  expect(defined).toEqual(migrated)
+})
+
+test('columns omitted from inserts are filled by the database', async () => {
+  const columns = await migratedColumns()
+
+  const filled = new Set(
+    columns.flatMap(({ tableName, columnName, isFilledByDatabase }) =>
+      isFilledByDatabase ? [`${tableName}.${columnName}`] : [],
+    ),
+  )
+
+  const unfilled = definitions.flatMap(({ name, model }) =>
+    Object.keys(model.fields).flatMap(field => {
+      const column = `${name}.${String.camelToSnake(field)}`
+
+      return field in model.insert.fields || filled.has(column) ? [] : [column]
+    }),
+  )
+
+  expect(unfilled).toEqual([])
+})
+
+test('every application table has a definition', async () => {
+  const tables = await Effect.runPromise(
+    tableNames.pipe(Effect.provide(databaseLayerFromConfig), Effect.scoped),
+  )
+
+  const defined = definitions.map(({ name }) => name)
+
+  expect(tables.filter(table => !libraryTables.has(table) && !defined.includes(table))).toEqual([])
+  expect(defined.filter(name => !views.has(name) && !tables.includes(name))).toEqual([])
+})
