@@ -5,7 +5,7 @@ import { toBackgroundJobsReadError } from '~api/modules/background-jobs/applicat
 
 import { makeBackgroundJobsStatements } from './background-jobs.statements.postgres.js'
 
-export const BackgroundJobsReaderLive = Layer.effect(
+export const layer = Layer.effect(
   BackgroundJobsReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

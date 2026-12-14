@@ -5,7 +5,7 @@ import { toExamCalendarWriteError } from '~api/modules/exam-calendar/application
 
 import { makeChamberContactStatements } from './chamber-contacts.statements.postgres.js'
 
-export const ChamberContactsRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   ChamberContactsRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

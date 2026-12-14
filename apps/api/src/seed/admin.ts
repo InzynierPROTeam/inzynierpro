@@ -3,7 +3,7 @@ import { adminRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { saveStaffAccess } from '~api/modules/staff/application/save-staff-access.service.js'
+import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
 import { AccessActor } from '~api/modules/staff/domain/staff.model.js'
 
 import { seedWorkItems } from './work-items.js'
@@ -13,6 +13,8 @@ const adminName = 'Anna Nowak'
 const AccountRow = Schema.Tuple([Schema.Struct({ id: UserId })])
 
 export const seedAdmin = Effect.fn('Seed.seedAdmin')(function* (email: Email) {
+  const staffAccessService = yield* StaffAccessService
+
   const sql = yield* SqlClient.SqlClient
   const normalizedEmail = email.toLowerCase()
 
@@ -22,6 +24,10 @@ export const seedAdmin = Effect.fn('Seed.seedAdmin')(function* (email: Email) {
     Effect.flatMap(Schema.decodeUnknownEffect(AccountRow)),
   )
 
-  yield* saveStaffAccess(id, { role: adminRole, permissions: [] }, AccessActor.Seed())
+  yield* staffAccessService.saveStaffAccess(
+    id,
+    { role: adminRole, permissions: [] },
+    AccessActor.Seed(),
+  )
   yield* seedWorkItems(id)
 })

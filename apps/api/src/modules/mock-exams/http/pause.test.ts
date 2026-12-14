@@ -7,7 +7,7 @@ import {
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DateTime, Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
+import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 import {

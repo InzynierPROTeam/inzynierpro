@@ -5,7 +5,7 @@ import { toLearningContentReadError } from '~api/modules/learning-content/applic
 
 import { makeContentUploadStatements } from './content-upload.statements.postgres.js'
 
-export const ContentUploadReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ContentUploadReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

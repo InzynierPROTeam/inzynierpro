@@ -8,7 +8,7 @@ import { toWorkError } from '../application/errors.js'
 import { WorkReader } from '../application/work.reader.js'
 import { makeWorkQueueStatements } from './work-queue.statements.postgres.js'
 
-export const WorkReaderLive = Layer.effect(
+export const layer = Layer.effect(
   WorkReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

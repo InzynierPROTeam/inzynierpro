@@ -1,7 +1,8 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
-import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
+import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
+import * as StaffReaderPostgres from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
+import * as StaffRepositoryPostgres from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 
 import { seedAdmin } from './admin.js'
 import type { SeedArguments } from './arguments.js'
@@ -21,7 +22,15 @@ export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
 
   if (admin !== undefined) {
     yield* sql.withTransaction(
-      seedAdmin(admin).pipe(Effect.provide(Layer.mergeAll(StaffReaderLive, StaffRepositoryLive))),
+      seedAdmin(admin).pipe(
+        Effect.provide(
+          StaffAccessService.layer.pipe(
+            Layer.provideMerge(
+              Layer.merge(StaffReaderPostgres.layer, StaffRepositoryPostgres.layer),
+            ),
+          ),
+        ),
+      ),
     )
     yield* Effect.logInfo('Made the --admin account an admin')
   }

@@ -12,9 +12,9 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/expire-attempt.command.js'
+import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import {
@@ -31,7 +31,8 @@ import {
   shuffleAnswerOptions,
 } from '~api/modules/mock-exams/domain/mock-exam-draw.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
+
+import { CurrentAttemptService } from './current-attempt.service.js'
 
 const drawAttempt = Effect.fn('MockExams.drawAttempt')(function* (pathId: QualificationPathId) {
   const mockExamReader = yield* MockExamReader
@@ -69,7 +70,9 @@ const readAttempt = Effect.fn('MockExams.readStartedAttempt')(function* (
   pathId: QualificationPathId,
   attemptId: MockExamAttemptId,
 ) {
-  const attempt = yield* findCurrentAttempt(userId, pathId, attemptId)
+  const currentAttemptService = yield* CurrentAttemptService
+
+  const attempt = yield* currentAttemptService.find(userId, pathId, attemptId)
 
   if (Option.isNone(attempt)) {
     return yield* new MockExamAttemptNotFound()
@@ -83,9 +86,9 @@ const prepareAttemptStart = Effect.fn('MockExams.prepareAttemptStart')(function*
   pathId: QualificationPathId,
 ) {
   const mockExamReader = yield* MockExamReader
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
-  yield* preparationRepository.lockUser(userId)
+  yield* userLockService.lockUser(userId)
   const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
   const unfinished = yield* mockExamReader.unfinishedAttempt(userId, pathId)
 

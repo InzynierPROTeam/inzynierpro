@@ -8,10 +8,10 @@ import { Transaction } from '~api/lib/transaction.js'
 
 import { StaffAccountMissing, TeamMemberPresent } from '../domain/errors.js'
 import { AccessActor } from '../domain/staff.model.js'
-import { requireTeamMember } from './require-team-member.service.js'
-import { saveStaffAccess } from './save-staff-access.service.js'
+import { TeamMemberService } from './require-team-member.service.js'
+import { StaffAccessService } from './save-staff-access.service.js'
 import { requireAdmin, requirePermission } from './staff-access.policy.js'
-import { recordStaffActivity } from './staff-activity.service.js'
+import { StaffActivityService } from './staff-activity.service.js'
 import { StaffReader } from './staff.reader.js'
 import { StaffRepository } from './staff.repository.js'
 
@@ -23,9 +23,13 @@ export const addTeamMember = Effect.fn('Staff.addTeamMember')(function* (
   const transaction = yield* Transaction
   const staffReader = yield* StaffReader
   const staffRepository = yield* StaffRepository
+  const staffActivityService = yield* StaffActivityService
 
   return yield* transaction.run(
     Effect.gen(function* () {
+      const staffAccessService = yield* StaffAccessService
+      const teamMemberService = yield* TeamMemberService
+
       yield* staffRepository.lockStaffManagement
       yield* requirePermission(actorId, teamManagePermission)
 
@@ -45,14 +49,18 @@ export const addTeamMember = Effect.fn('Staff.addTeamMember')(function* (
         yield* requireAdmin(actorId)
       }
 
-      yield* saveStaffAccess(account.value, access, AccessActor.Account({ userId: actorId }))
-      yield* recordStaffActivity({
+      yield* staffAccessService.saveStaffAccess(
+        account.value,
+        access,
+        AccessActor.Account({ userId: actorId }),
+      )
+      yield* staffActivityService.record({
         actorId,
         operation: addTeamMemberOperation,
         targetId: account.value,
       })
 
-      return yield* requireTeamMember(account.value)
+      return yield* teamMemberService.requireTeamMember(account.value)
     }),
   )
 })

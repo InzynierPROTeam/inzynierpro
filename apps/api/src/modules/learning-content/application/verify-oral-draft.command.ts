@@ -5,10 +5,9 @@ import { Effect } from 'effect'
 
 import type { OralDraftRef } from '../domain/oral-draft.model.js'
 import type { DraftVerification } from '../domain/question-draft.model.js'
-import { changeContent } from './content-editing.service.js'
-import { verifyQuestionDraft } from './draft-verification.service.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion, requireOpenOralDraft } from './oral-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
+import { DraftVerificationService } from './draft-verification.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const verifyOralDraft = Effect.fn('LearningContent.verifyOralDraft')(
   (userId: UserId, target: OralDraftRef, verification: DraftVerification) =>
@@ -18,11 +17,15 @@ export const verifyOralDraft = Effect.fn('LearningContent.verifyOralDraft')(
       verifyOralDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
-        const oralDraftRepository = yield* OralDraftRepository
+        const oralEditingService = yield* OralEditingService
+        const draftVerificationService = yield* DraftVerificationService
 
-        yield* requireOpenOralDraft(yield* lockOralQuestion(target.questionId), target)
+        yield* oralEditingService.requireOpenOralDraft(
+          yield* oralEditingService.lockOralQuestion(target.questionId),
+          target,
+        )
 
-        yield* verifyQuestionDraft(userId, target.revisionId, verification, oralDraftRepository)
+        yield* draftVerificationService.verifyOralDraft(userId, target.revisionId, verification)
       }),
     ),
 )

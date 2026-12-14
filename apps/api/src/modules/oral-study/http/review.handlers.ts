@@ -5,6 +5,7 @@ import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import {
   failStudyRead,
   failStudyWrite,
@@ -24,11 +25,7 @@ import {
   toOralReviewPreviewDto,
   toOralStudySessionDto,
 } from '~api/modules/oral-study/http/mappers.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 
 export const reviewHandlers = {
   GetOralReviewPreview: ({ params, query }) =>
@@ -87,7 +84,7 @@ export const reviewHandlers = {
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         DistrictChamberNotChosen: () => districtChamberNotChosen,

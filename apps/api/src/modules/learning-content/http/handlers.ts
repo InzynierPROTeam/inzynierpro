@@ -1,13 +1,13 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 import {
   withContentAssetAddresses,
   withPageContentAssetAddresses,
-} from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+} from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { getDocumentPackageCandidates } from '~api/modules/learning-content/application/document-package.query.js'
 import {
   getDocumentPdfDownloadUrl,
@@ -22,11 +22,7 @@ import {
 import { getReferenceDocument } from '~api/modules/learning-content/application/reference-document.query.js'
 import { getReferenceDocuments } from '~api/modules/learning-content/application/reference-documents.query.js'
 import type { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
-import { LinkedQuestionReaderLive } from '~api/modules/learning-content/infrastructure/linked-question.reader.postgres.js'
-import { ReferenceDocumentReaderLive } from '~api/modules/learning-content/infrastructure/reference-document.reader.postgres.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 
 import {
   documentDownloadNotAllowed,
@@ -47,7 +43,7 @@ const signedDocumentSectionDtos = withContentAssetAddresses(
   toDocumentSectionDtos,
 )
 
-export const SourcesLive = HttpApiBuilder.group(Api, 'Sources', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
   handlers
     .handle('GetReferenceDocuments', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -210,11 +206,4 @@ export const SourcesLive = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     ),
-)
-
-export const SourcesRequestServices = Layer.mergeAll(
-  ContentAssetReaderLive,
-  LinkedQuestionReaderLive,
-  PreparationReaderLive,
-  ReferenceDocumentReaderLive,
 )

@@ -3,15 +3,16 @@ import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/co
 import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { CalendarLockService } from '~api/modules/exam-calendar/application/calendar-lock.service.js'
 import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import {
   StalePathConfiguration,
   UserPathLimitReached,
 } from '~api/modules/preparation/domain/errors.js'
 import type { PathConfiguration } from '~api/modules/preparation/domain/preparation.model.js'
+import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
-import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
 
 import { PreparationReader } from './preparation.reader.js'
 import { PreparationRepository } from './preparation.repository.js'
@@ -25,12 +26,13 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
   const preparationReader = yield* PreparationReader
   const qualificationPathsReader = yield* QualificationPathsReader
   const examCalendarReader = yield* ExamCalendarReader
-  const qualificationPathsRepository = yield* QualificationPathsRepository
-  const examCalendarRepository = yield* ExamCalendarRepository
+  const calendarLockService = yield* CalendarLockService
+  const userLockService = yield* UserLockService
+  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      yield* userLockService.lockUser(userId)
       const resolved = yield* qualificationPathsReader.resolve(config)
 
       if (Option.isNone(resolved)) {
@@ -48,8 +50,8 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
         return yield* new UserPathLimitReached()
       }
 
-      yield* qualificationPathsRepository.lock(path.id)
-      yield* examCalendarRepository.lock(config.examSessionId)
+      yield* pathLockService.lock(path.id)
+      yield* calendarLockService.lockSession(config.examSessionId)
       const current = yield* qualificationPathsReader.resolve(config)
 
       if (

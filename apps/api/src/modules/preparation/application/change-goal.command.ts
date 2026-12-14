@@ -3,11 +3,12 @@ import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { CalendarLockService } from '~api/modules/exam-calendar/application/calendar-lock.service.js'
 import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { StaleExamGoal, StalePathConfiguration } from '~api/modules/preparation/domain/errors.js'
 import type { GoalChange } from '~api/modules/preparation/domain/preparation.model.js'
-import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
+import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
 
 import { requirePathAccess } from './path-access.policy.js'
 import { PreparationRepository } from './preparation.repository.js'
@@ -20,12 +21,13 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
   const examCalendarReader = yield* ExamCalendarReader
-  const examCalendarRepository = yield* ExamCalendarRepository
-  const qualificationPathsRepository = yield* QualificationPathsRepository
+  const calendarLockService = yield* CalendarLockService
+  const userLockService = yield* UserLockService
+  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      yield* userLockService.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
 
       const unchanged =
@@ -40,8 +42,8 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
         return yield* new StaleExamGoal()
       }
 
-      yield* qualificationPathsRepository.lock(pathId)
-      yield* examCalendarRepository.lock(change.examSessionId)
+      yield* pathLockService.lock(pathId)
+      yield* calendarLockService.lockSession(change.examSessionId)
 
       if (
         change.examSessionId !== path.goal.examSessionId &&

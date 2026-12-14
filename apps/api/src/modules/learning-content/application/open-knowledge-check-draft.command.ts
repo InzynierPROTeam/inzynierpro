@@ -4,10 +4,10 @@ import { openKnowledgeCheckDraftOperation } from '@inzpro/domain/modules/staff/s
 import { Effect, Option } from 'effect'
 
 import type { KnowledgeCheckTarget } from '../domain/knowledge-check-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { lockKnowledgeCheck } from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const openKnowledgeCheckDraft = Effect.fn('LearningContent.openKnowledgeCheckDraft')(
   (userId: UserId, target: KnowledgeCheckTarget) =>
@@ -17,9 +17,12 @@ export const openKnowledgeCheckDraft = Effect.fn('LearningContent.openKnowledgeC
       openKnowledgeCheckDraftOperation,
       () => target.checkId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+
         const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
-        const check = yield* lockKnowledgeCheck(target)
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+        const check = yield* knowledgeCheckEditingService.lockKnowledgeCheck(target)
 
         if (Option.isSome(check.draft)) {
           return { ...target, ...check.draft.value }

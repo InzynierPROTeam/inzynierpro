@@ -6,12 +6,12 @@ import {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
-import { TransactionLive } from '~api/lib/transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
 import { assignBlueprint } from '~api/modules/mock-exams/application/assign-blueprint.command.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { publishBlueprintVersion } from '~api/modules/mock-exams/application/publish-blueprint-version.command.js'
-import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
-import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
+import * as MockExamReaderPostgres from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
+import * as MockExamRepositoryPostgres from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
 
 import { catalogueId } from './catalogue-id.js'
 import { buildingLaw, technicalConditions } from './written-content.js'
@@ -42,4 +42,12 @@ export const seedMockExamCatalogue = Effect.gen(function* () {
   }
 
   yield* assignBlueprint(demonstrativeBlueprint, QualificationPathId.make(catalogueId('10', 1)))
-}).pipe(Effect.provide(Layer.mergeAll(MockExamReaderLive, MockExamRepositoryLive, TransactionLive)))
+}).pipe(
+  Effect.provide(
+    Layer.mergeAll(
+      MockExamReaderPostgres.layer,
+      MockExamRepositoryPostgres.layer,
+      Transaction.layer,
+    ),
+  ),
+)

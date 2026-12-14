@@ -1,13 +1,11 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
-import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
 
 import {
   getOralQuestion,
@@ -20,7 +18,6 @@ import {
   listOralStructureChanges,
   listOralWorkItems,
 } from '../application/oral-catalogue.query.js'
-import { OralCatalogueReaderLive } from '../infrastructure/oral-catalogue.reader.postgres.js'
 import { toRevisionSummaryDto, toWorkItemDto } from './catalogue.mappers.js'
 import { catalogueQuestionNotFound, failContentCatalogueRead } from './errors.js'
 import {
@@ -31,7 +28,7 @@ import {
   toOralStructureChangeDto,
 } from './oral-catalogue.mappers.js'
 
-export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'OralCatalogue', handlers =>
   handlers
     .handle('ListOralQuestions', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -146,10 +143,4 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         }),
       ),
     ),
-)
-
-export const OralCatalogueRequestServices = Layer.mergeAll(
-  OralCatalogueReaderLive,
-  ContentAssetReaderLive,
-  StaffReaderLive,
 )

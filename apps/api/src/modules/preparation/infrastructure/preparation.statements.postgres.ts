@@ -27,7 +27,6 @@ import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import * as Table from '~api/database/table.js'
 import { districtChambers, examSessions } from '~api/database/tables/exam-calendar.js'
-import { users } from '~api/database/tables/identity.js'
 import { userExamGoals, userQualificationPaths } from '~api/database/tables/preparation.js'
 import {
   qualificationKinds,
@@ -133,8 +132,6 @@ const pathLearner = Table.select(userQualificationPaths.pick('userId', 'accessSc
 const advancedVersion = Table.select(userQualificationPaths.pick('version'))
 
 const assignedPath = Table.select(userQualificationPaths.pick('qualificationPathId'))
-
-const lockedUser = Table.select(users.pick('id'))
 
 const UserPath = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
 
@@ -268,16 +265,6 @@ export const makePreparationStatements = (sql: SqlClient.SqlClient) => {
           })}
         ORDER BY ${userQualificationPaths.userId}
         LIMIT ${limit}
-      `,
-    }),
-    lockUser: SqlSchema.void({
-      Request: UserId,
-      execute: userId => sql`
-        SELECT ${lockedUser.columns}
-        FROM ${users}
-        WHERE ${users.id} = ${userId}
-        LIMIT 1
-        FOR UPDATE
       `,
     }),
     lockAssignmentForUpdate: lockAssignment(sql`FOR UPDATE`),

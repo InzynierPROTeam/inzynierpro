@@ -1,6 +1,6 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
@@ -9,12 +9,10 @@ import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-
 import { markAllNotificationsRead } from '../application/mark-all-notifications-read.command.js'
 import { markNotificationRead } from '../application/mark-notification-read.command.js'
 import { NotificationsReader } from '../application/notifications.reader.js'
-import { NotificationsReaderLive } from '../infrastructure/notifications.reader.postgres.js'
-import { NotificationsRepositoryLive } from '../infrastructure/notifications.repository.postgres.js'
 import { failNotificationsRead, failNotificationsWrite, notificationNotFound } from './errors.js'
 import { toNotificationDto } from './mappers.js'
 
-export const NotificationsLive = HttpApiBuilder.group(Api, 'Notifications', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Notifications', handlers =>
   handlers
     .handle('GetNotifications', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -68,9 +66,4 @@ export const NotificationsLive = HttpApiBuilder.group(Api, 'Notifications', hand
         }),
       ),
     ),
-)
-
-export const NotificationsRequestServices = Layer.mergeAll(
-  NotificationsReaderLive,
-  NotificationsRepositoryLive,
 )

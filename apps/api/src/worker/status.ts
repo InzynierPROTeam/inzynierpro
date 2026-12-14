@@ -1,9 +1,9 @@
 import { NodeRuntime } from '@effect/platform-node'
 import { Effect, Layer } from 'effect'
-import { EnvProviderLive } from '~api/lib/env-provider.js'
+import * as EnvProvider from '~api/lib/env-provider.js'
 import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
-import { jobBacklogAnnotations } from '~api/modules/background-jobs/application/job-backlog.service.js'
-import { BackgroundJobsLive } from '~api/worker/worker.js'
+import { jobBacklogAnnotations } from '~api/modules/background-jobs/domain/job-backlog.rules.js'
+import * as Worker from '~api/worker/worker.js'
 
 Effect.gen(function* () {
   const backgroundJobsReader = yield* BackgroundJobsReader
@@ -36,6 +36,6 @@ Effect.gen(function* () {
     { discard: true },
   )
 }).pipe(
-  Effect.provide(BackgroundJobsLive.pipe(Layer.provide(EnvProviderLive))),
+  Effect.provide(Worker.backgroundJobs.pipe(Layer.provide(EnvProvider.layer))),
   NodeRuntime.runMain,
 )

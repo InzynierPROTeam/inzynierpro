@@ -6,7 +6,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { type ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
 import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
 
 import {

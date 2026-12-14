@@ -11,19 +11,21 @@ import type {
   Submission,
 } from '~api/modules/submissions/domain/submission.model.js'
 
-import { questionTextLookup } from './reported-questions.service.js'
-import { reportRecalledQuestionSet } from './reported-recalled-question-sets.service.js'
+import { ReportedQuestionsService } from './reported-questions.service.js'
+import { ReportedRecalledSetsService } from './reported-recalled-question-sets.service.js'
 import { SubmissionsReader } from './submissions.reader.js'
 
 export const getMySubmissions = Effect.fn('Submissions.getMySubmissions')(function* (
   userId: UserId,
   page: CursorPageRequest,
 ) {
+  const reportedQuestionsService = yield* ReportedQuestionsService
+
   const submissionsReader = yield* SubmissionsReader
   const submissions = yield* submissionsReader.mySubmissions(userId, page)
 
   const questionTexts = yield* Effect.cached(
-    questionTextLookup(
+    reportedQuestionsService.questionTextLookup(
       submissions.data.flatMap(submission =>
         submission.type === questionReportSubmission ? [submission.report] : [],
       ),
@@ -40,10 +42,15 @@ export const getMySubmissions = Effect.fn('Submissions.getMySubmissions')(functi
             reported: withQuestionText(submission.report),
           })),
         [recalledQuestionSetSubmission]: submission =>
-          Effect.map(reportRecalledQuestionSet(submission.set), (reported): ReportedSubmission => ({
-            type: submission.type,
-            reported,
-          })),
+          Effect.map(
+            ReportedRecalledSetsService.use(reportedRecalledSetsService =>
+              reportedRecalledSetsService.reportRecalledQuestionSet(submission.set),
+            ),
+            (reported): ReportedSubmission => ({
+              type: submission.type,
+              reported,
+            }),
+          ),
         [appReportSubmission]: submission =>
           Effect.succeed<ReportedSubmission>({
             type: submission.type,

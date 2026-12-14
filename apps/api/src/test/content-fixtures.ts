@@ -17,7 +17,7 @@ import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
+import { FileStorage } from '~api/modules/learning-content/application/file-storage.port.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import { withSiblingPositions } from '~api/modules/learning-content/domain/document-section.rules.js'
 import {

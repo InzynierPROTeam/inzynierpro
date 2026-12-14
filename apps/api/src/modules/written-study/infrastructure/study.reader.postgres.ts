@@ -10,7 +10,7 @@ import { writtenReviewReader } from './review.reader.postgres.js'
 import { writtenSessionReader } from './session.reader.postgres.js'
 import { writtenStatisticsReader } from './statistics.reader.postgres.js'
 
-export const StudyReaderLive = Layer.effect(
+export const layer = Layer.effect(
   StudyReader,
   Effect.gen(function* () {
     const materialReader = yield* writtenMaterialReader

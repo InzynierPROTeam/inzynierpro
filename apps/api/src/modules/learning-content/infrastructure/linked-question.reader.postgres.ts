@@ -10,7 +10,7 @@ import { LinkedQuestionReader } from '~api/modules/learning-content/application/
 
 import { makeLinkedQuestionStatements } from './linked-question.statements.postgres.js'
 
-export const LinkedQuestionReaderLive = Layer.effect(
+export const layer = Layer.effect(
   LinkedQuestionReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

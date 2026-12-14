@@ -7,8 +7,8 @@ import type {
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
-import { requireCurrentChecklistItem } from './checklist-item.service.js'
-import { readCurrentChecklist } from './current-checklist.service.js'
+import { ChecklistItemService } from './checklist-item.service.js'
+import { CurrentChecklistService } from './current-checklist.service.js'
 import { QualificationChecklistRepository } from './qualification-checklist.repository.js'
 
 export const untickChecklistItem = Effect.fn('QualificationProcess.untickChecklistItem')(function* (
@@ -22,7 +22,15 @@ export const untickChecklistItem = Effect.fn('QualificationProcess.untickCheckli
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const item = yield* requireCurrentChecklistItem(userId, pathId, checklistId, itemId)
+      const checklistItemService = yield* ChecklistItemService
+      const currentChecklistService = yield* CurrentChecklistService
+
+      const item = yield* checklistItemService.requireCurrentChecklistItem(
+        userId,
+        pathId,
+        checklistId,
+        itemId,
+      )
 
       if (item.isTicked) {
         yield* qualificationChecklistRepository.recordMark(userId, pathId, {
@@ -33,7 +41,7 @@ export const untickChecklistItem = Effect.fn('QualificationProcess.untickCheckli
         })
       }
 
-      return yield* readCurrentChecklist(item.checklist, item.assignment)
+      return yield* currentChecklistService.readCurrentChecklist(item.checklist, item.assignment)
     }),
   )
 })

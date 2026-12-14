@@ -5,7 +5,7 @@ import { toRankingReadError } from '../application/errors.js'
 import { RankingReader } from '../application/ranking.reader.js'
 import { makeRankingStatements } from './ranking.statements.postgres.js'
 
-export const RankingReaderLive = Layer.effect(
+export const layer = Layer.effect(
   RankingReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

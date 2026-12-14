@@ -19,13 +19,14 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { Transaction, TransactionLive } from '~api/lib/transaction.js'
-import { grantLearningRewards } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { Transaction } from '~api/lib/transaction.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
 import { LearningAchievement } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
+import * as XpRepositoryPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
+import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
+import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { catalogueTestTime } from '~api/test/clock.js'
 import {
@@ -167,7 +168,7 @@ const examSessionTotal = (userId: string, examSessionId: string) =>
       }),
     ).pipe(
       Effect.map(Option.map(({ total }) => total)),
-      Effect.provide(XpReaderLive.pipe(Layer.provide(databaseLayerFromConfig))),
+      Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
       Effect.scoped,
     ),
   )
@@ -308,14 +309,16 @@ test('an earned badge leaves one unread notification dated with the badge', asyn
 test('a badge and its notification are rolled back together', async () => {
   const learner = await writtenLearner(await createStudyFixture(studySessionSpecialization))
 
-  const grant = grantLearningRewards(
-    {
-      userId: Schema.decodeSync(UserId)(learner.visitor.userId),
-      pathId: learner.fixture.pathId,
-      examSessionId: learner.fixture.config.examSessionId,
-      at: catalogueTestTime,
-    },
-    [LearningAchievement.FinishedSession({ part: 'written', kind: 'study' })],
+  const grant = LearningRewardsService.use(learningRewardsService =>
+    learningRewardsService.grantLearningRewards(
+      {
+        userId: Schema.decodeSync(UserId)(learner.visitor.userId),
+        pathId: learner.fixture.pathId,
+        examSessionId: learner.fixture.config.examSessionId,
+        at: catalogueTestTime,
+      },
+      [LearningAchievement.FinishedSession({ part: 'written', kind: 'study' })],
+    ),
   )
 
   const grantInTransaction = (afterGrant: Effect.Effect<void, SqlError.SqlError>) =>
@@ -323,12 +326,17 @@ test('a badge and its notification are rolled back together', async () => {
       Transaction.use(transaction => transaction.run(grant.pipe(Effect.andThen(afterGrant)))).pipe(
         Effect.match({ onFailure: failure => failure, onSuccess: () => null }),
         Effect.provide(
-          Layer.mergeAll(
-            TransactionLive,
-            XpReaderLive,
-            XpRepositoryLive,
-            NotificationsRepositoryLive,
-          ).pipe(Layer.provide(databaseLayerFromConfig)),
+          LearningRewardsService.layer.pipe(
+            Layer.provide(
+              BadgeNotificationsService.layer.pipe(
+                Layer.provide(NotificationsRepositoryPostgres.layer),
+              ),
+            ),
+            Layer.provideMerge(
+              Layer.mergeAll(Transaction.layer, XpReaderPostgres.layer, XpRepositoryPostgres.layer),
+            ),
+            Layer.provide(databaseLayerFromConfig),
+          ),
         ),
         Effect.scoped,
       ),

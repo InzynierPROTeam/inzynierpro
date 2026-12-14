@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { metadataOnlyAvailability } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Array as Arr, Duration, Effect, Option } from 'effect'
+import { Array as Arr, Effect, Option } from 'effect'
 import {
   DocumentDownloadNotAllowed,
   ReferenceDocumentPdfUnavailable,
@@ -11,10 +11,8 @@ import {
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
 import { ContentAssetReader } from './content-asset.reader.js'
-import { FileStorage } from './file-storage.service.js'
+import { FileStorage, signedReadLifetime } from './file-storage.port.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
-
-export const documentPdfAddressLifetime = Duration.hours(1)
 
 const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   userId: UserId,
@@ -54,7 +52,7 @@ export const getDocumentPdfUrl = Effect.fn('LearningContent.getDocumentPdfUrl')(
   const { storageKey } = yield* pdfLocation(userId, pathId, code)
   const fileStorage = yield* FileStorage
 
-  return yield* fileStorage.signedGetUrl(storageKey, documentPdfAddressLifetime)
+  return yield* fileStorage.signedGetUrl(storageKey, signedReadLifetime)
 })
 
 export const getDocumentPdfDownloadUrl = Effect.fn('LearningContent.getDocumentPdfDownloadUrl')(
@@ -69,7 +67,7 @@ export const getDocumentPdfDownloadUrl = Effect.fn('LearningContent.getDocumentP
 
     return yield* fileStorage.signedDownloadUrl(
       storageKey,
-      documentPdfAddressLifetime,
+      signedReadLifetime,
       `${document.code}.pdf`,
     )
   },

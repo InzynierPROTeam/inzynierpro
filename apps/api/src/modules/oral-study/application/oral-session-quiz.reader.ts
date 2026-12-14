@@ -50,4 +50,4 @@ export class OralSessionQuizReader extends Context.Service<
       knowledgeCheckRevisionId: OralKnowledgeCheckRevisionId,
     ) => Effect.Effect<ReadonlyArray<KnowledgeCheckStatistics>, StudyReadError>
   }
->()('api/modules/study/OralSessionQuizReader') {}
+>()('api/modules/oral-study/OralSessionQuizReader') {}

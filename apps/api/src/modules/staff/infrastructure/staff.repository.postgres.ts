@@ -5,7 +5,7 @@ import { toStaffWriteError } from '../application/errors.js'
 import { StaffRepository } from '../application/staff.repository.js'
 import { makeStaffStatements } from './staff.statements.postgres.js'
 
-export const StaffRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   StaffRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

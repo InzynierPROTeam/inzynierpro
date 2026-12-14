@@ -7,14 +7,11 @@ import { Effect } from 'effect'
 
 import { UnknownQuestionDocument } from '../domain/written-draft.errors.js'
 import type { NewWrittenQuestionDraft } from '../domain/written-draft.model.js'
-import {
-  changeContent,
-  requireReferenceDocuments,
-  requireStoredAssets,
-} from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
-import { changeWrittenQuestionPaths } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQuestion')(
   (userId: UserId, { documentId, pathIds, ...content }: NewWrittenQuestionDraft) =>
@@ -24,6 +21,9 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
       createWrittenQuestionOperation,
       draft => draft.questionId,
       Effect.gen(function* () {
+        const contentEditingService = yield* ContentEditingService
+        const writtenEditingService = yield* WrittenEditingService
+
         const writtenDraftRepository = yield* WrittenDraftRepository
 
         const referenceDocumentReader = yield* ReferenceDocumentReader
@@ -32,8 +32,8 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
           return yield* new UnknownQuestionDocument()
         }
 
-        yield* requireStoredAssets(content.explanation)
-        yield* requireReferenceDocuments(content.references)
+        yield* contentEditingService.requireStoredAssets(content.explanation)
+        yield* contentEditingService.requireReferenceDocuments(content.references)
 
         const draft = yield* writtenDraftRepository.createQuestion({
           documentId,
@@ -43,7 +43,7 @@ export const createWrittenQuestion = Effect.fn('LearningContent.createWrittenQue
           changeKind: initialRevision,
         })
 
-        yield* changeWrittenQuestionPaths({
+        yield* writtenEditingService.changeWrittenQuestionPaths({
           question: { id: draft.questionId, documentId },
           actorId: userId,
           pathIds: pathIds ?? (yield* writtenDraftRepository.pathIdsWithDocument(documentId)),

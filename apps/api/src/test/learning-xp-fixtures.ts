@@ -10,7 +10,7 @@ import { DateTime, Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
 import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
-import { awardXp } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import { technicalPathA } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
@@ -49,7 +49,9 @@ const fixtureAward = ({
   awardedAt,
 }: FixtureXpAward) =>
   Effect.gen(function* () {
-    return yield* awardXp({
+    const learningRewardsService = yield* LearningRewardsService
+
+    return yield* learningRewardsService.awardXp({
       reason,
       userId,
       pathId: yield* Schema.decodeEffect(QualificationPathId)(technicalPathA),

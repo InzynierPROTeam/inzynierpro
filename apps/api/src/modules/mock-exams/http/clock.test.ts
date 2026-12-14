@@ -14,11 +14,9 @@ import { DateTime, Effect, Exit, Layer, Option, Schedule, Scope } from 'effect'
 import { afterAll, beforeAll, expect, it, onTestFinished } from 'vitest'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
 import type { XpPeriod } from '~api/modules/learning-xp/domain/learning-xp.model.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import {
-  AttemptDeadlineQueue,
-  finishAttemptAtDeadline,
-} from '~api/modules/mock-exams/application/attempt-deadline.job.js'
+import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
+import { AttemptDeadlineQueue } from '~api/modules/mock-exams/application/attempt-deadline.queue.js'
+import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
 import { AttemptDeadlineNotReached } from '~api/modules/mock-exams/domain/errors.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
@@ -34,7 +32,7 @@ import {
 } from '~api/test/mock-exam-learner.js'
 import { learningRequest } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
-import { BackgroundJobsLive, WorkerLive } from '~api/worker/worker.js'
+import * as Worker from '~api/worker/worker.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001')
 const afterDeadline = DateTime.add(catalogueTestTime, { minutes: 10, seconds: 1 })
@@ -171,14 +169,17 @@ it('processes a persisted deadline job when the worker starts', { timeout: 20_00
         qualificationPathId: learner.pathId,
         deadline: DateTime.makeUnsafe(attempt.deadline),
       }),
-    ).pipe(Effect.provide(BackgroundJobsLive), Effect.scoped),
+    ).pipe(Effect.provide(Worker.backgroundJobs), Effect.scoped),
   )
 
   const scope = Scope.makeUnsafe()
   onTestFinished(() => Effect.runPromise(Scope.close(scope, Exit.void)))
 
   await Effect.runPromise(
-    Layer.buildWithScope(WorkerLive.pipe(Layer.provide(fixedWallClockLayer(afterDeadline))), scope),
+    Layer.buildWithScope(
+      Worker.layer.pipe(Layer.provide(fixedWallClockLayer(afterDeadline))),
+      scope,
+    ),
   )
 
   const finished = await Effect.runPromise(
@@ -282,7 +283,7 @@ it('records the time XP totals are reached when an expired exam is processed aft
   const readTotal = (period: XpPeriod) =>
     Effect.runPromise(
       XpReader.use(xpReader => xpReader.periodTotal(learner.userId, period)).pipe(
-        Effect.provide(XpReaderLive.pipe(Layer.provide(databaseLayerFromConfig))),
+        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
         Effect.scoped,
         Effect.map(Option.getOrThrow),
       ),

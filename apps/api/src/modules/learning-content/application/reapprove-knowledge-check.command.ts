@@ -7,10 +7,10 @@ import { Effect } from 'effect'
 import type { KnowledgeCheckRevisionRef } from '../domain/knowledge-check-draft.model.js'
 import { UnreapprovableKnowledgeCheck } from '../domain/knowledge-check.errors.js'
 import { awaitsReapproval } from '../domain/knowledge-check.rules.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { lockKnowledgeCheck, requireOfferableBasis } from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const reapproveKnowledgeCheck = Effect.fn('LearningContent.reapproveKnowledgeCheck')(
   (userId: UserId, target: KnowledgeCheckRevisionRef, oralRevisionId: OralRevisionId) =>
@@ -20,15 +20,18 @@ export const reapproveKnowledgeCheck = Effect.fn('LearningContent.reapproveKnowl
       reapproveKnowledgeCheckOperation,
       () => target.checkId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+
         const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
-        const check = yield* lockKnowledgeCheck(target)
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+        const check = yield* knowledgeCheckEditingService.lockKnowledgeCheck(target)
 
         if (!awaitsReapproval(check, target.revisionId)) {
           return yield* new UnreapprovableKnowledgeCheck()
         }
 
-        yield* requireOfferableBasis(question, oralRevisionId)
+        yield* knowledgeCheckEditingService.requireOfferableBasis(question, oralRevisionId)
 
         const copy = yield* knowledgeCheckDraftRepository.copyRevision({
           checkId: target.checkId,

@@ -7,7 +7,7 @@ import { OralDraftRepository } from '~api/modules/learning-content/application/o
 import { makeOralDraftStatements } from './oral-draft.statements.postgres.js'
 import { questionDraftReferences } from './question-draft-references.repository.postgres.js'
 
-export const OralDraftRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   OralDraftRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

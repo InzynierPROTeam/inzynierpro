@@ -9,12 +9,9 @@ import {
   invalidDailyPlanSettings,
 } from '~api/modules/daily-plan/http/errors.js'
 import { toDailyPlanDto, toPlanPreference } from '~api/modules/daily-plan/http/mappers.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import { failStudyRead, failStudyWrite } from '~api/modules/learning/http/errors.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { changeDailyPlanSettings } from '~api/modules/written-study/application/change-daily-plan-settings.command.js'
 import { openDailyPlan } from '~api/modules/written-study/application/open-daily-plan.command.js'
 
@@ -27,7 +24,7 @@ export const dailyPlanHandlers = {
       Effect.map(toDailyPlanDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,
@@ -47,7 +44,7 @@ export const dailyPlanHandlers = {
       Effect.map(toDailyPlanDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StaleDailyPlanSettings: () => dailyPlanSettingsConflict,
         InvalidPlanPreference: () => invalidDailyPlanSettings,

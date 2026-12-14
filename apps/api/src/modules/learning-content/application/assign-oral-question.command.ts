@@ -2,35 +2,23 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import type { OralQuestionAssignment } from '~api/modules/learning-content/domain/learning-content.model.js'
-import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
+import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
 
-import { LearningContentRepository } from './learning-content.repository.js'
-
-export const assignToLockedPath = Effect.fn('LearningContent.assignToLockedPath')(function* (
-  pathId: QualificationPathId,
-  question: OralQuestionAssignment,
-) {
-  const learningContentRepository = yield* LearningContentRepository
-
-  if (!(yield* learningContentRepository.hasOralCategory(pathId, question.categoryId))) {
-    const position = yield* learningContentRepository.nextOralCategoryPosition(pathId)
-    yield* learningContentRepository.attachOralCategory(pathId, question.categoryId, position)
-  }
-
-  yield* learningContentRepository.assignOralQuestion(pathId, question)
-})
+import { OralAssignmentService } from './oral-assignment.service.js'
 
 export const assignOralQuestion = Effect.fn('LearningContent.assignOralQuestion')(function* (
   pathId: QualificationPathId,
   question: OralQuestionAssignment,
 ) {
-  const qualificationPathsRepository = yield* QualificationPathsRepository
   const transaction = yield* Transaction
+  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* qualificationPathsRepository.lockExclusively(pathId)
-      yield* assignToLockedPath(pathId, question)
+      const oralAssignmentService = yield* OralAssignmentService
+
+      yield* pathLockService.lockExclusively(pathId)
+      yield* oralAssignmentService.assignToLockedPath(pathId, question)
     }),
   )
 })

@@ -1,0 +1,54 @@
+import { Layer } from 'effect'
+
+import { ContentAssetService } from './application/content-asset.service.js'
+import { ContentEditingService } from './application/content-editing.service.js'
+import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
+import { DraftVerificationService } from './application/draft-verification.service.js'
+import { KnowledgeCheckEditingService } from './application/knowledge-check-editing.service.js'
+import { OralAssignmentService } from './application/oral-assignment.service.js'
+import { OralEditingService } from './application/oral-editing.service.js'
+import { QuestionReferencesService } from './application/question-references.service.js'
+import { WrittenEditingService } from './application/written-editing.service.js'
+import * as ContentAssetReaderPostgres from './infrastructure/content-asset.reader.postgres.js'
+import * as ContentUploadReaderPostgres from './infrastructure/content-upload.reader.postgres.js'
+import * as ContentUploadRepositoryPostgres from './infrastructure/content-upload.repository.postgres.js'
+import * as EditorialReaderPostgres from './infrastructure/editorial.reader.postgres.js'
+import * as FileStorageS3 from './infrastructure/file-storage.port.s3.js'
+import * as KnowledgeCheckDraftRepositoryPostgres from './infrastructure/knowledge-check-draft.repository.postgres.js'
+import * as LearningContentRepositoryPostgres from './infrastructure/learning-content.repository.postgres.js'
+import * as LinkedQuestionReaderPostgres from './infrastructure/linked-question.reader.postgres.js'
+import * as OralDraftRepositoryPostgres from './infrastructure/oral-draft.repository.postgres.js'
+import * as QuestionContentRevisionReaderPostgres from './infrastructure/question-content-revision.reader.postgres.js'
+import * as QuestionReferenceReaderPostgres from './infrastructure/question-reference.reader.postgres.js'
+import * as ReferenceDocumentReaderPostgres from './infrastructure/reference-document.reader.postgres.js'
+import * as WrittenDraftRepositoryPostgres from './infrastructure/written-draft.repository.postgres.js'
+
+export const adapters = Layer.mergeAll(
+  ContentAssetReaderPostgres.layer,
+  ContentUploadReaderPostgres.layer,
+  ContentUploadRepositoryPostgres.layer,
+  EditorialReaderPostgres.layer,
+  KnowledgeCheckDraftRepositoryPostgres.layer,
+  LearningContentRepositoryPostgres.layer,
+  LinkedQuestionReaderPostgres.layer,
+  OralDraftRepositoryPostgres.layer,
+  QuestionContentRevisionReaderPostgres.layer,
+  QuestionReferenceReaderPostgres.layer,
+  ReferenceDocumentReaderPostgres.layer,
+  WrittenDraftRepositoryPostgres.layer,
+)
+
+export const queues = ContentUploadPurgeQueue.layer
+
+export const storage = FileStorageS3.layer
+export const signing = ContentAssetService.layer
+
+export const services = Layer.mergeAll(
+  QuestionReferencesService.layer,
+  ContentEditingService.layer,
+  DraftVerificationService.layer,
+  KnowledgeCheckEditingService.layer,
+  OralAssignmentService.layer,
+  OralEditingService.layer,
+  WrittenEditingService.layer,
+)

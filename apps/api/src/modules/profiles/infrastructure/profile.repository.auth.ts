@@ -6,7 +6,7 @@ import { toProfileWriteError } from '../application/errors.js'
 import { ProfileRepository } from '../application/profile.repository.js'
 import { ProfileSettings } from '../domain/profile.model.js'
 
-export const ProfileRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   ProfileRepository,
   Effect.gen(function* () {
     const auth = yield* Auth

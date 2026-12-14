@@ -2,26 +2,29 @@ import { initialRevision } from '@inzpro/domain/modules/learning-content/questio
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import type { NewOralQuestion } from '~api/modules/learning-content/domain/learning-content.model.js'
-import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
+import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
 
-import { assignToLockedPath } from './assign-oral-question.command.js'
-import { requireStoredAssets } from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
 import { LearningContentRepository } from './learning-content.repository.js'
+import { OralAssignmentService } from './oral-assignment.service.js'
 
 export const createOralQuestion = Effect.fn('LearningContent.createOralQuestion')(function* (
   question: NewOralQuestion,
 ) {
   const learningContentRepository = yield* LearningContentRepository
-  const qualificationPathsRepository = yield* QualificationPathsRepository
   const transaction = yield* Transaction
+  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* qualificationPathsRepository.lockExclusively(question.qualificationPathId)
-      yield* requireStoredAssets(question.body)
-      yield* requireStoredAssets(question.answer)
+      const contentEditingService = yield* ContentEditingService
+      const oralAssignmentService = yield* OralAssignmentService
+
+      yield* pathLockService.lockExclusively(question.qualificationPathId)
+      yield* contentEditingService.requireStoredAssets(question.body)
+      yield* contentEditingService.requireStoredAssets(question.answer)
       yield* learningContentRepository.createOralQuestion(question, initialRevision)
-      yield* assignToLockedPath(question.qualificationPathId, question)
+      yield* oralAssignmentService.assignToLockedPath(question.qualificationPathId, question)
     }),
   )
 })

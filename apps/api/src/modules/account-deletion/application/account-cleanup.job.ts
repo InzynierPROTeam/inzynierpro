@@ -1,23 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { Context, Effect, Layer } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { Effect } from 'effect'
 
-import { AccountCleanupJob } from '../domain/account-cleanup.model.js'
+import { AccountCleanupQueue } from './account-cleanup.queue.js'
 import { cleanUpAccount } from './clean-up-account.command.js'
 import { AccountDeletionWriteError } from './errors.js'
-
-const makeAccountCleanupQueue = makeJobQueue({
-  name: 'account-cleanups',
-  schema: AccountCleanupJob,
-  maxAttempts: 10,
-})
-
-export class AccountCleanupQueue extends Context.Service<
-  AccountCleanupQueue,
-  Effect.Success<typeof makeAccountCleanupQueue>
->()('api/modules/account-deletion/AccountCleanupQueue') {}
-
-export const AccountCleanupQueueLive = Layer.effect(AccountCleanupQueue, makeAccountCleanupQueue)
 
 export const scheduleAccountCleanup = Effect.fn('AccountDeletion.scheduleAccountCleanup')(
   function* (userId: UserId) {

@@ -3,12 +3,12 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer, Schema } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { Transaction, TransactionLive } from '~api/lib/transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
 import { QuestionNotOnPath } from '~api/modules/learning/domain/errors.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
+import * as OralStudyRepositoryPostgres from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
-import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
+import * as StudyRepositoryPostgres from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { addFixtureOralCategory, addFixtureOralQuestion } from '~api/test/oral-learning-fixtures.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
@@ -24,9 +24,9 @@ beforeAll(async () => {
 afterAll(() => api.close())
 
 const transactionLayer = Layer.mergeAll(
-  TransactionLive,
-  StudyRepositoryLive,
-  OralStudyRepositoryLive,
+  Transaction.layer,
+  StudyRepositoryPostgres.layer,
+  OralStudyRepositoryPostgres.layer,
 ).pipe(Layer.provide(databaseLayerFromConfig))
 
 const errors = [

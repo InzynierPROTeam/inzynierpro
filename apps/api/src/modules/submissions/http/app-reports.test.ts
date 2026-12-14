@@ -14,10 +14,21 @@ import {
 } from '@inzpro/api-contracts/modules/work-items/responses'
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Uuid } from '@inzpro/domain/common/id'
-import { DateTime, Effect, Layer, Schema } from 'effect'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { DateTime, Effect, Layer, Schema, Option } from 'effect'
+import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { RedactionRepositoryLive } from '~api/modules/submissions/infrastructure/redaction.repository.postgres.js'
-import { purgeOriginal } from '~api/modules/work-items/application/redaction.job.js'
+import { adapters } from '~api/layers.js'
+import { Transaction } from '~api/lib/transaction.js'
+import { submitAppReport } from '~api/modules/submission-processing/application/submit-app-report.command.js'
+import { RedactionService } from '~api/modules/submissions/application/redaction.service.js'
+import { SubmissionReceiptService } from '~api/modules/submissions/application/submission-receipt.service.js'
+import { NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
+import { WorkError } from '~api/modules/work-items/application/errors.js'
+import { WorkItemIntakeService } from '~api/modules/work-items/application/intake.service.js'
+import { purgeOriginal } from '~api/modules/work-items/application/purge-original.command.js'
+import { WorkReader } from '~api/modules/work-items/application/work.reader.js'
+import { WorkRepository } from '~api/modules/work-items/application/work.repository.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 import {
@@ -26,6 +37,7 @@ import {
   technicalConfiguration,
   technicalPathA,
 } from '~api/test/preparation.js'
+import { runFixture } from '~api/test/run-fixture.js'
 import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
 
 let api: TestApi
@@ -72,6 +84,63 @@ const mySubmissions = async (visitor: TestVisitor) => {
 }
 
 describe('app problem or idea reports', () => {
+  test('a failed history write rolls back the report and its work item', async () => {
+    const learner = await loginForPreparation(api)
+    const report = Schema.decodeSync(NewAppReport)(bugReport())
+
+    const failure = new WorkError({
+      cause: new SqlError.SqlError({
+        reason: new SqlError.ConnectionError({ cause: new Error('History unavailable') }),
+      }),
+    })
+
+    const recordedItems: Array<WorkItemId> = []
+
+    const failingHistory = Layer.effect(
+      WorkRepository,
+      WorkRepository.use(workRepository =>
+        Effect.succeed(
+          WorkRepository.of({
+            ...workRepository,
+            record: (_actor, item) => {
+              recordedItems.push(item)
+
+              return Effect.fail(failure)
+            },
+          }),
+        ),
+      ),
+    ).pipe(Layer.provide(adapters))
+
+    const processing = Layer.merge(
+      SubmissionReceiptService.layer,
+      WorkItemIntakeService.layer,
+    ).pipe(
+      Layer.provide(Layer.merge(adapters, failingHistory)),
+      Layer.merge(Transaction.layer),
+      Layer.provide(databaseLayerFromConfig),
+    )
+
+    const error = await Effect.runPromise(
+      submitAppReport(learner.userId, report).pipe(
+        Effect.flip,
+        Effect.provide(processing),
+        Effect.scoped,
+      ),
+    )
+
+    expect(error.cause).toBe(failure.cause)
+    expect(recordedItems).toHaveLength(1)
+
+    for (const id of recordedItems) {
+      expect(await runFixture(WorkReader.use(reader => reader.item(id)))).toEqual(Option.none())
+    }
+
+    expect((await mySubmissions(learner)).data).toEqual([])
+    const retried = await submitted(learner, bugReport())
+    expect((await mySubmissions(learner)).data).toEqual([retried])
+  })
+
   test('a report keeps its category, text and page and is received, without a path', async () => {
     const learner = await loginForPreparation(api)
     const body = bugReport()
@@ -333,7 +402,10 @@ test('a retried purge removes the original only once the thirty day window ends'
       purgeOriginal(id).pipe(
         Effect.provide(
           Layer.mergeAll(
-            RedactionRepositoryLive.pipe(Layer.provide(databaseLayerFromConfig)),
+            RedactionService.layer.pipe(
+              Layer.provide(adapters),
+              Layer.provide(databaseLayerFromConfig),
+            ),
             fixedWallClockLayer(DateTime.add(catalogueTestTime, { days })),
           ),
         ),

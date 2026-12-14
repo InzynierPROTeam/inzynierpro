@@ -9,7 +9,7 @@ import {
   redactionTarget,
 } from './redaction.statements.postgres.js'
 
-export const RedactionRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   RedactionRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

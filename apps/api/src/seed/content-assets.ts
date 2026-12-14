@@ -8,7 +8,7 @@ import {
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { PDFDocument } from 'pdf-lib'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
+import { FileStorage } from '~api/modules/learning-content/application/file-storage.port.js'
 
 import { catalogueId } from './catalogue-id.js'
 

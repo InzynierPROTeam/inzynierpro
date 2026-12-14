@@ -5,9 +5,9 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
-import { lockWrittenQuestion } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const openWrittenDraft = Effect.fn('LearningContent.openWrittenDraft')(
   (userId: UserId, questionId: WrittenQuestionId) =>
@@ -17,8 +17,10 @@ export const openWrittenDraft = Effect.fn('LearningContent.openWrittenDraft')(
       openWrittenDraftOperation,
       () => questionId,
       Effect.gen(function* () {
+        const writtenEditingService = yield* WrittenEditingService
+
         const writtenDraftRepository = yield* WrittenDraftRepository
-        const question = yield* lockWrittenQuestion(questionId)
+        const question = yield* writtenEditingService.lockWrittenQuestion(questionId)
 
         if (Option.isSome(question.draft)) {
           const { revisionId, version } = question.draft.value

@@ -4,47 +4,90 @@ import type {
   ChecklistItemId,
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
-import { Effect } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import {
-  ChecklistItemNotFound,
-  ChecklistNotCurrent,
-} from '~api/modules/qualification-process/domain/errors.js'
+import { Context, Layer, Effect } from 'effect'
+import type { UserLockError } from '~api/modules/identity/application/errors.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import type { PreparationReadError } from '~api/modules/preparation/application/errors.js'
+import { checkPathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
+import type { PathPermissionDenied } from '~api/modules/preparation/domain/errors.js'
+import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
 
-import { openCurrentChecklist } from './current-checklist.service.js'
+import type { ChecklistHeader } from '../domain/checklist.model.js'
+import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/errors.js'
+import { CurrentChecklistService } from './current-checklist.service.js'
+import type { QualificationProcessWriteError, QualificationProcessReadError } from './errors.js'
 import { QualificationChecklistReader } from './qualification-checklist.reader.js'
 
-export const requireCurrentChecklistItem = Effect.fn(
-  'QualificationProcess.requireCurrentChecklistItem',
-)(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  checklistId: UserQualificationChecklistId,
-  itemId: ChecklistItemId,
-) {
-  const preparationRepository = yield* PreparationRepository
-  const qualificationChecklistReader = yield* QualificationChecklistReader
-
-  yield* preparationRepository.lockUser(userId)
-  const assignment = yield* requirePathAccess(userId, pathId)
-  const checklist = yield* openCurrentChecklist(userId, pathId, assignment)
-
-  if (checklist.id !== checklistId) {
-    return yield* new ChecklistNotCurrent()
+export class ChecklistItemService extends Context.Service<
+  ChecklistItemService,
+  {
+    readonly requireCurrentChecklistItem: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      checklistId: UserQualificationChecklistId,
+      itemId: ChecklistItemId,
+    ) => Effect.Effect<
+      {
+        readonly assignment: UserQualificationPath
+        readonly checklist: ChecklistHeader
+        readonly isTicked: boolean
+      },
+      | QualificationProcessWriteError
+      | UserLockError
+      | PathPermissionDenied
+      | PreparationReadError
+      | QualificationProcessReadError
+      | ChecklistNotCurrent
+      | ChecklistItemNotFound
+    >
   }
+>()('api/modules/qualification-process/ChecklistItemService') {
+  static readonly layer = Layer.effect(
+    ChecklistItemService,
+    Effect.gen(function* () {
+      const currentChecklistService = yield* CurrentChecklistService
+      const qualificationChecklistReader = yield* QualificationChecklistReader
+      const userLockService = yield* UserLockService
+      const preparationReader = yield* PreparationReader
 
-  const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+      const requireCurrentChecklistItem = Effect.fn(
+        'ChecklistItemService.requireCurrentChecklistItem',
+      )(function* (
+        userId: UserId,
+        pathId: QualificationPathId,
+        checklistId: UserQualificationChecklistId,
+        itemId: ChecklistItemId,
+      ) {
+        yield* userLockService.lockUser(userId)
+        const assignment = yield* checkPathAccess(preparationReader, userId, pathId)
 
-  if (!items.some(item => item.id === itemId)) {
-    return yield* new ChecklistItemNotFound()
-  }
+        const checklist = yield* currentChecklistService.openCurrentChecklist(
+          userId,
+          pathId,
+          assignment,
+        )
 
-  const ticks = yield* qualificationChecklistReader.ticks([checklist.id])
+        if (checklist.id !== checklistId) {
+          return yield* new ChecklistNotCurrent()
+        }
 
-  return {
-    assignment,
-    checklist,
-    isTicked: ticks.some(tick => tick.itemId === itemId),
-  }
-})
+        const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+
+        if (!items.some(item => item.id === itemId)) {
+          return yield* new ChecklistItemNotFound()
+        }
+
+        const ticks = yield* qualificationChecklistReader.ticks([checklist.id])
+
+        return {
+          assignment,
+          checklist,
+          isTicked: ticks.some(tick => tick.itemId === itemId),
+        }
+      })
+
+      return ChecklistItemService.of({ requireCurrentChecklistItem })
+    }),
+  )
+}

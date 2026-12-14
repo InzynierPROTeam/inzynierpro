@@ -14,10 +14,8 @@ import {
 } from '~api/lib/rate-limit.js'
 import { readSession } from '~api/middleware/authentication.js'
 import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
-import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
 
 import { LoginSessionsReader } from '../application/login-sessions.reader.js'
-import { LoginSessionsReaderLive } from '../infrastructure/login-sessions.reader.postgres.js'
 import { failLoginSessionsRead, failSessionRead } from './errors.js'
 import { toLoginSessionDto } from './mappers.js'
 
@@ -29,7 +27,7 @@ export const AuthHttp = Layer.unwrap(
   }),
 )
 
-export const IdentityLive = HttpApiBuilder.group(Api, 'Identity', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Identity', handlers =>
   Effect.gen(function* () {
     const auth = yield* Auth
 
@@ -72,5 +70,3 @@ export const IdentityLive = HttpApiBuilder.group(Api, 'Identity', handlers =>
       )
   }),
 )
-
-export const IdentityRequestServices = Layer.mergeAll(LoginSessionsReaderLive, StaffReaderLive)

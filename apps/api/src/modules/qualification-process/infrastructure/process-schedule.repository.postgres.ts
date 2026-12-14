@@ -5,7 +5,7 @@ import { ProcessScheduleRepository } from '~api/modules/qualification-process/ap
 
 import { makeProcessScheduleStatements } from './process-schedule.statements.postgres.js'
 
-export const ProcessScheduleRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   ProcessScheduleRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

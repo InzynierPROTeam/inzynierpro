@@ -3,7 +3,7 @@ import {
   type ContentDocument as ContentDocumentDto,
 } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import { Option } from 'effect'
-import { type ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
 import { toDocumentSectionDtos } from '~api/modules/learning-content/http/mappers.js'
 
 import { type ContentDocument, type DocumentFragment } from '../domain/reference-catalogue.model.js'

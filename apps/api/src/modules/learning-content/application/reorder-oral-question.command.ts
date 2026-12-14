@@ -6,13 +6,13 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
+import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import { InvalidOralStructure, UnknownOralQuestion } from '../domain/oral-draft.errors.js'
 import { oralQuestionMove } from '../domain/oral-question-order.rules.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestion')(
   (
@@ -27,13 +27,16 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
       reorderOralQuestionOperation,
       () => questionId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
+        const staffActivityService = yield* StaffActivityService
 
         if (!(yield* oralDraftRepository.lockQuestionCategory(questionId))) {
           return yield* new UnknownOralQuestion()
         }
 
-        const question = yield* lockOralQuestion(questionId)
+        const question = yield* oralEditingService.lockOralQuestion(questionId)
         const neighbor = yield* oralDraftRepository.lockQuestion(neighborId)
 
         if (
@@ -63,7 +66,7 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
           })
 
           if (id !== questionId) {
-            yield* recordStaffActivity({
+            yield* staffActivityService.record({
               actorId: userId,
               operation: reorderOralQuestionOperation,
               resourceId: id,

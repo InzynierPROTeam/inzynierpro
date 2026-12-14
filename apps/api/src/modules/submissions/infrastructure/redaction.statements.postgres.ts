@@ -21,7 +21,7 @@ import {
   recalledQuestions,
   workRedactions,
 } from '~api/database/tables/submissions.js'
-import type { Field } from '~api/modules/submissions/application/redaction.repository.js'
+import type { SubmissionField } from '~api/modules/submissions/domain/redaction.model.js'
 
 type RedactionTarget = {
   readonly table: Statement.Fragment
@@ -32,7 +32,7 @@ type RedactionTarget = {
 
 export const redactionTarget = (
   type: WorkSource,
-  { position, field }: Pick<Field, 'position' | 'field'>,
+  { position, field }: Pick<SubmissionField, 'position' | 'field'>,
 ): Option.Option<RedactionTarget> => {
   if (type === questionReportSubmission && position === 0 && field === redactionFieldComment) {
     return Option.some({

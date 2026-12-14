@@ -8,11 +8,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import {
-  endLockedAttempt,
-  lockAttemptForEnding,
-} from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import {
@@ -20,6 +16,8 @@ import {
   isDueToExpire,
 } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+
+import { CurrentAttemptService } from './current-attempt.service.js'
 
 export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
   userId: UserId,
@@ -29,10 +27,13 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
   const mockExamRepository = yield* MockExamRepository
   const transaction = yield* Transaction
+  const currentAttemptService = yield* CurrentAttemptService
 
   const attempt = yield* transaction.run(
     Effect.gen(function* () {
-      const clock = yield* lockAttemptForEnding(userId, pathId, attemptId)
+      const attemptEndingService = yield* AttemptEndingService
+
+      const clock = yield* attemptEndingService.lockAttemptForEnding(userId, pathId, attemptId)
 
       if (Option.isNone(clock)) {
         return Option.none()
@@ -41,7 +42,7 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
       const now = yield* DateTime.now
 
       if (isDueToExpire(clock.value, now)) {
-        yield* endLockedAttempt(userId, pathId, attemptId, clock.value, now)
+        yield* attemptEndingService.endLockedAttempt(userId, pathId, attemptId, clock.value, now)
       } else if (
         clock.value.status !== abandonedAttempt &&
         clock.value.status !== finishedAttempt
@@ -55,7 +56,7 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
         })
       }
 
-      return yield* findCurrentAttempt(userId, pathId, attemptId)
+      return yield* currentAttemptService.find(userId, pathId, attemptId)
     }),
   )
 

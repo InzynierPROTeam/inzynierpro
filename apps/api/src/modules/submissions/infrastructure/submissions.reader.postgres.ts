@@ -87,7 +87,7 @@ const toRecalledQuestionSet = (
   })),
 })
 
-export const SubmissionsReaderLive = Layer.effect(
+export const layer = Layer.effect(
   SubmissionsReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

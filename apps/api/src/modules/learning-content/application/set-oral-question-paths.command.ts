@@ -5,8 +5,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
-import { changeContent } from './content-editing.service.js'
-import { changeOralQuestionPaths, lockOralQuestion } from './oral-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPaths')(
   (userId: UserId, questionId: OralQuestionId, pathIds: ReadonlyArray<QualificationPathId>) =>
@@ -16,8 +16,10 @@ export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPa
       setOralQuestionPathsOperation,
       () => questionId,
       Effect.gen(function* () {
-        yield* changeOralQuestionPaths({
-          question: yield* lockOralQuestion(questionId),
+        const oralEditingService = yield* OralEditingService
+
+        yield* oralEditingService.changeOralQuestionPaths({
+          question: yield* oralEditingService.lockOralQuestion(questionId),
           actorId: userId,
           pathIds,
         })

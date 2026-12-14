@@ -21,7 +21,7 @@ import { makeReviewStatements } from './review.statements.postgres.js'
 import { makeSessionStatements } from './session.statements.postgres.js'
 import { makeStatisticsStatements } from './statistics.statements.postgres.js'
 
-export const StudyRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   StudyRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

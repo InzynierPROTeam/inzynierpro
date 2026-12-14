@@ -81,7 +81,7 @@ const readSummary = (
   ),
 })
 
-export const MockExamReaderLive = Layer.effect(
+export const layer = Layer.effect(
   MockExamReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

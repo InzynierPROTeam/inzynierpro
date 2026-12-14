@@ -4,16 +4,13 @@ import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import {
   failStudyRead,
   failStudyWrite,
   staleSessionPreview,
 } from '~api/modules/learning/http/errors.js'
-import {
-  pathAccessDenied,
-  failPreparationRead,
-  failPreparationWrite,
-} from '~api/modules/preparation/http/errors.js'
+import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
 import { getReviewPreview } from '~api/modules/written-study/application/review-preview.query.js'
 import { getReviewSession } from '~api/modules/written-study/application/review-session.query.js'
 import { startReviewSession } from '~api/modules/written-study/application/start-review-session.command.js'
@@ -77,7 +74,7 @@ export const reviewHandlers = {
       Effect.map(toStudySessionDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,

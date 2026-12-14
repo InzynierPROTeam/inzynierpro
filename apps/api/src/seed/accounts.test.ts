@@ -5,7 +5,7 @@ import { Email } from '@inzpro/domain/common/email'
 import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 
@@ -21,7 +21,7 @@ const seeding = <A, E>(
 const seedServices = () =>
   Layer.mergeAll(
     databaseLayerFromConfig,
-    fileStorageS3LayerFromConfig,
+    LearningContent.storage,
     fixedWallClockLayer(catalogueTestTime),
   )
 

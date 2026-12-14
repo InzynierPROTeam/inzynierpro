@@ -28,7 +28,7 @@ import { makeQuestionReportStatements } from './question-report.statements.postg
 import { makeRecalledQuestionSetStatements } from './recalled-question-set.statements.postgres.js'
 import { makeSubmissionStatements } from './submissions.statements.postgres.js'
 
-export const SubmissionsRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   SubmissionsRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

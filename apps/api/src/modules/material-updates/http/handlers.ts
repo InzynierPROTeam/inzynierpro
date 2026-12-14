@@ -1,24 +1,21 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
+import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
 
 import {
   getChangedOralQuestions,
   getChangedWrittenQuestions,
 } from '../application/changed-questions.query.js'
-import { MaterialUpdateReaderLive } from '../infrastructure/material-update.reader.postgres.js'
 import { failMaterialUpdatesRead, materialUpdateNotFound } from './errors.js'
 import { toChangedOralQuestionDto, toChangedWrittenQuestionDto } from './mappers.js'
 
-export const MaterialUpdatesLive = HttpApiBuilder.group(Api, 'MaterialUpdates', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'MaterialUpdates', handlers =>
   handlers
     .handle('GetChangedWrittenQuestions', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -66,10 +63,4 @@ export const MaterialUpdatesLive = HttpApiBuilder.group(Api, 'MaterialUpdates', 
         }),
       ),
     ),
-)
-
-export const MaterialUpdatesRequestServices = Layer.mergeAll(
-  ContentAssetReaderLive,
-  MaterialUpdateReaderLive,
-  PreparationReaderLive,
 )

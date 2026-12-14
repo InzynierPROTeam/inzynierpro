@@ -4,13 +4,10 @@ import { saveWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-ac
 import { Effect } from 'effect'
 
 import type { WrittenDraftContent, WrittenDraftRef } from '../domain/written-draft.model.js'
-import {
-  changeContent,
-  requireReferenceDocuments,
-  requireStoredAssets,
-} from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
-import { lockWrittenQuestion, requireOpenWrittenDraft } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef, content: WrittenDraftContent) =>
@@ -20,12 +17,18 @@ export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
       saveWrittenDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
+        const writtenEditingService = yield* WrittenEditingService
+        const contentEditingService = yield* ContentEditingService
+
         const writtenDraftRepository = yield* WrittenDraftRepository
 
-        yield* requireOpenWrittenDraft(yield* lockWrittenQuestion(target.questionId), target)
+        yield* writtenEditingService.requireOpenWrittenDraft(
+          yield* writtenEditingService.lockWrittenQuestion(target.questionId),
+          target,
+        )
 
-        yield* requireStoredAssets(content.explanation)
-        yield* requireReferenceDocuments(content.references)
+        yield* contentEditingService.requireStoredAssets(content.explanation)
+        yield* contentEditingService.requireReferenceDocuments(content.references)
 
         const version = yield* writtenDraftRepository.saveDraft(target.revisionId, content)
 

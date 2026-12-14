@@ -4,7 +4,7 @@ import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   failQuestionNoteWrite,
   questionNotFound,

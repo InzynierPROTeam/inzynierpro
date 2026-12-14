@@ -6,9 +6,9 @@ import { initialRevision } from '@inzpro/domain/modules/learning-content/questio
 import { openOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const openOralDraft = Effect.fn('LearningContent.openOralDraft')(
   (userId: UserId, questionId: OralQuestionId) =>
@@ -18,8 +18,10 @@ export const openOralDraft = Effect.fn('LearningContent.openOralDraft')(
       openOralDraftOperation,
       () => questionId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
-        const question = yield* lockOralQuestion(questionId)
+        const question = yield* oralEditingService.lockOralQuestion(questionId)
 
         if (Option.isSome(question.draft)) {
           const { revisionId, version } = question.draft.value

@@ -48,7 +48,7 @@ const toCheck = (
   }
 }
 
-export const OralSessionQuizReaderLive = Layer.effect(
+export const layer = Layer.effect(
   OralSessionQuizReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

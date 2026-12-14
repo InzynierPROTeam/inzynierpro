@@ -8,11 +8,12 @@ import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.service.js'
+} from '~api/modules/learning-content/application/question-references.projection.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
 import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
@@ -53,11 +54,7 @@ import {
   toOralStudySessionDto,
   toOralStudySessionSummaryDto,
 } from '~api/modules/oral-study/http/mappers.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
 
 const signedOralSessionQuestionDto = withContentAssetAddresses(
@@ -89,7 +86,7 @@ export const sessionHandlers = {
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         DistrictChamberNotChosen: () => districtChamberNotChosen,
@@ -192,7 +189,7 @@ export const sessionHandlers = {
       })),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,
@@ -252,7 +249,7 @@ export const sessionHandlers = {
       ),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,

@@ -20,11 +20,12 @@ import { Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { TransactionLive } from '~api/lib/transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
 import { NotificationsWriteError } from '~api/modules/notifications/application/errors.js'
 import { NotificationsRepository } from '~api/modules/notifications/application/notifications.repository.js'
+import { ReportResolvedNotificationsService } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
 import { SubmissionNotFound } from '~api/modules/submissions/domain/errors.js'
-import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
+import * as SubmissionsRepositoryPostgres from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { createStudyFixture } from '~api/test/preparation-fixtures.js'
 import {
@@ -38,6 +39,7 @@ import { changeFixtureQuestionReportStatus } from '~api/test/submissions-fixture
 import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
 
 import { changeSubmissionStatus } from './change-submission-status.command.js'
+import { SubmissionStatusService } from './submission-status.service.js'
 
 let api: TestApi
 
@@ -324,11 +326,17 @@ describe('report resolved notifications', () => {
         Option.none(),
       ).pipe(
         Effect.provide(
-          Layer.mergeAll(
-            TransactionLive,
-            SubmissionsRepositoryLive,
-            failingNotificationsLayer,
-          ).pipe(Layer.provideMerge(databaseLayerFromConfig)),
+          SubmissionStatusService.layer.pipe(
+            Layer.provide(
+              ReportResolvedNotificationsService.layer.pipe(
+                Layer.provide(failingNotificationsLayer),
+              ),
+            ),
+            Layer.provideMerge(
+              Layer.mergeAll(Transaction.layer, SubmissionsRepositoryPostgres.layer),
+            ),
+            Layer.provideMerge(databaseLayerFromConfig),
+          ),
         ),
         Effect.scoped,
       ),

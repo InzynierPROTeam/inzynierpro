@@ -7,13 +7,11 @@ import type {
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
 } from '../domain/knowledge-check-draft.model.js'
-import { changeContent, requireStoredAssets } from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import {
-  lockKnowledgeCheck,
-  requireOpenKnowledgeCheckDraft,
-} from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const saveKnowledgeCheckDraft = Effect.fn('LearningContent.saveKnowledgeCheckDraft')(
   (userId: UserId, target: KnowledgeCheckDraftRef, content: KnowledgeCheckDraftContent) =>
@@ -23,11 +21,18 @@ export const saveKnowledgeCheckDraft = Effect.fn('LearningContent.saveKnowledgeC
       saveKnowledgeCheckDraftOperation,
       () => target.checkId,
       Effect.gen(function* () {
-        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+        const contentEditingService = yield* ContentEditingService
 
-        yield* requireOpenKnowledgeCheckDraft(yield* lockKnowledgeCheck(target), target)
-        yield* requireStoredAssets(content.explanation)
+        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+
+        yield* knowledgeCheckEditingService.requireOpenKnowledgeCheckDraft(
+          yield* knowledgeCheckEditingService.lockKnowledgeCheck(target),
+          target,
+        )
+        yield* contentEditingService.requireStoredAssets(content.explanation)
 
         const version = yield* knowledgeCheckDraftRepository.saveDraft({
           revisionId: target.revisionId,

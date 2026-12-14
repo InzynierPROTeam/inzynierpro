@@ -4,7 +4,7 @@ import { examAccessScopeValues } from '@inzpro/domain/modules/preparation/exam-a
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { notifyMaterialUpdate } from '~api/modules/notifications/application/material-update-notifications.service.js'
+import { MaterialUpdateNotificationsService } from '~api/modules/notifications/application/material-update-notifications.service.js'
 import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
 
 import {
@@ -42,10 +42,12 @@ const notifyActiveLearners = Effect.fn('MaterialUpdates.notifyActiveLearners')(f
       return Option.match(counts, {
         onNone: () => Effect.void,
         onSome: questionCounts =>
-          notifyMaterialUpdate(
-            userIds,
-            { materialUpdateId, qualificationPathId: pathId, ...questionCounts },
-            createdAt,
+          MaterialUpdateNotificationsService.use(materialUpdateNotificationsService =>
+            materialUpdateNotificationsService.notifyMaterialUpdate(
+              userIds,
+              { materialUpdateId, qualificationPathId: pathId, ...questionCounts },
+              createdAt,
+            ),
           ),
       })
     })

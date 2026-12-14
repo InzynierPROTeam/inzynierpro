@@ -17,10 +17,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import {
-  awardXp,
-  grantLearningRewards,
-} from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { noLearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
 import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
@@ -46,8 +44,7 @@ import {
   knowledgeCheckReviewRating,
 } from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import { recordStreakAnswers } from '~api/modules/streak/application/streak-activity.service.js'
+import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
 
 import { quizCheckXp } from '../domain/oral-xp.rules.js'
 
@@ -98,13 +95,16 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 ) {
   const oralSessionQuizReader = yield* OralSessionQuizReader
   const oralSessionQuizRepository = yield* OralSessionQuizRepository
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   const transaction = yield* Transaction
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+      const streakActivityService = yield* StreakActivityService
+
+      yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const found = yield* oralSessionQuizReader.check(userId, pathId, sessionId, position)
 
@@ -132,7 +132,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         const isCorrect = isCorrectSelection(check.options, optionIds)
         const answeredAt = yield* DateTime.now
 
-        awardedXp = yield* awardXp({
+        awardedXp = yield* learningRewardsService.awardXp({
           userId,
           pathId,
           examSessionId: goal.examSessionId,
@@ -154,7 +154,12 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
           studyDay: studyDayOf(answeredAt).start,
         })
         yield* applyQuizEvidence(userId, pathId, check, isCorrect, answeredAt)
-        const streak = yield* recordStreakAnswers(userId, answeredAt, DailyAnswerCount.make(1))
+
+        const streak = yield* streakActivityService.recordStreakAnswers(
+          userId,
+          answeredAt,
+          DailyAnswerCount.make(1),
+        )
 
         const updatedQuiz = yield* oralSessionQuizReader.quiz(userId, pathId, sessionId)
         const badges: Array<BadgeCode> = []
@@ -174,7 +179,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
           }
         }
 
-        rewards = yield* grantLearningRewards(
+        rewards = yield* learningRewardsService.grantLearningRewards(
           { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
           reachedStreakAchievements(streak),
           badges,

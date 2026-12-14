@@ -10,19 +10,10 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { TransactionLive } from '~api/lib/transaction.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
-import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
-import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
+import { commands, adapters, applicationServices } from '~api/layers.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 import { submitAnswer } from '~api/modules/written-study/application/submit-answer.command.js'
-import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
-import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
+import * as StudyRepositoryPostgres from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
@@ -41,22 +32,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const commandServices = Layer.mergeAll(
-  TransactionLive,
-  StudyReaderLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  ReviewSchedulerLive,
-  StreakReaderLive,
-  StreakRepositoryLive,
-  XpReaderLive,
-  XpRepositoryLive,
-  NotificationsRepositoryLive,
-)
-
-const commandLayer = Layer.merge(StudyRepositoryLive, commandServices).pipe(
-  Layer.provideMerge(databaseLayerFromConfig),
-)
+const commandLayer = commands.pipe(Layer.provideMerge(databaseLayerFromConfig))
 
 const failingReviewStateLayer = Layer.effect(
   StudyRepository,
@@ -73,9 +49,10 @@ const failingReviewStateLayer = Layer.effect(
         studyRepository.storeReviewState({ ...state, questionRevisionId: missingRevision }),
     })
   }),
-).pipe(Layer.provide(StudyRepositoryLive))
+).pipe(Layer.provide(StudyRepositoryPostgres.layer))
 
-const failingCommandLayer = Layer.merge(failingReviewStateLayer, commandServices).pipe(
+const failingCommandLayer = applicationServices.pipe(
+  Layer.provideMerge(Layer.merge(adapters, failingReviewStateLayer)),
   Layer.provideMerge(databaseLayerFromConfig),
 )
 

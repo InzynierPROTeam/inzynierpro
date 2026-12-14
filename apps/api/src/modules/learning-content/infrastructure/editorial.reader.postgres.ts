@@ -17,7 +17,7 @@ const name = (row: Pick<Body, 'oralBody' | 'questionText'>) =>
     onSome: plainText,
   })
 
-export const EditorialReaderLive = Layer.effect(
+export const layer = Layer.effect(
   EditorialReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

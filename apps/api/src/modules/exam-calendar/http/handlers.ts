@@ -5,12 +5,11 @@ import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { limitByClient, publicReadLimit } from '~api/lib/rate-limit.js'
 import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
 
 import { failExamCalendarRead } from './errors.js'
 import { toExamSessionOptionDto } from './mappers.js'
 
-export const ExamCalendarLive = HttpApiBuilder.group(Api, 'ExamCalendar', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'ExamCalendar', handlers =>
   handlers
     .handle('ListExamSessions', ({ query }) =>
       limitByClient(publicReadLimit).pipe(
@@ -38,5 +37,3 @@ export const ExamCalendarLive = HttpApiBuilder.group(Api, 'ExamCalendar', handle
       ),
     ),
 )
-
-export const ExamCalendarRequestServices = ExamCalendarReaderLive

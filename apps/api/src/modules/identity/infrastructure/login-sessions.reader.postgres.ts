@@ -5,7 +5,7 @@ import { toLoginSessionsReadError } from '../application/errors.js'
 import { LoginSessionsReader } from '../application/login-sessions.reader.js'
 import { makeLoginSessionStatements } from './login-sessions.statements.postgres.js'
 
-export const LoginSessionsReaderLive = Layer.effect(
+export const layer = Layer.effect(
   LoginSessionsReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

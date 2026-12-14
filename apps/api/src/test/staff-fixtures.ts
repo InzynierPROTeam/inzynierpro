@@ -2,7 +2,7 @@ import { noTeamAccess, type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { saveStaffAccess } from '~api/modules/staff/application/save-staff-access.service.js'
+import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 import { AccessActor } from '~api/modules/staff/domain/staff.model.js'
 
@@ -12,10 +12,12 @@ export const setFixtureStaffAccess = (userId: UserId, access: UserAccess, actorI
   runFixture(
     Effect.flatMap(Transaction, transaction =>
       transaction.run(
-        saveStaffAccess(
-          userId,
-          access,
-          actorId === undefined ? AccessActor.Seed() : AccessActor.Account({ userId: actorId }),
+        StaffAccessService.use(staffAccessService =>
+          staffAccessService.saveStaffAccess(
+            userId,
+            access,
+            actorId === undefined ? AccessActor.Seed() : AccessActor.Account({ userId: actorId }),
+          ),
         ),
       ),
     ),
@@ -29,12 +31,14 @@ export const revokeFixtureStaffAccessBefore = <A>(userId: UserId, send: () => Pr
 
       const { response } = yield* transaction.run(
         Effect.gen(function* () {
+          const staffAccessService = yield* StaffAccessService
+
           yield* staffRepository.lockStaffManagement
 
           const sent = send()
 
           yield* Effect.sleep('500 millis')
-          yield* saveStaffAccess(userId, noTeamAccess, AccessActor.Seed())
+          yield* staffAccessService.saveStaffAccess(userId, noTeamAccess, AccessActor.Seed())
 
           return { response: sent }
         }),

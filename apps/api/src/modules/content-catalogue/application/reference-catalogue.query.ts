@@ -2,15 +2,17 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, type Option } from 'effect'
-import { documentPdfAddressLifetime } from '~api/modules/learning-content/application/document-pdf.query.js'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
+import {
+  FileStorage,
+  signedReadLifetime,
+} from '~api/modules/learning-content/application/file-storage.port.js'
 import {
   documentTree,
   inDocumentOrder,
 } from '~api/modules/learning-content/domain/document-section.rules.js'
 
 import { UnknownDocumentMaterial } from '../domain/errors.js'
-import { readContent } from './catalogue-read.service.js'
+import { readContent } from './catalogue-read.query.js'
 import {
   type DocumentFilter,
   type PathFilter,
@@ -66,7 +68,7 @@ export const getDocumentPdfAddress = Effect.fn('ContentCatalogue.getDocumentPdfA
 
         const fileStorage = yield* FileStorage
 
-        return yield* fileStorage.signedGetUrl(storageKey, documentPdfAddressLifetime)
+        return yield* fileStorage.signedGetUrl(storageKey, signedReadLifetime)
       }),
     ),
 )

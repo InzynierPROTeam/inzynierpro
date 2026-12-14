@@ -1,6 +1,6 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
@@ -10,30 +10,20 @@ import {
   limitByUser,
   type RateLimitPolicy,
 } from '~api/lib/rate-limit.js'
-import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
+import { failTransaction } from '~api/lib/transaction.js'
 import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
-import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { QuestionContentRevisionReaderLive } from '~api/modules/learning-content/infrastructure/question-content-revision.reader.postgres.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
 import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+import { reportQuestion } from '~api/modules/submission-processing/application/report-question.command.js'
+import { submitAppReport } from '~api/modules/submission-processing/application/submit-app-report.command.js'
+import { submitRecalledQuestionSet } from '~api/modules/submission-processing/application/submit-recalled-question-set.command.js'
 import { dismissExamFeedback } from '~api/modules/submissions/application/dismiss-exam-feedback.command.js'
 import { getExamFeedback } from '~api/modules/submissions/application/exam-feedback.query.js'
 import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
-import { reportQuestion } from '~api/modules/submissions/application/report-question.command.js'
 import { saveExamFeedback } from '~api/modules/submissions/application/save-exam-feedback.command.js'
-import { submitAppReport } from '~api/modules/submissions/application/submit-app-report.command.js'
-import { submitRecalledQuestionSet } from '~api/modules/submissions/application/submit-recalled-question-set.command.js'
-import { SubmissionsReaderLive } from '~api/modules/submissions/infrastructure/submissions.reader.postgres.js'
-import { SubmissionsRepositoryLive } from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
-
 import {
   examFeedbackSessionNotCurrent,
   failSubmissionsRead,
@@ -42,7 +32,7 @@ import {
   questionReportCommentRequired,
   questionReportTargetNotFound,
   recalledQuestionSetContextInvalid,
-} from './errors.js'
+} from '~api/modules/submissions/http/errors.js'
 import {
   fromExamFeedbackAnswersDto,
   fromReportQuestionPayload,
@@ -52,7 +42,7 @@ import {
   toMySubmissionDto,
   toQuestionReportSubmissionDto,
   toRecalledQuestionSetSubmissionDto,
-} from './mappers.js'
+} from '~api/modules/submissions/http/mappers.js'
 
 const questionReportLimit: RateLimitPolicy = {
   name: 'question-report',
@@ -75,7 +65,7 @@ const appReportLimit: RateLimitPolicy = {
   whenStoreUnavailable: 'reject',
 }
 
-export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Submissions', handlers =>
   handlers
     .handle('ReportQuestion', ({ params, payload }) =>
       limitByUser(questionReportLimit).pipe(
@@ -177,7 +167,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           SubmissionsWriteError: failSubmissionsWrite,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           TransactionError: failTransaction,
           XpWriteError: failXpWrite,
           XpReadError: failXpRead,
@@ -208,14 +198,4 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
         }),
       ),
     ),
-)
-
-export const SubmissionsRequestServices = Layer.mergeAll(
-  ExamCalendarReaderLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  QuestionContentRevisionReaderLive,
-  SubmissionsReaderLive,
-  SubmissionsRepositoryLive,
-  TransactionLive,
 )

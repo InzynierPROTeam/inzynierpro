@@ -5,7 +5,7 @@ import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/e
 
 import { makeExamSessionStatements } from './exam-calendar.statements.postgres.js'
 
-export const ExamCalendarRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   ExamCalendarRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

@@ -21,4 +21,4 @@ export class OralSessionQuizRepository extends Context.Service<
       statistic: KnowledgeCheckStatisticAnswer,
     ) => Effect.Effect<void, StudyWriteError>
   }
->()('api/modules/study/OralSessionQuizRepository') {}
+>()('api/modules/oral-study/OralSessionQuizRepository') {}

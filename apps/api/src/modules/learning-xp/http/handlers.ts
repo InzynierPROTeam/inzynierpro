@@ -8,11 +8,10 @@ import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 
 import { accountLearningXp } from '../application/learning-xp.query.js'
 import { XpReader } from '../application/learning-xp.reader.js'
-import { XpReaderLive } from '../infrastructure/learning-xp.reader.postgres.js'
 import { failXpRead } from './errors.js'
 import { toEarnedBadgeDto, toXpHistoryEntryDto } from './mappers.js'
 
-export const LearningXpLive = HttpApiBuilder.group(Api, 'LearningXp', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'LearningXp', handlers =>
   handlers
     .handle('GetLearningXp', () =>
       limitByUser(accountReadLimit).pipe(
@@ -33,5 +32,3 @@ export const LearningXpLive = HttpApiBuilder.group(Api, 'LearningXp', handlers =
       ),
     ),
 )
-
-export const LearningXpRequestServices = XpReaderLive

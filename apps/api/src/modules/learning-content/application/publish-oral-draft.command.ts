@@ -11,9 +11,9 @@ import { Effect, Option, Schema } from 'effect'
 import { MismatchedChangeKind } from '../domain/errors.js'
 import { InvalidOralDraftContent, UnverifiedOralDraft } from '../domain/oral-draft.errors.js'
 import type { OralDraftRef } from '../domain/oral-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion, requireOpenOralDraft } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const publishOralDraft = Effect.fn('LearningContent.publishOralDraft')(
   (userId: UserId, target: OralDraftRef, changeKind: Option.Option<RevisionChangeKind>) =>
@@ -23,10 +23,12 @@ export const publishOralDraft = Effect.fn('LearningContent.publishOralDraft')(
       publishOralDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
-        const oralDraftRepository = yield* OralDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
+        const oralEditingService = yield* OralEditingService
 
-        yield* requireOpenOralDraft(question, target)
+        const oralDraftRepository = yield* OralDraftRepository
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+
+        yield* oralEditingService.requireOpenOralDraft(question, target)
 
         if (!Option.exists(question.draft, draft => draft.verified)) {
           return yield* new UnverifiedOralDraft()

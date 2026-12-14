@@ -4,9 +4,9 @@ import { discardOralDraftOperation } from '@inzpro/domain/modules/staff/staff-ac
 import { Effect } from 'effect'
 
 import type { OralDraftRef } from '../domain/oral-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion, requireOpenOralDraft } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(
   (userId: UserId, target: OralDraftRef) =>
@@ -16,10 +16,12 @@ export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(
       discardOralDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
-        const oralDraftRepository = yield* OralDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
+        const oralEditingService = yield* OralEditingService
 
-        yield* requireOpenOralDraft(question, target)
+        const oralDraftRepository = yield* OralDraftRepository
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+
+        yield* oralEditingService.requireOpenOralDraft(question, target)
 
         if (question.published) {
           yield* oralDraftRepository.discardDraft(target.revisionId)

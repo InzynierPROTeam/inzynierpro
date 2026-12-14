@@ -8,7 +8,7 @@ import type { WrittenDraftContent } from '~api/modules/learning-content/domain/w
 import { questionDraftReferences } from './question-draft-references.repository.postgres.js'
 import { makeWrittenDraftStatements } from './written-draft.statements.postgres.js'
 
-export const WrittenDraftRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   WrittenDraftRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

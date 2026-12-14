@@ -8,9 +8,9 @@ import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/s
 import { Effect } from 'effect'
 
 import { UnwithdrawableRevision } from '../domain/errors.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { LearningContentRepository } from './learning-content.repository.js'
-import { lockWrittenQuestion } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWrittenRevision')(
   (
@@ -24,8 +24,10 @@ export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWritte
       withdrawWrittenRevisionOperation,
       () => target.questionId,
       Effect.gen(function* () {
+        const writtenEditingService = yield* WrittenEditingService
+
         const learningContentRepository = yield* LearningContentRepository
-        const question = yield* lockWrittenQuestion(target.questionId)
+        const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
 
         const isLive =
           question.currentRevisionId === target.revisionId &&

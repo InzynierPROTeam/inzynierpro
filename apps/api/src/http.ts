@@ -9,7 +9,7 @@ import { layer as RateLimiterLayer, type RateLimiter } from '@inzpro/redis/rate-
 import { Effect, Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { HttpEffect, HttpRouter, HttpServerResponse } from 'effect/http'
-import { ApiLive } from '~api/api.js'
+import * as Api from '~api/api.js'
 import { EmailLocal, EmailResend, EmailTest } from '~api/lib/email.js'
 import { env, type Env } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
@@ -23,8 +23,8 @@ import { ApiErrorMiddleware } from '~api/middleware/api-error.js'
 import { RequestIdMiddleware } from '~api/middleware/request-id.js'
 import { SecureHeadersMiddleware } from '~api/middleware/secure-headers.js'
 import { AuthHttp } from '~api/modules/identity/http/handlers.js'
-import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
-import { AdminBootstrapToken } from '~api/modules/staff/http/handlers.js'
+import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.port.s3.js'
+import { AdminBootstrapToken } from '~api/modules/staff/http/bootstrap.handlers.js'
 
 export const httpServerLayer = (
   config: Env,
@@ -32,7 +32,7 @@ export const httpServerLayer = (
 ) =>
   HttpRouter.serve(
     Layer.mergeAll(
-      ApiLive,
+      Api.layer,
       AuthHttp,
       HttpRouter.cors({
         allowedOrigins: config.TRUSTED_ORIGINS,
@@ -87,7 +87,7 @@ export const httpServerLayer = (
         pgPoolLayer({ url: config.DATABASE_URL }),
         jobQueueStoreLayer().pipe(Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL }))),
         RedisLayer({ url: config.REDIS_URL }),
-        fileStorageS3Layer(config.FILE_STORAGE),
+        FileStorageS3.configured(config.FILE_STORAGE),
       ),
     ),
     Layer.provide([
@@ -105,7 +105,7 @@ const emailLayers = {
   production: EmailResend,
 }
 
-export const HttpLive = Layer.unwrap(
+export const layer = Layer.unwrap(
   Effect.map(env, config =>
     httpServerLayer(config).pipe(
       Layer.provide(

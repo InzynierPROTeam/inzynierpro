@@ -4,13 +4,10 @@ import { saveOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activ
 import { Effect } from 'effect'
 
 import type { OralDraftContent, OralDraftRef } from '../domain/oral-draft.model.js'
-import {
-  changeContent,
-  requireReferenceDocuments,
-  requireStoredAssets,
-} from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion, requireOpenOralDraft } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const saveOralDraft = Effect.fn('LearningContent.saveOralDraft')(
   (userId: UserId, target: OralDraftRef, content: OralDraftContent) =>
@@ -20,13 +17,19 @@ export const saveOralDraft = Effect.fn('LearningContent.saveOralDraft')(
       saveOralDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+        const contentEditingService = yield* ContentEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
 
-        yield* requireOpenOralDraft(yield* lockOralQuestion(target.questionId), target)
+        yield* oralEditingService.requireOpenOralDraft(
+          yield* oralEditingService.lockOralQuestion(target.questionId),
+          target,
+        )
 
-        yield* requireStoredAssets(content.body)
-        yield* requireStoredAssets(content.answer)
-        yield* requireReferenceDocuments(content.references)
+        yield* contentEditingService.requireStoredAssets(content.body)
+        yield* contentEditingService.requireStoredAssets(content.answer)
+        yield* contentEditingService.requireReferenceDocuments(content.references)
 
         const version = yield* oralDraftRepository.saveDraft(target.revisionId, content)
 

@@ -4,6 +4,7 @@ import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 
 import { requirePathAccess } from './path-access.policy.js'
 import { PreparationRepository } from './preparation.repository.js'
@@ -14,10 +15,11 @@ export const extendPath = Effect.fn('Preparation.extendPath')(function* (
 ) {
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      yield* userLockService.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
 
       if (path.accessScope !== bothExamAccess) {

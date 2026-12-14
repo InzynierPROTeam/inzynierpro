@@ -16,19 +16,10 @@ import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { TransactionLive } from '~api/lib/transaction.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import { adapters, applicationServices } from '~api/layers.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
-import { OralStudyReaderLive } from '~api/modules/oral-study/infrastructure/oral-study.reader.postgres.js'
-import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
-import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
-import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
+import * as OralStudyRepositoryPostgres from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import {
@@ -49,19 +40,6 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const commandServices = Layer.mergeAll(
-  TransactionLive,
-  OralStudyReaderLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  ReviewSchedulerLive,
-  StreakReaderLive,
-  StreakRepositoryLive,
-  XpReaderLive,
-  XpRepositoryLive,
-  NotificationsRepositoryLive,
-)
-
 const failingReviewStateLayer = Layer.effect(
   OralStudyRepository,
   Effect.gen(function* () {
@@ -74,9 +52,10 @@ const failingReviewStateLayer = Layer.effect(
         oralStudyRepository.storeReviewState({ ...state, oralRevisionId: missingRevision }),
     })
   }),
-).pipe(Layer.provide(OralStudyRepositoryLive))
+).pipe(Layer.provide(OralStudyRepositoryPostgres.layer))
 
-const failingCommandLayer = Layer.merge(failingReviewStateLayer, commandServices).pipe(
+const failingCommandLayer = applicationServices.pipe(
+  Layer.provideMerge(Layer.merge(adapters, failingReviewStateLayer)),
   Layer.provideMerge(databaseLayerFromConfig),
 )
 

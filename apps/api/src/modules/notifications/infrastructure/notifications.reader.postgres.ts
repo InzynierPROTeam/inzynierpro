@@ -29,7 +29,7 @@ const notificationFromRow = (row: typeof NotificationRow.Type): Notification => 
   }
 }
 
-export const NotificationsReaderLive = Layer.effect(
+export const layer = Layer.effect(
   NotificationsReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

@@ -10,18 +10,8 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { TransactionLive } from '~api/lib/transaction.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import { commands } from '~api/layers.js'
 import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
-import { OralStudyReaderLive } from '~api/modules/oral-study/infrastructure/oral-study.reader.postgres.js'
-import { OralStudyRepositoryLive } from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
-import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
-import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import {
@@ -42,19 +32,7 @@ const firstSeededCategory = '32000000-0000-7000-8000-000000000001'
 
 const reportedInMyChamber = 'questionScope=reported_in_my_chamber'
 
-const commandLayer = Layer.mergeAll(
-  TransactionLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  OralStudyReaderLive,
-  OralStudyRepositoryLive,
-  ReviewSchedulerLive,
-  StreakReaderLive,
-  StreakRepositoryLive,
-  XpReaderLive,
-  XpRepositoryLive,
-  NotificationsRepositoryLive,
-).pipe(Layer.provide(databaseLayerFromConfig))
+const commandLayer = commands.pipe(Layer.provide(databaseLayerFromConfig))
 
 let api: TestApi
 

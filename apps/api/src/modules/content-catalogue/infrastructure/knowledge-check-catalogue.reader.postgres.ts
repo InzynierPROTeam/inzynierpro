@@ -8,7 +8,7 @@ import { KnowledgeCheckCatalogueReader } from '../application/knowledge-check-ca
 import type { KnowledgeCheckRevision } from '../domain/knowledge-check-catalogue.model.js'
 import { makeKnowledgeCheckCatalogueStatements } from './knowledge-check-catalogue.statements.postgres.js'
 
-export const KnowledgeCheckCatalogueReaderLive = Layer.effect(
+export const layer = Layer.effect(
   KnowledgeCheckCatalogueReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

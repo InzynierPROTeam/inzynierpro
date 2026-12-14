@@ -8,14 +8,10 @@ import { Effect, Option, Schema } from 'effect'
 
 import type { KnowledgeCheckDraftRef } from '../domain/knowledge-check-draft.model.js'
 import { InvalidKnowledgeCheckContent } from '../domain/knowledge-check.errors.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import {
-  lockKnowledgeCheck,
-  requireOfferableBasis,
-  requireOpenKnowledgeCheckDraft,
-} from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const publishKnowledgeCheckDraft = Effect.fn('LearningContent.publishKnowledgeCheckDraft')(
   (userId: UserId, target: KnowledgeCheckDraftRef, oralRevisionId: OralRevisionId) =>
@@ -25,11 +21,17 @@ export const publishKnowledgeCheckDraft = Effect.fn('LearningContent.publishKnow
       publishKnowledgeCheckDraftOperation,
       () => target.checkId,
       Effect.gen(function* () {
-        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        const question = yield* lockOralQuestion(target.questionId)
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
 
-        yield* requireOpenKnowledgeCheckDraft(yield* lockKnowledgeCheck(target), target)
-        yield* requireOfferableBasis(question, oralRevisionId)
+        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
+        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+
+        yield* knowledgeCheckEditingService.requireOpenKnowledgeCheckDraft(
+          yield* knowledgeCheckEditingService.lockKnowledgeCheck(target),
+          target,
+        )
+        yield* knowledgeCheckEditingService.requireOfferableBasis(question, oralRevisionId)
 
         const content = yield* knowledgeCheckDraftRepository.publishableContent(target.revisionId)
 

@@ -8,14 +8,14 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { grantLearningRewards } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import {
   LearningAchievement,
   noLearningRewards,
 } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { StudySessionMissing } from '~api/modules/learning/domain/errors.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 
@@ -29,11 +29,13 @@ export const endSession = Effect.fn('Study.endSession')(function* (
   const studyReader = yield* StudyReader
   const studyRepository = yield* StudyRepository
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+
+      yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
       const session = yield* studyReader.session(userId, pathId, sessionId)
 
@@ -55,7 +57,7 @@ export const endSession = Effect.fn('Study.endSession')(function* (
 
       const counts = canBePerfect ? yield* studyReader.sessionResultCounts(ended.id) : null
 
-      const rewards = yield* grantLearningRewards(
+      const rewards = yield* learningRewardsService.grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: yield* DateTime.now },
         ended.answeredCount > 0
           ? [LearningAchievement.FinishedSession({ part: writtenExamAccess, kind: ended.kind })]

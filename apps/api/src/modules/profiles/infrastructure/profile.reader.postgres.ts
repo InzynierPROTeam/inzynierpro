@@ -5,7 +5,7 @@ import { toProfileReadError } from '../application/errors.js'
 import { ProfileReader } from '../application/profile.reader.js'
 import { makeProfileStatements } from './profile.statements.postgres.js'
 
-export const ProfileReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ProfileReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

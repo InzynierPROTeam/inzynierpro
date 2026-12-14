@@ -1,14 +1,12 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { limitByUser, accountReadLimit, accountWriteLimit } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
-import { EditorialReaderLive } from '~api/modules/learning-content/infrastructure/editorial.reader.postgres.js'
 import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
 import {
   failStaffRead,
@@ -16,9 +14,7 @@ import {
   failStaffWrite,
 } from '~api/modules/staff/http/errors.js'
 import { failSubmissionsWrite } from '~api/modules/submissions/http/errors.js'
-import { RedactionRepositoryLive } from '~api/modules/submissions/infrastructure/redaction.repository.postgres.js'
 
-import { IntakeLive } from '../application/intake.service.js'
 import {
   listWork,
   getWorkCounts,
@@ -32,7 +28,6 @@ import {
   searchCatalogue,
   getOriginal,
 } from '../application/list-work.query.js'
-import { PurgeQueueLive } from '../application/redaction.job.js'
 import {
   assignWork,
   prioritizeWork,
@@ -46,9 +41,6 @@ import {
   redactField,
   restoreField,
 } from '../application/work.command.js'
-import { IntakeRepositoryLive } from '../infrastructure/intake.repository.postgres.js'
-import { WorkReaderLive } from '../infrastructure/work.reader.postgres.js'
-import { WorkRepositoryLive } from '../infrastructure/work.repository.postgres.js'
 import { workConflict, failWork } from './errors.js'
 import {
   toTransition,
@@ -61,7 +53,7 @@ import {
   toWorkItemDto,
 } from './mappers.js'
 
-export const WorkItemsLive = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
   handlers
     .handle('ListWorkItems', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -365,14 +357,4 @@ export const WorkItemsLive = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         }),
       ),
     ),
-)
-
-export const WorkItemsRequestServices = Layer.mergeAll(
-  PurgeQueueLive,
-  RedactionRepositoryLive,
-  ContentAssetReaderLive,
-  EditorialReaderLive,
-  WorkRepositoryLive,
-  IntakeLive.pipe(Layer.provide([IntakeRepositoryLive, WorkRepositoryLive])),
-  WorkReaderLive,
 )

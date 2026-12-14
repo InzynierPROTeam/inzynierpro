@@ -5,10 +5,11 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import {
   withContentAssetAddresses,
   withPageContentAssetAddresses,
-} from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+} from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
 import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
 import {
@@ -36,11 +37,7 @@ import {
   toOralQuizCheckDto,
   toOralSessionQuizDto,
 } from '~api/modules/oral-study/http/mappers.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
 
 const signedOralQuizCheckDto = withContentAssetAddresses(
@@ -106,7 +103,7 @@ export const quizHandlers = {
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,
@@ -139,7 +136,7 @@ export const quizHandlers = {
       ),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,

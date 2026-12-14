@@ -5,7 +5,7 @@ import { AccountDeletionRepository } from '../application/account-deletion.repos
 import { toAccountDeletionWriteError } from '../application/errors.js'
 import { makeAccountDeletionStatements } from './account-deletion.statements.postgres.js'
 
-export const AccountDeletionRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   AccountDeletionRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

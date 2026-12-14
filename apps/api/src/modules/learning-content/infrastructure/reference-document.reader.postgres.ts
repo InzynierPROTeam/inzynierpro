@@ -63,7 +63,7 @@ const toPackageDocument = ({
   })),
 })
 
-export const ReferenceDocumentReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ReferenceDocumentReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

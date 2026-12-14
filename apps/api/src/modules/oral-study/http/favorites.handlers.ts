@@ -5,7 +5,8 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   questionNotFound,
   failStudyRead,
@@ -29,11 +30,7 @@ import {
   toOralFavoritesPreviewDto,
   toOralStudySessionDto,
 } from '~api/modules/oral-study/http/mappers.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
+import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
 
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>
@@ -141,7 +138,7 @@ export const favoritesHandlers = {
         PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         StudyWriteError: failStudyWrite,
         StaleSessionScope: () => staleSessionPreview,
         OralCategoryNotOnPath: () => oralCategoryNotFound,

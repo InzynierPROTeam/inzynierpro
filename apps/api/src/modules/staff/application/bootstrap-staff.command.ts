@@ -6,8 +6,8 @@ import { Transaction } from '~api/lib/transaction.js'
 
 import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/errors.js'
 import { AccessActor } from '../domain/staff.model.js'
-import { saveStaffAccess } from './save-staff-access.service.js'
-import { recordStaffActivity } from './staff-activity.service.js'
+import { StaffAccessService } from './save-staff-access.service.js'
+import { StaffActivityService } from './staff-activity.service.js'
 import { StaffReader } from './staff.reader.js'
 import { StaffRepository } from './staff.repository.js'
 
@@ -15,9 +15,12 @@ export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email
   const transaction = yield* Transaction
   const staffReader = yield* StaffReader
   const staffRepository = yield* StaffRepository
+  const staffActivityService = yield* StaffActivityService
 
   return yield* transaction.run(
     Effect.gen(function* () {
+      const staffAccessService = yield* StaffAccessService
+
       yield* staffRepository.lockStaffManagement
 
       if (yield* staffReader.hasAdmin) {
@@ -30,13 +33,13 @@ export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email
         return yield* new StaffAccountMissing()
       }
 
-      yield* saveStaffAccess(
+      yield* staffAccessService.saveStaffAccess(
         account.value,
         { role: adminRole, permissions: [] },
         AccessActor.Bootstrap(),
       )
 
-      yield* recordStaffActivity({
+      yield* staffActivityService.record({
         operation: bootstrapStaffOperation,
         targetId: account.value,
       })

@@ -6,7 +6,7 @@ import { toWorkError } from '../application/errors.js'
 import { WorkRepository } from '../application/work.repository.js'
 import { makeWorkStatements } from './work.statements.postgres.js'
 
-export const WorkRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   WorkRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

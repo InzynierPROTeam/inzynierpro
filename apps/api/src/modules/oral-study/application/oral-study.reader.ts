@@ -220,4 +220,4 @@ export class OralStudyReader extends Context.Service<
       oralRevisionId: OralRevisionId,
     ) => Effect.Effect<ReadonlyArray<OralSelfAssessmentStatistics>, StudyReadError>
   }
->()('api/modules/study/OralStudyReader') {}
+>()('api/modules/oral-study/OralStudyReader') {}

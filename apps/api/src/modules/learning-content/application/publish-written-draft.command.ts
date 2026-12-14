@@ -10,9 +10,9 @@ import { Effect, Option } from 'effect'
 import { MismatchedChangeKind } from '../domain/errors.js'
 import { UnverifiedWrittenDraft } from '../domain/written-draft.errors.js'
 import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
-import { lockWrittenQuestion, requireOpenWrittenDraft } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const publishWrittenDraft = Effect.fn('LearningContent.publishWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef, changeKind: Option.Option<RevisionChangeKind>) =>
@@ -22,10 +22,12 @@ export const publishWrittenDraft = Effect.fn('LearningContent.publishWrittenDraf
       publishWrittenDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
-        const writtenDraftRepository = yield* WrittenDraftRepository
-        const question = yield* lockWrittenQuestion(target.questionId)
+        const writtenEditingService = yield* WrittenEditingService
 
-        yield* requireOpenWrittenDraft(question, target)
+        const writtenDraftRepository = yield* WrittenDraftRepository
+        const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
+
+        yield* writtenEditingService.requireOpenWrittenDraft(question, target)
 
         if (!Option.exists(question.draft, draft => draft.verified)) {
           return yield* new UnverifiedWrittenDraft()

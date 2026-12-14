@@ -10,7 +10,7 @@ import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
 import { httpServerLayer } from '~api/http.js'
 import { outboxAdapter } from '~api/lib/email-outbox.js'
 import { env } from '~api/lib/env.js'
-import { fileStorageS3Layer } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.port.s3.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
 
@@ -43,7 +43,7 @@ const program = Effect.gen(function* () {
     Effect.provide(
       Layer.mergeAll(
         databaseLayerFromConfig,
-        fileStorageS3Layer(config.FILE_STORAGE),
+        FileStorageS3.configured(config.FILE_STORAGE),
         fixedWallClockLayer(catalogueTestTime),
       ),
     ),

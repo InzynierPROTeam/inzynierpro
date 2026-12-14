@@ -6,7 +6,7 @@ import { toXpReadError } from '../application/errors.js'
 import { XpReader } from '../application/learning-xp.reader.js'
 import { makeXpStatements } from './learning-xp.statements.postgres.js'
 
-export const XpReaderLive = Layer.effect(
+export const layer = Layer.effect(
   XpReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

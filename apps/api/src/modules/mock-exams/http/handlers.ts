@@ -1,28 +1,23 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import type { CursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { failTransaction } from '~api/lib/transaction.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.service.js'
+} from '~api/modules/learning-content/application/question-references.projection.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
 import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
-import { QuestionReferenceReaderLive } from '~api/modules/learning-content/infrastructure/question-reference.reader.postgres.js'
 import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { ReviewSchedulerLive } from '~api/modules/learning/application/review-scheduler.service.js'
 import { failStudyRead, failStudyWrite } from '~api/modules/learning/http/errors.js'
 import { abandonAttempt } from '~api/modules/mock-exams/application/abandon-attempt.command.js'
-import { AttemptDeadlineQueueLive } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
 import { getAttemptQuestion } from '~api/modules/mock-exams/application/attempt-question.query.js'
 import {
   expireAttemptBeforeRead,
@@ -67,22 +62,13 @@ import {
   toNullableMockExamAttemptResponse,
   toMockExamPreviewDto,
 } from '~api/modules/mock-exams/http/mappers.js'
-import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
-import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
 import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
 import {
   failPreparationRead,
   failPreparationWrite,
   pathAccessDenied,
 } from '~api/modules/preparation/http/errors.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
-import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
-import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
-import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
-import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 
 const signedAttemptReviewPage = withContentAssetAddresses(
   (page: CursorPage<WithQuestionReferences<AttemptReviewQuestion>>) =>
@@ -100,7 +86,7 @@ const attemptReviewPageDto =
       Effect.flatMap(data => signedAttemptReviewPage({ ...page, data })),
     )
 
-export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
   handlers
     .handle('FinishMockExamAttempt', ({ params }) =>
       limitByUser(accountWriteLimit).pipe(
@@ -117,7 +103,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -143,7 +129,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -170,6 +156,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           TransactionError: failTransaction,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -196,6 +183,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           TransactionError: failTransaction,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -227,7 +215,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
           InvalidCursor: () => invalidCursor,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -264,7 +252,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
           InvalidCursor: () => invalidCursor,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -291,7 +279,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -310,7 +298,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
@@ -337,7 +325,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
@@ -372,7 +360,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -399,7 +387,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamReadError: failMockExamRead,
           MockExamWriteError: failMockExamWrite,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -435,7 +423,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           MockExamWriteError: failMockExamWrite,
           MockExamAttemptPaused: () => mockExamAttemptPaused,
           TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -473,6 +461,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           AttemptQuestionConflict: attemptQuestionConflict,
           TransactionError: failTransaction,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -508,6 +497,7 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           AttemptQuestionConflict: attemptQuestionConflict,
           TransactionError: failTransaction,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           StudyReadError: failStudyRead,
           StudyWriteError: failStudyWrite,
           StreakReadError: failStreakRead,
@@ -518,23 +508,4 @@ export const MockExamsLive = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         }),
       ),
     ),
-)
-
-export const MockExamsRequestServices = Layer.mergeAll(
-  ContentAssetReaderLive,
-  QuestionReferenceReaderLive,
-  TransactionLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  MockExamReaderLive,
-  MockExamRepositoryLive,
-  AttemptDeadlineQueueLive,
-  StudyReaderLive,
-  StudyRepositoryLive,
-  ReviewSchedulerLive,
-  StreakReaderLive,
-  StreakRepositoryLive,
-  XpReaderLive,
-  XpRepositoryLive,
-  NotificationsRepositoryLive,
 )

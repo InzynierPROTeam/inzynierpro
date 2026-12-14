@@ -4,7 +4,8 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { grantLearningRewards } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import {
   LearningAchievement,
   noLearningRewards,
@@ -13,7 +14,6 @@ import { StudySessionMissing } from '~api/modules/learning/domain/errors.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 
 export const endOralSession = Effect.fn('Study.endOralSession')(function* (
   userId: UserId,
@@ -23,11 +23,13 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
   const oralStudyReader = yield* OralStudyReader
   const oralStudyRepository = yield* OralStudyRepository
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+
+      yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
@@ -41,7 +43,7 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
 
       const ended = yield* oralStudyRepository.endSession(sessionId)
 
-      const rewards = yield* grantLearningRewards(
+      const rewards = yield* learningRewardsService.grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: yield* DateTime.now },
         ended.answeredCount > 0
           ? [LearningAchievement.FinishedSession({ part: oralExamAccess, kind: ended.kind })]

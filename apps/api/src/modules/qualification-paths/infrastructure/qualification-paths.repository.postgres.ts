@@ -5,7 +5,7 @@ import { QualificationPathsRepository } from '~api/modules/qualification-paths/a
 
 import { makeQualificationPathStatements } from './qualification-paths.statements.postgres.js'
 
-export const QualificationPathsRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   QualificationPathsRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

@@ -5,11 +5,10 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 
 import { examSessionRanking, periodRanking } from '../application/ranking.query.js'
-import { RankingReaderLive } from '../infrastructure/ranking.reader.postgres.js'
 import { failRankingRead } from './errors.js'
 import { toRankingDto } from './mappers.js'
 
-export const RankingsLive = HttpApiBuilder.group(Api, 'Rankings', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Rankings', handlers =>
   handlers
     .handle('GetPeriodRanking', ({ params }) =>
       limitByUser(accountReadLimit).pipe(
@@ -28,5 +27,3 @@ export const RankingsLive = HttpApiBuilder.group(Api, 'Rankings', handlers =>
       ),
     ),
 )
-
-export const RankingsRequestServices = RankingReaderLive

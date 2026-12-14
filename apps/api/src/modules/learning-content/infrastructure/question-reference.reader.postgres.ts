@@ -29,7 +29,7 @@ const toCitedReference = (
   ),
 })
 
-export const QuestionReferenceReaderLive = Layer.effect(
+export const layer = Layer.effect(
   QuestionReferenceReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

@@ -4,7 +4,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, Effect } from 'effect'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
-import { examFeedbackLookup } from './exam-feedback.service.js'
+import { examFeedbackLookup } from './exam-feedback-lookup.query.js'
 import { SubmissionsReader } from './submissions.reader.js'
 
 export const getExamFeedback = Effect.fn('Submissions.getExamFeedback')(function* (

@@ -5,9 +5,9 @@ import { staffRole } from '@inzpro/domain/common/role'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ContentUploadReaderLive } from '~api/modules/learning-content/infrastructure/content-upload.reader.postgres.js'
-import { ContentUploadRepositoryLive } from '~api/modules/learning-content/infrastructure/content-upload.repository.postgres.js'
-import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import * as ContentUploadReaderPostgres from '~api/modules/learning-content/infrastructure/content-upload.reader.postgres.js'
+import * as ContentUploadRepositoryPostgres from '~api/modules/learning-content/infrastructure/content-upload.repository.postgres.js'
+import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { fixedWallClockLayer } from '~api/test/clock.js'
 import { contentAssetsClient, signedInAccount } from '~api/test/content-assets.js'
@@ -15,8 +15,8 @@ import { runWithFileStorage } from '~api/test/file-storage.js'
 import { pngBytes } from '~api/test/image-fixtures.js'
 
 import { stagedUploadKey } from '../domain/content-upload.rules.js'
-import { purgeStaleContentUploads } from './content-upload-purge.job.js'
-import { FileStorage } from './file-storage.service.js'
+import { FileStorage } from './file-storage.port.js'
+import { purgeStaleContentUploads } from './purge-stale-content-uploads.command.js'
 
 const uploadedAt = DateTime.makeUnsafe('2001-03-10T12:00:00.000Z')
 
@@ -38,12 +38,12 @@ const confirm = (assetId: ContentAssetId) => client.confirm(editor, assetId)
 
 const purgeAt = (now: string) =>
   Effect.runPromise(
-    purgeStaleContentUploads.pipe(
+    purgeStaleContentUploads().pipe(
       Effect.provide(
         Layer.mergeAll(
-          ContentUploadReaderLive,
-          ContentUploadRepositoryLive,
-          fileStorageS3LayerFromConfig,
+          ContentUploadReaderPostgres.layer,
+          ContentUploadRepositoryPostgres.layer,
+          LearningContent.storage,
           fixedWallClockLayer(DateTime.makeUnsafe(now)),
         ).pipe(Layer.provide(databaseLayerFromConfig)),
       ),

@@ -7,13 +7,14 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/expire-attempt.command.js'
+import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { acceptsPause } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
+import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
+
+import { CurrentAttemptService } from './current-attempt.service.js'
 
 export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
   userId: UserId,
@@ -22,14 +23,15 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
 ) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
   const mockExamRepository = yield* MockExamRepository
-  const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
+  const currentAttemptService = yield* CurrentAttemptService
+  const assignmentService = yield* AssignmentService
 
   yield* finishAttemptIfExpired(userId, pathId, attemptId)
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockAssignmentForShare(userId, pathId)
+      yield* assignmentService.lockForShare(userId, pathId)
       const clock = yield* mockExamRepository.lockAttempt(userId, pathId, attemptId)
 
       if (Option.isNone(clock)) {
@@ -47,7 +49,7 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
         yield* mockExamRepository.startPause(attemptId, now)
       }
 
-      return yield* findCurrentAttempt(userId, pathId, attemptId)
+      return yield* currentAttemptService.find(userId, pathId, attemptId)
     }),
   )
 })

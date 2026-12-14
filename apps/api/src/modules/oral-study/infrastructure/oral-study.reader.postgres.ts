@@ -10,7 +10,7 @@ import { oralReviewReader } from './review.reader.postgres.js'
 import { oralSessionReader } from './session.reader.postgres.js'
 import { oralStatisticsReader } from './statistics.reader.postgres.js'
 
-export const OralStudyReaderLive = Layer.effect(
+export const layer = Layer.effect(
   OralStudyReader,
   Effect.gen(function* () {
     const materialReader = yield* oralMaterialReader

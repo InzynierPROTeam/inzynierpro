@@ -5,10 +5,10 @@ import { Effect } from 'effect'
 
 import type { KnowledgeCheckRevisionRef } from '../domain/knowledge-check-draft.model.js'
 import { UnwithdrawableKnowledgeCheckRevision } from '../domain/knowledge-check.errors.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { lockKnowledgeCheck } from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const withdrawKnowledgeCheckRevision = Effect.fn(
   'LearningContent.withdrawKnowledgeCheckRevision',
@@ -19,9 +19,12 @@ export const withdrawKnowledgeCheckRevision = Effect.fn(
     withdrawKnowledgeCheckRevisionOperation,
     () => target.checkId,
     Effect.gen(function* () {
+      const oralEditingService = yield* OralEditingService
+      const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+
       const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-      yield* lockOralQuestion(target.questionId)
-      const check = yield* lockKnowledgeCheck(target)
+      yield* oralEditingService.lockOralQuestion(target.questionId)
+      const check = yield* knowledgeCheckEditingService.lockKnowledgeCheck(target)
 
       if (!check.published || check.withdrawn || check.currentRevisionId !== target.revisionId) {
         return yield* new UnwithdrawableKnowledgeCheckRevision()

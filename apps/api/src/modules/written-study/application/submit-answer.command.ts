@@ -22,10 +22,8 @@ import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { closesPlannedRound } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import {
-  awardXp,
-  grantLearningRewards,
-} from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import {
   LearningAchievement,
   noLearningRewards,
@@ -45,17 +43,10 @@ import {
   studyMode,
 } from '~api/modules/learning/domain/review-state.model.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import {
-  grantStreakBridges,
-  recordStreakAnswers,
-} from '~api/modules/streak/application/streak-activity.service.js'
+import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
 import { completedRoundBridgeOf } from '~api/modules/streak/domain/streak.rules.js'
-import {
-  recordDailyPlanAnswer,
-  prepareDailyPlan,
-} from '~api/modules/written-study/application/daily-plan.service.js'
-import { recordWrittenEvidence } from '~api/modules/written-study/application/review-state.service.js'
+import { WrittenDailyPlanService } from '~api/modules/written-study/application/daily-plan.service.js'
+import { WrittenReviewService } from '~api/modules/written-study/application/review-state.service.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 import {
@@ -102,11 +93,16 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
   const studyReader = yield* StudyReader
   const studyRepository = yield* StudyRepository
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+      const writtenReviewService = yield* WrittenReviewService
+      const writtenDailyPlanService = yield* WrittenDailyPlanService
+      const streakActivityService = yield* StreakActivityService
+
+      yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
 
       const found = Option.all({
@@ -171,7 +167,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         Option.isSome(reviewCard) &&
         DateTime.isLessThanOrEqualTo(reviewCard.value.dueAt, answeredAt)
 
-      const awardedXp = yield* awardXp({
+      const awardedXp = yield* learningRewardsService.awardXp({
         reason: writtenAnswerXpReason,
         userId,
         pathId,
@@ -186,7 +182,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       const achievements: Array<LearningAchievement> = []
       const badges: Array<BadgeCode> = []
 
-      yield* recordWrittenEvidence(
+      yield* writtenReviewService.recordWrittenEvidence(
         {
           userId,
           qualificationPathId: pathId,
@@ -207,7 +203,13 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       if (isRegularStudy) {
         const round = yield* syncLearningRound(userId, pathId)
         const before = yield* studyReader.learningRound(userId, pathId)
-        yield* prepareDailyPlan(userId, pathId, goal.writtenAt, before, answeredAt)
+        yield* writtenDailyPlanService.prepareDailyPlan(
+          userId,
+          pathId,
+          goal.writtenAt,
+          before,
+          answeredAt,
+        )
         yield* studyRepository.recordCoverage(
           userId,
           pathId,
@@ -217,7 +219,12 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         )
         const after = yield* studyReader.learningRound(userId, pathId)
 
-        if (yield* recordDailyPlanAnswer(userId, pathId, answeredAt, { before, after })) {
+        if (
+          yield* writtenDailyPlanService.recordDailyPlanAnswer(userId, pathId, answeredAt, {
+            before,
+            after,
+          })
+        ) {
           badges.push(firstDailyPlanBadge)
         }
 
@@ -239,7 +246,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         }
 
         if (closesPlannedRound({ before, after })) {
-          yield* grantStreakBridges(
+          yield* streakActivityService.grantStreakBridges(
             userId,
             completedRoundBridgeOf(pathId, writtenExamAccess, after.round, answeredAt),
           )
@@ -251,9 +258,13 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         yield* syncLearningRound(userId, pathId)
       }
 
-      const streak = yield* recordStreakAnswers(userId, answeredAt, DailyAnswerCount.make(1))
+      const streak = yield* streakActivityService.recordStreakAnswers(
+        userId,
+        answeredAt,
+        DailyAnswerCount.make(1),
+      )
 
-      const rewards = yield* grantLearningRewards(
+      const rewards = yield* learningRewardsService.grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
         [...achievements, ...reachedStreakAchievements(streak)],
         badges,

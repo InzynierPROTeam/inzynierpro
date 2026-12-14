@@ -3,21 +3,10 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { DateTime, Effect, Exit, Layer, Option } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { TransactionLive } from '~api/lib/transaction.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { XpRepositoryLive } from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
+import { adapters, services, workflows } from '~api/layers.js'
 import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
-import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
+import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
 import { finishAttempt } from '~api/modules/mock-exams/application/finish-attempt.command.js'
-import { MockExamReaderLive } from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
-import { MockExamRepositoryLive } from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
-import { StreakReaderLive } from '~api/modules/streak/infrastructure/streak.reader.postgres.js'
-import { StreakRepositoryLive } from '~api/modules/streak/infrastructure/streak.repository.postgres.js'
-import { StudyReaderLive } from '~api/modules/written-study/infrastructure/study.reader.postgres.js'
-import { StudyRepositoryLive } from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
 import {
@@ -257,21 +246,11 @@ it('leaves neither a result nor SRS evidence when finishing fails', async () => 
   const exit = await Effect.runPromiseExit(
     finishAttempt(learner.userId, learner.pathId, attempt.id).pipe(
       Effect.provide(
-        Layer.mergeAll(
-          TransactionLive,
-          MockExamReaderLive,
-          MockExamRepositoryLive,
-          PreparationReaderLive,
-          PreparationRepositoryLive,
-          StudyReaderLive,
-          StudyRepositoryLive,
-          StreakReaderLive,
-          StreakRepositoryLive,
-          XpReaderLive,
-          XpRepositoryLive,
-          NotificationsRepositoryLive,
-          failingScheduler,
-        ).pipe(Layer.provideMerge(databaseLayerFromConfig)),
+        workflows.pipe(
+          Layer.provideMerge(Layer.merge(services, failingScheduler)),
+          Layer.provideMerge(adapters),
+          Layer.provideMerge(databaseLayerFromConfig),
+        ),
       ),
       Effect.scoped,
     ),

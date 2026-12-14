@@ -12,11 +12,13 @@ import {
   resolvedSubmission,
   SubmissionResolution,
 } from '@inzpro/domain/modules/submissions/submission'
+import { Layer } from 'effect'
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { notifyBadgeEarned } from '~api/modules/notifications/application/badge-notifications.service.js'
-import { notifyReportResolved } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
+import { ReportResolvedNotificationsService } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
+import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import * as Notifications from '~api/modules/notifications/layers.js'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 
@@ -61,8 +63,14 @@ export const seedDemoBadgeNotifications = Effect.fn('Seed.seedDemoBadgeNotificat
     )
 
   yield* Effect.forEach(badges, badge =>
-    notifyBadgeEarned(userId, badge.badgeCode, badge.awardedAt),
-  ).pipe(Effect.provide(NotificationsRepositoryLive))
+    BadgeNotificationsService.use(badgeNotificationsService =>
+      badgeNotificationsService.notifyBadgeEarned(userId, badge.badgeCode, badge.awardedAt),
+    ),
+  ).pipe(
+    Effect.provide(
+      Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
+    ),
+  )
 })
 
 export const seedDemoReportResolvedNotifications = Effect.fn(
@@ -87,6 +95,16 @@ export const seedDemoReportResolvedNotifications = Effect.fn(
     )
 
   yield* Effect.forEach(reports, ({ createdAt, ...submission }) =>
-    notifyReportResolved(userId, submission, DateTime.add(createdAt, { days: 1 })),
-  ).pipe(Effect.provide(NotificationsRepositoryLive))
+    ReportResolvedNotificationsService.use(reportResolvedNotificationsService =>
+      reportResolvedNotificationsService.notifyReportResolved(
+        userId,
+        submission,
+        DateTime.add(createdAt, { days: 1 }),
+      ),
+    ),
+  ).pipe(
+    Effect.provide(
+      Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
+    ),
+  )
 })

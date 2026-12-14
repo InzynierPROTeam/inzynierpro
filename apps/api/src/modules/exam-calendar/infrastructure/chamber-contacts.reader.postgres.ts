@@ -14,7 +14,7 @@ type Chamber = {
   readonly shortName: string
 }
 
-export const ChamberContactsReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ChamberContactsReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

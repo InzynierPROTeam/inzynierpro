@@ -42,7 +42,7 @@ const activityActor = (
   }
 }
 
-export const TeamReaderLive = Layer.effect(
+export const layer = Layer.effect(
   TeamReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

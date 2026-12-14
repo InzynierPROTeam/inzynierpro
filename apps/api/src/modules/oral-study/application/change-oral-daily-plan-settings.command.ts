@@ -8,24 +8,26 @@ import {
   changedDailyPlanSettings,
   replanDailyPlan,
 } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { currentOralDailyPlan } from '~api/modules/oral-study/application/oral-daily-plan.service.js'
+import { OralDailyPlanService } from '~api/modules/oral-study/application/oral-daily-plan.service.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import { oralExamAt } from '~api/modules/oral-study/domain/oral-exam-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 
 export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanSettings')(
   function* (userId: UserId, pathId: QualificationPathId, change: DailyPlanSettingsChange) {
-    const preparationRepository = yield* PreparationRepository
     const oralStudyReader = yield* OralStudyReader
     const oralStudyRepository = yield* OralStudyRepository
     const transaction = yield* Transaction
+    const userLockService = yield* UserLockService
 
     return yield* transaction.run(
       Effect.gen(function* () {
-        yield* preparationRepository.lockUser(userId)
+        const oralDailyPlanService = yield* OralDailyPlanService
+
+        yield* userLockService.lockUser(userId)
         const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
         const examAt = oralExamAt(goal)
         const now = yield* DateTime.now
@@ -52,7 +54,7 @@ export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanS
           }
         }
 
-        return yield* currentOralDailyPlan(userId, pathId, examAt, now)
+        return yield* oralDailyPlanService.currentOralDailyPlan(userId, pathId, examAt, now)
       }),
     )
   },

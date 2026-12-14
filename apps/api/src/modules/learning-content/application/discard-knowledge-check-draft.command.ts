@@ -4,13 +4,10 @@ import { discardKnowledgeCheckDraftOperation } from '@inzpro/domain/modules/staf
 import { Effect } from 'effect'
 
 import type { KnowledgeCheckDraftRef } from '../domain/knowledge-check-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import {
-  lockKnowledgeCheck,
-  requireOpenKnowledgeCheckDraft,
-} from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const discardKnowledgeCheckDraft = Effect.fn('LearningContent.discardKnowledgeCheckDraft')(
   (userId: UserId, target: KnowledgeCheckDraftRef) =>
@@ -20,11 +17,14 @@ export const discardKnowledgeCheckDraft = Effect.fn('LearningContent.discardKnow
       discardKnowledgeCheckDraftOperation,
       () => target.checkId,
       Effect.gen(function* () {
-        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        yield* lockOralQuestion(target.questionId)
-        const check = yield* lockKnowledgeCheck(target)
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
 
-        yield* requireOpenKnowledgeCheckDraft(check, target)
+        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
+        yield* oralEditingService.lockOralQuestion(target.questionId)
+        const check = yield* knowledgeCheckEditingService.lockKnowledgeCheck(target)
+
+        yield* knowledgeCheckEditingService.requireOpenKnowledgeCheckDraft(check, target)
 
         if (check.published) {
           yield* knowledgeCheckDraftRepository.discardDraft(target.revisionId)

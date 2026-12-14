@@ -5,7 +5,7 @@ import { OralSessionQuizRepository } from '~api/modules/oral-study/application/o
 
 import { makeSessionQuizStatements } from './oral-session-quiz.statements.postgres.js'
 
-export const OralSessionQuizRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   OralSessionQuizRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

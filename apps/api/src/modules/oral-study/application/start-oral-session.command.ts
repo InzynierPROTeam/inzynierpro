@@ -7,6 +7,7 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { StaleSessionScope } from '~api/modules/learning/domain/errors.js'
 import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
 import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
@@ -19,7 +20,6 @@ import {
 import { oralQuestionFilter } from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
 import { oralStudySettings } from '~api/modules/oral-study/domain/oral-session-preview.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 
 export const startOralSession = Effect.fn('Study.startOralSession')(function* (
   userId: UserId,
@@ -31,11 +31,11 @@ export const startOralSession = Effect.fn('Study.startOralSession')(function* (
   const oralStudyReader = yield* OralStudyReader
   const oralStudyRepository = yield* OralStudyRepository
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      yield* userLockService.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const { reportedIn } = yield* oralQuestionFilter(questionScope, assignment.districtChamber)
       const unfinished = yield* oralStudyReader.unfinishedSession(userId, pathId, categoryId)

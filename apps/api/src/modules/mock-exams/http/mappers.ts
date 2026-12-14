@@ -10,8 +10,8 @@ import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exam
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import type { CursorPage } from '~api/lib/cursor-pagination.js'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.service.js'
+import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
+import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.projection.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,

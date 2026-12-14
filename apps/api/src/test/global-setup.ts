@@ -1,6 +1,6 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
-import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
+import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
 
 import { catalogueTestTime, fixedWallClockLayer } from './clock.js'
@@ -11,7 +11,7 @@ export default async function setup() {
       Effect.provide(
         Layer.mergeAll(
           databaseLayerFromConfig,
-          fileStorageS3LayerFromConfig,
+          LearningContent.storage,
           fixedWallClockLayer(catalogueTestTime),
         ),
       ),

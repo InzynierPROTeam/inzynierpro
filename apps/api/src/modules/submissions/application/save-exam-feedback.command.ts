@@ -9,17 +9,17 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { grantLearningRewards } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import { noLearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 import type { ExamFeedbackAnswers } from '~api/modules/submissions/domain/exam-feedback.model.js'
 import {
   examFeedbackStepAfter,
   isLastExamFeedbackStep,
 } from '~api/modules/submissions/domain/exam-feedback.rules.js'
 
-import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback.service.js'
+import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback-lookup.query.js'
 import { SubmissionsRepository } from './submissions.repository.js'
 
 export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(function* (
@@ -31,12 +31,14 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
   answers: ExamFeedbackAnswers,
 ) {
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
   const submissionsRepository = yield* SubmissionsRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+
+      yield* userLockService.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
       yield* requireCurrentExamSession(assignment, examSessionId)
 
@@ -60,7 +62,7 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
 
       const rewards =
         isLastStep && feedback.isAfterExam
-          ? yield* grantLearningRewards(
+          ? yield* learningRewardsService.grantLearningRewards(
               { userId, pathId, examSessionId, at: now },
               [],
               [examPart === writtenExamAccess ? writtenExamFeedbackBadge : oralExamFeedbackBadge],

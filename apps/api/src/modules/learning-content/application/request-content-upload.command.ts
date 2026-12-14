@@ -10,13 +10,13 @@ import { DateTime, Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
+import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import type { IssuedContentUpload } from '../domain/content-upload.model.js'
 import { stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.service.js'
+import { FileStorage } from './file-storage.port.js'
 
 export type ContentUploadRequest = {
   readonly mediaType: ImageMediaType
@@ -27,6 +27,9 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   userId: UserId,
   { mediaType, size }: ContentUploadRequest,
 ) {
+  const staffAccountService = yield* StaffAccountService
+  const staffActivityService = yield* StaffActivityService
+
   yield* requirePermission(userId, contentEditPermission)
 
   const contentUploadRepository = yield* ContentUploadRepository
@@ -37,7 +40,6 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   const createdAt = yield* DateTime.now
 
   const transaction = yield* Transaction
-  const staffRepository = yield* StaffRepository
 
   const uploadUrl = yield* fileStorage.signedPutUrl(
     { key: stagedUploadKey(assetId), mediaType, size },
@@ -46,10 +48,10 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
 
   yield* transaction.run(
     Effect.gen(function* () {
-      yield* staffRepository.lockStaffManagement
+      yield* staffAccountService.lockManagement
       yield* requirePermission(userId, contentEditPermission)
       yield* contentUploadRepository.create({ id: assetId, createdAt })
-      yield* recordStaffActivity({
+      yield* staffActivityService.record({
         actorId: userId,
         operation: requestContentUploadOperation,
         resourceId: assetId,

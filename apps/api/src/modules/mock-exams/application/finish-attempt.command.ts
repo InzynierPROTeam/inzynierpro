@@ -9,13 +9,11 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { noLearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import {
-  endLockedAttempt,
-  lockAttemptForEnding,
-} from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+
+import { CurrentAttemptService } from './current-attempt.service.js'
 
 export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
   userId: UserId,
@@ -24,10 +22,13 @@ export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
 ) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
   const transaction = yield* Transaction
+  const currentAttemptService = yield* CurrentAttemptService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const clock = yield* lockAttemptForEnding(userId, pathId, attemptId)
+      const attemptEndingService = yield* AttemptEndingService
+
+      const clock = yield* attemptEndingService.lockAttemptForEnding(userId, pathId, attemptId)
 
       if (Option.isNone(clock)) {
         return Option.none()
@@ -40,9 +41,15 @@ export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
       const rewards =
         clock.value.status === finishedAttempt
           ? noLearningRewards
-          : yield* endLockedAttempt(userId, pathId, attemptId, clock.value, yield* DateTime.now)
+          : yield* attemptEndingService.endLockedAttempt(
+              userId,
+              pathId,
+              attemptId,
+              clock.value,
+              yield* DateTime.now,
+            )
 
-      const attempt = yield* findCurrentAttempt(userId, pathId, attemptId)
+      const attempt = yield* currentAttemptService.find(userId, pathId, attemptId)
 
       return Option.map(attempt, finished => ({ attempt: finished, rewards }))
     }),

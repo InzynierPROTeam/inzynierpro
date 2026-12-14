@@ -20,8 +20,8 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.service.js'
+import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
+import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.projection.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,

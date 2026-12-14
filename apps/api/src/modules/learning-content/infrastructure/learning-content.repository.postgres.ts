@@ -13,7 +13,7 @@ type ReferenceRevision =
   | { readonly writtenRevisionId: QuestionRevisionId }
   | { readonly oralRevisionId: OralRevisionId }
 
-export const LearningContentRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   LearningContentRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

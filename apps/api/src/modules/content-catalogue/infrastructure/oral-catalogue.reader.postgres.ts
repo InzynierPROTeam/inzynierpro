@@ -9,7 +9,7 @@ import { pageLinkedWorkItems, toContentPath } from './catalogue-shared.reader.po
 import { makeCatalogueStatements } from './catalogue.statements.postgres.js'
 import { makeOralCatalogueStatements } from './oral-catalogue.statements.postgres.js'
 
-export const OralCatalogueReaderLive = Layer.effect(
+export const layer = Layer.effect(
   OralCatalogueReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

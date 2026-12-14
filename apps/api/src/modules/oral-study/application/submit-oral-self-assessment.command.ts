@@ -15,10 +15,8 @@ import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { closesPlannedRound } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import {
-  awardXp,
-  grantLearningRewards,
-} from '~api/modules/learning-xp/application/award-xp.service.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
 import {
   LearningAchievement,
   noLearningRewards,
@@ -31,11 +29,8 @@ import {
   SessionQuestionMissing,
 } from '~api/modules/learning/domain/errors.js'
 import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import {
-  recordOralDailyPlanAnswer,
-  prepareOralDailyPlan,
-} from '~api/modules/oral-study/application/oral-daily-plan.service.js'
-import { recordOralEvidence } from '~api/modules/oral-study/application/oral-review-state.service.js'
+import { OralDailyPlanService } from '~api/modules/oral-study/application/oral-daily-plan.service.js'
+import { OralReviewService } from '~api/modules/oral-study/application/oral-review-state.service.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import {
@@ -44,11 +39,7 @@ import {
 } from '~api/modules/oral-study/domain/errors.js'
 import { oralExamAt } from '~api/modules/oral-study/domain/oral-exam-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import {
-  grantStreakBridges,
-  recordStreakAnswers,
-} from '~api/modules/streak/application/streak-activity.service.js'
+import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
 import { completedRoundBridgeOf } from '~api/modules/streak/domain/streak.rules.js'
 
 import { oralSelfAssessmentXp } from '../domain/oral-xp.rules.js'
@@ -80,11 +71,16 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
   const oralStudyReader = yield* OralStudyReader
   const oralStudyRepository = yield* OralStudyRepository
   const transaction = yield* Transaction
-  const preparationRepository = yield* PreparationRepository
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const learningRewardsService = yield* LearningRewardsService
+      const oralReviewService = yield* OralReviewService
+      const oralDailyPlanService = yield* OralDailyPlanService
+      const streakActivityService = yield* StreakActivityService
+
+      yield* userLockService.lockUser(userId)
 
       const { goal, districtChamber } = yield* requirePathAccess(userId, pathId, {
         part: oralExamAccess,
@@ -129,7 +125,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
       const answeredAt = yield* DateTime.now
 
-      const earnedXp = yield* awardXp({
+      const earnedXp = yield* learningRewardsService.awardXp({
         userId,
         pathId,
         examSessionId: goal.examSessionId,
@@ -147,7 +143,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
         earnedXp,
       )
 
-      yield* recordOralEvidence({
+      yield* oralReviewService.recordOralEvidence({
         userId,
         qualificationPathId: pathId,
         goalVersion: session.goalVersion,
@@ -166,7 +162,13 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       if (session.kind === regularStudySession) {
         const round = yield* syncOralLearningRound(userId, pathId)
         const before = yield* oralStudyReader.learningRound(userId, pathId)
-        yield* prepareOralDailyPlan(userId, pathId, oralExamAt(goal), before, answeredAt)
+        yield* oralDailyPlanService.prepareOralDailyPlan(
+          userId,
+          pathId,
+          oralExamAt(goal),
+          before,
+          answeredAt,
+        )
         yield* oralStudyRepository.recordCoverage(
           userId,
           pathId,
@@ -176,12 +178,17 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
         )
         const after = yield* oralStudyReader.learningRound(userId, pathId)
 
-        if (yield* recordOralDailyPlanAnswer(userId, pathId, answeredAt, { before, after })) {
+        if (
+          yield* oralDailyPlanService.recordOralDailyPlanAnswer(userId, pathId, answeredAt, {
+            before,
+            after,
+          })
+        ) {
           badges.push(firstDailyPlanBadge)
         }
 
         if (closesPlannedRound({ before, after })) {
-          yield* grantStreakBridges(
+          yield* streakActivityService.grantStreakBridges(
             userId,
             completedRoundBridgeOf(pathId, oralExamAccess, after.round, answeredAt),
           )
@@ -193,9 +200,13 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
         yield* syncOralLearningRound(userId, pathId)
       }
 
-      const streak = yield* recordStreakAnswers(userId, answeredAt, DailyAnswerCount.make(1))
+      const streak = yield* streakActivityService.recordStreakAnswers(
+        userId,
+        answeredAt,
+        DailyAnswerCount.make(1),
+      )
 
-      const rewards = yield* grantLearningRewards(
+      const rewards = yield* learningRewardsService.grantLearningRewards(
         { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
         [...achievements, ...reachedStreakAchievements(streak)],
         badges,

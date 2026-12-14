@@ -6,7 +6,7 @@ import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
 
 import { makeStreakStatements } from './streak.statements.postgres.js'
 
-export const StreakReaderLive = Layer.effect(
+export const layer = Layer.effect(
   StreakReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

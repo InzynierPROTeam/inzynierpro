@@ -43,10 +43,10 @@ export const examFeedbackLookup = Effect.fn('Submissions.examFeedbackLookup')(fu
   })
 })
 
-export const requireCurrentExamSession = (
-  assignment: UserQualificationPath,
-  examSessionId: ExamSessionId,
-) =>
-  assignment.goal.examSessionId === examSessionId
-    ? Effect.void
-    : Effect.fail(new ExamFeedbackSessionNotCurrent())
+export const requireCurrentExamSession = Effect.fn('Submissions.requireCurrentExamSession')(
+  function* (assignment: UserQualificationPath, examSessionId: ExamSessionId) {
+    if (assignment.goal.examSessionId !== examSessionId) {
+      return yield* new ExamFeedbackSessionNotCurrent()
+    }
+  },
+)

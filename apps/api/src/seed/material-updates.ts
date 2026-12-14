@@ -9,13 +9,15 @@ import {
 import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Layer } from 'effect'
 import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlClient } from 'effect/sql'
 import type { ChangedQuestion } from '~api/modules/material-updates/domain/material-update.model.js'
 import { noticeCounts } from '~api/modules/material-updates/domain/material-update.rules.js'
-import { notifyMaterialUpdate } from '~api/modules/notifications/application/material-update-notifications.service.js'
-import { NotificationsRepositoryLive } from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import { MaterialUpdateNotificationsService } from '~api/modules/notifications/application/material-update-notifications.service.js'
+import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
+import * as Notifications from '~api/modules/notifications/layers.js'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 
@@ -72,11 +74,17 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
     yield* Option.match(noticeCounts({ written: changes, oral: [] }, writtenExamAccess), {
       onNone: () => Effect.void,
       onSome: counts =>
-        notifyMaterialUpdate(
-          [userId],
-          { materialUpdateId: materialUpdate.id, qualificationPathId: pathId, ...counts },
-          materialUpdate.changesUntil,
-        ).pipe(Effect.provide(NotificationsRepositoryLive)),
+        MaterialUpdateNotificationsService.use(materialUpdateNotificationsService =>
+          materialUpdateNotificationsService.notifyMaterialUpdate(
+            [userId],
+            { materialUpdateId: materialUpdate.id, qualificationPathId: pathId, ...counts },
+            materialUpdate.changesUntil,
+          ),
+        ).pipe(
+          Effect.provide(
+            Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
+          ),
+        ),
     })
   },
 )

@@ -7,7 +7,7 @@ import { ReferenceCatalogueReader } from '../application/reference-catalogue.rea
 import { toContentPath } from './catalogue-shared.reader.postgres.js'
 import { makeReferenceCatalogueStatements } from './reference-catalogue.statements.postgres.js'
 
-export const ReferenceCatalogueReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ReferenceCatalogueReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

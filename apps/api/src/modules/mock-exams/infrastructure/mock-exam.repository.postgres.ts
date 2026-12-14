@@ -10,7 +10,7 @@ import { makeAttemptStatements } from './attempt.statements.postgres.js'
 import { makeBlueprintStatements } from './blueprint.statements.postgres.js'
 import { makeStatisticsStatements } from './statistics.statements.postgres.js'
 
-export const MockExamRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   MockExamRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

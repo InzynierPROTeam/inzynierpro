@@ -3,7 +3,7 @@ import { AwsClient } from 'aws4fetch'
 import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
 import { fileStorageEnv } from '~api/lib/env.js'
 import { FileStorageError } from '~api/modules/learning-content/application/errors.js'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
+import { FileStorage } from '~api/modules/learning-content/application/file-storage.port.js'
 
 import { toFileStorageError } from '../application/errors.js'
 
@@ -17,7 +17,7 @@ export type FileStorageS3Config = {
   readonly secretAccessKey: Redacted.Redacted<string>
 }
 
-export const fileStorageS3Layer = (config: FileStorageS3Config) =>
+export const configured = (config: FileStorageS3Config) =>
   Layer.sync(FileStorage, () => {
     const client = new AwsClient({
       accessKeyId: config.accessKeyId,
@@ -127,6 +127,4 @@ export const fileStorageS3Layer = (config: FileStorageS3Config) =>
     })
   })
 
-export const fileStorageS3LayerFromConfig = Layer.unwrap(
-  Effect.map(fileStorageEnv, fileStorageS3Layer),
-)
+export const layer = Layer.unwrap(Effect.map(fileStorageEnv, configured))

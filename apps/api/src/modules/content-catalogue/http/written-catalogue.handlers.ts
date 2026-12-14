@@ -1,13 +1,11 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
-import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
 
 import {
   getWrittenQuestion,
@@ -17,7 +15,6 @@ import {
   listWrittenRevisions,
   listWrittenWorkItems,
 } from '../application/written-catalogue.query.js'
-import { WrittenCatalogueReaderLive } from '../infrastructure/written-catalogue.reader.postgres.js'
 import { toRevisionSummaryDto, toWorkItemDto } from './catalogue.mappers.js'
 import { catalogueQuestionNotFound, failContentCatalogueRead } from './errors.js'
 import {
@@ -27,7 +24,7 @@ import {
   toWrittenRevisionDto,
 } from './written-catalogue.mappers.js'
 
-export const WrittenCatalogueLive = HttpApiBuilder.group(Api, 'WrittenCatalogue', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'WrittenCatalogue', handlers =>
   handlers
     .handle('ListWrittenQuestions', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -105,10 +102,4 @@ export const WrittenCatalogueLive = HttpApiBuilder.group(Api, 'WrittenCatalogue'
         }),
       ),
     ),
-)
-
-export const WrittenCatalogueRequestServices = Layer.mergeAll(
-  WrittenCatalogueReaderLive,
-  ContentAssetReaderLive,
-  StaffReaderLive,
 )

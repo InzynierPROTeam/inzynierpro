@@ -6,7 +6,7 @@ import {
 } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Schema } from 'effect'
+import { Effect, Schema, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { describe, expect, test } from 'vitest'
 import { inMemoryStaff } from '~api/test/in-memory-staff.js'
@@ -14,6 +14,7 @@ import { inMemoryStaff } from '~api/test/in-memory-staff.js'
 import { LastAdmin } from '../domain/errors.js'
 import { changeTeamMemberAccess } from './change-team-member-access.command.js'
 import { removeTeamMember } from './remove-team-member.command.js'
+import { TeamMemberService } from './require-team-member.service.js'
 import { TeamReader } from './team.reader.js'
 
 const admin: UserAccess = { role: adminRole, permissions: [] }
@@ -52,7 +53,7 @@ describe('the last admin', () => {
     const failure = await Effect.runPromise(
       changeTeamMemberAccess(anna.userId, anna.userId, manager).pipe(
         Effect.flip,
-        Effect.provide(staff.layer),
+        Effect.provide(Layer.merge(staff.layer, TeamMemberService.layer)),
         Effect.provideService(TeamReader, noTeamReads),
       ),
     )

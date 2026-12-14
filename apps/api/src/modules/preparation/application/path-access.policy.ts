@@ -11,13 +11,13 @@ type PathAccess = {
   readonly includeArchived?: boolean
 }
 
-export const requirePathAccess = (
+export const checkPathAccess = (
+  preparationReader: typeof PreparationReader.Service,
   userId: UserId,
   pathId: QualificationPathId,
   { part, includeArchived = false }: PathAccess = {},
 ) =>
   Effect.gen(function* () {
-    const preparationReader = yield* PreparationReader
     const found = yield* preparationReader.path(userId, pathId)
     const assignment = Option.getOrUndefined(found)
 
@@ -31,3 +31,9 @@ export const requirePathAccess = (
 
     return assignment
   })
+
+export const requirePathAccess = (
+  userId: UserId,
+  pathId: QualificationPathId,
+  options?: PathAccess,
+) => PreparationReader.use(reader => checkPathAccess(reader, userId, pathId, options))

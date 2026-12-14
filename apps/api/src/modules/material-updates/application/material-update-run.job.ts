@@ -1,8 +1,7 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { formatWarsawIsoDate, warsawStartOfDay } from '@inzpro/utils/date'
-import { Array as Arr, Context, DateTime, Duration, Effect, Layer, Option, Schedule } from 'effect'
+import { Array as Arr, DateTime, Duration, Effect, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { makeJobQueue } from '~api/lib/job-queue.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
 
 import {
@@ -11,22 +10,7 @@ import {
   materialUpdateRunTime,
 } from '../domain/material-update.model.js'
 import { collectMaterialUpdate } from './collect-material-update.command.js'
-
-const makeMaterialUpdateRunQueue = makeJobQueue({
-  name: 'material-update-runs',
-  schema: MaterialUpdateRunJob,
-  maxAttempts: 10,
-})
-
-export class MaterialUpdateRunQueue extends Context.Service<
-  MaterialUpdateRunQueue,
-  Effect.Success<typeof makeMaterialUpdateRunQueue>
->()('api/modules/material-updates/MaterialUpdateRunQueue') {}
-
-export const MaterialUpdateRunQueueLive = Layer.effect(
-  MaterialUpdateRunQueue,
-  makeMaterialUpdateRunQueue,
-)
+import { MaterialUpdateRunQueue } from './material-update-run.queue.js'
 
 const pathBatchSize = 100
 

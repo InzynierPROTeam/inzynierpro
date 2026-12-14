@@ -3,8 +3,9 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { CalendarLockService } from '~api/modules/exam-calendar/application/calendar-lock.service.js'
 import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { DistrictChamberUnavailable } from '~api/modules/preparation/domain/errors.js'
 
 import { requirePathAccess } from './path-access.policy.js'
@@ -18,11 +19,12 @@ export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(fu
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
   const examCalendarReader = yield* ExamCalendarReader
-  const examCalendarRepository = yield* ExamCalendarRepository
+  const calendarLockService = yield* CalendarLockService
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      yield* userLockService.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
       const result = { qualificationPathId: pathId, existing: true, archived: false }
 
@@ -36,7 +38,7 @@ export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(fu
       }
 
       if (Option.isSome(districtChamberId)) {
-        yield* examCalendarRepository.lockDistrictChamber(districtChamberId.value)
+        yield* calendarLockService.lockDistrictChamber(districtChamberId.value)
 
         if (
           !(yield* examCalendarReader.isDistrictChamberEligible(pathId, districtChamberId.value))

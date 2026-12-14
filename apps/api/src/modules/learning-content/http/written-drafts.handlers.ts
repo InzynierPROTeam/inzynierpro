@@ -1,9 +1,9 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
+import { failTransaction } from '~api/lib/transaction.js'
 import { createWrittenQuestion } from '~api/modules/learning-content/application/create-written-question.command.js'
 import { discardWrittenDraft } from '~api/modules/learning-content/application/discard-written-draft.command.js'
 import { openWrittenDraft } from '~api/modules/learning-content/application/open-written-draft.command.js'
@@ -12,17 +12,11 @@ import { saveWrittenDraft } from '~api/modules/learning-content/application/save
 import { setWrittenQuestionPaths } from '~api/modules/learning-content/application/set-written-question-paths.command.js'
 import { verifyWrittenDraft } from '~api/modules/learning-content/application/verify-written-draft.command.js'
 import { withdrawWrittenRevision } from '~api/modules/learning-content/application/withdraw-written-revision.command.js'
-import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
-import { LearningContentRepositoryLive } from '~api/modules/learning-content/infrastructure/learning-content.repository.postgres.js'
-import { ReferenceDocumentReaderLive } from '~api/modules/learning-content/infrastructure/reference-document.reader.postgres.js'
-import { WrittenDraftRepositoryLive } from '~api/modules/learning-content/infrastructure/written-draft.repository.postgres.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
 } from '~api/modules/staff/http/errors.js'
-import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
-import { StaffRepositoryLive } from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
 
 import {
   changeKindMismatch,
@@ -43,7 +37,7 @@ import {
 } from './written-drafts.errors.js'
 import { toDraftContent } from './written-drafts.mappers.js'
 
-export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
   handlers
     .handle('CreateWrittenQuestion', ({ payload }) =>
       limitByUser(accountWriteLimit).pipe(
@@ -197,14 +191,4 @@ export const WrittenDraftsLive = HttpApiBuilder.group(Api, 'WrittenDrafts', hand
         }),
       ),
     ),
-)
-
-export const WrittenDraftsRequestServices = Layer.mergeAll(
-  ContentAssetReaderLive,
-  LearningContentRepositoryLive,
-  ReferenceDocumentReaderLive,
-  WrittenDraftRepositoryLive,
-  StaffReaderLive,
-  StaffRepositoryLive,
-  TransactionLive,
 )

@@ -8,10 +8,10 @@ import {
   changedDailyPlanSettings,
   replanDailyPlan,
 } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import { currentDailyPlan } from '~api/modules/written-study/application/daily-plan.service.js'
+import { WrittenDailyPlanService } from '~api/modules/written-study/application/daily-plan.service.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 
@@ -20,14 +20,16 @@ export const changeDailyPlanSettings = Effect.fn('Study.changeDailyPlanSettings'
   pathId: QualificationPathId,
   change: DailyPlanSettingsChange,
 ) {
-  const preparationRepository = yield* PreparationRepository
   const studyReader = yield* StudyReader
   const studyRepository = yield* StudyRepository
   const transaction = yield* Transaction
+  const userLockService = yield* UserLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* preparationRepository.lockUser(userId)
+      const writtenDailyPlanService = yield* WrittenDailyPlanService
+
+      yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
       const examAt = goal.writtenAt
       const now = yield* DateTime.now
@@ -54,7 +56,7 @@ export const changeDailyPlanSettings = Effect.fn('Study.changeDailyPlanSettings'
         }
       }
 
-      return yield* currentDailyPlan(userId, pathId, examAt, now)
+      return yield* writtenDailyPlanService.currentDailyPlan(userId, pathId, examAt, now)
     }),
   )
 })

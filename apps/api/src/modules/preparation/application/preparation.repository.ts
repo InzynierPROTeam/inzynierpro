@@ -14,7 +14,6 @@ import type { PreparationWriteError } from './errors.js'
 export class PreparationRepository extends Context.Service<
   PreparationRepository,
   {
-    readonly lockUser: (userId: UserId) => Effect.Effect<void, PreparationWriteError>
     readonly lockAssignmentForUpdate: (
       userId: UserId,
       pathId: QualificationPathId,

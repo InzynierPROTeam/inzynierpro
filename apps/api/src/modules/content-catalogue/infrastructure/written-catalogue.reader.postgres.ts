@@ -8,7 +8,7 @@ import { pageLinkedWorkItems, toContentPath } from './catalogue-shared.reader.po
 import { makeCatalogueStatements } from './catalogue.statements.postgres.js'
 import { makeWrittenCatalogueStatements } from './written-catalogue.statements.postgres.js'
 
-export const WrittenCatalogueReaderLive = Layer.effect(
+export const layer = Layer.effect(
   WrittenCatalogueReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

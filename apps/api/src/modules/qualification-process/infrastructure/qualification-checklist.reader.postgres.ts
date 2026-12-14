@@ -25,7 +25,7 @@ const archivedChecklistFromRow = (
   },
 })
 
-export const QualificationChecklistReaderLive = Layer.effect(
+export const layer = Layer.effect(
   QualificationChecklistReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

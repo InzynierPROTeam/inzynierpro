@@ -6,7 +6,7 @@ import { toMaterialUpdatesReadError } from '../application/errors.js'
 import { MaterialUpdateReader } from '../application/material-update.reader.js'
 import { makeMaterialUpdateStatements } from './material-update.statements.postgres.js'
 
-export const MaterialUpdateReaderLive = Layer.effect(
+export const layer = Layer.effect(
   MaterialUpdateReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

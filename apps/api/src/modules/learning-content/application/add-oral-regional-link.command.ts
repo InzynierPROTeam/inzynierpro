@@ -5,9 +5,9 @@ import { DateTime, Effect, Option } from 'effect'
 
 import { InvalidOralStructure } from '../domain/oral-draft.errors.js'
 import type { NewOralRegionalLink } from '../domain/oral-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const addOralRegionalLink = Effect.fn('LearningContent.addOralRegionalLink')(
   (userId: UserId, link: NewOralRegionalLink) =>
@@ -17,8 +17,10 @@ export const addOralRegionalLink = Effect.fn('LearningContent.addOralRegionalLin
       addOralRegionalLinkOperation,
       () => link.questionId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
-        yield* lockOralQuestion(link.questionId)
+        yield* oralEditingService.lockOralQuestion(link.questionId)
         const context = yield* oralDraftRepository.regionalLinkContext(link)
 
         if (Option.isNone(context) || !context.value.validSource || context.value.alreadyLinked) {

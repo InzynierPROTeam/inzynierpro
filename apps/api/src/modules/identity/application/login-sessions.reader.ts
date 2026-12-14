@@ -13,4 +13,4 @@ export class LoginSessionsReader extends Context.Service<
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<LoginSession>, LoginSessionsReadError | InvalidCursor>
   }
->()('LoginSessionsReader') {}
+>()('api/modules/identity/LoginSessionsReader') {}

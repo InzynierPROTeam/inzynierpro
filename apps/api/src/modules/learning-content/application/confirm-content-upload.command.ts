@@ -12,8 +12,8 @@ import { confirmContentUploadOperation } from '@inzpro/domain/modules/staff/staf
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
+import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import {
   contentAssetKey,
@@ -22,11 +22,10 @@ import {
   stagedUploadKey,
 } from '../domain/content-upload.rules.js'
 import { ContentUploadMissing, ContentUploadRejected } from '../domain/errors.js'
-import { contentAssetAddressLifetime } from './content-asset-addresses.service.js'
 import { ContentAssetReader } from './content-asset.reader.js'
 import { ContentUploadReader } from './content-upload.reader.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.service.js'
+import { FileStorage, signedReadLifetime } from './file-storage.port.js'
 import { LearningContentRepository } from './learning-content.repository.js'
 
 const readStagedImage = Effect.fn('LearningContent.readStagedImage')(function* (
@@ -64,12 +63,13 @@ const recordStagedImage = Effect.fn('LearningContent.recordStagedImage')(functio
   const learningContentRepository = yield* LearningContentRepository
   const fileStorage = yield* FileStorage
   const transaction = yield* Transaction
-  const staffRepository = yield* StaffRepository
+  const staffAccountService = yield* StaffAccountService
+  const staffActivityService = yield* StaffActivityService
 
   const recordConfirmation = Effect.gen(function* () {
-    yield* staffRepository.lockStaffManagement
+    yield* staffAccountService.lockManagement
     yield* requirePermission(userId, contentEditPermission)
-    yield* recordStaffActivity({
+    yield* staffActivityService.record({
       actorId: userId,
       operation: confirmContentUploadOperation,
       resourceId: assetId,
@@ -120,7 +120,7 @@ export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpl
 
   const fileStorage = yield* FileStorage
 
-  const url = yield* fileStorage.signedGetUrl(contentAssetKey(assetId), contentAssetAddressLifetime)
+  const url = yield* fileStorage.signedGetUrl(contentAssetKey(assetId), signedReadLifetime)
   const asset = yield* recordStagedImage(userId, assetId)
 
   return { ...asset, url }

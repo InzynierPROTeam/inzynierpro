@@ -5,7 +5,7 @@ import { StreakRepository } from '~api/modules/streak/application/streak.reposit
 
 import { makeStreakStatements } from './streak.statements.postgres.js'
 
-export const StreakRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   StreakRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

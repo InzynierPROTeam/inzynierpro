@@ -7,7 +7,7 @@ import { KnowledgeCheckDraftRepository } from '../application/knowledge-check-dr
 import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check-draft.model.js'
 import { makeKnowledgeCheckDraftStatements } from './knowledge-check-draft.statements.postgres.js'
 
-export const KnowledgeCheckDraftRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   KnowledgeCheckDraftRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

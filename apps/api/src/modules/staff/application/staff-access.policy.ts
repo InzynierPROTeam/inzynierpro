@@ -32,10 +32,14 @@ export const requireContentAccess = Effect.fn('Staff.requireContentAccess')(func
   }
 })
 
-export const requireAdmin = Effect.fn('Staff.requireAdmin')(function* (userId: UserId) {
-  const staffReader = yield* StaffReader
-
+export const checkAdmin = Effect.fn('Staff.checkAdmin')(function* (
+  staffReader: typeof StaffReader.Service,
+  userId: UserId,
+) {
   if (!isAdmin(yield* staffReader.accessOf(userId))) {
     return yield* new AdminRoleMissing()
   }
 })
+
+export const requireAdmin = (userId: UserId) =>
+  StaffReader.use(reader => checkAdmin(reader, userId))

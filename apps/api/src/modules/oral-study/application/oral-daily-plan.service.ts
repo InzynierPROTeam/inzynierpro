@@ -1,6 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { type DateTime, Effect, Option } from 'effect'
+import { Context, Layer, type DateTime, Effect, Option } from 'effect'
+import type { DailyPlanRecord, DailyPlan } from '~api/modules/daily-plan/domain/daily-plan.model.js'
 import {
   closesPlannedRound,
   dailyPlanOf,
@@ -10,68 +11,117 @@ import {
 } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
 import type { LearningRoundProgress } from '~api/modules/learning/domain/learning-round.model.js'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 
-export const prepareOralDailyPlan = Effect.fn('Study.prepareOralDailyPlan')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  examAt: DateTime.Utc,
-  progress: LearningRoundProgress,
-  now: DateTime.Utc,
-) {
-  const oralStudyReader = yield* OralStudyReader
-  const oralStudyRepository = yield* OralStudyRepository
-  const studyDay = studyDayOf(now).start
-  const frozen = yield* oralStudyReader.dailyPlan(userId, pathId, studyDay)
-  const settings = yield* oralStudyReader.dailyPlanSettings(userId, pathId)
-  const draft = draftDailyPlan({ now, examAt, progress, settings })
+import type { StudyWriteError, StudyReadError } from './errors.js'
+import { OralStudyReader } from './oral-study.reader.js'
+import { OralStudyRepository } from './oral-study.repository.js'
 
-  if (Option.isSome(frozen) || Option.isNone(draft)) {
-    return frozen
+export class OralDailyPlanService extends Context.Service<
+  OralDailyPlanService,
+  {
+    readonly prepareOralDailyPlan: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      examAt: DateTime.Utc,
+      progress: LearningRoundProgress,
+      now: DateTime.Utc,
+    ) => Effect.Effect<Option.Option<DailyPlanRecord>, StudyWriteError | StudyReadError>
+    readonly recordOralDailyPlanAnswer: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      now: DateTime.Utc,
+      coverage: RoundCoverage,
+    ) => Effect.Effect<boolean, StudyWriteError>
+    readonly currentOralDailyPlan: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      examAt: DateTime.Utc,
+      now: DateTime.Utc,
+    ) => Effect.Effect<DailyPlan, StudyWriteError | StudyReadError>
   }
+>()('api/modules/oral-study/OralDailyPlanService') {
+  static readonly layer = Layer.effect(
+    OralDailyPlanService,
+    Effect.gen(function* () {
+      const oralStudyReader = yield* OralStudyReader
+      const oralStudyRepository = yield* OralStudyRepository
 
-  yield* oralStudyRepository.createDailyPlan(userId, pathId, draft.value)
+      const prepareOralDailyPlan = Effect.fn('OralDailyPlanService.prepareOralDailyPlan')(
+        function* (
+          userId: UserId,
+          pathId: QualificationPathId,
+          examAt: DateTime.Utc,
+          progress: LearningRoundProgress,
+          now: DateTime.Utc,
+        ) {
+          const studyDay = studyDayOf(now).start
+          const frozen = yield* oralStudyReader.dailyPlan(userId, pathId, studyDay)
+          const settings = yield* oralStudyReader.dailyPlanSettings(userId, pathId)
+          const draft = draftDailyPlan({ now, examAt, progress, settings })
 
-  return yield* oralStudyReader.dailyPlan(userId, pathId, studyDay)
-})
+          if (Option.isSome(frozen) || Option.isNone(draft)) {
+            return frozen
+          }
 
-export const recordOralDailyPlanAnswer = Effect.fn('Study.recordOralDailyPlanAnswer')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  now: DateTime.Utc,
-  coverage: RoundCoverage,
-) {
-  const oralStudyRepository = yield* OralStudyRepository
-  const studyDay = studyDayOf(now).start
+          yield* oralStudyRepository.createDailyPlan(userId, pathId, draft.value)
 
-  const reachedTarget =
-    isCountedPlanAnswer(coverage) &&
-    (yield* oralStudyRepository.countDailyPlanAnswer(userId, pathId, studyDay))
+          return yield* oralStudyReader.dailyPlan(userId, pathId, studyDay)
+        },
+      )
 
-  const finishedRound =
-    closesPlannedRound(coverage) &&
-    (yield* oralStudyRepository.completeDailyPlanRound(userId, pathId, studyDay))
+      const recordOralDailyPlanAnswer = Effect.fn('OralDailyPlanService.recordOralDailyPlanAnswer')(
+        function* (
+          userId: UserId,
+          pathId: QualificationPathId,
+          now: DateTime.Utc,
+          coverage: RoundCoverage,
+        ) {
+          const studyDay = studyDayOf(now).start
 
-  return reachedTarget || finishedRound
-})
+          const reachedTarget =
+            isCountedPlanAnswer(coverage) &&
+            (yield* oralStudyRepository.countDailyPlanAnswer(userId, pathId, studyDay))
 
-export const currentOralDailyPlan = Effect.fn('Study.currentOralDailyPlan')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  examAt: DateTime.Utc,
-  now: DateTime.Utc,
-) {
-  const oralStudyReader = yield* OralStudyReader
-  const progress = yield* oralStudyReader.learningRound(userId, pathId)
-  const record = yield* prepareOralDailyPlan(userId, pathId, examAt, progress, now)
-  const settings = yield* oralStudyReader.dailyPlanSettings(userId, pathId)
+          const finishedRound =
+            closesPlannedRound(coverage) &&
+            (yield* oralStudyRepository.completeDailyPlanRound(userId, pathId, studyDay))
 
-  const paceStart = yield* Effect.transposeOption(
-    Option.map(record, ({ round, settingsVersion }) =>
-      oralStudyReader.firstDailyPlanOfPace(userId, pathId, round, settingsVersion),
-    ),
+          return reachedTarget || finishedRound
+        },
+      )
+
+      const currentOralDailyPlan = Effect.fn('OralDailyPlanService.currentOralDailyPlan')(
+        function* (
+          userId: UserId,
+          pathId: QualificationPathId,
+          examAt: DateTime.Utc,
+          now: DateTime.Utc,
+        ) {
+          const progress = yield* oralStudyReader.learningRound(userId, pathId)
+          const record = yield* prepareOralDailyPlan(userId, pathId, examAt, progress, now)
+          const settings = yield* oralStudyReader.dailyPlanSettings(userId, pathId)
+
+          const paceStart = yield* Effect.transposeOption(
+            Option.map(record, ({ round, settingsVersion }) =>
+              oralStudyReader.firstDailyPlanOfPace(userId, pathId, round, settingsVersion),
+            ),
+          )
+
+          return dailyPlanOf({
+            now,
+            examAt,
+            record,
+            paceStart: Option.flatten(paceStart),
+            settings,
+          })
+        },
+      )
+
+      return OralDailyPlanService.of({
+        prepareOralDailyPlan,
+        recordOralDailyPlanAnswer,
+        currentOralDailyPlan,
+      })
+    }),
   )
-
-  return dailyPlanOf({ now, examAt, record, paceStart: Option.flatten(paceStart), settings })
-})
+}

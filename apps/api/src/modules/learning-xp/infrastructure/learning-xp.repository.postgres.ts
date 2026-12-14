@@ -5,7 +5,7 @@ import { toXpWriteError } from '../application/errors.js'
 import { XpRepository } from '../application/learning-xp.repository.js'
 import { makeXpStatements } from './learning-xp.statements.postgres.js'
 
-export const XpRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   XpRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

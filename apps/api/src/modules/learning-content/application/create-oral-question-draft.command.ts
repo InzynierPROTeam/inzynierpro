@@ -7,17 +7,14 @@ import {
   setOralQuestionPathsOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
+import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import { UnknownOralCategory } from '../domain/oral-draft.errors.js'
 import type { NewOralQuestionDraft } from '../domain/oral-draft.model.js'
-import {
-  changeContent,
-  requireReferenceDocuments,
-  requireStoredAssets,
-} from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { changeOralQuestionPaths } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const createOralQuestionDraft = Effect.fn('LearningContent.createOralQuestionDraft')(
   (userId: UserId, { categoryId, pathIds, ...content }: NewOralQuestionDraft) =>
@@ -27,15 +24,19 @@ export const createOralQuestionDraft = Effect.fn('LearningContent.createOralQues
       createOralQuestionOperation,
       draft => draft.questionId,
       Effect.gen(function* () {
+        const contentEditingService = yield* ContentEditingService
+        const oralEditingService = yield* OralEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
+        const staffActivityService = yield* StaffActivityService
 
         if (!(yield* oralDraftRepository.lockCategory(categoryId))) {
           return yield* new UnknownOralCategory()
         }
 
-        yield* requireStoredAssets(content.body)
-        yield* requireStoredAssets(content.answer)
-        yield* requireReferenceDocuments(content.references)
+        yield* contentEditingService.requireStoredAssets(content.body)
+        yield* contentEditingService.requireStoredAssets(content.answer)
+        yield* contentEditingService.requireReferenceDocuments(content.references)
 
         const draft = yield* oralDraftRepository.createQuestion({
           categoryId,
@@ -45,14 +46,14 @@ export const createOralQuestionDraft = Effect.fn('LearningContent.createOralQues
           changeKind: initialRevision,
         })
 
-        const pathsChanged = yield* changeOralQuestionPaths({
+        const pathsChanged = yield* oralEditingService.changeOralQuestionPaths({
           question: { id: draft.questionId, categoryId },
           actorId: userId,
           pathIds: pathIds ?? (yield* oralDraftRepository.pathIdsWithCategory(categoryId)),
         })
 
         if (pathsChanged) {
-          yield* recordStaffActivity({
+          yield* staffActivityService.record({
             actorId: userId,
             operation: setOralQuestionPathsOperation,
             resourceId: draft.questionId,

@@ -5,7 +5,7 @@ import { toLearningContentReadError } from '~api/modules/learning-content/applic
 
 import { makeContentAssetStatements } from './content-asset.statements.postgres.js'
 
-export const ContentAssetReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ContentAssetReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

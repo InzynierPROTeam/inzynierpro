@@ -5,7 +5,7 @@ import { QualificationChecklistRepository } from '~api/modules/qualification-pro
 
 import { makeQualificationChecklistStatements } from './qualification-checklist.statements.postgres.js'
 
-export const QualificationChecklistRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   QualificationChecklistRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

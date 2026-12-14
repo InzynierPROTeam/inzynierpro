@@ -6,10 +6,11 @@ import { createKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staf
 import { Effect } from 'effect'
 
 import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check-draft.model.js'
-import { changeContent, requireStoredAssets } from './content-editing.service.js'
+import { ContentEditingService } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { requireOfferableBasis } from './knowledge-check-editing.service.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const createKnowledgeCheckDraft = Effect.fn('LearningContent.createKnowledgeCheckDraft')(
   (userId: UserId, questionId: OralQuestionId, content: KnowledgeCheckDraftContent) =>
@@ -19,11 +20,18 @@ export const createKnowledgeCheckDraft = Effect.fn('LearningContent.createKnowle
       createKnowledgeCheckOperation,
       draft => draft.checkId,
       Effect.gen(function* () {
-        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-        const question = yield* lockOralQuestion(questionId)
+        const oralEditingService = yield* OralEditingService
+        const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+        const contentEditingService = yield* ContentEditingService
 
-        yield* requireOfferableBasis(question, question.currentRevisionId)
-        yield* requireStoredAssets(content.explanation)
+        const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
+        const question = yield* oralEditingService.lockOralQuestion(questionId)
+
+        yield* knowledgeCheckEditingService.requireOfferableBasis(
+          question,
+          question.currentRevisionId,
+        )
+        yield* contentEditingService.requireStoredAssets(content.explanation)
 
         return yield* knowledgeCheckDraftRepository.createCheck({
           questionId,

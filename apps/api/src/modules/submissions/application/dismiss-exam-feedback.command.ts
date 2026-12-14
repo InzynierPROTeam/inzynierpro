@@ -5,7 +5,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
-import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback.service.js'
+import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback-lookup.query.js'
 import { SubmissionsRepository } from './submissions.repository.js'
 
 export const dismissExamFeedback = Effect.fn('Submissions.dismissExamFeedback')(function* (

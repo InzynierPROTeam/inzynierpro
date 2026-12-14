@@ -3,7 +3,7 @@ import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { makeJobQueue } from '~api/lib/job-queue.js'
 import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
-import { BackgroundJobsReaderLive } from '~api/modules/background-jobs/infrastructure/background-jobs.reader.postgres.js'
+import * as BackgroundJobsReaderPostgres from '~api/modules/background-jobs/infrastructure/background-jobs.reader.postgres.js'
 import {
   ControlledFailure,
   Greeting,
@@ -11,7 +11,7 @@ import {
   uniqueQueue,
 } from '~api/test/job-queue.js'
 
-const testLayer = BackgroundJobsReaderLive.pipe(Layer.provideMerge(makeTestStoreLayer()))
+const testLayer = BackgroundJobsReaderPostgres.layer.pipe(Layer.provideMerge(makeTestStoreLayer()))
 
 const run = <A, E>(effect: Effect.Effect<A, E, Layer.Success<typeof testLayer> | Scope.Scope>) =>
   Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(testLayer)))

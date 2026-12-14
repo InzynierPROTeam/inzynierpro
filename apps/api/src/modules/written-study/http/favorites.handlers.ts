@@ -5,17 +5,14 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import {
   failStudyRead,
   failStudyWrite,
   questionNotFound,
   staleSessionPreview,
 } from '~api/modules/learning/http/errors.js'
-import {
-  pathAccessDenied,
-  failPreparationRead,
-  failPreparationWrite,
-} from '~api/modules/preparation/http/errors.js'
+import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
 import { getFavoriteQuestions } from '~api/modules/written-study/application/favorite-questions.query.js'
 import { getFavoritesPreview } from '~api/modules/written-study/application/favorites-preview.query.js'
 import { getFavoritesSession } from '~api/modules/written-study/application/favorites-session.query.js'
@@ -132,7 +129,7 @@ export const favoritesHandlers = {
       Effect.map(toStudySessionDto),
       Effect.catchTags({
         PreparationReadError: failPreparationRead,
-        PreparationWriteError: failPreparationWrite,
+        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
         StudyReadError: failStudyRead,
         StudyWriteError: failStudyWrite,

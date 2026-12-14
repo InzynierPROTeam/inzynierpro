@@ -221,4 +221,4 @@ export class StudyReader extends Context.Service<
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<SessionQuestionResult>, StudyReadError | InvalidCursor>
   }
->()('api/modules/study/StudyReader') {}
+>()('api/modules/written-study/StudyReader') {}

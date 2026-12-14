@@ -1,20 +1,18 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { Effect, Option, Layer } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
+import { failTransaction } from '~api/lib/transaction.js'
 import {
   failExamCalendarRead,
   failExamCalendarWrite,
 } from '~api/modules/exam-calendar/http/errors.js'
 import { toChamberContactsDto } from '~api/modules/exam-calendar/http/mappers.js'
 import { toExamSessionOptionDto } from '~api/modules/exam-calendar/http/mappers.js'
-import { ChamberContactsReaderLive } from '~api/modules/exam-calendar/infrastructure/chamber-contacts.reader.postgres.js'
-import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
-import { ExamCalendarRepositoryLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.repository.postgres.js'
+import { failUserLock } from '~api/modules/identity/http/errors.js'
 import { archivePath } from '~api/modules/preparation/application/archive-path.command.js'
 import { changeGoal } from '~api/modules/preparation/application/change-goal.command.js'
 import { completeOnboarding } from '~api/modules/preparation/application/complete-onboarding.command.js'
@@ -25,14 +23,10 @@ import { getMyChamber } from '~api/modules/preparation/application/my-chamber.qu
 import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
 import { restorePath } from '~api/modules/preparation/application/restore-path.command.js'
 import { setDistrictChamber } from '~api/modules/preparation/application/set-district-chamber.command.js'
-import { PreparationReaderLive } from '~api/modules/preparation/infrastructure/preparation.reader.postgres.js'
-import { PreparationRepositoryLive } from '~api/modules/preparation/infrastructure/preparation.repository.postgres.js'
 import {
   failQualificationPathsRead,
   failQualificationPathsWrite,
 } from '~api/modules/qualification-paths/http/errors.js'
-import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
-import { QualificationPathsRepositoryLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.repository.postgres.js'
 
 import {
   districtChamberUnavailable,
@@ -50,7 +44,7 @@ import {
   toUserQualificationPathDto,
 } from './mappers.js'
 
-export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
   handlers
     .handle('GetMyChamber', ({ params }) =>
       limitByUser(accountReadLimit).pipe(
@@ -108,6 +102,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           QualificationPathsReadError: failQualificationPathsRead,
           QualificationPathsWriteError: failQualificationPathsWrite,
           ExamCalendarReadError: failExamCalendarRead,
@@ -126,6 +121,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
           TransactionError: failTransaction,
         }),
@@ -139,6 +135,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
           TransactionError: failTransaction,
         }),
@@ -152,6 +149,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
           TransactionError: failTransaction,
         }),
@@ -167,6 +165,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           ExamCalendarReadError: failExamCalendarRead,
           ExamCalendarWriteError: failExamCalendarWrite,
           QualificationPathsWriteError: failQualificationPathsWrite,
@@ -191,6 +190,7 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PreparationWriteError: failPreparationWrite,
+          UserLockError: failUserLock,
           ExamCalendarReadError: failExamCalendarRead,
           ExamCalendarWriteError: failExamCalendarWrite,
           PathPermissionDenied: () => pathAccessDenied,
@@ -230,15 +230,4 @@ export const PreparationLive = HttpApiBuilder.group(Api, 'Preparation', handlers
         }),
       ),
     ),
-)
-
-export const PreparationRequestServices = Layer.mergeAll(
-  ChamberContactsReaderLive,
-  TransactionLive,
-  PreparationReaderLive,
-  PreparationRepositoryLive,
-  QualificationPathsReaderLive,
-  QualificationPathsRepositoryLive,
-  ExamCalendarReaderLive,
-  ExamCalendarRepositoryLive,
 )

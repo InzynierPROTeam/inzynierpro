@@ -42,7 +42,7 @@ export const readSession = (auth: Auth['Service']) =>
     return Option.some(identity)
   })
 
-export const AuthenticationLive = Layer.effect(
+export const layer = Layer.effect(
   Authentication,
   Effect.gen(function* () {
     const auth = yield* Auth

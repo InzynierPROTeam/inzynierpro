@@ -5,12 +5,11 @@ import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
 import { limitByClient, publicReadLimit } from '~api/lib/rate-limit.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
-import { QualificationPathsReaderLive } from '~api/modules/qualification-paths/infrastructure/qualification-paths.reader.postgres.js'
 
 import { failQualificationPathsRead } from './errors.js'
 import { toSpecializationDto } from './mappers.js'
 
-export const QualificationPathsLive = HttpApiBuilder.group(Api, 'QualificationPaths', handlers =>
+export const layer = HttpApiBuilder.group(Api, 'QualificationPaths', handlers =>
   handlers
     .handle('ListSpecializations', ({ query }) =>
       limitByClient(publicReadLimit).pipe(
@@ -54,5 +53,3 @@ export const QualificationPathsLive = HttpApiBuilder.group(Api, 'QualificationPa
       ),
     ),
 )
-
-export const QualificationPathsRequestServices = QualificationPathsReaderLive

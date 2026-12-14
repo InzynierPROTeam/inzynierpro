@@ -19,7 +19,7 @@ const storedPayload = (notification: NewNotification) => {
   return payload
 }
 
-export const NotificationsRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   NotificationsRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

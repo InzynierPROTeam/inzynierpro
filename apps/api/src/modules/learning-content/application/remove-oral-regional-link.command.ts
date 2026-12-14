@@ -7,9 +7,9 @@ import type {
 import { removeOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
-import { lockOralQuestion } from './oral-editing.service.js'
+import { OralEditingService } from './oral-editing.service.js'
 
 export const removeOralRegionalLink = Effect.fn('LearningContent.removeOralRegionalLink')(
   (userId: UserId, questionId: OralQuestionId, linkId: OralRegionalLinkId) =>
@@ -19,8 +19,10 @@ export const removeOralRegionalLink = Effect.fn('LearningContent.removeOralRegio
       removeOralRegionalLinkOperation,
       () => questionId,
       Effect.gen(function* () {
+        const oralEditingService = yield* OralEditingService
+
         const oralDraftRepository = yield* OralDraftRepository
-        yield* lockOralQuestion(questionId)
+        yield* oralEditingService.lockOralQuestion(questionId)
         const chamber = yield* oralDraftRepository.removeRegionalLink(questionId, linkId)
 
         if (Option.isSome(chamber)) {

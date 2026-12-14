@@ -7,9 +7,9 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { SessionQuestionMissing } from '~api/modules/learning/domain/errors.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 import type { SessionQuestion } from '~api/modules/written-study/domain/study-session.model.js'
@@ -24,11 +24,11 @@ const withSessionQuestion = <E, R>(
   Effect.gen(function* () {
     const studyReader = yield* StudyReader
     const transaction = yield* Transaction
-    const preparationRepository = yield* PreparationRepository
+    const userLockService = yield* UserLockService
 
     return yield* transaction.run(
       Effect.gen(function* () {
-        yield* preparationRepository.lockUser(userId)
+        yield* userLockService.lockUser(userId)
         yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
 
         const session = yield* studyReader.session(userId, pathId, sessionId)

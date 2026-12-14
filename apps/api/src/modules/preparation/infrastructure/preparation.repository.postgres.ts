@@ -5,17 +5,13 @@ import { PreparationRepository } from '~api/modules/preparation/application/prep
 
 import { makePreparationStatements } from './preparation.statements.postgres.js'
 
-export const PreparationRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   PreparationRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     const statements = makePreparationStatements(sql)
 
     return PreparationRepository.of({
-      lockUser: Effect.fn('PreparationRepository.lockUser')(
-        userId => statements.lockUser(userId),
-        toPreparationWriteError,
-      ),
       lockAssignmentForUpdate: Effect.fn('PreparationRepository.lockAssignmentForUpdate')(
         (userId, pathId) => statements.lockAssignmentForUpdate({ userId, pathId }),
         toPreparationWriteError,

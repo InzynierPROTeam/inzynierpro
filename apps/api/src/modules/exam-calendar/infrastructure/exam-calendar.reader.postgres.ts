@@ -36,7 +36,7 @@ const selectionFor = Effect.fn('ExamCalendarReader.selectionFor')(function* (
   }
 })
 
-export const ExamCalendarReaderLive = Layer.effect(
+export const layer = Layer.effect(
   ExamCalendarReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

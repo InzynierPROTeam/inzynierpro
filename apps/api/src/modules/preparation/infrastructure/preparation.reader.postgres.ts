@@ -65,7 +65,7 @@ const assignmentFromRow = (row: typeof AssignmentRow.Type): UserQualificationPat
   goal: goalFromRow(row),
 })
 
-export const PreparationReaderLive = Layer.effect(
+export const layer = Layer.effect(
   PreparationReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

@@ -10,7 +10,7 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
-import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
+import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import {
   createStudyFixture,
@@ -245,7 +245,7 @@ test('a due review adds one XP and every period receives exactly the awarded amo
   ] as const) {
     const total = await Effect.runPromise(
       XpReader.use(reader => reader.periodTotal(user.visitor.userId, period)).pipe(
-        Effect.provide(XpReaderLive.pipe(Layer.provide(databaseLayerFromConfig))),
+        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
         Effect.scoped,
       ),
     )

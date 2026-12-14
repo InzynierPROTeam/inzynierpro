@@ -5,7 +5,7 @@ import { toSubmissionsWriteError } from '~api/modules/submissions/application/er
 import { IntakeRepository } from '../application/intake.repository.js'
 import { makeIntakeStatements } from './intake.statements.postgres.js'
 
-export const IntakeRepositoryLive = Layer.effect(
+export const layer = Layer.effect(
   IntakeRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

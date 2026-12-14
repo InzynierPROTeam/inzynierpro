@@ -4,11 +4,11 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.service.js'
+} from '~api/modules/learning-content/application/question-references.projection.js'
 import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
 import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
 import { failStudyRead, questionNotFound } from '~api/modules/learning/http/errors.js'

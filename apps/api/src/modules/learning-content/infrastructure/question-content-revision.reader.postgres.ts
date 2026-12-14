@@ -11,7 +11,7 @@ import { QuestionContentRevisionReader } from '~api/modules/learning-content/app
 
 import { makeQuestionContentRevisionStatements } from './question-content-revision.statements.postgres.js'
 
-export const QuestionContentRevisionReaderLive = Layer.effect(
+export const layer = Layer.effect(
   QuestionContentRevisionReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient

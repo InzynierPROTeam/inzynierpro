@@ -3,7 +3,7 @@ import type {
   ContentAssetMediaType,
   ImageMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
-import { Context, type Duration, type Effect, type Option } from 'effect'
+import { Context, Duration, type Effect, type Option } from 'effect'
 
 import type { FileStorageError } from './errors.js'
 
@@ -41,3 +41,5 @@ export class FileStorage extends Context.Service<
     ) => Effect.Effect<string, FileStorageError>
   }
 >()('api/modules/learning-content/FileStorage') {}
+
+export const signedReadLifetime = Duration.hours(1)

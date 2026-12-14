@@ -1,15 +1,15 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { XpRepository } from '~api/modules/learning-xp/application/learning-xp.repository.js'
-import { NotificationsRepository } from '~api/modules/notifications/application/notifications.repository.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { deletePathLearningState } from '~api/modules/path-reset/application/path-learning-state.service.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
-import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
-import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+import { XpDataService } from '~api/modules/learning-xp/application/learner-data.service.js'
+import { NotificationsDataService } from '~api/modules/notifications/application/learner-data.service.js'
+import { OralStudyDataService } from '~api/modules/oral-study/application/learner-data.service.js'
+import { PathLearningStateService } from '~api/modules/path-reset/application/path-learning-state.service.js'
+import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
+import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
+import { StreakDataService } from '~api/modules/streak/application/learner-data.service.js'
+import { SubmissionsDataService } from '~api/modules/submissions/application/learner-data.service.js'
+import { WrittenStudyDataService } from '~api/modules/written-study/application/learner-data.service.js'
 
 import { AccountDeletionRepository } from './account-deletion.repository.js'
 
@@ -18,14 +18,14 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
 ) {
   const transaction = yield* Transaction
   const accountDeletionRepository = yield* AccountDeletionRepository
-  const preparationRepository = yield* PreparationRepository
-  const studyRepository = yield* StudyRepository
-  const oralStudyRepository = yield* OralStudyRepository
-  const xpRepository = yield* XpRepository
-  const streakRepository = yield* StreakRepository
-  const submissionsRepository = yield* SubmissionsRepository
-  const notificationsRepository = yield* NotificationsRepository
-  const staffRepository = yield* StaffRepository
+  const xpDataService = yield* XpDataService
+  const notificationsDataService = yield* NotificationsDataService
+  const oralStudyDataService = yield* OralStudyDataService
+  const assignmentService = yield* AssignmentService
+  const staffAccountService = yield* StaffAccountService
+  const streakDataService = yield* StreakDataService
+  const submissionsDataService = yield* SubmissionsDataService
+  const writtenStudyDataService = yield* WrittenStudyDataService
 
   yield* transaction.run(
     Effect.gen(function* () {
@@ -33,20 +33,26 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
         return
       }
 
-      const pathIds = yield* preparationRepository.lockAssignedPaths(userId)
+      const pathIds = yield* assignmentService.lockAssignedPaths(userId)
 
-      yield* Effect.forEach(pathIds, pathId => deletePathLearningState(userId, pathId), {
-        discard: true,
-      })
-      yield* studyRepository.deleteNotesAndFavorites(userId)
-      yield* oralStudyRepository.deleteNotesAndFavorites(userId)
-      yield* xpRepository.deleteAccountXp(userId)
-      yield* streakRepository.deleteAccountStreak(userId)
-      yield* submissionsRepository.deleteExamFeedback(userId)
-      yield* submissionsRepository.anonymizeAuthor(userId)
-      yield* notificationsRepository.deleteAccountNotifications(userId)
-      yield* staffRepository.removeAccount(userId)
-      yield* preparationRepository.deleteAssignments(userId)
+      yield* Effect.forEach(
+        pathIds,
+        pathId =>
+          PathLearningStateService.use(pathLearningStateService =>
+            pathLearningStateService.deletePathLearningState(userId, pathId),
+          ),
+        {
+          discard: true,
+        },
+      )
+      yield* writtenStudyDataService.forgetAccount(userId)
+      yield* oralStudyDataService.forgetAccount(userId)
+      yield* xpDataService.forgetAccount(userId)
+      yield* streakDataService.forgetAccount(userId)
+      yield* submissionsDataService.forgetAccount(userId)
+      yield* notificationsDataService.forgetAccount(userId)
+      yield* staffAccountService.forgetAccount(userId)
+      yield* assignmentService.forgetAccount(userId)
       yield* accountDeletionRepository.deleteUser(userId)
     }),
   )

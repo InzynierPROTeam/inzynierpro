@@ -4,9 +4,9 @@ import { discardWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff
 import { Effect } from 'effect'
 
 import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { changeContent } from './content-editing.service.js'
+import { changeContent } from './content-editing.transaction.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
-import { lockWrittenQuestion, requireOpenWrittenDraft } from './written-editing.service.js'
+import { WrittenEditingService } from './written-editing.service.js'
 
 export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(
   (userId: UserId, target: WrittenDraftRef) =>
@@ -16,10 +16,12 @@ export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraf
       discardWrittenDraftOperation,
       () => target.questionId,
       Effect.gen(function* () {
-        const writtenDraftRepository = yield* WrittenDraftRepository
-        const question = yield* lockWrittenQuestion(target.questionId)
+        const writtenEditingService = yield* WrittenEditingService
 
-        yield* requireOpenWrittenDraft(question, target)
+        const writtenDraftRepository = yield* WrittenDraftRepository
+        const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
+
+        yield* writtenEditingService.requireOpenWrittenDraft(question, target)
 
         if (question.published) {
           yield* writtenDraftRepository.discardDraft(target.revisionId)
