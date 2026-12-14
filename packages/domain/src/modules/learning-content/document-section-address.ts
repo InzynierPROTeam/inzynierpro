@@ -37,6 +37,9 @@ const unitKinds = {
 
 type UnitKind = keyof typeof unitKinds
 
+const ordinalForm: DesignationForm = 'ordinal'
+const textUnit: UnitKind = 'txt'
+
 const topLevelKinds: ReadonlyArray<UnitKind> = [
   'cz',
   'ks',
@@ -117,7 +120,7 @@ const ordinalWords = [
 const isRoman = (designation: string) => /^[ivxlcdm]+$/.test(designation)
 
 const citedDesignation = ({ kind, designation }: Segment) => {
-  if (unitKinds[kind].designation === 'ordinal') {
+  if (unitKinds[kind].designation === ordinalForm) {
     return ordinalWords[Number(designation) - 1] ?? designation
   }
 
@@ -127,7 +130,7 @@ const citedDesignation = ({ kind, designation }: Segment) => {
 const segmentLabel = (segment: Segment) =>
   `${unitKinds[segment.kind].label} ${citedDesignation(segment)}`
 
-const isCitable = ({ kind }: Segment) => kind !== 'txt'
+const isCitable = ({ kind }: Segment) => kind !== textUnit
 
 const lastSegment = (address: DocumentSectionAddress) =>
   Option.getOrThrow(
@@ -157,46 +160,33 @@ export const isDocumentDivision = (address: DocumentSectionAddress) =>
 export const isDocumentOutlineSection = (address: DocumentSectionAddress) =>
   Option.isNone(enclosingUnitAddress(address)) || isDocumentDivision(address)
 
-const divisionMarkers = {
-  cz: 'Część',
-  ks: 'Księga',
-  tyt: 'Tytuł',
-  dz: 'Dział',
-  rozdz: 'Rozdział',
-  odd: 'Oddział',
-} as const satisfies Partial<Record<UnitKind, string>>
+const romanized = (designation: string) =>
+  isRoman(designation) ? designation.toUpperCase() : designation
 
-const markerOf = ({ kind, designation }: Segment): Option.Option<string> => {
-  const displayed = isRoman(designation) ? designation.toUpperCase() : designation
+const divisionMarker = (name: string) => (designation: string) =>
+  Option.some(`${name} ${romanized(designation)}`)
 
-  switch (kind) {
-    case 'cz':
-    case 'ks':
-    case 'tyt':
-    case 'dz':
-    case 'rozdz':
-    case 'odd':
-      return Option.some(`${divisionMarkers[kind]} ${displayed}`)
-    case 'art':
-      return Option.some(`Art. ${designation}.`)
-    case 'par':
-      return Option.some(`§ ${designation}.`)
-    case 'ust':
-      return Option.some(`${designation}.`)
-    case 'pkt':
-    case 'lit':
-      return Option.some(`${designation})`)
-    case 'tir':
-    case 'dtir':
-      return Option.some('–')
-    case 'tab':
-      return Option.some(`Tabela ${designation}`)
-    case 'zal':
-      return Option.some(`Załącznik nr ${designation}`)
-    case 'txt':
-      return Option.none()
-  }
-}
+const markers = {
+  cz: divisionMarker('Część'),
+  ks: divisionMarker('Księga'),
+  tyt: divisionMarker('Tytuł'),
+  dz: divisionMarker('Dział'),
+  rozdz: divisionMarker('Rozdział'),
+  odd: divisionMarker('Oddział'),
+  art: designation => Option.some(`Art. ${designation}.`),
+  par: designation => Option.some(`§ ${designation}.`),
+  ust: designation => Option.some(`${designation}.`),
+  pkt: designation => Option.some(`${designation})`),
+  lit: designation => Option.some(`${designation})`),
+  tir: () => Option.some('–'),
+  dtir: () => Option.some('–'),
+  txt: () => Option.none(),
+  tab: designation => Option.some(`Tabela ${designation}`),
+  zal: designation => Option.some(`Załącznik nr ${designation}`),
+} satisfies Record<UnitKind, (designation: string) => Option.Option<string>>
+
+const markerOf = ({ kind, designation }: Segment): Option.Option<string> =>
+  markers[kind](designation)
 
 export const defaultDocumentSectionMarker = (address: DocumentSectionAddress) =>
   markerOf(lastSegment(address))

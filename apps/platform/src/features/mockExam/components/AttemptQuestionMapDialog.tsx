@@ -24,6 +24,8 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { attemptQuestionRouteApi } from '../utils'
 
+const skeletonCount = 10
+
 export const AttemptQuestionMapDialog = () => {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -127,7 +129,7 @@ const AttemptQuestionMapLinks: React.FC<AttemptQuestionMapLinksProps> = ({
 }
 
 const AttemptQuestionMapSkeleton = () =>
-  Array.from({ length: 10 }, (_, index) => (
+  Array.from({ length: skeletonCount }, (_, index) => (
     <li key={index}>
       <Skeleton className="size-8 rounded-4xl" />
     </li>

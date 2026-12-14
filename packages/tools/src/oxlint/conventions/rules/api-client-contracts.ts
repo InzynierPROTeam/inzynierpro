@@ -2,6 +2,8 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { isModuleSource } from './path.ts'
 
+const contractSuffixes = ['Request', 'Res', 'Error'] as const
+
 export const apiClientContractsRule = defineRule({
   meta: {
     type: 'problem',
@@ -99,7 +101,7 @@ export const apiClientContractsRule = defineRule({
             const data = { action, prefix }
             const types: ESTree.TSTypeAliasDeclaration[] = []
 
-            for (const [offset, suffix] of ['Request', 'Res', 'Error'].entries()) {
+            for (const [offset, suffix] of contractSuffixes.entries()) {
               const next = program.body[index + offset + 1]
 
               if (
@@ -111,7 +113,7 @@ export const apiClientContractsRule = defineRule({
               }
             }
 
-            if (types.length !== 3) {
+            if (types.length !== contractSuffixes.length) {
               context.report({ node: statement, messageId: 'group', data })
             }
 

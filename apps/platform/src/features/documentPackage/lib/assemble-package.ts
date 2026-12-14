@@ -2,6 +2,7 @@ import { Effect, Exit } from 'effect'
 import { constVoid } from 'effect/Function'
 
 import { PackageError } from './package-error'
+import { packageMessage } from './package-messages'
 import type { PackageWorkerRequest, PackageWorkerResponse } from './package-worker'
 
 type PackageWorkerOptions<R = never> = {
@@ -34,7 +35,7 @@ const runPackageWorker = <R = never>(
         const receiveMessage = (event: MessageEvent<PackageWorkerResponse>) => {
           const response = event.data
 
-          if (response.type === 'refresh') {
+          if (response.type === packageMessage.refresh) {
             const refresh =
               options.refreshUrl?.(response.documentIndex) ??
               Effect.fail(
@@ -50,7 +51,7 @@ const runPackageWorker = <R = never>(
                   Effect.try({
                     try: () =>
                       worker.postMessage({
-                        type: 'refreshed',
+                        type: packageMessage.refreshed,
                         documentIndex: response.documentIndex,
                         url,
                       }),
@@ -75,7 +76,7 @@ const runPackageWorker = <R = never>(
           }
 
           resume(
-            response.type === 'failed'
+            response.type === packageMessage.failed
               ? Effect.fail(
                   new PackageError({
                     cause: 'Package worker failed',
@@ -110,21 +111,23 @@ const runPackageWorker = <R = never>(
   )
 
 export const assemblePackage = <R = never>(
-  request: Extract<PackageWorkerRequest, { type: 'assemble' }>,
+  request: Extract<PackageWorkerRequest, { type: typeof packageMessage.assemble }>,
   options: PackageWorkerOptions<R> = {},
 ) =>
   runPackageWorker(request, options).pipe(
     Effect.flatMap(response =>
-      response.type === 'assembled'
+      response.type === packageMessage.assembled
         ? Effect.succeed(response.file)
         : Effect.fail(new PackageError({ cause: 'Expected an assembled package' })),
     ),
   )
 
-export const countPackagePages = (request: Extract<PackageWorkerRequest, { type: 'count' }>) =>
+export const countPackagePages = (
+  request: Extract<PackageWorkerRequest, { type: typeof packageMessage.count }>,
+) =>
   runPackageWorker(request).pipe(
     Effect.flatMap(response =>
-      response.type === 'counted'
+      response.type === packageMessage.counted
         ? Effect.succeed(response.pageCount)
         : Effect.fail(new PackageError({ cause: 'Expected a package page count' })),
     ),

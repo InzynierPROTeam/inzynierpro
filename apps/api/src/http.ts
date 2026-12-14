@@ -13,7 +13,11 @@ import { ApiLive } from '~api/api.js'
 import { EmailLocal, EmailResend, EmailTest } from '~api/lib/email.js'
 import { env, type Env } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
-import { processTelemetryLayer, untracedRequestsLayer } from '~api/lib/observability.js'
+import {
+  processTelemetryLayer,
+  untracedRequestsLayer,
+  healthCheckPath,
+} from '~api/lib/observability.js'
 import { RateLimitHeadersMiddleware, TrustedClientIpHeader } from '~api/lib/rate-limit.js'
 import { ApiErrorMiddleware } from '~api/middleware/api-error.js'
 import { RequestIdMiddleware } from '~api/middleware/request-id.js'
@@ -53,7 +57,7 @@ export const httpServerLayer = (
             SecureHeadersMiddleware,
             HttpEffect.withPreResponseHandler((request, response) =>
               Effect.succeed(
-                request.url.split('?')[0] === '/api/v1/health-check'
+                request.url.split('?')[0] === healthCheckPath
                   ? HttpServerResponse.setHeaders(response, {
                       'x-release-sha': config.RELEASE_SHA,
                       'cache-control': 'no-store',

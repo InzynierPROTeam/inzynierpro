@@ -3,6 +3,8 @@ import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
+const compactSize = 'xs'
+
 export const profileTileActionClassName = 'outline-none after:absolute after:inset-0'
 
 type ProfileTileProps = {
@@ -29,16 +31,18 @@ export const ProfileTile: React.FC<ProfileTileProps> = ({
     <CardHeader className="flex flex-col gap-2">
       <div className="flex items-center gap-2.5">
         <IconWrapper
-          size={size === 'xs' ? 'xs' : 'sm'}
+          size={size === compactSize ? 'xs' : 'sm'}
           variant="muted"
         >
           {icon}
         </IconWrapper>
-        <CardTitle className={cx('font-semibold', size === 'xs' && 'text-sm')}>
+        <CardTitle className={cx('font-semibold', size === compactSize && 'text-sm')}>
           <h2>{action}</h2>
         </CardTitle>
       </div>
-      <CardDescription className={cx(size === 'xs' && 'text-xs')}>{description}</CardDescription>
+      <CardDescription className={cx(size === compactSize && 'text-xs')}>
+        {description}
+      </CardDescription>
     </CardHeader>
   </Card>
 )

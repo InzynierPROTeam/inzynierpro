@@ -16,6 +16,8 @@ import { canSharePosterFiles } from '../actions'
 import { useSharePosterExport } from '../hooks/useSharePosterExport'
 import { SharePosterFrame } from './SharePosterFrame'
 
+const posterPreviewWidth = 288
+
 type SharePosterCopy = (typeof sharePosterDialogCopy)[keyof typeof sharePosterDialogCopy]
 
 type SharePosterDialogProps = {
@@ -75,7 +77,7 @@ const SharePosterExport: React.FC<SharePosterExportProps> = ({ filename, poster 
       <div className="w-full max-w-72">
         <SharePosterFrame
           ref={posterRef}
-          previewWidth={288}
+          previewWidth={posterPreviewWidth}
         >
           {poster}
         </SharePosterFrame>

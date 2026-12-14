@@ -1,4 +1,4 @@
-import type { Percent } from '@inzpro/domain/common/percent'
+import { type Percent, maxPercent } from '@inzpro/domain/common/percent'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
@@ -83,7 +83,7 @@ export const SessionResultRingArc: React.FC<SessionResultRingArcProps> = ({
         'ease-out-strong transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none',
         className,
       )}
-      dashOffset={entered ? 100 - share * 100 : 100}
+      dashOffset={entered ? maxPercent - share * maxPercent : maxPercent}
     />
   )
 }
@@ -97,7 +97,7 @@ const RingCircle: React.FC<RingCircleProps> = ({ className, dashOffset }) => (
     r="52"
     fill="none"
     strokeWidth="12"
-    pathLength={100}
+    pathLength={maxPercent}
     strokeDasharray="100 100"
     strokeDashoffset={dashOffset}
     className={className}

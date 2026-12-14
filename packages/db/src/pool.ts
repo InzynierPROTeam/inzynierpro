@@ -1,6 +1,8 @@
 import { Context, Effect, Layer, Redacted } from 'effect'
 import { Pool } from 'pg'
 
+const maxPoolSize = 10
+
 export class PgPool extends Context.Service<PgPool, Pool>()('PgPool') {}
 
 export type PgPoolConfig = {
@@ -13,7 +15,7 @@ export const pgPoolLayer = (config: PgPoolConfig) =>
     Effect.acquireRelease(
       Effect.gen(function* () {
         const runFork = Effect.runForkWith(yield* Effect.context())
-        const pgPool = new Pool({ connectionString: Redacted.value(config.url), max: 10 })
+        const pgPool = new Pool({ connectionString: Redacted.value(config.url), max: maxPoolSize })
 
         pgPool.on('error', (error: Error) => {
           runFork(Effect.logError('[PgPool]: Idle client error.', error))

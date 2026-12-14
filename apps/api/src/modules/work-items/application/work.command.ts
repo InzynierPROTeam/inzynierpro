@@ -15,8 +15,23 @@ import {
   redactFieldOperation,
   restoreFieldOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
-import type { EditorReply } from '@inzpro/domain/modules/submissions/submission'
-import type { WorkItemId, WorkPriority } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  type EditorReply,
+  inReviewSubmission,
+  receivedSubmission,
+  recalledQuestionSetSubmission,
+} from '@inzpro/domain/modules/submissions/submission'
+import {
+  type WorkItemId,
+  type WorkPriority,
+  assessmentDuplicate,
+  workKindQuestionIssue,
+  workStatusDismissed,
+  workStatusDone,
+  workStatusInProgress,
+  workStatusMerged,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
@@ -29,7 +44,7 @@ import {
 } from '~api/modules/submissions/application/redaction.repository.js'
 
 import { InvalidWorkChange } from '../domain/errors.js'
-import { workKinds } from '../domain/work-item.rules.js'
+import { replyClosing, replyIfAttachedClosing, workKinds } from '../domain/work-item.rules.js'
 import { WorkError } from './errors.js'
 import { PurgeQueue } from './redaction.job.js'
 import { WorkRepository, type LockedItem, type Task, type Evaluation } from './work.repository.js'
@@ -44,7 +59,7 @@ const lock = Effect.fn('WorkItems.lock')(function* (id: WorkItemId) {
   const workRepository = yield* WorkRepository
   const item = yield* workRepository.lock(id)
 
-  if (Option.isNone(item) || item.value.status === 'merged') {
+  if (Option.isNone(item) || item.value.status === workStatusMerged) {
     return yield* new InvalidWorkChange()
   }
 
@@ -130,16 +145,16 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
   (actor: UserId, id: WorkItemId, { status, reply, overrides }: Transition) =>
     edit(actor, id, changeWorkStatusOperation, (workRepository, item) =>
       Effect.gen(function* () {
-        const closed = item.status === 'done' || item.status === 'dismissed'
-        const closing = status === 'done' || status === 'dismissed'
+        const closed = item.status === workStatusDone || item.status === workStatusDismissed
+        const closing = status === workStatusDone || status === workStatusDismissed
 
         if (
           status === item.status ||
-          (closed && status !== 'in_progress') ||
+          (closed && status !== workStatusInProgress) ||
           (closed &&
-            item.kind === 'question_issue' &&
+            item.kind === workKindQuestionIssue &&
             (yield* workRepository.hasActiveSuccessor(id))) ||
-          (status === 'dismissed' && Option.isNone(reply)) ||
+          (status === workStatusDismissed && Option.isNone(reply)) ||
           (!closing && (Option.isSome(reply) || overrides.length)) ||
           overrides.some(
             override => !item.sources.some(source => source.id === override.sourceId),
@@ -153,8 +168,8 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
 
         if (
           !closing ||
-          closingEffect === 'reply' ||
-          (closingEffect === 'replyIfAttached' && item.sources.length > 0)
+          closingEffect === replyClosing ||
+          (closingEffect === replyIfAttachedClosing && item.sources.length > 0)
         ) {
           for (const source of item.sources) {
             const override = overrides.find(entry => entry.sourceId === source.id)
@@ -201,7 +216,8 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
   ),
 )
 
-const active = (item: LockedItem) => item.status === 'open' || item.status === 'in_progress'
+const active = (item: LockedItem) =>
+  item.status === workStatusOpen || item.status === workStatusInProgress
 
 const transfer = Effect.fn('WorkItems.transfer')(function* (
   actor: UserId,
@@ -246,7 +262,7 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
 
     yield* changeSubmissionStatus(
       source,
-      to.status === 'in_progress' ? 'in_review' : 'received',
+      to.status === workStatusInProgress ? inReviewSubmission : receivedSubmission,
       Option.none(),
     )
     yield* workRepository.record(actor, from.id, {
@@ -321,8 +337,8 @@ export const assessRecall = Effect.fn('WorkItems.assessRecall')(
         const { sourceId, position, assessment, questionId } = evaluation
 
         if (
-          !item.sources.some(s => s.type === 'recalled_question_set' && s.id === sourceId) ||
-          (assessment === 'duplicate') !== Option.isSome(questionId) ||
+          !item.sources.some(s => s.type === recalledQuestionSetSubmission && s.id === sourceId) ||
+          (assessment === assessmentDuplicate) !== Option.isSome(questionId) ||
           !(yield* workRepository.assess(evaluation))
         ) {
           return yield* new InvalidWorkChange()

@@ -2,6 +2,9 @@ import {
   type BadgeCode,
   streakBadgeThresholds,
   totalXpBadgeThresholds,
+  firstOralRoundBadge,
+  firstWrittenRoundBadge,
+  perfectMockExamBadge,
 } from '@inzpro/domain/modules/learning-xp/badge'
 import { oralQuizCheckLimit } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import { formatNumber } from '@inzpro/utils/number'
@@ -111,9 +114,9 @@ const isXpBadge = (code: BadgeCode): code is keyof typeof totalXpBadgeThresholds
 
 export const celebratesBadge = (code: BadgeCode) =>
   isStreakBadge(code) ||
-  code === 'first_written_round' ||
-  code === 'first_oral_round' ||
-  code === 'perfect_mock_exam'
+  code === firstWrittenRoundBadge ||
+  code === firstOralRoundBadge ||
+  code === perfectMockExamBadge
 
 type BadgeDesign = {
   icon: LucideIcon

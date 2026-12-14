@@ -1,32 +1,51 @@
 import { questionContentRevisionKindValues } from '@inzpro/domain/modules/learning-content/question-content-revision'
-import type { AppReportCategory } from '@inzpro/domain/modules/submissions/app-report'
-import type { QuestionReportKind } from '@inzpro/domain/modules/submissions/question-report'
-import { type WorkPriority, workSourceValues } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  type AppReportCategory,
+  ideaAppReport,
+} from '@inzpro/domain/modules/submissions/app-report'
+import {
+  type QuestionReportKind,
+  outdatedLegalBasisReport,
+  wrongAnswerReport,
+} from '@inzpro/domain/modules/submissions/question-report'
+import {
+  type WorkPriority,
+  workSourceValues,
+  workPriorityHigh,
+  workPriorityLow,
+  workPriorityNormal,
+} from '@inzpro/domain/modules/work-items/work-item'
+
+export const replyClosing = 'reply'
+export const replyIfAttachedClosing = 'replyIfAttached'
 
 export const workKinds = {
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>
-      reason === 'wrong_answer' || reason === 'outdated_legal_basis' ? 'high' : 'normal',
+      reason === wrongAnswerReport || reason === outdatedLegalBasisReport
+        ? workPriorityHigh
+        : workPriorityNormal,
     targets: questionContentRevisionKindValues,
     sources: ['question_report'],
-    closing: 'reply',
+    closing: replyClosing,
   },
   recalled_questions: {
-    priority: (): WorkPriority => 'normal',
+    priority: (): WorkPriority => workPriorityNormal,
     targets: [],
     sources: ['recalled_question_set'],
-    closing: 'reply',
+    closing: replyClosing,
   },
   app_issue: {
-    priority: (reason: AppReportCategory): WorkPriority => (reason === 'idea' ? 'low' : 'normal'),
+    priority: (reason: AppReportCategory): WorkPriority =>
+      reason === ideaAppReport ? workPriorityLow : workPriorityNormal,
     targets: [],
     sources: ['app_report'],
-    closing: 'reply',
+    closing: replyClosing,
   },
   task: {
-    priority: (): WorkPriority => 'normal',
+    priority: (): WorkPriority => workPriorityNormal,
     targets: questionContentRevisionKindValues,
     sources: workSourceValues,
-    closing: 'replyIfAttached',
+    closing: replyIfAttachedClosing,
   },
 } as const

@@ -1,5 +1,8 @@
 import type { SessionQuestion } from '@inzpro/api-contracts/modules/written-study/responses'
-import { noteAssistanceKind } from '@inzpro/domain/modules/learning/study-session'
+import {
+  noteAssistanceKind,
+  endedStudySession,
+} from '@inzpro/domain/modules/learning/study-session'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
 import { Button } from '@inzpro/ui/components/button'
@@ -53,7 +56,7 @@ export const QuestionNoteDialog: React.FC<QuestionNoteDialogProps> = ({ question
     question.answer === null &&
     question.noteOpenedAt === null &&
     !question.isWithdrawn &&
-    session?.status !== 'ended'
+    session?.status !== endedStudySession
 
   const changeOpen = (open: boolean) => {
     setIsEditing(question.note === null)

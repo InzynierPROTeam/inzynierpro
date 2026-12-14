@@ -1,6 +1,9 @@
 import { Cause, Duration, Effect, Layer, Option, Predicate, Schedule, Schema, Tracer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 
+const retryBaseDelay = Duration.seconds(5)
+const retryMaxDelay = Duration.minutes(5)
+
 // EXTERNAL: Effect PersistedQueue delivers at least once; handlers must be idempotent across crash redelivery.
 
 // EXTERNAL: Effect owns the background_jobs table and background_jobs_migrations; application migrations must not modify them.
@@ -53,10 +56,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
     maxAttempts: options.maxAttempts,
     retrySchedule:
       options.retrySchedule ??
-      Schedule.min([
-        Schedule.exponential(Duration.seconds(5)),
-        Schedule.spaced(Duration.minutes(5)),
-      ]),
+      Schedule.min([Schedule.exponential(retryBaseDelay), Schedule.spaced(retryMaxDelay)]),
   })
 
   const annotations = (job: JobMetadata) => ({

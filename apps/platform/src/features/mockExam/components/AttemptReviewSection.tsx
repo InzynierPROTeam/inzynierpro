@@ -1,4 +1,3 @@
-import { PageLimit } from '@inzpro/domain/common/pagination'
 import { attemptReviewInfiniteQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -20,7 +19,7 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { attemptSummaryRouteApi } from '../utils'
+import { attemptSummaryRouteApi, attemptReviewLimit } from '../utils'
 import {
   AttemptReviewQuestionCard,
   AttemptReviewQuestionCardSkeleton,
@@ -71,7 +70,7 @@ const AttemptReviewQuestions = ({ afterQuestions }: AttemptReviewSectionProps) =
       options={{
         ...attemptReviewInfiniteQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id, attemptId },
-          query: { limit: PageLimit.make(5) },
+          query: { limit: attemptReviewLimit },
         }),
         select: data => ({ ...data, questions: data.pages.flatMap(page => page.data) }),
       }}

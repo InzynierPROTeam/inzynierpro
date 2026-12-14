@@ -6,7 +6,11 @@ import { useIsMutating, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
-import { sessionNextStep } from '~platform/features/learningSession/utils/session'
+import {
+  sessionNextStep,
+  endStep,
+  summaryStep,
+} from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
@@ -72,7 +76,7 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
 
   const step = sessionNextStep(question.position, session)
 
-  if (step === 'summary') {
+  if (step === summaryStep) {
     return (
       <Button
         render={
@@ -88,7 +92,7 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
     )
   }
 
-  if (step === 'end') {
+  if (step === endStep) {
     return <EndSessionButton sessionId={question.sessionId} />
   }
 

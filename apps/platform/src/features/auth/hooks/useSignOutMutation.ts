@@ -6,11 +6,13 @@ import { useRouter } from '@tanstack/react-router'
 
 import { revokeAllSessions, signOut } from '../actions'
 
+const allSessions = 'all'
+
 export const useSignOutMutation = (scope: 'current' | 'all' = 'current') => {
   const router = useRouter()
 
   return useMutation<Awaited<ReturnType<typeof signOut | typeof revokeAllSessions>>>({
-    mutationFn: scope === 'all' ? revokeAllSessions : signOut,
+    mutationFn: scope === allSessions ? revokeAllSessions : signOut,
     mutationKey: ['signOut', scope],
     onSuccess: async (_, __, ___, context) => {
       context.client.clear()

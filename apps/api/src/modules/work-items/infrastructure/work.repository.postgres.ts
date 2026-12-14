@@ -2,7 +2,12 @@ import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-con
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
-import { WorkKind, WorkStatus, WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  WorkKind,
+  WorkStatus,
+  WorkItemId,
+  workEventAssessment,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -128,7 +133,9 @@ export const WorkRepositoryLive = Layer.effect(
           assigneeId: assignee = Option.none(),
         } = event
 
-        const relatedId = event.kind === 'assessment' ? Option.getOrNull(event.questionId) : related
+        const relatedId =
+          event.kind === workEventAssessment ? Option.getOrNull(event.questionId) : related
+
         const assigneeId = Option.getOrNull(assignee)
 
         yield* sql`UPDATE work_items SET updated_at=now() WHERE id=${id}`

@@ -13,6 +13,7 @@ import {
   AnswerOptionIndicator,
   AnswerOptionText,
   type AnswerOptionTone,
+  answerOptionTones,
 } from '@inzpro/ui/components/answer-option'
 import { Button } from '@inzpro/ui/components/button'
 import { CheckboxGroup } from '@inzpro/ui/components/checkbox-group'
@@ -57,7 +58,7 @@ const optionTone = (
   return isSelected ? 'incorrect' : 'neutral'
 }
 
-const optionLetter = (index: number) => String.fromCharCode(65 + index)
+const optionLetter = (index: number) => String.fromCharCode('A'.charCodeAt(0) + index)
 
 type OralQuizCheckFormProps = {
   quiz: Pick<OralSessionQuiz, 'id' | 'sessionId'>
@@ -119,13 +120,13 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
         value={option.id}
         tone={tone}
         indicator={Match.value(tone).pipe(
-          Match.when('correct', () => <CheckIcon aria-hidden />),
-          Match.when('incorrect', () => <XIcon aria-hidden />),
+          Match.when(answerOptionTones.correct, () => <CheckIcon aria-hidden />),
+          Match.when(answerOptionTones.incorrect, () => <XIcon aria-hidden />),
           Match.orElse(() => optionLetter(index)),
         )}
       >
         {option.text}
-        {tone === 'missed' && (
+        {tone === answerOptionTones.missed && (
           <span className="text-muted-foreground block text-xs">Pominięta poprawna odpowiedź</span>
         )}
       </OralQuizOption>

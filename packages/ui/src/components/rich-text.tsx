@@ -7,6 +7,7 @@ import {
   italicMark,
   subscriptMark,
   superscriptMark,
+  richContentNode,
 } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { ImageOff, TriangleAlert } from 'lucide-react'
@@ -104,7 +105,7 @@ const renderText = (node: AnyRichContentNode, key: number): React.ReactNode => {
 const isHeaderRow = (row: AnyRichContentNode) =>
   row.content !== undefined &&
   row.content.length > 0 &&
-  row.content.every(cell => cell.type === 'tableHeader')
+  row.content.every(cell => cell.type === richContentNode.tableHeader)
 
 const renderNodes = (
   nodes: ReadonlyArray<AnyRichContentNode> | undefined,
@@ -141,7 +142,7 @@ const renderNode = (
   assets: ReadonlyArray<RichTextAsset>,
   inline: boolean,
 ): React.ReactNode => {
-  if (inline && node.type !== 'text') {
+  if (inline && node.type !== richContentNode.text) {
     return (
       <UnsupportedNode
         key={key}
@@ -150,11 +151,13 @@ const renderNode = (
     )
   }
 
-  const hasInlineContent = node.type === 'paragraph' || node.type === 'heading'
+  const hasInlineContent =
+    node.type === richContentNode.paragraph || node.type === richContentNode.heading
+
   const children = renderNodes(node.content, assets, hasInlineContent)
 
   switch (node.type) {
-    case 'text':
+    case richContentNode.text:
       return node.text !== undefined ? (
         renderText(node, key)
       ) : (
@@ -163,9 +166,9 @@ const renderNode = (
           inline={inline}
         />
       )
-    case 'paragraph':
+    case richContentNode.paragraph:
       return <p key={key}>{children}</p>
-    case 'heading': {
+    case richContentNode.heading: {
       if (!isHeadingAttrs(node.attrs)) {
         return <UnsupportedNode key={key} />
       }
@@ -175,9 +178,9 @@ const renderNode = (
       return <HeadingTag key={key}>{children}</HeadingTag>
     }
 
-    case 'bulletList':
+    case richContentNode.bulletList:
       return <ul key={key}>{children}</ul>
-    case 'orderedList':
+    case richContentNode.orderedList:
       return (
         <ol
           key={key}
@@ -186,17 +189,17 @@ const renderNode = (
           {children}
         </ol>
       )
-    case 'listItem':
+    case richContentNode.listItem:
       return <li key={key}>{children}</li>
-    case 'blockquote':
+    case richContentNode.blockquote:
       return <blockquote key={key}>{children}</blockquote>
-    case 'table':
+    case richContentNode.table:
       return renderTable(node, key, assets)
-    case 'tableRow':
+    case richContentNode.tableRow:
       return <tr key={key}>{children}</tr>
-    case 'tableHeader':
-    case 'tableCell': {
-      const Cell = node.type === 'tableHeader' ? 'th' : 'td'
+    case richContentNode.tableHeader:
+    case richContentNode.tableCell: {
+      const Cell = node.type === richContentNode.tableHeader ? 'th' : 'td'
 
       return (
         <Cell
@@ -209,7 +212,7 @@ const renderNode = (
       )
     }
 
-    case 'image':
+    case richContentNode.image:
       return isImage(node) ? (
         <ContentImage
           key={key}
@@ -226,6 +229,10 @@ const renderNode = (
 
 export const RichText: React.FC<RichTextProps> = ({ content, assets, size }) => (
   <div className={richTextVariants({ size })}>
-    {content.doc.type === 'doc' ? renderNodes(content.doc.content, assets) : <UnsupportedNode />}
+    {content.doc.type === richContentNode.doc ? (
+      renderNodes(content.doc.content, assets)
+    ) : (
+      <UnsupportedNode />
+    )}
   </div>
 )

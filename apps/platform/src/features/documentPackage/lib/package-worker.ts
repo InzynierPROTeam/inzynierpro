@@ -1,3 +1,5 @@
+import { httpStatus } from '@inzpro/api-contracts/utils/http-status'
+import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect } from 'effect'
 
 import fontUrl from '../assets/noto-sans.ttf?url'
@@ -8,27 +10,30 @@ import {
   type PackageDocument,
 } from './merge-pdfs'
 import { PackageError } from './package-error'
+import { packageMessage } from './package-messages'
+
+const pdfSignature = '%PDF-'
 
 export type PackageWorkerRequest = PackageDetails &
   (
     | {
-        readonly type: 'assemble'
+        readonly type: typeof packageMessage.assemble
         readonly documents: ReadonlyArray<PackageDocument & { readonly url: string }>
       }
     | {
-        readonly type: 'count'
+        readonly type: typeof packageMessage.count
         readonly documents: ReadonlyArray<PackageDocument & { readonly pageCount: number }>
       }
   )
 
 export type PackageWorkerResponse =
-  | { readonly type: 'refresh'; readonly documentIndex: number }
-  | { readonly type: 'assembled'; readonly file: Uint8Array<ArrayBuffer> }
-  | { readonly type: 'counted'; readonly pageCount: number }
-  | { readonly type: 'failed'; readonly documentIndex?: number }
+  | { readonly type: typeof packageMessage.refresh; readonly documentIndex: number }
+  | { readonly type: typeof packageMessage.assembled; readonly file: Uint8Array<ArrayBuffer> }
+  | { readonly type: typeof packageMessage.counted; readonly pageCount: number }
+  | { readonly type: typeof packageMessage.failed; readonly documentIndex?: number }
 
 type RefreshedUrl = {
-  readonly type: 'refreshed'
+  readonly type: typeof packageMessage.refreshed
   readonly documentIndex: number
   readonly url: string
 }
@@ -56,13 +61,16 @@ const readFile = (response: Response) =>
 const refreshUrl = (documentIndex: number) =>
   Effect.callback<string, PackageError>(resume => {
     const receive = (event: MessageEvent<PackageWorkerRequest | RefreshedUrl>) => {
-      if (event.data.type === 'refreshed' && event.data.documentIndex === documentIndex) {
+      if (
+        event.data.type === packageMessage.refreshed &&
+        event.data.documentIndex === documentIndex
+      ) {
         resume(Effect.succeed(event.data.url))
       }
     }
 
     addEventListener('message', receive)
-    postMessage({ type: 'refresh', documentIndex } satisfies PackageWorkerResponse)
+    postMessage({ type: packageMessage.refresh, documentIndex } satisfies PackageWorkerResponse)
 
     return Effect.sync(() => removeEventListener('message', receive))
   })
@@ -71,16 +79,15 @@ const downloadPdf = (url: string, documentIndex: number) =>
   Effect.gen(function* () {
     let response = yield* fetchFile(url)
 
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === httpStatus.unauthorized || response.status === httpStatus.forbidden) {
       response = yield* fetchFile(yield* refreshUrl(documentIndex))
     }
 
     const file = yield* readFile(response)
 
     if (
-      response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !==
-        'application/pdf' ||
-      new TextDecoder().decode(file.subarray(0, 5)) !== '%PDF-'
+      response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== pdfMediaType ||
+      new TextDecoder().decode(file.subarray(0, pdfSignature.length)) !== pdfSignature
     ) {
       return yield* new PackageError({ cause: 'The downloaded file is not a PDF' })
     }
@@ -92,9 +99,9 @@ const processRequest = (request: PackageWorkerRequest) =>
   Effect.gen(function* () {
     const fontBytes = yield* fetchFile(fontUrl).pipe(Effect.flatMap(readFile))
 
-    if (request.type === 'count') {
+    if (request.type === packageMessage.count) {
       return {
-        type: 'counted',
+        type: packageMessage.counted,
         pageCount: yield* countPackagePages({ ...request, fontBytes }),
       } satisfies PackageWorkerResponse
     }
@@ -105,18 +112,21 @@ const processRequest = (request: PackageWorkerRequest) =>
 
     const file = yield* mergePdfs({ ...request, documents, fontBytes })
 
-    return { type: 'assembled', file: new Uint8Array(file) } satisfies PackageWorkerResponse
+    return {
+      type: packageMessage.assembled,
+      file: new Uint8Array(file),
+    } satisfies PackageWorkerResponse
   })
 
 const respond = (response: PackageWorkerResponse) =>
   Effect.sync(() =>
     postMessage(response, {
-      transfer: response.type === 'assembled' ? [response.file.buffer] : [],
+      transfer: response.type === packageMessage.assembled ? [response.file.buffer] : [],
     }),
   )
 
 addEventListener('message', (event: MessageEvent<PackageWorkerRequest | RefreshedUrl>) => {
-  if (event.data.type === 'refreshed') {
+  if (event.data.type === packageMessage.refreshed) {
     return
   }
 
@@ -124,9 +134,9 @@ addEventListener('message', (event: MessageEvent<PackageWorkerRequest | Refreshe
     processRequest(event.data).pipe(
       Effect.flatMap(respond),
       Effect.catchTag('PackageError', error =>
-        respond({ type: 'failed', documentIndex: error.documentIndex }),
+        respond({ type: packageMessage.failed, documentIndex: error.documentIndex }),
       ),
-      Effect.catchCause(() => respond({ type: 'failed' })),
+      Effect.catchCause(() => respond({ type: packageMessage.failed })),
     ),
   )
 })

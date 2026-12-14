@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 import { Schema } from 'effect'
 
+const unknownCoverage = 'Unknown'
+
 const Metric = Schema.Struct({ pct: Schema.Union([Schema.Finite, Schema.Literal('Unknown')]) })
 
 const Summary = Schema.Struct({
@@ -11,7 +13,8 @@ const Summary = Schema.Struct({
 
 const decodeSummary = Schema.decodeUnknownSync(Schema.fromJsonString(Summary))
 
-const percent = ({ pct }: typeof Metric.Type) => (pct === 'Unknown' ? '–' : `${pct.toFixed(1)}%`)
+const percent = ({ pct }: typeof Metric.Type) =>
+  pct === unknownCoverage ? '–' : `${pct.toFixed(1)}%`
 
 const rows = ['apps', 'packages'].flatMap(group =>
   readdirSync(group).flatMap(name => {

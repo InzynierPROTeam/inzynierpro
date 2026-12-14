@@ -14,7 +14,7 @@ import type React from 'react'
 import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { ChoiceGrid } from './ChoiceGrid'
 import { SessionChoices } from './SessionChoices'
 
@@ -75,7 +75,7 @@ export const SessionStep: React.FC<SessionStepProps> = ({
       onSubmit={submitForm}
     >
       <StepHeader
-        step={5}
+        step={onboardingStep.session}
         count={maxOnboardingStep}
         onBack={onBack}
       />

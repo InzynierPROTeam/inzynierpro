@@ -1,21 +1,21 @@
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import type { OnboardingSearch } from '../validation'
 
 const getFirstIncompleteStep = (draft: OnboardingSearch): number => {
   if (draft.specjalnosc === undefined) {
-    return 1
+    return onboardingStep.specialization
   }
 
   if (draft.rodzaj === undefined) {
-    return 2
+    return onboardingStep.kind
   }
 
   if (draft.zakres === undefined) {
-    return 3
+    return onboardingStep.scope
   }
 
   if (draft.egzamin === undefined) {
-    return 4
+    return onboardingStep.exam
   }
 
   return maxOnboardingStep

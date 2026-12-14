@@ -22,6 +22,8 @@ import { UAParser } from 'ua-parser-js'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { authClient } from '~platform/lib/auth-client'
 
+const handheldDevices: ReadonlyArray<string | undefined> = ['mobile', 'tablet']
+
 type SessionProps = { session: LoginSession }
 
 export const Session = ({ session }: SessionProps) => {
@@ -46,11 +48,7 @@ export const Session = ({ session }: SessionProps) => {
     >
       <ItemMedia>
         <IconWrapper variant="muted">
-          {isNativeApp || device.type === 'mobile' || device.type === 'tablet' ? (
-            <Smartphone />
-          ) : (
-            <Laptop />
-          )}
+          {isNativeApp || handheldDevices.includes(device.type) ? <Smartphone /> : <Laptop />}
         </IconWrapper>
       </ItemMedia>
       <ItemContent>

@@ -11,10 +11,26 @@ export const richContentMarks = [boldMark, italicMark, superscriptMark, subscrip
 
 export const headingLevels = [2, 3, 4] as const
 
+export const richContentNode = {
+  doc: 'doc',
+  text: 'text',
+  paragraph: 'paragraph',
+  heading: 'heading',
+  image: 'image',
+  listItem: 'listItem',
+  bulletList: 'bulletList',
+  orderedList: 'orderedList',
+  blockquote: 'blockquote',
+  table: 'table',
+  tableRow: 'tableRow',
+  tableHeader: 'tableHeader',
+  tableCell: 'tableCell',
+} as const
+
 const Mark = Schema.Struct({ type: Schema.Literals(richContentMarks) })
 
 export const Text = Schema.Struct({
-  type: Schema.Literal('text'),
+  type: Schema.Literal(richContentNode.text),
   text: Schema.NonEmptyString,
   marks: Schema.optionalKey(Schema.Array(Mark)),
 })
@@ -23,12 +39,15 @@ export type Text = typeof Text.Type
 
 const Inline = Schema.optionalKey(Schema.Array(Text))
 
-export const Paragraph = Schema.Struct({ type: Schema.Literal('paragraph'), content: Inline })
+export const Paragraph = Schema.Struct({
+  type: Schema.Literal(richContentNode.paragraph),
+  content: Inline,
+})
 
 export type Paragraph = typeof Paragraph.Type
 
 export const Heading = Schema.Struct({
-  type: Schema.Literal('heading'),
+  type: Schema.Literal(richContentNode.heading),
   attrs: Schema.Struct({ level: Schema.Literals(headingLevels) }),
   content: Inline,
 })
@@ -36,7 +55,7 @@ export const Heading = Schema.Struct({
 export type Heading = typeof Heading.Type
 
 export const Image = Schema.Struct({
-  type: Schema.Literal('image'),
+  type: Schema.Literal(richContentNode.image),
   attrs: Schema.Struct({
     assetId: ContentAssetId,
     alt: Schema.NonEmptyString,
@@ -52,32 +71,41 @@ const nonEmpty = <S extends Schema.Top>(item: S) => Schema.Array(item).check(Sch
 
 const Blocks = nonEmpty(Schema.suspend((): Schema.Codec<BlockNode> => Block))
 
-const ListItem = Schema.Struct({ type: Schema.Literal('listItem'), content: Blocks })
+const ListItem = Schema.Struct({ type: Schema.Literal(richContentNode.listItem), content: Blocks })
 
 const BulletList = Schema.Struct({
-  type: Schema.Literal('bulletList'),
+  type: Schema.Literal(richContentNode.bulletList),
   content: nonEmpty(ListItem),
 })
 
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(0))
 
 const OrderedList = Schema.Struct({
-  type: Schema.Literal('orderedList'),
+  type: Schema.Literal(richContentNode.orderedList),
   attrs: Schema.optionalKey(Schema.Struct({ start: PositiveInt })),
   content: nonEmpty(ListItem),
 })
 
-const Blockquote = Schema.Struct({ type: Schema.Literal('blockquote'), content: Blocks })
+const Blockquote = Schema.Struct({
+  type: Schema.Literal(richContentNode.blockquote),
+  content: Blocks,
+})
 
 const TableCell = Schema.Struct({
-  type: Schema.Literals(['tableCell', 'tableHeader']),
+  type: Schema.Literals([richContentNode.tableCell, richContentNode.tableHeader]),
   attrs: Schema.optionalKey(Schema.Struct({ colspan: PositiveInt, rowspan: PositiveInt })),
   content: Blocks,
 })
 
-const TableRow = Schema.Struct({ type: Schema.Literal('tableRow'), content: nonEmpty(TableCell) })
+const TableRow = Schema.Struct({
+  type: Schema.Literal(richContentNode.tableRow),
+  content: nonEmpty(TableCell),
+})
 
-const Table = Schema.Struct({ type: Schema.Literal('table'), content: nonEmpty(TableRow) })
+const Table = Schema.Struct({
+  type: Schema.Literal(richContentNode.table),
+  content: nonEmpty(TableRow),
+})
 
 const Block: Schema.Codec<BlockNode> = Schema.Union([
   Paragraph,
@@ -98,7 +126,7 @@ export type RichContent = RichContentDocument & Brand.Brand<'RichContent'>
 
 export const RichContent: Schema.Codec<RichContent, RichContentDocument> = Schema.Struct({
   version: Schema.Literal(richContentVersion),
-  doc: Schema.Struct({ type: Schema.Literal('doc'), content: Blocks }),
+  doc: Schema.Struct({ type: Schema.Literal(richContentNode.doc), content: Blocks }),
 }).pipe(Schema.brand('RichContent'))
 
 export const paragraphs = (text: string): RichContent =>
@@ -159,7 +187,7 @@ export const plainText = (content: AnyRichContent): string => {
     node.text ?? (node.content ?? []).map(inlineText).join('')
 
   const visit = (node: AnyRichContentNode) => {
-    if (node.type === 'paragraph' || node.type === 'heading') {
+    if (node.type === richContentNode.paragraph || node.type === richContentNode.heading) {
       const text = inlineText(node).trim()
 
       if (text.length > 0) {

@@ -14,7 +14,7 @@ import type React from 'react'
 import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { ChoiceGrid } from './ChoiceGrid'
 import { KindChoices } from './KindChoices'
 import { PrefetchScopes } from './PrefetchScopes'
@@ -62,7 +62,7 @@ export const KindStep: React.FC<KindStepProps> = ({
       onSubmit={submitForm}
     >
       <StepHeader
-        step={2}
+        step={onboardingStep.kind}
         count={maxOnboardingStep}
         onBack={onBack}
       />

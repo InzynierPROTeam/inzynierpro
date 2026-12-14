@@ -172,49 +172,32 @@ function ToastClose({
 
 type ToastIconProps = { type: string | undefined }
 
+const toastIcons = new Map([
+  ['success', { Icon: CircleCheckIcon, className: '' }],
+  ['info', { Icon: InfoIcon, className: '' }],
+  ['warning', { Icon: TriangleAlertIcon, className: '' }],
+  ['error', { Icon: OctagonXIcon, className: 'text-destructive' }],
+  ['loading', { Icon: Loader2Icon, className: 'animate-spin' }],
+])
+
 function ToastIcon({ type }: ToastIconProps) {
-  let icon: React.ReactNode = null
+  const toastIcon = type === undefined ? undefined : toastIcons.get(type)
 
-  if (type === 'success') {
-    icon = <CircleCheckIcon aria-hidden="true" />
-  }
-
-  if (type === 'info') {
-    icon = <InfoIcon aria-hidden="true" />
-  }
-
-  if (type === 'warning') {
-    icon = <TriangleAlertIcon aria-hidden="true" />
-  }
-
-  if (type === 'error') {
-    icon = (
-      <OctagonXIcon
-        className="text-destructive"
-        aria-hidden="true"
-      />
-    )
-  }
-
-  if (type === 'loading') {
-    icon = (
-      <Loader2Icon
-        className="animate-spin"
-        aria-hidden="true"
-      />
-    )
-  }
-
-  if (!icon) {
+  if (!toastIcon) {
     return null
   }
+
+  const { Icon, className } = toastIcon
 
   return (
     <span
       data-slot="toast-icon"
       className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
     >
-      {icon}
+      <Icon
+        className={className}
+        aria-hidden="true"
+      />
     </span>
   )
 }

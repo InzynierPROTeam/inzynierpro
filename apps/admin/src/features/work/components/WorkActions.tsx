@@ -1,4 +1,11 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import {
+  workStatusDismissed,
+  workStatusDone,
+  workStatusInProgress,
+  workStatusMerged,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { Match } from 'effect'
 import { CircleCheck, Merge, Play, RotateCcw } from 'lucide-react'
@@ -12,28 +19,31 @@ import { ActionModal } from './ActionDialog'
 import { CloseForm } from './CloseForm'
 import { MergeForm } from './TransferForm'
 
+const closeDialog = 'close'
+const mergeDialog = 'merge'
+
 type WorkActionsProps = { item: WorkItem }
 
 export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
   const mutation = useChangeWorkStatus()
-  const [dialog, setDialog] = useState<'close' | 'merge' | null>(null)
+  const [dialog, setDialog] = useState<typeof closeDialog | typeof mergeDialog | null>(null)
   const dismiss = () => setDialog(null)
 
   const start = () =>
     showWorkProgress(
       mutation.mutateAsync({
         params: { id: item.id },
-        payload: { status: 'in_progress', reply: null, overrides: [] },
+        payload: { status: workStatusInProgress, reply: null, overrides: [] },
       }),
     )
 
   const activeActions = (
     <>
-      <DropdownMenuItem onClick={() => setDialog('close')}>
+      <DropdownMenuItem onClick={() => setDialog(closeDialog)}>
         <CircleCheck />
         {m['work.close']()}
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setDialog('merge')}>
+      <DropdownMenuItem onClick={() => setDialog(mergeDialog)}>
         <Merge />
         {m['work.merge']()}
       </DropdownMenuItem>
@@ -41,8 +51,8 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
   )
 
   const actions = Match.value(item.status).pipe(
-    Match.when('merged', () => null),
-    Match.when('open', () => (
+    Match.when(workStatusMerged, () => null),
+    Match.when(workStatusOpen, () => (
       <>
         <DropdownMenuItem
           disabled={mutation.isPending}
@@ -54,8 +64,8 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
         {activeActions}
       </>
     )),
-    Match.when('in_progress', () => activeActions),
-    Match.whenOr('done', 'dismissed', () => (
+    Match.when(workStatusInProgress, () => activeActions),
+    Match.whenOr(workStatusDone, workStatusDismissed, () => (
       <DropdownMenuItem
         disabled={mutation.isPending}
         onClick={start}
@@ -75,7 +85,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
     <>
       <ActionMenu label={m['work.taskOptions']()}>{actions}</ActionMenu>
       <ActionModal
-        open={dialog === 'close'}
+        open={dialog === closeDialog}
         onClose={dismiss}
         title={m['work.close']()}
         description={m['work.common']()}
@@ -83,7 +93,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
         {close => <CloseForm close={close} />}
       </ActionModal>
       <ActionModal
-        open={dialog === 'merge'}
+        open={dialog === mergeDialog}
         onClose={dismiss}
         title={m['work.merge']()}
         description={item.title ?? label(item.kind)}

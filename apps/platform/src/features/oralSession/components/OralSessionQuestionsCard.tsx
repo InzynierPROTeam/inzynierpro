@@ -24,6 +24,8 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { oralSessionSummaryRouteApi, selfAssessmentLevels } from '../utils'
 
+const skeletonCount = 10
+
 export const OralSessionQuestionsCard = () => (
   <Card>
     <CardHeader>
@@ -122,7 +124,7 @@ const QuestionResultLink: React.FC<QuestionResultLinkProps> = ({ sessionId, resu
 )
 
 const QuestionResultsSkeleton = () =>
-  Array.from({ length: 10 }, (_, index) => (
+  Array.from({ length: skeletonCount }, (_, index) => (
     <li key={index}>
       <Skeleton className="size-10 rounded-full" />
     </li>

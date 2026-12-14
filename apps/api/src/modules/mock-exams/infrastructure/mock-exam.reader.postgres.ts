@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Percent } from '@inzpro/domain/common/percent'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
+import { writtenAnswerCount } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   QuestionCount,
   ReferenceDocumentId,
@@ -235,7 +236,7 @@ export const MockExamReaderLive = Layer.effect(
  JOIN mock_exam_attempt_answer_options o ON o.attempt_id=q.attempt_id AND o.position=q.position
  JOIN question_answers qa ON qa.id=o.question_answer_id
  WHERE a.id=${attemptId} AND a.user_id=${userId} AND a.qualification_path_id=${pathId} AND q.position IN ${sql.in(positions)}
- ORDER BY q.position,o.option_position LIMIT ${positions.length * 3}`.pipe(
+ ORDER BY q.position,o.option_position LIMIT ${positions.length * writtenAnswerCount}`.pipe(
             Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(AttemptQuestionRow))),
             Effect.mapError(cause => new MockExamReadError({ cause })),
           )

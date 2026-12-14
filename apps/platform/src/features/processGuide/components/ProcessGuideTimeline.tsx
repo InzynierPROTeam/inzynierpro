@@ -22,7 +22,7 @@ import { cx } from 'tailwind-variants'
 
 import { useScrollCenteredOn } from '../hooks/useScrollCenteredOn'
 import { formatStageDate } from '../utils/stages'
-import { layoutProcessTimeline, type TimelineLayout } from '../utils/timeline-layout'
+import { layoutProcessTimeline, type TimelineLayout, todayEntry } from '../utils/timeline-layout'
 import { ProcessStageDetails } from './ProcessStageDetails'
 
 type ProcessGuideTimelineProps = Pick<ProcessGuideResponse, 'stages' | 'currentPosition' | 'today'>
@@ -60,7 +60,7 @@ export const ProcessGuideTimeline = ({
             x={layout.nextSessionX}
           />
           {layout.entries.map(entry =>
-            entry.kind === 'today' ? (
+            entry.kind === todayEntry ? (
               <TodayItem
                 key="today"
                 today={today}

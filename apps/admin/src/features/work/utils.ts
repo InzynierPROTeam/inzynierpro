@@ -131,6 +131,10 @@ const names = {
 const knownLabel = (key: string): key is keyof typeof names => Object.hasOwn(names, key)
 export const label = (key: string) => (knownLabel(key) ? names[key]() : key)
 
+const shortIdLength = 8
+
+export const shortId = (id: string) => id.slice(-shortIdLength)
+
 export const showWorkProgress = (request: Promise<unknown>) => {
   void toast.promise(request, {
     loading: { title: m['work.saving']() },

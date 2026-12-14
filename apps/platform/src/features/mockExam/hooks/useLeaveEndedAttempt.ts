@@ -1,4 +1,8 @@
 import type { MockExamAttempt } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import {
+  abandonedAttempt,
+  finishedAttempt,
+} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useEffectEvent } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -17,7 +21,7 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
   const leaveAttempt = useEffectEvent(async () => {
     await refreshProgress(selectedPath.id, attempt.id)
 
-    if (attempt.status === 'abandoned') {
+    if (attempt.status === abandonedAttempt) {
       await navigate({ to: '/pisemny/egzamin', replace: true })
 
       return
@@ -31,7 +35,7 @@ export const useLeaveEndedAttempt = (attempt: MockExamAttempt) => {
   })
 
   useEffect(() => {
-    if (attempt.status === 'finished' || attempt.status === 'abandoned') {
+    if (attempt.status === finishedAttempt || attempt.status === abandonedAttempt) {
       void leaveAttempt()
     }
   }, [attempt.status])

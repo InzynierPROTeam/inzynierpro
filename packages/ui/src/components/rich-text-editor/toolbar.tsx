@@ -196,6 +196,8 @@ const tableActions = [
   { label: 'deleteTable', command: 'deleteTable' },
 ] as const
 
+const newTableSize = { rows: 3, cols: 3, withHeaderRow: true }
+
 export function RichTextEditorTableControls() {
   const { editor, labels, disabled } = useRichTextEditor()
 
@@ -210,9 +212,7 @@ export function RichTextEditorTableControls() {
         label={labels.insertTable}
         icon={Table}
         disabled={isInTable}
-        onClick={() =>
-          editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-        }
+        onClick={() => editor.chain().focus().insertTable(newTableSize).run()}
       />
       {isInTable &&
         tableActions.map(({ label, command }) => (

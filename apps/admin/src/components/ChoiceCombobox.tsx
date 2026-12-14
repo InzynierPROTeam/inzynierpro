@@ -1,5 +1,6 @@
 import type { OffsetPaginationMeta } from '@inzpro/api-contracts/utils/pagination'
 import { PageNumber } from '@inzpro/domain/common/pagination'
+import { workSearchMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import {
   Combobox,
   ComboboxContent,
@@ -17,6 +18,10 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQ
 import { ChoiceComboboxContext, useChoiceCombobox } from '~admin/hooks/useChoiceCombobox'
 import { useDebouncedSearch } from '~admin/hooks/useDebouncedSearch'
 import { m } from '~admin/paraglide/messages.js'
+
+const inputChangeReason = 'input-change'
+const itemPressReason = 'item-press'
+const escapeKeyReason = 'escape-key'
 
 export type ChoicePage = {
   data: readonly { value: string; label: string; description?: string }[]
@@ -54,7 +59,7 @@ export const ChoiceCombobox: React.FC<ChoiceComboboxProps> = ({
   }
 
   const refuseLabelAsQuery: ComboboxQueryChange = (query, details) => {
-    if (details.reason === 'input-change') {
+    if (details.reason === inputChangeReason) {
       changeSearch(query)
 
       return
@@ -70,7 +75,7 @@ export const ChoiceCombobox: React.FC<ChoiceComboboxProps> = ({
 
     changeSearch('')
 
-    if (reason === 'item-press' || reason === 'escape-key') {
+    if (reason === itemPressReason || reason === escapeKeyReason) {
       trigger?.focus()
     }
   }
@@ -146,7 +151,7 @@ export const ChoiceComboboxContent: React.FC<ChoiceComboboxContentProps> = ({
         autoFocus
         aria-label={searchLabel}
         placeholder={searchLabel}
-        maxLength={150}
+        maxLength={workSearchMaxLength}
       />
       {children}
     </ComboboxContent>

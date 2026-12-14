@@ -12,6 +12,9 @@ export type RateLimitPolicy = {
   readonly whenStoreUnavailable: 'allow' | 'reject'
 }
 
+const keyHashLength = 32
+const allowRequest: RateLimitPolicy['whenStoreUnavailable'] = 'allow'
+
 export const publicReadLimit: RateLimitPolicy = {
   name: 'public-read',
   limit: 120,
@@ -72,7 +75,7 @@ const recordOutcome = (outcome: RateLimitOutcome) =>
 const hashed = (value: string) =>
   Effect.flatMap(Digest.Digest, digest =>
     digest.digestHex(Digest.sha256, new TextEncoder().encode(value)),
-  ).pipe(Effect.map(hex => hex.slice(0, 32)))
+  ).pipe(Effect.map(hex => hex.slice(0, keyHashLength)))
 
 const consume = Effect.fn('RateLimit.consume')(function* (
   policy: RateLimitPolicy,
@@ -98,7 +101,7 @@ const consume = Effect.fn('RateLimit.consume')(function* (
       Effect.asSome,
       Effect.catchTags({
         RateLimiterStoreError: error =>
-          policy.whenStoreUnavailable === 'allow'
+          policy.whenStoreUnavailable === allowRequest
             ? Effect.logWarning('Rate limiter unavailable; request allowed', error).pipe(
                 Effect.annotateLogs('app.rate_limit.policy', policy.name),
                 Effect.andThen(

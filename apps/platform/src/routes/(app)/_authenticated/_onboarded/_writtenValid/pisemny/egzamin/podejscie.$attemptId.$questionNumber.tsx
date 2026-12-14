@@ -1,4 +1,9 @@
 import {
+  abandonedAttempt,
+  finishedAttempt,
+  pausedAttempt,
+} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import {
   attemptQuestionQueryOptions,
   mockExamAttemptQueryOptions,
 } from '@inzpro/queries/modules/mock-exams/queries'
@@ -27,11 +32,11 @@ export const Route = createFileRoute(
       mockExamAttemptQueryOptions(apiHttpClient, session.user.id, { params: attemptParams }),
     )
 
-    if (attempt?.status === 'abandoned') {
+    if (attempt?.status === abandonedAttempt) {
       throw redirect({ to: '/pisemny/egzamin', replace: true })
     }
 
-    if (attempt?.status === 'finished') {
+    if (attempt?.status === finishedAttempt) {
       throw redirect({
         to: '/pisemny/egzamin/podejscie/$attemptId/podsumowanie',
         params: { attemptId: params.attemptId },
@@ -39,7 +44,7 @@ export const Route = createFileRoute(
       })
     }
 
-    if (attempt?.status !== 'paused') {
+    if (attempt?.status !== pausedAttempt) {
       void queryClient
         .query(
           attemptQuestionQueryOptions(apiHttpClient, session.user.id, {

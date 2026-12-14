@@ -19,6 +19,8 @@ import { PreparationRepository } from '~api/modules/preparation/application/prep
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
 
+const perfectSessionMinimumQuestions = 10
+
 export const endSession = Effect.fn('Study.endSession')(function* (
   userId: UserId,
   pathId: QualificationPathId,
@@ -47,7 +49,7 @@ export const endSession = Effect.fn('Study.endSession')(function* (
 
       const canBePerfect =
         ended.kind === regularStudySession &&
-        ended.questionCount >= 10 &&
+        ended.questionCount >= perfectSessionMinimumQuestions &&
         ended.answeredCount === ended.questionCount &&
         ended.skippedCount === 0
 

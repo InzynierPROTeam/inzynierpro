@@ -3,6 +3,9 @@ import { useSyncTheme } from '@inzpro/react-utils/hooks/use-sync-theme'
 import {
   createThemeStore,
   THEME_KEY,
+  darkTheme,
+  followSystemTheme,
+  lightTheme,
   type Theme,
   type ThemeCookies,
   type ResolvedTheme,
@@ -26,7 +29,7 @@ type ThemeProviderProps = PropsWithChildren<{
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'system',
+  defaultTheme = followSystemTheme,
   storageKey = THEME_KEY,
   cookies,
 }: ThemeProviderProps) {
@@ -36,12 +39,12 @@ export function ThemeProvider({
 
   useEffect(() => {
     const systemTheme = () =>
-      window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      window.matchMedia('(prefers-color-scheme: dark)').matches ? darkTheme : lightTheme
 
-    const resolved = theme === 'system' ? systemTheme() : theme
+    const resolved = theme === followSystemTheme ? systemTheme() : theme
 
     const root = document.documentElement
-    root.classList.remove('light', 'dark')
+    root.classList.remove(lightTheme, darkTheme)
     root.classList.add(resolved)
     root.dataset.theme = theme
   }, [theme, resolvedTheme])
@@ -69,13 +72,16 @@ export function ThemeProvider({
             return null
           }
 
+          const light = 'light'
+          const dark = 'dark'
+          const system = 'system'
           const saved = getCookieValue(storageKey)
-          const theme = saved === 'light' || saved === 'dark' ? saved : 'system'
+          const theme = saved === light || saved === dark ? saved : system
 
           const systemTheme = () =>
-            window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+            window.matchMedia('(prefers-color-scheme: dark)').matches ? dark : light
 
-          const resolved = theme === 'system' ? systemTheme() : theme
+          const resolved = theme === system ? systemTheme() : theme
 
           const root = document.documentElement
 

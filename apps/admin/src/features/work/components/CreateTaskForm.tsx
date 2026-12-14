@@ -1,6 +1,6 @@
 import { CreateTaskPayload } from '@inzpro/api-contracts/modules/work-items/requests'
 import { CatalogueQuestion } from '@inzpro/api-contracts/modules/work-items/responses'
-import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { type WorkItemId, workTextMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldGroup, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
@@ -78,7 +78,7 @@ export const CreateTaskForm: React.FC<CreateTaskFormProps> = ({ onCreated }) => 
                   name={field.name}
                   onBlur={field.handleBlur}
                   aria-invalid={isInvalid}
-                  maxLength={4000}
+                  maxLength={workTextMaxLength}
                   value={field.state.value}
                   onChange={e => field.handleChange(e.currentTarget.value)}
                 />
@@ -95,7 +95,7 @@ export const CreateTaskForm: React.FC<CreateTaskFormProps> = ({ onCreated }) => 
                 id={field.name}
                 name={field.name}
                 onBlur={field.handleBlur}
-                maxLength={4000}
+                maxLength={workTextMaxLength}
                 value={field.state.value}
                 onChange={e => field.handleChange(e.currentTarget.value)}
               />

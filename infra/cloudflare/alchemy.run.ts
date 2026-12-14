@@ -2,13 +2,13 @@ import * as Cloudflare from '@alchemy.run/cloudflare'
 import * as Alchemy from 'alchemy'
 import { Effect } from 'effect'
 
-import { readDeploymentConfig } from './config.ts'
+import { productionStage, readDeploymentConfig, stagingStage } from './config.ts'
 import { existingStateOnly } from './state.ts'
 
 const config = Effect.runSync(readDeploymentConfig(process.env))
 const stage = process.env.ALCHEMY_STAGE
 
-if (stage !== 'staging' && stage !== 'prod') {
+if (stage !== stagingStage && stage !== productionStage) {
   throw new Error('An explicit staging or prod stage is required')
 }
 

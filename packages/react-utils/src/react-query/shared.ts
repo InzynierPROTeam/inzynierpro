@@ -1,9 +1,9 @@
 import { QueryClient, type QueryClientConfig } from '@tanstack/react-query'
 import { Duration } from 'effect'
 
-const FIVE_MINUTES = Duration.toMillis(Duration.minutes(5))
-export const QUERY_STALE_TIME = FIVE_MINUTES
-export const QUERY_CACHE_TIME = QUERY_STALE_TIME + FIVE_MINUTES
+const fiveMinutes = Duration.minutes(5)
+export const QUERY_STALE_TIME = Duration.toMillis(fiveMinutes)
+export const QUERY_CACHE_TIME = QUERY_STALE_TIME + Duration.toMillis(fiveMinutes)
 
 export const baseDefaultConfig: QueryClientConfig = {
   defaultOptions: {

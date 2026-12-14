@@ -2,7 +2,13 @@ import { useCallback, useMemo, useState } from 'react'
 
 type Direction = 'left' | 'right'
 
-export const useMobileMenu = (direction: Direction = 'right', swipeThreshold: number = 100) => {
+const leftDirection: Direction = 'left'
+const rightDirection: Direction = 'right'
+
+export const useMobileMenu = (
+  direction: Direction = rightDirection,
+  swipeThreshold: number = 100,
+) => {
   const [isOpen, setIsOpen] = useState(false)
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [swipeOffset, setSwipeOffset] = useState(0)
@@ -26,8 +32,8 @@ export const useMobileMenu = (direction: Direction = 'right', swipeThreshold: nu
       const diff = currentTouch - touchStart
 
       if (
-        (direction === 'left' && diff < 0 && isOpen) ||
-        (direction === 'right' && diff > 0 && isOpen)
+        (direction === leftDirection && diff < 0 && isOpen) ||
+        (direction === rightDirection && diff > 0 && isOpen)
       ) {
         setSwipeOffset(diff)
       }
@@ -37,8 +43,8 @@ export const useMobileMenu = (direction: Direction = 'right', swipeThreshold: nu
 
   const handleTouchEnd = useCallback(() => {
     const shouldClose =
-      (direction === 'left' && swipeOffset < -swipeThreshold) ||
-      (direction === 'right' && swipeOffset > swipeThreshold)
+      (direction === leftDirection && swipeOffset < -swipeThreshold) ||
+      (direction === rightDirection && swipeOffset > swipeThreshold)
 
     if (shouldClose) {
       setIsOpen(false)
@@ -50,14 +56,11 @@ export const useMobileMenu = (direction: Direction = 'right', swipeThreshold: nu
 
   const style = useMemo(() => {
     if (isOpen) {
-      return {
-        transform:
-          direction === 'left' ? `translateX(${swipeOffset}px)` : `translateX(${swipeOffset}px)`,
-      }
+      return { transform: `translateX(${swipeOffset}px)` }
     }
 
     return {
-      transform: direction === 'left' ? 'translateX(-150%)' : 'translateX(150%)',
+      transform: direction === leftDirection ? 'translateX(-150%)' : 'translateX(150%)',
     }
   }, [isOpen, swipeOffset, direction])
 

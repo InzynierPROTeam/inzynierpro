@@ -1,5 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 
+const hashMultiplier = 31
+
 export const avatarColors = [
   '#9F1239',
   '#7C3AED',
@@ -19,7 +21,7 @@ export const getAvatarColor = (userId: UserId) => {
   let hash = 0
 
   for (const character of userId) {
-    hash = (Math.imul(hash, 31) + character.charCodeAt(0)) | 0
+    hash = (Math.imul(hash, hashMultiplier) + character.charCodeAt(0)) | 0
   }
 
   return avatarColors[(hash >>> 0) % avatarColors.length] ?? avatarColors[0]

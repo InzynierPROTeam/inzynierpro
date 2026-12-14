@@ -15,6 +15,8 @@ import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+const districtChambersLimit = PageLimit.make(100)
+
 const noChamberLabel = 'Nie wybrano izby'
 
 const noChamberValue = ''
@@ -45,7 +47,7 @@ export const DistrictChamberSelect: React.FC<DistrictChamberSelectProps> = ({
     <SuspenseQuery
       options={{
         ...districtChambersQueryOptions(apiHttpClient, {
-          query: { generalChamberId: path.generalChamberId, limit: PageLimit.make(100) },
+          query: { generalChamberId: path.generalChamberId, limit: districtChambersLimit },
         }),
         select: chamberOptions,
       }}

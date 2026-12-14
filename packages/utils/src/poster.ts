@@ -55,33 +55,17 @@ type StreakBand =
   | 'fifteen-to-thirty'
   | 'thirty-one-plus'
 
-const getStreakBand = (streak: number): StreakBand => {
-  if (streak <= 0) {
-    return 'zero'
-  }
+const streakBandLimits: ReadonlyArray<readonly [number, StreakBand]> = [
+  [0, 'zero'],
+  [1, 'one'],
+  [3, 'two-to-three'],
+  [7, 'four-to-seven'],
+  [14, 'eight-to-fourteen'],
+  [30, 'fifteen-to-thirty'],
+]
 
-  if (streak === 1) {
-    return 'one'
-  }
-
-  if (streak <= 3) {
-    return 'two-to-three'
-  }
-
-  if (streak <= 7) {
-    return 'four-to-seven'
-  }
-
-  if (streak <= 14) {
-    return 'eight-to-fourteen'
-  }
-
-  if (streak <= 30) {
-    return 'fifteen-to-thirty'
-  }
-
-  return 'thirty-one-plus'
-}
+const getStreakBand = (streak: number): StreakBand =>
+  streakBandLimits.find(([limit]) => streak <= limit)?.[1] ?? 'thirty-one-plus'
 
 const streakSubtitles = {
   zero: 'Dzisiaj zaczynam',

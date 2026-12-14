@@ -11,8 +11,11 @@ import type React from 'react'
 
 import type { RecalledQuestionSetFormApi } from '../../hooks/useRecalledQuestionSetForm'
 
-const firstPickerDay = toPickerDate(addWarsawDays(getCurrentDate(), -730))
-const lastPickerDay = toPickerDate(addWarsawDays(getCurrentDate(), 365))
+const earliestDayOffset = -730
+const latestDayOffset = 365
+
+const firstPickerDay = toPickerDate(addWarsawDays(getCurrentDate(), earliestDayOffset))
+const lastPickerDay = toPickerDate(addWarsawDays(getCurrentDate(), latestDayOffset))
 
 type RecalledExamDateFieldProps = {
   form: RecalledQuestionSetFormApi

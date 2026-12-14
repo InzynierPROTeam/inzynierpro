@@ -7,6 +7,15 @@ import { cn } from 'tailwind-variants'
 
 import { Button, buttonVariants, type ButtonVariantProps } from './button.js'
 
+const labelCaption = 'label'
+
+const chevronIcons = {
+  up: ChevronDownIcon,
+  down: ChevronDownIcon,
+  left: ChevronLeftIcon,
+  right: ChevronRightIcon,
+}
+
 export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: ButtonVariantProps['variant']
 }
@@ -69,7 +78,7 @@ function Calendar({
         dropdown: cn('bg-popover absolute inset-0 opacity-0', defaultClassNames.dropdown),
         caption_label: cn(
           'font-medium select-none',
-          captionLayout === 'label'
+          captionLayout === labelCaption
             ? 'text-sm'
             : '[&>svg]:text-muted-foreground flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5',
           defaultClassNames.caption_label,
@@ -125,27 +134,11 @@ function Calendar({
             />
           )
         },
-        Chevron: ({ className, orientation, ...props }) => {
-          if (orientation === 'left') {
-            return (
-              <ChevronLeftIcon
-                className={cn('size-4', className)}
-                {...props}
-              />
-            )
-          }
-
-          if (orientation === 'right') {
-            return (
-              <ChevronRightIcon
-                className={cn('size-4', className)}
-                {...props}
-              />
-            )
-          }
+        Chevron: ({ className, orientation = 'down', ...props }) => {
+          const Icon = chevronIcons[orientation]
 
           return (
-            <ChevronDownIcon
+            <Icon
               className={cn('size-4', className)}
               {...props}
             />

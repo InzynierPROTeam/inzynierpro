@@ -9,6 +9,8 @@ import { formatBricks } from '../utils/bricks'
 import { celebratedBadge, roundRewardTitle } from '../utils/rewards'
 import { BadgeArtwork } from './BadgeArtwork'
 
+const feedbackDelayMs = 1000
+
 type BadgeCelebrationsProps = { children: ReactNode }
 
 export const BadgeCelebrations = ({ children }: BadgeCelebrationsProps) => {
@@ -26,7 +28,7 @@ export const BadgeCelebrations = ({ children }: BadgeCelebrationsProps) => {
         setVisible(next)
         setQueue(current => current.slice(1))
       },
-      next.afterFeedback ? 1000 : 0,
+      next.afterFeedback ? feedbackDelayMs : 0,
     )
 
     return () => window.clearTimeout(timer)

@@ -34,6 +34,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
+import { writtenAnswerCount } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
@@ -169,7 +170,7 @@ const hasValidAnswers = (revision: {
   readonly revisionId: QuestionRevisionId
   readonly answers: ReadonlyArray<typeof NewQuestionAnswer.Type>
 }) =>
-  new Set(revision.answers.map(answer => answer.id)).size === 3 &&
+  new Set(revision.answers.map(answer => answer.id)).size === writtenAnswerCount &&
   revision.answers.filter(answer => answer.isCorrect).length === 1 &&
   revision.answers.every(answer => answer.questionRevisionId === revision.revisionId)
 
@@ -182,7 +183,10 @@ export const NewQuestion = Schema.Struct({
   documentId: ReferenceDocumentId,
   qualificationPathId: QualificationPathId,
   body: Schema.NonEmptyString,
-  answers: Schema.Array(NewQuestionAnswer).check(Schema.isMinLength(3), Schema.isMaxLength(3)),
+  answers: Schema.Array(NewQuestionAnswer).check(
+    Schema.isMinLength(writtenAnswerCount),
+    Schema.isMaxLength(writtenAnswerCount),
+  ),
   explanation: RichContent,
   references: Schema.Array(NewQuestionReference),
   published: Schema.Boolean,
@@ -195,7 +199,10 @@ export const NewQuestionRevision = Schema.Struct({
   revisionId: QuestionRevisionId,
   changeKind: RevisionChangeKind,
   body: Schema.NonEmptyString,
-  answers: Schema.Array(NewQuestionAnswer).check(Schema.isMinLength(3), Schema.isMaxLength(3)),
+  answers: Schema.Array(NewQuestionAnswer).check(
+    Schema.isMinLength(writtenAnswerCount),
+    Schema.isMaxLength(writtenAnswerCount),
+  ),
   explanation: RichContent,
   references: Schema.Array(NewQuestionReference),
 }).check(Schema.makeFilter(hasValidAnswers, { message: validAnswersMessage }))

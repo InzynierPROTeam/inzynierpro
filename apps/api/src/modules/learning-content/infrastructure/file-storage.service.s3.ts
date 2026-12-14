@@ -5,6 +5,8 @@ import { fileStorageEnv } from '~api/lib/env.js'
 import { FileStorageError } from '~api/modules/learning-content/application/errors.js'
 import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 
+const missingObjectStatus = 404
+
 export type FileStorageS3Config = {
   readonly endpoint: URL
   readonly region: string
@@ -73,7 +75,7 @@ export const fileStorageS3Layer = (config: FileStorageS3Config) =>
       storedSize: Effect.fn('FileStorage.storedSize')(function* (key) {
         const response = yield* send(key, { method: 'HEAD' })
 
-        if (response.status === 404) {
+        if (response.status === missingObjectStatus) {
           return Option.none<ByteSize>()
         }
 

@@ -3,6 +3,8 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 
 import type { KnowledgeChecksSearch } from '../validation'
 
+const checksPageSize = PageLimit.make(10)
+
 export const knowledgeCheckCatalogueRequest = ({ pageSize, ...search }: KnowledgeChecksSearch) => ({
   query: {
     ...search,
@@ -16,5 +18,5 @@ export const knowledgeChecksRequest = (
   { checksPage = PageNumber.make(1) }: { checksPage?: PageNumber | undefined },
 ) => ({
   params: { questionId },
-  query: { page: checksPage, limit: PageLimit.make(10) },
+  query: { page: checksPage, limit: checksPageSize },
 })

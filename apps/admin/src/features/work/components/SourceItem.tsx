@@ -3,6 +3,11 @@ import type {
   WorkSourceDetails,
 } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
+  workStatusInProgress,
+  workStatusMerged,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
+import {
   Item,
   ItemActions,
   ItemContent,
@@ -14,7 +19,7 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { formatTime } from '~admin/utils/format-time'
 
-import { label } from '../utils'
+import { label, shortId } from '../utils'
 import { PrivateText } from './PrivateText'
 import { RecalledQuestion } from './RecalledQuestion'
 import { Revision } from './Revision'
@@ -23,8 +28,8 @@ import { SourceActions } from './SourceActions'
 type SourceItemProps = { source: WorkSourceDetails; status: WorkItem['status'] }
 
 export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
-  const locked = status === 'merged'
-  const active = status === 'open' || status === 'in_progress'
+  const locked = status === workStatusMerged
+  const active = status === workStatusOpen || status === workStatusInProgress
 
   const context = joinWithDivider(
     [
@@ -54,7 +59,7 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
             className="line-clamp-none"
             render={<h3 />}
           >
-            {joinWithDivider([label(source.category ?? source.type), source.id.slice(-8)], ' · ')}
+            {joinWithDivider([label(source.category ?? source.type), shortId(source.id)], ' · ')}
           </ItemTitle>
           {active && (
             <ItemActions>

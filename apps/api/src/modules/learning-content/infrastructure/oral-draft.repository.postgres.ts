@@ -2,6 +2,7 @@ import {
   OralCategoryPosition,
   OralRevisionId,
   OralQuestionId,
+  moveBefore,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
@@ -297,7 +298,7 @@ export const OralDraftRepositoryLive = Layer.effect(
         const { id, categoryId, position } = question
 
         const destination =
-          direction === 'before'
+          direction === moveBefore
             ? neighborPosition - Number(position < neighborPosition)
             : neighborPosition + Number(position > neighborPosition)
 

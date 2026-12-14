@@ -14,6 +14,8 @@ import {
 } from '@tanstack/react-start/server'
 import { Duration } from 'effect'
 
+const trustedFetchSites = ['same-origin', 'same-site', 'none']
+
 export const getCookie = createIsomorphicFn()
   .server((name: string) => getServerCookie(name))
   .client((name: string) => getBrowserCookie(name))
@@ -35,6 +37,6 @@ export const canSsrWithCookies = createIsomorphicFn()
     const site = getRequestHeader('sec-fetch-site')
 
     // EXTERNAL: SameSite=Strict cookies may be absent on external entry; resolve them in the browser.
-    return site === 'same-origin' || site === 'same-site' || site === 'none'
+    return trustedFetchSites.some(trusted => trusted === site)
   })
   .client(() => true)

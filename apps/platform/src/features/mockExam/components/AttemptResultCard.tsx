@@ -2,6 +2,7 @@ import type {
   MockExamAttempt,
   MockExamResult,
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import { timeExpiredAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import {
   Card,
   CardContent,
@@ -54,7 +55,7 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
             ? 'Egzamin zawiera wycofane pytanie i nie ma oceny zaliczenia.'
             : `Próg zaliczenia: ${attempt.passThreshold} z ${attempt.questionCount} poprawnych odpowiedzi.`}
         </CardDescription>
-        {attempt.endReason === 'time-expired' && (
+        {attempt.endReason === timeExpiredAttempt && (
           <CardDescription>Czas minął. Wynik obliczono z zapisanych odpowiedzi.</CardDescription>
         )}
       </CardHeader>

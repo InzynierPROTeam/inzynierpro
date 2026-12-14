@@ -1,4 +1,4 @@
-import { workAssigneeValues } from '@inzpro/domain/modules/work-items/work-item'
+import { workAssigneeValues, workAssigneeMe } from '@inzpro/domain/modules/work-items/work-item'
 import { getWorkCountsQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { Link } from '@tanstack/react-router'
@@ -31,10 +31,10 @@ const CountersContent = () => {
               search={{ status: 'active', assignee }}
             >
               <span className="text-muted-foreground text-sm">
-                {assignee === 'me' ? m['work.mine']() : m['work.unassigned']()}
+                {assignee === workAssigneeMe ? m['work.mine']() : m['work.unassigned']()}
               </span>
               <strong className="text-2xl tabular-nums">
-                {assignee === 'me' ? data.mine : data.unassigned}
+                {assignee === workAssigneeMe ? data.mine : data.unassigned}
               </strong>
             </Link>
           ))}

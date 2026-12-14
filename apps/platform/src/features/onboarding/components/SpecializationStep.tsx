@@ -13,7 +13,7 @@ import type React from 'react'
 import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchQualificationKinds } from './PrefetchQualificationKinds'
 import { SpecializationChoices } from './SpecializationChoices'
@@ -54,7 +54,7 @@ export const SpecializationStep: React.FC<SpecializationStepProps> = ({ initialV
       onSubmit={submitForm}
     >
       <StepHeader
-        step={1}
+        step={onboardingStep.specialization}
         count={maxOnboardingStep}
       />
 

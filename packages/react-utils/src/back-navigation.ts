@@ -2,6 +2,9 @@ import { getItem, setItem } from '@inzpro/browser-utils/session-storage'
 import type { HistoryLocation, RouterHistory } from '@tanstack/react-router'
 import { Effect, Option, Schema } from 'effect'
 
+const pushAction = 'PUSH'
+const replaceAction = 'REPLACE'
+
 const BackOrigin = Schema.Struct({
   href: Schema.String,
   index: Schema.Int,
@@ -49,9 +52,9 @@ export const trackBackNavigation = (history: RouterHistory) => {
   let previous = history.location
 
   history.subscribe(({ location, action }) => {
-    if (action.type === 'PUSH' || action.type === 'REPLACE') {
+    if (action.type === pushAction || action.type === replaceAction) {
       const origin =
-        action.type === 'PUSH' && location.pathname !== previous.pathname
+        action.type === pushAction && location.pathname !== previous.pathname
           ? Option.some({ href: previous.href, index: previous.state.__TSR_index })
           : Option.fromNullishOr(origins.get(entryKey(previous)))
 

@@ -1,6 +1,10 @@
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
+const digitCount = 10
+const firstRollMs = 700
+const rollStaggerMs = 90
+
 const digits = Array.from({ length: 10 }, (_, digit) => digit)
 
 type OdometerProps = { value: number; entered: boolean }
@@ -23,8 +27,8 @@ export const Odometer: React.FC<OdometerProps> = ({ value, entered }) => {
           <span
             className="ease-out-strong flex flex-col transition-transform motion-reduce:transition-none"
             style={{
-              transform: `translateY(${entered ? -digit * 10 : 0}%)`,
-              transitionDuration: `${700 + index * 90}ms`,
+              transform: `translateY(${entered ? -digit * digitCount : 0}%)`,
+              transitionDuration: `${firstRollMs + index * rollStaggerMs}ms`,
             }}
           >
             {digits.map(shown => (

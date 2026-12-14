@@ -5,6 +5,7 @@ import type {
   OralCategoryPosition,
   OralRegionalLinkId,
   OralStructureChangeKind,
+  MoveDirection,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
@@ -109,7 +110,7 @@ export class OralDraftRepository extends Context.Service<
     readonly moveQuestion: (
       question: EditableOralQuestion,
       neighborPosition: OralCategoryPosition,
-      direction: 'before' | 'after',
+      direction: MoveDirection,
     ) => Effect.Effect<
       ReadonlyArray<{
         readonly id: OralQuestionId

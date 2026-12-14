@@ -3,15 +3,29 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 import { Effect } from 'effect'
 
-import { readDeploymentConfig } from './config.ts'
+import { productionStage, readDeploymentConfig, stagingStage } from './config.ts'
 
 const [command, stage, ...extra] = process.argv.slice(2)
 
-const commands = ['validate', 'validate-artifact', 'build', 'build-admin', 'deploy', 'bootstrap']
+const validateCommand = 'validate'
+const validateArtifactCommand = 'validate-artifact'
+const buildCommand = 'build'
+const buildAdminCommand = 'build-admin'
+const deployCommand = 'deploy'
+const bootstrapCommand = 'bootstrap'
+
+const commands = [
+  validateCommand,
+  validateArtifactCommand,
+  buildCommand,
+  buildAdminCommand,
+  deployCommand,
+  bootstrapCommand,
+]
 
 if (
   !commands.includes(command ?? '') ||
-  (stage !== 'staging' && stage !== 'prod') ||
+  (stage !== stagingStage && stage !== productionStage) ||
   extra.length > 0
 ) {
   console.error(`Usage: pnpm cloudflare <${commands.join('|')}> <staging|prod>`)
@@ -40,7 +54,7 @@ const run = (args: string[], env: NodeJS.ProcessEnv = {}) => {
       VITE_GOOGLE_TAG_MANAGER_ID: process.env.VITE_GOOGLE_TAG_MANAGER_ID ?? '',
       VITE_META_PIXEL_ID: process.env.VITE_META_PIXEL_ID ?? '',
       ALCHEMY_STAGE: stage,
-      CI: command === 'bootstrap' ? 'false' : 'true',
+      CI: command === bootstrapCommand ? 'false' : 'true',
       ...env,
     },
   })
@@ -50,9 +64,9 @@ const run = (args: string[], env: NodeJS.ProcessEnv = {}) => {
   }
 }
 
-if (command === 'validate') {
+if (command === validateCommand) {
   console.log(`Configuration valid for ${stage}`)
-} else if (command === 'bootstrap') {
+} else if (command === bootstrapCommand) {
   if (process.env.CI) {
     console.error('State bootstrap must run separately from CI.')
     process.exit(1)
@@ -102,10 +116,10 @@ if (command === 'validate') {
     manifest: JSON.stringify({ ...release, admin: config.admin.origin, api: config.api.origin }),
   }
 
-  if (command === 'build') {
+  if (command === buildCommand) {
     run(['exec', 'turbo', 'build', '--filter=@inzpro/platform...'])
     writeFileSync(platform.manifestPath, platform.manifest)
-  } else if (command === 'build-admin') {
+  } else if (command === buildAdminCommand) {
     run(['exec', 'turbo', 'build', '--filter=@inzpro/admin...'], {
       VITE_APP_BASE_URL: config.admin.origin,
     })
@@ -127,7 +141,7 @@ if (command === 'validate') {
     }
   }
 
-  if (command === 'deploy') {
+  if (command === deployCommand) {
     run([
       'exec',
       'alchemy',

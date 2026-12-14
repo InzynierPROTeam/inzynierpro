@@ -10,6 +10,10 @@ type TimeParts = {
   seconds: number
 }
 
+const lastHour = 23
+const lastMinuteOrSecond = 59
+const dateTimeInputLength = 'YYYY-MM-DDTHH:mm'.length
+
 const WARSAW_ZONE = DateTime.zoneMakeNamedUnsafe(POLAND_TIME_ZONE)
 
 const toDateTime = (input: DateInput): DateTime.DateTime => DateTime.makeUnsafe(input)
@@ -31,7 +35,14 @@ const parseTimeInputValue = (value: string): TimeParts | null => {
   const minutes = Number(match[2])
   const seconds = Number(match[3] ?? 0)
 
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59) {
+  if (
+    hours < 0 ||
+    hours > lastHour ||
+    minutes < 0 ||
+    minutes > lastMinuteOrSecond ||
+    seconds < 0 ||
+    seconds > lastMinuteOrSecond
+  ) {
     return null
   }
 
@@ -71,31 +82,27 @@ export const formatDate = (
 
 type RelativeDateUnit = 'day' | 'week'
 
+const dayUnit: RelativeDateUnit = 'day'
+const weekUnit: RelativeDateUnit = 'week'
+const autoNumeric: Intl.RelativeTimeFormatNumeric = 'auto'
+
+const relativeDayNames = new Map([
+  [-2, 'przedwczoraj'],
+  [-1, 'wczoraj'],
+  [0, 'dzisiaj'],
+  [1, 'jutro'],
+  [2, 'pojutrze'],
+])
+
 type FormatRelativeDateOptions = Intl.RelativeTimeFormatOptions & {
   unit?: RelativeDateUnit
 }
 
 const formatRelativeDateWithoutIntl = (days: number, options: Intl.RelativeTimeFormatOptions) => {
-  if (options.numeric === 'auto') {
-    if (days === -2) {
-      return 'przedwczoraj'
-    }
+  const dayName = options.numeric === autoNumeric ? relativeDayNames.get(days) : undefined
 
-    if (days === -1) {
-      return 'wczoraj'
-    }
-
-    if (days === 0) {
-      return 'dzisiaj'
-    }
-
-    if (days === 1) {
-      return 'jutro'
-    }
-
-    if (days === 2) {
-      return 'pojutrze'
-    }
+  if (dayName !== undefined) {
+    return dayName
   }
 
   const absoluteDays = Math.abs(days)
@@ -111,16 +118,19 @@ export const formatRelativeDate = (
   },
   now: DateInput = getCurrentDate(),
 ): string => {
-  const { unit = 'day', ...formatOptions } = options
+  const { unit = dayUnit, ...formatOptions } = options
   const currentDay = toWarsawDay(now)
   const targetDay = toWarsawDay(date)
   const distance = DateTime.distance(currentDay, targetDay)
-  const value = Math.round(unit === 'week' ? Duration.toWeeks(distance) : Duration.toDays(distance))
+
+  const value = Math.round(
+    unit === weekUnit ? Duration.toWeeks(distance) : Duration.toDays(distance),
+  )
 
   const RelativeTimeFormat = Intl.RelativeTimeFormat
 
   if (!RelativeTimeFormat) {
-    if (unit === 'day') {
+    if (unit === dayUnit) {
       return formatRelativeDateWithoutIntl(value, formatOptions)
     }
 
@@ -211,7 +221,7 @@ export const warsawEndOfDay = (date: DateInput): DateTime.Utc =>
   DateTime.toUtc(DateTime.endOf(toWarsawZoned(date), 'day'))
 
 export const formatDateTimeInput = (value: DateInput | null | undefined): string =>
-  value == null ? '' : DateTime.formatIsoZoned(toWarsawZoned(value)).slice(0, 16)
+  value == null ? '' : DateTime.formatIsoZoned(toWarsawZoned(value)).slice(0, dateTimeInputLength)
 
 const parseWarsawDateTimeInput = (value: string) =>
   DateTime.makeZoned(value, {

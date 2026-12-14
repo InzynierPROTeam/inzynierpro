@@ -3,6 +3,10 @@ import { FetchHttpClient, HttpMiddleware, type HttpServerRequest } from 'effect/
 import { OtlpLogger, OtlpMetrics, OtlpSerialization, OtlpTracer } from 'effect/observability'
 import type { ProcessEnv } from '~api/lib/env.js'
 
+export const healthCheckPath = '/api/v1/health-check'
+const preflightMethod = 'OPTIONS'
+const productionEnvironment = 'production'
+
 // EXTERNAL: Effect records the raw peer IP in the client.address span attribute.
 const sensitiveAttribute =
   /(^|\.)(email|password|token|secret|otp|cookie|authorization)$|^(client|network\.peer)\.address$/
@@ -29,7 +33,7 @@ export const redactingTracer = (tracer: Tracer.Tracer): Tracer.Tracer =>
 export const untracedRequestsLayer = Layer.succeed(
   HttpMiddleware.TracerDisabledWhen,
   (request: HttpServerRequest.HttpServerRequest) =>
-    request.method === 'OPTIONS' || request.url.startsWith('/api/v1/health-check'),
+    request.method === preflightMethod || request.url.startsWith(healthCheckPath),
 )
 
 // EXTERNAL: Effect skips span bookkeeping for Tracer.nativeTracer; preserve its identity.
@@ -58,6 +62,9 @@ export const processTelemetryLayer = (
   config: Pick<ProcessEnv, 'NODE_ENV' | 'LOG_LEVEL'>,
 ) =>
   Layer.mergeAll(
-    observabilityLayer(serviceName, config.NODE_ENV === 'production' ? [Logger.consoleJson] : []),
+    observabilityLayer(
+      serviceName,
+      config.NODE_ENV === productionEnvironment ? [Logger.consoleJson] : [],
+    ),
     Layer.succeed(References.MinimumLogLevel, config.LOG_LEVEL),
   )

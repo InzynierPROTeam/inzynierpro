@@ -3,6 +3,7 @@ import {
   InvalidRequest,
   RouteNotFound,
 } from '@inzpro/api-contracts/utils/api-error'
+import { httpStatus } from '@inzpro/api-contracts/utils/http-status'
 import { Cause, Effect, Schema } from 'effect'
 import { HttpServerError, HttpServerResponse } from 'effect/http'
 
@@ -19,21 +20,21 @@ const normalizeError = Effect.fn('Http.normalizeError')(function* (
   cause: Cause.Cause<unknown>,
 ) {
   switch (status) {
-    case 400:
+    case httpStatus.badRequest:
       return errorResponse(
         new InvalidRequest({
           type: 'invalid_request',
           message: 'The request contains invalid data.',
         }),
-        400,
+        httpStatus.badRequest,
       )
-    case 404:
+    case httpStatus.notFound:
       return errorResponse(
         new RouteNotFound({
           type: 'route_not_found',
           message: 'The requested API route was not found.',
         }),
-        404,
+        httpStatus.notFound,
       )
     default:
       yield* Effect.logError('http_internal_error', cause)
@@ -43,7 +44,7 @@ const normalizeError = Effect.fn('Http.normalizeError')(function* (
           type: 'internal_server_error',
           message: 'An unexpected server error occurred. Please try again later.',
         }),
-        500,
+        httpStatus.internalServerError,
       )
   }
 })

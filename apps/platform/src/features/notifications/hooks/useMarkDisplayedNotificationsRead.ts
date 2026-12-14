@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { sendNotificationRead } from '../actions'
 
+const rejectedResult = 'rejected'
+
 export const useMarkDisplayedNotificationsRead = (userId: UserId) => {
   const client = useQueryClient()
 
@@ -14,7 +16,7 @@ export const useMarkDisplayedNotificationsRead = (userId: UserId) => {
         ids.map(notificationId => sendNotificationRead({ params: { notificationId } })),
       )
 
-      const failure = results.find(result => result.status === 'rejected')
+      const failure = results.find(result => result.status === rejectedResult)
 
       if (failure) {
         throw failure.reason

@@ -1,3 +1,4 @@
+import { descendingSort } from '@inzpro/domain/common/pagination'
 import { functionalUpdate, type RowData } from '@tanstack/react-table'
 
 import { type DataTableColumn, useAppTable } from './columns.js'
@@ -46,7 +47,7 @@ export const useDataTable = <Row extends RowData>({
   onHiddenColumnsChange,
   selection,
 }: UseDataTableOptions<Row>) => {
-  const sortingState = [{ id: sorting.column, desc: sorting.direction === 'desc' }]
+  const sortingState = [{ id: sorting.column, desc: sorting.direction === descendingSort }]
   const paginationState = { pageIndex: pagination.page - 1, pageSize: pagination.pageSize }
   const columnVisibility = Object.fromEntries(hiddenColumns.map(columnId => [columnId, false]))
 
