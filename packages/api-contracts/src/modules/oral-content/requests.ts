@@ -19,6 +19,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Schema } from 'effect'
 import { catalogueSearch } from '~api-contracts/modules/content-catalogue/requests.js'
+import { RecallSource } from '~api-contracts/modules/learning-content/requests.js'
 import {
   draftPathIds,
   draftReferences,
@@ -65,6 +66,7 @@ export const OralDraftParams = Schema.Struct({
 })
 
 export const CreateOralQuestionPayload = Schema.Struct({
+  recall: Schema.optional(RecallSource),
   categoryId: OralQuestionCategoryId,
   pathIds: draftPathIds,
   ...OralDraftContent.fields,

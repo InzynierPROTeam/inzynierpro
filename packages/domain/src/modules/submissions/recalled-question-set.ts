@@ -8,6 +8,12 @@ export type RecalledQuestionSetId = typeof RecalledQuestionSetId.Type
 export const minRecalledQuestionsPerSet = 1
 export const maxRecalledQuestionsPerSet = 20
 
+export const RecalledQuestionPosition = Schema.Int.check(
+  Schema.isBetween({ minimum: 1, maximum: maxRecalledQuestionsPerSet }),
+).pipe(Schema.brand('RecalledQuestionPosition'))
+
+export type RecalledQuestionPosition = typeof RecalledQuestionPosition.Type
+
 export const verbatimWording = 'verbatim'
 export const meaningCertainWording = 'meaning_certain'
 export const unsureWording = 'unsure'

@@ -12,6 +12,7 @@ import {
   QuestionReferenceUnavailable,
   QuestionReferenceUnlocated,
 } from '~api-contracts/modules/learning-content/errors.js'
+import { OpenDraftQuery } from '~api-contracts/modules/learning-content/requests.js'
 import {
   DiscardDraftQuery,
   PublishDraftPayload,
@@ -19,6 +20,7 @@ import {
   VerifyDraftPayload,
   WithdrawRevisionPayload,
 } from '~api-contracts/modules/learning-content/requests.js'
+import { PublishDraftResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { DiscardedDraft } from '~api-contracts/modules/learning-content/responses.js'
 import {
   OralCategoryNotFound,
@@ -53,6 +55,7 @@ import {
   OralRevisionsResponse,
   OralStructureChangesResponse,
 } from '~api-contracts/modules/oral-content/responses.js'
+import { WorkConflict } from '~api-contracts/modules/work-items/errors.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 export const ListOralQuestionsEndpoint = HttpApiEndpoint.get(
@@ -169,6 +172,7 @@ export const CreateOralQuestionEndpoint = HttpApiEndpoint.post(
     success: OralDraftRef,
     error: [
       ...staffWriteErrors,
+      WorkConflict,
       OralCategoryNotFound,
       QuestionPathUnavailable,
       QuestionImageUnknown,
@@ -182,8 +186,9 @@ export const OpenOralDraftEndpoint = HttpApiEndpoint.post(
   '/admin/oral-questions/:questionId/draft',
   {
     params: OralQuestionParams,
+    query: OpenDraftQuery,
     success: OralDraftRef,
-    error: [...staffWriteErrors, OralQuestionNotFound],
+    error: [...staffWriteErrors, WorkConflict, OralQuestionNotFound],
   },
 )
 
@@ -227,6 +232,7 @@ export const PublishOralDraftEndpoint = HttpApiEndpoint.post(
   {
     params: OralDraftParams,
     payload: PublishDraftPayload,
+    success: PublishDraftResponse,
     error: [
       ...staffWriteErrors,
       OralQuestionNotFound,
