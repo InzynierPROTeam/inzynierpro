@@ -4,6 +4,7 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { QuestionNotOnPath } from '~api/modules/learning/domain/errors.js'
+import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
@@ -20,7 +21,7 @@ export const getOralQuestionDetails = Effect.fn('Study.getOralQuestionDetails')(
     pathId,
     questionId,
     Option.map(districtChamber, ({ id }) => id),
-    yield* DateTime.now,
+    studyDayOf(yield* DateTime.now),
   )
 
   if (Option.isNone(details)) {

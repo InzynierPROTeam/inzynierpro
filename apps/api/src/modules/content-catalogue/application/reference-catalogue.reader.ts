@@ -5,7 +5,11 @@ import { Context, type Option } from 'effect'
 import type { OffsetPage } from '~api/lib/offset-pagination.js'
 
 import type { ContentPath } from '../domain/catalogue.model.js'
-import type { ContentDocument, DocumentFragment } from '../domain/reference-catalogue.model.js'
+import type {
+  ContentDocument,
+  DocumentFragment,
+  DocumentFragmentSource,
+} from '../domain/reference-catalogue.model.js'
 import type { CatalogueRead, NamedChoiceFilter } from './catalogue.reader.js'
 
 export type DocumentFilter = NamedChoiceFilter<ReferenceDocumentId>
@@ -16,11 +20,11 @@ export class ReferenceCatalogueReader extends Context.Service<
   ReferenceCatalogueReader,
   {
     readonly documents: (filter: DocumentFilter) => CatalogueRead<OffsetPage<ContentDocument>>
-    readonly documentFragment: (
+    readonly fragmentSource: (
       documentId: ReferenceDocumentId,
       address: DocumentSectionAddress,
-    ) => CatalogueRead<Option.Option<DocumentFragment>>
-    readonly documentSections: (
+    ) => CatalogueRead<Option.Option<DocumentFragmentSource>>
+    readonly siblingOrderedSections: (
       documentId: ReferenceDocumentId,
     ) => CatalogueRead<Option.Option<DocumentFragment>>
     readonly documentPdfStorageKey: (

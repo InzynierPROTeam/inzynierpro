@@ -4,7 +4,6 @@ import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
 import { ReferenceDocumentReader } from '~api/modules/learning-content/application/reference-document.reader.js'
 import type { PackageDocument } from '~api/modules/learning-content/domain/document-package.model.js'
-import { inDocumentOrder } from '~api/modules/learning-content/domain/document-section.rules.js'
 import type {
   PublishedReferenceDocument,
   ReferenceDocumentSummary,
@@ -97,8 +96,10 @@ export const ReferenceDocumentReaderLive = Layer.effect(
 
         return rows.map(toPackageDocument)
       }, toLearningContentReadError),
-      editionSections: Effect.fn('ReferenceDocumentReader.editionSections')(function* (editionId) {
-        return inDocumentOrder(yield* statements.findEditionSections(editionId))
+      siblingOrderedEditionSections: Effect.fn(
+        'ReferenceDocumentReader.siblingOrderedEditionSections',
+      )(function* (editionId) {
+        return yield* statements.findEditionSections(editionId)
       }, toLearningContentReadError),
     })
   }),

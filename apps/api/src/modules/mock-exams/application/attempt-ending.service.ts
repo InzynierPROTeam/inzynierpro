@@ -30,7 +30,10 @@ import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import type { AttemptClock } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import { scoreAttempt } from '~api/modules/mock-exams/domain/mock-exam-attempt.rules.js'
+import {
+  attemptScoreCounts,
+  scoreAttempt,
+} from '~api/modules/mock-exams/domain/mock-exam-attempt.rules.js'
 import { attemptEnding } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
@@ -81,7 +84,7 @@ export const endLockedAttempt = Effect.fn('MockExams.endLockedAttempt')(function
 
   const ending = attemptEnding(clock, now)
 
-  const result = scoreAttempt(score.value, ending)
+  const result = scoreAttempt(attemptScoreCounts(score.value), ending)
 
   const { goal } = yield* requirePathAccess(userId, pathId, { includeArchived: true })
   let earnedXp = LearningXp.make(0)

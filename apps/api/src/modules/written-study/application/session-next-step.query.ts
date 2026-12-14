@@ -10,6 +10,7 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
+import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { getSessionPreview } from '~api/modules/written-study/application/session-preview.query.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
@@ -30,12 +31,12 @@ export const getSessionNextStep = Effect.fn('Study.getSessionNextStep')(function
   }
 
   const session = found.value
-  const now = yield* DateTime.now
-  const pathQueue = yield* studyReader.reviewQueue(userId, pathId, Option.none(), now)
+  const moment = studyMomentAt(yield* DateTime.now)
+  const pathQueue = yield* studyReader.reviewQueue(userId, pathId, Option.none(), moment)
 
   const scopeQueue =
     session.kind === reviewStudySession && Option.isSome(session.documentId)
-      ? yield* studyReader.reviewQueue(userId, pathId, session.documentId, now)
+      ? yield* studyReader.reviewQueue(userId, pathId, session.documentId, moment)
       : pathQueue
 
   const review = suggestedReview(session, { scope: scopeQueue.dueCount, path: pathQueue.dueCount })

@@ -1,20 +1,15 @@
-import { type Cause, Data, type Schema } from 'effect'
-import type { PersistedQueue } from 'effect/persistence'
-import type { SqlError } from 'effect/sql'
+import { Data } from 'effect'
+import type { StorageFailure } from '~api/lib/storage-failure.js'
 import { wrapCause } from '~api/lib/wrap-cause.js'
 
 export class SubmissionsReadError extends Data.TaggedError('SubmissionsReadError')<{
-  readonly cause: SqlError.SqlError | Schema.SchemaError
+  readonly cause: StorageFailure
 }> {}
 
 export const toSubmissionsReadError = wrapCause(SubmissionsReadError)
 
 export class SubmissionsWriteError extends Data.TaggedError('SubmissionsWriteError')<{
-  readonly cause:
-    | SqlError.SqlError
-    | Schema.SchemaError
-    | Cause.NoSuchElementError
-    | PersistedQueue.PersistedQueueError
+  readonly cause: StorageFailure
 }> {}
 
 export const toSubmissionsWriteError = wrapCause(SubmissionsWriteError)

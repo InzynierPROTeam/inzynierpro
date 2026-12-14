@@ -37,3 +37,7 @@ export const QuestionReference = Schema.Struct({
 })
 
 export type QuestionReference = typeof QuestionReference.Type
+
+export type CitedQuestionReference = Omit<QuestionReference, 'excerpt'> & {
+  readonly siblingOrderedSections: ReadonlyArray<DocumentSection>
+}

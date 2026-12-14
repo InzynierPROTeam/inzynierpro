@@ -20,15 +20,15 @@ import type {
 } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
 import type {
   AttemptReviewQuestion,
-  AttemptScoreCounts,
   FinalAttemptAnswer,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
 import type {
   AttemptQuestion,
   CandidateAnswer,
   ExamCandidate,
-  MockExamAttempt,
   MockExamAttemptSummary,
+  StoredAttemptScore,
+  StoredMockExamAttempt,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
 import type {
   MockExamScoreStatistics,
@@ -46,10 +46,7 @@ export class MockExamReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<
-      Option.Option<AttemptScoreCounts & { readonly isRetry: boolean }>,
-      MockExamReadError
-    >
+    ) => Effect.Effect<Option.Option<StoredAttemptScore>, MockExamReadError>
     readonly retryCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -107,11 +104,11 @@ export class MockExamReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<Option.Option<MockExamAttemptId>, MockExamReadError>
-    readonly attempt: (
+    readonly storedAttempt: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<MockExamAttempt>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<StoredMockExamAttempt>, MockExamReadError>
     readonly attemptStatus: (
       userId: UserId,
       pathId: QualificationPathId,

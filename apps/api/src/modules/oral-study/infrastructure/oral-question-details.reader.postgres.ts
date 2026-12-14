@@ -4,7 +4,6 @@ import {
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
 import type { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
@@ -66,14 +65,14 @@ export const oralQuestionDetailsReader = Effect.gen(function* () {
       pathId,
       questionId,
       districtChamberId,
-      now,
+      today,
     ) {
       const found = yield* statements.findDetails({
         userId,
         pathId,
         questionId,
         districtChamberId,
-        today: studyDayOf(now),
+        today,
       })
 
       return Option.map(found, toQuestionDetails)

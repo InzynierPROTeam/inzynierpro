@@ -1,6 +1,5 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
 import type { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 
@@ -24,26 +23,26 @@ export const oralReviewReader = Effect.gen(function* () {
 
   return {
     reviewQueue: Effect.fn('OralStudyReader.reviewQueue')(
-      (userId, pathId, categoryId, now, reportedIn) =>
+      (userId, pathId, categoryId, moment, reportedIn) =>
         statements.findQueue({
           userId,
           pathId,
           categoryId,
           reportedIn,
-          today: studyDayOf(now),
-          at: now,
+          today: moment.today,
+          at: moment.at,
         }),
       toStudyReadError,
     ),
     reviewCandidates: Effect.fn('OralStudyReader.reviewCandidates')(
-      (userId, pathId, categoryId, now, limit, reportedIn) =>
+      (userId, pathId, categoryId, moment, limit, reportedIn) =>
         statements.findCandidates({
           userId,
           pathId,
           categoryId,
           reportedIn,
-          today: studyDayOf(now),
-          at: now,
+          today: moment.today,
+          at: moment.at,
           limit,
         }),
       toStudyReadError,

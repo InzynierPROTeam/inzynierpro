@@ -12,7 +12,7 @@ import {
   endLockedAttempt,
   lockAttemptForEnding,
 } from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
+import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import {
@@ -27,7 +27,6 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
   attemptId: MockExamAttemptId,
 ) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const mockExamReader = yield* MockExamReader
   const mockExamRepository = yield* MockExamRepository
   const transaction = yield* Transaction
 
@@ -56,7 +55,7 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
         })
       }
 
-      return yield* mockExamReader.attempt(userId, pathId, attemptId)
+      return yield* findCurrentAttempt(userId, pathId, attemptId)
     }),
   )
 

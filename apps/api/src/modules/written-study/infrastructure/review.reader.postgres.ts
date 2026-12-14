@@ -1,7 +1,6 @@
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
 import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 import { type SessionCandidate } from '~api/modules/written-study/domain/study-session.model.js'
@@ -43,15 +42,15 @@ export const writtenReviewReader = Effect.gen(function* () {
 
   return {
     reviewQueue: Effect.fn('StudyReader.reviewQueue')(
-      (userId, pathId, documentId, now) =>
-        statements.findQueue({ userId, pathId, documentId, today: studyDayOf(now), at: now }),
+      (userId, pathId, documentId, moment) =>
+        statements.findQueue({ userId, pathId, documentId, today: moment.today, at: moment.at }),
       toStudyReadError,
     ),
     reviewCandidates: Effect.fn('StudyReader.reviewCandidates')(function* (
       userId,
       pathId,
       documentId,
-      now,
+      moment,
       limit,
     ) {
       return toCandidates(
@@ -59,8 +58,8 @@ export const writtenReviewReader = Effect.gen(function* () {
           userId,
           pathId,
           documentId,
-          today: studyDayOf(now),
-          at: now,
+          today: moment.today,
+          at: moment.at,
           limit,
         }),
       )

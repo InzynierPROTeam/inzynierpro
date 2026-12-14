@@ -1,18 +1,44 @@
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Option } from 'effect'
+import { type DateTime, Option } from 'effect'
 import type {
   AttemptScoreCounts,
   AttemptTiming,
+  MockExamAttempt,
   MockExamResult,
+  StoredAttemptScore,
+  StoredMockExamAttempt,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+import { attemptDeadline } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
 
-export const attemptPassThreshold = (
+const attemptPassThreshold = (
   isRetry: boolean,
   blueprintPassThreshold: QuestionCount,
   questionCount: QuestionCount,
 ) => (isRetry ? questionCount : blueprintPassThreshold)
+
+export const currentAttempt = (
+  { blueprintPassThreshold, pauses, ...attempt }: StoredMockExamAttempt,
+  now: DateTime.Utc,
+): MockExamAttempt => ({
+  ...attempt,
+  deadline: attemptDeadline({ ...attempt, pauses }, now),
+  passThreshold: attemptPassThreshold(
+    Option.isSome(attempt.retryOf),
+    blueprintPassThreshold,
+    attempt.questionCount,
+  ),
+})
+
+export const attemptScoreCounts = ({
+  blueprintPassThreshold,
+  questionCount,
+  ...score
+}: StoredAttemptScore): AttemptScoreCounts => ({
+  ...score,
+  passThreshold: attemptPassThreshold(score.isRetry, blueprintPassThreshold, questionCount),
+})
 
 export const scoreAttempt = (
   counts: AttemptScoreCounts,

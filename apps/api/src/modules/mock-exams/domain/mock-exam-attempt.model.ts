@@ -124,6 +124,11 @@ export type MockExamAttempt = MockExamAttemptSummary & {
   readonly questions: ReadonlyArray<AttemptQuestionState>
 }
 
+export type StoredMockExamAttempt = Omit<MockExamAttempt, 'deadline' | 'passThreshold'> & {
+  readonly blueprintPassThreshold: QuestionCount
+  readonly pauses: ReadonlyArray<AttemptPause>
+}
+
 export type ExamCandidate = {
   readonly section: ExamSectionPosition
   readonly questionId: WrittenQuestionId
@@ -159,6 +164,12 @@ export type AttemptScoreCounts = {
   readonly withdrawn: QuestionCount
   readonly passThreshold: QuestionCount
   readonly sections: ReadonlyArray<AttemptSection & { readonly correct: QuestionCount }>
+}
+
+export type StoredAttemptScore = Omit<AttemptScoreCounts, 'passThreshold'> & {
+  readonly isRetry: boolean
+  readonly blueprintPassThreshold: QuestionCount
+  readonly questionCount: QuestionCount
 }
 
 export const FinalAttemptAnswer = Schema.Struct({

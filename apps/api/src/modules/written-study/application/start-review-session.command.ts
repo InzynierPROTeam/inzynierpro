@@ -10,6 +10,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { StaleSessionScope } from '~api/modules/learning/domain/errors.js'
 import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
+import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
@@ -59,8 +60,8 @@ export const startReviewSession = Effect.fn('Study.startReviewSession')(function
         })
       }
 
-      const now = yield* DateTime.now
-      const queue = yield* studyReader.reviewQueue(userId, pathId, documentId, now)
+      const moment = studyMomentAt(yield* DateTime.now)
+      const queue = yield* studyReader.reviewQueue(userId, pathId, documentId, moment)
       const settings = reviewSessionSettings(queue.dueCount)
 
       if (Option.isNone(settings) || !isAllowedQuestionCount(settings.value, questionCount)) {
@@ -71,7 +72,7 @@ export const startReviewSession = Effect.fn('Study.startReviewSession')(function
         userId,
         pathId,
         documentId,
-        now,
+        moment,
         questionCount,
       )
 

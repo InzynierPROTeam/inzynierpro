@@ -1,4 +1,3 @@
-import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { DailyPlanSettingsVersion } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
@@ -22,7 +21,11 @@ import type {
   LearningRoundProgress,
 } from '~api/modules/learning/domain/learning-round.model.js'
 import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
-import type { ReviewCard, StudyDay } from '~api/modules/learning/domain/review-state.model.js'
+import type {
+  ReviewCard,
+  StudyDay,
+  StudyMoment,
+} from '~api/modules/learning/domain/review-state.model.js'
 import type { StudyReadError } from '~api/modules/oral-study/application/errors.js'
 import type {
   OralCategoryQuestion,
@@ -50,7 +53,7 @@ export class OralStudyReader extends Context.Service<
       pathId: QualificationPathId,
       questionId: OralQuestionId,
       districtChamberId: Option.Option<DistrictChamberId>,
-      now: DateTimeUtc,
+      today: StudyDay,
     ) => Effect.Effect<Option.Option<OralQuestionDetails>, StudyReadError>
     readonly isPathQuestion: (
       pathId: QualificationPathId,
@@ -88,14 +91,14 @@ export class OralStudyReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       categoryId: Option.Option<OralQuestionCategoryId>,
-      now: DateTimeUtc,
+      moment: StudyMoment,
       reportedIn: Option.Option<DistrictChamberId>,
     ) => Effect.Effect<ReviewQueue, StudyReadError>
     readonly reviewCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
       categoryId: Option.Option<OralQuestionCategoryId>,
-      now: DateTimeUtc,
+      moment: StudyMoment,
       limit: QuestionCount,
       reportedIn: Option.Option<DistrictChamberId>,
     ) => Effect.Effect<ReadonlyArray<OralSessionCandidate>, StudyReadError>

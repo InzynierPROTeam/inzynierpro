@@ -7,7 +7,7 @@ import {
   type MockExamAttemptId,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Array as Arr, DateTime, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { toMockExamReadError } from '~api/modules/mock-exams/application/errors.js'
@@ -16,11 +16,8 @@ import type { ExamBlueprint } from '~api/modules/mock-exams/domain/exam-blueprin
 import type {
   AttemptQuestion,
   AttemptReviewQuestion,
-  AttemptScoreCounts,
   MockExamAttemptSummary,
 } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import { attemptPassThreshold } from '~api/modules/mock-exams/domain/mock-exam-attempt.rules.js'
-import { attemptDeadline } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
 
 import {
   type attemptSummary,
@@ -162,19 +159,8 @@ export const MockExamReaderLive = Layer.effect(
         }
 
         const sections = yield* attempts.findSectionScores(attemptId)
-        const { blueprintPassThreshold, questionCount, ...counts } = score.value
 
-        return Option.some({
-          ...counts,
-          passThreshold: attemptPassThreshold(
-            counts.isRetry,
-            blueprintPassThreshold,
-            questionCount,
-          ),
-          sections,
-        } satisfies AttemptScoreCounts & {
-          isRetry: boolean
-        })
+        return Option.some({ ...score.value, sections })
       }, toMockExamReadError),
       finalAnswers: Effect.fn('MockExamReader.finalAnswers')(function* (attemptId) {
         return yield* attempts.findFinalAnswers(attemptId)
@@ -279,7 +265,11 @@ export const MockExamReaderLive = Layer.effect(
 
         return Option.map(latest, attempt => attempt.id)
       }, toMockExamReadError),
-      attempt: Effect.fn('MockExamReader.attempt')(function* (userId, pathId, attemptId) {
+      storedAttempt: Effect.fn('MockExamReader.storedAttempt')(function* (
+        userId,
+        pathId,
+        attemptId,
+      ) {
         const found = yield* attempts.findDetails({ userId, pathId, attemptId })
 
         if (Option.isNone(found)) {
@@ -301,13 +291,9 @@ export const MockExamReaderLive = Layer.effect(
         return Option.some({
           ...readSummary(attempt, resultSections),
           retryQuestionCount: attempt.retryQuestionCount,
-          deadline: attemptDeadline({ ...attempt, pauses }, yield* DateTime.now),
           durationMinutes: attempt.durationMinutes,
-          passThreshold: attemptPassThreshold(
-            Option.isSome(attempt.retryOf),
-            attempt.blueprintPassThreshold,
-            attempt.questionCount,
-          ),
+          blueprintPassThreshold: attempt.blueprintPassThreshold,
+          pauses,
           questionCount: attempt.questionCount,
           sections,
           questions,

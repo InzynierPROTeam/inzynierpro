@@ -6,6 +6,7 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
+import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import {
   type OralQuestionFilter,
@@ -35,15 +36,15 @@ export const findOralReviewPreview = Effect.fn('Study.findOralReviewPreview')(fu
     return Option.none()
   }
 
-  const now = yield* DateTime.now
-  const queue = yield* oralStudyReader.reviewQueue(userId, pathId, categoryId, now, reportedIn)
+  const moment = studyMomentAt(yield* DateTime.now)
+  const queue = yield* oralStudyReader.reviewQueue(userId, pathId, categoryId, moment, reportedIn)
 
   const reportedInMyChamberQuestionCount = Option.isSome(reportedIn)
     ? Option.some(queue.dueCount)
     : yield* Effect.transposeOption(
         Option.map(districtChamberId, id =>
           oralStudyReader
-            .reviewQueue(userId, pathId, categoryId, now, Option.some(id))
+            .reviewQueue(userId, pathId, categoryId, moment, Option.some(id))
             .pipe(Effect.map(({ dueCount }) => dueCount)),
         ),
       )

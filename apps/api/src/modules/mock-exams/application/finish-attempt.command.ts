@@ -13,7 +13,7 @@ import {
   endLockedAttempt,
   lockAttemptForEnding,
 } from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
+import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
@@ -23,7 +23,6 @@ export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
   attemptId: MockExamAttemptId,
 ) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const mockExamReader = yield* MockExamReader
   const transaction = yield* Transaction
 
   return yield* transaction.run(
@@ -43,7 +42,7 @@ export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
           ? noLearningRewards
           : yield* endLockedAttempt(userId, pathId, attemptId, clock.value, yield* DateTime.now)
 
-      const attempt = yield* mockExamReader.attempt(userId, pathId, attemptId)
+      const attempt = yield* findCurrentAttempt(userId, pathId, attemptId)
 
       return Option.map(attempt, finished => ({ attempt: finished, rewards }))
     }),

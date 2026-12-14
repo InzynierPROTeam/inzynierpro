@@ -1,10 +1,9 @@
-import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+import type { StudyDay } from '~api/modules/learning/domain/review-state.model.js'
 import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
 import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
 
@@ -65,13 +64,13 @@ export const writtenQuestionDetailsReader = Effect.gen(function* () {
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
-      now: DateTimeUtc,
+      today: StudyDay,
     ) {
       const found = yield* statements.findDetails({
         userId,
         pathId,
         questionId,
-        today: studyDayOf(now),
+        today,
       })
 
       if (Option.isNone(found)) {

@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { repealedSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
+  directBasisReference,
   excerptOmission,
   excerptUnit,
 } from '@inzpro/domain/modules/learning-content/question-reference'
@@ -17,7 +18,12 @@ import {
 import { Option } from 'effect'
 
 import { documentTree } from './document-section.rules.js'
-import type { ReferenceExcerpt, ReferenceExcerptItem } from './question-reference.model.js'
+import type {
+  CitedQuestionReference,
+  QuestionReference,
+  ReferenceExcerpt,
+  ReferenceExcerptItem,
+} from './question-reference.model.js'
 import type { DocumentSection } from './reference-document.model.js'
 
 const shortEnumerationLength = 600
@@ -109,3 +115,15 @@ export const referenceExcerpt = (
 
   return { items: root === undefined ? [] : excerptOf(root, 0), includesSiblings }
 }
+
+export const withExcerpt = ({
+  siblingOrderedSections,
+  ...reference
+}: CitedQuestionReference): QuestionReference => ({
+  ...reference,
+  excerpt: Option.flatMap(reference.address, address =>
+    reference.kind === directBasisReference && reference.isLinked
+      ? Option.some(referenceExcerpt(address, siblingOrderedSections))
+      : Option.none(),
+  ),
+})

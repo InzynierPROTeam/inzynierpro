@@ -3,6 +3,7 @@ import { fullContentAvailability } from '@inzpro/domain/modules/learning-content
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
+import { inDocumentOrder } from '~api/modules/learning-content/domain/document-section.rules.js'
 import {
   ReferenceDocumentTextUnavailable,
   UnknownReferenceDocument,
@@ -38,5 +39,7 @@ export const getDocumentSections = Effect.fn('LearningContent.getDocumentSection
   const document = yield* requireFullContentDocument(pathId, code)
   const referenceDocumentReader = yield* ReferenceDocumentReader
 
-  return yield* referenceDocumentReader.editionSections(document.edition.id)
+  return inDocumentOrder(
+    yield* referenceDocumentReader.siblingOrderedEditionSections(document.edition.id),
+  )
 })

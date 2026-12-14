@@ -35,7 +35,7 @@ export class ReferenceDocumentReader extends Context.Service<
     readonly packageDocuments: (
       pathId: QualificationPathId,
     ) => Effect.Effect<ReadonlyArray<PackageDocument>, LearningContentReadError>
-    readonly editionSections: (
+    readonly siblingOrderedEditionSections: (
       editionId: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<DocumentSection>, LearningContentReadError>
   }

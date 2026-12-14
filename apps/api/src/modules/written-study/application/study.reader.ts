@@ -1,4 +1,3 @@
-import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { DailyPlanSettingsVersion } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
@@ -27,7 +26,11 @@ import type {
   LearningRoundProgress,
 } from '~api/modules/learning/domain/learning-round.model.js'
 import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
-import type { ReviewCard, StudyDay } from '~api/modules/learning/domain/review-state.model.js'
+import type {
+  ReviewCard,
+  StudyDay,
+  StudyMoment,
+} from '~api/modules/learning/domain/review-state.model.js'
 import type { StudyReadError } from '~api/modules/written-study/application/errors.js'
 import type {
   FavoriteQuestionItem,
@@ -123,13 +126,13 @@ export class StudyReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
-      now: DateTimeUtc,
+      moment: StudyMoment,
     ) => Effect.Effect<ReviewQueue, StudyReadError>
     readonly reviewCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
-      now: DateTimeUtc,
+      moment: StudyMoment,
       limit: QuestionCount,
     ) => Effect.Effect<ReadonlyArray<SessionCandidate>, StudyReadError>
     readonly isPathQuestion: (
@@ -140,7 +143,7 @@ export class StudyReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
-      now: DateTimeUtc,
+      today: StudyDay,
     ) => Effect.Effect<Option.Option<QuestionDetails>, StudyReadError>
     readonly favoriteQuestionCount: (
       userId: UserId,

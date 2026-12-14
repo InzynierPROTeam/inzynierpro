@@ -2,10 +2,6 @@ import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { toContentCatalogueReadError } from '~api/modules/content-catalogue/application/errors.js'
-import {
-  documentTree,
-  inDocumentOrder,
-} from '~api/modules/learning-content/domain/document-section.rules.js'
 
 import { ReferenceCatalogueReader } from '../application/reference-catalogue.reader.js'
 import { toContentPath } from './catalogue-shared.reader.postgres.js'
@@ -41,7 +37,7 @@ export const ReferenceCatalogueReaderLive = Layer.effect(
           }),
         )
       }, toContentCatalogueReadError),
-      documentFragment: Effect.fn('ReferenceCatalogueReader.documentFragment')(function* (
+      fragmentSource: Effect.fn('ReferenceCatalogueReader.fragmentSource')(function* (
         documentId,
         address,
       ) {
@@ -51,20 +47,22 @@ export const ReferenceCatalogueReaderLive = Layer.effect(
           Arr.findFirst(rows, row => row.address === address),
           root => ({
             edition: { id: root.editionId, label: root.editionLabel },
-            sections: documentTree(rows).unitWithDescendants(root),
+            root,
+            sections: rows,
           }),
         )
       }, toContentCatalogueReadError),
-      documentSections: Effect.fn('ReferenceCatalogueReader.documentSections')(function* (
-        documentId,
-      ) {
-        const rows = yield* statements.findDocumentSections(documentId)
+      siblingOrderedSections: Effect.fn('ReferenceCatalogueReader.siblingOrderedSections')(
+        function* (documentId) {
+          const rows = yield* statements.findDocumentSections(documentId)
 
-        return Option.map(Arr.head(rows), row => ({
-          edition: { id: row.editionId, label: row.editionLabel },
-          sections: inDocumentOrder(rows),
-        }))
-      }, toContentCatalogueReadError),
+          return Option.map(Arr.head(rows), row => ({
+            edition: { id: row.editionId, label: row.editionLabel },
+            sections: rows,
+          }))
+        },
+        toContentCatalogueReadError,
+      ),
       documentPdfStorageKey: Effect.fn('ReferenceCatalogueReader.documentPdfStorageKey')(function* (
         documentId,
       ) {

@@ -1,15 +1,15 @@
-import { type Cause, Data, type Schema } from 'effect'
-import type { SqlError } from 'effect/sql'
+import { Data } from 'effect'
+import type { StorageFailure } from '~api/lib/storage-failure.js'
 import { wrapCause } from '~api/lib/wrap-cause.js'
 
 export class LearningContentWriteError extends Data.TaggedError('LearningContentWriteError')<{
-  readonly cause: SqlError.SqlError | Schema.SchemaError | Cause.NoSuchElementError
+  readonly cause: StorageFailure
 }> {}
 
 export const toLearningContentWriteError = wrapCause(LearningContentWriteError)
 
 export class LearningContentReadError extends Data.TaggedError('LearningContentReadError')<{
-  readonly cause: SqlError.SqlError | Schema.SchemaError
+  readonly cause: StorageFailure
 }> {}
 
 export const toLearningContentReadError = wrapCause(LearningContentReadError)

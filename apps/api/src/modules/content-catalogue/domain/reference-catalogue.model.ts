@@ -27,3 +27,5 @@ export type DocumentFragment = {
   readonly edition: { readonly id: DocumentEditionId; readonly label: string }
   readonly sections: ReadonlyArray<DocumentSection>
 }
+
+export type DocumentFragmentSource = DocumentFragment & { readonly root: DocumentSection }

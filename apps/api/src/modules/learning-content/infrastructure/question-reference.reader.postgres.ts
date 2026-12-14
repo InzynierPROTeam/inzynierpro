@@ -1,13 +1,11 @@
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { directBasisReference } from '@inzpro/domain/modules/learning-content/question-reference'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
 import { QuestionReferenceReader } from '~api/modules/learning-content/application/question-reference.reader.js'
-import type { QuestionReference } from '~api/modules/learning-content/domain/question-reference.model.js'
-import { referenceExcerpt } from '~api/modules/learning-content/domain/reference-excerpt.rules.js'
+import type { CitedQuestionReference } from '~api/modules/learning-content/domain/question-reference.model.js'
 
 import { makeQuestionReferenceStatements } from './question-reference.statements.postgres.js'
 
@@ -21,22 +19,13 @@ type ExcerptSectionRecord = Effect.Success<
   ReturnType<QuestionReferenceStatements['findExcerptSections']>
 >[number]
 
-const toQuestionReference = (
+const toCitedReference = (
   { position, ...reference }: ReferenceRecord,
   excerptSections: ReadonlyArray<ExcerptSectionRecord>,
-): QuestionReference => ({
+): CitedQuestionReference => ({
   ...reference,
-  excerpt: Option.flatMap(reference.address, address =>
-    reference.kind === directBasisReference && reference.isLinked
-      ? Option.some(
-          referenceExcerpt(
-            address,
-            excerptSections.flatMap(({ referencePosition, ...section }) =>
-              referencePosition === position ? [section] : [],
-            ),
-          ),
-        )
-      : Option.none(),
+  siblingOrderedSections: excerptSections.flatMap(({ referencePosition, ...section }) =>
+    referencePosition === position ? [section] : [],
   ),
 })
 
@@ -55,7 +44,7 @@ export const QuestionReferenceReaderLive = Layer.effect(
       const references = yield* statements.findReferences({ pathId, revisionId })
       const excerptSections = yield* statements.findExcerptSections({ pathId, revisionId })
 
-      return references.map(reference => toQuestionReference(reference, excerptSections))
+      return references.map(reference => toCitedReference(reference, excerptSections))
     }, toLearningContentReadError)
 
     return QuestionReferenceReader.of({

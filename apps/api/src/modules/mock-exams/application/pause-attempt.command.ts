@@ -7,8 +7,8 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
+import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
 import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/expire-attempt.command.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { acceptsPause } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
@@ -21,7 +21,6 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
   attemptId: MockExamAttemptId,
 ) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const mockExamReader = yield* MockExamReader
   const mockExamRepository = yield* MockExamRepository
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
@@ -48,7 +47,7 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
         yield* mockExamRepository.startPause(attemptId, now)
       }
 
-      return yield* mockExamReader.attempt(userId, pathId, attemptId)
+      return yield* findCurrentAttempt(userId, pathId, attemptId)
     }),
   )
 })

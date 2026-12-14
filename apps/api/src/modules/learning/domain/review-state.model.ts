@@ -75,3 +75,8 @@ export type StudyDay = {
   readonly start: DateTimeUtc
   readonly end: DateTimeUtc
 }
+
+export type StudyMoment = {
+  readonly at: DateTimeUtc
+  readonly today: StudyDay
+}

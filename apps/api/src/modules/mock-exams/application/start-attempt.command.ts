@@ -13,6 +13,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
+import { findCurrentAttempt } from '~api/modules/mock-exams/application/current-attempt.service.js'
 import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/expire-attempt.command.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
@@ -68,8 +69,7 @@ const readAttempt = Effect.fn('MockExams.readStartedAttempt')(function* (
   pathId: QualificationPathId,
   attemptId: MockExamAttemptId,
 ) {
-  const mockExamReader = yield* MockExamReader
-  const attempt = yield* mockExamReader.attempt(userId, pathId, attemptId)
+  const attempt = yield* findCurrentAttempt(userId, pathId, attemptId)
 
   if (Option.isNone(attempt)) {
     return yield* new MockExamAttemptNotFound()

@@ -10,6 +10,7 @@ import { Transaction } from '~api/lib/transaction.js'
 import { StaleSessionScope } from '~api/modules/learning/domain/errors.js'
 import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
 import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
+import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
 import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
 import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
 import {
@@ -62,8 +63,16 @@ export const startOralReviewSession = Effect.fn('Study.startOralReviewSession')(
         })
       }
 
-      const now = yield* DateTime.now
-      const queue = yield* oralStudyReader.reviewQueue(userId, pathId, categoryId, now, reportedIn)
+      const moment = studyMomentAt(yield* DateTime.now)
+
+      const queue = yield* oralStudyReader.reviewQueue(
+        userId,
+        pathId,
+        categoryId,
+        moment,
+        reportedIn,
+      )
+
       const settings = oralReviewSettings(queue.dueCount)
 
       if (Option.isNone(settings) || !isAllowedQuestionCount(settings.value, questionCount)) {
@@ -74,7 +83,7 @@ export const startOralReviewSession = Effect.fn('Study.startOralReviewSession')(
         userId,
         pathId,
         categoryId,
-        now,
+        moment,
         questionCount,
         reportedIn,
       )

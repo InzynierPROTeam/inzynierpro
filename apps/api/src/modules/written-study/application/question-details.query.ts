@@ -4,6 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { QuestionNotOnPath } from '~api/modules/learning/domain/errors.js'
+import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
 
@@ -20,7 +21,7 @@ export const getQuestionDetails = Effect.fn('Study.getQuestionDetails')(function
     userId,
     pathId,
     questionId,
-    yield* DateTime.now,
+    studyDayOf(yield* DateTime.now),
   )
 
   if (Option.isNone(details)) {
