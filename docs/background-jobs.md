@@ -36,7 +36,7 @@ A module that needs background work:
 
 1. Declares its payload schema in `domain/` and a queue service in `application/` built with `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`).
 2. Offers jobs from its commands, optionally with a `delay` measured by the database clock. A handler receives the payload and `{ id, attempts }`, and makes its effect idempotent by the job ID.
-3. Is wired in `src/worker/worker.ts`: its layers merged into `BackgroundJobsLive` and its `process` loop forked in `WorkerLive`.
+3. Is wired in `src/worker/worker.ts`: its layers merged into `backgroundJobs` and its `process` loop forked in `layer`.
 
 Backlog reports, the gauge and `worker:status` cover every queue in the table, so they need no change. Payloads and failures are stored in the table and failures are logged, so they must not contain secrets or private content: pass IDs and load the data in the handler. A payload that no longer matches its schema, for example after a schema change, fails at once with the decoding error as its last failure, and that error can quote the stored values; with ID-only payloads it quotes only IDs.
 
