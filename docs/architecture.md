@@ -79,6 +79,8 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 | `work-items`            | The editorial work item queue (ADR-0029).                                                                                                                                                         |
 | `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                            |
 
+`apps/api/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035). Migrations stay in `src/migrations`.
+
 Rules that no single module shows:
 
 - **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`apps/api/src/lib/transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
