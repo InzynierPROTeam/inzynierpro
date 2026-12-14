@@ -13,7 +13,13 @@ import { shareSession } from '~e2e/fixtures/shared/browser'
 import { statusesOn } from '~e2e/support/live-regions'
 
 const createEditorialAccount = () =>
-  createStaffAccount('staff', 'content:edit', 'content:verify', 'content:publish')
+  createStaffAccount(
+    'staff',
+    'content:edit',
+    'content:verify',
+    'content:publish',
+    'work_items:handle',
+  )
 
 const openQuestion = (page: Page, questionId: string) =>
   page.goto(`/tresci/pytania-pisemne/${questionId}`)
@@ -33,8 +39,20 @@ test('publishing a substantive fix gives the learner a material update notice', 
   await onboardLearner(learner, source.configuration)
 
   await shareSession(editorPage, editor.jar, adminUrl)
-  await openQuestion(editorPage, questionId)
-  await editorPage.getByRole('button', { name: 'Edytuj' }).click()
+  await learner.goto(`/pisemny/pytanie/${questionId}`)
+  await expect(learner.getByText(body)).toBeVisible()
+  await learner.getByRole('button', { name: 'Zgłoś błąd' }).click()
+  const dialog = learner.getByRole('dialog', { name: 'Zgłoś błąd w pytaniu' })
+  await dialog.getByRole('radio', { name: 'Inny problem' }).click()
+  const comment = 'Proszę o sprawdzenie rysunku ' + SecureRandom.uuidV7Unsafe()
+  await dialog.getByRole('textbox', { name: 'Komentarz' }).fill(comment)
+  await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()
+  await expect(learner.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
+
+  await editorPage.goto(`/zgloszenia?kind=question_issue&status=open&pathId=${source.pathId}`)
+  await editorPage.getByRole('link', { name: /Błąd w pytaniu/ }).click()
+  await expect(editorPage.getByText(comment)).toBeVisible()
+  await editorPage.getByRole('button', { name: 'Popraw pytanie' }).click()
 
   await editorPage.getByRole('button', { name: 'Dodaj powiązanie' }).click()
   const reference = editorPage.getByRole('group', { name: 'Powiązanie 1' })
@@ -73,11 +91,21 @@ test('publishing a substantive fix gives the learner a material update notice', 
   await expect(publication).toContainText('to raczej zmiana merytoryczna')
   await publication.getByRole('radio', { name: /Zmiana merytoryczna/ }).click()
   await publication.getByRole('button', { name: 'Opublikuj' }).click()
-  await confirmed(editorPage, 'Opublikowano.')
+  const closure = editorPage.getByRole('dialog', { name: 'Zamknij zadanie' })
+  await expect(closure).toContainText('Rewizja rozwiązująca zgłoszenie')
+  const reply = 'Poprawiliśmy odpowiedź i uzupełniliśmy podstawę prawną.'
+  await closure.getByRole('textbox', { name: 'Odpowiedź po polsku' }).fill(reply)
+  await closure.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await expect(closure).toBeHidden()
+  await expect(editorPage.getByText(/Rewizja rozwiązująca zgłoszenie/)).toBeVisible()
+  await learner.goto('/profil/zgloszenia')
+  const reports = learner.getByRole('region', { name: 'Moje zgłoszenia' })
+  await expect(reports).toContainText('Rozwiązane')
+  await expect(reports).toContainText(reply)
 
   await collectMaterialUpdate(source.pathId)
   await learner.goto('/start')
-  await learner.getByRole('button', { name: 'Powiadomienia, nieprzeczytane: 1' }).click()
+  await learner.getByRole('button', { name: /^Powiadomienia/ }).click()
   await learner
     .getByRole('list', { name: 'Lista powiadomień' })
     .getByRole('listitem')
