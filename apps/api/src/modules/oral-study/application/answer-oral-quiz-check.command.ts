@@ -7,7 +7,10 @@ import {
 } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { quizCheckXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
-import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
+import {
+  type OralQuizCheckPosition,
+  oralQuizCheckLimit,
+} from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -29,6 +32,7 @@ import { OralStudyRepository } from '~api/modules/oral-study/application/oral-st
 import {
   OralQuizCheckAlreadyChecked,
   OralQuizCheckMissing,
+  OralQuizCheckRevoked,
   OralQuizSelectionNotAllowed,
 } from '~api/modules/oral-study/domain/errors.js'
 import {
@@ -117,6 +121,10 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
           return yield* new OralQuizCheckAlreadyChecked()
         }
       } else {
+        if (check.isWithdrawn) {
+          return yield* new OralQuizCheckRevoked()
+        }
+
         if (!isAllowedSelection(check.format, check.options, optionIds)) {
           return yield* new OralQuizSelectionNotAllowed()
         }
@@ -153,12 +161,15 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 
         if (
           Option.isSome(updatedQuiz) &&
-          updatedQuiz.value.answeredCount === updatedQuiz.value.checkCount
+          updatedQuiz.value.answeredCount === updatedQuiz.value.answerableCount
         ) {
           const quiz = updatedQuiz.value
           badges.push(firstCompletedOralQuizBadge)
 
-          if (quiz.checkCount >= 5 && !(yield* oralSessionQuizReader.hasIncorrectAnswer(quiz.id))) {
+          if (
+            quiz.answeredCount >= oralQuizCheckLimit &&
+            !(yield* oralSessionQuizReader.hasIncorrectAnswer(quiz.id))
+          ) {
             badges.push(perfectOralQuizBadge)
           }
         }

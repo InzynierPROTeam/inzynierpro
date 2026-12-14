@@ -45,6 +45,7 @@ const QuizRow = Schema.Struct({
   id: OralSessionQuizId,
   sessionId: OralStudySessionId,
   checkCount: QuestionCount,
+  answerableCount: QuestionCount,
   answeredCount: QuestionCount,
 })
 
@@ -57,6 +58,7 @@ const CheckRow = Schema.Struct({
   format: KnowledgeCheckFormat,
   prompt: Schema.NonEmptyString,
   explanation: RichContent,
+  isWithdrawn: Schema.Boolean,
   answerIsCorrect: Schema.NullOr(Schema.Boolean),
   earnedXp: Schema.NullOr(LearningXp),
   answeredAt: Schema.NullOr(DateTimeUtc),
@@ -114,7 +116,7 @@ export const OralSessionQuizReaderLive = Layer.effect(
  JOIN oral_revisions current ON current.id=q.current_revision_id AND current.withdrawn_at IS NULL
    AND current.substantive_revision_id=pr.substantive_revision_id
  JOIN oral_knowledge_checks k ON k.question_id=sq.question_id
- JOIN oral_knowledge_check_revisions kr ON kr.id=k.current_revision_id AND kr.published_at IS NOT NULL
+ JOIN oral_knowledge_check_revisions kr ON kr.id=k.current_revision_id AND kr.published_at IS NOT NULL AND kr.withdrawn_at IS NULL
  JOIN oral_revisions lr ON lr.id=kr.oral_revision_id AND lr.substantive_revision_id=pr.substantive_revision_id`
 
     const checksPage = makeCursorPaginator(
@@ -131,7 +133,7 @@ export const OralSessionQuizReaderLive = Layer.effect(
       ordering: Statement.Fragment,
       limit: number,
     ) =>
-      sql`SELECT z.id AS quiz_id,c.position,sq.question_id,c.oral_revision_id,c.knowledge_check_revision_id,kr.format,kr.prompt,kr.explanation,a.is_correct AS answer_is_correct,a.answered_at,a.earned_xp
+      sql`SELECT z.id AS quiz_id,c.position,sq.question_id,c.oral_revision_id,c.knowledge_check_revision_id,kr.format,kr.prompt,kr.explanation,kr.withdrawn_at IS NOT NULL AS is_withdrawn,a.is_correct AS answer_is_correct,a.answered_at,a.earned_xp
  FROM oral_session_quizzes z
  JOIN oral_study_sessions s ON s.id=z.study_session_id
  JOIN oral_session_quiz_checks c ON c.quiz_id=z.id
@@ -207,10 +209,11 @@ export const OralSessionQuizReaderLive = Layer.effect(
       quiz: Effect.fn('OralSessionQuizReader.quiz')(
         function* (userId, pathId, sessionId) {
           const quizRows = yield* Schema.decodeUnknownEffect(Schema.Array(QuizRow))(
-            yield* sql`SELECT z.id,z.study_session_id AS session_id,count(c.position)::integer AS check_count,count(a.position)::integer AS answered_count,coalesce(sum(a.earned_xp),0)::integer AS earned_xp
+            yield* sql`SELECT z.id,z.study_session_id AS session_id,count(c.position)::integer AS check_count,count(c.position) FILTER (WHERE a.position IS NOT NULL OR kr.withdrawn_at IS NULL)::integer AS answerable_count,count(a.position)::integer AS answered_count,coalesce(sum(a.earned_xp),0)::integer AS earned_xp
  FROM oral_session_quizzes z
  JOIN oral_study_sessions s ON s.id=z.study_session_id
  JOIN oral_session_quiz_checks c ON c.quiz_id=z.id
+ JOIN oral_knowledge_check_revisions kr ON kr.id=c.knowledge_check_revision_id
  LEFT JOIN oral_session_quiz_answers a ON a.quiz_id=c.quiz_id AND a.position=c.position
  WHERE z.study_session_id=${sessionId} AND s.user_id=${userId} AND s.qualification_path_id=${pathId}
  GROUP BY z.id

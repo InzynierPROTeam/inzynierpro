@@ -1,4 +1,7 @@
-import type { AnswerOralQuizCheckRequest } from '@inzpro/api-client/modules/oral-study'
+import type {
+  AnswerOralQuizCheckError,
+  AnswerOralQuizCheckRequest,
+} from '@inzpro/api-client/modules/oral-study'
 import type { OralSessionQuizState } from '@inzpro/api-contracts/modules/oral-study/responses'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
@@ -8,7 +11,7 @@ import {
 } from '@inzpro/queries/modules/oral-study/queries'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Predicate } from 'effect'
+import { Match } from 'effect'
 import { useCollectLearningRewards } from '~platform/features/learningXp/hooks/useCollectLearningRewards'
 import { checkOralQuizAnswer } from '~platform/features/oralSessionQuiz/actions'
 import { useRefreshStreak } from '~platform/features/streak/hooks/useRefreshStreak'
@@ -56,14 +59,19 @@ export const useAnswerOralQuizCheck = (userId: UserId) => {
             },
       )
     },
-    onError: async (error, req) => {
+    onError: async (error: AnswerOralQuizCheckError, req) => {
       const { quiz, checks } = quizQueries(userId, req)
 
       toast({
         type: 'error',
-        title: Predicate.isTagged(error, 'OralQuizCheckAlreadyAnswered')
-          ? 'Odpowiedź na to pytanie została już sprawdzona.'
-          : 'Nie udało się sprawdzić odpowiedzi. Spróbuj ponownie.',
+        title: Match.value(error).pipe(
+          Match.tag(
+            'OralQuizCheckAlreadyAnswered',
+            () => 'Odpowiedź na to pytanie została już sprawdzona.',
+          ),
+          Match.tag('OralQuizCheckWithdrawn', () => 'To pytanie zostało wycofane.'),
+          Match.orElse(() => 'Nie udało się sprawdzić odpowiedzi. Spróbuj ponownie.'),
+        ),
       })
       await Promise.all([client.invalidateQueries(quiz), client.invalidateQueries(checks)])
     },

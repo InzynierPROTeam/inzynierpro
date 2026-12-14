@@ -310,6 +310,7 @@ export const OralQuizCheck = Schema.Struct({
   format: KnowledgeCheckFormat,
   prompt: Schema.NonEmptyString,
   options: Schema.Array(OralQuizCheckOption),
+  isWithdrawn: Schema.Boolean,
   // CONTRACT: result is null until the check is answered.
   result: Schema.NullOr(OralQuizCheckResult),
 })
@@ -323,6 +324,8 @@ export const OralSessionQuiz = Schema.Struct({
   id: OralSessionQuizId,
   sessionId: OralStudySessionId,
   checkCount: QuestionCount,
+  // CONTRACT: answerableCount leaves out checks withdrawn before the learner answered them.
+  answerableCount: QuestionCount,
   answeredCount: QuestionCount,
   isCompleted: Schema.Boolean,
 })

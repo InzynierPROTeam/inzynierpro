@@ -69,6 +69,7 @@ const quiz = Schema.decodeSync(OralSessionQuiz)({
   id: 'c0000000-0000-4000-8000-000000000001',
   sessionId: session.id,
   checkCount: 1,
+  answerableCount: 1,
   answeredCount: 0,
   isCompleted: false,
   earnedXp: 0,
@@ -82,6 +83,7 @@ const check = {
     { id: selectedOptionId, text: 'A' },
     { id: 'd0000000-0000-4000-8000-000000000002', text: 'B' },
   ],
+  isWithdrawn: false,
   result: null,
 }
 

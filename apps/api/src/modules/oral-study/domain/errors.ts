@@ -23,4 +23,6 @@ export class OralQuizSelectionNotAllowed extends Data.TaggedError('OralQuizSelec
 
 export class OralQuizCheckAlreadyChecked extends Data.TaggedError('OralQuizCheckAlreadyChecked') {}
 
+export class OralQuizCheckRevoked extends Data.TaggedError('OralQuizCheckRevoked') {}
+
 export class DistrictChamberNotChosen extends Data.TaggedError('DistrictChamberNotChosen') {}

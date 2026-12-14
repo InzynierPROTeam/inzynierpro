@@ -57,6 +57,7 @@ export type OralQuizCheck = {
   readonly prompt: string
   readonly explanation: RichContent
   readonly options: ReadonlyArray<OralQuizCheckOption>
+  readonly isWithdrawn: boolean
   readonly answer: Option.Option<OralQuizAnswer>
 }
 
@@ -65,6 +66,7 @@ export type OralSessionQuiz = {
   readonly id: OralSessionQuizId
   readonly sessionId: OralStudySessionId
   readonly checkCount: QuestionCount
+  readonly answerableCount: QuestionCount
   readonly answeredCount: QuestionCount
   readonly formats: ReadonlyArray<KnowledgeCheckFormat>
 }

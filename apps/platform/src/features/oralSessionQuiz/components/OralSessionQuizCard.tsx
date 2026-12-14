@@ -160,7 +160,7 @@ const OralSessionQuizChecks: React.FC<OralSessionQuizChecksProps> = ({ quiz }) =
         Sprawdź swoją wiedzę
       </h2>
       <p className="text-muted-foreground text-sm">
-        Odpowiedziano {quiz.answeredCount} / {quiz.checkCount}
+        Odpowiedziano {quiz.answeredCount} / {quiz.answerableCount}
       </p>
     </div>
     <ol
