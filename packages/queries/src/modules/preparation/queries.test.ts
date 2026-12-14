@@ -12,8 +12,8 @@ import {
 } from '~queries/modules/preparation/queries.js'
 import { withQueryClient } from '~queries/test/query-client.js'
 
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
-const otherPathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+const otherPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const userId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
 const otherUserId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6b')
@@ -48,32 +48,32 @@ test('normal and infinite path queries keep separate cache entries under the sam
 
 test('HTTP goal dates stay ISO and null through query cache hydration', () => {
   const path = {
-    id: '10000000-0000-4000-8000-000000000001',
+    id: '10000000-0000-7000-8000-000000000001',
     name: 'Konstrukcyjno-budowlana',
     specialization: {
       description: null,
       code: 'konstrukcyjno-budowlana',
-      id: '60000000-0000-4000-8000-000000000001',
+      id: '60000000-0000-7000-8000-000000000001',
       name: 'Konstrukcyjno-budowlana',
     },
     qualificationKind: {
       code: 'kierowanie',
-      id: '70000000-0000-4000-8000-000000000001',
+      id: '70000000-0000-7000-8000-000000000001',
       name: 'Kierowanie robotami budowlanymi',
     },
     qualificationScope: {
       code: 'bez-ograniczen',
-      id: '80000000-0000-4000-8000-000000000001',
+      id: '80000000-0000-7000-8000-000000000001',
       name: 'Bez ograniczeń',
     },
     accessScope: 'both',
     version: 1,
     archived: false,
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     districtChamber: null,
     goal: {
       version: 1,
-      examSessionId: '90000000-0000-4000-8000-000000000001',
+      examSessionId: '90000000-0000-7000-8000-000000000001',
       sessionName: 'Wiosna 2026',
       sessionIsConfirmed: true,
       writtenAt: '2026-05-15T08:00:00.000Z',
@@ -111,13 +111,13 @@ test('HTTP goal dates stay ISO and null through query cache hydration', () => {
 test('chamber queries isolate accounts and paths and preserve contact dates in the cache', () => {
   const response = {
     generalChamber: {
-      id: '50000000-0000-4000-8000-000000000001',
+      id: '50000000-0000-7000-8000-000000000001',
       name: 'Polska Izba Inżynierów Budownictwa',
       shortName: 'PIIB',
       offices: [],
       websites: [
         {
-          id: '55000000-0000-4000-8000-000000000001',
+          id: '55000000-0000-7000-8000-000000000001',
           url: 'https://www.piib.org.pl/',
           label: null,
           kind: 'website',

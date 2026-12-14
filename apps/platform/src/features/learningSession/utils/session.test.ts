@@ -29,7 +29,7 @@ const settings = Schema.decodeSync(SessionPreview.fields.settings)({
 
 describe('session preview selection', () => {
   it('supports the v1 start route with default, explicit or following category', () => {
-    const id = '20000000-0000-4000-8000-000000000001'
+    const id = '20000000-0000-7000-8000-000000000001'
     expect(Schema.decodeSync(LearningPreviewSearch)({})).toEqual({})
     expect(
       Schema.decodeSync(LearningPreviewSearch)({ 'akt-prawny': id, 'liczba-pytan': 10 }),
@@ -96,21 +96,21 @@ describe('the step after a closed session question', () => {
 })
 
 const question = Schema.decodeSync(SessionQuestion)({
-  sessionId: '50000000-0000-4000-8000-000000000001',
+  sessionId: '50000000-0000-7000-8000-000000000001',
   position: 1,
-  questionId: '30000000-0000-4000-8000-000000000001',
-  questionRevisionId: '40000000-0000-4000-8000-000000000001',
+  questionId: '30000000-0000-7000-8000-000000000001',
+  questionRevisionId: '40000000-0000-7000-8000-000000000001',
   body: 'Question',
   explanation: { content: paragraphs('Explanation'), assets: [] },
   references: [],
-  answers: [{ id: '41000000-0000-4000-8000-000000000001', text: 'A', isCorrect: true }],
+  answers: [{ id: '41000000-0000-7000-8000-000000000001', text: 'A', isCorrect: true }],
   isWithdrawn: false,
   explanationOpenedAt: null,
   noteOpenedAt: null,
   isFavorite: false,
   note: null,
   answer: {
-    answerId: '41000000-0000-4000-8000-000000000001',
+    answerId: '41000000-0000-7000-8000-000000000001',
     isCorrect: true,
     isAssisted: false,
     answeredAt: '2026-01-01T00:00:00.000Z',
@@ -159,7 +159,7 @@ describe('the withdrawal notice of a session question', () => {
 describe('session scope label', () => {
   const document = {
     id: Schema.decodeSync(SessionPreview.fields.document.fields.id)(
-      '20000000-0000-4000-8000-000000000001',
+      '20000000-0000-7000-8000-000000000001',
     ),
     abbreviation: 'PB',
     title: 'Prawo budowlane',

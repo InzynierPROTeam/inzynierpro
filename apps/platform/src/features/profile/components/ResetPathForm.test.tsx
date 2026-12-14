@@ -20,35 +20,35 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { ResetPathForm } from './ResetPathForm'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 
 const path = Schema.decodeSync(UserQualificationPath)({
-  id: '10000000-0000-4000-8000-000000000002',
+  id: '10000000-0000-7000-8000-000000000002',
   name: 'Konstrukcyjno-budowlana — kierowanie robotami bez ograniczeń',
   specialization: {
-    id: '60000000-0000-4000-8000-000000000001',
+    id: '60000000-0000-7000-8000-000000000001',
     code: 'konstrukcyjno-budowlana',
     name: 'Konstrukcyjno-budowlana',
     description: null,
   },
   qualificationKind: {
-    id: '70000000-0000-4000-8000-000000000001',
+    id: '70000000-0000-7000-8000-000000000001',
     code: 'kierowanie',
     name: 'Do kierowania robotami budowlanymi',
   },
   qualificationScope: {
-    id: '80000000-0000-4000-8000-000000000001',
+    id: '80000000-0000-7000-8000-000000000001',
     code: 'bez-ograniczen',
     name: 'Bez ograniczeń',
   },
   accessScope: 'both',
   version: 3,
   archived: false,
-  generalChamberId: '50000000-0000-4000-8000-000000000001',
+  generalChamberId: '50000000-0000-7000-8000-000000000001',
   districtChamber: null,
   goal: {
     version: 1,
-    examSessionId: '90000000-0000-4000-8000-000000000001',
+    examSessionId: '90000000-0000-7000-8000-000000000001',
     sessionName: 'Sesja jesienna 2026',
     sessionIsConfirmed: true,
     writtenAt: '2026-11-27T08:00:00.000Z',

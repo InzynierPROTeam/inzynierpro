@@ -10,7 +10,7 @@ import { expect, test, vi } from 'vitest'
 import { staffPage } from '../test/RouteHarness'
 import { ReferenceWarnings } from './ReferenceWarnings'
 
-const documentId = ReferenceDocumentId.make('50000000-0000-4000-8000-000000000001')
+const documentId = ReferenceDocumentId.make('50000000-0000-7000-8000-000000000001')
 
 const page = staffPage('content', '/content')
 

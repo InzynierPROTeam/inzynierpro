@@ -30,19 +30,19 @@ const publicProfile = {
   paths: [
     {
       specialization: {
-        id: '60000000-0000-4000-8000-000000000002',
+        id: '60000000-0000-7000-8000-000000000002',
         name: 'Konstrukcyjno-budowlana',
       },
       qualificationKind: {
-        id: '70000000-0000-4000-8000-000000000002',
+        id: '70000000-0000-7000-8000-000000000002',
         name: 'Do kierowania robotami budowlanymi',
       },
       qualificationScope: {
-        id: '80000000-0000-4000-8000-000000000002',
+        id: '80000000-0000-7000-8000-000000000002',
         name: 'Bez ograniczeń',
       },
       examSession: {
-        id: '90000000-0000-4000-8000-000000000002',
+        id: '90000000-0000-7000-8000-000000000002',
         name: 'Sesja jesienna 2026',
         writtenAt: '2026-11-27T08:00:00.000Z',
       },

@@ -11,7 +11,7 @@ import { selectedChoiceRequest } from '~admin/lib/choice-requests'
 import { questionPage, revision } from '../test/QuestionRouteHarness'
 import { DraftEditor } from './DraftEditor'
 
-const documentId = ReferenceDocumentId.make('50000000-0000-4000-8000-000000000001')
+const documentId = ReferenceDocumentId.make('50000000-0000-7000-8000-000000000001')
 
 const page = questionPage()
 

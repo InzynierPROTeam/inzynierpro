@@ -28,7 +28,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { SessionAnswerForm } from './SessionAnswerForm'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient
@@ -51,18 +51,18 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const question = Schema.decodeSync(SessionQuestion)({
-  sessionId: '10000000-0000-4000-8000-000000000003',
+  sessionId: '10000000-0000-7000-8000-000000000003',
   position: 1,
-  questionId: '10000000-0000-4000-8000-000000000004',
-  questionRevisionId: '10000000-0000-4000-8000-000000000005',
+  questionId: '10000000-0000-7000-8000-000000000004',
+  questionRevisionId: '10000000-0000-7000-8000-000000000005',
   body: 'Kto prowadzi dziennik budowy?',
   explanation: { content: paragraphs('Explanation'), assets: [] },
   references: [],
   answers: [
-    { id: '10000000-0000-4000-8000-000000000006', text: 'Kierownik budowy', isCorrect: true },
+    { id: '10000000-0000-7000-8000-000000000006', text: 'Kierownik budowy', isCorrect: true },
   ],
   isWithdrawn: false,
   explanationOpenedAt: null,

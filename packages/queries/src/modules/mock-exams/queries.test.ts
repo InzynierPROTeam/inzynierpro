@@ -20,11 +20,11 @@ import { withQueryClient } from '~queries/test/query-client.js'
 
 import { mockExamKeys } from './keys.js'
 
-const userId = UserId.make('a0000000-0000-4000-8000-000000000001')
-const otherUserId = UserId.make('a0000000-0000-4000-8000-000000000002')
-const pathA = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
-const pathB = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
-const attemptId = MockExamAttemptId.make('b0000000-0000-4000-8000-000000000001')
+const userId = UserId.make('a0000000-0000-7000-8000-000000000001')
+const otherUserId = UserId.make('a0000000-0000-7000-8000-000000000002')
+const pathA = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+const pathB = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
+const attemptId = MockExamAttemptId.make('b0000000-0000-7000-8000-000000000001')
 
 test('mock exam reads refresh with their path group while other accounts and paths keep their cache', () =>
   withHttpServer(
@@ -146,7 +146,7 @@ test('review and history follow cursor pages and retain separate account, path a
           ...reviewRequest,
           params: {
             ...reviewRequest.params,
-            attemptId: MockExamAttemptId.make('b0000000-0000-4000-8000-000000000002'),
+            attemptId: MockExamAttemptId.make('b0000000-0000-7000-8000-000000000002'),
           },
         })
 

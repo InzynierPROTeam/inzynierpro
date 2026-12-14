@@ -19,7 +19,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { AppReportForm } from './AppReportForm'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 
 const created = {
   type: 'app_report',

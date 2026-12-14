@@ -5,6 +5,7 @@ import { directBasisReference } from '@inzpro/domain/modules/learning-content/qu
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 
 import { type DraftReferenceValue } from '../validation'
 
@@ -15,7 +16,7 @@ export const blankRichContent = () =>
   })
 
 export const newReference = (documentId: string): DraftReferenceValue => ({
-  key: crypto.randomUUID(),
+  key: SecureRandom.uuidV7Unsafe(),
   documentId,
   address: '',
   page: '',

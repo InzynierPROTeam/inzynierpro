@@ -8,6 +8,7 @@ import {
   type ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { DateTime } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 
 import {
@@ -29,7 +30,7 @@ const candidate = (
   availability: PackageAvailability,
   pageCount: number | null = 10,
 ): DocumentPackageCandidate => ({
-  id: ReferenceDocumentId.make(crypto.randomUUID()),
+  id: ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe()),
   code: code(value),
   kind,
   abbreviation: value.toUpperCase(),

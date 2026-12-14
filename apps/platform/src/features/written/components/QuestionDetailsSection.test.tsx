@@ -22,9 +22,9 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { QuestionDetailsSection } from './QuestionDetailsSection'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
-const questionId = WrittenQuestionId.make('30000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
+const questionId = WrittenQuestionId.make('30000000-0000-7000-8000-000000000001')
 
 type SentRequest = { readonly method: string; readonly path: string; readonly body: unknown }
 
@@ -72,12 +72,12 @@ afterEach(async () => {
 
 const details = Schema.decodeSync(QuestionDetails)({
   questionId,
-  questionRevisionId: '31000000-0000-4000-8000-000000000001',
+  questionRevisionId: '31000000-0000-7000-8000-000000000001',
   body: 'Kto ustanawia inspektora nadzoru inwestorskiego?',
   answers: [
-    { id: '32000000-0000-4000-8000-000000000001', text: 'Kierownik budowy', isCorrect: false },
-    { id: '32000000-0000-4000-8000-000000000002', text: 'Inwestor', isCorrect: true },
-    { id: '32000000-0000-4000-8000-000000000003', text: 'Projektant', isCorrect: false },
+    { id: '32000000-0000-7000-8000-000000000001', text: 'Kierownik budowy', isCorrect: false },
+    { id: '32000000-0000-7000-8000-000000000002', text: 'Inwestor', isCorrect: true },
+    { id: '32000000-0000-7000-8000-000000000003', text: 'Projektant', isCorrect: false },
   ],
   explanation: { content: paragraphs('Inwestor zapewnia nadzór inwestorski.'), assets: [] },
   references: [

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { technicalConfiguration, test } from '~e2e/fixtures/platform/test'
@@ -10,8 +11,8 @@ const pathName = 'Konstrukcyjno-budowlana — projektowanie w ograniczonym zakre
 test.use({
   pathConfiguration: {
     ...technicalConfiguration,
-    qualificationKindId: '70000000-0000-4000-8000-000000000002',
-    qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+    qualificationKindId: '70000000-0000-7000-8000-000000000002',
+    qualificationScopeId: '80000000-0000-7000-8000-000000000002',
   },
 })
 
@@ -36,7 +37,7 @@ test('an editor takes a question issue and the learner receives the reply', asyn
   await page.getByRole('menuitem', { name: 'Zgłoś błąd' }).click()
   const dialog = page.getByRole('dialog', { name: 'Zgłoś błąd w pytaniu' })
   await dialog.getByRole('radio', { name: 'Inny problem' }).click()
-  const comment = 'Proszę o sprawdzenie rysunku ' + crypto.randomUUID()
+  const comment = 'Proszę o sprawdzenie rysunku ' + SecureRandom.uuidV7Unsafe()
   await dialog.getByRole('textbox', { name: 'Komentarz' }).fill(comment)
   await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()
   await expect(page.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()

@@ -35,7 +35,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
       'src/test/prepare-oral-review.ts',
       identity.user.id,
       path.id,
-      '32000000-0000-4000-8000-000000000001',
+      '32000000-0000-7000-8000-000000000001',
     ],
     {
       cwd: repositoryRoot,
@@ -59,7 +59,7 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   const scale = page.getByRole('group', { name: 'Oceń trudność pytania' })
   await scale.getByRole('button', { name: 'Łatwe' }).click()
   await expect(page.getByRole('heading', { name: 'Pytanie 2 z 4', exact: true })).toBeVisible()
-  await page.goto('/ustny/powtorka?kategoria=32000000-0000-4000-8000-000000000001')
+  await page.goto('/ustny/powtorka?kategoria=32000000-0000-7000-8000-000000000001')
   await page.getByRole('link', { name: 'Przejdź do powtórki' }).click()
 
   for (const position of [2, 3, 4]) {

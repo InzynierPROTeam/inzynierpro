@@ -30,7 +30,7 @@ afterEach(async () => {
 
 const stage = (index: number, name: string, date: typeof StageDate.Encoded | null) =>
   Schema.decodeSync(ProcessGuideStage)({
-    id: `56000000-0000-4000-8000-00000000000${index}`,
+    id: `56000000-0000-7000-8000-00000000000${index}`,
     code: `stage-${index}`,
     name,
     phase: 'formalities',

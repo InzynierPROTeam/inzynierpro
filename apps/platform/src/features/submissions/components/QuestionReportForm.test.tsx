@@ -22,8 +22,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { QuestionReportForm } from './QuestionReportForm'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 const revisionId = QuestionRevisionId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
 const sessionId = Uuid.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6b')
 

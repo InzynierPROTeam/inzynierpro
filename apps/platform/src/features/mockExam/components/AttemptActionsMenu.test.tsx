@@ -32,11 +32,11 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { AttemptActionsMenu } from './AttemptActionsMenu'
 import { RetryIncorrectAnswersCard } from './RetryIncorrectAnswersCard'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const attempt = Schema.decodeSync(MockExamAttempt)({
-  id: '10000000-0000-4000-8000-000000000003',
+  id: '10000000-0000-7000-8000-000000000003',
   status: 'paused',
   earnedXp: 0,
   startedAt: '2026-11-17T12:00:00.000Z',

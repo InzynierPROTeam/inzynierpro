@@ -20,7 +20,7 @@ import { NotificationsPanel } from './NotificationsPanel'
 import { NotificationsSection } from './NotificationsSection'
 import { RecentNotifications } from './RecentNotifications'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 
 type StoredNotification = {
   readonly id: string

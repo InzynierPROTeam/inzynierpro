@@ -23,18 +23,18 @@ import { withQueryClient } from '~queries/test/query-client.js'
 import { writtenStudyKeys } from './keys.js'
 
 const pathA = Schema.decodeSync(SessionPreview.fields.qualificationPathId)(
-  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-7000-8000-000000000001',
 )
 
 const pathB = Schema.decodeSync(SessionPreview.fields.qualificationPathId)(
-  '10000000-0000-4000-8000-000000000002',
+  '10000000-0000-7000-8000-000000000002',
 )
 
 const documentId = Schema.decodeSync(SessionPreview.fields.document.fields.id)(
-  '20000000-0000-4000-8000-000000000001',
+  '20000000-0000-7000-8000-000000000001',
 )
 
-const userId = Schema.decodeSync(UserId)('a0000000-0000-4000-8000-000000000001')
+const userId = Schema.decodeSync(UserId)('a0000000-0000-7000-8000-000000000001')
 
 const document = {
   id: documentId,
@@ -96,7 +96,7 @@ test('a path parent key invalidates its documents and preview while preserving o
           params: { qualificationPathId: pathB },
         })
 
-        const otherUserId = Schema.decodeSync(UserId)('a0000000-0000-4000-8000-000000000002')
+        const otherUserId = Schema.decodeSync(UserId)('a0000000-0000-7000-8000-000000000002')
 
         const otherAccount = documentsInfiniteQueryOptions(httpClient, otherUserId, {
           query: {},
@@ -143,8 +143,8 @@ test('a path parent key invalidates its documents and preview while preserving o
   ))
 
 test('a session group invalidates its own summary while the path group covers every session', () => {
-  const sessionA = Schema.decodeSync(StudySessionId)('b0000000-0000-4000-8000-000000000001')
-  const sessionB = Schema.decodeSync(StudySessionId)('b0000000-0000-4000-8000-000000000002')
+  const sessionA = Schema.decodeSync(StudySessionId)('b0000000-0000-7000-8000-000000000001')
+  const sessionB = Schema.decodeSync(StudySessionId)('b0000000-0000-7000-8000-000000000002')
 
   const summaryKey = (sessionId: StudySessionId) =>
     writtenStudyKeys.getSessionSummary(userId, {
@@ -221,7 +221,7 @@ test('the next step after a session refreshes with the progress group, not only 
   const key = writtenStudyKeys.getSessionNextStep(userId, {
     params: {
       qualificationPathId: pathA,
-      sessionId: Schema.decodeSync(StudySessionId)('b0000000-0000-4000-8000-000000000001'),
+      sessionId: Schema.decodeSync(StudySessionId)('b0000000-0000-7000-8000-000000000001'),
     },
   })
 
@@ -235,7 +235,7 @@ test('the favourites group covers the favourites previews on every path, and not
     parent.every((part, index) => key[index] === part)
 
   const favorites = writtenStudyKeys.favorites(userId)
-  const sessionId = Schema.decodeSync(StudySessionId)('b0000000-0000-4000-8000-000000000001')
+  const sessionId = Schema.decodeSync(StudySessionId)('b0000000-0000-7000-8000-000000000001')
   const position = Schema.decodeSync(SessionQuestionPosition)(1)
 
   for (const qualificationPathId of [pathA, pathB]) {
@@ -266,8 +266,8 @@ test('the questions group a mark or a note refreshes covers every session questi
     parent.every((part, index) => key[index] === part)
 
   const questions = writtenStudyKeys.questions(userId)
-  const otherUserId = Schema.decodeSync(UserId)('a0000000-0000-4000-8000-000000000002')
-  const sessionId = Schema.decodeSync(StudySessionId)('b0000000-0000-4000-8000-000000000001')
+  const otherUserId = Schema.decodeSync(UserId)('a0000000-0000-7000-8000-000000000002')
+  const sessionId = Schema.decodeSync(StudySessionId)('b0000000-0000-7000-8000-000000000001')
   const position = Schema.decodeSync(SessionQuestionPosition)(1)
 
   for (const qualificationPathId of [pathA, pathB]) {
@@ -355,13 +355,13 @@ test('the written daily plan refreshes with the progress group an answer invalid
   ))
 
 test('a question details reads through the questions group, so a mark or a note on any path refreshes it', () => {
-  const questionId = WrittenQuestionId.make('c0000000-0000-4000-8000-000000000001')
+  const questionId = WrittenQuestionId.make('c0000000-0000-7000-8000-000000000001')
 
   const details = {
     questionId,
-    questionRevisionId: 'c1000000-0000-4000-8000-000000000001',
+    questionRevisionId: 'c1000000-0000-7000-8000-000000000001',
     body: 'Pytanie',
-    answers: [{ id: 'c2000000-0000-4000-8000-000000000001', text: 'Odpowiedź', isCorrect: true }],
+    answers: [{ id: 'c2000000-0000-7000-8000-000000000001', text: 'Odpowiedź', isCorrect: true }],
     explanation: {
       content: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } },
       assets: [],

@@ -9,7 +9,7 @@ import { recalledExamSessionChoices, recalledQuestionSetContextDefaults } from '
 
 const goal = {
   version: 2,
-  examSessionId: '90000000-0000-4000-8000-000000000001',
+  examSessionId: '90000000-0000-7000-8000-000000000001',
   sessionName: 'Sesja Wiosenna',
   sessionIsConfirmed: true,
   writtenAt: '2027-05-21T07:00:00.000Z',
@@ -22,30 +22,30 @@ const pathWith = (
   overrides: Partial<typeof UserQualificationPath.Encoded> = {},
 ): UserQualificationPath =>
   Schema.decodeSync(UserQualificationPath)({
-    id: '10000000-0000-4000-8000-000000000002',
+    id: '10000000-0000-7000-8000-000000000002',
     name: 'Konstrukcyjno-budowlana — kierowanie robotami bez ograniczeń',
     specialization: {
-      id: '60000000-0000-4000-8000-000000000001',
+      id: '60000000-0000-7000-8000-000000000001',
       code: 'konstrukcyjno-budowlana',
       name: 'Konstrukcyjno-budowlana',
       description: null,
     },
     qualificationKind: {
-      id: '70000000-0000-4000-8000-000000000001',
+      id: '70000000-0000-7000-8000-000000000001',
       code: 'kierowanie',
       name: 'Do kierowania robotami budowlanymi',
     },
     qualificationScope: {
-      id: '80000000-0000-4000-8000-000000000001',
+      id: '80000000-0000-7000-8000-000000000001',
       code: 'bez-ograniczen',
       name: 'Bez ograniczeń',
     },
     accessScope: 'both',
     version: 1,
     archived: false,
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     districtChamber: {
-      id: '51000000-0000-4000-8000-000000000007',
+      id: '51000000-0000-7000-8000-000000000007',
       code: 'piib-mazowiecka',
       name: 'Mazowiecka Okręgowa Izba Inżynierów Budownictwa',
       shortName: 'MOIIB',
@@ -57,9 +57,9 @@ const pathWith = (
 describe('recalled question set defaults', () => {
   it('take the path, the goal session and the assignment chamber', () => {
     expect(recalledQuestionSetContextDefaults(pathWith())).toMatchObject({
-      qualificationPathId: '10000000-0000-4000-8000-000000000002',
-      examSessionId: '90000000-0000-4000-8000-000000000001',
-      districtChamberId: '51000000-0000-4000-8000-000000000007',
+      qualificationPathId: '10000000-0000-7000-8000-000000000002',
+      examSessionId: '90000000-0000-7000-8000-000000000001',
+      districtChamberId: '51000000-0000-7000-8000-000000000007',
     })
     expect(recalledQuestionSetContextDefaults(pathWith({ districtChamber: null }))).toMatchObject({
       districtChamberId: null,
@@ -99,7 +99,7 @@ describe('recalled question set defaults', () => {
 describe('recalled exam session choices', () => {
   it('offer each goal session once, with its newest goal version', () => {
     const goals = [
-      { ...goal, version: 3, examSessionId: '90000000-0000-4000-8000-000000000003' },
+      { ...goal, version: 3, examSessionId: '90000000-0000-7000-8000-000000000003' },
       goal,
       { ...goal, version: 1, oralExamDate: null },
     ].map(version => Schema.decodeSync(UserExamGoal)(version))

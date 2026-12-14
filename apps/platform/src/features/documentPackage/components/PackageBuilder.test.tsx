@@ -20,6 +20,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
+import { SecureRandom } from 'effect/crypto'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -31,9 +32,9 @@ import { PackageBuilder } from './PackageBuilder'
 let root: Root
 let container: HTMLDivElement
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000002')
 
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -56,7 +57,7 @@ const candidate = (
   availability: PackageAvailability,
   pageCount: number | null,
 ): DocumentPackageCandidate => ({
-  id: ReferenceDocumentId.make(crypto.randomUUID()),
+  id: ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe()),
   code: ReferenceDocumentCode.make(code),
   kind,
   abbreviation,
@@ -280,7 +281,7 @@ const stubDownloads = () => {
         ...document,
         description: null,
         edition: {
-          id: '10000000-0000-4000-8000-000000000003',
+          id: '10000000-0000-7000-8000-000000000003',
           label: document.editionLabel,
           textKind: document.textKind,
           effectiveFrom: '2026-01-01T00:00:00.000Z',

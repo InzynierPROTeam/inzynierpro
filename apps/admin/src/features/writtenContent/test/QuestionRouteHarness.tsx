@@ -3,11 +3,11 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { Schema } from 'effect'
 import { staffPage } from '~admin/features/content/test/RouteHarness'
 
-export const questionId = WrittenQuestionId.make('20000000-0000-4000-8000-000000000001')
+export const questionId = WrittenQuestionId.make('20000000-0000-7000-8000-000000000001')
 
-export const draftRevisionId = '30000000-0000-4000-8000-000000000001'
+export const draftRevisionId = '30000000-0000-7000-8000-000000000001'
 
-export const publishedRevisionId = '30000000-0000-4000-8000-000000000002'
+export const publishedRevisionId = '30000000-0000-7000-8000-000000000002'
 
 export const encodedRevision = (
   overrides: Partial<typeof WrittenRevision.Encoded> = {},
@@ -23,7 +23,7 @@ export const encodedRevision = (
   version: 1,
   body: 'Treść pierwsza',
   answers: ['Pierwsza', 'Druga', 'Trzecia'].map((text, index) => ({
-    id: `40000000-0000-4000-8000-00000000000${index + 1}`,
+    id: `40000000-0000-7000-8000-00000000000${index + 1}`,
     text,
     isCorrect: index === 0,
     selectionCount: 0,

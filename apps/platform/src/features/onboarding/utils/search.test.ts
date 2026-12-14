@@ -6,11 +6,11 @@ import { OnboardingSearch } from '../validation'
 import { getAvailableOnboardingStep, updateOnboardingSearch } from './search'
 
 const complete = Schema.decodeSync(OnboardingSearch)({
-  specjalnosc: '60000000-0000-4000-8000-000000000001',
-  rodzaj: '70000000-0000-4000-8000-000000000001',
-  zakres: '80000000-0000-4000-8000-000000000001',
+  specjalnosc: '60000000-0000-7000-8000-000000000001',
+  rodzaj: '70000000-0000-7000-8000-000000000001',
+  zakres: '80000000-0000-7000-8000-000000000001',
   egzamin: bothExamAccess,
-  sesja: '90000000-0000-4000-8000-000000000001',
+  sesja: '90000000-0000-7000-8000-000000000001',
   krok: 5,
 })
 

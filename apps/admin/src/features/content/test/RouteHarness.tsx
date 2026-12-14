@@ -14,7 +14,7 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, vi } from 'vitest'
 
-export const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+export const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 
 export const staffPage = (path: string, entry: string) => {
   const api = vi.fn(

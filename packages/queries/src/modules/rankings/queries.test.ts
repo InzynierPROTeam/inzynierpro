@@ -13,7 +13,7 @@ import { withQueryClient } from '~queries/test/query-client.js'
 
 const viewerId = Schema.decodeSync(UserId)('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
 
-const examSessionId = Schema.decodeSync(ExamSessionId)('90000000-0000-4000-8000-000000000002')
+const examSessionId = Schema.decodeSync(ExamSessionId)('90000000-0000-7000-8000-000000000002')
 
 const ranking = {
   entries: [

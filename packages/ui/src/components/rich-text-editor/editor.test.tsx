@@ -62,7 +62,7 @@ const labels: RichTextEditorLabels = {
   close: 'Zamknij',
 }
 
-const uploadedAssetId = '70000000-0000-4000-8000-000000000002'
+const uploadedAssetId = '70000000-0000-7000-8000-000000000002'
 
 type Options = {
   assets?: ReadonlyArray<RichTextEditorAsset>

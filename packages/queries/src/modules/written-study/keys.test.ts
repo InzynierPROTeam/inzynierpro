@@ -6,10 +6,10 @@ import { withQueryClient } from '~queries/test/query-client.js'
 
 import { writtenStudyKeys } from './keys.js'
 
-const userId = UserId.make('a0000000-0000-4000-8000-000000000001')
-const otherUserId = UserId.make('a0000000-0000-4000-8000-000000000002')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
-const otherPathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('a0000000-0000-7000-8000-000000000001')
+const otherUserId = UserId.make('a0000000-0000-7000-8000-000000000002')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+const otherPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 test('assignment invalidation refreshes both learning kinds for one account and path', () =>
   withQueryClient(async client => {

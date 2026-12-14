@@ -7,7 +7,7 @@ import { reportUnclearQuestion } from '~e2e/support/question-reports'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
-const recentExamSession = '90000000-0000-4000-8000-000000000017'
+const recentExamSession = '90000000-0000-7000-8000-000000000017'
 
 test.use({
   pathConfiguration: { ...smallPathConfiguration, examSessionId: recentExamSession },

@@ -29,13 +29,13 @@ const noMaterialPlan = {
   settings: { version: 1, preference: { mode: 'default' } },
 } as const
 
-const oralCategoryId = OralQuestionCategoryId.make('32000000-0000-4000-8000-000000000001')
+const oralCategoryId = OralQuestionCategoryId.make('32000000-0000-7000-8000-000000000001')
 
-const pathA = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
+const pathA = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
 
-const pathB = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const pathB = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
-const userId = Schema.decodeSync(UserId)('a0000000-0000-4000-8000-000000000001')
+const userId = Schema.decodeSync(UserId)('a0000000-0000-7000-8000-000000000001')
 
 test('oral review queries forward category scope and invalidate with oral progress while preserving other accounts and paths', () =>
   withHttpServer(
@@ -80,7 +80,7 @@ test('oral review queries forward category scope and invalidate with oral progre
 
         const preview = oralReviewPreviewQueryOptions(httpClient, userId, request)
         const session = oralReviewSessionQueryOptions(httpClient, userId, request)
-        const otherUser = UserId.make('a0000000-0000-4000-8000-000000000002')
+        const otherUser = UserId.make('a0000000-0000-7000-8000-000000000002')
         const otherAccount = oralReviewPreviewQueryOptions(httpClient, otherUser, request)
 
         const otherPath = oralReviewPreviewQueryOptions(httpClient, userId, {
@@ -109,8 +109,8 @@ test('oral review queries forward category scope and invalidate with oral progre
   ))
 
 test('oral favourites and question queries isolate accounts and invalidate shared marks and notes across paths without refreshing sessions', () => {
-  const otherUserId = UserId.make('a0000000-0000-4000-8000-000000000002')
-  const sessionId = OralStudySessionId.make('b0000000-0000-4000-8000-000000000001')
+  const otherUserId = UserId.make('a0000000-0000-7000-8000-000000000002')
+  const sessionId = OralStudySessionId.make('b0000000-0000-7000-8000-000000000001')
   const position = SessionQuestionPosition.make(1)
 
   return withHttpServer(
@@ -215,8 +215,8 @@ test('oral favourites and question queries isolate accounts and invalidate share
 })
 
 test('oral quiz queries belong to their oral session, page through checks and leave other sessions alone', () => {
-  const sessionId = OralStudySessionId.make('b0000000-0000-4000-8000-000000000001')
-  const otherSessionId = OralStudySessionId.make('b0000000-0000-4000-8000-000000000002')
+  const sessionId = OralStudySessionId.make('b0000000-0000-7000-8000-000000000001')
+  const otherSessionId = OralStudySessionId.make('b0000000-0000-7000-8000-000000000002')
 
   return withHttpServer(
     [sessionId, otherSessionId].flatMap(id => [
@@ -300,7 +300,7 @@ test('the oral daily plan refreshes with oral progress and stays per account and
   ))
 
 test('an oral question details reads through the oral questions group, so a mark or a note refreshes it', () => {
-  const questionId = OralQuestionId.make('c0000000-0000-4000-8000-000000000002')
+  const questionId = OralQuestionId.make('c0000000-0000-7000-8000-000000000002')
 
   const text = {
     content: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } },
@@ -314,7 +314,7 @@ test('an oral question details reads through the oral questions group, so a mark
         `/api/v1/study/paths/${pathA}/oral/questions/${questionId}`,
         HttpServerResponse.jsonUnsafe({
           questionId,
-          oralRevisionId: 'c1000000-0000-4000-8000-000000000002',
+          oralRevisionId: 'c1000000-0000-7000-8000-000000000002',
           body: text,
           answer: text,
           references: [],

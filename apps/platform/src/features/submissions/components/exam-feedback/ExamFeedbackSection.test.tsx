@@ -29,9 +29,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ExamFeedbackSearch } from '../../validation'
 import { ExamFeedbackSection } from './ExamFeedbackSection'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = '10000000-0000-4000-8000-000000000002'
-const sessionId = '90000000-0000-4000-8000-000000000017'
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = '10000000-0000-7000-8000-000000000002'
+const sessionId = '90000000-0000-7000-8000-000000000017'
 
 const goal = {
   version: 1,
@@ -48,25 +48,25 @@ const selectedPath = Schema.decodeSync(UserQualificationPath)({
   id: pathId,
   name: 'Konstrukcyjno-budowlana — kierowanie robotami bez ograniczeń',
   specialization: {
-    id: '60000000-0000-4000-8000-000000000001',
+    id: '60000000-0000-7000-8000-000000000001',
     code: 'konstrukcyjno-budowlana',
     name: 'Konstrukcyjno-budowlana',
     description: null,
   },
   qualificationKind: {
-    id: '70000000-0000-4000-8000-000000000001',
+    id: '70000000-0000-7000-8000-000000000001',
     code: 'kierowanie',
     name: 'Do kierowania robotami budowlanymi',
   },
   qualificationScope: {
-    id: '80000000-0000-4000-8000-000000000001',
+    id: '80000000-0000-7000-8000-000000000001',
     code: 'bez-ograniczen',
     name: 'Bez ograniczeń',
   },
   accessScope: 'both',
   version: 1,
   archived: false,
-  generalChamberId: '50000000-0000-4000-8000-000000000001',
+  generalChamberId: '50000000-0000-7000-8000-000000000001',
   districtChamber: null,
   goal,
 })

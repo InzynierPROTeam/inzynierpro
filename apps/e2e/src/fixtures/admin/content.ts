@@ -6,6 +6,7 @@ import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/r
 import type { CookieJar } from '@inzpro/testing/cookie-jar'
 import { expect, type Page } from '@playwright/test'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { apiUrl, platformUrl } from '~e2e/environment'
 import { test as base } from '~e2e/fixtures/admin/test'
 import { prepareLearnerPage } from '~e2e/fixtures/platform/test'
@@ -27,8 +28,8 @@ const PreparedDocument = Schema.fromJsonString(
 )
 
 export const prepareContentDocument = async (specialization: number) => {
-  const specializationId = `60000000-0000-4000-8000-00000000000${specialization}`
-  const title = `Test-only source ${crypto.randomUUID()}`
+  const specializationId = `60000000-0000-7000-8000-00000000000${specialization}`
+  const title = `Test-only source ${SecureRandom.uuidV7Unsafe()}`
   const output = await runApiScript('prepare-content-document', specializationId, title)
 
   return {
@@ -36,10 +37,10 @@ export const prepareContentDocument = async (specialization: number) => {
     title,
     configuration: {
       specializationId,
-      qualificationKindId: '70000000-0000-4000-8000-000000000001',
-      qualificationScopeId: '80000000-0000-4000-8000-000000000001',
+      qualificationKindId: '70000000-0000-7000-8000-000000000001',
+      qualificationScopeId: '80000000-0000-7000-8000-000000000001',
       accessScope: 'both' as const,
-      examSessionId: '90000000-0000-4000-8000-000000000001',
+      examSessionId: '90000000-0000-7000-8000-000000000001',
       oralExamDate: null,
     },
   }

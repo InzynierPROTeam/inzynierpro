@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
@@ -40,7 +41,7 @@ for (const viewport of [
     visitor: page,
   }) => {
     const editor = await createStaffAccount('staff', 'content:edit')
-    const body = `Kto ustanawia inspektora nadzoru? ${crypto.randomUUID()}`
+    const body = `Kto ustanawia inspektora nadzoru? ${SecureRandom.uuidV7Unsafe()}`
     await page.setViewportSize(viewport)
     await shareSession(page, editor.jar, adminUrl)
 

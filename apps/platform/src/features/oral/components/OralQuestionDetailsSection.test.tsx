@@ -22,9 +22,9 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { OralQuestionDetailsSection } from './OralQuestionDetailsSection'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
-const questionId = OralQuestionId.make('30000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
+const questionId = OralQuestionId.make('30000000-0000-7000-8000-000000000001')
 
 type SentRequest = { readonly method: string; readonly path: string; readonly body: unknown }
 
@@ -72,7 +72,7 @@ afterEach(async () => {
 
 const details = Schema.decodeSync(OralQuestionDetails)({
   questionId,
-  oralRevisionId: '31000000-0000-4000-8000-000000000002',
+  oralRevisionId: '31000000-0000-7000-8000-000000000002',
   body: { content: paragraphs('Omów obowiązki kierownika budowy.'), assets: [] },
   answer: { content: paragraphs('Kierownik budowy prowadzi dziennik budowy.'), assets: [] },
   references: [

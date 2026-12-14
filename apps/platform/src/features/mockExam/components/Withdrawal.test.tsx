@@ -33,11 +33,11 @@ import { AttemptQuestionCard } from './AttemptQuestionCard'
 import { AttemptResultCard } from './AttemptResultCard'
 import { MockExamHistorySection } from './MockExamHistorySection'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const attempt = Schema.decodeSync(MockExamAttempt)({
-  id: '10000000-0000-4000-8000-000000000003',
+  id: '10000000-0000-7000-8000-000000000003',
   status: 'finished',
   earnedXp: 12,
   pauseCount: 0,
@@ -75,17 +75,17 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
 const question = Schema.decodeSync(AttemptQuestion)({
   position: 1,
   section: 1,
-  questionId: '10000000-0000-4000-8000-000000000004',
-  questionRevisionId: '10000000-0000-4000-8000-000000000005',
+  questionId: '10000000-0000-7000-8000-000000000004',
+  questionRevisionId: '10000000-0000-7000-8000-000000000005',
   body: 'Kto prowadzi dziennik budowy?',
   isWithdrawn: true,
   selectedAnswerId: null,
   isFlagged: false,
   version: 1,
   answers: [
-    { id: '10000000-0000-4000-8000-000000000006', text: 'Kierownik budowy' },
-    { id: '10000000-0000-4000-8000-000000000007', text: 'Inwestor' },
-    { id: '10000000-0000-4000-8000-000000000008', text: 'Projektant' },
+    { id: '10000000-0000-7000-8000-000000000006', text: 'Kierownik budowy' },
+    { id: '10000000-0000-7000-8000-000000000007', text: 'Inwestor' },
+    { id: '10000000-0000-7000-8000-000000000008', text: 'Projektant' },
   ],
 })
 

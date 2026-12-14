@@ -17,7 +17,7 @@ const section = (address: string, parentAddress: string | null) => ({
 })
 
 const { sections } = Schema.decodeUnknownSync(CatalogueDocumentFragment)({
-  edition: { id: '20000000-0000-4000-8000-000000000001', label: 'Dz.U. 2025 poz. 418' },
+  edition: { id: '20000000-0000-7000-8000-000000000001', label: 'Dz.U. 2025 poz. 418' },
   sections: [section('art:18', null), section('art:18/ust:1', 'art:18')],
 })
 

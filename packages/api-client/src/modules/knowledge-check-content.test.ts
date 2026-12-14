@@ -15,13 +15,13 @@ import {
 } from '~api-client/modules/knowledge-check-content.js'
 
 const params = Schema.decodeSync(KnowledgeCheckRevisionParams)({
-  questionId: '20000000-0000-4000-8000-000000000001',
-  checkId: '60000000-0000-4000-8000-000000000001',
-  revisionId: '70000000-0000-4000-8000-000000000001',
+  questionId: '20000000-0000-7000-8000-000000000001',
+  checkId: '60000000-0000-7000-8000-000000000001',
+  revisionId: '70000000-0000-7000-8000-000000000001',
 })
 
 const payload = Schema.decodeSync(ReapproveKnowledgeCheckPayload)({
-  oralRevisionId: '30000000-0000-4000-8000-000000000001',
+  oralRevisionId: '30000000-0000-7000-8000-000000000001',
 })
 
 test('the knowledge check catalogue sends its filters', () =>

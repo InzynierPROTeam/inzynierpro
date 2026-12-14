@@ -9,7 +9,7 @@ import { runApi } from '~api-client/lib/run-api.js'
 import { resetPath } from '~api-client/modules/path-reset.js'
 
 const params = Schema.decodeSync(PathParams)({
-  qualificationPathId: '10000000-0000-4000-8000-000000000001',
+  qualificationPathId: '10000000-0000-7000-8000-000000000001',
 })
 
 const payload = Schema.decodeSync(ResetPathPayload)({

@@ -14,14 +14,14 @@ test('a competing review offers the stored session and position instead of start
     type: 'oral_session_already_started',
     message: 'Already started.',
     sessionId: Schema.decodeSync(OralSessionAlreadyStarted.fields.sessionId)(
-      '10000000-0000-4000-8000-000000000001',
+      '10000000-0000-7000-8000-000000000001',
     ),
     currentPosition: Schema.decodeSync(OralSessionAlreadyStarted.fields.currentPosition)(3),
   })
 
   expect(getOralReviewStartError(error)).toEqual({
     title: 'Masz już rozpoczętą powtórkę w tym zakresie.',
-    continuation: { sessionId: '10000000-0000-4000-8000-000000000001', questionNumber: 3 },
+    continuation: { sessionId: '10000000-0000-7000-8000-000000000001', questionNumber: 3 },
   })
 })
 

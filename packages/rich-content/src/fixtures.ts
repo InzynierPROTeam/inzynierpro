@@ -2,7 +2,7 @@ import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-
 
 import type { AnyRichContent } from './rich-content.js'
 
-export const fixtureAssetId = ContentAssetId.make('70000000-0000-4000-8000-000000000001')
+export const fixtureAssetId = ContentAssetId.make('70000000-0000-7000-8000-000000000001')
 
 export const richContentNodeFixtures = {
   paragraph: {

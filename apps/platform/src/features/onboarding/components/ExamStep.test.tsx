@@ -15,7 +15,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { onboardingSessionsLimit } from '../config'
 import { ExamStep } from './ExamStep'
 
-const specializationId = SpecializationId.make('60000000-0000-4000-8000-000000000001')
+const specializationId = SpecializationId.make('60000000-0000-7000-8000-000000000001')
 let queryClient: QueryClient
 let root: Root
 let container: HTMLDivElement

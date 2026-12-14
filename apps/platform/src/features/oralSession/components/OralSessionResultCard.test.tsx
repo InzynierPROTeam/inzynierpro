@@ -7,7 +7,7 @@ import { OralSessionResultCard } from './OralSessionResultCard'
 
 test.each([0, 6])('shows the XP actually earned in the oral session: %s', earnedXp => {
   const summary = Schema.decodeSync(OralStudySessionSummary)({
-    id: '10000000-0000-4000-8000-000000000001',
+    id: '10000000-0000-7000-8000-000000000001',
     kind: 'study',
     category: null,
     status: 'ended',

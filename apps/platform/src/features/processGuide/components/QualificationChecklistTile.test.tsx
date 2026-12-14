@@ -20,13 +20,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { QualificationChecklistTile } from './QualificationChecklistTile'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const checklist = (id: string, tickedAt: string | null): typeof QualificationChecklist.Encoded => ({
   id,
   examSession: {
-    id: '90000000-0000-4000-8000-000000000001',
+    id: '90000000-0000-7000-8000-000000000001',
     name: 'Sesja wiosenna 2027',
     writtenAt: '2027-05-20T22:00:00.000Z',
     isConfirmed: true,
@@ -34,14 +34,14 @@ const checklist = (id: string, tickedAt: string | null): typeof QualificationChe
   createdAt: '2026-11-25T10:00:00.000Z',
   entries: [
     {
-      id: '58000000-0000-4000-8000-000000000101',
+      id: '58000000-0000-7000-8000-000000000101',
       text: 'Zarejestruj się w Portalu PIIB',
       stageId: null,
       carriesOver: true,
       tickedAt,
     },
     {
-      id: '58000000-0000-4000-8000-000000000102',
+      id: '58000000-0000-7000-8000-000000000102',
       text: 'Złóż wniosek',
       stageId: null,
       carriesOver: false,
@@ -50,8 +50,8 @@ const checklist = (id: string, tickedAt: string | null): typeof QualificationChe
   ],
 })
 
-const currentId = '58000000-0000-4000-8000-000000000001'
-const nextId = '58000000-0000-4000-8000-000000000002'
+const currentId = '58000000-0000-7000-8000-000000000001'
+const nextId = '58000000-0000-7000-8000-000000000002'
 
 let respond: (url: string, method: string) => Response
 let requests: Array<string>
@@ -192,7 +192,7 @@ test('ticking an item records it and updates the progress', async () => {
   })
   expect(checkbox('Zarejestruj się w Portalu PIIB').getAttribute('aria-checked')).toBe('true')
   expect(requests).toContain(
-    `PUT /api/v1/qualification-process/paths/${pathId}/checklists/${currentId}/items/58000000-0000-4000-8000-000000000101/tick`,
+    `PUT /api/v1/qualification-process/paths/${pathId}/checklists/${currentId}/items/58000000-0000-7000-8000-000000000101/tick`,
   )
 })
 

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
@@ -18,7 +19,7 @@ for (const width of [1280, 375]) {
       'content:publish',
     )
 
-    const question = `Jak wygląda odbiór robót? ${crypto.randomUUID()}`
+    const question = `Jak wygląda odbiór robót? ${SecureRandom.uuidV7Unsafe()}`
     await page.setViewportSize({ width, height: 812 })
     await shareSession(page, staff.jar, adminUrl)
 

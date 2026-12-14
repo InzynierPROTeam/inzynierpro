@@ -24,14 +24,14 @@ import {
   saveAttemptAnswer,
 } from './mock-exams.js'
 
-const firstAnswerId = '22000000-0000-4000-8000-000000000001'
-const secondAnswerId = '22000000-0000-4000-8000-000000000002'
+const firstAnswerId = '22000000-0000-7000-8000-000000000001'
+const secondAnswerId = '22000000-0000-7000-8000-000000000002'
 
 const question = Schema.decodeSync(AttemptQuestion)({
   position: 1,
   section: 1,
-  questionId: '20000000-0000-4000-8000-000000000001',
-  questionRevisionId: '21000000-0000-4000-8000-000000000001',
+  questionId: '20000000-0000-7000-8000-000000000001',
+  questionRevisionId: '21000000-0000-7000-8000-000000000001',
   body: 'Test-only question',
   answers: [
     { id: firstAnswerId, text: 'A' },
@@ -45,8 +45,8 @@ const question = Schema.decodeSync(AttemptQuestion)({
 
 const params = {
   ...Schema.decodeSync(MockExamAttemptParams)({
-    qualificationPathId: '10000000-0000-4000-8000-000000000001',
-    attemptId: 'b0000000-0000-4000-8000-000000000001',
+    qualificationPathId: '10000000-0000-7000-8000-000000000001',
+    attemptId: 'b0000000-0000-7000-8000-000000000001',
   }),
   position: question.position,
 }
@@ -55,7 +55,7 @@ const saveAnswer = Schema.decodeSync(SaveAttemptAnswerPayload)
 const flag = Schema.decodeSync(FlagAttemptQuestionPayload)
 
 const questionPath =
-  '/api/v1/mock-exams/paths/10000000-0000-4000-8000-000000000001/attempts/b0000000-0000-4000-8000-000000000001/questions/1' as const
+  '/api/v1/mock-exams/paths/10000000-0000-7000-8000-000000000001/attempts/b0000000-0000-7000-8000-000000000001/questions/1' as const
 
 test('draft answer and flag writes send the expected version and decode the saved question', () =>
   withHttpServer(
@@ -215,11 +215,11 @@ test('retrying, pausing and resuming post to attempt commands and decode their c
   }
 
   const attemptPath =
-    '/api/v1/mock-exams/paths/10000000-0000-4000-8000-000000000001/attempts/b0000000-0000-4000-8000-000000000001' as const
+    '/api/v1/mock-exams/paths/10000000-0000-7000-8000-000000000001/attempts/b0000000-0000-7000-8000-000000000001' as const
 
   const retry = {
     ...attempt,
-    id: 'b0000000-0000-4000-8000-000000000002',
+    id: 'b0000000-0000-7000-8000-000000000002',
     retryOf: params.attemptId,
     status: 'in-progress',
   }

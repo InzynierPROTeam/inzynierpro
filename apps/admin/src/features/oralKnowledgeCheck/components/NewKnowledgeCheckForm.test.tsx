@@ -9,7 +9,7 @@ import { NewKnowledgeCheckForm } from './NewKnowledgeCheckForm'
 
 const page = staffPage(
   'content/oral-questions/$questionId_/knowledge-checks/add',
-  '/content/oral-questions/20000000-0000-4000-8000-000000000001/knowledge-checks/add',
+  '/content/oral-questions/20000000-0000-7000-8000-000000000001/knowledge-checks/add',
 )
 
 const open = () => page.render(NewKnowledgeCheckForm, contentEditPermission)

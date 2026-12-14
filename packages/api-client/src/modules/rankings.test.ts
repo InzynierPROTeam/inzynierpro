@@ -7,7 +7,7 @@ import { runApi } from '~api-client/lib/run-api.js'
 import { getExamSessionRanking, getPeriodRanking } from '~api-client/modules/rankings.js'
 
 const examSessionId = Schema.decodeSync(ExamSessionRankingParams.fields.examSessionId)(
-  '90000000-0000-4000-8000-000000000002',
+  '90000000-0000-7000-8000-000000000002',
 )
 
 const ownRow = {

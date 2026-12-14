@@ -20,11 +20,11 @@ import {
 import { withQueryClient } from '~queries/test/query-client.js'
 
 const userId = Schema.decodeSync(UserId)('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
-const pathId = Schema.decodeSync(QualificationPathId)('10000000-0000-4000-8000-000000000001')
+const pathId = Schema.decodeSync(QualificationPathId)('10000000-0000-7000-8000-000000000001')
 const code = Schema.decodeSync(ReferenceDocumentCode)('pn-en-1990')
 const address = Schema.decodeSync(DocumentSectionAddress)('art:17')
-const writtenQuestionId = '30000000-0000-4000-8000-000000000001'
-const oralQuestionId = '30000000-0000-4000-8000-000000000002'
+const writtenQuestionId = '30000000-0000-7000-8000-000000000001'
+const oralQuestionId = '30000000-0000-7000-8000-000000000002'
 
 const oralBody = {
   content: {
@@ -38,7 +38,7 @@ const oralBody = {
 }
 
 const summary = {
-  id: '20000000-0000-4000-8000-000000000003',
+  id: '20000000-0000-7000-8000-000000000003',
   code,
   kind: 'standard',
   abbreviation: 'PN-EN 1990',
@@ -54,7 +54,7 @@ const document = {
   title: summary.title,
   description: 'Opis normy.',
   edition: {
-    id: '21000000-0000-4000-8000-000000000003',
+    id: '21000000-0000-7000-8000-000000000003',
     label: summary.editionLabel,
     textKind: 'original',
     effectiveFrom: '2004-10-31T23:00:00.000Z',
@@ -66,7 +66,7 @@ const document = {
 
 const packageCandidates = [
   {
-    id: '20000000-0000-4000-8000-000000000001',
+    id: '20000000-0000-7000-8000-000000000001',
     code: 'prawo-budowlane',
     kind: 'statute',
     abbreviation: 'PB',
