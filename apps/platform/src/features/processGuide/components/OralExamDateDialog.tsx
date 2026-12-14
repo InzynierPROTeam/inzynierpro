@@ -24,7 +24,11 @@ import { useState } from 'react'
 import { useChangeExamGoal } from '~platform/features/examPaths/hooks/useChangeExamGoal'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { OralExamDateValues } from '../validation'
+const oralExamDateSchema = Schema.Struct({
+  oralExamDate: Schema.String.check(
+    Schema.makeFilter(Schema.is(UtcIsoDateTime), { message: 'Wybierz dzień egzaminu ustnego.' }),
+  ),
+})
 
 type OralExamDateChange = { oralExamDate: UtcIsoDateTime | null }
 
@@ -98,7 +102,7 @@ const OralExamDateForm = ({ onSaved }: OralExamDateFormProps) => {
   const form = useForm({
     defaultValues: { oralExamDate: goal.oralExamDate ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(OralExamDateValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(oralExamDateSchema) },
     onSubmit: ({ value }) => save({ oralExamDate: UtcIsoDateTime.make(value.oralExamDate) }),
   })
 

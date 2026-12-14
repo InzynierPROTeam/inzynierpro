@@ -1,7 +1,12 @@
 import type { SaveWrittenDraftError } from '@inzpro/api-client/modules/written-content'
 import type { WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
+import {
+  maximumQuestionBodyLength,
+  QuestionDraftVersion,
+} from '@inzpro/domain/modules/learning-content/question-draft'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldGroup, FieldSet } from '@inzpro/ui/components/field'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
@@ -12,8 +17,9 @@ import { LoaderCircle } from 'lucide-react'
 import { useId } from 'react'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
+import { draftReferences, requiredText } from '~admin/features/content/validation'
 import { toDraft, toDraftContent } from '~admin/features/writtenContent/utils/draft'
-import { draftForm } from '~admin/features/writtenContent/validation'
+import { writtenAnswers } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useSaveDraft } from '../hooks/useSaveDraft'
@@ -25,6 +31,16 @@ import { DraftDecisions, DraftDecisionsSkeleton } from './DraftDecisions'
 import { ExplanationField } from './ExplanationField'
 import { OutdatedDraftAlert } from './OutdatedDraftAlert'
 import { QuestionBodyField } from './QuestionBodyField'
+
+const draftSchema = () =>
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    body: requiredText(maximumQuestionBodyLength, m['content.bodyRequired']()),
+    answers: writtenAnswers(),
+    correctAnswerIndex: Schema.Int,
+    explanation: RichContent,
+    references: draftReferences(),
+  })
 
 type DraftEditorProps = {
   revision: WrittenRevision
@@ -47,7 +63,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
   const form = useForm({
     defaultValues: toDraft(revision),
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(draftForm())) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(draftSchema())) },
     onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId: revision.revisionId },

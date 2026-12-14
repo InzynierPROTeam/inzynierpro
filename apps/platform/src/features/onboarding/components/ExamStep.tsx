@@ -21,10 +21,17 @@ import { StepHeader } from '~platform/components/StepHeader'
 
 import { maxOnboardingStep } from '../config'
 import { getExamTypeIcon } from '../utils/icons'
-import { ExamStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchExamSessions } from './PrefetchExamSessions'
 import { SelectItem } from './SelectItem'
+
+const examSchema = Schema.Struct({
+  accessScope: Schema.String.check(
+    Schema.makeFilter(Schema.is(ExamAccessScope), {
+      message: 'Wybierz egzamin, do którego chcesz się przygotować.',
+    }),
+  ).pipe(Schema.decodeTo(ExamAccessScope)),
+})
 
 type ExamStepProps = {
   initialValue: ExamAccessScope | undefined
@@ -42,9 +49,9 @@ export const ExamStep: React.FC<ExamStepProps> = ({
   const form = useForm({
     defaultValues: { accessScope: initialValue ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ExamStepValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(examSchema) },
     onSubmit: async ({ value }) => {
-      const selected = Schema.decodeSync(ExamStepValues)(value)
+      const selected = Schema.decodeSync(examSchema)(value)
       await onNext(selected.accessScope)
     },
   })

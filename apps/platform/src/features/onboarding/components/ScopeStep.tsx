@@ -1,5 +1,5 @@
 import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
-import type { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
+import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -16,9 +16,16 @@ import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
 import { maxOnboardingStep } from '../config'
-import { ScopeStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { ScopeChoices } from './ScopeChoices'
+
+const scopeSchema = Schema.Struct({
+  qualificationScopeId: Schema.String.check(
+    Schema.makeFilter(Schema.is(QualificationScopeId), {
+      message: 'Wybierz zakres uprawnień, aby kontynuować.',
+    }),
+  ).pipe(Schema.decodeTo(QualificationScopeId)),
+})
 
 type ScopeStepProps = {
   initialValue: QualificationScopeId | undefined
@@ -38,9 +45,9 @@ export const ScopeStep: React.FC<ScopeStepProps> = ({
   const form = useForm({
     defaultValues: { qualificationScopeId: initialValue ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ScopeStepValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(scopeSchema) },
     onSubmit: async ({ value }) => {
-      const selected = Schema.decodeSync(ScopeStepValues)(value)
+      const selected = Schema.decodeSync(scopeSchema)(value)
       await onNext(selected.qualificationScopeId)
     },
   })

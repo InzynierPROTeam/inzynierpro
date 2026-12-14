@@ -1,3 +1,5 @@
+import { CreateTaskPayload } from '@inzpro/api-contracts/modules/work-items/requests'
+import { CatalogueQuestion } from '@inzpro/api-contracts/modules/work-items/responses'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldGroup, FieldError, FieldLabel } from '@inzpro/ui/components/field'
@@ -10,20 +12,32 @@ import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCreateTask } from '../hooks/useCreateTask'
-import { TaskDraft } from '../validation'
 import { PrioritySelect } from './PrioritySelect'
 import { RelatedQuestions } from './RelatedQuestions'
+
+const taskSchema = () =>
+  Schema.Struct({
+    ...CreateTaskPayload.fields,
+    title: CreateTaskPayload.fields.title.annotate({ message: m['work.invalidTitle']() }),
+    targets: Schema.mutable(Schema.Array(Schema.toType(CatalogueQuestion))),
+  })
 
 type CreateTaskFormProps = { onCreated: (id: WorkItemId) => void }
 
 export const CreateTaskForm: React.FC<CreateTaskFormProps> = ({ onCreated }) => {
   const mutation = useCreateTask(onCreated)
-  const defaultValues: TaskDraft = { title: '', description: '', priority: 'normal', targets: [] }
+
+  const defaultValues: ReturnType<typeof taskSchema>['Type'] = {
+    title: '',
+    description: '',
+    priority: 'normal',
+    targets: [],
+  }
 
   const form = useForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(TaskDraft) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(taskSchema()) },
     onSubmit: ({ value }) => {
       const payload = {
         ...value,

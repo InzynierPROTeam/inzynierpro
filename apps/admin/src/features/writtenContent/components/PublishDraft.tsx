@@ -1,5 +1,6 @@
 import type { PublishWrittenDraftError } from '@inzpro/api-client/modules/written-content'
 import type { WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
+import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   cosmeticChange,
   RevisionChangeKind,
@@ -29,7 +30,6 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { SideBySide } from '~admin/features/content/components/SideBySide'
-import { publicationForm } from '~admin/features/content/validation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -38,6 +38,18 @@ import { usePublishDraft } from '../hooks/usePublishDraft'
 import { correctAnswerChanged, revisionDifferences } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
+
+const publicationSchema = (isFirstPublication: boolean) =>
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    changeKind: isFirstPublication
+      ? Schema.String
+      : Schema.String.check(
+          Schema.makeFilter(Schema.is(RevisionChangeKind), {
+            message: m['content.changeKindRequired'](),
+          }),
+        ),
+  })
 
 const changeKinds = {
   [cosmeticChange]: {
@@ -208,7 +220,7 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
     defaultValues: { version: draft.version, changeKind: '' },
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationForm(published === null))),
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
     },
     onSubmit: ({ value }) => {
       const request = {

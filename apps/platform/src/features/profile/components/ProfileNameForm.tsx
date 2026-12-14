@@ -10,7 +10,15 @@ import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { useRenameProfile } from '../hooks/useRenameProfile'
-import { profileNameFormSchema } from '../validation'
+
+const profileNameSchema = Schema.Struct({
+  name: Schema.String.check(
+    Schema.makeFilter(name => name.trim().length > 0, { message: 'Wpisz nazwę profilu.' }),
+    Schema.makeFilter(name => name.trim().length <= profileNameMaxLength, {
+      message: `Nazwa może mieć maksymalnie ${profileNameMaxLength} znaków.`,
+    }),
+  ),
+})
 
 type ProfileNameFormProps = {
   onDone: () => void
@@ -34,7 +42,7 @@ export const ProfileNameForm: React.FC<ProfileNameFormProps> = ({ onDone }) => {
         .then(onDone, () => undefined),
     defaultValues: { name: user.name },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(profileNameFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(profileNameSchema) },
   })
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {

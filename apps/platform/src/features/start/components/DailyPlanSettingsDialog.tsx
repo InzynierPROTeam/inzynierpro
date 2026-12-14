@@ -44,7 +44,18 @@ import { useState } from 'react'
 import { RadioCard } from '~platform/components/RadioCard'
 
 import { planPreferenceDescription } from '../utils'
-import { PlanSettingsValues } from '../validation'
+
+const planSettingsSchema = Schema.Struct({
+  mode: Schema.Literals([targetDatePlanPreference, dailyCountPlanPreference]),
+  targetDate: Schema.String,
+  dailyQuestionCount: DailyQuestionCount,
+}).check(
+  Schema.makeFilter(values =>
+    values.mode === targetDatePlanPreference && !Schema.is(UtcIsoDateTime)(values.targetDate)
+      ? { path: ['targetDate'], issue: 'Wybierz dzień zakończenia przygotowań.' }
+      : undefined,
+  ),
+)
 
 type DailyPlanSettingsDialogProps = {
   settings: DailyPlanSettings
@@ -119,7 +130,7 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
       })
       .then(onSaved, constVoid)
 
-  const defaultValues: typeof PlanSettingsValues.Encoded = {
+  const defaultValues: typeof planSettingsSchema.Encoded = {
     mode:
       preference.mode === dailyCountPlanPreference
         ? dailyCountPlanPreference
@@ -134,9 +145,9 @@ const DailyPlanSettingsForm: React.FC<DailyPlanSettingsFormProps> = ({
   const form = useForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(PlanSettingsValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(planSettingsSchema) },
     onSubmit: ({ value }) => {
-      const { mode, targetDate, dailyQuestionCount } = Schema.decodeSync(PlanSettingsValues)(value)
+      const { mode, targetDate, dailyQuestionCount } = Schema.decodeSync(planSettingsSchema)(value)
 
       return submit(
         mode === targetDatePlanPreference

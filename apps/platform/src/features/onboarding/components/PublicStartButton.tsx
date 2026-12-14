@@ -6,15 +6,14 @@ import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import type { SessionStepValues } from '../validation'
-import type { SessionStepSubmit } from './SessionStep'
+import type { SessionStepSubmit, SessionSelection } from './SessionStep'
 import { SignInStartButton } from './SignInStartButton'
 
 type PublicStartButtonProps = {
   sessionId: ExamSessionId | undefined
   pending: boolean
   submit: SessionStepSubmit
-  onStart: (selection: SessionStepValues, userId: UserId) => Promise<void>
+  onStart: (selection: SessionSelection, userId: UserId) => Promise<void>
 }
 
 export const PublicStartButton: React.FC<PublicStartButtonProps> = ({

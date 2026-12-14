@@ -8,7 +8,7 @@ import { Schema } from 'effect'
 import type React from 'react'
 import { useId } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { questionNoteFormSchema } from '~platform/features/questionNotes/validation'
+import { questionNoteText } from '~platform/features/questionNotes/validation'
 
 import { useSaveAttemptNote } from '../hooks/useSaveAttemptNote'
 
@@ -26,7 +26,7 @@ export const AttemptNoteForm: React.FC<AttemptNoteFormProps> = ({ question, onDo
   const form = useForm({
     defaultValues: { text: question.note?.text ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(questionNoteFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.Struct({ text: questionNoteText })) },
     onSubmit: ({ value }) =>
       toast
         .promise(mutation.mutateAsync({ questionId: question.questionId, text: value.text }), {

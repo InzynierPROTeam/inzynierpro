@@ -1,6 +1,6 @@
 import type { ExamFeedbackAnswers } from '@inzpro/api-contracts/modules/submissions/requests'
 import {
-  type DeclaredExamResult,
+  DeclaredExamResult,
   declaredExamResultValues,
   failedExamResult,
   passedExamResult,
@@ -14,9 +14,10 @@ import type React from 'react'
 import { RadioCard } from '~platform/components/RadioCard'
 
 import { declaredExamResultLabels } from '../../utils'
-import { ExamFeedbackResultFormValues } from '../../validation'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStep } from './ExamFeedbackStep'
+
+const resultSchema = Schema.Struct({ declaredResult: Schema.NullOr(DeclaredExamResult) })
 
 const declaredResultIcons = {
   [passedExamResult]: CircleCheck,
@@ -42,7 +43,7 @@ export const ExamFeedbackResultStep: React.FC<ExamFeedbackResultStepProps> = ({
   const form = useForm({
     defaultValues: { declaredResult: initialResult },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ExamFeedbackResultFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(resultSchema) },
     onSubmit: ({ value }) => onNext({ declaredResult: value.declaredResult }),
   })
 

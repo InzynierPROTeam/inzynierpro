@@ -1,5 +1,6 @@
 import type { CreateOralQuestionError } from '@inzpro/api-client/modules/oral-content'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
 import { toast } from '@inzpro/ui/components/toast'
@@ -8,14 +9,31 @@ import { useNavigate } from '@tanstack/react-router'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
+import { draftReferences, pathIds } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCreateOralQuestion } from '../../hooks/useCreateOralQuestion'
 import { emptyOralQuestion, toOralDraftContent } from '../../utils/draft'
-import { newOralQuestionForm } from '../../validation'
 import { RichContentField } from '../RichContentField'
 import { CategoryField } from './CategoryField'
 import { CategoryPaths } from './CategoryPaths'
+
+const newOralQuestionSchema = () =>
+  Schema.Struct({
+    categoryId: Schema.String.check(
+      Schema.makeFilter(Schema.is(OralQuestionCategoryId), {
+        message: m['oralContent.categoryRequired'](),
+      }),
+    ),
+    pathIds: Schema.UndefinedOr(pathIds()),
+    body: RichContent.check(
+      Schema.makeFilter(hasRichContent, { message: m['content.bodyRequired']() }),
+    ),
+    answer: RichContent.check(
+      Schema.makeFilter(hasRichContent, { message: m['content.answerRequired']() }),
+    ),
+    references: draftReferences(),
+  })
 
 export const NewOralQuestionForm = () => {
   const navigate = useNavigate()
@@ -32,7 +50,7 @@ export const NewOralQuestionForm = () => {
   const form = useForm({
     defaultValues: emptyOralQuestion(),
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newOralQuestionForm())) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(newOralQuestionSchema())) },
     onSubmit: ({ value }) => {
       const payload = {
         categoryId: OralQuestionCategoryId.make(value.categoryId),

@@ -12,7 +12,13 @@ import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useResetPath } from '~platform/features/examPaths/hooks/useResetPath'
 
-import { resetPathFormSchema } from '../validation'
+const resetPathSchema = Schema.Struct({
+  confirmation: Schema.String.check(
+    Schema.makeFilter(confirmation => confirmation.trim() === pathResetConfirmation, {
+      message: `Wpisz ${pathResetConfirmation}, aby potwierdzić.`,
+    }),
+  ),
+})
 
 type ResetPathFormProps = {
   path: UserQualificationPath
@@ -51,7 +57,7 @@ export const ResetPathForm: React.FC<ResetPathFormProps> = ({ path, onDone }) =>
         .then(onDone, () => undefined),
     defaultValues: { confirmation: '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(resetPathFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(resetPathSchema) },
   })
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {

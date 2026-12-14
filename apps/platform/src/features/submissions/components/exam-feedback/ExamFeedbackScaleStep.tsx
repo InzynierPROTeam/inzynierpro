@@ -4,9 +4,10 @@ import { Array as Arr, Schema } from 'effect'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 
-import { ExamFeedbackScaleFormValues } from '../../validation'
 import { ExamFeedbackNextButton } from './ExamFeedbackNextButton'
 import { ExamFeedbackStep } from './ExamFeedbackStep'
+
+const scaleSchema = Schema.Struct({ score: Schema.NullOr(Schema.Int) })
 
 const increasingKeys = new Set(['ArrowRight', 'ArrowUp'])
 
@@ -40,7 +41,7 @@ export const ExamFeedbackScaleStep: React.FC<ExamFeedbackScaleStepProps> = ({
   const form = useForm({
     defaultValues: { score: initialScore },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(ExamFeedbackScaleFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(scaleSchema) },
     onSubmit: ({ value }) => onNext(value.score),
   })
 

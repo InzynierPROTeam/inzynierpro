@@ -9,8 +9,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
-import type { SessionStepValues } from '../validation'
-import { SessionStep, type SessionStepSubmit } from './SessionStep'
+import { SessionStep, type SessionStepSubmit, type SessionSelection } from './SessionStep'
 
 export const AppSessionStep = () => {
   const draft = onboardingRouteApi.useSearch()
@@ -31,7 +30,7 @@ export const AppSessionStep = () => {
     return null
   }
 
-  const completeOnboarding = async (selection: SessionStepValues) => {
+  const completeOnboarding = async (selection: SessionSelection) => {
     const payload = Schema.decodeUnknownSync(CompleteOnboardingPayload)({
       specializationId: draft.specjalnosc,
       qualificationKindId: draft.rodzaj,

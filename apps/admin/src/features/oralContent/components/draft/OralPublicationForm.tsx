@@ -1,5 +1,6 @@
 import type { PublishOralDraftError } from '@inzpro/api-client/modules/oral-content'
 import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
+import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
@@ -8,12 +9,23 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
-import { publicationForm } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { usePublishOralDraft } from '../../hooks/usePublishOralDraft'
 import { oralQuestionRoute } from '../../utils/routes'
 import { OralChangeKindField } from './OralChangeKindField'
+
+const publicationSchema = (isFirstPublication: boolean) =>
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    changeKind: isFirstPublication
+      ? Schema.String
+      : Schema.String.check(
+          Schema.makeFilter(Schema.is(RevisionChangeKind), {
+            message: m['content.changeKindRequired'](),
+          }),
+        ),
+  })
 
 type OralPublicationFormProps = {
   draft: OralRevision
@@ -35,7 +47,7 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
     defaultValues: { version: draft.version, changeKind: '' },
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationForm(published === null))),
+      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
     },
     onSubmit: ({ value }) => {
       const request = {

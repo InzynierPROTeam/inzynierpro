@@ -15,12 +15,21 @@ import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
 import { maxOnboardingStep } from '../config'
-import { SessionStepValues } from '../validation'
 import { ChoiceGrid } from './ChoiceGrid'
 import { SessionChoices } from './SessionChoices'
 
+const sessionSchema = Schema.Struct({
+  examSessionId: Schema.String.check(
+    Schema.makeFilter(Schema.is(ExamSessionId), {
+      message: 'Wybierz sesję egzaminacyjną, aby rozpocząć naukę.',
+    }),
+  ).pipe(Schema.decodeTo(ExamSessionId)),
+})
+
+export type SessionSelection = typeof sessionSchema.Type
+
 export type SessionStepSubmit = (
-  onConfirm: (value: SessionStepValues) => Promise<void>,
+  onConfirm: (value: SessionSelection) => Promise<void>,
 ) => Promise<void>
 
 type SessionStepProps = {
@@ -41,7 +50,7 @@ export const SessionStep: React.FC<SessionStepProps> = ({
   const form = useForm({
     defaultValues: { examSessionId: initialSessionId ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(SessionStepValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(sessionSchema) },
   })
 
   const submit: SessionStepSubmit = async onConfirm => {
@@ -51,7 +60,7 @@ export const SessionStep: React.FC<SessionStepProps> = ({
       return
     }
 
-    await onConfirm(Schema.decodeSync(SessionStepValues)(form.state.values))
+    await onConfirm(Schema.decodeSync(sessionSchema)(form.state.values))
   }
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {

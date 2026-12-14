@@ -11,7 +11,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useSaveQuestionNote } from '../hooks/useSaveQuestionNote'
-import { questionNoteFormSchema } from '../validation'
+import { questionNoteText } from '../validation'
 
 type QuestionNoteFormProps = {
   question: SessionQuestion
@@ -45,7 +45,7 @@ export const QuestionNoteForm: React.FC<QuestionNoteFormProps> = ({ question, on
         .then(onDone, () => undefined),
     defaultValues: { text: question.note?.text ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(questionNoteFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.Struct({ text: questionNoteText })) },
   })
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {

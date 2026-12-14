@@ -8,11 +8,12 @@ import {
   outdatedLegalBasisReport,
   QuestionReportComment,
   questionReportCommentMaxLength,
-  type QuestionReportKind,
+  QuestionReportKind,
   questionReportKindValues,
   type QuestionReportLocation,
   unclearContentReport,
   wrongAnswerReport,
+  requiresQuestionReportComment,
 } from '@inzpro/domain/modules/submissions/question-report'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Button } from '@inzpro/ui/components/button'
@@ -46,7 +47,25 @@ import { env } from '~platform/lib/env'
 
 import { useReportQuestion } from '../hooks/useReportQuestion'
 import { questionReportKindLabels } from '../utils'
-import { QuestionReportFormValues } from '../validation'
+
+const questionReportSchema = Schema.Struct({
+  kind: Schema.String.check(
+    Schema.makeFilter(Schema.is(QuestionReportKind), { message: 'Wybierz rodzaj problemu.' }),
+  ).pipe(Schema.decodeTo(QuestionReportKind)),
+  comment: Schema.String.check(
+    Schema.isMaxLength(questionReportCommentMaxLength, {
+      message: `Komentarz może mieć maksymalnie ${questionReportCommentMaxLength} znaków.`,
+    }),
+  ),
+}).check(
+  Schema.makeFilter(values =>
+    Schema.is(QuestionReportKind)(values.kind) &&
+    requiresQuestionReportComment(values.kind) &&
+    values.comment.trim().length === 0
+      ? { path: ['comment'], issue: 'Opisz krótko, na czym polega problem.' }
+      : undefined,
+  ),
+)
 
 const reportErrorMessage = (error: ReportQuestionError | Error) => {
   if (Predicate.isTagged(error, 'QuestionAlreadyReported')) {
@@ -67,7 +86,7 @@ const questionReportKindIcons = {
   [otherReport]: MessageCircleMore,
 } satisfies Record<QuestionReportKind, LucideIcon>
 
-const emptyValues: typeof QuestionReportFormValues.Encoded = { kind: '', comment: '' }
+const emptyValues: typeof questionReportSchema.Encoded = { kind: '', comment: '' }
 
 const kindFieldId = 'question-report-kind'
 
@@ -94,9 +113,9 @@ export const QuestionReportForm: React.FC<QuestionReportFormProps> = ({
   const form = useForm({
     defaultValues: emptyValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(QuestionReportFormValues) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(questionReportSchema) },
     onSubmit: ({ value }) => {
-      const { kind, comment } = Schema.decodeSync(QuestionReportFormValues)(value)
+      const { kind, comment } = Schema.decodeSync(questionReportSchema)(value)
       const trimmed = comment.trim()
 
       return toast

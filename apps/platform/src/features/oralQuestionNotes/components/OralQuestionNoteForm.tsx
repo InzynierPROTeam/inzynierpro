@@ -9,7 +9,7 @@ import { Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { questionNoteFormSchema } from '~platform/features/questionNotes/validation'
+import { questionNoteText } from '~platform/features/questionNotes/validation'
 
 import { useSaveOralQuestionNote } from '../hooks/useSaveOralQuestionNote'
 
@@ -45,7 +45,7 @@ export const OralQuestionNoteForm: React.FC<OralQuestionNoteFormProps> = ({ ques
         .then(onDone, () => undefined),
     defaultValues: { text: question.note?.text ?? '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(questionNoteFormSchema) },
+    validators: { onDynamic: Schema.toStandardSchemaV1(Schema.Struct({ text: questionNoteText })) },
   })
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
