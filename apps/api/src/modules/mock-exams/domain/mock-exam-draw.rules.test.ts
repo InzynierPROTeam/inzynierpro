@@ -15,7 +15,7 @@ import {
 } from '~api/modules/mock-exams/domain/mock-exam-draw.rules.js'
 
 const uuid = (prefix: string, index: number) =>
-  `${prefix}000000-0000-4000-8000-${String(index).padStart(12, '0')}`
+  `${prefix}000000-0000-7000-8000-${String(index).padStart(12, '0')}`
 
 const candidate = (section: number, question: number): ExamCandidate => ({
   section: ExamSectionPosition.make(section),

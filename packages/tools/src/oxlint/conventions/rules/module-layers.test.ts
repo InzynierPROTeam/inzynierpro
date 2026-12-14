@@ -18,6 +18,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     { filename: file('infrastructure/cache/goal.reader.redis.ts'), code: '' },
     { filename: file('infrastructure/profile.repository.auth.ts'), code: '' },
     { filename: file('infrastructure/file-storage.service.s3.ts'), code: '' },
+    { filename: file('infrastructure/goal.statements.postgres.ts'), code: '' },
     { filename: file('http/goal/goal.mappers.ts'), code: '' },
     { filename: file('http/goal/goal.errors.ts'), code: '' },
 
@@ -83,6 +84,11 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
   ],
   invalid: [
+    {
+      filename: file('infrastructure/goal.statements.redis.ts'),
+      code: '',
+      errors: [{ messageId: 'role' }],
+    },
     {
       filename: file('application/goals/change.command.ts'),
       code: "import { Goal } from '../../infrastructure/goals/goal.repository.postgres.js'",

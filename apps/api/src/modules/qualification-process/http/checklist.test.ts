@@ -185,7 +185,7 @@ test('an item outside the chamber checklist is not found', async () => {
   const { id } = await openChecklist(api, learner)
 
   expect(
-    (await markRequest(api, learner, 'PUT', id, '58000000-0000-4000-8000-000000000999')).status,
+    (await markRequest(api, learner, 'PUT', id, '58000000-0000-7000-8000-000000000999')).status,
   ).toBe(404)
 })
 

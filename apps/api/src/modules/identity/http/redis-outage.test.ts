@@ -1,3 +1,4 @@
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 
@@ -11,7 +12,7 @@ afterAll(() => api.close())
 
 test('a Redis outage fails closed and the session works again after recovery', async () => {
   const visitor = api.visitor()
-  const email = `outage-${crypto.randomUUID()}@example.com`
+  const email = `outage-${SecureRandom.uuidV7Unsafe()}@example.com`
 
   await visitor.sendCode(email)
 

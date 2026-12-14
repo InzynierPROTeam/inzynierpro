@@ -1,12 +1,13 @@
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Option } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { jpegBytes, pngBytes } from '~api/test/image-fixtures.js'
 
 import { isConfirmable, readImageDetails, unconfirmedUploadCutoff } from './content-upload.rules.js'
 
 const uploadedAt = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
-const upload = { id: ContentAssetId.make(crypto.randomUUID()), createdAt: uploadedAt }
+const upload = { id: ContentAssetId.make(SecureRandom.uuidV7Unsafe()), createdAt: uploadedAt }
 
 test.each([
   [1, { width: 320, height: 200 }],

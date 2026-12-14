@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import { ContentAsset } from './learning-content.model.js'
 
-const storedFile = { id: '28000000-0000-4000-8000-000000000099', size: 2048 }
+const storedFile = { id: '28000000-0000-7000-8000-000000000099', size: 2048 }
 
 test('an image asset needs its dimensions', () => {
   expect(() =>

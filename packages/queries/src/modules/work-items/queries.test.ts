@@ -1,5 +1,6 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { withHttpServer } from '@inzpro/testing/http'
+import { SecureRandom } from 'effect/crypto'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { withQueryClient } from '~queries/test/query-client.js'
@@ -20,7 +21,7 @@ test('account and filter isolate queue pages', () =>
     ],
     ({ httpClient }) =>
       withQueryClient(async client => {
-        const user = UserId.make(crypto.randomUUID())
+        const user = UserId.make(SecureRandom.uuidV7Unsafe())
         const list = listWorkItemsQueryOptions(httpClient, user, { query: { assignee: 'me' } })
         await client.query(list)
         expect(client.getQueryData(list.queryKey)).toBeDefined()
@@ -29,7 +30,7 @@ test('account and filter isolate queue pages', () =>
         ).toBeUndefined()
         expect(
           client.getQueryData(
-            listWorkItemsQueryOptions(httpClient, UserId.make(crypto.randomUUID()), {
+            listWorkItemsQueryOptions(httpClient, UserId.make(SecureRandom.uuidV7Unsafe()), {
               query: { assignee: 'me' },
             }).queryKey,
           ),

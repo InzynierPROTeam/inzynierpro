@@ -2,6 +2,7 @@ import type { ChangeDailyPlanSettingsPayload } from '@inzpro/api-contracts/modul
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema, Option } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
@@ -11,7 +12,7 @@ import { runFixture } from '~api/test/run-fixture.js'
 
 import { technicalConfiguration } from './preparation.js'
 
-export const studySessionSpecialization = '60000000-0000-4000-8000-000000000011'
+export const studySessionSpecialization = '60000000-0000-7000-8000-000000000011'
 
 const resolveSeededPath = (configuration: typeof CompleteOnboardingPayload.Encoded) =>
   Effect.gen(function* () {
@@ -58,11 +59,14 @@ export const setFixtureDailyPlanTarget = async (
   }
 }
 
-export const createStudyFixture = (specializationId = '60000000-0000-4000-8000-000000000003') =>
+export const createStudyFixture = (specializationId = '60000000-0000-7000-8000-000000000003') =>
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
-      const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(crypto.randomUUID())
+
+      const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(
+        SecureRandom.uuidV7Unsafe(),
+      )
 
       const { pathId, config } = yield* resolveSeededPath({
         ...technicalConfiguration,

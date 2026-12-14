@@ -2,6 +2,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { withHttpServer } from '@inzpro/testing/http'
+import { SecureRandom } from 'effect/crypto'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { withQueryClient } from '~queries/test/query-client.js'
@@ -20,7 +21,7 @@ test('invalidating the documents refreshes the fragment, sections and PDF addres
         'GET',
         '/api/v1/admin/content/documents/:documentId/fragment',
         HttpServerResponse.jsonUnsafe({
-          edition: { id: crypto.randomUUID(), label: 'Tekst jednolity' },
+          edition: { id: SecureRandom.uuidV7Unsafe(), label: 'Tekst jednolity' },
           sections: [],
         }),
       ),
@@ -28,7 +29,7 @@ test('invalidating the documents refreshes the fragment, sections and PDF addres
         'GET',
         '/api/v1/admin/content/documents/:documentId/sections',
         HttpServerResponse.jsonUnsafe({
-          edition: { id: crypto.randomUUID(), label: 'Edition' },
+          edition: { id: SecureRandom.uuidV7Unsafe(), label: 'Edition' },
           sections: [],
         }),
       ),
@@ -40,8 +41,8 @@ test('invalidating the documents refreshes the fragment, sections and PDF addres
     ],
     ({ httpClient }) =>
       withQueryClient(async client => {
-        const userId = UserId.make(crypto.randomUUID())
-        const params = { documentId: ReferenceDocumentId.make(crypto.randomUUID()) }
+        const userId = UserId.make(SecureRandom.uuidV7Unsafe())
+        const params = { documentId: ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe()) }
 
         const fragment = getCatalogueDocumentFragmentQueryOptions(httpClient, userId, {
           params,

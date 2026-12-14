@@ -20,8 +20,8 @@ import { expect, it, vi } from 'vitest'
 import { WrittenExamDateDialog } from './WrittenExamDateDialog'
 
 it('clears a selected session when the server reports it is no longer available', async () => {
-  const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-  const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+  const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+  const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   let rejected = false
 
@@ -49,7 +49,7 @@ it('clears a selected session when the server reports it is no longer available'
         ? []
         : [
             {
-              id: '90000000-0000-4000-8000-000000000003',
+              id: '90000000-0000-7000-8000-000000000003',
               name: 'Sesja Jesienna',
               writtenAt: '2027-11-18T23:00:00.000Z',
               isConfirmed: true,
@@ -71,7 +71,7 @@ it('clears a selected session when the server reports it is no longer available'
         id: pathId,
         goal: {
           version: 1,
-          examSessionId: '90000000-0000-4000-8000-000000000001',
+          examSessionId: '90000000-0000-7000-8000-000000000001',
           oralExamDate: null,
         },
       },

@@ -1,4 +1,5 @@
 import { Duration, Effect } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 import { fixtureAssetBytes } from '~api/test/content-fixtures.js'
@@ -17,7 +18,7 @@ const signedGetUrl = (key: string, lifetime = Duration.hours(1)) =>
   )
 
 test('a stored file reads back through its signed address', async () => {
-  const key = `test/${crypto.randomUUID()}/schody.png`
+  const key = `test/${SecureRandom.uuidV7Unsafe()}/schody.png`
   await storeFile(key)
 
   const response = await fetch(await signedGetUrl(key))
@@ -28,13 +29,15 @@ test('a stored file reads back through its signed address', async () => {
 })
 
 test('a signed address is valid for the requested lifetime', async () => {
-  const url = new URL(await signedGetUrl(`test/${crypto.randomUUID()}.png`, Duration.hours(1)))
+  const url = new URL(
+    await signedGetUrl(`test/${SecureRandom.uuidV7Unsafe()}.png`, Duration.hours(1)),
+  )
 
   expect(url.searchParams.get('X-Amz-Expires')).toBe('3600')
 })
 
 test('the bucket refuses a stored file without a signature', async () => {
-  const key = `test/${crypto.randomUUID()}.png`
+  const key = `test/${SecureRandom.uuidV7Unsafe()}.png`
   await storeFile(key)
   const url = new URL(await signedGetUrl(key))
 
@@ -44,7 +47,7 @@ test('the bucket refuses a stored file without a signature', async () => {
 })
 
 test('the bucket refuses a signed address whose signature was altered', async () => {
-  const key = `test/${crypto.randomUUID()}.png`
+  const key = `test/${SecureRandom.uuidV7Unsafe()}.png`
   await storeFile(key)
   const url = new URL(await signedGetUrl(key))
   url.searchParams.set('X-Amz-Signature', '0'.repeat(64))
@@ -55,13 +58,13 @@ test('the bucket refuses a signed address whose signature was altered', async ()
 })
 
 test('a signed address of a file that was never stored reads as missing', async () => {
-  const response = await fetch(await signedGetUrl(`test/${crypto.randomUUID()}.png`))
+  const response = await fetch(await signedGetUrl(`test/${SecureRandom.uuidV7Unsafe()}.png`))
 
   expect(response.status).toBe(404)
 })
 
 test('a signed download address serves the stored file as a named attachment', async () => {
-  const key = `test/${crypto.randomUUID()}.png`
+  const key = `test/${SecureRandom.uuidV7Unsafe()}.png`
   await storeFile(key)
 
   const url = await runWithFileStorage(

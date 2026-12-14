@@ -1,8 +1,9 @@
 import { type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { DateTime, Effect } from 'effect'
+import { accessAdded } from '@inzpro/domain/modules/staff/staff-access-change'
+import { DateTime, Effect, Option } from 'effect'
 
-import { accessChanges } from '../domain/staff-access.rules.js'
+import { accessAuthor, accessChanges, isPermission } from '../domain/staff-access.rules.js'
 import type { AccessActor } from '../domain/staff.model.js'
 import { StaffReader } from './staff.reader.js'
 import { StaffRepository } from './staff.repository.js'
@@ -20,11 +21,26 @@ export const saveStaffAccess = Effect.fn('Staff.saveStaffAccess')(function* (
     return
   }
 
-  yield* staffRepository.saveAccess({
-    userId,
-    access,
-    changes,
-    actor,
-    changedAt: yield* DateTime.now,
-  })
+  const author = accessAuthor(actor)
+  const changedAt = yield* DateTime.now
+
+  yield* staffRepository.changeRole(userId, access.role)
+
+  for (const { item, change } of changes) {
+    if (isPermission(item)) {
+      const grant = { userId, permission: item }
+
+      yield* change === accessAdded
+        ? staffRepository.addPermission(grant, changedAt)
+        : staffRepository.deletePermission(grant)
+    }
+
+    yield* staffRepository.addAccessChange({
+      ...author,
+      targetUserId: Option.some(userId),
+      item,
+      change,
+      changedAt,
+    })
+  }
 })

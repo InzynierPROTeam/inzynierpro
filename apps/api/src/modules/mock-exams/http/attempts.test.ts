@@ -5,6 +5,7 @@ import { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprin
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { publishBlueprintVersion } from '~api/modules/mock-exams/application/publish-blueprint-version.command.js'
 import { InvalidExamBlueprint } from '~api/modules/mock-exams/domain/errors.js'
@@ -33,7 +34,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000004', constructionKind)
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000004', constructionKind)
 
 const learnerOn = (
   configuration: typeof CompleteOnboardingPayload.Encoded,
@@ -347,7 +348,7 @@ describe('publishing an exam blueprint', () => {
     )
 
     const elsewhere = await resolveFixturePath(
-      mockExamPathConfiguration('60000000-0000-4000-8000-000000000005'),
+      mockExamPathConfiguration('60000000-0000-7000-8000-000000000005'),
     )
 
     const outside = await addFixtureDocument(elsewhere)
@@ -367,7 +368,7 @@ describe('publishing an exam blueprint', () => {
   it('refuses to assign a path that lacks the documents of the latest version', async () => {
     const pathId = await resolveFixturePath(examPath)
     const documentId = await addFixtureDocument(pathId)
-    const blueprintId = ExamBlueprintId.make(crypto.randomUUID())
+    const blueprintId = ExamBlueprintId.make(SecureRandom.uuidV7Unsafe())
 
     await publishFixtureBlueprint(
       blueprintId,
@@ -375,7 +376,7 @@ describe('publishing an exam blueprint', () => {
     )
 
     const elsewhere: QualificationPathId = await resolveFixturePath(
-      mockExamPathConfiguration('60000000-0000-4000-8000-000000000006'),
+      mockExamPathConfiguration('60000000-0000-7000-8000-000000000006'),
     )
 
     await expect(assignFixtureBlueprint(blueprintId, elsewhere)).rejects.toThrow()

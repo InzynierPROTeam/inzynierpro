@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
@@ -42,7 +43,7 @@ for (const width of [1280, 375]) {
       'content:publish',
     )
 
-    const marker = crypto.randomUUID()
+    const marker = SecureRandom.uuidV7Unsafe()
     const prompt = `Protokół odbioru jest wymagany. ${marker}`
     const revisedPrompt = `Protokół odbioru jest zawsze wymagany. ${marker}`
     await page.setViewportSize({ width, height: 812 })

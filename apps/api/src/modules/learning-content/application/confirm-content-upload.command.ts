@@ -12,6 +12,7 @@ import { confirmContentUploadOperation } from '@inzpro/domain/modules/staff/staf
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 
 import {
@@ -68,7 +69,7 @@ const recordStagedImage = Effect.fn('LearningContent.recordStagedImage')(functio
   const recordConfirmation = Effect.gen(function* () {
     yield* staffRepository.lockStaffManagement
     yield* requirePermission(userId, contentEditPermission)
-    yield* staffRepository.recordActivity({
+    yield* recordStaffActivity({
       actorId: userId,
       operation: confirmContentUploadOperation,
       resourceId: assetId,

@@ -17,8 +17,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { LearningAchievementsSection } from './LearningAchievementsSection'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const examSessionId = ExamSessionId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const examSessionId = ExamSessionId.make('10000000-0000-7000-8000-000000000002')
 
 const viewer = {
   position: 3,

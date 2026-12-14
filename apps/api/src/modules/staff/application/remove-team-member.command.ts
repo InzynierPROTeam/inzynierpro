@@ -6,6 +6,7 @@ import { Transaction } from '~api/lib/transaction.js'
 
 import { replaceTeamMemberAccess } from './replace-team-member-access.service.js'
 import { requirePermission } from './staff-access.policy.js'
+import { recordStaffActivity } from './staff-activity.service.js'
 import { StaffRepository } from './staff.repository.js'
 
 export const removeTeamMember = Effect.fn('Staff.removeTeamMember')(function* (
@@ -20,7 +21,7 @@ export const removeTeamMember = Effect.fn('Staff.removeTeamMember')(function* (
       yield* staffRepository.lockStaffManagement
       yield* requirePermission(actorId, teamManagePermission)
       yield* replaceTeamMemberAccess(actorId, userId, noTeamAccess)
-      yield* staffRepository.recordActivity({
+      yield* recordStaffActivity({
         actorId,
         operation: removeTeamMemberOperation,
         targetId: userId,

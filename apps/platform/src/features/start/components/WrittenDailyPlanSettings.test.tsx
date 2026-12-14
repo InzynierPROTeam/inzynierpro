@@ -22,8 +22,8 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { WrittenDailyPlanSettings } from './WrittenDailyPlanSettings'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const plannedWith = (settings: typeof DailyPlan.Encoded.settings) =>
   Schema.decodeSync(DailyPlan)({

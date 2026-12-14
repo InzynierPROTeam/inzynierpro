@@ -14,6 +14,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
@@ -36,8 +37,8 @@ export const addFixtureAsset = () =>
       const fileStorage = yield* FileStorage
 
       const asset = yield* Schema.decodeEffect(ContentAsset)({
-        id: crypto.randomUUID(),
-        storageKey: `test/${crypto.randomUUID()}.png`,
+        id: SecureRandom.uuidV7Unsafe(),
+        storageKey: `test/${SecureRandom.uuidV7Unsafe()}.png`,
         mediaType: 'image/png',
         width: 640,
         height: 480,
@@ -64,8 +65,8 @@ export const addFixturePdfAsset = ({ pageCount = 1 }: { readonly pageCount?: num
       const fileStorage = yield* FileStorage
 
       const asset = yield* Schema.decodeEffect(ContentAsset)({
-        id: crypto.randomUUID(),
-        storageKey: `test/${crypto.randomUUID()}.pdf`,
+        id: SecureRandom.uuidV7Unsafe(),
+        storageKey: `test/${SecureRandom.uuidV7Unsafe()}.pdf`,
         mediaType: 'application/pdf',
         size: fixturePdfBytes.byteLength,
         pageCount,
@@ -185,8 +186,8 @@ export const addFixtureReferenceDocument = (
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
-      const documentId = ReferenceDocumentId.make(crypto.randomUUID())
-      const editionId = DocumentEditionId.make(crypto.randomUUID())
+      const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
+      const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
       const document = {
         ...fixtureReferenceDocument(documentId, `Test-only source ${documentId}`),

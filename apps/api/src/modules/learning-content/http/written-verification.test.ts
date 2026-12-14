@@ -1,6 +1,7 @@
 import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
 import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
@@ -95,7 +96,7 @@ describe('written question references', () => {
       ...draftContent(),
       references: [
         {
-          documentId: crypto.randomUUID(),
+          documentId: SecureRandom.uuidV7Unsafe(),
           address: null,
           page: null,
           kind: 'topic',

@@ -8,6 +8,7 @@ import { type RichContent, imageAssetIds } from '@inzpro/rich-content/rich-conte
 import { Array as Arr, Effect } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
 
 import { UnknownContentAsset, UnknownReferenceDocument } from '../domain/errors.js'
@@ -31,7 +32,7 @@ export const changeContent = <A, E, R>(
         yield* requirePermission(userId, permission)
 
         const result = yield* operation
-        yield* staffRepository.recordActivity({
+        yield* recordStaffActivity({
           actorId: userId,
           operation: activity,
           resourceId: resourceId(result),

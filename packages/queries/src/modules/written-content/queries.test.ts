@@ -1,6 +1,7 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { withHttpServer } from '@inzpro/testing/http'
+import { SecureRandom } from 'effect/crypto'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { withQueryClient } from '~queries/test/query-client.js'
@@ -22,11 +23,11 @@ test('invalidating a question refreshes its reads and leaves other questions', (
     ],
     ({ httpClient }) =>
       withQueryClient(async client => {
-        const userId = UserId.make(crypto.randomUUID())
+        const userId = UserId.make(SecureRandom.uuidV7Unsafe())
 
         const workItems = () =>
           listWrittenWorkItemsQueryOptions(httpClient, userId, {
-            params: { questionId: WrittenQuestionId.make(crypto.randomUUID()) },
+            params: { questionId: WrittenQuestionId.make(SecureRandom.uuidV7Unsafe()) },
             query: {},
           })
 

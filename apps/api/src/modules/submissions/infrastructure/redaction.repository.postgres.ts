@@ -1,65 +1,19 @@
-import { Uuid } from '@inzpro/domain/common/id'
-import {
-  redactedSubmissionText,
-  appReportSubmission,
-  questionReportSubmission,
-  recalledQuestionSetSubmission,
-} from '@inzpro/domain/modules/submissions/submission'
-import {
-  RedactionField,
-  WorkSource,
-  redactionFieldComment,
-  redactionFieldText,
-} from '@inzpro/domain/modules/work-items/work-item'
-import { DateTime, Effect, Layer, Option, Schema } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { SubmissionsWriteError } from '../application/errors.js'
-import { RedactionRepository, type Field } from '../application/redaction.repository.js'
-
-const Original = Schema.Struct({ original: Schema.String })
-
-const Stored = Schema.Struct({
-  ...Original.fields,
-  sourceId: Uuid,
-  type: WorkSource,
-  position: Schema.Int,
-  field: RedactionField,
-})
-
-const mapError = Effect.mapError(
-  (cause: SubmissionsWriteError['cause']) => new SubmissionsWriteError({ cause }),
-)
+import { toSubmissionsWriteError } from '../application/errors.js'
+import { RedactionRepository } from '../application/redaction.repository.js'
+import {
+  makeRedactedTextStatements,
+  makeRedactionStatements,
+  redactionTarget,
+} from './redaction.statements.postgres.js'
 
 export const RedactionRepositoryLive = Layer.effect(
   RedactionRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-
-    const location = (type: WorkSource, { position, field }: Field) => {
-      if (type === questionReportSubmission && position === 0 && field === redactionFieldComment) {
-        return sql`question_reports`
-      }
-
-      if (type === appReportSubmission && position === 0 && field === redactionFieldText) {
-        return sql`app_reports`
-      }
-
-      if (
-        type === recalledQuestionSetSubmission &&
-        position > 0 &&
-        field !== redactionFieldComment
-      ) {
-        return sql`recalled_questions`
-      }
-
-      return undefined
-    }
-
-    const predicate = ({ position, sourceId }: Field) =>
-      position === 0
-        ? sql`id=${sourceId}`
-        : sql`recalled_question_set_id=${sourceId} AND position=${position}`
+    const redactions = makeRedactionStatements(sql)
 
     return RedactionRepository.of({
       redact: Effect.fn('RedactionRepository.redact')(function* (
@@ -68,90 +22,69 @@ export const RedactionRepositoryLive = Layer.effect(
         source,
         input,
         expiry,
+        replacement,
       ) {
-        const table = location(source.type, input)
+        const target = redactionTarget(source.type, input)
 
-        if (!table) {
+        if (Option.isNone(target)) {
           return Option.none()
         }
 
-        const { sourceId, position, field } = input
-        const column = sql(field)
-        const where = predicate(input)
+        const text = makeRedactedTextStatements(sql, target.value)
+        const found = yield* text.findOriginal(input)
 
-        const [row] = yield* sql`SELECT ${column} AS original
- FROM ${table}
- WHERE ${where} AND ${column} IS NOT NULL AND ${column}<>${redactedSubmissionText}
- LIMIT 1 FOR UPDATE`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Original))))
-
-        if (!row) {
+        if (Option.isNone(found)) {
           return Option.none()
         }
 
-        const expiresAt = DateTime.formatIso(expiry)
+        const { id } = yield* redactions.add({
+          itemId: item,
+          type: source.type,
+          sourceId: input.sourceId,
+          position: input.position,
+          field: input.field,
+          original: found.value.original,
+          actorId: Option.some(actor),
+          expiresAt: expiry,
+        })
 
-        const [{ id }] =
-          yield* sql`INSERT INTO work_redactions(item_id,type,source_id,position,field,original,actor_id,expires_at)
- VALUES(${item},${source.type},${sourceId},${position},${field},${row.original},${actor},${expiresAt})
- RETURNING id`.pipe(
-            Effect.flatMap(Schema.decodeUnknownEffect(Schema.Tuple([Schema.Struct({ id: Uuid })]))),
-          )
-
-        yield* sql`UPDATE ${table} SET ${column}=${redactedSubmissionText} WHERE ${where}`
+        yield* text.redact({ ...input, replacement })
 
         return Option.some(id)
-      }, mapError),
-
+      }, toSubmissionsWriteError),
       transferAll: Effect.fn('RedactionRepository.transferAll')((from, to) =>
-        sql`UPDATE work_redactions SET item_id=${to} WHERE item_id=${from}`.pipe(
-          Effect.asVoid,
-          mapError,
-        ),
+        redactions.transferAll({ from, to }).pipe(toSubmissionsWriteError),
       ),
       transfer: Effect.fn('RedactionRepository.transfer')((from, to, source) =>
-        sql`UPDATE work_redactions SET item_id=${to} WHERE item_id=${from} AND source_id=${source.id} AND type=${source.type}`.pipe(
-          Effect.asVoid,
-          mapError,
-        ),
+        redactions
+          .transfer({ from, to, sourceId: source.id, type: source.type })
+          .pipe(toSubmissionsWriteError),
       ),
       restore: Effect.fn('RedactionRepository.restore')(function* (item, id, now) {
-        const timestamp = DateTime.formatIso(now)
+        const removed = yield* redactions.remove({ id, itemId: item, now })
 
-        const [row] = yield* sql`DELETE
- FROM work_redactions
- WHERE id=${id} AND item_id=${item} AND expires_at>${timestamp}
- RETURNING source_id,position,field,original,type`.pipe(
-          Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Stored))),
-        )
-
-        if (!row) {
+        if (Option.isNone(removed)) {
           return Option.none()
         }
 
-        const table = location(row.type, row)
+        const { type, sourceId, position, field, original } = removed.value
+        const target = redactionTarget(type, { position, field })
 
-        if (!table) {
+        if (Option.isNone(target)) {
           return Option.none()
         }
 
-        const column = sql(row.field)
-        const where = predicate(row)
+        const restored = yield* makeRedactedTextStatements(sql, target.value).restore({
+          sourceId,
+          position,
+          original,
+        })
 
-        const restored =
-          yield* sql`UPDATE ${table} SET ${column}=${row.original} WHERE ${where} AND ${column}=${redactedSubmissionText} RETURNING 1`
-
-        return restored.length
-          ? Option.some({ field: row.field, position: row.position, sourceId: row.sourceId })
-          : Option.none()
-      }, mapError),
-      purge: Effect.fn('RedactionRepository.purge')((id, now) => {
-        const timestamp = DateTime.formatIso(now)
-
-        return sql`DELETE FROM work_redactions WHERE id=${id} AND expires_at<=${timestamp}`.pipe(
-          Effect.asVoid,
-          mapError,
-        )
-      }),
+        return restored.length ? Option.some({ field, position, sourceId }) : Option.none()
+      }, toSubmissionsWriteError),
+      purge: Effect.fn('RedactionRepository.purge')((id, now) =>
+        redactions.purge({ id, now }).pipe(toSubmissionsWriteError),
+      ),
     })
   }),
 )

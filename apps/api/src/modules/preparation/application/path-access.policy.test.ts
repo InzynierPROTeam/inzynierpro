@@ -16,36 +16,36 @@ import { requirePathAccess } from './path-access.policy.js'
 import { PreparationReader } from './preparation.reader.js'
 
 const userId = Schema.decodeSync(UserId)('01997d80-0000-7000-8000-0000000000a1')
-const pathId = Schema.decodeSync(QualificationPathId)('10000000-0000-4000-8000-000000000001')
+const pathId = Schema.decodeSync(QualificationPathId)('10000000-0000-7000-8000-000000000001')
 
 const assignment = (accessScope: ExamAccessScope, archived: boolean) =>
   Schema.decodeSync(UserQualificationPath)({
     id: pathId,
     name: 'Konstrukcyjno-budowlana — kierowanie robotami bez ograniczeń',
     specialization: {
-      id: '60000000-0000-4000-8000-000000000001',
+      id: '60000000-0000-7000-8000-000000000001',
       code: 'konstrukcyjno-budowlana',
       name: 'Konstrukcyjno-budowlana',
       description: null,
     },
     qualificationKind: {
-      id: '70000000-0000-4000-8000-000000000001',
+      id: '70000000-0000-7000-8000-000000000001',
       code: 'kierowanie',
       name: 'Kierowania robotami',
     },
     qualificationScope: {
-      id: '80000000-0000-4000-8000-000000000001',
+      id: '80000000-0000-7000-8000-000000000001',
       code: 'bez-ograniczen',
       name: 'Bez ograniczeń',
     },
     accessScope,
     version: 1,
     archived,
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     districtChamber: null,
     goal: {
       version: 1,
-      examSessionId: '90000000-0000-4000-8000-000000000001',
+      examSessionId: '90000000-0000-7000-8000-000000000001',
       sessionName: 'Sesja Wiosenna',
       sessionIsConfirmed: true,
       writtenAt: '2027-05-21T08:00:00.000Z',
@@ -57,7 +57,7 @@ const assignment = (accessScope: ExamAccessScope, archived: boolean) =>
 
 const readerWith = (found: Option.Option<UserQualificationPath>) =>
   Layer.succeed(PreparationReader)({
-    hasReachedPathLimit: () => Effect.die('unused by the policies'),
+    assignmentCount: () => Effect.die('unused by the policies'),
     paths: () => Effect.die('unused by the policies'),
     activePaths: () => Effect.die('unused by the policies'),
     activeLearners: () => Effect.die('unused by the policies'),

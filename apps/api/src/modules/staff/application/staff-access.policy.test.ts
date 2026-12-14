@@ -17,7 +17,7 @@ const admin: UserAccess = { role: adminRole, permissions: [] }
 const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }
 const staffMember: UserAccess = { role: staffRole, permissions: [] }
 
-const userId = Schema.decodeSync(UserId)('550e8400-e29b-41d4-a716-446655440000')
+const userId = Schema.decodeSync(UserId)('550e8400-e29b-71d4-a716-446655440000')
 const email = Schema.decodeSync(Email)('anna@example.com')
 
 const check = <A, E>(

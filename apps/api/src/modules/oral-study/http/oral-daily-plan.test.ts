@@ -30,11 +30,11 @@ afterAll(() => api.close())
 
 const oralPlanConfiguration = {
   ...technicalConfiguration,
-  specializationId: '60000000-0000-4000-8000-000000000011',
-  qualificationKindId: '70000000-0000-4000-8000-000000000003',
-  qualificationScopeId: '80000000-0000-4000-8000-000000000001',
+  specializationId: '60000000-0000-7000-8000-000000000011',
+  qualificationKindId: '70000000-0000-7000-8000-000000000003',
+  qualificationScopeId: '80000000-0000-7000-8000-000000000001',
   accessScope: 'oral',
-  examSessionId: '90000000-0000-4000-8000-000000000015',
+  examSessionId: '90000000-0000-7000-8000-000000000015',
 } satisfies typeof CompleteOnboardingPayload.Encoded
 
 const defaultSettings = { version: 1, preference: { mode: 'default' } }
@@ -175,7 +175,7 @@ test('oral self-assessments in regular study count towards the oral target', asy
 test('a path without oral material has a distinct state', async () => {
   const learner = await learnerOnPath({
     ...technicalConfiguration,
-    qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+    qualificationScopeId: '80000000-0000-7000-8000-000000000002',
     accessScope: 'oral',
   })
 

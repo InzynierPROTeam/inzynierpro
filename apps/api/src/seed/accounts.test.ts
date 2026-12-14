@@ -3,6 +3,7 @@ import { QualificationPathsResponse } from '@inzpro/api-contracts/modules/prepar
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Email } from '@inzpro/domain/common/email'
 import { Effect, Layer, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { fileStorageS3LayerFromConfig } from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
@@ -33,7 +34,8 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const uniqueEmail = () => Schema.decodeSync(Email)(`seed-${crypto.randomUUID()}@example.com`)
+const uniqueEmail = () =>
+  Schema.decodeSync(Email)(`seed-${SecureRandom.uuidV7Unsafe()}@example.com`)
 
 const signedIn = async (email: string) => {
   const visitor = api.visitor()

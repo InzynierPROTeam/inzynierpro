@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { OnboardingSearch } from './validation'
 
-const specializationId = '60000000-0000-4000-8000-000000000001'
+const specializationId = '60000000-0000-7000-8000-000000000001'
 
 describe('onboarding search', () => {
   const decode = Schema.decodeUnknownExit(OnboardingSearch)
@@ -11,11 +11,11 @@ describe('onboarding search', () => {
   it('accepts a complete draft taken from the URL', () => {
     const draft = {
       specjalnosc: specializationId,
-      rodzaj: '70000000-0000-4000-8000-000000000001',
-      zakres: '80000000-0000-4000-8000-000000000001',
+      rodzaj: '70000000-0000-7000-8000-000000000001',
+      zakres: '80000000-0000-7000-8000-000000000001',
       krok: 5,
       egzamin: 'both',
-      sesja: '90000000-0000-4000-8000-000000000001',
+      sesja: '90000000-0000-7000-8000-000000000001',
     }
 
     expect(decode(draft)).toEqual(Exit.succeed(draft))

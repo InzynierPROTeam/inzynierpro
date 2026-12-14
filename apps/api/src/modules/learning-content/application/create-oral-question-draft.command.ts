@@ -1,11 +1,13 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
+import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
   createOralQuestionOperation,
   setOralQuestionPathsOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { recordStaffActivity } from '~api/modules/staff/application/staff-activity.service.js'
 
 import { UnknownOralCategory } from '../domain/oral-draft.errors.js'
 import type { NewOralQuestionDraft } from '../domain/oral-draft.model.js'
@@ -39,6 +41,8 @@ export const createOralQuestionDraft = Effect.fn('LearningContent.createOralQues
           categoryId,
           authorId: userId,
           content,
+          origin: manualQuestionOrigin,
+          changeKind: initialRevision,
         })
 
         const pathsChanged = yield* changeOralQuestionPaths({
@@ -48,9 +52,7 @@ export const createOralQuestionDraft = Effect.fn('LearningContent.createOralQues
         })
 
         if (pathsChanged) {
-          const staffRepository = yield* StaffRepository
-
-          yield* staffRepository.recordActivity({
+          yield* recordStaffActivity({
             actorId: userId,
             operation: setOralQuestionPathsOperation,
             resourceId: draft.questionId,

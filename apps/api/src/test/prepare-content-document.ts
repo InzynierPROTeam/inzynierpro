@@ -1,5 +1,6 @@
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 
@@ -13,7 +14,7 @@ const [specializationId, title] = Schema.decodeUnknownSync(
 )(process.argv.slice(2))
 
 const { pathId } = await seededFixturePath({ ...technicalConfiguration, specializationId })
-const documentId = ReferenceDocumentId.make(crypto.randomUUID())
+const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
 
 await runFixture(
   Effect.gen(function* () {

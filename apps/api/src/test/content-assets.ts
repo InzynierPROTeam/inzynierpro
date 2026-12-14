@@ -2,6 +2,7 @@ import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/r
 import { ContentUpload } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type { UserAccess } from '@inzpro/domain/common/permission'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 
 import type { TestApi, TestVisitor } from './api-server.js'
@@ -9,7 +10,7 @@ import { setFixtureStaffAccess } from './staff-fixtures.js'
 
 export const signedInAccount = async (api: TestApi, access: UserAccess) => {
   const visitor = api.visitor()
-  const email = `content-${crypto.randomUUID()}@example.com`
+  const email = `content-${SecureRandom.uuidV7Unsafe()}@example.com`
 
   await visitor.sendCode(email)
   await visitor.signIn(email, api.lastCodeFor(email), 'Anna Nowak')

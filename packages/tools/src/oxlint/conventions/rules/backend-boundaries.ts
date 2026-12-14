@@ -6,7 +6,7 @@ export const testSqlFiles = [
   {
     file: 'database-catalogue.ts',
     reason:
-      'Reads the PostgreSQL catalogue for the path reset and account deletion inventories and the timestamp and updated_at trigger schema tests; repositories cannot describe the schema or count rows across every table that references a user.',
+      'Reads the PostgreSQL catalogue for the path reset and account deletion inventories and the timestamp, updated_at trigger and table definition schema tests; repositories cannot describe the schema or count rows across every table that references a user.',
   },
 ] as const satisfies ReadonlyArray<{ readonly file: string; readonly reason: string }>
 
@@ -16,7 +16,7 @@ export const backendBoundariesRule = defineRule({
     docs: { description: 'Keep API SQL in PostgreSQL adapters, migrations and explicit seeds.' },
     schema: [],
     messages: {
-      sql: 'Keep SQL in a *.reader.postgres.ts or *.repository.postgres.ts adapter, migration or seed. Tests prepare data through repositories.',
+      sql: 'Keep SQL in a *.statements.postgres.ts, *.reader.postgres.ts or *.repository.postgres.ts file, migration or seed. Tests prepare data through repositories.',
       testSql:
         'SQL in apps/api/src/test/sql/ is allowed only in files listed in testSqlFiles with a reason. Tests prepare data through repositories.',
       filename:
@@ -34,8 +34,9 @@ export const backendBoundariesRule = defineRule({
     const sqlMessage = testSqlFile === undefined ? 'sql' : 'testSql'
 
     const sqlAllowed =
+      filename.endsWith('/apps/api/src/lib/offset-pagination.ts') ||
       /\/src\/(migrations|seed)\//.test(filename) ||
-      /\.(reader|repository)\.postgres\.ts$/.test(filename) ||
+      /\.(reader|repository|statements)\.postgres\.ts$/.test(filename) ||
       testSqlFiles.some(({ file }) => file === testSqlFile)
 
     const inModule = filename.includes('/src/modules/')

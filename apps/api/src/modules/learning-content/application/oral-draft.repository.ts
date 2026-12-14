@@ -5,11 +5,16 @@ import type {
   OralCategoryPosition,
   OralRegionalLinkId,
   OralStructureChangeKind,
-  MoveDirection,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
-import type { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
-import type { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
+import type {
+  QuestionDraftVersion,
+  manualQuestionOrigin,
+} from '@inzpro/domain/modules/learning-content/question-draft'
+import type {
+  RecordedChangeKind,
+  initialRevision,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
@@ -19,6 +24,7 @@ import type {
   OralDraftContent,
   OralDraftRef,
 } from '~api/modules/learning-content/domain/oral-draft.model.js'
+import type { oralQuestionMove } from '~api/modules/learning-content/domain/oral-question-order.rules.js'
 
 import type { EssentialReference, ReferenceVerification } from '../domain/question-draft.model.js'
 import type { LearningContentWriteError } from './errors.js'
@@ -56,11 +62,15 @@ export class OralDraftRepository extends Context.Service<
       readonly categoryId: OralQuestionCategoryId
       readonly authorId: UserId
       readonly content: OralDraftContent
+      readonly origin: typeof manualQuestionOrigin
+      readonly changeKind: typeof initialRevision
     }) => Effect.Effect<OralDraftRef, LearningContentWriteError>
     readonly copyRevisionToDraft: (copy: {
       readonly questionId: OralQuestionId
       readonly sourceRevisionId: OralRevisionId
       readonly authorId: UserId
+      readonly origin: typeof manualQuestionOrigin
+      readonly changeKind: typeof initialRevision
     }) => Effect.Effect<OralDraftRef, LearningContentWriteError>
     readonly saveDraft: (
       revisionId: OralRevisionId,
@@ -108,9 +118,8 @@ export class OralDraftRepository extends Context.Service<
       pathIds: ReadonlyArray<QualificationPathId>,
     ) => Effect.Effect<void, LearningContentWriteError>
     readonly moveQuestion: (
-      question: EditableOralQuestion,
-      neighborPosition: OralCategoryPosition,
-      direction: MoveDirection,
+      question: Pick<EditableOralQuestion, 'id' | 'categoryId'>,
+      move: Option.Option.Value<ReturnType<typeof oralQuestionMove>>,
     ) => Effect.Effect<
       ReadonlyArray<{
         readonly id: OralQuestionId

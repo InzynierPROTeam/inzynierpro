@@ -41,7 +41,7 @@ const entry = (
   profileVisible = true,
 ): RankingEntry => ({
   position: RankingPosition.make(position),
-  userId: UserId.make(`10000000-0000-4000-8000-${String(position).padStart(12, '0')}`),
+  userId: UserId.make(`10000000-0000-7000-8000-${String(position).padStart(12, '0')}`),
   name,
   image: null,
   xp: LearningXp.make(xp),

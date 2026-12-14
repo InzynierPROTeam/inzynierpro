@@ -14,6 +14,7 @@ import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
@@ -65,7 +66,7 @@ const failingReviewStateLayer = Layer.effect(
   OralStudyRepository,
   Effect.gen(function* () {
     const oralStudyRepository = yield* OralStudyRepository
-    const missingRevision = yield* Schema.decodeEffect(OralRevisionId)(crypto.randomUUID())
+    const missingRevision = yield* Schema.decodeEffect(OralRevisionId)(SecureRandom.uuidV7Unsafe())
 
     return OralStudyRepository.of({
       ...oralStudyRepository,

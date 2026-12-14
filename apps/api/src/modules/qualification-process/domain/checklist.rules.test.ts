@@ -19,12 +19,12 @@ import {
   nextChecklistSequence,
 } from './checklist.rules.js'
 
-const springSession = ExamSessionId.make('90000000-0000-4000-8000-000000000001')
-const autumnSession = ExamSessionId.make('90000000-0000-4000-8000-000000000002')
-const previousChecklist = UserQualificationChecklistId.make('58000000-0000-4000-8000-000000000001')
+const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
+const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000002')
+const previousChecklist = UserQualificationChecklistId.make('58000000-0000-7000-8000-000000000001')
 
 const item = (index: number, carriesOver: boolean): ChecklistItem => ({
-  id: ChecklistItemId.make(`59000000-0000-4000-8000-00000000000${index}`),
+  id: ChecklistItemId.make(`59000000-0000-7000-8000-00000000000${index}`),
   text: `Item ${index}`,
   stageId: Option.none(),
   carriesOver,

@@ -14,7 +14,7 @@ const path = (
   scope: typeof ContentPath.Encoded.scope,
 ) =>
   Schema.decodeSync(ContentPath)({
-    id: `10000000-0000-4000-8000-00000000000${number}`,
+    id: `10000000-0000-7000-8000-00000000000${number}`,
     name: `Ścieżka ${number}`,
     specialization: {
       code: 'inzynieryjna-drogowa',

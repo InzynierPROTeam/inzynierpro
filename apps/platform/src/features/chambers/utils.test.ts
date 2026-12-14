@@ -16,18 +16,18 @@ const office = (id: string, isPrimary: boolean, checkedAt: string, sourceUrl: st
 })
 
 const chamber = Schema.decodeSync(GeneralChamberContacts)({
-  id: '40000000-0000-4000-8000-000000000001',
+  id: '40000000-0000-7000-8000-000000000001',
   name: 'Polska Izba Inżynierów Budownictwa',
   shortName: 'PIIB',
   offices: [
     office(
-      '41000000-0000-4000-8000-000000000001',
+      '41000000-0000-7000-8000-000000000001',
       false,
       '2026-10-01T00:00:00.000Z',
       'https://piib.org.pl/kontakt',
     ),
     office(
-      '41000000-0000-4000-8000-000000000002',
+      '41000000-0000-7000-8000-000000000002',
       true,
       '2026-09-01T00:00:00.000Z',
       'https://piib.org.pl/kontakt',
@@ -35,7 +35,7 @@ const chamber = Schema.decodeSync(GeneralChamberContacts)({
   ],
   websites: [
     {
-      id: '42000000-0000-4000-8000-000000000001',
+      id: '42000000-0000-7000-8000-000000000001',
       url: 'https://www.piib.org.pl/',
       label: null,
       kind: 'website',
@@ -49,9 +49,9 @@ describe('chamber details', () => {
   it('puts the primary office first and keeps the others in their order', () => {
     const details = chamberDetails(chamber)
 
-    expect(details.primaryOffice?.id).toBe('41000000-0000-4000-8000-000000000002')
+    expect(details.primaryOffice?.id).toBe('41000000-0000-7000-8000-000000000002')
     expect(details.otherOffices.map(other => other.id)).toEqual([
-      '41000000-0000-4000-8000-000000000001',
+      '41000000-0000-7000-8000-000000000001',
     ])
   })
 

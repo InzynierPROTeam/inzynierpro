@@ -18,7 +18,7 @@ const otherUserId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6b')
 const submission = (id: string) => ({
   type: 'question_report',
   id,
-  qualificationPathId: '10000000-0000-4000-8000-000000000001',
+  qualificationPathId: '10000000-0000-7000-8000-000000000001',
   kind: 'unclear_content',
   question: {
     kind: 'written_question',
@@ -82,12 +82,12 @@ test('my submissions page by cursor, stay per account and keep dates and replies
       }),
   ))
 
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
-const otherPathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+const otherPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const writtenFeedback = {
   examPart: 'written',
-  examSession: { id: '90000000-0000-4000-8000-000000000017', name: 'Sesja Nadzwyczajna' },
+  examSession: { id: '90000000-0000-7000-8000-000000000017', name: 'Sesja Nadzwyczajna' },
   isAfterExam: true,
   isDismissed: false,
   isCompleted: false,

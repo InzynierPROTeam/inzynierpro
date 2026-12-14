@@ -18,7 +18,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { LearningXpTotal } from './LearningXpTotal'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient

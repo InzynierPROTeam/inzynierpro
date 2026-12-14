@@ -37,9 +37,9 @@ import {
 } from './oral-study.js'
 
 const preview = Schema.decodeSync(OralReviewPreview)({
-  qualificationPathId: '10000000-0000-4000-8000-000000000001',
+  qualificationPathId: '10000000-0000-7000-8000-000000000001',
   questionScope: 'path',
-  category: { id: '32000000-0000-4000-8000-000000000001', name: 'Test category' },
+  category: { id: '32000000-0000-7000-8000-000000000001', name: 'Test category' },
   dueQuestionCount: 3,
   nextDueAt: null,
   settings: {
@@ -52,7 +52,7 @@ const preview = Schema.decodeSync(OralReviewPreview)({
 })
 
 const session = Schema.decodeSync(OralStudySession)({
-  id: '10000000-0000-4000-8000-000000000002',
+  id: '10000000-0000-7000-8000-000000000002',
   kind: 'review',
   category: null,
   status: 'active',
@@ -63,10 +63,10 @@ const session = Schema.decodeSync(OralStudySession)({
 
 const path = `/api/v1/study/paths/${preview.qualificationPathId}/oral` as const
 
-const selectedOptionId = 'd0000000-0000-4000-8000-000000000001'
+const selectedOptionId = 'd0000000-0000-7000-8000-000000000001'
 
 const quiz = Schema.decodeSync(OralSessionQuiz)({
-  id: 'c0000000-0000-4000-8000-000000000001',
+  id: 'c0000000-0000-7000-8000-000000000001',
   sessionId: session.id,
   checkCount: 1,
   answerableCount: 1,
@@ -81,7 +81,7 @@ const check = {
   prompt: 'Test check',
   options: [
     { id: selectedOptionId, text: 'A' },
-    { id: 'd0000000-0000-4000-8000-000000000002', text: 'B' },
+    { id: 'd0000000-0000-7000-8000-000000000002', text: 'B' },
   ],
   isWithdrawn: false,
   result: null,
@@ -174,7 +174,7 @@ test('a competing oral review start preserves the typed resume location', () => 
 
 test('oral favourites and notes actions forward private question mutations, decode notes and resume favourites', () => {
   const questionId = Schema.decodeSync(OralFavoriteQuestion.fields.questionId)(
-    '33000000-0000-4000-8000-000000000001',
+    '33000000-0000-7000-8000-000000000001',
   )
 
   const note = {
@@ -343,7 +343,7 @@ test('oral quiz actions forward the supported formats and the checked options', 
             check: {
               ...check,
               result: {
-                knowledgeCheckRevisionId: '00000000-0000-4000-8000-000000000123',
+                knowledgeCheckRevisionId: '00000000-0000-7000-8000-000000000123',
                 isCorrect: true,
                 selectedOptionIds: [selectedOptionId],
                 correctOptionIds: [selectedOptionId],

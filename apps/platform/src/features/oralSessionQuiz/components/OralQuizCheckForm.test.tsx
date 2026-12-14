@@ -20,12 +20,12 @@ import { OralQuizCheckForm } from './OralQuizCheckForm'
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 
 const quiz = Schema.decodeSync(OralSessionQuiz)({
-  id: '10000000-0000-4000-8000-000000000003',
-  sessionId: '10000000-0000-4000-8000-000000000004',
+  id: '10000000-0000-7000-8000-000000000003',
+  sessionId: '10000000-0000-7000-8000-000000000004',
   earnedXp: 0,
   checkCount: 1,
   answerableCount: 1,
@@ -39,8 +39,8 @@ const check = (isWithdrawn: boolean) =>
     format: 'true_false',
     prompt: 'Kierownik budowy prowadzi dziennik budowy.',
     options: [
-      { id: '10000000-0000-4000-8000-000000000005', text: 'Prawda' },
-      { id: '10000000-0000-4000-8000-000000000006', text: 'Fałsz' },
+      { id: '10000000-0000-7000-8000-000000000005', text: 'Prawda' },
+      { id: '10000000-0000-7000-8000-000000000006', text: 'Fałsz' },
     ],
     isWithdrawn,
     result: null,

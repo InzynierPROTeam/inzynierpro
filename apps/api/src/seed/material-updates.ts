@@ -10,6 +10,7 @@ import { materialUpdateNotification } from '@inzpro/domain/modules/notifications
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { SqlClient } from 'effect/sql'
 import type { ChangedQuestion } from '~api/modules/material-updates/domain/material-update.model.js'
 import { noticeCounts } from '~api/modules/material-updates/domain/material-update.rules.js'
@@ -57,7 +58,7 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
 
     const [materialUpdate] =
       yield* sql`INSERT INTO material_updates (qualification_path_id,run_id,changes_from,changes_until)
- VALUES (${pathId},${crypto.randomUUID()},${DateTime.formatIso(DateTime.subtract(now, { days: 1 }))},${DateTime.formatIso(now)})
+ VALUES (${pathId},${SecureRandom.uuidV7Unsafe()},${DateTime.formatIso(DateTime.subtract(now, { days: 1 }))},${DateTime.formatIso(now)})
  RETURNING id,changes_until`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(StartedMaterialUpdate)))
 
     yield* sql`INSERT INTO material_update_written_questions ${sql.insert(

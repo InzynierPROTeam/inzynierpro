@@ -5,6 +5,8 @@ import { fileStorageEnv } from '~api/lib/env.js'
 import { FileStorageError } from '~api/modules/learning-content/application/errors.js'
 import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 
+import { toFileStorageError } from '../application/errors.js'
+
 const missingObjectStatus = 404
 
 export type FileStorageS3Config = {
@@ -85,7 +87,7 @@ export const fileStorageS3Layer = (config: FileStorageS3Config) =>
 
         const size = yield* Schema.decodeEffect(ByteSize)(
           Number(response.headers.get('content-length')),
-        ).pipe(Effect.mapError(cause => new FileStorageError({ cause })))
+        ).pipe(toFileStorageError)
 
         return Option.some(size)
       }),

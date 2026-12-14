@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import {
   collectMaterialUpdate,
@@ -26,7 +27,7 @@ test('publishing a substantive fix gives the learner a material update notice', 
 }) => {
   const editor = await createEditorialAccount()
   const source = await prepareContentDocument(7)
-  const body = `Kto organizuje proces budowy? ${crypto.randomUUID()}`
+  const body = `Kto organizuje proces budowy? ${SecureRandom.uuidV7Unsafe()}`
   const questionId = await publishQuestion(editor.jar, source, body)
   await collectMaterialUpdate(source.pathId)
   await onboardLearner(learner, source.configuration)
@@ -94,8 +95,8 @@ test('withdrawing a question removes it from a new session', async ({
 }) => {
   const editor = await createEditorialAccount()
   const source = await prepareContentDocument(9)
-  const withdrawnBody = `Kto ustanawia inspektora nadzoru? ${crypto.randomUUID()}`
-  const keptBody = `Kto sporządza projekt budowlany? ${crypto.randomUUID()}`
+  const withdrawnBody = `Kto ustanawia inspektora nadzoru? ${SecureRandom.uuidV7Unsafe()}`
+  const keptBody = `Kto sporządza projekt budowlany? ${SecureRandom.uuidV7Unsafe()}`
   const questionId = await publishQuestion(editor.jar, source, withdrawnBody)
   await publishQuestion(editor.jar, source, keptBody)
   await onboardLearner(learner, source.configuration)

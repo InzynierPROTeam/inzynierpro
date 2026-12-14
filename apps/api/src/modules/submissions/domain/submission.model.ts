@@ -7,8 +7,9 @@ import type {
   questionReportSubmission,
   recalledQuestionSetSubmission,
   SubmissionStatus,
+  receivedSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
-import type { Option } from 'effect'
+import type { DateTime, Option } from 'effect'
 
 import type { AppReport } from './app-report.model.js'
 import type { QuestionReport, ReportedQuestionReport } from './question-report.model.js'
@@ -16,6 +17,11 @@ import type {
   RecalledQuestionSet,
   ReportedRecalledQuestionSet,
 } from './recalled-question-set.model.js'
+
+export type SubmissionReceipt = {
+  readonly status: typeof receivedSubmission
+  readonly createdAt: DateTime.Utc
+}
 
 export type Submission =
   | { readonly type: typeof questionReportSubmission; readonly report: QuestionReport }

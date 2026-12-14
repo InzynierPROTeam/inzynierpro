@@ -10,7 +10,12 @@ import {
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import {
+  firstCompletedOralQuizBadge,
+  perfectOralQuizBadge,
+} from '@inzpro/domain/modules/learning-xp/badge'
 import { DateTime, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
@@ -253,6 +258,39 @@ describe('quiz offer', () => {
   })
 })
 
+describe('quiz badges', () => {
+  test.each([
+    ['every check of a full quiz is answered correctly', 'Right', true],
+    ['one check of a full quiz is answered wrongly', 'Wrong one', false],
+  ] as const)('grants the perfect quiz badge only when %s', async (_, lastAnswer, isPerfect) => {
+    const learner = await learnerWithQuestions(5)
+
+    for (const question of learner.questions) {
+      await addFixtureKnowledgeCheck(
+        question.id,
+        question.revisionId,
+        'single_choice',
+        singleChoice,
+      )
+    }
+
+    const session = await learner.finishedSession()
+    expect((await learner.startQuiz(session.id)).status).toBe(200)
+    const badges: Array<string> = []
+
+    for (let position = 1; position <= 5; position++) {
+      const check = await learner.readCheck(session.id, position)
+      const selected = optionIdsByText(check, [position === 5 ? lastAnswer : 'Right'])
+      const answered = await learner.answered(await learner.answer(session.id, position, selected))
+
+      badges.push(...answered.rewards.badges.map(badge => badge.code))
+    }
+
+    expect(badges).toContain(firstCompletedOralQuizBadge)
+    expect(badges.includes(perfectOralQuizBadge)).toBe(isPerfect)
+  })
+})
+
 describe('quiz start', () => {
   test('draws up to five checks over different session questions and keeps one quiz per session', async () => {
     const learner = await learnerWithQuestions(6)
@@ -450,7 +488,7 @@ describe('quiz answers', () => {
     const check = await learner.readCheck(session.id, 1)
 
     expect((await learner.answer(session.id, 1, [])).status).toBe(422)
-    expect((await learner.answer(session.id, 1, [crypto.randomUUID()])).status).toBe(422)
+    expect((await learner.answer(session.id, 1, [SecureRandom.uuidV7Unsafe()])).status).toBe(422)
     expect(
       (
         await learner.answer(
@@ -682,7 +720,7 @@ test('quiz checks earn one XP plus a correct bonus once in each quiz', async () 
 
 test('concurrent oral answers on different paths share the question daily limit', async () => {
   const learner = await learnerWithQuestions(1)
-  const other = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+  const other = await createStudyFixture('60000000-0000-7000-8000-000000000006')
   await assignFixtureOralQuestion(other.pathId, learner.question(0))
   await learningRequest(
     api,

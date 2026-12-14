@@ -1,11 +1,12 @@
 import { getAuthClient } from '@inzpro/auth-client'
 import { makeCookieJar } from '@inzpro/testing/cookie-jar'
 import { expect } from '@playwright/test'
+import { SecureRandom } from 'effect/crypto'
 import { apiUrl } from '~e2e/environment'
 import { latestSignInCode } from '~e2e/support/outbox'
 
 export const uniqueEmail = (label: string, domain = 'example.com') =>
-  `e2e-${label}-${crypto.randomUUID()}@${domain}`
+  `e2e-${label}-${SecureRandom.uuidV7Unsafe()}@${domain}`
 
 export const uniqueAddress = () =>
   `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 255)).join('.')}`

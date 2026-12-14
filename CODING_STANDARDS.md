@@ -86,12 +86,77 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 - A command owns one intent, its domain decisions, transaction and concurrency order. It opens the transaction with `Transaction.run` from `~api/lib/transaction.js`; repositories expose persistence operations only. Import and call the defining function directly, for example `archivePath(userId, pathId)`. Command aggregator objects are unnecessary facades. Keep different intents in separate functions rather than passing an action discriminator to a switch.
 - A reader exposes purposeful lookups and bounded lists. Fetch a single assignment/document/session when one is needed. Keep a point lookup bounded with LIMIT 1 and rely on the appropriate unique keys/predicates for its cardinality. Authorization and idempotency checks use single-record lookups.
 - A repository exposes persistence operations used by commands. Commands can also use readers when they need current data to decide a write.
-- PostgreSQL adapters own SQL, row decoding and persistence conversion. Prepare input variables before interpolating SQL. Select flat columns and assemble nested objects in TypeScript. Use SQL joins, predicates, counts and limits for the requested read.
+- A repository adapter persists what it is given. Writing the rows of one aggregate in one method is persistence; the following is not, and `conventions/persistence-adapters` and `conventions/statement-writes` reject it:
+  - choosing a stored value: statuses, kinds, actors and other domain values arrive as arguments, never as a literal or a domain constant in the SQL or the adapter. An adapter may only compare domain values.
+  - applying a rule from `domain/*.rules.ts`, raising an error from `domain/errors.ts`, or opening a transaction.
+  - appending a history entry together with another write. Give the entry its own method, named in the statements file `add…Event`, `add…Change` or `add…Activity`, and let the command call both.
+- PostgreSQL adapters own SQL, row decoding and persistence conversion, written as [SQL](#sql) describes. Prepare input variables before interpolating SQL. Select flat columns and assemble nested objects in TypeScript. Use SQL joins, predicates, counts and limits for the requested read.
 - A handler maps a module's specific failures with an inline `Effect.catchTags` that refers to the module's `http/errors.ts`, so every endpoint returns the same contract error and message. A business failure maps to a failed contract-error Effect (`PathPermissionDenied: () => pathAccessDenied`); an infrastructure failure maps to a bound `logAndFailInternalServerError` (`PreparationReadError: failPreparationRead`). Failures shared by all modules live in `~api/lib`, such as `invalidCursor`. Another module's failures use that module's `http/errors.ts`. Each endpoint lists its own failures, even when its neighbours list the same ones: a shared or local object of mappings hides what an endpoint can return.
 - Map an unexpected infrastructure failure with `logAndFailInternalServerError(message)` from `~api/lib/internal-server-error.js`, bound once in `http/errors.ts` (`failPreparationRead`): it logs the cause, tags the span with `error.type` and fails with HTTP 500. Do not log it by hand. Business failures keep their own responses.
 - A handler group reads its services per request (`StudyReader.use(...)`, or a query/command that yields them) and does not provide them itself. Its `handlers.ts` exports `<Module>RequestServices` with the `...Live` layers the handlers need, and `ApiLive` passes all of them to `HttpRouter.provideRequest` after the groups.
 - Log levels: `error` for failures someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration; spans retain the matching request context. Never put e-mail addresses, IP addresses, tokens, codes or note content into a log message or annotation. Span attributes follow OpenTelemetry semantic conventions; our own attributes take the `app.` prefix.
 - API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL.
+
+## SQL
+
+`apps/api/src/database/tables` describes every application table. `table-definitions.test.ts` compares those definitions with the migrated database, so a schema change edits the migration and the definition together.
+
+### Files
+
+- `<topic>.statements.postgres.ts` holds every query and exports `make<Topic>Statements(sql)`, plus `make<Topic>Lookups(sql)` for resolvers.
+- Readers and repositories call those statements and assemble domain values.
+- Each infrastructure error has one mapper beside its class in `application/errors.ts`, declared with `wrapCause` and named after it (`toStudyReadError`); adapters import it (`conventions/error-mappers`). The error's `cause` type lists what the statements can fail with, including `SchemaError` and, for `findOne`, `NoSuchElementError`. A mapper that also lets a business failure through stays in the adapter that needs it.
+- A port implemented across several files closes each part with `satisfies` against a `Pick` of the service, which types the method parameters. `conventions/typed-effect-fn-parameters` rejects parameters that would silently be `any`.
+
+### Queries
+
+Every query is a named declaration with checked input and output:
+
+```ts
+const answerCount = Table.select(dailyLearningActivity.pick('answerCount'))
+
+findAnswerCount: SqlSchema.findOneOption({
+  Request: Schema.Struct({ userId: UserId, studyDay: DateTimeUtc }),
+  Result: answerCount.Result,
+  execute: ({ userId, studyDay }) => sql`
+    SELECT ${answerCount.columns}
+    FROM ${dailyLearningActivity}
+    WHERE ${dailyLearningActivity.userId} = ${userId}
+      AND ${dailyLearningActivity.studyDay} = ${studyDay}
+    LIMIT 1
+  `,
+}),
+```
+
+- `findAll` returns a list, `findOneOption` a row that may be absent, `findOne` a row that must exist, `void` nothing. Writes are declared the same way as reads.
+- An existence check is `SELECT 1` with `Result: Schema.Struct({})`, and a query without input has `Request: Schema.Void`. A reader that needs a row's type takes it from the selection (`typeof answerCount.Result.Type`).
+- `SqlResolver.findById` serves shared reference data by id, so concurrent lookups become one query. A read that filters by owner or access stays an `SqlSchema` query with those predicates.
+- Outside a transaction, run independent reads concurrently. Inside one, run statements in order.
+- A paginated query is one `paginate<Subject>` declaration in the statements file, built with `cursorQuery` (`~api/lib/cursor-pagination.js`) or `offsetQuery` (`~api/lib/offset-pagination.js`). Its `rows` statement selects the matching rows; the helper owns ordering, the window, the cursor and the total. A reader maps the page with `mapCursorPage` or `mapOffsetPage`. `conventions/paginated-queries` checks this.
+
+### Tables and columns
+
+| Need                                 | Write                                                               |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| A table, or a second reference to it | `users`, `users.as('u')`                                            |
+| Selected columns and their `Result`  | `Table.select({ position, ...owners.pick('name'), xp: total })`     |
+| A computed column                    | ``Table.expression(Schema.Boolean)`${x.qualifiedAt} IS NOT NULL` `` |
+| A column from the `LEFT JOIN` side   | `Table.nullable(owners.name)`                                       |
+| Inserted or updated values           | `users.insertSchema(...)`, `updateSchema(...)` with `sql.insert`    |
+| A bare column list                   | `Table.names(x.userId, x.studyDay)`                                 |
+| `ON CONFLICT ... DO UPDATE SET`      | `Table.assignExcluded(x.currentStreak)`                             |
+
+- Real tables, views and their columns come from definitions. The names a CTE or subquery derives are plain text.
+- A `Result` or `Request` narrower than its column (a brand, a literal set) belongs in the table definition.
+- `pick` keeps the order of its arguments; `insertSchema` and `updateSchema` keep the definition's order. An `INSERT ... SELECT` lists both sides explicitly.
+
+### Values the database assigns
+
+Migrations give `id` columns `DEFAULT uuidv7()` and timestamps their defaults. Such columns are `Model.GeneratedByDb`: an insert omits them and reads them back with `RETURNING`. When the application needs an id before the insert, it uses `SecureRandom.uuidV7()`.
+
+### Layout
+
+Keywords are uppercase. Each clause and each `AND` or `OR` starts a line. Aliases are short and mean the same thing throughout a file.
 
 ## Testing
 

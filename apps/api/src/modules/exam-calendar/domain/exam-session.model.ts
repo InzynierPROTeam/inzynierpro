@@ -19,11 +19,13 @@ export const ExamSessionOption = Schema.Struct({
 
 export type ExamSessionOption = typeof ExamSessionOption.Type
 
-export const CalendarSession = Schema.Struct({
-  ...ExamSessionOption.fields,
+export const NewCalendarSession = Schema.Struct({
+  name: Schema.NonEmptyString,
+  writtenAt: DateTimeUtc,
+  isConfirmed: Schema.Boolean,
   generalChamberId: GeneralChamberId,
   oralPlanningAt: DateTimeUtc,
   selectionClosesAt: DateTimeUtc,
 })
 
-export type CalendarSession = typeof CalendarSession.Type
+export type NewCalendarSession = typeof NewCalendarSession.Type

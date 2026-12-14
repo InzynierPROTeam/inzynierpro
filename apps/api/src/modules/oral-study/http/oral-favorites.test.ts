@@ -4,8 +4,10 @@ import {
   OralSessionQuestion,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import type { Cursor } from '@inzpro/domain/common/pagination'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import {
@@ -107,9 +109,21 @@ test('oral favourite marks are private, idempotent and fixed when a session star
   expect(await (await request('/favorites-session')).json()).toMatchObject({ id: session.id })
   expect((await mark('DELETE')).status).toBe(200)
 
-  const before = Schema.decodeUnknownSync(Schema.toCodecJson(OralMaterialsResponse))(
-    await (await request('?limit=100')).json(),
-  ).data.find(category => category.id === categoryId)
+  const categoryCoverage = async (
+    cursor?: Cursor,
+  ): Promise<(typeof OralMaterialsResponse.Type)['data'][number] | undefined> => {
+    const query = cursor === undefined ? '' : `&cursor=${encodeURIComponent(cursor)}`
+
+    const page = Schema.decodeUnknownSync(Schema.toCodecJson(OralMaterialsResponse))(
+      await (await request(`?limit=100${query}`)).json(),
+    )
+
+    const found = page.data.find(category => category.id === categoryId)
+
+    return found ?? (page.meta.hasMore ? categoryCoverage(page.meta.nextCursor) : undefined)
+  }
+
+  const before = await categoryCoverage()
 
   expect(before).toMatchObject({ id: categoryId, completedQuestionCount: 0 })
 
@@ -127,9 +141,7 @@ test('oral favourite marks are private, idempotent and fixed when a session star
     ).status,
   ).toBe(200)
 
-  const after = Schema.decodeUnknownSync(Schema.toCodecJson(OralMaterialsResponse))(
-    await (await request('?limit=100')).json(),
-  ).data.find(category => category.id === categoryId)
+  const after = await categoryCoverage()
 
   expect(after).toEqual(before)
   expect(await (await request('/review-preview')).json()).toMatchObject({
@@ -142,7 +154,7 @@ test('oral notes stay private across paths, validate text, and distinguish cosme
   const visitor = await loginForPreparation(api)
   const stranger = await loginForPreparation(api)
   const fixture = await createStudyFixture(studySessionSpecialization)
-  const other = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+  const other = await createStudyFixture('60000000-0000-7000-8000-000000000006')
   const categoryId = await addFixtureOralCategory()
   const question = await addFixtureOralQuestion(fixture.pathId, categoryId, 1)
   await assignFixtureOralQuestion(other.pathId, question)
@@ -220,7 +232,7 @@ test('oral notes stay private across paths, validate text, and distinguish cosme
 test('oral favourites default to ten, select catalogue order, share marks across paths and exclude withdrawn or unrelated questions', async () => {
   const visitor = await loginForPreparation(api)
   const fixture = await createStudyFixture(studySessionSpecialization)
-  const other = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+  const other = await createStudyFixture('60000000-0000-7000-8000-000000000006')
 
   for (const path of [fixture, other]) {
     await learningRequest(
@@ -339,7 +351,7 @@ test('oral favourites restricted to a category count, select and resume only tha
     favoriteQuestionCount: 3,
   })
 
-  const outside = crypto.randomUUID()
+  const outside = SecureRandom.uuidV7Unsafe()
   expect(await (await request(`/favorites-preview?categoryId=${outside}`)).json()).toBeNull()
   expect(
     (await request('/favorites-sessions', { categoryId: outside, questionCount: 1 })).status,

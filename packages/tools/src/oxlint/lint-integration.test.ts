@@ -1,5 +1,4 @@
 import { spawnSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
 import {
   mkdirSync,
   mkdtempSync,
@@ -13,11 +12,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 const root = fileURLToPath(new URL('../../../..', import.meta.url))
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'inzpro-lint-')))
-const name = `lint-probe-${randomUUID()}`
+const name = `lint-probe-${SecureRandom.uuidV7Unsafe()}`
 const local = `packages/tools/src/oxlint/${name}`
 
 const featurePath = `apps/platform/src/features/${name.replaceAll('-', '')}`

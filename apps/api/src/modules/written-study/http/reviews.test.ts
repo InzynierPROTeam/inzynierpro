@@ -15,6 +15,7 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
@@ -68,11 +69,11 @@ const commandLayer = Layer.mergeAll(
 const daysBeforeNow = (days: number) => DateTime.subtract(catalogueTestTime, { days })
 
 const smallPathConfiguration = {
-  specializationId: '60000000-0000-4000-8000-000000000002',
-  qualificationKindId: '70000000-0000-4000-8000-000000000002',
-  qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+  specializationId: '60000000-0000-7000-8000-000000000002',
+  qualificationKindId: '70000000-0000-7000-8000-000000000002',
+  qualificationScopeId: '80000000-0000-7000-8000-000000000002',
   accessScope: 'both',
-  examSessionId: '90000000-0000-4000-8000-000000000002',
+  examSessionId: '90000000-0000-7000-8000-000000000002',
   oralExamDate: null,
 } satisfies typeof CompleteOnboardingPayload.Encoded
 
@@ -392,7 +393,7 @@ describe('due questions', () => {
 
   test('a document that is not on the path has no review preview and starts nothing', async () => {
     const learner = await learnerWithQuestions(1)
-    const missing = crypto.randomUUID()
+    const missing = SecureRandom.uuidV7Unsafe()
 
     expect(await learner.reviewPreview(missing)).toBeNull()
     expect((await learner.startReview(1, missing)).status).toBe(404)

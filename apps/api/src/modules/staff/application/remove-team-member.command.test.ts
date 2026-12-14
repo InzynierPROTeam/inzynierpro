@@ -7,6 +7,7 @@ import {
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { describe, expect, test } from 'vitest'
 import { inMemoryStaff } from '~api/test/in-memory-staff.js'
 
@@ -19,7 +20,7 @@ const admin: UserAccess = { role: adminRole, permissions: [] }
 const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }
 
 const account = (name: string, access: UserAccess) => ({
-  userId: Schema.decodeSync(UserId)(crypto.randomUUID()),
+  userId: Schema.decodeSync(UserId)(SecureRandom.uuidV7Unsafe()),
   email: Schema.decodeSync(Email)(`${name}@example.com`),
   access,
 })

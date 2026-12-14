@@ -26,7 +26,7 @@ import {
 } from '~api-client/modules/submissions.js'
 
 const pathId = Schema.decodeSync(PathParams.fields.qualificationPathId)(
-  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-7000-8000-000000000001',
 )
 
 const payload = {
@@ -115,7 +115,7 @@ test('a repeated report fails with QuestionAlreadyReported', () =>
   ))
 
 const recalledSetPayload = {
-  examSessionId: '90000000-0000-4000-8000-000000000001',
+  examSessionId: '90000000-0000-7000-8000-000000000001',
   districtChamberId: null,
   examPart: 'oral',
   examDate: '2027-06-10T22:00:00.000Z',
@@ -226,7 +226,7 @@ test('my submissions are read as a cursor page', () =>
   ))
 
 const feedbackPayload = {
-  examSessionId: '90000000-0000-4000-8000-000000000017',
+  examSessionId: '90000000-0000-7000-8000-000000000017',
   step: 'difficulty',
   answers: {
     declaredResult: 'pending',

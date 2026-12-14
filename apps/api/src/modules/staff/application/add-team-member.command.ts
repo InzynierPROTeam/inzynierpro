@@ -11,6 +11,7 @@ import { AccessActor } from '../domain/staff.model.js'
 import { requireTeamMember } from './require-team-member.service.js'
 import { saveStaffAccess } from './save-staff-access.service.js'
 import { requireAdmin, requirePermission } from './staff-access.policy.js'
+import { recordStaffActivity } from './staff-activity.service.js'
 import { StaffReader } from './staff.reader.js'
 import { StaffRepository } from './staff.repository.js'
 
@@ -45,7 +46,7 @@ export const addTeamMember = Effect.fn('Staff.addTeamMember')(function* (
       }
 
       yield* saveStaffAccess(account.value, access, AccessActor.Account({ userId: actorId }))
-      yield* staffRepository.recordActivity({
+      yield* recordStaffActivity({
         actorId,
         operation: addTeamMemberOperation,
         targetId: account.value,

@@ -13,13 +13,13 @@ import { describe, expect, test } from 'vitest'
 import { buildProcessGuide, stageDateTimingOn } from './process-guide.rules.js'
 import type { ProcessStage, PublishedStageDate } from './process-stage.model.js'
 
-const myDistrict = DistrictChamberId.make('51000000-0000-4000-8000-000000000001')
-const otherDistrict = DistrictChamberId.make('51000000-0000-4000-8000-000000000002')
+const myDistrict = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
+const otherDistrict = DistrictChamberId.make('51000000-0000-7000-8000-000000000002')
 
 const day = (value: string) => DateTime.makeUnsafe(`${value}T00:00:00.000+01:00`)
 
 const stage = (index: number, code: string): ProcessStage => ({
-  id: ProcessStageId.make(`99000000-0000-4000-8000-00000000000${index}`),
+  id: ProcessStageId.make(`99000000-0000-7000-8000-00000000000${index}`),
   code: ProcessStageCode.make(code),
   name: code,
   phase: formalitiesProcessStagePhase,

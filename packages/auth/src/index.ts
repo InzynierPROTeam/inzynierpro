@@ -118,7 +118,7 @@ const makeAuth = (
               data: await runPromise(
                 Effect.gen(function* () {
                   const secureRandom = yield* SecureRandom.SecureRandom
-                  const nameSeed = yield* Schema.decodeEffect(Uuid)(yield* secureRandom.uuidV4())
+                  const nameSeed = yield* Schema.decodeEffect(Uuid)(yield* secureRandom.uuidV7())
 
                   return { ...user, name: yield* generateUserName(nameSeed) }
                 }).pipe(Effect.provide(SecureRandom.layerWebCrypto)),

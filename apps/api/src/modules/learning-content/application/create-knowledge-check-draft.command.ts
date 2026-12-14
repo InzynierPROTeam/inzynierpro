@@ -1,6 +1,7 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 
@@ -29,6 +30,7 @@ export const createKnowledgeCheckDraft = Effect.fn('LearningContent.createKnowle
           oralRevisionId: question.currentRevisionId,
           authorId: userId,
           content,
+          origin: manualQuestionOrigin,
         })
       }),
     ),

@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   type RevisionChangeKind,
   substantiveChange,
+  initialRevision,
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
@@ -12,6 +13,8 @@ import type { StudySessionId } from '@inzpro/domain/modules/learning/study-sessi
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { type DateTime, Effect, Schema, Option } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { Transaction } from '~api/lib/transaction.js'
 import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
 import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
 import {
@@ -37,29 +40,29 @@ export const addFixtureQuestion = (
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
 
-      const revisionId = crypto.randomUUID()
+      const revisionId = SecureRandom.uuidV7Unsafe()
 
       const question = yield* Schema.decodeEffect(NewQuestion)({
-        id: crypto.randomUUID(),
+        id: SecureRandom.uuidV7Unsafe(),
         revisionId,
         documentId,
         qualificationPathId: pathId,
         body: 'Test-only question',
         answers: [
           {
-            id: crypto.randomUUID(),
+            id: SecureRandom.uuidV7Unsafe(),
             questionRevisionId: revisionId,
             text: 'A',
             isCorrect: true,
           },
           {
-            id: crypto.randomUUID(),
+            id: SecureRandom.uuidV7Unsafe(),
             questionRevisionId: revisionId,
             text: 'B',
             isCorrect: false,
           },
           {
-            id: crypto.randomUUID(),
+            id: SecureRandom.uuidV7Unsafe(),
             questionRevisionId: revisionId,
             text: 'C',
             isCorrect: false,
@@ -70,7 +73,9 @@ export const addFixtureQuestion = (
         published,
       })
 
-      yield* learningContentRepository.createQuestion(question)
+      yield* Transaction.use(transaction =>
+        transaction.run(learningContentRepository.createQuestion(question, initialRevision)),
+      )
 
       return question
     }),
@@ -98,7 +103,7 @@ export const publishFixtureRevision = (
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
-      const revisionId = crypto.randomUUID()
+      const revisionId = SecureRandom.uuidV7Unsafe()
 
       const revision = yield* Schema.decodeEffect(NewQuestionRevision)({
         questionId,
@@ -106,7 +111,7 @@ export const publishFixtureRevision = (
         changeKind,
         body: 'Test-only revised question',
         answers: ['D', 'E', 'F'].map((text, index) => ({
-          id: crypto.randomUUID(),
+          id: SecureRandom.uuidV7Unsafe(),
           questionRevisionId: revisionId,
           text,
           isCorrect: index === 0,
@@ -115,7 +120,9 @@ export const publishFixtureRevision = (
         references: [],
       })
 
-      yield* learningContentRepository.publishRevision(revision)
+      yield* Transaction.use(transaction =>
+        transaction.run(learningContentRepository.publishRevision(revision)),
+      )
 
       return revision
     }),

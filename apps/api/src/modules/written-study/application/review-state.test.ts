@@ -8,6 +8,7 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { TransactionLive } from '~api/lib/transaction.js'
 import { XpReaderLive } from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
@@ -61,7 +62,10 @@ const failingReviewStateLayer = Layer.effect(
   StudyRepository,
   Effect.gen(function* () {
     const studyRepository = yield* StudyRepository
-    const missingRevision = yield* Schema.decodeEffect(QuestionRevisionId)(crypto.randomUUID())
+
+    const missingRevision = yield* Schema.decodeEffect(QuestionRevisionId)(
+      SecureRandom.uuidV7Unsafe(),
+    )
 
     return StudyRepository.of({
       ...studyRepository,

@@ -15,6 +15,7 @@ import {
   type seedActor,
   type StaffAccessChangeId,
   type StaffAccessItem,
+  type StoredAccessActor,
 } from '@inzpro/domain/modules/staff/staff-access-change'
 import type {
   StaffActivityId,
@@ -88,6 +89,27 @@ export type StaffActivity =
           readonly resourceId: ContentAssetId
         }
     ))
+
+export type StaffActivityRecord = {
+  readonly actorKind: typeof accountActor | typeof bootstrapActor
+  readonly actorUserId: Option.Option<UserId>
+  readonly operation: StaffOperation
+  readonly targetUserId: Option.Option<UserId>
+  readonly resourceId: Option.Option<Uuid>
+  readonly occurredAt: DateTime.Utc
+}
+
+export type AccessChangeRecord = AccessChange & {
+  readonly actorKind: StoredAccessActor
+  readonly actorUserId: Option.Option<UserId>
+  readonly targetUserId: Option.Option<UserId>
+  readonly changedAt: DateTime.Utc
+}
+
+export type PermissionGrant = {
+  readonly userId: UserId
+  readonly permission: Permission
+}
 
 export type StaffActivityEntry = {
   readonly id: StaffActivityId

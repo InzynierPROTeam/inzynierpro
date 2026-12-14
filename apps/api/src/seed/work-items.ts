@@ -4,12 +4,12 @@ import { SqlClient } from 'effect/sql'
 
 export const seedWorkItems = Effect.fn('Seed.seedWorkItems')(function* (admin: UserId) {
   const sql = yield* SqlClient.SqlClient
-  const question = 'e2030000-0000-4000-8000-000000000001'
-  const recall = 'e2030000-0000-4000-8000-000000000002'
-  const app = 'e2030000-0000-4000-8000-000000000003'
-  const task = 'e2030000-0000-4000-8000-000000000004'
-  const merged = 'e2030000-0000-4000-8000-000000000005'
-  const dismissed = 'e2030000-0000-4000-8000-000000000006'
+  const question = 'e2030000-0000-7000-8000-000000000001'
+  const recall = 'e2030000-0000-7000-8000-000000000002'
+  const app = 'e2030000-0000-7000-8000-000000000003'
+  const task = 'e2030000-0000-7000-8000-000000000004'
+  const merged = 'e2030000-0000-7000-8000-000000000005'
+  const dismissed = 'e2030000-0000-7000-8000-000000000006'
 
   const created =
     yield* sql`INSERT INTO work_items(id,kind,title,status,priority,assignee_id,merged_into) VALUES

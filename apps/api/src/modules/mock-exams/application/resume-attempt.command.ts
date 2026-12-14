@@ -46,7 +46,8 @@ export const resumeAttempt = Effect.fn('MockExams.resumeAttempt')(function* (
         return yield* new MockExamAttemptNotInProgress()
       }
 
-      yield* mockExamRepository.resumeAttempt(attemptId, yield* DateTime.now)
+      yield* mockExamRepository.endOpenPause(attemptId, yield* DateTime.now)
+      yield* mockExamRepository.changeAttemptStatus(attemptId, inProgressAttempt)
       const attempt = yield* mockExamReader.attempt(userId, pathId, attemptId)
 
       if (Option.isSome(attempt)) {

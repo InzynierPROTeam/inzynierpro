@@ -7,6 +7,7 @@ import {
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { plainText } from '@inzpro/rich-content/rich-content'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
@@ -153,7 +154,7 @@ describe('written question drafts', () => {
 
     await expectRefusal(
       await client.create(visitor, {
-        documentId: crypto.randomUUID(),
+        documentId: SecureRandom.uuidV7Unsafe(),
         pathIds: [],
         ...draftContent(),
       }),
@@ -172,7 +173,7 @@ describe('written question drafts', () => {
 
     const unknownImage = {
       type: 'image',
-      attrs: { assetId: crypto.randomUUID(), alt: 'Rysunek', caption: null },
+      attrs: { assetId: SecureRandom.uuidV7Unsafe(), alt: 'Rysunek', caption: null },
     }
 
     await expectRefusal(

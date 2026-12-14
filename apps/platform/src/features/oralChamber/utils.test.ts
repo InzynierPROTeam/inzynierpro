@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { getOralQuestionScope } from '~platform/features/oralChamber/utils'
 
 const opolska = Schema.decodeSync(DistrictChamber)({
-  id: '51000000-0000-4000-8000-000000000008',
+  id: '51000000-0000-7000-8000-000000000008',
   code: 'piib-opolska',
   name: 'Opolska Okręgowa Izba Inżynierów Budownictwa',
   shortName: 'Opolska OIIB',

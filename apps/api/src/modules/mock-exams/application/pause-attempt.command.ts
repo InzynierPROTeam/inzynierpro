@@ -44,7 +44,8 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
           return yield* new MockExamAttemptNotInProgress()
         }
 
-        yield* mockExamRepository.pauseAttempt(attemptId, now)
+        yield* mockExamRepository.changeAttemptStatus(attemptId, pausedAttempt)
+        yield* mockExamRepository.startPause(attemptId, now)
       }
 
       return yield* mockExamReader.attempt(userId, pathId, attemptId)

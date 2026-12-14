@@ -62,8 +62,8 @@ test('documents return one cursor page of private coverage and archive preserves
       yield* studyRepository.recordCoverage(
         visitor.userId,
         yield* Schema.decodeEffect(QualificationPathId)(technicalPathA),
-        yield* Schema.decodeEffect(WrittenQuestionId)('30000000-0000-4000-8000-000000000001'),
-        yield* Schema.decodeEffect(QuestionRevisionId)('43000000-0000-4000-8000-000000000001'),
+        yield* Schema.decodeEffect(WrittenQuestionId)('30000000-0000-7000-8000-000000000001'),
+        yield* Schema.decodeEffect(QuestionRevisionId)('43000000-0000-7000-8000-000000000001'),
         yield* Schema.decodeEffect(LearningRoundNumber)(1),
       )
     }),
@@ -113,7 +113,7 @@ test('documents return one cursor page of private coverage and archive preserves
   ).toBe(403)
 
   const absentPreview = await request(
-    `/paths/${technicalPathA}/preview?documentId=20000000-0000-4000-8000-000000000099`,
+    `/paths/${technicalPathA}/preview?documentId=20000000-0000-7000-8000-000000000099`,
   )
 
   expect(absentPreview.status).toBe(200)
@@ -217,7 +217,7 @@ test('category details are a private point lookup without preview settings', asy
       await learningRequest(
         api,
         visitor,
-        `/paths/${technicalPathA}/documents/20000000-0000-4000-8000-000000000099`,
+        `/paths/${technicalPathA}/documents/20000000-0000-7000-8000-000000000099`,
       )
     ).status,
   ).toBe(404)

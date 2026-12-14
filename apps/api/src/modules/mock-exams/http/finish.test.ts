@@ -44,7 +44,7 @@ beforeAll(async () => {
 afterAll(() => api.close())
 
 it('finishes at the pass threshold, counts unanswered as wrong and preserves the result on retry', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(
     pathId,
@@ -110,7 +110,7 @@ it(
   'finishes every attempt submitted at the same moment by learners who drew the same questions',
   { timeout: 30_000 },
   async () => {
-    const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+    const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
     const pathId = await resolveFixturePath(configuration)
     await createMockExamFixture(pathId, [{ questionCount: 12, eligibleQuestions: 12 }], 2)
 
@@ -147,7 +147,7 @@ it(
 )
 
 it('retries only incorrect and unanswered questions until all remaining answers are correct', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(pathId, [{ questionCount: 3, eligibleQuestions: 3 }], 2)
   const learner = await mockExamLearner(api, configuration)
@@ -239,7 +239,7 @@ it('retries only incorrect and unanswered questions until all remaining answers 
 })
 
 it('reveals review content and notes only after finishing and paginates review and history for the owner', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(pathId, [{ questionCount: 3, eligibleQuestions: 3 }], 2)
   const learner = await mockExamLearner(api, configuration)
@@ -319,7 +319,7 @@ it('reveals review content and notes only after finishing and paginates review a
 })
 
 it('fails below the threshold and gives an incomplete result after withdrawal while retaining valid section scores', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(pathId, [{ questionCount: 2, eligibleQuestions: 2 }], 2)
   const learner = await mockExamLearner(api, configuration)
@@ -363,7 +363,7 @@ it('fails below the threshold and gives an incomplete result after withdrawal wh
 })
 
 it('scores only valid questions and freezes incomplete results in history and review', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(
     pathId,
@@ -443,7 +443,7 @@ it('scores only valid questions and freezes incomplete results in history and re
 })
 
 it('finishes with no scored questions when every question was withdrawn', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(pathId, [{ questionCount: 2, eligibleQuestions: 2 }], 1)
   const learner = await mockExamLearner(api, configuration)
@@ -470,7 +470,7 @@ it('finishes with no scored questions when every question was withdrawn', async 
 })
 
 it('awards final answer XP and caps finished exam rewards at three per Warsaw day', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   await createMockExamFixture(pathId, [{ questionCount: 2, eligibleQuestions: 2 }], 1)
   const learner = await mockExamLearner(api, configuration)
@@ -518,8 +518,8 @@ it('awards final answer XP and caps finished exam rewards at three per Warsaw da
 })
 
 it('shares the finished exam limit across paths under concurrency and renews it at Warsaw midnight', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
-  const otherConfiguration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000004')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
+  const otherConfiguration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000004')
   const pathId = await resolveFixturePath(configuration)
   const otherPathId = await resolveFixturePath(otherConfiguration)
   await createMockExamFixture(pathId, [{ questionCount: 1, eligibleQuestions: 1 }], 1)
@@ -571,7 +571,7 @@ it('shares the finished exam limit across paths under concurrency and renews it 
 })
 
 it('finished attempts update anonymous mock exam and written question statistics', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
 
   const { blueprintId } = await createMockExamFixture(
@@ -627,7 +627,7 @@ it('finished attempts update anonymous mock exam and written question statistics
 })
 
 it('reviews a finished attempt with a signed address for each explanation image', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
   const assetId = await addFixtureAsset()
   await createMockExamFixture(
@@ -653,7 +653,7 @@ it('reviews a finished attempt with a signed address for each explanation image'
 })
 
 it('reviews a finished attempt with the source references of each question', async () => {
-  const configuration = mockExamPathConfiguration('60000000-0000-4000-8000-000000000003')
+  const configuration = mockExamPathConfiguration('60000000-0000-7000-8000-000000000003')
   const pathId = await resolveFixturePath(configuration)
 
   const source = await addFixtureReferenceDocument(pathId, {

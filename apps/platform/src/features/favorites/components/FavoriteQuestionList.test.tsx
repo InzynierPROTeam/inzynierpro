@@ -16,7 +16,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { FavoriteQuestionList } from './FavoriteQuestionList'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 const pathId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b60'
 
 const statute = {

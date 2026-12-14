@@ -36,7 +36,7 @@ import { learningRequest } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
 import { BackgroundJobsLive, WorkerLive } from '~api/worker/worker.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000001')
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001')
 const afterDeadline = DateTime.add(catalogueTestTime, { minutes: 10, seconds: 1 })
 
 let api: TestApi

@@ -21,8 +21,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ReferenceDocumentSearch } from '../validation'
 import { QuestionReferences } from './QuestionReferences'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 const code = ReferenceDocumentCode.make('prawo-budowlane')
 
 let root: Root

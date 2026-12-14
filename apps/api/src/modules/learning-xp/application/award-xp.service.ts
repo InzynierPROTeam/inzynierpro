@@ -20,7 +20,7 @@ import {
   type DailyXpAwardLimit,
   type XpAward,
 } from '../domain/learning-xp.model.js'
-import { xpPeriodsOf } from '../domain/learning-xp.rules.js'
+import { xpPeriodsOf, xpStudyDate } from '../domain/learning-xp.rules.js'
 import { XpReader } from './learning-xp.reader.js'
 import { XpRepository } from './learning-xp.repository.js'
 
@@ -39,7 +39,7 @@ export const awardXp = Effect.fn('LearningXp.awardXp')(function* (
 ) {
   const xpRepository = yield* XpRepository
 
-  if (!(yield* xpRepository.recordAward(award, dailyLimit))) {
+  if (!(yield* xpRepository.recordAward(award, xpStudyDate(award.awardedAt), dailyLimit))) {
     return LearningXp.make(0)
   }
 

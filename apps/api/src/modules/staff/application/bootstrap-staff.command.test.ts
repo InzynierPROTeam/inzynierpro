@@ -2,16 +2,16 @@ import { Email } from '@inzpro/domain/common/email'
 import { noTeamAccess } from '@inzpro/domain/common/permission'
 import { adminRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Schema } from 'effect'
+import { Effect, Schema, Option } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { describe, expect, test } from 'vitest'
 import { inMemoryStaff } from '~api/test/in-memory-staff.js'
 
 import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/errors.js'
-import { AccessActor } from '../domain/staff.model.js'
 import { bootstrapStaff } from './bootstrap-staff.command.js'
 
 const account = (name: string) => ({
-  userId: Schema.decodeSync(UserId)(crypto.randomUUID()),
+  userId: Schema.decodeSync(UserId)(SecureRandom.uuidV7Unsafe()),
   email: Schema.decodeSync(Email)(`${name}@example.com`),
 })
 
@@ -25,9 +25,15 @@ describe('bootstrapStaff', () => {
     ).resolves.toEqual({ userId: anna.userId })
 
     expect(staff.accessOf(anna.userId)).toEqual({ role: adminRole, permissions: [] })
-    expect(staff.activities).toEqual([{ operation: 'bootstrap_staff', targetId: anna.userId }])
-    expect(staff.saves).toMatchObject([
-      { actor: AccessActor.Bootstrap(), changes: [{ item: 'admin', change: 'added' }] },
+    expect(staff.activities).toMatchObject([
+      {
+        actorKind: 'bootstrap',
+        operation: 'bootstrap_staff',
+        targetUserId: Option.some(anna.userId),
+      },
+    ])
+    expect(staff.accessChanges).toMatchObject([
+      { actorKind: 'bootstrap', item: 'admin', change: 'added' },
     ])
   })
 
@@ -39,7 +45,7 @@ describe('bootstrapStaff', () => {
     )
 
     expect(failure).toBeInstanceOf(StaffAccountMissing)
-    expect(staff.saves).toEqual([])
+    expect(staff.accessChanges).toEqual([])
   })
 
   test('stays closed once an admin exists', async () => {

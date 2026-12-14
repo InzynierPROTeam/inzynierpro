@@ -5,20 +5,20 @@ import { signInThroughApi, uniqueEmail } from '~e2e/fixtures/shared/auth'
 import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
 
 export const technicalConfiguration = {
-  specializationId: '60000000-0000-4000-8000-000000000001',
-  qualificationKindId: '70000000-0000-4000-8000-000000000001',
-  qualificationScopeId: '80000000-0000-4000-8000-000000000001',
+  specializationId: '60000000-0000-7000-8000-000000000001',
+  qualificationKindId: '70000000-0000-7000-8000-000000000001',
+  qualificationScopeId: '80000000-0000-7000-8000-000000000001',
   accessScope: 'both',
-  examSessionId: '90000000-0000-4000-8000-000000000001',
+  examSessionId: '90000000-0000-7000-8000-000000000001',
   oralExamDate: null,
 } satisfies typeof CompleteOnboardingPayload.Encoded
 
 export const smallPathConfiguration = {
-  specializationId: '60000000-0000-4000-8000-000000000002',
-  qualificationKindId: '70000000-0000-4000-8000-000000000002',
-  qualificationScopeId: '80000000-0000-4000-8000-000000000002',
+  specializationId: '60000000-0000-7000-8000-000000000002',
+  qualificationKindId: '70000000-0000-7000-8000-000000000002',
+  qualificationScopeId: '80000000-0000-7000-8000-000000000002',
   accessScope: 'both',
-  examSessionId: '90000000-0000-4000-8000-000000000002',
+  examSessionId: '90000000-0000-7000-8000-000000000002',
   oralExamDate: null,
 } satisfies typeof CompleteOnboardingPayload.Encoded
 

@@ -1,9 +1,10 @@
 import { ExamSessionsResponse } from '@inzpro/api-contracts/modules/exam-calendar/responses'
 import { GoalOptionsResponse } from '@inzpro/api-contracts/modules/preparation/responses'
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { DateTime, Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import {
   learningRequest,
@@ -21,9 +22,8 @@ const cases = [
   { name: 'after the deadline', offset: -1, available: false },
 ].map(entry => ({
   ...entry,
-  session: Schema.decodeSync(CalendarSession)({
-    id: crypto.randomUUID(),
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+  session: Schema.decodeSync(NewCalendarSession)({
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     name: `Clock boundary: ${entry.name}`,
     writtenAt: '2090-01-01T00:00:00.000Z',
     oralPlanningAt: '2090-01-01T06:00:00.000Z',
@@ -33,9 +33,8 @@ const cases = [
 }))
 
 const scopeSession = (name: string, writtenAt: string, oralPlanningAt: string) =>
-  Schema.decodeSync(CalendarSession)({
-    id: crypto.randomUUID(),
-    generalChamberId: '50000000-0000-4000-8000-000000000001',
+  Schema.decodeSync(NewCalendarSession)({
+    generalChamberId: '50000000-0000-7000-8000-000000000001',
     name: `Exam scope: ${name}`,
     writtenAt,
     oralPlanningAt,
@@ -55,6 +54,10 @@ const bothPassed = scopeSession(
   '2089-12-31T08:00:00.000Z',
 )
 
+const createdIds = new Map<NewCalendarSession, ExamSessionId>()
+
+const idOf = (session: NewCalendarSession) => createdIds.get(session)
+
 let api: TestApi
 
 beforeAll(async () => {
@@ -67,7 +70,7 @@ beforeAll(async () => {
         writtenPassedOralToday,
         bothPassed,
       ]) {
-        yield* examCalendarRepository.create(session)
+        createdIds.set(session, yield* examCalendarRepository.create(session))
       }
     }),
   )
@@ -95,7 +98,7 @@ test('public and personal session lists use the injected clock with an exclusive
   )
 
   expect(publicPage.data.map(session => session.id)).toEqual(
-    cases.flatMap(entry => (entry.available ? [entry.session.id] : [])),
+    cases.flatMap(entry => (entry.available ? [idOf(entry.session)] : [])),
   )
 
   const available = cases.find(entry => entry.available)
@@ -108,7 +111,7 @@ test('public and personal session lists use the injected clock with an exclusive
     (
       await learningRequest(api, visitor, '/onboarding', {
         ...technicalConfiguration,
-        examSessionId: available.session.id,
+        examSessionId: idOf(available.session),
       })
     ).status,
   ).toBe(200)
@@ -133,7 +136,7 @@ test.each(cases)('onboarding validates eligibility $name using the same clock', 
 
   const response = await learningRequest(api, visitor, '/onboarding', {
     ...technicalConfiguration,
-    examSessionId: entry.session.id,
+    examSessionId: idOf(entry.session),
   })
 
   expect(response.status).toBe(entry.available ? 200 : 400)
@@ -157,13 +160,13 @@ const listedScopeSessions = async (accessScope: string) => {
 
   return page.data
     .map(session => session.id)
-    .filter(id => id === writtenPassedOralToday.id || id === bothPassed.id)
+    .filter(id => id === idOf(writtenPassedOralToday) || id === idOf(bothPassed))
 }
 
 test('a session stays selectable until the first exam of the access scope, that day included', async () => {
   expect(await listedScopeSessions('written')).toEqual([])
   expect(await listedScopeSessions('both')).toEqual([])
-  expect(await listedScopeSessions('oral')).toEqual([writtenPassedOralToday.id])
+  expect(await listedScopeSessions('oral')).toEqual([idOf(writtenPassedOralToday)])
 })
 
 test('onboarding accepts a session only within the window of its access scope', async () => {
@@ -172,7 +175,7 @@ test('onboarding accepts a session only within the window of its access scope', 
       await learningRequest(api, await loginForPreparation(api), '/onboarding', {
         ...technicalConfiguration,
         accessScope,
-        examSessionId: writtenPassedOralToday.id,
+        examSessionId: idOf(writtenPassedOralToday),
       })
     ).status
 

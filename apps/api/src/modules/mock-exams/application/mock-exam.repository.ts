@@ -3,6 +3,12 @@ import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/q
 import type { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type {
+  abandonedAttempt,
+  finishedAttempt,
+  inProgressAttempt,
+  pausedAttempt,
+} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import type {
   AttemptQuestionPosition,
   AttemptQuestionVersion,
   MockExamAttemptId,
@@ -24,11 +30,14 @@ export class MockExamRepository extends Context.Service<
   {
     readonly abandonAttempt: (
       attemptId: MockExamAttemptId,
-      ending: AttemptEnding,
+      ending: AttemptEnding & { readonly status: typeof abandonedAttempt },
+    ) => Effect.Effect<void, MockExamWriteError>
+    readonly scoreWithdrawnQuestions: (
+      attemptId: MockExamAttemptId,
     ) => Effect.Effect<void, MockExamWriteError>
     readonly finishAttempt: (
       attemptId: MockExamAttemptId,
-      ending: AttemptEnding,
+      ending: AttemptEnding & { readonly status: typeof finishedAttempt },
       result: MockExamResult,
       earnedXp: LearningXp,
     ) => Effect.Effect<void, MockExamWriteError>
@@ -56,13 +65,17 @@ export class MockExamRepository extends Context.Service<
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
     ) => Effect.Effect<Option.Option<AttemptClock>, MockExamWriteError>
-    readonly pauseAttempt: (
+    readonly changeAttemptStatus: (
+      attemptId: MockExamAttemptId,
+      status: typeof inProgressAttempt | typeof pausedAttempt,
+    ) => Effect.Effect<void, MockExamWriteError>
+    readonly startPause: (
       attemptId: MockExamAttemptId,
       pausedAt: DateTime.Utc,
     ) => Effect.Effect<void, MockExamWriteError>
-    readonly resumeAttempt: (
+    readonly endOpenPause: (
       attemptId: MockExamAttemptId,
-      resumedAt: DateTime.Utc,
+      endedAt: DateTime.Utc,
     ) => Effect.Effect<void, MockExamWriteError>
     readonly saveAttemptAnswer: (
       attemptId: MockExamAttemptId,

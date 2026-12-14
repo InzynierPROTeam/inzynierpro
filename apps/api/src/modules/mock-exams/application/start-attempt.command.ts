@@ -5,6 +5,8 @@ import {
   finishedAttempt,
   noRetryQuestions,
   type MockExamAttemptId,
+  inProgressAttempt,
+  initialAttemptQuestionVersion,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -100,7 +102,7 @@ const prepareAttemptStart = Effect.fn('MockExams.prepareAttemptStart')(function*
 })
 
 const createAttempt = Effect.fn('MockExams.createAttempt')(function* (
-  draft: Omit<NewMockExamAttempt, 'startedAt' | 'questions'>,
+  draft: Omit<NewMockExamAttempt, 'startedAt' | 'status' | 'questionVersion' | 'questions'>,
   drawn: ReadonlyArray<ExamCandidate>,
 ) {
   const mockExamReader = yield* MockExamReader
@@ -122,6 +124,8 @@ const createAttempt = Effect.fn('MockExams.createAttempt')(function* (
   const attemptId = yield* mockExamRepository.createAttempt({
     ...draft,
     startedAt: yield* DateTime.now,
+    status: inProgressAttempt,
+    questionVersion: initialAttemptQuestionVersion,
     questions,
   })
 

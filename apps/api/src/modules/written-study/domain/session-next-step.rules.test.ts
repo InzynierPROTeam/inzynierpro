@@ -13,7 +13,7 @@ import { suggestedReview } from '~api/modules/written-study/domain/session-next-
 
 const count = Schema.decodeSync(QuestionCount)
 
-const documentId = Schema.decodeSync(ReferenceDocumentId)('20000000-0000-4000-8000-000000000001')
+const documentId = Schema.decodeSync(ReferenceDocumentId)('20000000-0000-7000-8000-000000000001')
 
 const pathReview = Option.some({ documentId: Option.none() })
 

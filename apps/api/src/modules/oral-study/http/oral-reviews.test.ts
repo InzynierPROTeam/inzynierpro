@@ -142,7 +142,7 @@ test('oral reviews select only due questions most overdue first, constrain scope
 })
 
 test('review self-assessments reschedule oral SRS without moving oral coverage and offer regular study afterwards', async () => {
-  const learner = await reviewLearner('60000000-0000-4000-8000-000000000010')
+  const learner = await reviewLearner('60000000-0000-7000-8000-000000000010')
   const categoryId = await addFixtureOralCategory()
   await addFixtureOralQuestion(learner.pathId, categoryId, 1)
   await learner.study(categoryId, 1, '2026-11-10T12:00:00.000Z')
@@ -328,8 +328,8 @@ test('a review summary offers remaining due questions in its category before the
 
 test('a finished review continues from the latest regular-study category rather than its review scope', async () => {
   const learner = await reviewLearner()
-  const reviewCategory = '32000000-0000-4000-8000-000000000003'
-  const regularCategory = '32000000-0000-4000-8000-000000000002'
+  const reviewCategory = '32000000-0000-7000-8000-000000000003'
+  const regularCategory = '32000000-0000-7000-8000-000000000002'
   await learner.study(reviewCategory, 4, '2026-11-10T12:00:00.000Z')
 
   const regular = await learner.read(OralStudySession, '/sessions', {

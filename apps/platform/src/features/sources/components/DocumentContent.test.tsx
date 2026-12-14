@@ -32,8 +32,8 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { ReferenceDocumentSearch } from '../validation'
 import { DocumentContent } from './DocumentContent'
 
-const userId = UserId.make('10000000-0000-4000-8000-000000000001')
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const userId = UserId.make('10000000-0000-7000-8000-000000000001')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 const code = ReferenceDocumentCode.make('prawo-budowlane')
 
 let root: Root
@@ -206,7 +206,7 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
             {
               type: 'image',
               attrs: {
-                assetId: '28000000-0000-4000-8000-000000000001',
+                assetId: '28000000-0000-7000-8000-000000000001',
                 alt: 'Przekrój schodów',
                 caption: null,
               },
@@ -215,7 +215,7 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
         },
       },
       assets: [
-        { id: '28000000-0000-4000-8000-000000000001', url: 'https://files.example/stairs.png' },
+        { id: '28000000-0000-7000-8000-000000000001', url: 'https://files.example/stairs.png' },
       ],
     },
   },
@@ -406,7 +406,7 @@ test('the questions of a unit open grouped into written and oral, each linking t
         Schema.decodeSync(LinkedWrittenQuestionsResponse)({
           data: [
             {
-              questionId: '30000000-0000-4000-8000-000000000001',
+              questionId: '30000000-0000-7000-8000-000000000001',
               body: 'Kto ustanawia inspektora nadzoru inwestorskiego?',
             },
           ],
@@ -423,7 +423,7 @@ test('the questions of a unit open grouped into written and oral, each linking t
         Schema.decodeSync(LinkedOralQuestionsResponse)({
           data: [
             {
-              questionId: '30000000-0000-4000-8000-000000000002',
+              questionId: '30000000-0000-7000-8000-000000000002',
               body: text('Omów obowiązki inspektora nadzoru.'),
             },
           ],
@@ -457,7 +457,7 @@ test('the questions of a unit open grouped into written and oral, each linking t
       [
         [
           'Kto ustanawia inspektora nadzoru inwestorskiego?',
-          '/pisemny/pytanie/30000000-0000-4000-8000-000000000001',
+          '/pisemny/pytanie/30000000-0000-7000-8000-000000000001',
         ],
       ],
     ],
@@ -466,7 +466,7 @@ test('the questions of a unit open grouped into written and oral, each linking t
       [
         [
           'Omów obowiązki inspektora nadzoru.',
-          '/ustny/pytanie/30000000-0000-4000-8000-000000000002',
+          '/ustny/pytanie/30000000-0000-7000-8000-000000000002',
         ],
       ],
     ],

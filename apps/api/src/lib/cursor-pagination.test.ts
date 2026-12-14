@@ -10,7 +10,7 @@ const Key = Schema.Struct({ at: DateTimeUtc, id: Uuid })
 
 const key = {
   at: Schema.decodeSync(DateTimeUtc)('2026-05-01T08:00:00.000Z'),
-  id: Schema.decodeSync(Uuid)('550e8400-e29b-41d4-a716-446655440000'),
+  id: Schema.decodeSync(Uuid)('550e8400-e29b-71d4-a716-446655440000'),
 }
 
 describe('cursor codec', () => {
@@ -19,6 +19,12 @@ describe('cursor codec', () => {
 
     expect(cursor).toMatch(/^[\w-]+$/)
     expect(await Effect.runPromise(decodeCursor(Key, cursor))).toEqual(key)
+  })
+
+  it('carries only the key fields of the row it was written from', async () => {
+    const cursor = encodeCursor(Key)(Object.assign({ token: 'session-secret' }, key))
+
+    expect(Buffer.from(cursor, 'base64url').toString()).not.toContain('session-secret')
   })
 
   it('reads an absent cursor as the first page', async () => {

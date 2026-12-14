@@ -1,5 +1,6 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
@@ -29,6 +30,7 @@ export const openWrittenDraft = Effect.fn('LearningContent.openWrittenDraft')(
           questionId,
           sourceRevisionId: question.currentRevisionId,
           authorId: userId,
+          origin: manualQuestionOrigin,
         })
       }),
     ),

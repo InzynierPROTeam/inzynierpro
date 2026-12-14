@@ -23,6 +23,7 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
       code: `import { SqlClient } from 'effect/sql'; ${sql}`,
     },
     { filename: file('modules/study/infrastructure/study.repository.postgres.ts'), code: sql },
+    { filename: file('modules/study/infrastructure/study.statements.postgres.ts'), code: sql },
     {
       filename: file('lib/transaction.ts'),
       code: "import { SqlClient } from 'effect/sql'",

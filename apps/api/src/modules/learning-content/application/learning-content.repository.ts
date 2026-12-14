@@ -3,6 +3,7 @@ import type {
   OralQuestionCategoryId,
   PathOralCategoryPosition,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import type { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
 import type {
   PathDocumentPosition,
   ReferenceDocumentId,
@@ -13,7 +14,6 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
-import type { UnknownContentAsset } from '~api/modules/learning-content/domain/errors.js'
 import type {
   ContentAsset,
   DocumentEdition,
@@ -47,7 +47,7 @@ export class LearningContentRepository extends Context.Service<
     ) => Effect.Effect<void, LearningContentWriteError>
     readonly saveSectionContent: (
       section: DocumentSectionContent,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly publishEdition: (
       editionId: DocumentEditionId,
     ) => Effect.Effect<void, LearningContentWriteError>
@@ -74,10 +74,11 @@ export class LearningContentRepository extends Context.Service<
     readonly createAsset: (asset: ContentAsset) => Effect.Effect<void, LearningContentWriteError>
     readonly createQuestion: (
       question: NewQuestion,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+      changeKind: typeof initialRevision,
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly publishRevision: (
       revision: NewQuestionRevision,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly addWrittenReference: (
       revisionId: QuestionRevisionId,
       reference: NewQuestionReference,
@@ -90,7 +91,8 @@ export class LearningContentRepository extends Context.Service<
     ) => Effect.Effect<void, LearningContentWriteError>
     readonly createOralQuestion: (
       question: NewOralQuestion,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+      changeKind: typeof initialRevision,
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly hasOralCategory: (
       pathId: QualificationPathId,
       categoryId: OralQuestionCategoryId,
@@ -110,15 +112,13 @@ export class LearningContentRepository extends Context.Service<
     readonly linkOralQuestionToChamber: (
       link: RegionalQuestionLink,
     ) => Effect.Effect<void, LearningContentWriteError>
-    readonly editOralDraft: (
-      edit: OralDraftEdit,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+    readonly editOralDraft: (edit: OralDraftEdit) => Effect.Effect<void, LearningContentWriteError>
     readonly publishOralRevision: (
       revision: NewOralRevision,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly createKnowledgeCheck: (
       check: NewOralKnowledgeCheck,
-    ) => Effect.Effect<void, LearningContentWriteError | UnknownContentAsset>
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly withdrawOralRevision: (
       withdrawal: OralRevisionWithdrawal,
     ) => Effect.Effect<void, LearningContentWriteError>

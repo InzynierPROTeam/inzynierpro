@@ -2,8 +2,12 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   QuestionDraftVersion,
   QuestionPathChange,
+  manualQuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
-import type { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
+import type {
+  RecordedChangeKind,
+  initialRevision,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   QuestionRevisionId,
@@ -44,11 +48,14 @@ export class WrittenDraftRepository extends Context.Service<
       readonly documentId: ReferenceDocumentId
       readonly authorId: UserId
       readonly content: WrittenDraftContent
+      readonly origin: typeof manualQuestionOrigin
+      readonly changeKind: typeof initialRevision
     }) => Effect.Effect<WrittenDraftRef, LearningContentWriteError>
     readonly copyRevisionToDraft: (copy: {
       readonly questionId: WrittenQuestionId
       readonly sourceRevisionId: QuestionRevisionId
       readonly authorId: UserId
+      readonly origin: typeof manualQuestionOrigin
     }) => Effect.Effect<WrittenDraftRef, LearningContentWriteError>
     readonly saveDraft: (
       revisionId: QuestionRevisionId,

@@ -21,7 +21,7 @@ export const extendPath = Effect.fn('Preparation.extendPath')(function* (
       const path = yield* requirePathAccess(userId, pathId)
 
       if (path.accessScope !== bothExamAccess) {
-        yield* preparationRepository.extend(userId, pathId)
+        yield* preparationRepository.extend(userId, pathId, bothExamAccess)
         yield* preparationRepository.appendGoal(
           userId,
           pathId,

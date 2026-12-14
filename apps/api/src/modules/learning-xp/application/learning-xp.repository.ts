@@ -7,6 +7,7 @@ import type {
   XpAward,
   XpPeriod,
 } from '../domain/learning-xp.model.js'
+import type { xpStudyDate } from '../domain/learning-xp.rules.js'
 import type { XpWriteError } from './errors.js'
 
 export class XpRepository extends Context.Service<
@@ -14,6 +15,7 @@ export class XpRepository extends Context.Service<
   {
     readonly recordAward: (
       award: XpAward,
+      studyDate: ReturnType<typeof xpStudyDate>,
       dailyLimit?: DailyXpAwardLimit,
     ) => Effect.Effect<boolean, XpWriteError>
     readonly recordBadge: (award: BadgeXpAward) => Effect.Effect<boolean, XpWriteError>

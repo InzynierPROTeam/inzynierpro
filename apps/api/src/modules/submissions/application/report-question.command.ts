@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { QuestionContentRevisionReader } from '~api/modules/learning-content/application/question-content-revision.reader.js'
@@ -40,12 +41,10 @@ export const reportQuestion = Effect.fn('Submissions.reportQuestion')(function* 
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const added = yield* submissionsRepository.addQuestionReport(
-        userId,
-        pathId,
-        report,
-        yield* DateTime.now,
-      )
+      const added = yield* submissionsRepository.addQuestionReport(userId, pathId, report, {
+        status: receivedSubmission,
+        createdAt: yield* DateTime.now,
+      })
 
       if (Option.isNone(added)) {
         return yield* new QuestionAlreadyReported()

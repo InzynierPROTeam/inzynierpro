@@ -15,23 +15,23 @@ const first = Schema.decodeSync(UserQualificationPath)({
   specialization: {
     description: null,
     code: 'konstrukcyjno-budowlana',
-    id: '60000000-0000-4000-8000-000000000001',
+    id: '60000000-0000-7000-8000-000000000001',
     name: 'Konstrukcyjno-budowlana',
   },
   qualificationKind: {
     code: 'kierowanie',
-    id: '70000000-0000-4000-8000-000000000001',
+    id: '70000000-0000-7000-8000-000000000001',
     name: 'Do kierowania robotami budowlanymi',
   },
   qualificationScope: {
     code: 'bez-ograniczen',
-    id: '80000000-0000-4000-8000-000000000001',
+    id: '80000000-0000-7000-8000-000000000001',
     name: 'Bez ograniczeń',
   },
   accessScope: 'written',
   version: 1,
   archived: false,
-  generalChamberId: '50000000-0000-4000-8000-000000000001',
+  generalChamberId: '50000000-0000-7000-8000-000000000001',
   districtChamber: null,
   goal: {
     version: 1,

@@ -180,7 +180,7 @@ export const seedWrittenCatalogue = Effect.fn('seedWrittenCatalogue')(function* 
 
     yield* sql`UPDATE written_questions SET current_revision_id = ${revisionId} WHERE id = ${questionId} AND (current_revision_id IS NULL OR current_revision_id = ${catalogueId('41', n)})`
     yield* sql`INSERT INTO path_questions (qualification_path_id, document_id, question_id)
-        VALUES ('10000000-0000-4000-8000-000000000001', ${documentId}, ${questionId}) ON CONFLICT DO NOTHING`
+        VALUES ('10000000-0000-7000-8000-000000000001', ${documentId}, ${questionId}) ON CONFLICT DO NOTHING`
   }
 
   for (const revision of laterRevisions) {
@@ -218,7 +218,7 @@ export const seedWrittenCatalogue = Effect.fn('seedWrittenCatalogue')(function* 
 
   for (const n of [1, 2, 4]) {
     yield* sql`INSERT INTO path_questions (qualification_path_id, document_id, question_id)
-        VALUES ('10000000-0000-4000-8000-000000000002', ${buildingLaw}, ${catalogueId('30', n)}) ON CONFLICT DO NOTHING`
+        VALUES ('10000000-0000-7000-8000-000000000002', ${buildingLaw}, ${catalogueId('30', n)}) ON CONFLICT DO NOTHING`
   }
 
   for (const pathId of cataloguePathIds) {

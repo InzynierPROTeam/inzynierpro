@@ -12,8 +12,8 @@ import { ScopeStep } from './ScopeStep'
 import { SessionStep } from './SessionStep'
 import { SpecializationStep } from './SpecializationStep'
 
-const specializationId = SpecializationId.make('60000000-0000-4000-8000-000000000001')
-const qualificationKindId = QualificationKindId.make('70000000-0000-4000-8000-000000000001')
+const specializationId = SpecializationId.make('60000000-0000-7000-8000-000000000001')
+const qualificationKindId = QualificationKindId.make('70000000-0000-7000-8000-000000000001')
 const stay = async () => {}
 const leave = () => {}
 let queryClient: QueryClient

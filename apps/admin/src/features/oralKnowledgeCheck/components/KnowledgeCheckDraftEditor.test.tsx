@@ -10,9 +10,9 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { KnowledgeCheckDraftEditor } from './KnowledgeCheckDraftEditor'
 
-const questionId = '20000000-0000-4000-8000-000000000001'
-const checkId = OralKnowledgeCheckId.make('60000000-0000-4000-8000-000000000001')
-const revisionId = '70000000-0000-4000-8000-000000000001'
+const questionId = '20000000-0000-7000-8000-000000000001'
+const checkId = OralKnowledgeCheckId.make('60000000-0000-7000-8000-000000000001')
+const revisionId = '70000000-0000-7000-8000-000000000001'
 
 const draft = (version: number, prompt: string) =>
   Schema.decodeSync(KnowledgeCheckDraftRevision)({
@@ -21,7 +21,7 @@ const draft = (version: number, prompt: string) =>
     format: 'single_choice',
     prompt,
     options: ['Pierwsza', 'Druga', 'Trzecia'].map((text, index) => ({
-      id: `80000000-0000-4000-8000-00000000000${index + 1}`,
+      id: `80000000-0000-7000-8000-00000000000${index + 1}`,
       text,
       isCorrect: index === 0,
     })),
@@ -116,7 +116,7 @@ const trueFalseDraft = () =>
     ...Schema.encodeSync(KnowledgeCheckDraftRevision)(draft(1, 'Protokół jest wymagany.')),
     format: 'true_false',
     options: ['Prawda', 'Fałsz'].map((text, index) => ({
-      id: `80000000-0000-4000-8000-00000000000${index + 1}`,
+      id: `80000000-0000-7000-8000-00000000000${index + 1}`,
       text,
       isCorrect: index === 0,
     })),

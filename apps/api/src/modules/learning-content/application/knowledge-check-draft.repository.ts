@@ -7,7 +7,10 @@ import type {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import type { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
+import type {
+  QuestionDraftVersion,
+  manualQuestionOrigin,
+} from '@inzpro/domain/modules/learning-content/question-draft'
 import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
 
@@ -30,6 +33,7 @@ export class KnowledgeCheckDraftRepository extends Context.Service<
       readonly oralRevisionId: OralRevisionId
       readonly authorId: UserId
       readonly content: KnowledgeCheckDraftContent
+      readonly origin: typeof manualQuestionOrigin
     }) => Effect.Effect<KnowledgeCheckDraftRef, LearningContentWriteError>
     readonly publishableContent: (revisionId: OralKnowledgeCheckRevisionId) => Effect.Effect<
       Option.Option<{

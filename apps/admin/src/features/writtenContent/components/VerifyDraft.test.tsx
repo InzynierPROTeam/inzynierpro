@@ -7,7 +7,7 @@ import { dialog, press, type } from '~admin/features/content/test/RouteHarness'
 import { questionPage, revision } from '../test/QuestionRouteHarness'
 import { VerifyDraft } from './VerifyDraft'
 
-const editionId = '60000000-0000-4000-8000-000000000001'
+const editionId = '60000000-0000-7000-8000-000000000001'
 
 const page = questionPage()
 
@@ -16,7 +16,7 @@ let saveDraft: VoidFunction
 const essentialReference = {
   position: 1,
   document: {
-    id: '50000000-0000-4000-8000-000000000001',
+    id: '50000000-0000-7000-8000-000000000001',
     abbreviation: 'PB',
     title: 'Prawo budowlane',
   },

@@ -1,4 +1,3 @@
-import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import {
@@ -10,7 +9,7 @@ import {
 import { Effect, Option, Schema } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { CalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
 import { changeSubmissionStatus } from '~api/modules/submissions/application/change-submission-status.command.js'
 import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
 import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
@@ -65,8 +64,7 @@ export const createExamFeedbackSessionFixture = ({
         Effect.gen(function* () {
           const examCalendarRepository = yield* ExamCalendarRepository
 
-          const session = yield* Schema.decodeEffect(CalendarSession)({
-            id: crypto.randomUUID(),
+          const session = yield* Schema.decodeEffect(NewCalendarSession)({
             generalChamberId: engineersGeneralChamber,
             name: 'Test-only feedback session',
             writtenAt,
@@ -75,9 +73,7 @@ export const createExamFeedbackSessionFixture = ({
             isConfirmed: true,
           })
 
-          yield* examCalendarRepository.create(session)
-
-          return ExamSessionId.make(session.id)
+          return yield* examCalendarRepository.create(session)
         }),
       ),
     ),

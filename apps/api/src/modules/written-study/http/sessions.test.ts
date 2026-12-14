@@ -301,7 +301,7 @@ test('starting refuses empty, disallowed and outdated session scopes', async () 
   expect(await refused.json()).toMatchObject({ type: 'stale_session_preview' })
   expect((await start(3)).status).toBe(409)
   expect((await start(0)).status).toBe(409)
-  expect((await start(1, '20000000-0000-4000-8000-000000000099')).status).toBe(404)
+  expect((await start(1, '20000000-0000-7000-8000-000000000099')).status).toBe(404)
 
   await withdrawFixtureRevision(questions[0]!.revisionId)
 

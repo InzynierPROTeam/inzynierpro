@@ -20,6 +20,7 @@ import type {
 } from '~api/modules/submissions/domain/recalled-question-set.model.js'
 import type {
   LockedSubmission,
+  SubmissionReceipt,
   SubmissionReference,
 } from '~api/modules/submissions/domain/submission.model.js'
 
@@ -32,18 +33,18 @@ export class SubmissionsRepository extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       report: NewQuestionReport,
-      createdAt: DateTime.Utc,
+      receipt: SubmissionReceipt,
     ) => Effect.Effect<Option.Option<QuestionReport>, SubmissionsWriteError>
     readonly addRecalledQuestionSet: (
       userId: UserId,
       pathId: QualificationPathId,
       recalledSet: NewRecalledQuestionSet,
-      createdAt: DateTime.Utc,
+      receipt: SubmissionReceipt,
     ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
     readonly addAppReport: (
       userId: UserId,
       report: NewAppReport,
-      createdAt: DateTime.Utc,
+      receipt: SubmissionReceipt,
     ) => Effect.Effect<AppReport, SubmissionsWriteError>
     readonly saveExamFeedbackAnswers: (
       userId: UserId,

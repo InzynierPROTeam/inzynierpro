@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`ALTER TABLE process_stages ADD CONSTRAINT process_stages_chamber UNIQUE (id, general_chamber_id)`
   yield* sql`CREATE TABLE checklist_items (
-    id uuid PRIMARY KEY, general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
+    id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
     stage_id uuid, text text NOT NULL, sort_order integer NOT NULL, carries_over boolean NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(), updated_at timestamptz(3) NOT NULL DEFAULT now(),
     FOREIGN KEY (stage_id, general_chamber_id) REFERENCES process_stages(id, general_chamber_id),

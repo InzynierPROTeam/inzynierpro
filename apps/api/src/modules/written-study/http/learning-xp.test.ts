@@ -172,7 +172,7 @@ test('concurrent answers on different paths share the daily question limit', asy
   const user = await learner()
   const firstSession = await user.start()
   const question = await user.shown(firstSession)
-  const otherPath = await createStudyFixture('60000000-0000-4000-8000-000000000006')
+  const otherPath = await createStudyFixture('60000000-0000-7000-8000-000000000006')
   await attachFixtureQuestion(otherPath.pathId, user.fixture.documentId, question.questionId)
   await learningRequest(
     api,

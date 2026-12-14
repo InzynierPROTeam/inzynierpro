@@ -1,26 +1,17 @@
-import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { Effect, Option, Schema } from 'effect'
+import { Effect, Option } from 'effect'
 import type { SqlClient } from 'effect/sql'
 
 import type { DraftReference, ReferenceVerification } from '../domain/question-draft.model.js'
-
-const EssentialReferenceRows = Schema.Array(
-  Schema.Struct({
-    position: QuestionReferencePosition,
-    currentEditionId: Schema.OptionFromNullOr(DocumentEditionId),
-    isCitedInCurrentEdition: Schema.Boolean,
-    isLocated: Schema.Boolean,
-  }),
-)
+import { makeQuestionDraftReferenceStatements } from './question-draft-references.statements.postgres.js'
 
 export const questionDraftReferences = (
   sql: SqlClient.SqlClient,
-  revisionColumn: 'written_revision_id' | 'oral_revision_id',
+  revisionColumn: 'writtenRevisionId' | 'oralRevisionId',
 ) => {
-  const column = sql(revisionColumn)
+  const statements = makeQuestionDraftReferenceStatements(sql, revisionColumn)
 
   type RevisionId = QuestionRevisionId | OralRevisionId
 
@@ -29,12 +20,15 @@ export const questionDraftReferences = (
     references: ReadonlyArray<DraftReference>,
   ) {
     for (const [index, reference] of references.entries()) {
-      const position = index + 1
-      const address = Option.getOrNull(reference.address)
-      const page = Option.getOrNull(reference.page)
-
-      yield* sql`INSERT INTO question_references (${column},position,document_id,address,pdf_page,kind,is_critical)
- VALUES (${revisionId},${position},${reference.documentId},${address},${page},${reference.kind},${reference.isCritical})`
+      yield* statements.addReference({
+        revisionId,
+        position: QuestionReferencePosition.make(index + 1),
+        documentId: reference.documentId,
+        address: reference.address,
+        pdfPage: reference.page,
+        kind: reference.kind,
+        isCritical: reference.isCritical,
+      })
     }
   })
 
@@ -43,27 +37,24 @@ export const questionDraftReferences = (
     essentialReferences: Effect.fn('QuestionDraftReferences.essentialReferences')(function* (
       revisionId: RevisionId,
     ) {
-      const rows = yield* sql`SELECT r.position,e.id AS current_edition_id,
- (e.id IS NOT NULL
- AND (r.address IS NULL OR EXISTS(SELECT 1 FROM document_section_contents s WHERE s.edition_id=e.id AND s.address=r.address))
- AND (r.pdf_page IS NULL OR r.pdf_page<=pdf.page_count)) IS TRUE AS is_cited_in_current_edition,
- (r.address IS NOT NULL OR r.pdf_page IS NOT NULL OR (pdf.page_count IS NULL
- AND NOT EXISTS(SELECT 1 FROM document_section_contents s WHERE s.edition_id=e.id))) AS is_located
- FROM question_references r
- JOIN reference_documents d ON d.id=r.document_id
- LEFT JOIN document_editions e ON e.id=d.current_edition_id AND e.published_at IS NOT NULL
- LEFT JOIN content_assets pdf ON pdf.id=e.pdf_asset_id
- WHERE r.${column}=${revisionId} AND r.is_critical ORDER BY r.position`
+      const rows = yield* statements.findEssential(revisionId)
 
-      return yield* Schema.decodeUnknownEffect(EssentialReferenceRows)(rows)
+      return rows.map(({ currentEditionId, ...row }) => ({
+        ...row,
+        currentEditionId: Option.fromNullOr(currentEditionId),
+      }))
     }),
     recordReferenceVerification: Effect.fn('QuestionDraftReferences.recordReferenceVerification')(
       function* (
         revisionId: RevisionId,
         { position, editionId, reasoning }: ReferenceVerification,
       ) {
-        yield* sql`UPDATE question_references SET verified_edition_id=${editionId},verification_reasoning=${reasoning}
- WHERE ${column}=${revisionId} AND position=${position}`
+        yield* statements.recordVerification({
+          revisionId,
+          position,
+          verifiedEditionId: Option.some(editionId),
+          verificationReasoning: Option.some(reasoning),
+        })
       },
     ),
   }

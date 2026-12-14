@@ -373,6 +373,6 @@ export const WorkItemsRequestServices = Layer.mergeAll(
   ContentAssetReaderLive,
   EditorialReaderLive,
   WorkRepositoryLive,
-  IntakeLive.pipe(Layer.provide(IntakeRepositoryLive)),
+  IntakeLive.pipe(Layer.provide([IntakeRepositoryLive, WorkRepositoryLive])),
   WorkReaderLive,
 )

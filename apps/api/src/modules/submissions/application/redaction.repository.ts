@@ -1,5 +1,6 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { redactedSubmissionText } from '@inzpro/domain/modules/submissions/submission'
 import type { RedactionField, WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
 import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
@@ -19,6 +20,7 @@ export class RedactionRepository extends Context.Service<
       source: SubmissionReference,
       field: Field,
       expiry: DateTime.Utc,
+      replacement: typeof redactedSubmissionText,
     ) => Result<Option.Option<Uuid>>
 
     transferAll: (from: WorkItemId, to: WorkItemId) => Result<void>

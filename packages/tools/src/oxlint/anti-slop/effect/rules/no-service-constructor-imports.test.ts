@@ -24,6 +24,10 @@ new RuleTester().run('no-service-constructor-imports', noServiceConstructorImpor
       filename: 'src/runtime.ts',
       code: 'import { makeissueService } from "./issue-service.ts";',
     },
+    {
+      filename: 'src/goal.reader.postgres.ts',
+      code: 'import { makeGoalStatements } from "./goal.statements.postgres.js";',
+    },
   ],
   invalid: [
     {

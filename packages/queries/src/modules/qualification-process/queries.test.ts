@@ -12,14 +12,14 @@ import {
 } from '~queries/modules/qualification-process/queries.js'
 import { withQueryClient } from '~queries/test/query-client.js'
 
-const pathId = QualificationPathId.make('10000000-0000-4000-8000-000000000001')
-const otherPathId = QualificationPathId.make('10000000-0000-4000-8000-000000000002')
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+const otherPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 const userId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a')
 const otherUserId = UserId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6b')
 
 const response = {
   examSession: {
-    id: '90000000-0000-4000-8000-000000000001',
+    id: '90000000-0000-7000-8000-000000000001',
     name: 'Sesja Wiosenna',
     writtenAt: '2027-05-20T22:00:00.000Z',
     isConfirmed: true,
@@ -29,7 +29,7 @@ const response = {
   currentPosition: 1,
   stages: [
     {
-      id: '56000000-0000-4000-8000-000000000102',
+      id: '56000000-0000-7000-8000-000000000102',
       code: 'application',
       name: 'Wniosek do okręgowej komisji kwalifikacyjnej',
       phase: 'formalities',
@@ -94,12 +94,12 @@ test('guide queries isolate accounts and paths and keep dates and null sources i
   ))
 
 const checklist = {
-  id: '58000000-0000-4000-8000-000000000001',
+  id: '58000000-0000-7000-8000-000000000001',
   examSession: response.examSession,
   createdAt: '2026-11-25T10:00:00.000Z',
   entries: [
     {
-      id: '58000000-0000-4000-8000-000000000101',
+      id: '58000000-0000-7000-8000-000000000101',
       text: 'Zarejestruj się w Portalu PIIB',
       stageId: null,
       carriesOver: true,

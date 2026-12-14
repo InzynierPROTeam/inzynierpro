@@ -11,6 +11,7 @@ import { Streak } from '@inzpro/api-contracts/modules/streak/responses'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { profileNameMaxLength } from '@inzpro/domain/modules/profiles/profile'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import {
@@ -193,7 +194,7 @@ test('a missing user has no public profile', async () => {
   const viewer = await loginForPreparation(api)
 
   expect(
-    await failure(ProfileNotFound, 404)(await publicProfileOf(viewer, crypto.randomUUID())),
+    await failure(ProfileNotFound, 404)(await publicProfileOf(viewer, SecureRandom.uuidV7Unsafe())),
   ).toBeInstanceOf(ProfileNotFound)
 })
 

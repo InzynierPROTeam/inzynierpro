@@ -23,7 +23,7 @@ import {
 } from '~api/test/mock-exam-learner.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
-const examPath = mockExamPathConfiguration('60000000-0000-4000-8000-000000000001', constructionKind)
+const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001', constructionKind)
 
 const minutesIn = (minutes: number, seconds = 0) =>
   DateTime.add(catalogueTestTime, { minutes, seconds })

@@ -14,9 +14,9 @@ A personal read, such as categories or documents combined with the user's progre
 
 Every resource list uses the shared pagination schemas from `@inzpro/api-contracts/utils/pagination` and a `data`/`meta` response. Clients page by cursor; administration by offset. Bounded configuration values are not collections. The text of a document edition is one resource, not a collection: its units are returned together, in document order, because the reader, its table of contents and its anchors need the whole tree, and the edition fixes its size. The candidates of a document package are likewise one resource: the package needs every document of the path at once, and the path's configuration bounds them. Selection of the current path is a separate query, independent of the loaded page of assignments.
 
-Cursor pages use keyset pagination. A cursor is an opaque base64url token of the sort-key fields; clients pass it back unchanged and never build or parse it. API readers declare their sort columns once through `makeCursorPaginator` (`apps/api/src/lib/cursor-pagination.ts`), which derives ORDER BY, the predicate after the cursor and the next cursor from that declaration. Sort columns are NOT NULL and end with a unique column.
+Cursor pages use keyset pagination. A cursor is an opaque base64url token of the sort-key fields; clients pass it back unchanged and never build or parse it. API queries declare their sort columns once through `cursorQuery` (`apps/api/src/lib/cursor-pagination.ts`), which derives ORDER BY, the predicate after the cursor and the next cursor from that declaration. Sort columns are NOT NULL and end with a unique column.
 
-Offset pages return `total`, `page`, `limit` and `offset`. API readers declare them through `makeOffsetPaginator` (`apps/api/src/lib`), the counterpart of `makeCursorPaginator`: an endpoint declares an allow-list of sortable columns, always ending with a unique column for a stable order, and the paginator derives ORDER BY, OFFSET, LIMIT and the total count.
+Offset pages return `total`, `page`, `limit` and `offset`. API queries declare them through `offsetQuery` (`apps/api/src/lib`), the counterpart of `cursorQuery`: an endpoint declares an allow-list of sortable columns, always ending with a unique column for a stable order, and the helper derives ORDER BY, OFFSET, LIMIT and the total count.
 
 ## Dates
 

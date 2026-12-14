@@ -47,7 +47,13 @@ export const abandonAttempt = Effect.fn('MockExams.abandonAttempt')(function* (
         clock.value.status !== abandonedAttempt &&
         clock.value.status !== finishedAttempt
       ) {
-        yield* mockExamRepository.abandonAttempt(attemptId, attemptEnding(clock.value, now))
+        const ending = attemptEnding(clock.value, now)
+
+        yield* mockExamRepository.endOpenPause(attemptId, ending.finishedAt)
+        yield* mockExamRepository.abandonAttempt(attemptId, {
+          ...ending,
+          status: abandonedAttempt,
+        })
       }
 
       return yield* mockExamReader.attempt(userId, pathId, attemptId)

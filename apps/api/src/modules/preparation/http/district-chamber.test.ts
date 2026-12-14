@@ -1,5 +1,6 @@
 import { PathResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { fixtureGeneralChamberId } from '~api/test/chamber-contact-fixtures.js'
@@ -11,9 +12,9 @@ import {
   technicalPathB,
 } from '~api/test/preparation.js'
 
-const mazowieckaEngineers = '51000000-0000-4000-8000-000000000007'
-const pomorskaEngineers = '51000000-0000-4000-8000-000000000011'
-const mazowieckaArchitects = '51000000-0000-4000-8000-000000000023'
+const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
+const pomorskaEngineers = '51000000-0000-7000-8000-000000000011'
+const mazowieckaArchitects = '51000000-0000-7000-8000-000000000023'
 
 let api: TestApi
 
@@ -87,7 +88,7 @@ test('a district chamber of another general chamber is refused and keeps the pre
 test('an unknown district chamber is refused', async () => {
   const learner = await onboardedLearner()
 
-  expect((await setChamber(learner, crypto.randomUUID())).status).toBe(400)
+  expect((await setChamber(learner, SecureRandom.uuidV7Unsafe())).status).toBe(400)
 })
 
 test('only the owner of an active assignment may set its district chamber', async () => {

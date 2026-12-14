@@ -13,7 +13,7 @@ import type { PreparationReadError } from './errors.js'
 export class PreparationReader extends Context.Service<
   PreparationReader,
   {
-    readonly hasReachedPathLimit: (userId: UserId) => Effect.Effect<boolean, PreparationReadError>
+    readonly assignmentCount: (userId: UserId) => Effect.Effect<number, PreparationReadError>
     readonly paths: (
       userId: UserId,
       page: CursorPageRequest,

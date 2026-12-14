@@ -8,7 +8,7 @@ const hint = 'Na egzaminie mogą pojawić się także inne pytania z Twojej ści
 test.use({
   pathConfiguration: {
     ...technicalConfiguration,
-    qualificationKindId: '70000000-0000-4000-8000-000000000002',
+    qualificationKindId: '70000000-0000-7000-8000-000000000002',
   },
 })
 
