@@ -9,29 +9,32 @@ import { ActionModal } from './ActionDialog'
 import { DetachForm } from './DetachForm'
 import { MoveForm } from './TransferForm'
 
+const moveDialog = 'move'
+const detachDialog = 'detach'
+
 type SourceActionsProps = { sourceId: Uuid }
 
 export const SourceActions: React.FC<SourceActionsProps> = ({ sourceId }) => {
-  const [dialog, setDialog] = useState<'move' | 'detach' | null>(null)
+  const [dialog, setDialog] = useState<typeof moveDialog | typeof detachDialog | null>(null)
   const dismiss = () => setDialog(null)
 
   return (
     <>
       <ActionMenu label={m['work.sourceOptions']()}>
-        <DropdownMenuItem onClick={() => setDialog('move')}>
+        <DropdownMenuItem onClick={() => setDialog(moveDialog)}>
           <ArrowRightLeft />
           {m['work.move']()}
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
-          onClick={() => setDialog('detach')}
+          onClick={() => setDialog(detachDialog)}
         >
           <Unlink />
           {m['work.detach']()}
         </DropdownMenuItem>
       </ActionMenu>
       <ActionModal
-        open={dialog === 'move'}
+        open={dialog === moveDialog}
         onClose={dismiss}
         title={m['work.move']()}
         description={sourceId}
@@ -44,7 +47,7 @@ export const SourceActions: React.FC<SourceActionsProps> = ({ sourceId }) => {
         )}
       </ActionModal>
       <ActionModal
-        open={dialog === 'detach'}
+        open={dialog === detachDialog}
         onClose={dismiss}
         title={m['work.detach']()}
         description={sourceId}

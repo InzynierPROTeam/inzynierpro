@@ -6,6 +6,7 @@ import {
   AnswerOptionIndicator,
   AnswerOptionSkeleton,
   AnswerOptionText,
+  answerOptionTones,
 } from '@inzpro/ui/components/answer-option'
 import { Badge } from '@inzpro/ui/components/badge'
 import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
@@ -82,9 +83,12 @@ export const AttemptReviewQuestionCard: React.FC<AttemptReviewQuestionCardProps>
               >
                 <AnswerOptionIndicator>
                   {Match.value(tone).pipe(
-                    Match.when(Match.is('correct', 'primary'), () => <Check aria-hidden />),
-                    Match.when('incorrect', () => <X aria-hidden />),
-                    Match.when('neutral', () => letter),
+                    Match.when(
+                      Match.is(answerOptionTones.correct, answerOptionTones.primary),
+                      () => <Check aria-hidden />,
+                    ),
+                    Match.when(answerOptionTones.incorrect, () => <X aria-hidden />),
+                    Match.when(answerOptionTones.neutral, () => letter),
                     Match.exhaustive,
                   )}
                 </AnswerOptionIndicator>

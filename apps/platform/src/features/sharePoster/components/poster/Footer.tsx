@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react'
 
 import { Typography } from './Typography'
 
+const footerLogoSize = 24
+
 export const Footer = () => (
   <div className={posterClassNames.footer}>
     <Typography
@@ -21,7 +23,7 @@ export const Footer = () => (
         {MAIN_PAGE_URL}
       </Typography>
       <ArrowRight
-        size={24}
+        size={footerLogoSize}
         strokeWidth={2}
         className={posterClassNames.ctaIcon}
       />

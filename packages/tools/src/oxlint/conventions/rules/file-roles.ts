@@ -14,6 +14,9 @@ import {
 } from '../../source-role-policy.ts'
 import { isFrontendSource, normalizedPath } from './path.ts'
 
+const domainModuleDepth = 3
+const middlewareDepth = 3
+
 type SourceRoles = Record<string, ReadonlyArray<string>>
 
 const packageFolders = {
@@ -161,7 +164,7 @@ const expectedRole = (filename: string) => {
 
       if (
         workspace === 'domain' &&
-        (parts.length < 3 || !utilityName.test(sourceName(parts.at(-1) ?? '')))
+        (parts.length < domainModuleDepth || !utilityName.test(sourceName(parts.at(-1) ?? '')))
       ) {
         return 'modules/<module>/<concept>.ts with optional topic folders and adjacent tests'
       }
@@ -175,7 +178,7 @@ const expectedRole = (filename: string) => {
 
     if (workspace === 'api-contracts' && parts[0] === 'middleware') {
       if (
-        parts.length !== 3 ||
+        parts.length !== middlewareDepth ||
         !['api.ts', 'current-user.ts', 'errors.ts'].includes(sourceName(parts[2] ?? ''))
       ) {
         return 'middleware/<middleware>/{api,current-user,errors}.ts with adjacent tests'

@@ -4,7 +4,6 @@ import {
 } from '@inzpro/api-contracts/modules/content-catalogue/errors'
 import { Effect } from 'effect'
 import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
-import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
 
 export const catalogueQuestionNotFound = Effect.fail(
   new CatalogueQuestionNotFound({
@@ -23,9 +22,3 @@ export const catalogueDocumentMaterialNotFound = Effect.fail(
 export const failContentCatalogueRead = logAndFailInternalServerError(
   'Could not read the content catalogue.',
 )
-
-export const catalogueReadFailures = {
-  StaffPermissionMissing: () => staffPermissionRequired,
-  StaffReadError: failStaffRead,
-  ContentCatalogueReadError: failContentCatalogueRead,
-}

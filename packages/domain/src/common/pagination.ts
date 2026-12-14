@@ -18,7 +18,9 @@ export const PageNumber = Schema.Int.check(
 
 export type PageNumber = typeof PageNumber.Type
 
-export const Cursor = Schema.NonEmptyString.check(Schema.isMaxLength(512)).pipe(
+const maxCursorLength = 512
+
+export const Cursor = Schema.NonEmptyString.check(Schema.isMaxLength(maxCursorLength)).pipe(
   Schema.brand('Cursor'),
 )
 

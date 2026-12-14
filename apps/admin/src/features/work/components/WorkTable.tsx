@@ -1,5 +1,5 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
-import { WorkSort } from '@inzpro/domain/modules/work-items/work-item'
+import { WorkSort, workPriorityUrgent } from '@inzpro/domain/modules/work-items/work-item'
 import { listWorkItemsQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { DataTable, DataTableToolbar } from '@inzpro/ui/components/data-table/data-table'
@@ -24,7 +24,7 @@ import { formatTime } from '~admin/utils/format-time'
 import { formatHiddenColumns, parseHiddenColumns } from '~admin/utils/hidden-columns'
 import { pageSearch } from '~admin/utils/table-search'
 
-import { workRoute, workRequest, label, QueueSearch } from '../utils'
+import { workRoute, workRequest, label, QueueSearch, shortId } from '../utils'
 import { QueueFilters } from './QueueFilters'
 
 const hideableColumns = [
@@ -51,7 +51,7 @@ const workColumns = () =>
           params={{ id: row.original.id }}
         >
           {row.original.title ?? label(row.original.kind)}
-          <span className="text-muted-foreground block text-xs">{row.original.id.slice(-8)}</span>
+          <span className="text-muted-foreground block text-xs">{shortId(row.original.id)}</span>
         </Link>
       ),
     }),
@@ -63,7 +63,11 @@ const workColumns = () =>
     helper.accessor('priority', {
       header: m['work.priority'](),
       cell: ({ row }) => (
-        <span className={cx(row.original.priority === 'urgent' && 'text-destructive font-medium')}>
+        <span
+          className={cx(
+            row.original.priority === workPriorityUrgent && 'text-destructive font-medium',
+          )}
+        >
           {label(row.original.priority)}
         </span>
       ),

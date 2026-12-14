@@ -1,6 +1,9 @@
 import { Duration } from 'effect'
 import Cookies from 'js-cookie'
 
+export const persistentCookieMaxAge = Duration.days(365)
+const defaultCookieMaxAge = Duration.days(7)
+
 export const secureCookieOptions = {
   path: '/',
   sameSite: 'strict',
@@ -13,7 +16,7 @@ export type CookieOptions = {
 
 export const getCookieOptions = (options: CookieOptions = {}) => ({
   ...secureCookieOptions,
-  maxAge: Duration.toSeconds(options.maxAge ?? Duration.days(7)),
+  maxAge: Duration.toSeconds(options.maxAge ?? defaultCookieMaxAge),
 })
 
 export const getCookie = (key: string) => {

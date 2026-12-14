@@ -11,6 +11,7 @@ import {
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
 import { WordingCertainty } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { recalledQuestionSetSubmission } from '@inzpro/domain/modules/submissions/submission'
 import {
   WorkItemCount,
   WorkSourceCount,
@@ -22,6 +23,9 @@ import {
   WorkEvent,
   WorkSource,
   Assessment,
+  workAssigneeMe,
+  workAssigneeUnassigned,
+  workStatusActive,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Schema, Array as Arr, Option, DateTime } from 'effect'
 import { SqlClient } from 'effect/sql'
@@ -277,7 +281,7 @@ export const WorkReaderLive = Layer.effect(
           })
 
           const recallIds = sources.data
-            .filter(source => source.type === 'recalled_question_set')
+            .filter(source => source.type === recalledQuestionSetSubmission)
             .map(source => source.id)
 
           const recalls = Arr.isReadonlyArrayNonEmpty(recallIds)
@@ -344,16 +348,16 @@ export const WorkReaderLive = Layer.effect(
       list: Effect.fn('WorkReader.list')(
         function* (user, filter) {
           const { status, kind, priority, pathId, assignee } = filter
-          const assigned = assignee === 'me' ? user : assignee
+          const assigned = assignee === workAssigneeMe ? user : assignee
           let statusFilter = status ? sql`w.status=${status}` : sql`TRUE`
 
-          if (status === 'active') {
+          if (status === workStatusActive) {
             statusFilter = sql`w.status IN ('open','in_progress')`
           }
 
           let assigneeFilter = assigned ? sql`w.assignee_id=${assigned}` : sql`TRUE`
 
-          if (assigned === 'unassigned') {
+          if (assigned === workAssigneeUnassigned) {
             assigneeFilter = sql`w.assignee_id IS NULL`
           }
 

@@ -1,4 +1,5 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import { workStatusMerged } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
 import {
   SectionHeader,
@@ -64,7 +65,7 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
         {item.mergedInto && <ItemLink id={item.mergedInto}>{m['work.destination']()}</ItemLink>}
       </div>
       {item.description && <p className="break-words whitespace-pre-wrap">{item.description}</p>}
-      {item.status !== 'merged' && (
+      {item.status !== workStatusMerged && (
         <div className="flex flex-wrap items-end gap-4 text-sm">
           <PriorityField item={item} />
           <Assignment item={item} />

@@ -18,7 +18,7 @@ const keyboardShortcut = 'b'
 const readStoredOpen = () => {
   const stored = getCookie(openCookieName)
 
-  return stored === null ? undefined : stored === 'true'
+  return stored === null ? undefined : stored === String(true)
 }
 
 type SidebarContextValue = {

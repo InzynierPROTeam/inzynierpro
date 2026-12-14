@@ -1,5 +1,6 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { EditorReply, editorReplyMaxLength } from '@inzpro/domain/modules/submissions/submission'
+import { workStatusDismissed } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
 import { DialogFooter } from '@inzpro/ui/components/dialog'
 import { Field, FieldLabel } from '@inzpro/ui/components/field'
@@ -17,7 +18,7 @@ import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
-import { showWorkProgress, detailRoute } from '../utils'
+import { showWorkProgress, detailRoute, shortId } from '../utils'
 import { ReplyOverrides } from './ReplyOverrides'
 
 const CloseDraft = Schema.Struct({
@@ -49,7 +50,7 @@ export const CloseForm = ({ close }: CloseFormProps) => {
     onSubmit: ({ value }) => {
       const reply = value.reply.trim()
 
-      if (value.status === 'dismissed' && !reply) {
+      if (value.status === workStatusDismissed && !reply) {
         return
       }
 
@@ -118,12 +119,12 @@ export const CloseForm = ({ close }: CloseFormProps) => {
                 <FieldLabel htmlFor={field.name}>{m['work.reply']()}</FieldLabel>
                 <Textarea
                   id={field.name}
-                  required={status === 'dismissed'}
+                  required={status === workStatusDismissed}
                   maxLength={editorReplyMaxLength}
                   value={field.state.value}
                   onChange={e => field.handleChange(e.currentTarget.value)}
                 />
-                {status === 'dismissed' && !field.state.value.trim() && (
+                {status === workStatusDismissed && !field.state.value.trim() && (
                   <span className="text-muted-foreground text-xs">{m['work.required']()}</span>
                 )}
               </Field>
@@ -145,7 +146,7 @@ export const CloseForm = ({ close }: CloseFormProps) => {
                 {field => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>
-                      {joinWithDivider([m['work.override'](), sourceId.slice(-8)], ' · ')}
+                      {joinWithDivider([m['work.override'](), shortId(sourceId)], ' · ')}
                     </FieldLabel>
                     <Textarea
                       id={field.name}

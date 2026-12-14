@@ -1,4 +1,5 @@
 import { NoteWorkPayload } from '@inzpro/api-contracts/modules/work-items/requests'
+import { workStatusMerged, workTextMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import { getWorkItemQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { Button } from '@inzpro/ui/components/button'
 import { Textarea } from '@inzpro/ui/components/textarea'
@@ -19,7 +20,7 @@ export const NoteForm = () => {
   return (
     <SuspenseQuery
       options={getWorkItemQueryOptions(apiHttpClient, session.user.id, { params })}
-      isDataEmpty={item => item.status === 'merged'}
+      isDataEmpty={item => item.status === workStatusMerged}
       noDataFallback={null}
     >
       {() => <AddNoteForm />}
@@ -59,7 +60,7 @@ const AddNoteForm = () => {
             aria-label={m['work.note']()}
             placeholder={m['work.note']()}
             required
-            maxLength={4000}
+            maxLength={workTextMaxLength}
             value={field.state.value}
             onChange={e => field.handleChange(e.currentTarget.value)}
           />

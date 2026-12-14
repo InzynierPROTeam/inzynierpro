@@ -54,6 +54,8 @@ import {
   Leaf,
 } from 'lucide-react'
 
+const lastSummerCycleMonth = 7
+
 const specialtyIcons = {
   [architecturalSpecializationCode]: Landmark,
   [structuralSpecializationCode]: Home,
@@ -94,4 +96,4 @@ export const getScopeIcon = (code: QualificationScopeCode) => scopeIcons[code]
 export const getExamTypeIcon = (scope: ExamAccessScope) => examIcons[scope]
 
 export const getExamCycleIcon = (date: UtcIsoDateTime) =>
-  getWarsawMonth(date) <= 7 ? Flower : Leaf
+  getWarsawMonth(date) <= lastSummerCycleMonth ? Flower : Leaf

@@ -1,4 +1,5 @@
 import type { WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
+import { maxPercent } from '@inzpro/domain/common/percent'
 
 export const revisionDifferences = (left: WrittenRevision, right: WrittenRevision) => {
   const answers = (revision: WrittenRevision) =>
@@ -31,4 +32,4 @@ export const correctAnswerChanged = (published: WrittenRevision, draft: WrittenR
   correctAnswerText(published) !== correctAnswerText(draft)
 
 export const correctShare = ({ answerCount, correctCount }: WrittenRevision) =>
-  answerCount === 0 ? 0 : Math.round((correctCount / answerCount) * 100)
+  answerCount === 0 ? 0 : Math.round((correctCount / answerCount) * maxPercent)

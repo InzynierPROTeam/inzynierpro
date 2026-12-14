@@ -6,11 +6,21 @@ Judgement calls for review. Mechanical rules live in Oxlint (`.oxlintrc.json`); 
 
 When V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an auth flow, a feature folder, a package), the V2 code mirrors its shape and naming. A deviation earns a one-line reason in the change: a V1 bug, a missing V2 dependency, or an Effect v4 API difference.
 
+## Simplicity
+
+Write the simplest code that does the job: straightforward, readable top to bottom, with no abstraction that nothing needs yet. When code turns complicated (a hack, a workaround around a library, an unusual mechanism, several parts kept in step by hand), the design is wrong: change the data shape, the contract or the component tree until the code is plain. A form that needs `setFieldValue`, listeners or refs to keep its fields consistent has the wrong shape.
+
+## Named values
+
+`conventions/no-magic-numbers` and `conventions/no-magic-strings` require names; review decides where each name lives. A limit, status or kind that several places depend on is one constant owned by its module, in `packages/domain` when the API, validation and UI share it. A value with one consumer is a module constant in that file.
+
 ## Frontend features
 
 The frontend sections apply to every web application under `apps/`: `platform`, `admin` and any added later. Routes, page layout and data loading are in [docs/frontend.md](docs/frontend.md).
 
 Place code with its business owner. Feature-owned helpers and controls may be imported by other features without becoming global. A helper with nothing feature-specific belongs in app-level utilities; an adapter to an external library or system belongs in `lib`. Types stay with their consumer unless sharing justifies extracting them.
+
+A sub-domain with its own pages and hooks (`oralKnowledgeCheck` next to `oralContent`) is its own feature.
 
 Components read route state (search params, route context) through the feature's route API constant at the place that uses it. Props carry component inputs, not route state passed down the tree.
 
@@ -49,7 +59,7 @@ Write each form out in its component: the `useForm` call, default values, submit
 ## Effect
 
 - Internal absence is an `Option`; public HTTP DTOs and client query caches use JSON-compatible values, including `null`.
-- A value used once stays inline at its call site. A module constant such as `const isEmail = Schema.is(Email)` earns its place only through reuse or a name that explains something the expression does not.
+- Apart from [named values](#named-values), a value used once stays inline at its call site. A module constant such as `const isEmail = Schema.is(Email)` earns its place only through reuse or a name that explains something the expression does not.
 
 ## Thin wrappers
 
@@ -77,7 +87,7 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 - A reader exposes purposeful lookups and bounded lists. Fetch a single assignment/document/session when one is needed. Keep a point lookup bounded with LIMIT 1 and rely on the appropriate unique keys/predicates for its cardinality. Authorization and idempotency checks use single-record lookups.
 - A repository exposes persistence operations used by commands. Commands can also use readers when they need current data to decide a write.
 - PostgreSQL adapters own SQL, row decoding and persistence conversion. Prepare input variables before interpolating SQL. Select flat columns and assemble nested objects in TypeScript. Use SQL joins, predicates, counts and limits for the requested read.
-- A handler maps a module's specific failures with an inline `Effect.catchTags` that refers to the module's `http/errors.ts`, so every endpoint returns the same contract error and message. A business failure maps to a failed contract-error Effect (`PathPermissionDenied: () => pathAccessDenied`); an infrastructure failure maps to a bound `logAndFailInternalServerError` (`PreparationReadError: failPreparationRead`). Failures shared by all modules live in `~api/lib`, such as `invalidCursor`. Another module's failures use that module's `http/errors.ts`.
+- A handler maps a module's specific failures with an inline `Effect.catchTags` that refers to the module's `http/errors.ts`, so every endpoint returns the same contract error and message. A business failure maps to a failed contract-error Effect (`PathPermissionDenied: () => pathAccessDenied`); an infrastructure failure maps to a bound `logAndFailInternalServerError` (`PreparationReadError: failPreparationRead`). Failures shared by all modules live in `~api/lib`, such as `invalidCursor`. Another module's failures use that module's `http/errors.ts`. Each endpoint lists its own failures, even when its neighbours list the same ones: a shared or local object of mappings hides what an endpoint can return.
 - Map an unexpected infrastructure failure with `logAndFailInternalServerError(message)` from `~api/lib/internal-server-error.js`, bound once in `http/errors.ts` (`failPreparationRead`): it logs the cause, tags the span with `error.type` and fails with HTTP 500. Do not log it by hand. Business failures keep their own responses.
 - A handler group reads its services per request (`StudyReader.use(...)`, or a query/command that yields them) and does not provide them itself. Its `handlers.ts` exports `<Module>RequestServices` with the `...Live` layers the handlers need, and `ApiLive` passes all of them to `HttpRouter.provideRequest` after the groups.
 - Log levels: `error` for failures someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration; spans retain the matching request context. Never put e-mail addresses, IP addresses, tokens, codes or note content into a log message or annotation. Span attributes follow OpenTelemetry semantic conventions; our own attributes take the `app.` prefix.
@@ -113,6 +123,8 @@ E2E:
 Coverage is reported per workspace in the CI job summary. It informs review; no threshold blocks a change.
 
 ## Contract and persistence review
+
+A request carries only what the caller chooses. The server builds what it can derive or already knows, such as the fixed options of a true/false question, so the contract offers no way to send them wrong.
 
 Check that a resource collection follows the pagination decision in ADR-0014, rather than mistaking bounded configuration values for a collection. Verify that clients can fetch subsequent pages and that filters and account identity participate in the appropriate cache keys.
 

@@ -13,7 +13,7 @@ import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useWorkPage } from '../hooks/useWorkPage'
-import { detailRoute, label } from '../utils'
+import { detailRoute, label, shortId } from '../utils'
 import { Restore } from './Restore'
 
 export const RedactionsSection = () => (
@@ -54,7 +54,7 @@ const RedactionsContent = () => {
               className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"
             >
               <span>
-                {joinWithDivider([label(redaction.field), redaction.sourceId.slice(-8)], ' · ')}{' '}
+                {joinWithDivider([label(redaction.field), shortId(redaction.sourceId)], ' · ')}{' '}
                 {redaction.position || ''}
               </span>
               <Restore redaction={redaction} />

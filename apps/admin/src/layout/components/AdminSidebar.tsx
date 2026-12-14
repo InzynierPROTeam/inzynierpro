@@ -16,6 +16,7 @@ import { LanguageSwitcher } from '~admin/components/LanguageSwitcher'
 import { SignOutButton } from '~admin/features/auth/components/SignOutButton'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
+import { rootPath } from '~admin/utils/pathnames'
 
 import { visibleSections } from '../utils'
 
@@ -44,7 +45,7 @@ export const AdminSidebar = () => {
                       <Link
                         to={to}
                         onClick={closeDrawer}
-                        activeOptions={{ exact: to === '/' }}
+                        activeOptions={{ exact: to === rootPath }}
                         activeProps={{ 'data-active': '' }}
                       />
                     }

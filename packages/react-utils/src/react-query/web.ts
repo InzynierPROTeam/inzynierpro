@@ -6,13 +6,15 @@ import {
 
 import { baseDefaultConfig, getSingletonQueryClientFactory } from './shared.js'
 
+const pendingStatus = 'pending'
+
 export const defaultConfig: QueryClientConfig = {
   ...baseDefaultConfig,
   defaultOptions: {
     ...baseDefaultConfig.defaultOptions,
     dehydrate: {
       shouldDehydrateQuery: query =>
-        defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
+        defaultShouldDehydrateQuery(query) || query.state.status === pendingStatus,
     },
   },
 }

@@ -9,10 +9,12 @@ import { getQualificationKindIcon } from '../utils/icons'
 import { ChoiceGridSkeleton, EmptyChoices } from './ChoiceGrid'
 import { SelectItem } from './SelectItem'
 
+const skeletonCount = 3
+
 type KindChoicesProps = { specializationId: SpecializationId }
 
 export const KindChoices: React.FC<KindChoicesProps> = ({ specializationId }) => (
-  <SuspenseQueryWrapper fallback={<ChoiceGridSkeleton count={3} />}>
+  <SuspenseQueryWrapper fallback={<ChoiceGridSkeleton count={skeletonCount} />}>
     <SuspenseQuery
       options={qualificationKindsQueryOptions(apiHttpClient, {
         query: { specializationId, limit: onboardingOptionsLimit },

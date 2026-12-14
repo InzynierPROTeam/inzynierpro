@@ -22,6 +22,8 @@ import { sessionSummaryRouteApi } from '~platform/features/learningSession/utils
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+const skeletonCount = 10
+
 export const SessionQuestionResultsCard = () => (
   <Card>
     <CardHeader>
@@ -122,7 +124,7 @@ const QuestionResultLink: React.FC<QuestionResultLinkProps> = ({ sessionId, resu
 )
 
 const QuestionResultsSkeleton = () =>
-  Array.from({ length: 10 }, (_, index) => (
+  Array.from({ length: skeletonCount }, (_, index) => (
     <li key={index}>
       <Skeleton className="size-10 rounded-full" />
     </li>

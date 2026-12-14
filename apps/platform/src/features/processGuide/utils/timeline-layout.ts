@@ -5,6 +5,14 @@ import type {
 import { ongoingStageDateTiming } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { getDaysUntil } from '@inzpro/utils/date'
 
+export const stageEntry = 'stage'
+export const todayEntry = 'today'
+
+const basePeriodSpan = 44
+const periodSpanPerRootDay = 8
+const gapPerRootDay = 5
+const middleProgress = 0.5
+
 const edgePadding = 128
 const sessionCapOffset = 72
 const stageLabelWidth = 120
@@ -16,7 +24,7 @@ const maximumGap = 64
 const unknownGapDays = 7
 
 type StageTimelineEntry = {
-  kind: 'stage'
+  kind: typeof stageEntry
   stage: ProcessGuideStage
   number: number
   centerX: number
@@ -24,7 +32,7 @@ type StageTimelineEntry = {
   span: number
 }
 
-type TodayTimelineEntry = { kind: 'today'; centerX: number; width: number }
+type TodayTimelineEntry = { kind: typeof todayEntry; centerX: number; width: number }
 
 export type TimelineEntry = StageTimelineEntry | TodayTimelineEntry
 
@@ -46,7 +54,11 @@ const clamp = (value: number, minimum: number, maximum: number) =>
   Math.min(maximum, Math.max(minimum, value))
 
 const periodSpanOf = (days: number) =>
-  clamp(44 + Math.sqrt(days) * 8, minimumPeriodSpan, maximumPeriodSpan)
+  clamp(
+    basePeriodSpan + Math.sqrt(days) * periodSpanPerRootDay,
+    minimumPeriodSpan,
+    maximumPeriodSpan,
+  )
 
 const gapBetween = (previous: TimelineSlot, next: TimelineSlot) => {
   const days =
@@ -54,7 +66,7 @@ const gapBetween = (previous: TimelineSlot, next: TimelineSlot) => {
       ? unknownGapDays
       : Math.max(0, getDaysUntil(next.from, previous.to))
 
-  return minimumGap + Math.min(Math.sqrt(days) * 5, maximumGap - minimumGap)
+  return minimumGap + Math.min(Math.sqrt(days) * gapPerRootDay, maximumGap - minimumGap)
 }
 
 const stageSlot = (stage: ProcessGuideStage, index: number): TimelineSlot => {
@@ -67,7 +79,7 @@ const stageSlot = (stage: ProcessGuideStage, index: number): TimelineSlot => {
 
   return {
     entry: {
-      kind: 'stage',
+      kind: stageEntry,
       stage,
       number: index + 1,
       width: Math.max(stageLabelWidth, span),
@@ -79,7 +91,7 @@ const stageSlot = (stage: ProcessGuideStage, index: number): TimelineSlot => {
 }
 
 const todaySlot = (today: string): TimelineSlot => ({
-  entry: { kind: 'today', width: todayLabelWidth },
+  entry: { kind: todayEntry, width: todayLabelWidth },
   from: today,
   to: today,
 })
@@ -88,12 +100,12 @@ const progressThrough = (stage: ProcessGuideStage, today: string) => {
   const { date } = stage
 
   if (date === null || date.endsAt === null) {
-    return 0.5
+    return middleProgress
   }
 
   const total = getDaysUntil(date.endsAt, date.startsAt)
 
-  return total <= 0 ? 0.5 : clamp(getDaysUntil(today, date.startsAt) / total, 0, 1)
+  return total <= 0 ? middleProgress : clamp(getDaysUntil(today, date.startsAt) / total, 0, 1)
 }
 
 export const layoutProcessTimeline = ({
@@ -127,15 +139,15 @@ export const layoutProcessTimeline = ({
   const ongoingEntry = ongoingStage === undefined ? undefined : entries[currentPosition]
 
   const todayX =
-    ongoingStage === undefined || ongoingEntry?.kind !== 'stage'
-      ? (entries.find(entry => entry.kind === 'today')?.centerX ?? 0)
+    ongoingStage === undefined || ongoingEntry?.kind !== stageEntry
+      ? (entries.find(entry => entry.kind === todayEntry)?.centerX ?? 0)
       : ongoingEntry.centerX -
         ongoingEntry.span / 2 +
         ongoingEntry.span * progressThrough(ongoingStage, today)
 
   if (ongoingStage !== undefined) {
     entries.splice(currentPosition + 1, 0, {
-      kind: 'today',
+      kind: todayEntry,
       centerX: todayX,
       width: todayLabelWidth,
     })

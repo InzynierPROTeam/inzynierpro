@@ -10,6 +10,8 @@ import {
   type ReviewRating,
 } from '~api/modules/learning/domain/review-state.model.js'
 
+const desiredRetention = 0.9
+
 const grades = {
   [againRating]: Rating.Again,
   [hardRating]: Rating.Hard,
@@ -30,7 +32,7 @@ export class ReviewScheduler extends Context.Service<
 
 export const ReviewSchedulerLive = Layer.effect(
   ReviewScheduler,
-  Effect.promise(() => DefaultScheduler({ desiredRetention: 0.9, enableFuzz: false })).pipe(
+  Effect.promise(() => DefaultScheduler({ desiredRetention, enableFuzz: false })).pipe(
     Effect.map(scheduler =>
       ReviewScheduler.of({
         review: (questionId, card, rating, at) => {

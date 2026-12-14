@@ -9,7 +9,11 @@ import {
   excerptOmission,
   excerptUnit,
 } from '@inzpro/domain/modules/learning-content/question-reference'
-import { type AnyRichContentNode, plainText } from '@inzpro/rich-content/rich-content'
+import {
+  type AnyRichContentNode,
+  plainText,
+  richContentNode,
+} from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 
 import { documentTree } from './document-section.rules.js'
@@ -19,7 +23,9 @@ import type { DocumentSection } from './reference-document.model.js'
 const shortEnumerationLength = 600
 
 const hasTableOrImage = (node: AnyRichContentNode): boolean =>
-  node.type === 'table' || node.type === 'image' || (node.content ?? []).some(hasTableOrImage)
+  node.type === richContentNode.table ||
+  node.type === richContentNode.image ||
+  (node.content ?? []).some(hasTableOrImage)
 
 const ancestorAddresses = (
   address: DocumentSectionAddress,

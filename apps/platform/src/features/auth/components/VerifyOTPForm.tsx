@@ -1,4 +1,5 @@
 import { getAuthErrorMessage } from '@inzpro/auth-client/error'
+import { signInCodeLength } from '@inzpro/domain/modules/identity/sign-in-code'
 import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@inzpro/ui/components/field'
@@ -7,7 +8,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { Schema } from 'effect'
+import { Schema, Array } from 'effect'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { LoaderCircle } from 'lucide-react'
 import { safeRedirectPath } from '~platform/utils/redirect'
@@ -92,7 +93,7 @@ export const VerifyOTPForm = () => {
                 <InputOTP
                   id={field.name}
                   name={field.name}
-                  maxLength={6}
+                  maxLength={signInCodeLength}
                   value={field.state.value}
                   onChange={value => field.handleChange(value)}
                   pattern={REGEXP_ONLY_DIGITS}
@@ -103,12 +104,12 @@ export const VerifyOTPForm = () => {
                   disabled={signInEmailOtpMutation.isPending}
                 >
                   <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
+                    {Array.makeBy(signInCodeLength, index => (
+                      <InputOTPSlot
+                        key={index}
+                        index={index}
+                      />
+                    ))}
                   </InputOTPGroup>
                 </InputOTP>
                 {isInvalid && <FieldError>{field.state.meta.errors[0]?.message}</FieldError>}

@@ -3,6 +3,10 @@ import { Predicate } from 'effect'
 
 import { normalizedPath } from './path.ts'
 
+const millisecondsPerSecond = 1000
+const secondsPerMinute = 60
+const hoursPerDay = 24
+
 const factors = (node: ESTree.Node): number[] => {
   if (node.type === 'Literal' && Predicate.isNumber(node.value)) {
     return [node.value]
@@ -36,9 +40,10 @@ export const preferDurationRule = defineRule({
         if (
           node.operator === '*' &&
           !(node.parent.type === 'BinaryExpression' && node.parent.operator === '*') &&
-          (values.filter(value => value === 60).length >= 2 ||
-            (values.includes(1000) && values.some(value => [60, 24].includes(value))) ||
-            (values.includes(24) && values.includes(60)))
+          (values.filter(value => value === secondsPerMinute).length >= 2 ||
+            (values.includes(millisecondsPerSecond) &&
+              values.some(value => value === secondsPerMinute || value === hoursPerDay)) ||
+            (values.includes(hoursPerDay) && values.includes(secondsPerMinute)))
         ) {
           context.report({ node, messageId: 'duration' })
         }

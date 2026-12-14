@@ -1,6 +1,16 @@
 import { Uuid } from '@inzpro/domain/common/id'
-import { redactedSubmissionText } from '@inzpro/domain/modules/submissions/submission'
-import { RedactionField, WorkSource } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  redactedSubmissionText,
+  appReportSubmission,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+} from '@inzpro/domain/modules/submissions/submission'
+import {
+  RedactionField,
+  WorkSource,
+  redactionFieldComment,
+  redactionFieldText,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -27,15 +37,19 @@ export const RedactionRepositoryLive = Layer.effect(
     const sql = yield* SqlClient.SqlClient
 
     const location = (type: WorkSource, { position, field }: Field) => {
-      if (type === 'question_report' && position === 0 && field === 'comment') {
+      if (type === questionReportSubmission && position === 0 && field === redactionFieldComment) {
         return sql`question_reports`
       }
 
-      if (type === 'app_report' && position === 0 && field === 'text') {
+      if (type === appReportSubmission && position === 0 && field === redactionFieldText) {
         return sql`app_reports`
       }
 
-      if (type === 'recalled_question_set' && position > 0 && field !== 'comment') {
+      if (
+        type === recalledQuestionSetSubmission &&
+        position > 0 &&
+        field !== redactionFieldComment
+      ) {
         return sql`recalled_questions`
       }
 

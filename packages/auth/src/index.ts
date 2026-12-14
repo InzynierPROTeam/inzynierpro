@@ -3,6 +3,7 @@ import { appName } from '@inzpro/config/app'
 import { PgPool } from '@inzpro/db/pool'
 import { Email } from '@inzpro/domain/common/email'
 import { Uuid } from '@inzpro/domain/common/id'
+import { signInCodeLength } from '@inzpro/domain/modules/identity/sign-in-code'
 import { normalizeProfileName } from '@inzpro/domain/modules/profiles/profile'
 import { EmailService } from '@inzpro/email/email-service'
 import { getSender } from '@inzpro/email/lib/address'
@@ -11,12 +12,21 @@ import { Redis } from '@inzpro/redis'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { emailOTP } from 'better-auth/plugins'
-import { Context, Duration, Effect, Exit, Layer, Match, Option, Redacted, Schema } from 'effect'
+import { Context, Duration, Effect, Exit, Layer, Option, Redacted, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 // EXTERNAL: Better Auth endpoint declarations reference zod internals; this import makes them nameable in emitted declarations.
 import type {} from 'zod/v4/core'
 
 import { generateUserName } from './user-name.js'
+
+const signInOtpType = 'sign-in'
+
+const logByLevel = {
+  debug: Effect.logDebug,
+  info: Effect.logInfo,
+  warn: Effect.logWarning,
+  error: Effect.logError,
+}
 
 export const authBasePath = '/api/v1/auth'
 
@@ -157,10 +167,11 @@ const makeAuth = (
     },
     plugins: [
       emailOTP({
+        otpLength: signInCodeLength,
         expiresIn: Duration.toSeconds(signInCodeLifetime),
         storeOTP: 'hashed',
         sendVerificationOTP: async ({ email, otp, type }) => {
-          if (type !== 'sign-in') {
+          if (type !== signInOtpType) {
             return
           }
 
@@ -294,14 +305,7 @@ const makeAuth = (
       level: 'warn',
       // EXTERNAL: Better Auth logger arguments may contain sign-in codes; forward only the message.
       log: (level, message) => {
-        const log = Match.value(level).pipe(
-          Match.when('error', () => Effect.logError),
-          Match.when('warn', () => Effect.logWarning),
-          Match.when('info', () => Effect.logInfo),
-          Match.orElse(() => Effect.logDebug),
-        )
-
-        void runPromise(log('[Auth]:', message))
+        void runPromise(logByLevel[level]('[Auth]:', message))
       },
     },
   })

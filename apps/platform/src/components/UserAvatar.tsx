@@ -3,6 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@inzpro/ui/components/avata
 import type { ComponentProps } from 'react'
 import { getAvatarColor } from '~platform/utils/avatar'
 
+const logoFigureSize = { width: 300, height: 319 }
+
 type UserAvatarProps = {
   user: { readonly id: UserId; readonly name: string; readonly image?: string | null }
   size?: ComponentProps<typeof Avatar>['size']
@@ -27,8 +29,7 @@ export const UserAvatar = ({ user, size, className }: UserAvatarProps) => (
         src="/images/shared/logo-figure.png"
         alt=""
         aria-hidden="true"
-        width={300}
-        height={319}
+        {...logoFigureSize}
         className="size-4/7 object-contain"
       />
     </AvatarFallback>

@@ -6,6 +6,7 @@ import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.service.js'
 import { ContentAssetReaderLive } from '~api/modules/learning-content/infrastructure/content-asset.reader.postgres.js'
+import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
 import { StaffReaderLive } from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
 
 import {
@@ -21,7 +22,7 @@ import {
 } from '../application/oral-catalogue.query.js'
 import { OralCatalogueReaderLive } from '../infrastructure/oral-catalogue.reader.postgres.js'
 import { toRevisionSummaryDto, toWorkItemDto } from './catalogue.mappers.js'
-import { catalogueQuestionNotFound, catalogueReadFailures } from './errors.js'
+import { catalogueQuestionNotFound, failContentCatalogueRead } from './errors.js'
 import {
   toOralQuestionDetailsDto,
   toOralQuestionSummaryDto,
@@ -37,7 +38,11 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralQuestions(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toOralQuestionSummaryDto)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('GetOralQuestion', ({ params }) =>
@@ -46,7 +51,9 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.flatMap(user => getOralQuestion(user.id, params.questionId)),
         Effect.map(toOralQuestionDetailsDto),
         Effect.catchTags({
-          ...catalogueReadFailures,
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
           UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
         }),
       ),
@@ -56,7 +63,11 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralRevisions(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('GetOralRevision', ({ params }) =>
@@ -70,7 +81,9 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
           ),
         ),
         Effect.catchTags({
-          ...catalogueReadFailures,
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
           UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
         }),
       ),
@@ -80,7 +93,11 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralStructureChanges(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralStructureChangeDto)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('ListOralWorkItems', ({ params, query }) =>
@@ -88,7 +105,11 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralWorkItems(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('ListOralRegionalLinks', ({ params, query }) =>
@@ -96,21 +117,33 @@ export const OralCatalogueLive = HttpApiBuilder.group(Api, 'OralCatalogue', hand
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralRegionalLinks(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralRegionalLinkDto)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('ListOralChambers', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralChambers(user.id, query)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     )
     .handle('ListOralCategories', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listOralCategories(user.id, query)),
-        Effect.catchTags(catalogueReadFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          ContentCatalogueReadError: failContentCatalogueRead,
+        }),
       ),
     ),
 )

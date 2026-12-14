@@ -1,8 +1,9 @@
 import type { UserQualificationPath } from '@inzpro/api-contracts/modules/preparation/responses'
+import { persistentCookieMaxAge } from '@inzpro/browser-utils/cookie'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { getCookie, removeCookie, setCookie } from '@inzpro/react-utils/tanstack-start/cookies'
-import { Duration, Option, Schema } from 'effect'
+import { Option, Schema } from 'effect'
 
 const key = (userId: UserId) => `inzynierpro.selected-path.${userId}`
 
@@ -60,6 +61,6 @@ export const createSelectedPathStore = (cookies: SelectionCookies) => {
 
 export const selectedPathStore = createSelectedPathStore({
   read: getCookie,
-  write: (name, value) => setCookie(name, value, { maxAge: Duration.days(365) }),
+  write: (name, value) => setCookie(name, value, { maxAge: persistentCookieMaxAge }),
   clear: removeCookie,
 })

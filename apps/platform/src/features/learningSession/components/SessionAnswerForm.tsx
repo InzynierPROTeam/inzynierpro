@@ -10,6 +10,7 @@ import {
   AnswerOptionIndicator,
   AnswerOptionText,
   type AnswerOptionTone,
+  answerOptionTones,
 } from '@inzpro/ui/components/answer-option'
 import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
@@ -21,7 +22,11 @@ import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { Reveal } from '~platform/components/Reveal'
-import { sessionWithdrawalNotice } from '~platform/features/learningSession/utils/session'
+import {
+  sessionWithdrawalNotice,
+  questionWithdrawn,
+  remainingWithdrawn,
+} from '~platform/features/learningSession/utils/session'
 import { EarnedBricksStatus } from '~platform/features/learningXp/components/EarnedBricksStatus'
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -146,8 +151,8 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
                     >
                       <AnswerOptionIndicator>
                         {Match.value(tone).pipe(
-                          Match.when('correct', () => <CheckIcon aria-hidden />),
-                          Match.when('incorrect', () => <XIcon aria-hidden />),
+                          Match.when(answerOptionTones.correct, () => <CheckIcon aria-hidden />),
+                          Match.when(answerOptionTones.incorrect, () => <XIcon aria-hidden />),
                           Match.orElse(() => letter),
                         )}
                       </AnswerOptionIndicator>
@@ -173,8 +178,8 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
       )}
 
       {Match.value(sessionWithdrawalNotice(question, session)).pipe(
-        Match.when('question', () => <SessionQuestionWithdrawn />),
-        Match.when('remaining', () => <RemainingQuestionsWithdrawn />),
+        Match.when(questionWithdrawn, () => <SessionQuestionWithdrawn />),
+        Match.when(remainingWithdrawn, () => <RemainingQuestionsWithdrawn />),
         Match.orElse(() => null),
       )}
 

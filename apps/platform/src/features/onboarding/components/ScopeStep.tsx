@@ -15,7 +15,7 @@ import type React from 'react'
 import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { ChoiceGrid } from './ChoiceGrid'
 import { ScopeChoices } from './ScopeChoices'
 
@@ -64,7 +64,7 @@ export const ScopeStep: React.FC<ScopeStepProps> = ({
       onSubmit={submitForm}
     >
       <StepHeader
-        step={3}
+        step={onboardingStep.scope}
         count={maxOnboardingStep}
         onBack={onBack}
       />

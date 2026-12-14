@@ -7,7 +7,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { MemberActionsContext, useMemberActions } from '../hooks/useMemberActions'
 import { canChangeMember } from '../utils'
-import { MemberDialogs, type MemberDialog } from './MemberDialogs'
+import { editAccessDialog, MemberDialogs, removeDialog, type MemberDialog } from './MemberDialogs'
 
 type MemberActionsProps = {
   member: TeamMember
@@ -44,13 +44,13 @@ export const MemberActionItems = () => {
 
   return (
     <>
-      <DropdownMenuItem onClick={() => openDialog('editAccess')}>
+      <DropdownMenuItem onClick={() => openDialog(editAccessDialog)}>
         <Pencil />
         {m['team.editAccess']()}
       </DropdownMenuItem>
       <DropdownMenuItem
         variant="destructive"
-        onClick={() => openDialog('remove')}
+        onClick={() => openDialog(removeDialog)}
       >
         <UserMinus />
         {m['team.remove']()}

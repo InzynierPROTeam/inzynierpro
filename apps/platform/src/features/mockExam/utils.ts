@@ -2,6 +2,7 @@ import type {
   MockExamAttempt,
   MockExamResult,
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import { PageLimit } from '@inzpro/domain/common/pagination'
 import { ratioToPercent } from '@inzpro/domain/common/percent'
 import { calculateCompletionRatio } from '@inzpro/domain/common/progress'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -17,6 +18,8 @@ import {
   pausedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { getRouteApi } from '@tanstack/react-router'
+
+export const attemptReviewLimit = PageLimit.make(5)
 
 export const attemptQuestionRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber',

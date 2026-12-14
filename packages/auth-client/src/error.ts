@@ -82,6 +82,8 @@ export const readAuthFailure = (error: Error) =>
     ),
   }))
 
+const tooManyRequestsStatus = 429
+
 export const getAuthErrorMessage = (error: Error, locale: AuthMessageLocale = 'pl') => {
   const { codes, unreachable, rateLimited, failed } = messages[locale]
 
@@ -90,7 +92,7 @@ export const getAuthErrorMessage = (error: Error, locale: AuthMessageLocale = 'p
     onSome: ({ status, code }) =>
       code.pipe(
         Option.flatMap(value => messageFor(codes, value)),
-        Option.getOrElse(() => (status === 429 ? rateLimited : failed)),
+        Option.getOrElse(() => (status === tooManyRequestsStatus ? rateLimited : failed)),
       ),
   })
 }

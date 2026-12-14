@@ -1,3 +1,8 @@
+import {
+  appReportSubmission,
+  recalledQuestionSetSubmission,
+} from '@inzpro/domain/modules/submissions/submission'
+import { workStatusInProgress, workStatusOpen } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Option } from 'effect'
 import { SubmissionIntake } from '~api/modules/submissions/application/submission-intake.service.js'
 
@@ -11,7 +16,7 @@ export const IntakeLive = Layer.effect(
 
     return SubmissionIntake.of({
       attach: Effect.fn('WorkItems.attach')(function* (author, submission) {
-        if (submission.type === 'app_report') {
+        if (submission.type === appReportSubmission) {
           const id = yield* intakeRepository.create(
             {
               kind: 'app_issue',
@@ -30,7 +35,7 @@ export const IntakeLive = Layer.effect(
           return false
         }
 
-        if (submission.type === 'recalled_question_set') {
+        if (submission.type === recalledQuestionSetSubmission) {
           const id = yield* intakeRepository.create(
             { kind: 'recalled_questions', priority: workKinds.recalled_questions.priority() },
             Option.none(),
@@ -53,7 +58,7 @@ export const IntakeLive = Layer.effect(
 
         const active = Option.filter(
           previous,
-          item => item.status === 'open' || item.status === 'in_progress',
+          item => item.status === workStatusOpen || item.status === workStatusInProgress,
         )
 
         const source = { type: submission.type, id: report.id }
@@ -62,7 +67,7 @@ export const IntakeLive = Layer.effect(
         if (Option.isSome(active)) {
           yield* intakeRepository.attach(active.value.id, source, author, path)
 
-          return active.value.status === 'in_progress'
+          return active.value.status === workStatusInProgress
         }
 
         const id = yield* intakeRepository.create(

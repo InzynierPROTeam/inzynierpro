@@ -18,10 +18,13 @@ export type SessionPreview = {
   readonly settings: SessionCountSettings
 }
 
+const fixedQuestionCountLimit = 25
+
 export const writtenStudySettings = (availableCount: QuestionCount): SessionCountSettings => ({
   defaultQuestionCount: availableCount,
-  canChangeQuestionCount: availableCount > 25,
-  minimumQuestionCount: availableCount > 25 ? Schema.decodeSync(QuestionCount)(1) : availableCount,
+  canChangeQuestionCount: availableCount > fixedQuestionCountLimit,
+  minimumQuestionCount:
+    availableCount > fixedQuestionCountLimit ? Schema.decodeSync(QuestionCount)(1) : availableCount,
   maximumQuestionCount: availableCount,
 })
 

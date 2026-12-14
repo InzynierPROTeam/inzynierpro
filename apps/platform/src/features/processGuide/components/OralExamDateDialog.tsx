@@ -24,6 +24,8 @@ import { useState } from 'react'
 import { useChangeExamGoal } from '~platform/features/examPaths/hooks/useChangeExamGoal'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
+const oralExamWindowDays = 365
+
 const oralExamDateSchema = Schema.Struct({
   oralExamDate: Schema.String.check(
     Schema.makeFilter(Schema.is(UtcIsoDateTime), { message: 'Wybierz dzień egzaminu ustnego.' }),
@@ -109,7 +111,7 @@ const OralExamDateForm = ({ onSaved }: OralExamDateFormProps) => {
   const clearOralExamDate = () => save({ oralExamDate: null })
 
   const firstDay = toPickerDate(goal.writtenAt)
-  const lastDay = toPickerDate(addWarsawDays(goal.writtenAt, 365))
+  const lastDay = toPickerDate(addWarsawDays(goal.writtenAt, oralExamWindowDays))
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()

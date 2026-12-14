@@ -14,6 +14,9 @@ import {
   WorkItemId,
   Assessment,
   RedactionField,
+  workSearchMaxLength,
+  workTextMaxLength,
+  workStatusActive,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { OffsetPagination, offsetSort } from '~api-contracts/utils/pagination.js'
@@ -21,7 +24,7 @@ import { OffsetPagination, offsetSort } from '~api-contracts/utils/pagination.js
 export const WorkQuery = Schema.Struct({
   ...OffsetPagination.fields,
   ...offsetSort(workSortValues).fields,
-  status: Schema.optional(Schema.Union([WorkStatus, Schema.Literal('active')])),
+  status: Schema.optional(Schema.Union([WorkStatus, Schema.Literal(workStatusActive)])),
   kind: Schema.optional(WorkKind),
   priority: Schema.optional(WorkPriority),
   sourceId: Schema.optional(Uuid),
@@ -31,7 +34,7 @@ export const WorkQuery = Schema.Struct({
 
 export type WorkQuery = typeof WorkQuery.Type
 
-const choiceSearch = Schema.optional(Schema.String.check(Schema.isMaxLength(150)))
+const choiceSearch = Schema.optional(Schema.String.check(Schema.isMaxLength(workSearchMaxLength)))
 
 export const WorkAssigneesQuery = Schema.Struct({
   ...OffsetPagination.fields,
@@ -60,7 +63,7 @@ export const WorkParams = Schema.Struct({ id: WorkItemId })
 
 export type WorkParams = typeof WorkParams.Type
 
-const WorkText = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(4000))
+const WorkText = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(workTextMaxLength))
 
 export const AssignWorkPayload = Schema.Struct({ assigneeId: Schema.NullOr(UserId) })
 
@@ -84,14 +87,14 @@ export type ChangeWorkStatusPayload = typeof ChangeWorkStatusPayload.Type
 
 export const CatalogueQuery = Schema.Struct({
   ...OffsetPagination.fields,
-  search: Schema.String.check(Schema.isMaxLength(150)),
+  search: Schema.String.check(Schema.isMaxLength(workSearchMaxLength)),
 })
 
 export type CatalogueQuery = typeof CatalogueQuery.Type
 
 export const CreateTaskPayload = Schema.Struct({
   title: WorkText,
-  description: Schema.String.check(Schema.isMaxLength(4000)),
+  description: Schema.String.check(Schema.isMaxLength(workTextMaxLength)),
   priority: WorkPriority,
   targets: Schema.Array(Schema.Struct({ type: QuestionContentRevisionKind, targetId: Uuid })),
 })

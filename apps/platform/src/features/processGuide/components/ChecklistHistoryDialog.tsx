@@ -31,6 +31,8 @@ import { apiHttpClient } from '~platform/lib/api-client'
 
 import { ChecklistProgress, ChecklistProgressSkeleton } from './ChecklistProgress'
 
+const skeletonLines = 4
+
 export const ChecklistHistoryDialog = () => (
   <Dialog>
     <DialogTrigger
@@ -137,7 +139,7 @@ const ChecklistHistorySkeleton = () => (
     <ChecklistProgressSkeleton />
     <TextSkeleton
       size="sm"
-      lines={4}
+      lines={skeletonLines}
     />
   </div>
 )

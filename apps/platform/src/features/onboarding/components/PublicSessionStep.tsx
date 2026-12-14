@@ -5,6 +5,7 @@ import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/co
 import { toast } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
 
+import { onboardingStep } from '../config'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { publicOnboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
@@ -25,7 +26,8 @@ export const PublicSessionStep = () => {
     return null
   }
 
-  const goBack = () => void navigate({ search: updateOnboardingSearch(draft, { krok: 4 }) })
+  const goBack = () =>
+    void navigate({ search: updateOnboardingSearch(draft, { krok: onboardingStep.exam }) })
 
   const startLearning = async (selection: SessionSelection, userId: UserId) => {
     const payload = Schema.decodeUnknownSync(CompleteOnboardingPayload)({

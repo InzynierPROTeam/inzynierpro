@@ -1,3 +1,4 @@
+import { followSystemTheme } from '@inzpro/react-utils/theme'
 import { useSyncExternalStore } from 'react'
 
 import type { ResolvedTheme, Theme } from '../theme.js'
@@ -18,5 +19,5 @@ export function useSyncResolvedTheme(theme: Theme): ResolvedTheme {
 
   const systemResolvedTheme = systemTheme ? 'dark' : 'light'
 
-  return theme === 'system' ? systemResolvedTheme : theme
+  return theme === followSystemTheme ? systemResolvedTheme : theme
 }

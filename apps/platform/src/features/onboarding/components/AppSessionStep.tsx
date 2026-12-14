@@ -6,6 +6,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
+import { onboardingStep } from '../config'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
@@ -55,6 +56,9 @@ export const AppSessionStep = () => {
     })
   }
 
+  const goBack = () =>
+    void navigate({ search: updateOnboardingSearch(draft, { krok: onboardingStep.exam }) })
+
   const startLearning = (submit: SessionStepSubmit) => (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault()
     void submit(completeOnboarding)
@@ -65,7 +69,7 @@ export const AppSessionStep = () => {
       specializationId={draft.specjalnosc}
       accessScope={draft.egzamin}
       initialSessionId={draft.sesja}
-      onBack={() => void navigate({ search: updateOnboardingSearch(draft, { krok: 4 }) })}
+      onBack={goBack}
       submitButton={submit => (
         <Button
           type="submit"

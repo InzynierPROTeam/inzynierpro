@@ -3,6 +3,8 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 
 import type { OralQuestionSearch, OralQuestionsSearch } from '../validation'
 
+const relatedPageSize = PageLimit.make(10)
+
 export const oralQuestionsRequest = ({ pageSize, ...search }: OralQuestionsSearch) => ({
   query: {
     ...search,
@@ -13,7 +15,7 @@ export const oralQuestionsRequest = ({ pageSize, ...search }: OralQuestionsSearc
 
 const historyRequest = (questionId: OralQuestionId, page = PageNumber.make(1)) => ({
   params: { questionId },
-  query: { page, limit: PageLimit.make(10) },
+  query: { page, limit: relatedPageSize },
 })
 
 export const revisionsRequest = (

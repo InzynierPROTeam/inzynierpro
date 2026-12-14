@@ -1,4 +1,9 @@
-import { Cursor, defaultPageLimit, type PageLimit } from '@inzpro/domain/common/pagination'
+import {
+  Cursor,
+  defaultPageLimit,
+  type PageLimit,
+  ascendingSort,
+} from '@inzpro/domain/common/pagination'
 import { type Array as Arr, Data, Effect, Schema } from 'effect'
 import type { Statement } from 'effect/sql'
 
@@ -82,12 +87,14 @@ export const makeCursorPaginator = <F extends KeyFields>(
   const encodeKey = Schema.encodeSync(key)
   const [, , firstDirection] = columns[0]
   const sameDirection = columns.every(([, , direction]) => direction === firstDirection)
-  const comparison = (direction: SortDirection) => sql.literal(direction === 'asc' ? '>' : '<')
+
+  const comparison = (direction: SortDirection) =>
+    sql.literal(direction === ascendingSort ? '>' : '<')
 
   const orderBy = sql.csv(
     columns.map(
       ([, expression, direction]) =>
-        sql`${expression} ${sql.literal(direction === 'asc' ? 'ASC' : 'DESC')}`,
+        sql`${expression} ${sql.literal(direction === ascendingSort ? 'ASC' : 'DESC')}`,
     ),
   )
 

@@ -19,7 +19,7 @@ import type React from 'react'
 import { StepFooter } from '~platform/components/StepFooter'
 import { StepHeader } from '~platform/components/StepHeader'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { getExamTypeIcon } from '../utils/icons'
 import { ChoiceGrid } from './ChoiceGrid'
 import { PrefetchExamSessions } from './PrefetchExamSessions'
@@ -68,7 +68,7 @@ export const ExamStep: React.FC<ExamStepProps> = ({
       onSubmit={submitForm}
     >
       <StepHeader
-        step={4}
+        step={onboardingStep.exam}
         count={maxOnboardingStep}
         onBack={onBack}
       />

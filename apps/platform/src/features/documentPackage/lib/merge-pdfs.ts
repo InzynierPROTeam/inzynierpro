@@ -25,6 +25,15 @@ const margin = 48
 const bottom = 64
 const lineHeight = 18
 const bodySize = 11
+const heading = { size: 22, leading: 30, gap: 18 }
+const paragraphGap = 12
+const contentsIndent = 48
+const contentsHeadingHeight = 48
+const pageNumber = { size: 8, footerHeight: 24, inset: 12 }
+const fullTurn = 360
+const quarterTurn = 90
+const halfTurn = 180
+const threeQuarterTurn = 270
 const contentWidth = PageSizes.A4[0] - margin * 2
 
 const wrapText = (text: string, font: PDFFont, size: number, width: number) => {
@@ -59,7 +68,7 @@ const wrapText = (text: string, font: PDFFont, size: number, width: number) => {
   return lines
 }
 
-const pageWriter = (pdf: PDFDocument, font: PDFFont, heading: string) => {
+const pageWriter = (pdf: PDFDocument, font: PDFFont, title: string) => {
   let page: PDFPage
   let y = 0
 
@@ -80,37 +89,40 @@ const pageWriter = (pdf: PDFDocument, font: PDFFont, heading: string) => {
   }
 
   nextPage()
-  write(heading, 22, 30)
-  y -= 18
+  write(title, heading.size, heading.leading)
+  y -= heading.gap
 
   return {
     paragraph: (text: string) => {
       write(text, bodySize, lineHeight)
-      y -= 12
+      y -= paragraphGap
     },
   }
 }
 
 const stampPage = (page: PDFPage, font: PDFFont, number: number, original: boolean) => {
   const text = String(number)
-  const size = 8
+  const { size, footerHeight, inset } = pageNumber
   const width = font.widthOfTextAtSize(text, size)
 
   if (!original) {
-    page.drawText(appName, { x: margin, y: 24, font, size })
-    page.drawText(text, { x: page.getWidth() - margin - width, y: 24, font, size })
+    page.drawText(appName, { x: margin, y: footerHeight, font, size })
+    page.drawText(text, { x: page.getWidth() - margin - width, y: footerHeight, font, size })
 
     return
   }
 
   const crop = page.getCropBox()
-  const rotation = ((page.getRotation().angle % 360) + 360) % 360
+  const rotation = ((page.getRotation().angle % fullTurn) + fullTurn) % fullTurn
 
   const position = Match.value(rotation).pipe(
-    Match.when(90, () => ({ x: crop.x + crop.width - 12, y: crop.y + crop.height - width - 12 })),
-    Match.when(180, () => ({ x: crop.x + width + 12, y: crop.y + crop.height - 12 })),
-    Match.when(270, () => ({ x: crop.x + 12, y: crop.y + width + 12 })),
-    Match.orElse(() => ({ x: crop.x + crop.width - width - 12, y: crop.y + 12 })),
+    Match.when(quarterTurn, () => ({
+      x: crop.x + crop.width - inset,
+      y: crop.y + crop.height - width - inset,
+    })),
+    Match.when(halfTurn, () => ({ x: crop.x + width + inset, y: crop.y + crop.height - inset })),
+    Match.when(threeQuarterTurn, () => ({ x: crop.x + inset, y: crop.y + width + inset })),
+    Match.orElse(() => ({ x: crop.x + crop.width - width - inset, y: crop.y + inset })),
   )
 
   page.drawText(text, { ...position, rotate: degrees(rotation), font, size })
@@ -142,17 +154,22 @@ const writeContents = (
       `${index + 1}. ${joinWithDivider([document.title, document.editionLabel], ' - ')}`,
       font,
       bodySize,
-      contentWidth - 48,
+      contentWidth - contentsIndent,
     ).map((text, line) => ({ text, index, first: line === 0 })),
   )
 
   const tocPages: Array<PDFPage> = []
-  const tocTop = PageSizes.A4[1] - margin - 48
+  const tocTop = PageSizes.A4[1] - margin - contentsHeadingHeight
   const linesPerPage = Math.floor((tocTop - bottom) / lineHeight) + 1
 
   for (let index = 0; index < Math.max(1, Math.ceil(tocLines.length / linesPerPage)); index++) {
     const page = merged.addPage(PageSizes.A4)
-    page.drawText('Spis treści', { x: margin, y: page.getHeight() - margin, font, size: 22 })
+    page.drawText('Spis treści', {
+      x: margin,
+      y: page.getHeight() - margin,
+      font,
+      size: heading.size,
+    })
     tocPages.push(page)
   }
 

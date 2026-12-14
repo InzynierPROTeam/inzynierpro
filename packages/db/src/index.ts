@@ -2,6 +2,9 @@ import { PgClient } from '@effect/sql-pg'
 import { Duration, Effect, Layer, Redacted, String } from 'effect'
 import { env } from '~db/lib/env.js'
 
+const maxConnections = 20
+const connectionTimeout = Duration.seconds(10)
+
 export type DatabaseConfig = {
   readonly url: Redacted.Redacted
 }
@@ -9,9 +12,9 @@ export type DatabaseConfig = {
 export const databaseLayer = (config: DatabaseConfig) =>
   PgClient.layer({
     url: config.url,
-    maxConnections: 20,
-    connectTimeout: Duration.seconds(10),
-    acquireTimeout: Duration.seconds(10),
+    maxConnections,
+    connectTimeout: connectionTimeout,
+    acquireTimeout: connectionTimeout,
     transformQueryNames: String.camelToSnake,
     transformResultNames: String.snakeToCamel,
   })

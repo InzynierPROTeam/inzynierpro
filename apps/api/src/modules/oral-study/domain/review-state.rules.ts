@@ -1,4 +1,8 @@
-import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
+import {
+  type OralSelfAssessment,
+  hardSelfAssessment,
+  mediumSelfAssessment,
+} from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Option } from 'effect'
 import {
   againRating,
@@ -16,7 +20,7 @@ export const oralReviewRating = (answer: {
     return Option.none()
   }
 
-  if (answer.selfAssessment === 'hard') {
+  if (answer.selfAssessment === hardSelfAssessment) {
     return Option.some(againRating)
   }
 
@@ -24,5 +28,5 @@ export const oralReviewRating = (answer: {
     return Option.none()
   }
 
-  return Option.some(answer.selfAssessment === 'medium' ? hardRating : goodRating)
+  return Option.some(answer.selfAssessment === mediumSelfAssessment ? hardRating : goodRating)
 }

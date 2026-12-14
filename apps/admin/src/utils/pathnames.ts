@@ -5,6 +5,8 @@ type LocalizedPathname = {
   en: string
 }
 
+export const rootPath = '/'
+
 export const translatedPathnames = {
   '/': { pl: '/', en: '/en' },
   '/sign-in': { pl: '/logowanie', en: '/en/sign-in' },

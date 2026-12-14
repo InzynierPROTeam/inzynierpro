@@ -5,7 +5,7 @@ import type { SpecializationId } from '@inzpro/domain/modules/qualification-path
 import { BackLink } from '~platform/components/BackLink'
 import { Steps } from '~platform/components/Steps'
 
-import { maxOnboardingStep } from '../config'
+import { maxOnboardingStep, onboardingStep } from '../config'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
 import { AppSessionStep } from './AppSessionStep'
@@ -31,7 +31,7 @@ export const OnboardingSection = () => {
         zakres: undefined,
         egzamin: undefined,
         sesja: undefined,
-        krok: 2,
+        krok: onboardingStep.kind,
       }),
     })
 
@@ -42,7 +42,7 @@ export const OnboardingSection = () => {
         zakres: undefined,
         egzamin: undefined,
         sesja: undefined,
-        krok: 3,
+        krok: onboardingStep.scope,
       }),
     })
 
@@ -52,7 +52,7 @@ export const OnboardingSection = () => {
         zakres: id,
         egzamin: undefined,
         sesja: undefined,
-        krok: 4,
+        krok: onboardingStep.exam,
       }),
     })
 
@@ -61,7 +61,7 @@ export const OnboardingSection = () => {
       search: updateOnboardingSearch(draft, {
         egzamin: scope,
         sesja: undefined,
-        krok: 5,
+        krok: onboardingStep.session,
       }),
     })
 
@@ -75,38 +75,40 @@ export const OnboardingSection = () => {
           current={step}
           onSelect={goToStep}
         />
-        {step === 1 && (
+        {step === onboardingStep.specialization && (
           <SpecializationStep
             initialValue={draft.specjalnosc}
             onNext={chooseSpecialization}
           />
         )}
-        {step === 2 && draft.specjalnosc !== undefined && (
+        {step === onboardingStep.kind && draft.specjalnosc !== undefined && (
           <KindStep
             initialValue={draft.rodzaj}
             specializationId={draft.specjalnosc}
             onNext={chooseKind}
-            onBack={() => goToStep(1)}
+            onBack={() => goToStep(onboardingStep.specialization)}
           />
         )}
-        {step === 3 && draft.specjalnosc !== undefined && draft.rodzaj !== undefined && (
-          <ScopeStep
-            initialValue={draft.zakres}
-            specializationId={draft.specjalnosc}
-            qualificationKindId={draft.rodzaj}
-            onNext={chooseScope}
-            onBack={() => goToStep(2)}
-          />
-        )}
-        {step === 4 && draft.specjalnosc !== undefined && (
+        {step === onboardingStep.scope &&
+          draft.specjalnosc !== undefined &&
+          draft.rodzaj !== undefined && (
+            <ScopeStep
+              initialValue={draft.zakres}
+              specializationId={draft.specjalnosc}
+              qualificationKindId={draft.rodzaj}
+              onNext={chooseScope}
+              onBack={() => goToStep(onboardingStep.kind)}
+            />
+          )}
+        {step === onboardingStep.exam && draft.specjalnosc !== undefined && (
           <ExamStep
             initialValue={draft.egzamin}
             specializationId={draft.specjalnosc}
             onNext={chooseExam}
-            onBack={() => goToStep(3)}
+            onBack={() => goToStep(onboardingStep.scope)}
           />
         )}
-        {step === 5 && <AppSessionStep />}
+        {step === onboardingStep.session && <AppSessionStep />}
       </OnboardingWizard>
     </section>
   )

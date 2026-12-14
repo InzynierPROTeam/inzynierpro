@@ -2,6 +2,8 @@ import { Clock, Context, Data, Duration, Effect, Layer, Schema } from 'effect'
 
 import { Redis } from './index.js'
 
+const millisPerSecond = 1000
+
 const TOKEN_BUCKET_SCRIPT = `
 local key = KEYS[1]
 local refillKey = key .. ':refill'
@@ -109,15 +111,19 @@ export const layer: Layer.Layer<RateLimiter, never, Redis> = Layer.effect(
         if (remaining < 0) {
           return yield* new RateLimitExceeded({
             limit: options.limit,
-            retryAfterSeconds: Math.max(1, Math.ceil((-remaining * refillMs) / 1000)),
-            resetAtUnixSeconds: Math.ceil((now + (options.limit - available) * refillMs) / 1000),
+            retryAfterSeconds: Math.max(1, Math.ceil((-remaining * refillMs) / millisPerSecond)),
+            resetAtUnixSeconds: Math.ceil(
+              (now + (options.limit - available) * refillMs) / millisPerSecond,
+            ),
           })
         }
 
         return {
           limit: options.limit,
           remaining,
-          resetAtUnixSeconds: Math.ceil((now + (options.limit - remaining) * refillMs) / 1000),
+          resetAtUnixSeconds: Math.ceil(
+            (now + (options.limit - remaining) * refillMs) / millisPerSecond,
+          ),
         }
       }),
     })

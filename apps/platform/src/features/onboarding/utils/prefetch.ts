@@ -9,7 +9,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { constVoid } from 'effect/Function'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { onboardingOptionsLimit, onboardingSessionsLimit } from '../config'
+import { onboardingOptionsLimit, onboardingSessionsLimit, onboardingStep } from '../config'
 import type { OnboardingSearch } from '../validation'
 
 export type OnboardingStepDeps = Pick<OnboardingSearch, 'specjalnosc' | 'rodzaj' | 'egzamin'> & {
@@ -28,13 +28,13 @@ export const onboardingStepDeps = ({
 })
 
 const prefetchStepChoices = (queryClient: QueryClient, deps: OnboardingStepDeps) => {
-  if (deps.krok === 1) {
+  if (deps.krok === onboardingStep.specialization) {
     return queryClient.query(
       specializationsQueryOptions(apiHttpClient, { query: { limit: onboardingOptionsLimit } }),
     )
   }
 
-  if (deps.krok === 2 && deps.specjalnosc !== undefined) {
+  if (deps.krok === onboardingStep.kind && deps.specjalnosc !== undefined) {
     return queryClient.query(
       qualificationKindsQueryOptions(apiHttpClient, {
         query: { specializationId: deps.specjalnosc, limit: onboardingOptionsLimit },
@@ -42,7 +42,11 @@ const prefetchStepChoices = (queryClient: QueryClient, deps: OnboardingStepDeps)
     )
   }
 
-  if (deps.krok === 3 && deps.specjalnosc !== undefined && deps.rodzaj !== undefined) {
+  if (
+    deps.krok === onboardingStep.scope &&
+    deps.specjalnosc !== undefined &&
+    deps.rodzaj !== undefined
+  ) {
     return queryClient.query(
       qualificationScopesQueryOptions(apiHttpClient, {
         query: {
@@ -54,7 +58,11 @@ const prefetchStepChoices = (queryClient: QueryClient, deps: OnboardingStepDeps)
     )
   }
 
-  if (deps.krok === 5 && deps.specjalnosc !== undefined && deps.egzamin !== undefined) {
+  if (
+    deps.krok === onboardingStep.session &&
+    deps.specjalnosc !== undefined &&
+    deps.egzamin !== undefined
+  ) {
     return queryClient.query(
       examSessionsQueryOptions(apiHttpClient, {
         query: {
@@ -79,7 +87,7 @@ export const prefetchPublicOnboardingStep = (
 ) => {
   prefetchOnboardingStep(queryClient, deps)
 
-  if (deps.krok === 5) {
+  if (deps.krok === onboardingStep.session) {
     void queryClient.query(currentSessionQueryOptions(apiHttpClient)).catch(constVoid)
   }
 }

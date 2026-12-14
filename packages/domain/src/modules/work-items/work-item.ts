@@ -6,6 +6,10 @@ import {
   appReportSubmission,
 } from '~domain/modules/submissions/submission.js'
 
+export const workSearchMaxLength = 150
+export const workTextMaxLength = 4000
+export const workStatusActive = 'active'
+
 export const WorkItemId = Uuid.pipe(Schema.brand('WorkItemId'))
 
 export type WorkItemId = typeof WorkItemId.Type

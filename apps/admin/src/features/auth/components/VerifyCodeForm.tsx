@@ -1,4 +1,5 @@
 import { getAuthErrorMessage } from '@inzpro/auth-client/error'
+import { signInCodeLength } from '@inzpro/domain/modules/identity/sign-in-code'
 import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@inzpro/ui/components/field'
@@ -16,8 +17,6 @@ import { safeRedirectPath } from '~admin/utils/url'
 
 import { signInWithCode } from '../actions'
 import { verifyCodeRouteApi } from '../utils'
-
-const codeLength = 6
 
 export const VerifyCodeForm = () => {
   const { email, redirect } = verifyCodeRouteApi.useSearch()
@@ -84,7 +83,7 @@ export const VerifyCodeForm = () => {
                 <InputOTP
                   id={field.name}
                   name={field.name}
-                  maxLength={codeLength}
+                  maxLength={signInCodeLength}
                   value={field.state.value}
                   onChange={changeCode}
                   pattern={REGEXP_ONLY_DIGITS}
@@ -95,7 +94,7 @@ export const VerifyCodeForm = () => {
                   disabled={mutation.isPending}
                 >
                   <InputOTPGroup>
-                    {Array.makeBy(codeLength, index => (
+                    {Array.makeBy(signInCodeLength, index => (
                       <InputOTPSlot
                         key={index}
                         index={index}

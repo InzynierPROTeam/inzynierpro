@@ -3,7 +3,10 @@ import type { TeamMember } from '@inzpro/api-contracts/modules/staff/responses'
 import { EditAccessDialog } from './EditAccessDialog'
 import { RemoveMemberDialog } from './RemoveMemberDialog'
 
-export type MemberDialog = 'editAccess' | 'remove'
+export const editAccessDialog = 'editAccess'
+export const removeDialog = 'remove'
+
+export type MemberDialog = typeof editAccessDialog | typeof removeDialog
 
 type MemberDialogsProps = {
   member: TeamMember
@@ -15,12 +18,12 @@ export const MemberDialogs: React.FC<MemberDialogsProps> = ({ member, dialog, on
   <>
     <EditAccessDialog
       member={member}
-      open={dialog === 'editAccess'}
+      open={dialog === editAccessDialog}
       onClose={onClose}
     />
     <RemoveMemberDialog
       member={member}
-      open={dialog === 'remove'}
+      open={dialog === removeDialog}
       onClose={onClose}
     />
   </>

@@ -4,7 +4,12 @@ import { Effect, Layer } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~api/lib/cursor-pagination.js'
 import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
+import {
+  accountReadLimit,
+  accountWriteLimit,
+  limitByUser,
+  type RateLimitPolicy,
+} from '~api/lib/rate-limit.js'
 import { failTransaction, TransactionLive } from '~api/lib/transaction.js'
 import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
 import { ExamCalendarReaderLive } from '~api/modules/exam-calendar/infrastructure/exam-calendar.reader.postgres.js'
@@ -49,15 +54,31 @@ import {
   toRecalledQuestionSetSubmissionDto,
 } from './mappers.js'
 
+const questionReportLimit: RateLimitPolicy = {
+  name: 'question-report',
+  limit: 30,
+  window: '1 day',
+  whenStoreUnavailable: 'reject',
+}
+
+const recalledQuestionSetLimit: RateLimitPolicy = {
+  name: 'recalled-question-set',
+  limit: 5,
+  window: '1 day',
+  whenStoreUnavailable: 'reject',
+}
+
+const appReportLimit: RateLimitPolicy = {
+  name: 'app-report',
+  limit: 10,
+  window: '1 day',
+  whenStoreUnavailable: 'reject',
+}
+
 export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers =>
   handlers
     .handle('ReportQuestion', ({ params, payload }) =>
-      limitByUser({
-        name: 'question-report',
-        limit: 30,
-        window: '1 day',
-        whenStoreUnavailable: 'reject',
-      }).pipe(
+      limitByUser(questionReportLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
             reportQuestion(user.id, params.qualificationPathId, fromReportQuestionPayload(payload)),
@@ -77,12 +98,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
       ),
     )
     .handle('SubmitRecalledQuestionSet', ({ params, payload }) =>
-      limitByUser({
-        name: 'recalled-question-set',
-        limit: 5,
-        window: '1 day',
-        whenStoreUnavailable: 'reject',
-      }).pipe(
+      limitByUser(recalledQuestionSetLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
             submitRecalledQuestionSet(
@@ -105,12 +121,7 @@ export const SubmissionsLive = HttpApiBuilder.group(Api, 'Submissions', handlers
       ),
     )
     .handle('SubmitAppReport', ({ payload }) =>
-      limitByUser({
-        name: 'app-report',
-        limit: 10,
-        window: '1 day',
-        whenStoreUnavailable: 'reject',
-      }).pipe(
+      limitByUser(appReportLimit).pipe(
         Effect.andThen(Effect.flatMap(CurrentUser, user => submitAppReport(user.id, payload))),
         Effect.map(toAppReportSubmissionDto),
         Effect.catchTags({

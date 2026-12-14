@@ -4,6 +4,9 @@ import { AnimatePresence, motion, type Transition, useReducedMotion } from 'moti
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
+const escapeKey = 'Escape'
+const tabKey = 'Tab'
+
 const expandTransition = {
   type: 'tween',
   duration: 0.25,
@@ -45,12 +48,12 @@ export const MorphExpandCard = ({
   const close = () => onOpenChange(false)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
+    if (event.key === escapeKey) {
       event.preventDefault()
       close()
     }
 
-    if (event.key === 'Tab') {
+    if (event.key === tabKey) {
       event.preventDefault()
       closeButton.current?.focus({ preventScroll: true })
     }

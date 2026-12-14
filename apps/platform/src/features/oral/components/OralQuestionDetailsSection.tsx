@@ -40,6 +40,8 @@ import { useSaveOralQuestionDetailsNote } from '../hooks/useSaveOralQuestionDeta
 import { useToggleOralQuestionDetailsFavorite } from '../hooks/useToggleOralQuestionDetailsFavorite'
 import { oralQuestionDetailsRouteApi } from '../utils'
 
+const skeletonLines = 4
+
 export const OralQuestionDetailsSection = () => (
   <section className="app-layout-section @container gap-8">
     <BackLink fallback={{ to: '/ustny' }} />
@@ -196,7 +198,7 @@ const OralQuestionDetailsSkeleton = () => (
       </CardHeader>
       <CardContent>
         <TextSkeleton
-          lines={4}
+          lines={skeletonLines}
           className="max-w-xl"
         />
       </CardContent>

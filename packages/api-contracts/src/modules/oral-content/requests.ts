@@ -3,6 +3,7 @@ import {
   OralQuestionId,
   OralRegionalLinkId,
   OralRevisionId,
+  moveDirections,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
@@ -76,7 +77,7 @@ export const SaveOralDraftPayload = Schema.Struct({
 
 export const ReorderOralQuestionPayload = Schema.Struct({
   neighborId: OralQuestionId,
-  direction: Schema.Literals(['before', 'after']),
+  direction: Schema.Literals(moveDirections),
 })
 
 export const AddOralRegionalLinkPayload = Schema.Struct({

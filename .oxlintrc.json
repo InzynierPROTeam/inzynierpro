@@ -89,6 +89,9 @@
     "conventions/justified-test-ids": "error",
     "conventions/button-size-prop": "error",
     "conventions/joined-labels": "error",
+    "conventions/form-schema-location": "error",
+    "conventions/no-magic-numbers": "error",
+    "conventions/no-magic-strings": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",
     "anti-slop-effect/no-manual-tag-comparison": "error",
@@ -289,6 +292,22 @@
     {
       "files": ["packages/tools/**/*.ts"],
       "rules": { "no-restricted-imports": "off" }
+    },
+    {
+      "files": [
+        "**/*.test.{ts,tsx}",
+        "**/*.spec.ts",
+        "**/test/**",
+        "**/testing/**",
+        "apps/e2e/**",
+        "apps/api/src/migrations/**",
+        "apps/api/src/seed/**"
+      ],
+      "rules": { "conventions/no-magic-numbers": "off", "conventions/no-magic-strings": "off" }
+    },
+    {
+      "files": ["packages/tools/**/*.ts"],
+      "rules": { "conventions/no-magic-strings": "off" }
     },
     {
       "files": ["apps/*/src/routeTree.gen.ts"],

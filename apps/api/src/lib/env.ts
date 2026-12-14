@@ -1,7 +1,10 @@
 import { config } from 'dotenv'
 import { Config, type Effect, Schema } from 'effect'
 
-config({ path: process.env.NODE_ENV === 'test' ? '.env.test' : '.env', quiet: true })
+const testEnvironment = 'test'
+const defaultPort = 4000
+
+config({ path: process.env.NODE_ENV === testEnvironment ? '.env.test' : '.env', quiet: true })
 
 const processVariables = {
   NODE_ENV: Config.Literals(['development', 'test', 'production'], 'NODE_ENV'),
@@ -23,7 +26,7 @@ export type ProcessEnv = Effect.Success<typeof processEnv>
 
 export const env = Config.all({
   ...processVariables,
-  PORT: Config.Port('PORT').pipe(Config.withDefault(4000)),
+  PORT: Config.Port('PORT').pipe(Config.withDefault(defaultPort)),
   RELEASE_SHA: Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development')),
   TRUSTED_ORIGINS: Config.Array(
     Schema.Trim.pipe(Schema.decodeTo(Schema.NonEmptyString)),

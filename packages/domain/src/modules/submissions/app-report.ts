@@ -24,8 +24,10 @@ export const AppReportText = Schema.String.check(
 
 export type AppReportText = typeof AppReportText.Type
 
+const maxAppReportPageUrlLength = 2048
+
 export const AppReportPageUrl = Schema.String.check(
-  Schema.isMaxLength(2048),
+  Schema.isMaxLength(maxAppReportPageUrlLength),
   Schema.isPattern(/^https?:\/\/\S+$/),
   Schema.makeFilter(value => URL.canParse(value)),
 ).pipe(Schema.brand('AppReportPageUrl'))

@@ -1,5 +1,4 @@
 import type { OralStructureChange } from '@inzpro/api-contracts/modules/oral-content/responses'
-import { Match } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
 export const sourceKindNames = {
@@ -7,19 +6,14 @@ export const sourceKindNames = {
   official: m['oralContent.official'],
 }
 
+const structureChangeNames = {
+  path_added: ({ label }) => m['oralContent.pathAdded']({ name: label ?? '' }),
+  path_removed: ({ label }) => m['oralContent.pathRemoved']({ name: label ?? '' }),
+  chamber_added: ({ label }) => m['oralContent.chamberAdded']({ name: label ?? '' }),
+  chamber_removed: ({ label }) => m['oralContent.chamberRemoved']({ name: label ?? '' }),
+  reordered: ({ previousPosition, position }) =>
+    m['oralContent.reordered']({ before: previousPosition ?? 0, after: position ?? 0 }),
+} satisfies Record<OralStructureChange['kind'], (change: OralStructureChange) => string>
+
 export const structureChangeName = (change: OralStructureChange) =>
-  Match.value(change.kind).pipe(
-    Match.when('path_added', () => m['oralContent.pathAdded']({ name: change.label ?? '' })),
-    Match.when('path_removed', () => m['oralContent.pathRemoved']({ name: change.label ?? '' })),
-    Match.when('chamber_added', () => m['oralContent.chamberAdded']({ name: change.label ?? '' })),
-    Match.when('chamber_removed', () =>
-      m['oralContent.chamberRemoved']({ name: change.label ?? '' }),
-    ),
-    Match.when('reordered', () =>
-      m['oralContent.reordered']({
-        before: change.previousPosition ?? 0,
-        after: change.position ?? 0,
-      }),
-    ),
-    Match.exhaustive,
-  )
+  structureChangeNames[change.kind](change)

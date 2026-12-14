@@ -1,6 +1,12 @@
 import { Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
 
+export const moveBefore = 'before'
+export const moveAfter = 'after'
+export const moveDirections = [moveBefore, moveAfter] as const
+
+export type MoveDirection = (typeof moveDirections)[number]
+
 export const OralQuestionId = Uuid.pipe(Schema.brand('OralQuestionId'))
 
 export type OralQuestionId = typeof OralQuestionId.Type

@@ -6,6 +6,10 @@ import { signInCodeSubject } from '@inzpro/email/templates/sign-in-code'
 import type { EmailAdapter } from '@opencoredev/email-sdk'
 import { Option, Schema } from 'effect'
 
+const privateDirectoryMode = 0o700
+const privateFileMode = 0o600
+const missingFileCode = 'ENOENT'
+
 export const developmentOutbox = fileURLToPath(
   new URL('../../.outbox/emails.jsonl', import.meta.url),
 )
@@ -19,8 +23,8 @@ export const outboxAdapter = (path: string): EmailAdapter => ({
     personalized: 'unsupported',
   },
   async send({ to, subject, text }) {
-    await mkdir(dirname(path), { recursive: true, mode: 0o700 })
-    await appendFile(path, `${JSON.stringify({ to, subject, text })}\n`, { mode: 0o600 })
+    await mkdir(dirname(path), { recursive: true, mode: privateDirectoryMode })
+    await appendFile(path, `${JSON.stringify({ to, subject, text })}\n`, { mode: privateFileMode })
 
     return { adapter: 'outbox' }
   },
@@ -38,7 +42,7 @@ const decodeSignInEmail = Schema.decodeUnknownOption(
 
 export const latestSignInCode = async (path: string) => {
   const contents = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') {
+    if (error.code === missingFileCode) {
       return ''
     }
 

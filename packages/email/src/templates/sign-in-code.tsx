@@ -57,6 +57,8 @@ export const SignInCode = ({ code, expiresInMinutes }: SignInCodeProps) => (
   </Layout>
 )
 
-SignInCode.PreviewProps = { code: '482193', expiresInMinutes: 5 } satisfies SignInCodeProps
+const previewProps = { code: '482193', expiresInMinutes: 5 } satisfies SignInCodeProps
+
+SignInCode.PreviewProps = previewProps
 
 export default SignInCode

@@ -1,4 +1,3 @@
-import { PageLimit } from '@inzpro/domain/common/pagination'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import {
   mockExamAttemptQueryOptions,
@@ -9,6 +8,7 @@ import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { seo } from '~platform/config/app'
 import { AttemptSummaryPage } from '~platform/features/mockExam/AttemptSummaryPage'
+import { attemptReviewLimit } from '~platform/features/mockExam/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 export const Route = createFileRoute(
@@ -27,7 +27,7 @@ export const Route = createFileRoute(
       queryClient.infiniteQuery(
         attemptReviewInfiniteQueryOptions(apiHttpClient, session.user.id, {
           params: requestParams,
-          query: { limit: PageLimit.make(5) },
+          query: { limit: attemptReviewLimit },
         }),
       ),
     ]).catch(constVoid)

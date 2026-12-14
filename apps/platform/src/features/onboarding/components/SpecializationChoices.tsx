@@ -7,8 +7,10 @@ import { getSpecialtyIcon } from '../utils/icons'
 import { ChoiceGridSkeleton, EmptyChoices } from './ChoiceGrid'
 import { SelectItem } from './SelectItem'
 
+const skeletonCount = 11
+
 export const SpecializationChoices = () => (
-  <SuspenseQueryWrapper fallback={<ChoiceGridSkeleton count={11} />}>
+  <SuspenseQueryWrapper fallback={<ChoiceGridSkeleton count={skeletonCount} />}>
     <SuspenseQuery
       options={specializationsQueryOptions(apiHttpClient, {
         query: { limit: onboardingOptionsLimit },

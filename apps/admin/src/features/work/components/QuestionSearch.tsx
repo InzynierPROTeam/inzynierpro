@@ -1,4 +1,5 @@
 import type { CatalogueQuestion } from '@inzpro/api-contracts/modules/work-items/responses'
+import { workSearchMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import { ComboboxContent, ComboboxChips, ComboboxChipsInput } from '@inzpro/ui/components/combobox'
 import { SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { m } from '~admin/paraglide/messages.js'
@@ -27,7 +28,7 @@ export const QuestionSearch: React.FC<QuestionSearchProps> = ({ query, waiting, 
         <ComboboxChipsInput
           id={id}
           aria-label={id ? undefined : m['work.search']()}
-          maxLength={150}
+          maxLength={workSearchMaxLength}
           placeholder={m['work.search']()}
         />
       </ComboboxChips>

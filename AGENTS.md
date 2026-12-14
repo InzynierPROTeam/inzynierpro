@@ -14,9 +14,9 @@ Before adding or reshaping a reusable React component, follow [vercel-compositio
 
 ### Review workflow
 
-Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. While iterating, check only the touched workspace (`pnpm exec turbo type-check --filter=<package>`, `pnpm exec turbo test --filter=<package> -- <path>`; turbo rebuilds the packages it depends on first); `pnpm check` is the final gate before handing back completed code changes.
+Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. While iterating, check only the touched workspace (`pnpm exec turbo type-check --filter=<package>`, `pnpm exec turbo test --filter=<package> -- <path>`; turbo rebuilds the packages it depends on first); `pnpm check` is the final gate before handing back completed code changes. API and E2E tests need the test services, so prefix their focused command with `scripts/with-test-services.sh`. After adding or moving files between features or packages, also run the `@inzpro/tools` tests, which check file layout.
 
-After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back.
+After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back. A full page snapshot is costly: check facts (an element is there, nothing overflows) with a small `preview_evaluate` expression and take one screenshot per width.
 
 For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
 

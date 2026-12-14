@@ -1,6 +1,9 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type {
+  OralQuestionId,
+  MoveDirection,
+} from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
@@ -15,7 +18,7 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
     userId: UserId,
     questionId: OralQuestionId,
     neighborId: OralQuestionId,
-    direction: 'before' | 'after',
+    direction: MoveDirection,
   ) =>
     changeContent(
       userId,

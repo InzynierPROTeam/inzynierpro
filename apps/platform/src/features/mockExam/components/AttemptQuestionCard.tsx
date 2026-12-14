@@ -1,4 +1,5 @@
 import type { AttemptQuestion } from '@inzpro/api-contracts/modules/mock-exams/responses'
+import { pausedAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import {
   attemptQuestionQueryOptions,
   mockExamAttemptQueryOptions,
@@ -48,7 +49,7 @@ export const AttemptQuestionCard = () => {
           noDataFallback={<MissingAttemptQuestion />}
         >
           {attempt =>
-            attempt.status === 'paused' ? <AttemptPausedContent /> : <AttemptQuestionQuery />
+            attempt.status === pausedAttempt ? <AttemptPausedContent /> : <AttemptQuestionQuery />
           }
         </SuspenseQuery>
       </SuspenseQueryWrapper>

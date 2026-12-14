@@ -5,6 +5,15 @@ import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 import { Skeleton } from './skeleton.js'
 
+const answerOptionTones = {
+  neutral: 'neutral',
+  saved: 'saved',
+  primary: 'primary',
+  correct: 'correct',
+  missed: 'missed',
+  incorrect: 'incorrect',
+} as const
+
 const answerOptionVariants = tv({
   base: 'group/answer-option bg-card text-card-foreground focus-visible:ring-ring flex w-full items-center gap-4 rounded-xl border-2 p-4 pr-6 text-left text-sm leading-relaxed transition-all outline-none focus-visible:ring-2 data-disabled:cursor-not-allowed',
   variants: {
@@ -112,6 +121,7 @@ export {
   AnswerOptionIndicator,
   AnswerOptionText,
   AnswerOptionSkeleton,
+  answerOptionTones,
   answerOptionVariants,
   type AnswerOptionTone,
 }

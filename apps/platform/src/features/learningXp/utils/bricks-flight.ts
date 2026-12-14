@@ -33,6 +33,12 @@ const fanWidth = 56
 const launchLift = 96
 const climbShare = 0.3
 const keyframeCount = 24
+const spinDegrees = 24
+const scaleRampShare = 0.2
+const launchScale = 0.6
+const landingScale = 0.5
+const fadeInShare = 0.12
+const fadeOutShare = 0.1
 
 const lerp = (from: number, to: number, progress: number) => from * (1 - progress) + to * progress
 
@@ -47,23 +53,23 @@ const quadraticPoint = (
 })
 
 const brickScaleAt = (progress: number) => {
-  if (progress < 0.2) {
-    return lerp(0.6, 1, progress / 0.2)
+  if (progress < scaleRampShare) {
+    return lerp(launchScale, 1, progress / scaleRampShare)
   }
 
   const remaining = 1 - progress
 
-  return remaining < 0.2 ? lerp(0.5, 1, remaining / 0.2) : 1
+  return remaining < scaleRampShare ? lerp(landingScale, 1, remaining / scaleRampShare) : 1
 }
 
 const brickOpacityAt = (progress: number) => {
-  if (progress < 0.12) {
-    return progress / 0.12
+  if (progress < fadeInShare) {
+    return progress / fadeInShare
   }
 
   const remaining = 1 - progress
 
-  return remaining < 0.1 ? remaining / 0.1 : 1
+  return remaining < fadeOutShare ? remaining / fadeOutShare : 1
 }
 
 export const brickFlightKeyframes = (
@@ -84,7 +90,7 @@ export const brickFlightKeyframes = (
 
     return {
       opacity: brickOpacityAt(progress),
-      transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${lerp(fan * 24, 0, progress)}deg) scale(${brickScaleAt(progress)})`,
+      transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${lerp(fan * spinDegrees, 0, progress)}deg) scale(${brickScaleAt(progress)})`,
     }
   })
 }

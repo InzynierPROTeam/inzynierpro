@@ -1,5 +1,11 @@
 import { Config, ConfigProvider, Data, Effect } from 'effect'
 
+export const stagingStage = 'staging'
+export const productionStage = 'prod'
+
+const httpsProtocol = 'https:'
+const rootPath = '/'
+
 class InvalidDeploymentConfig extends Data.TaggedError('InvalidDeploymentConfig')<{
   message: string
 }> {}
@@ -23,11 +29,11 @@ export const readDeploymentConfig = (values: NodeJS.ProcessEnv) =>
 
     for (const url of [config.platform, config.admin, config.api, config.website]) {
       if (
-        url.protocol !== 'https:' ||
+        url.protocol !== httpsProtocol ||
         url.username ||
         url.password ||
         url.port ||
-        url.pathname !== '/' ||
+        url.pathname !== rootPath ||
         url.search ||
         url.hash
       ) {

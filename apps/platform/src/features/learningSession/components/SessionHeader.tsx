@@ -7,6 +7,8 @@ import type React from 'react'
 import { cn, cx } from 'tailwind-variants'
 import { LayoutHeaderPortal } from '~platform/components/LayoutHeaderPortal'
 
+const previousDirection = 'previous'
+
 export const SessionHeader: React.FC<React.ComponentProps<'header'>> = ({
   className,
   ...props
@@ -134,7 +136,7 @@ const SessionPinnedTraverseAnchor: React.FC<SessionPinnedTraverseAnchorProps> = 
     )}
     {...props}
   >
-    {direction === 'previous' ? (
+    {direction === previousDirection ? (
       <>
         <ChevronLeft className="size-5 shrink-0" />
         <span className="text-sm leading-none max-md:sr-only">Poprzednie</span>
@@ -163,7 +165,7 @@ const SessionTraverseAnchor: React.FC<SessionTraverseAnchorProps> = ({
     className={buttonVariants({ variant: 'ghost', size: 'icon-md', className })}
     {...props}
   >
-    {direction === 'previous' ? (
+    {direction === previousDirection ? (
       <>
         <ChevronLeft className="size-4 shrink-0" />
         <span className="sr-only">Poprzednie</span>

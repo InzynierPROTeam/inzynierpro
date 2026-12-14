@@ -83,7 +83,7 @@ export const toKnowledgeCheckContent = ({
     Match.when(trueFalseFormat, format => ({
       ...shared,
       format,
-      correctAnswer: trueFalseAnswer === 'true',
+      correctAnswer: trueFalseAnswer === String(true),
     })),
     Match.when(singleChoiceFormat, format => ({
       ...shared,

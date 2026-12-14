@@ -1,16 +1,23 @@
 import type { WorkHistoryEntry } from '@inzpro/api-contracts/modules/work-items/responses'
-import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  WorkItemId,
+  workEventAssessment,
+  workEventAssignment,
+  workEventMerged,
+  workEventMoved,
+  workEventNote,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
-import { label } from '../utils'
+import { label, shortId } from '../utils'
 import { ItemLink } from './ItemLink'
 
 type HistoryEntryProps = { event: WorkHistoryEntry }
 
 export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
-  const link = event.relatedId && (event.kind === 'merged' || event.kind === 'moved')
+  const link = event.relatedId && (event.kind === workEventMerged || event.kind === workEventMoved)
 
   return (
     <li className="flex min-w-0 flex-col gap-1 py-4 text-sm [overflow-wrap:anywhere]">
@@ -19,13 +26,13 @@ export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
       </p>
       <div>
         <strong>{label(event.kind)}</strong>{' '}
-        {event.value && (event.kind === 'note' ? event.value : label(event.value))}{' '}
-        {event.kind === 'assignment' && (event.assignee ?? m['work.unassigned']())}{' '}
-        {event.sourceId?.slice(-8)} {event.position || ''}{' '}
+        {event.value && (event.kind === workEventNote ? event.value : label(event.value))}{' '}
+        {event.kind === workEventAssignment && (event.assignee ?? m['work.unassigned']())}{' '}
+        {event.sourceId && shortId(event.sourceId)} {event.position || ''}{' '}
         {link && event.relatedId && (
-          <ItemLink id={WorkItemId.make(event.relatedId)}>{event.relatedId.slice(-8)}</ItemLink>
+          <ItemLink id={WorkItemId.make(event.relatedId)}>{shortId(event.relatedId)}</ItemLink>
         )}
-        {event.kind === 'assessment' && event.relatedId}
+        {event.kind === workEventAssessment && event.relatedId}
       </div>
     </li>
   )

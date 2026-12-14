@@ -1,22 +1,24 @@
-import { getCookie, setCookie, type CookieOptions } from '@inzpro/browser-utils/cookie'
-import { Duration } from 'effect'
+import {
+  getCookie,
+  setCookie,
+  type CookieOptions,
+  persistentCookieMaxAge,
+} from '@inzpro/browser-utils/cookie'
 
-export type ResolvedTheme = 'light' | 'dark'
+export const lightTheme = 'light'
+export const darkTheme = 'dark'
+export const followSystemTheme = 'system'
 
-export type Theme = ResolvedTheme | 'system'
+export type ResolvedTheme = typeof lightTheme | typeof darkTheme
+
+export type Theme = ResolvedTheme | typeof followSystemTheme
+
+const themes: ReadonlyArray<Theme> = [lightTheme, darkTheme, followSystemTheme]
 
 export const THEME_KEY = 'theme'
 
-export const readTheme = (value: string | null | undefined): Theme | null => {
-  switch (value) {
-    case 'light':
-    case 'dark':
-    case 'system':
-      return value
-    default:
-      return null
-  }
-}
+export const readTheme = (value: string | null | undefined): Theme | null =>
+  themes.find(theme => theme === value) ?? null
 
 export type ThemeCookies = {
   get: (name: string) => string | null | undefined
@@ -35,7 +37,7 @@ export const createThemeStore = (
     get: () => readTheme(cookies.get(storageKey)),
     set: (theme: Theme) => {
       cookies.set(storageKey, theme, {
-        maxAge: Duration.days(365),
+        maxAge: persistentCookieMaxAge,
       })
       window.dispatchEvent(new Event(eventName))
     },

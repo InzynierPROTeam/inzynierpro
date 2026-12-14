@@ -55,15 +55,6 @@ const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => (
   references: toDraftReferences(references),
 })
 
-const structureFailures = {
-  StaffPermissionMissing: () => staffPermissionRequired,
-  StaffReadError: failStaffRead,
-  StaffWriteError: failStaffWrite,
-  UnknownOralQuestion: () => oralQuestionNotFound,
-  LearningContentWriteError: failQuestionDraftWrite,
-  TransactionError: failTransaction,
-}
-
 export const OralDraftsLive = HttpApiBuilder.group(Api, 'OralDrafts', handlers =>
   handlers
     .handle('CreateOralQuestion', ({ payload }) =>
@@ -220,7 +211,12 @@ export const OralDraftsLive = HttpApiBuilder.group(Api, 'OralDrafts', handlers =
           reorderOralQuestion(user.id, params.questionId, payload.neighborId, payload.direction),
         ),
         Effect.catchTags({
-          ...structureFailures,
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          UnknownOralQuestion: () => oralQuestionNotFound,
+          LearningContentWriteError: failQuestionDraftWrite,
+          TransactionError: failTransaction,
           InvalidOralStructure: () => oralStructureInvalid,
         }),
       ),
@@ -237,7 +233,12 @@ export const OralDraftsLive = HttpApiBuilder.group(Api, 'OralDrafts', handlers =
           }),
         ),
         Effect.catchTags({
-          ...structureFailures,
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          UnknownOralQuestion: () => oralQuestionNotFound,
+          LearningContentWriteError: failQuestionDraftWrite,
+          TransactionError: failTransaction,
           InvalidOralStructure: () => oralStructureInvalid,
         }),
       ),
@@ -246,7 +247,14 @@ export const OralDraftsLive = HttpApiBuilder.group(Api, 'OralDrafts', handlers =
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => removeOralRegionalLink(user.id, params.questionId, params.linkId)),
-        Effect.catchTags(structureFailures),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          UnknownOralQuestion: () => oralQuestionNotFound,
+          LearningContentWriteError: failQuestionDraftWrite,
+          TransactionError: failTransaction,
+        }),
       ),
     ),
 )

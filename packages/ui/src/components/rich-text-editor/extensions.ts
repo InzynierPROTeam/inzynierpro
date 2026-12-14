@@ -1,4 +1,4 @@
-import { headingLevels } from '@inzpro/rich-content/rich-content'
+import { headingLevels, richContentNode } from '@inzpro/rich-content/rich-content'
 import { Extension } from '@tiptap/core'
 import Blockquote from '@tiptap/extension-blockquote'
 import Bold from '@tiptap/extension-bold'
@@ -39,7 +39,7 @@ const SupportedOrderedList = OrderedList.extend({
   addAttributes: () => ({
     start: {
       default: 1,
-      parseHTML: element => Number.parseInt(element.getAttribute('start') ?? '1', 10),
+      parseHTML: element => Number(element.getAttribute('start') ?? '1'),
     },
   }),
 })
@@ -67,7 +67,7 @@ const findRowWithoutCells = (doc: ProseMirrorNode) => {
   let found: number | undefined
 
   doc.descendants((node, position) => {
-    if (node.type.name === 'tableRow' && node.childCount === 0) {
+    if (node.type.name === richContentNode.tableRow && node.childCount === 0) {
       found ??= position
     }
   })

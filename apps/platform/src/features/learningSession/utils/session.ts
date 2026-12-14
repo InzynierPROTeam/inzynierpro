@@ -25,6 +25,12 @@ import {
 } from '@inzpro/domain/modules/submissions/question-report'
 import { getRouteApi } from '@tanstack/react-router'
 
+export const summaryStep = 'summary'
+export const endStep = 'end'
+export const nextStep = 'next'
+export const questionWithdrawn = 'question'
+export const remainingWithdrawn = 'remaining'
+
 export const sessionPreviewRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/start',
 )
@@ -40,18 +46,20 @@ export const sessionSummaryRouteApi = getRouteApi(
 export const sessionNextStep = (
   position: SessionQuestionPosition,
   session: Pick<StudySession, 'status' | 'progress'>,
-): 'summary' | 'end' | 'next' => {
+): typeof summaryStep | typeof endStep | typeof nextStep => {
   if (session.status === endedStudySession) {
-    return 'summary'
+    return summaryStep
   }
 
-  return position >= session.progress.total || !hasOpenQuestions(session.progress) ? 'end' : 'next'
+  return position >= session.progress.total || !hasOpenQuestions(session.progress)
+    ? endStep
+    : nextStep
 }
 
 export const sessionWithdrawalNotice = (
   question: Pick<SessionQuestion, 'position' | 'isWithdrawn' | 'answer'>,
   session: Pick<StudySession, 'status' | 'progress'> | null | undefined,
-): 'question' | 'remaining' | null => {
+): typeof questionWithdrawn | typeof remainingWithdrawn | null => {
   const isSkipped = question.isWithdrawn && question.answer === null
 
   if (
@@ -62,10 +70,10 @@ export const sessionWithdrawalNotice = (
     session.progress.skipped > 0 &&
     (isSkipped || question.position < session.progress.total)
   ) {
-    return 'remaining'
+    return remainingWithdrawn
   }
 
-  return isSkipped ? 'question' : null
+  return isSkipped ? questionWithdrawn : null
 }
 
 export const withdrawnQuestion = (question: SessionQuestion): SessionQuestion => ({

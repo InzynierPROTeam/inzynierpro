@@ -5,9 +5,11 @@ export const ReferenceDocumentId = Uuid.pipe(Schema.brand('ReferenceDocumentId')
 
 export type ReferenceDocumentId = typeof ReferenceDocumentId.Type
 
+const maxReferenceDocumentCodeLength = 80
+
 export const ReferenceDocumentCode = Schema.String.check(
   Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  Schema.isMaxLength(80),
+  Schema.isMaxLength(maxReferenceDocumentCodeLength),
 ).pipe(Schema.brand('ReferenceDocumentCode'))
 
 export type ReferenceDocumentCode = typeof ReferenceDocumentCode.Type

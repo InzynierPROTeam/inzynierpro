@@ -9,17 +9,18 @@ import type {
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
 import type { WordingCertainty } from '@inzpro/domain/modules/submissions/recalled-question-set'
-import type {
-  WorkItemCount,
-  RedactionField,
-  WorkItemId,
-  WorkEvent,
-  WorkSource,
-  Assessment,
-  WorkSort,
-  WorkStatus,
-  WorkPriority,
-  WorkKind,
+import {
+  type WorkItemCount,
+  type RedactionField,
+  type WorkItemId,
+  type WorkEvent,
+  type WorkSource,
+  type Assessment,
+  type WorkSort,
+  type WorkStatus,
+  type WorkPriority,
+  type WorkKind,
+  workStatusActive,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
 import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
@@ -92,7 +93,7 @@ export type WorkRedaction = {
 }
 
 export type QueueFilter = OffsetPageRequest<WorkSort> & {
-  status?: WorkStatus | 'active' | undefined
+  status?: WorkStatus | typeof workStatusActive | undefined
   kind?: WorkKind | undefined
   priority?: WorkPriority | undefined
   sourceId?: Uuid | undefined

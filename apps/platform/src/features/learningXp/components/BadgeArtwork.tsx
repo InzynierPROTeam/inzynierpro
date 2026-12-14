@@ -3,6 +3,8 @@ import { cn, cx } from 'tailwind-variants'
 
 import { badgeDesignOf } from '../config/badges'
 
+const iconStrokeWidth = 2.2
+
 const tones = {
   amber: 'from-amber-100 via-amber-300 to-amber-600 text-amber-950',
   orange: 'from-orange-100 via-orange-300 to-orange-600 text-orange-950',
@@ -33,7 +35,7 @@ export const BadgeArtwork = ({ code, className }: BadgeArtworkProps) => {
           'text-primary-foreground absolute',
           number === undefined ? 'size-[43%]' : 'top-[19%] size-[39%]',
         )}
-        strokeWidth={2.2}
+        strokeWidth={iconStrokeWidth}
       />
       {number !== undefined && (
         <span className="text-primary-foreground absolute inset-x-0 bottom-[20%] text-center text-[0.63em] leading-none font-black tracking-tight tabular-nums">
