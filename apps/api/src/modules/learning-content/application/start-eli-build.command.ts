@@ -1,6 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   eliBuildQueued,
+  listedEliAmendments,
   eliBuildSucceeded,
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
@@ -11,6 +12,7 @@ import { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activ
 import { Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 
+import type { EliAmendments } from '../domain/eli-build.model.js'
 import { EditorialChangeService } from './editorial-change.service.js'
 import { EliBuildProgressService } from './eli-build-progress.service.js'
 import { EliBuildQueue } from './eli-build.queue.js'
@@ -23,6 +25,7 @@ import { SourceRepository } from './source.repository.js'
 export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function* (
   userId: UserId,
   input: EliInput,
+  request: EliAmendments | undefined,
 ) {
   const sourceReader = yield* SourceReader
   const sourceRepository = yield* SourceRepository
@@ -41,7 +44,28 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
       Effect.gen(function* () {
         const identifier = Option.getOrThrow(readEliIdentifier(input))
         yield* sourceRepository.lockEliIdentifier(identifier)
-        const existing = yield* eliBuildReader.latest(identifier)
+
+        const amendments = Option.fromUndefinedOr(request).pipe(
+          Option.map((value): EliAmendments => {
+            if (value.mode !== listedEliAmendments) {
+              return value
+            }
+
+            const unique = new Map(
+              value.provisions.map(
+                provision => [`${provision.identifier}:${provision.article}`, provision] as const,
+              ),
+            )
+
+            const [first, ...rest] = [...unique].sort(([left], [right]) =>
+              left.localeCompare(right, 'en', { numeric: true }),
+            )
+
+            return { ...value, provisions: [first![1], ...rest.map(([, provision]) => provision)] }
+          }),
+        )
+
+        const existing = yield* eliBuildReader.latest(identifier, amendments)
 
         if (Option.isSome(existing)) {
           const progress = yield* eliBuildProgressService.read(existing.value)
@@ -50,7 +74,7 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
             return { id: progress.id }
           }
 
-          if (progress.status === eliBuildSucceeded) {
+          if (progress.status === eliBuildSucceeded && Option.isNone(amendments)) {
             const edition = yield* sourceReader.edition(progress.editionId)
 
             if (Option.isSome(edition)) {
@@ -58,6 +82,7 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
                 edition.value.documentId,
                 identifier,
                 progress.report.stateDate,
+                [],
               )
 
               if (Option.exists(match, candidate => candidate.id === progress.editionId)) {
@@ -67,7 +92,7 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
           }
         }
 
-        const { id } = yield* eliBuildRepository.create(identifier)
+        const { id } = yield* eliBuildRepository.create(identifier, amendments)
         yield* eliBuildQueue.offer({ id }, { id }).pipe(toLearningContentWriteError)
 
         return { id }

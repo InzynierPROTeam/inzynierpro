@@ -9,6 +9,11 @@ import type { DateTime, Option } from 'effect'
 
 import type { DocumentSection } from './reference-document.model.js'
 
+export type EliRelation = {
+  readonly id: EliIdentifier
+  readonly date: Option.Option<DateTime.Utc>
+}
+
 export type EliMetadata = {
   readonly identifier: EliIdentifier
   readonly documentIdentifier: EliIdentifier
@@ -19,6 +24,9 @@ export type EliMetadata = {
   readonly effectiveFrom: DateTime.Utc
   readonly stateDate: DateTime.Utc
   readonly hasHtml: boolean
+  readonly amendments: ReadonlyArray<EliRelation>
+  readonly amendedActs: ReadonlyArray<EliRelation>
+  readonly promulgatedAt: DateTime.Utc
 }
 
 export type EliPdfInspection = {

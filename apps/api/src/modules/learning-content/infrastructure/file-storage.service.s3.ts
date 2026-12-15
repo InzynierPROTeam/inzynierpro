@@ -7,6 +7,8 @@ import { FileStorage } from '~api/modules/learning-content/application/file-stor
 
 import { toFileStorageError } from '../application/errors.js'
 
+const hexadecimal = 16
+
 const missingObjectStatus = 404
 
 export type FileStorageS3Config = {
@@ -123,7 +125,19 @@ export const configured = (config: FileStorageS3Config) =>
       ),
       signedDownloadUrl: Effect.fn('FileStorage.signedDownloadUrl')((key, lifetime, fileName) => {
         const url = objectUrl(key)
-        url.searchParams.set('response-content-disposition', `attachment; filename="${fileName}"`)
+        const asciiName = fileName.replace(/[^\x20-\x7e]|["\\]/gu, '_')
+
+        const encodedName = encodeURIComponent(fileName).replace(
+          /[!'()*]/gu,
+          character => `%${character.charCodeAt(0).toString(hexadecimal).toUpperCase()}`,
+        )
+
+        url.searchParams.set(
+          'response-content-disposition',
+          asciiName === fileName
+            ? `attachment; filename="${asciiName}"`
+            : `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`,
+        )
 
         return signGet(url, lifetime)
       }),

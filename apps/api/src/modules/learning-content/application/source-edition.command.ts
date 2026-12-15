@@ -6,6 +6,7 @@ import {
   editorialConsolidationText,
   pdfOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import { amendmentUnresolved } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   createEditionOperation,
@@ -106,7 +107,14 @@ export const editEdition = Effect.fn('LearningContent.editEdition')(function* (
       userId,
       ({ id: resourceId }) => ({ operation: editEditionOperation, resourceId }),
       Effect.gen(function* () {
-        yield* requireDraftEdition(id)
+        const current = yield* requireDraftEdition(id)
+
+        if (
+          Option.getOrNull(input.pdfAssetId) !== Option.getOrNull(current.pdfAssetId) &&
+          (yield* (yield* SourceReader).hasOfficialFiles(id))
+        ) {
+          return yield* new SourceConflict()
+        }
 
         yield* checkFile(input)
         yield* (yield* SourceRepository).editEdition({ ...input, id })
@@ -139,6 +147,11 @@ export const publishEdition = Effect.fn('LearningContent.publishEdition')(functi
         }
 
         yield* checkFile(edition)
+
+        if (yield* (yield* SourceReader).hasBuildWarning(id, amendmentUnresolved)) {
+          return yield* new SourceConflict()
+        }
+
         yield* checkStructure(id, edition.availability)
         yield* (yield* LearningContentRepository).publishEdition(id)
 

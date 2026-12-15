@@ -25,6 +25,7 @@ import {
   ContentUpload,
   DocumentPackageCandidatesResponse,
   DocumentPdfResponse,
+  DocumentPdfDownloadResponse,
   DocumentQuestionCountsResponse,
   DocumentSectionsResponse,
   LinkedOralQuestionsResponse,
@@ -91,7 +92,7 @@ export const GetDocumentPdfDownloadEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code/pdf/download',
   {
     params: GetReferenceDocumentParams,
-    success: DocumentPdfResponse,
+    success: DocumentPdfDownloadResponse,
     error: [
       InternalServerError,
       RateLimitExceeded,

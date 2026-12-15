@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
 import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   ReferenceDocumentId,
@@ -10,6 +11,7 @@ import {
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
 import * as Table from '~api/database/table.js'
+import { editionOfficialFiles, eliBuilds } from '~api/database/tables/learning-content.js'
 import {
   documentSectionContents,
   documentEditions as editions,
@@ -42,6 +44,11 @@ const pdf = Table.select({
   size: contentAssets.sizeBytes,
 })
 
+const officialFile = Table.select({
+  ...editionOfficialFiles.pick('assetId', 'title', 'position', 'sourceUrl'),
+  ...contentAssets.pick('pageCount'),
+})
+
 const editionIdentity = Table.select(editions.pick('id'))
 const lockPrefix = 'source-eli:'
 
@@ -61,24 +68,72 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
       LIMIT 1
     `,
   }),
+  officialFiles: SqlSchema.findAll({
+    Request: DocumentEditionId,
+    Result: officialFile.Result,
+    execute: editionId => sql`
+      SELECT ${officialFile.columns}
+      FROM ${editionOfficialFiles}
+      JOIN ${contentAssets} ON ${contentAssets.id} = ${editionOfficialFiles.assetId}
+      WHERE ${editionOfficialFiles.editionId} = ${editionId}
+      ORDER BY ${editionOfficialFiles.position}
+    `,
+  }),
+  recordOfficialFiles: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      editionOfficialFiles.insertSchema('editionId', 'assetId', 'title', 'position', 'sourceUrl'),
+    ),
+    execute: rows => sql`INSERT INTO ${editionOfficialFiles} ${sql.insert(rows)}`,
+  }),
+  firstOfficialFile: SqlSchema.findOneOption({
+    Request: DocumentEditionId,
+    Result: Schema.Struct({}),
+    execute: editionId => sql`
+      SELECT 1
+      FROM ${editionOfficialFiles}
+      WHERE ${editionOfficialFiles.editionId} = ${editionId}
+      LIMIT 1
+    `,
+  }),
+  firstBuildWarning: SqlSchema.findOneOption({
+    Request: Schema.Struct({ editionId: DocumentEditionId, kind: EliBuildWarningKind }),
+    Result: Schema.Struct({}),
+    execute: ({ editionId, kind }) => {
+      const warning = JSON.stringify([{ kind }])
+
+      return sql`
+      SELECT 1
+      FROM ${eliBuilds}
+      WHERE ${eliBuilds.editionId} = ${editionId}
+        AND ${eliBuilds.amendments} IS NOT NULL
+        AND (${eliBuilds.report} -> 'warnings') @> ${warning}::jsonb
+      LIMIT 1
+    `
+    },
+  }),
   matchingBaseEdition: SqlSchema.findOneOption({
     Request: Schema.Struct({
       documentId: ReferenceDocumentId,
       identifier: EliIdentifier,
       stateDate: DateTimeUtc,
+      provisions: Schema.Array(Schema.String),
     }),
     Result: editionIdentity.Result,
-    execute: ({ documentId, identifier, stateDate }) => sql`
+    execute: ({ documentId, identifier, stateDate, provisions }) => {
+      const encodedProvisions = JSON.stringify(provisions)
+
+      return sql`
       SELECT ${editionIdentity.columns}
       FROM ${editions}
       WHERE ${editions.documentId} = ${documentId}
         AND ${editions.baseText} = ${identifier}
         AND ${editions.stateDate} = ${stateDate}
-        AND jsonb_array_length(${editions.amendingProvisions}) = 0
+        AND ${editions.amendingProvisions} = ${encodedProvisions}::jsonb
         AND ${editions.pdfAssetId} IS NOT NULL
       ORDER BY ${editions.id} DESC
       LIMIT 1
-    `,
+    `
+    },
   }),
   previousStructuredEdition: SqlSchema.findOneOption({
     Request: Schema.Struct({

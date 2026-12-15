@@ -3,18 +3,50 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   EliArticleCount,
+  EliArticleDesignation,
+  EliStateDate,
+  discoverEliAmendments,
+  listedEliAmendments,
   EliBuildId,
   EliBuildWarningKind,
+  EliAmendmentWarningReason,
   EliUnitCount,
   eliBuildFailed,
   eliBuildQueued,
   eliBuildSucceeded,
 } from '@inzpro/domain/modules/learning-content/eli-build'
-import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { type Option, Schema } from 'effect'
+
+export const EliAmendments = Schema.Union([
+  Schema.Struct({
+    mode: Schema.Literal(listedEliAmendments),
+    stateDate: EliStateDate,
+    provisions: Schema.NonEmptyArray(
+      Schema.Struct({
+        identifier: EliIdentifier,
+        article: EliArticleDesignation,
+      }),
+    ),
+  }),
+  Schema.Struct({ mode: Schema.Literal(discoverEliAmendments), stateDate: EliStateDate }),
+])
+
+export type EliAmendments = typeof EliAmendments.Type
+
+export const EliAmendmentChange = Schema.Struct({
+  identifier: EliIdentifier,
+  article: EliArticleDesignation,
+  point: Schema.String,
+  address: DocumentSectionAddress,
+})
+
+export type EliAmendmentChange = typeof EliAmendmentChange.Type
 
 export const EliBuildWarning = Schema.Struct({
   kind: EliBuildWarningKind,
+  instruction: Schema.optionalKey(Schema.String),
+  reason: Schema.optionalKey(EliAmendmentWarningReason),
   address: Schema.OptionFromNullOr(DocumentSectionAddress),
 })
 
@@ -30,6 +62,7 @@ export const EliBuildReport = Schema.Struct({
   unitCount: EliUnitCount,
   pdfArticleCount: Schema.OptionFromNullOr(EliArticleCount),
   warnings: Schema.Array(EliBuildWarning),
+  changes: Schema.optionalKey(Schema.Array(EliAmendmentChange)),
   comparison: Schema.OptionFromNullOr(EliComparison),
 })
 
@@ -37,6 +70,7 @@ export type EliBuildReport = typeof EliBuildReport.Type
 
 export type EliBuild = {
   readonly id: EliBuildId
+  readonly amendments: Option.Option<EliAmendments>
   readonly identifier: EliIdentifier
   readonly editionId: Option.Option<DocumentEditionId>
   readonly report: Option.Option<EliBuildReport>

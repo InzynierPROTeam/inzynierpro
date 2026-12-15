@@ -62,7 +62,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
     .handle('StartEliBuild', ({ payload }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
-        Effect.flatMap(user => startEliBuild(user.id, payload.identifier)),
+        Effect.flatMap(user => startEliBuild(user.id, payload.identifier, payload.amendments)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,

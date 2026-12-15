@@ -72,6 +72,7 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn, nullableJsonColumn } from '~api/database/json-column.js'
 import * as Table from '~api/database/table.js'
+import { EliAmendments } from '~api/modules/learning-content/domain/eli-build.model.js'
 import { EliBuildReport } from '~api/modules/learning-content/domain/eli-build.model.js'
 
 class ContentAssetsRow extends Model.Class<ContentAssetsRow>('api/database/ContentAssetsRow')({
@@ -132,6 +133,7 @@ class EliBuildsRow extends Model.Class<EliBuildsRow>('api/database/EliBuildsRow'
   identifier: EliIdentifier,
   editionId: Model.FieldOption(DocumentEditionId),
   report: nullableJsonColumn(EliBuildReport),
+  amendments: nullableJsonColumn(EliAmendments),
 }) {}
 
 class DocumentSectionContentsRow extends Model.Class<DocumentSectionContentsRow>(
@@ -392,6 +394,17 @@ export const referenceDocuments = Table.make('reference_documents', ReferenceDoc
 
 export const documentEditions = Table.make('document_editions', DocumentEditionsRow)
 
+class EditionOfficialFilesRow extends Model.Class<EditionOfficialFilesRow>(
+  'api/database/EditionOfficialFilesRow',
+)({
+  editionId: DocumentEditionId,
+  position: Schema.Int,
+  assetId: ContentAssetId,
+  title: Schema.NonEmptyString,
+  sourceUrl: ExternalUrl,
+}) {}
+
+export const editionOfficialFiles = Table.make('edition_official_files', EditionOfficialFilesRow)
 export const eliBuilds = Table.make('eli_builds', EliBuildsRow)
 
 export const documentSectionContents = Table.make(

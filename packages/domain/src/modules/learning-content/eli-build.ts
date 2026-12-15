@@ -1,5 +1,17 @@
-import { Schema } from 'effect'
+import { DateTime, Option, Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
+
+export const listedEliAmendments = 'listed'
+export const discoverEliAmendments = 'by_date'
+
+export const EliArticleDesignation = Schema.String.check(Schema.isPattern(/^[1-9][0-9]*[a-z]*$/u))
+
+export const EliStateDate = Schema.String.check(
+  Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/u),
+  Schema.makeFilter(value =>
+    Option.exists(DateTime.make(value), date => DateTime.formatIsoDateUtc(date) === value),
+  ),
+)
 
 export const EliBuildId = Uuid.pipe(Schema.brand('EliBuildId'))
 
@@ -9,7 +21,26 @@ export const numberingGap = 'numbering_gap'
 export const emptyUnit = 'empty_unit'
 export const articleCountMismatch = 'article_count_mismatch'
 
-export const eliBuildWarningKinds = [numberingGap, emptyUnit, articleCountMismatch] as const
+export const amendmentUnresolved = 'amendment_unresolved'
+
+export const EliAmendmentWarningReason = Schema.Literals([
+  'baseHtmlUnavailable',
+  'stateDateBeforeBase',
+  'uncertainEffectiveDate',
+  'amendmentBeforeBase',
+  'articleUnidentified',
+  'articleUnavailable',
+])
+
+export type EliAmendmentWarningReason = typeof EliAmendmentWarningReason.Type
+
+export const eliBuildWarningKinds = [
+  numberingGap,
+  emptyUnit,
+  articleCountMismatch,
+  amendmentUnresolved,
+] as const
+
 export const EliBuildWarningKind = Schema.Literals(eliBuildWarningKinds)
 
 export const eliBuildQueued = 'queued'

@@ -14,8 +14,14 @@ import {
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import {
+  discoverEliAmendments,
+  EliArticleDesignation,
+  EliStateDate,
+  listedEliAmendments,
+} from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
-import { EliInput } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import { EliIdentifier, EliInput } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -202,6 +208,29 @@ export const SourcePdfUploadPayload = Schema.Struct({
   size: ByteSize.check(Schema.isLessThanOrEqualTo(maxPdfUploadSize)),
 })
 
-export const StartEliBuildPayload = Schema.Struct({ identifier: EliInput })
+const maxListedEliAmendments = 100
+
+export const EliAmendingProvision = Schema.Struct({
+  identifier: EliIdentifier,
+  article: EliArticleDesignation,
+})
+
+export const EliAmendments = Schema.Union([
+  Schema.Struct({
+    mode: Schema.Literal(listedEliAmendments),
+    stateDate: EliStateDate,
+    provisions: Schema.NonEmptyArray(EliAmendingProvision).check(
+      Schema.isMaxLength(maxListedEliAmendments),
+    ),
+  }),
+  Schema.Struct({ mode: Schema.Literal(discoverEliAmendments), stateDate: EliStateDate }),
+])
+
+export type EliAmendments = typeof EliAmendments.Type
+
+export const StartEliBuildPayload = Schema.Struct({
+  identifier: EliInput,
+  amendments: Schema.optionalKey(EliAmendments),
+})
 
 export const EliBuildParams = Schema.Struct({ buildId: EliBuildId })

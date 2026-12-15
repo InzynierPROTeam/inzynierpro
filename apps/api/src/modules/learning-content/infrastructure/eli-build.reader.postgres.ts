@@ -14,8 +14,8 @@ export const layer = Layer.effect(
       find: Effect.fn('EliBuildReader.find')(function* (id) {
         return yield* statements.find(id)
       }, toLearningContentReadError),
-      latest: Effect.fn('EliBuildReader.latest')(function* (identifier) {
-        return yield* statements.latest(identifier)
+      latest: Effect.fn('EliBuildReader.latest')(function* (identifier, amendments) {
+        return yield* statements.latest({ identifier, amendments })
       }, toLearningContentReadError),
     })
   }),

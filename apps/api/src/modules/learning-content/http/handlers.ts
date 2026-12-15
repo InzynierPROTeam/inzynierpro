@@ -10,7 +10,7 @@ import {
 } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { getDocumentPackageCandidates } from '~api/modules/learning-content/application/document-package.query.js'
 import {
-  getDocumentPdfDownloadUrl,
+  getDocumentPdfDownloads,
   getDocumentPdfUrl,
 } from '~api/modules/learning-content/application/document-pdf.query.js'
 import { getDocumentSections } from '~api/modules/learning-content/application/document-sections.query.js'
@@ -116,10 +116,9 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getDocumentPdfDownloadUrl(user.id, params.qualificationPathId, params.code),
+            getDocumentPdfDownloads(user.id, params.qualificationPathId, params.code),
           ),
         ),
-        Effect.map(url => ({ url })),
         Effect.catchTags({
           PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,

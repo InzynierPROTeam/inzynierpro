@@ -1,4 +1,4 @@
-import { Effect, Layer } from 'effect'
+import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
 import { toLearningContentWriteError } from '../application/errors.js'
@@ -13,6 +13,16 @@ export const layer = Layer.effect(
     return SourceRepository.of({
       lockEliIdentifier: Effect.fn('SourceRepository.lockEliIdentifier')(function* (identifier) {
         yield* statements.lockEliIdentifier(identifier)
+      }, toLearningContentWriteError),
+      recordOfficialFiles: Effect.fn('SourceRepository.recordOfficialFiles')(function* (
+        editionId,
+        files,
+      ) {
+        const rows = files.map(file => ({ ...file, editionId }))
+
+        if (Arr.isArrayNonEmpty(rows)) {
+          yield* statements.recordOfficialFiles(rows)
+        }
       }, toLearningContentWriteError),
       createEdition: Effect.fn('SourceRepository.createEdition')(function* (input) {
         return yield* statements.createEdition(input)

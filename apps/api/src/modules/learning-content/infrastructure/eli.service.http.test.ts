@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { originalText } from '@inzpro/domain/modules/learning-content/document-edition'
 import { readEliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { plainText } from '@inzpro/rich-content/rich-content'
@@ -8,6 +10,8 @@ import { recordedEli } from '~api/test/eli-fixtures.js'
 
 import { EliBaseTextService } from '../application/eli-base-text.service.js'
 import { EliDocumentParser } from '../application/eli-document-parser.service.js'
+import { applyEliInstruction } from '../domain/eli-amendment.rules.js'
+import { readEliAmendingArticles } from './eli-amendment.client.file.js'
 import * as EliDocumentParserFile from './eli-document-parser.service.file.js'
 import { layer } from './eli.service.http.js'
 
@@ -118,4 +122,80 @@ test('imports nested division kinds and double tirets through the shared address
     'par:1/tir:1',
     'par:1/tir:1/dtir:1',
   ])
+})
+
+test('applies the PIIB 1/2026 changed units from transcribed official amendment excerpts', async () => {
+  const title = 'Prawo budowlane'
+
+  const html = await Promise.all(
+    ['1080', '1535'].map(position =>
+      readFile(
+        new URL(`../../../test/fixtures/eli/piib-2026-1-${position}-excerpt.html`, import.meta.url),
+        'utf8',
+      ),
+    ),
+  )
+
+  const imported = await importAct('DU/2024/725')
+
+  const proceedings = html.flatMap(source =>
+    readEliAmendingArticles(source, ['DU/1994/414', 'DU/2025/418'], title, undefined),
+  )
+
+  const changes = proceedings.flatMap(article => article.points)
+  expect(changes.map(change => Option.getOrNull(change.address))).toEqual([
+    'art:29/ust:2/pkt:24',
+    'art:29/ust:2/pkt:29',
+    'art:29/ust:4/pkt:4',
+    'art:62a/ust:5a',
+    'art:3/pkt:3',
+  ])
+
+  const sections = changes.reduce((sections, change) => {
+    expect(change.instruction, change.text).toBeDefined()
+    const amended = applyEliInstruction(sections, change.instruction!)
+    expect(amended, change.text).toBeDefined()
+
+    return amended!
+  }, imported.sections)
+
+  const units = new Map<string, (typeof sections)[number]>(
+    sections.map(section => [section.address, section]),
+  )
+
+  expect(units.get('art:62a/ust:5a/pkt:2')).toBeDefined()
+  expect(plainText(Option.getOrThrow(units.get('art:3/pkt:3')!.content))).toContain(
+    'biogazowni rolniczej',
+  )
+})
+
+test('warns about ambiguous target articles and rejects compound replacements', async () => {
+  const html = await readFile(
+    new URL('../../../test/fixtures/eli/fixture-amendment.html', import.meta.url),
+    'utf8',
+  )
+
+  const compound = html.replace(
+    'art. 2 otrzymuje brzmienie:',
+    'art. 2 otrzymuje brzmienie i uchyla się art. 5:',
+  )
+
+  const mixed = compound.replace(
+    '</body>',
+    `
+    <div class="unit unit_arti" data-id="arti_42">
+      <div class="unit-inner">
+        <div data-template="xText">W ustawie skraca się termin zgłoszenia.</div>
+      </div>
+    </div>
+  </body>`,
+  )
+
+  const articles = readEliAmendingArticles(mixed, ['DU/1994/414'], 'Prawo budowlane', undefined)
+
+  expect(articles).toMatchObject([
+    { article: '41', targetConfirmed: true },
+    { article: '42', targetConfirmed: false },
+  ])
+  expect(articles[0]?.points[0]?.instruction).toBeUndefined()
 })
