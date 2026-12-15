@@ -23,6 +23,7 @@ export default Effect.gen(function* () {
     abbreviation text NOT NULL CHECK (length(abbreviation) > 0),
     title text NOT NULL,
     description text CHECK (length(description) > 0),
+    eli_identifier text,
     current_edition_id uuid,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
@@ -33,6 +34,9 @@ export default Effect.gen(function* () {
     document_id uuid NOT NULL REFERENCES reference_documents(id),
     label text NOT NULL CHECK (length(label) > 0),
     text_kind text NOT NULL CHECK (text_kind IN ('official_consolidated','editorial_consolidation','original')),
+    base_text text,
+    amending_provisions jsonb NOT NULL DEFAULT '[]',
+    state_date timestamptz(3),
     effective_from timestamptz(3) NOT NULL,
     external_url text NOT NULL CHECK (external_url ~ '^https?://[^[:space:]]+$'),
     pdf_asset_id uuid REFERENCES content_assets(id),
@@ -47,7 +51,8 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TRIGGER document_editions_updated_at BEFORE UPDATE ON document_editions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE FUNCTION protect_edition_publication() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
-      IF OLD.published_at IS NOT NULL AND NEW.published_at IS DISTINCT FROM OLD.published_at THEN
+      IF OLD.published_at IS NOT NULL AND (to_jsonb(NEW) - ARRAY['availability', 'downloadable', 'updated_at']) IS DISTINCT FROM
+        (to_jsonb(OLD) - ARRAY['availability', 'downloadable', 'updated_at']) THEN
         RAISE EXCEPTION 'Edition publication is final';
       END IF;
       RETURN NEW;

@@ -32,7 +32,10 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
+import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
+
+import { EditionPayload, SourceDocumentPayload } from './requests.js'
 
 export const ContentAssetAddress = Schema.Struct({
   id: ContentAssetId,
@@ -215,3 +218,32 @@ export const DiscardedDraft = Schema.Struct({ questionRemoved: Schema.Boolean })
 export type DiscardedDraft = typeof DiscardedDraft.Type
 
 export const PublishDraftResponse = Schema.Struct({ workItemId: Schema.NullOr(WorkItemId) })
+
+export const SourceDocument = Schema.Struct({
+  id: ReferenceDocumentId,
+  ...SourceDocumentPayload.fields,
+  currentEditionId: Schema.NullOr(DocumentEditionId),
+})
+
+export const SourceDocuments = OffsetPaginatedResponse(SourceDocument)
+export const SavedDocument = Schema.Struct({ id: ReferenceDocumentId })
+
+export const SavedEdition = Schema.Struct({ id: DocumentEditionId })
+
+export const EditionSummary = Schema.Struct({
+  ...SavedEdition.fields,
+  documentId: ReferenceDocumentId,
+  label: Schema.NonEmptyString,
+  publishedAt: Schema.NullOr(UtcIsoDateTime),
+  availability: ContentAvailability,
+})
+
+export const SourceEditions = OffsetPaginatedResponse(EditionSummary)
+
+export const SourceEdition = Schema.Struct({
+  ...EditionSummary.fields,
+  ...EditionPayload.fields,
+  pdf: Schema.NullOr(Schema.Struct({ url: Schema.String, pageCount: DocumentPageCount })),
+})
+
+export const UploadedPdf = Schema.Struct({ id: ContentAssetId, pageCount: DocumentPageCount })

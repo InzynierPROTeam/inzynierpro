@@ -84,6 +84,7 @@ class ContentAssetsRow extends Model.Class<ContentAssetsRow>('api/database/Conte
 }) {}
 
 class ContentUploadsRow extends Model.Class<ContentUploadsRow>('api/database/ContentUploadsRow')({
+  mediaType: ContentAssetMediaType,
   id: ContentAssetId,
   createdAt: DateTimeUtc,
 }) {}
@@ -97,6 +98,7 @@ class ReferenceDocumentsRow extends Model.Class<ReferenceDocumentsRow>(
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   description: Model.FieldOption(Schema.NonEmptyString),
+  eliIdentifier: Model.FieldOption(Schema.NonEmptyString),
   currentEditionId: Model.FieldOption(DocumentEditionId),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
@@ -109,6 +111,9 @@ class DocumentEditionsRow extends Model.Class<DocumentEditionsRow>(
   documentId: ReferenceDocumentId,
   label: Schema.NonEmptyString,
   textKind: EditionTextKind,
+  baseText: Model.FieldOption(Schema.NonEmptyString),
+  amendingProvisions: jsonColumn(Schema.Array(Schema.NonEmptyString)),
+  stateDate: Model.FieldOption(DateTimeUtc),
   effectiveFrom: DateTimeUtc,
   externalUrl: ExternalUrl,
   pdfAssetId: Model.FieldOption(ContentAssetId),

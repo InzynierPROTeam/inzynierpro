@@ -4,8 +4,10 @@ import { type Permission } from '@inzpro/domain/common/permission'
 import { type UserRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   type AccessChangeKind,
@@ -24,6 +26,8 @@ import type {
   bootstrapStaffOperation,
   workOperations,
   questionOperations,
+  documentOperations,
+  editionOperations,
   assetOperations,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
@@ -69,6 +73,21 @@ export type AccessHistoryEntry = AccessChange & {
   readonly changedAt: DateTime.Utc
 }
 
+export type SourceActivity =
+  | {
+      readonly operation: (typeof documentOperations)[number]
+      readonly resourceId: ReferenceDocumentId
+    }
+  | {
+      readonly operation: (typeof editionOperations)[number]
+      readonly resourceId: DocumentEditionId
+    }
+
+export type QuestionActivity = {
+  readonly operation: (typeof questionOperations)[number]
+  readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
+}
+
 export type StaffActivity =
   | { readonly operation: typeof bootstrapStaffOperation; readonly targetId: UserId }
   | ({ readonly actorId: UserId } & (
@@ -79,11 +98,9 @@ export type StaffActivity =
           >
           readonly targetId: UserId
         }
+      | SourceActivity
+      | QuestionActivity
       | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
-      | {
-          readonly operation: (typeof questionOperations)[number]
-          readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
-        }
       | {
           readonly operation: (typeof assetOperations)[number]
           readonly resourceId: ContentAssetId

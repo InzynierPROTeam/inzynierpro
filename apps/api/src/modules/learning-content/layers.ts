@@ -23,11 +23,15 @@ import * as OralDraftRepositoryPostgres from './infrastructure/oral-draft.reposi
 import * as QuestionContentRevisionReaderPostgres from './infrastructure/question-content-revision.reader.postgres.js'
 import * as QuestionReferenceReaderPostgres from './infrastructure/question-reference.reader.postgres.js'
 import * as ReferenceDocumentReaderPostgres from './infrastructure/reference-document.reader.postgres.js'
+import * as SourceReaderPostgres from './infrastructure/source.reader.postgres.js'
+import * as SourceRepositoryPostgres from './infrastructure/source.repository.postgres.js'
 import * as WrittenDraftRepositoryPostgres from './infrastructure/written-draft.repository.postgres.js'
 
 export const adapters = Layer.mergeAll(
   ContentAssetReaderPostgres.layer,
+  SourceReaderPostgres.layer,
   ContentUploadReaderPostgres.layer,
+  SourceRepositoryPostgres.layer,
   ContentUploadRepositoryPostgres.layer,
   EditorialReaderPostgres.layer,
   KnowledgeCheckDraftRepositoryPostgres.layer,

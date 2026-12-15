@@ -1,11 +1,9 @@
-import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   type ByteSize,
   ContentAssetId,
-  type ImageMediaType,
+  type ContentAssetMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
-import { requestContentUploadOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~api/lib/transaction.js'
@@ -14,12 +12,12 @@ import { StaffAccountService } from '~api/modules/staff/application/staff-accoun
 import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import type { IssuedContentUpload } from '../domain/content-upload.model.js'
-import { stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
+import { uploadPolicy, stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
 import { FileStorage } from './file-storage.port.js'
 
 export type ContentUploadRequest = {
-  readonly mediaType: ImageMediaType
+  readonly mediaType: ContentAssetMediaType
   readonly size: ByteSize
 }
 
@@ -27,10 +25,11 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   userId: UserId,
   { mediaType, size }: ContentUploadRequest,
 ) {
+  const { permission, request } = uploadPolicy(mediaType)
   const staffAccountService = yield* StaffAccountService
   const staffActivityService = yield* StaffActivityService
 
-  yield* requirePermission(userId, contentEditPermission)
+  yield* requirePermission(userId, permission)
 
   const contentUploadRepository = yield* ContentUploadRepository
   const fileStorage = yield* FileStorage
@@ -49,11 +48,11 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   yield* transaction.run(
     Effect.gen(function* () {
       yield* staffAccountService.lockManagement
-      yield* requirePermission(userId, contentEditPermission)
-      yield* contentUploadRepository.create({ id: assetId, createdAt })
+      yield* requirePermission(userId, permission)
+      yield* contentUploadRepository.create({ id: assetId, mediaType, createdAt })
       yield* staffActivityService.record({
         actorId: userId,
-        operation: requestContentUploadOperation,
+        operation: request,
         resourceId: assetId,
       })
     }),

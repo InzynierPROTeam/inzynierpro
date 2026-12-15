@@ -1,7 +1,6 @@
 import type {
   ByteSize,
   ContentAssetMediaType,
-  ImageMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Context, Duration, type Effect, type Option } from 'effect'
 
@@ -15,7 +14,7 @@ export type StoredFile = {
 
 export type UploadedFile = {
   readonly key: string
-  readonly mediaType: ImageMediaType
+  readonly mediaType: ContentAssetMediaType
   readonly size: ByteSize
 }
 

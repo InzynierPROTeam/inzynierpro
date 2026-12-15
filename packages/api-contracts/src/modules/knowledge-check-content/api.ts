@@ -24,7 +24,7 @@ import {
   KnowledgeCheckDraftRef,
   KnowledgeChecksResponse,
 } from '~api-contracts/modules/knowledge-check-content/responses.js'
-import { staffWriteErrors } from '~api-contracts/modules/learning-content/api.js'
+import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import { QuestionImageUnknown } from '~api-contracts/modules/learning-content/errors.js'
 import {
   DiscardDraftQuery,
@@ -68,7 +68,7 @@ export const CreateKnowledgeCheckEndpoint = HttpApiEndpoint.post(
     payload: KnowledgeCheckContent,
     success: KnowledgeCheckDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckBasisUnavailable,
       QuestionImageUnknown,
@@ -82,7 +82,7 @@ export const OpenKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
   {
     params: KnowledgeCheckParams,
     success: KnowledgeCheckDraftRef,
-    error: [...staffWriteErrors, OralQuestionNotFound, KnowledgeCheckNotFound],
+    error: [...staffOperationErrors, OralQuestionNotFound, KnowledgeCheckNotFound],
   },
 )
 
@@ -94,7 +94,7 @@ export const SaveKnowledgeCheckDraftEndpoint = HttpApiEndpoint.put(
     payload: SaveKnowledgeCheckDraftPayload,
     success: KnowledgeCheckDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckDraftConflict,
@@ -110,7 +110,7 @@ export const PublishKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
     params: KnowledgeCheckRevisionParams,
     payload: PublishKnowledgeCheckDraftPayload,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckDraftConflict,
@@ -127,7 +127,7 @@ export const ReapproveKnowledgeCheckEndpoint = HttpApiEndpoint.post(
     params: KnowledgeCheckRevisionParams,
     payload: ReapproveKnowledgeCheckPayload,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckBasisUnavailable,
@@ -143,7 +143,7 @@ export const WithdrawKnowledgeCheckRevisionEndpoint = HttpApiEndpoint.post(
     params: KnowledgeCheckRevisionParams,
     payload: WithdrawRevisionPayload,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckNotWithdrawable,
@@ -159,7 +159,7 @@ export const DiscardKnowledgeCheckDraftEndpoint = HttpApiEndpoint.delete(
     query: DiscardDraftQuery,
     success: DiscardedKnowledgeCheckDraft,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckDraftConflict,

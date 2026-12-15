@@ -3,7 +3,7 @@ import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
-import { staffWriteErrors } from '~api-contracts/modules/learning-content/api.js'
+import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import {
   ChangeKindMismatch,
   QuestionImageUnknown,
@@ -171,7 +171,7 @@ export const CreateOralQuestionEndpoint = HttpApiEndpoint.post(
     payload: CreateOralQuestionPayload,
     success: OralDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       WorkConflict,
       OralCategoryNotFound,
       QuestionPathUnavailable,
@@ -188,7 +188,7 @@ export const OpenOralDraftEndpoint = HttpApiEndpoint.post(
     params: OralQuestionParams,
     query: OpenDraftQuery,
     success: OralDraftRef,
-    error: [...staffWriteErrors, WorkConflict, OralQuestionNotFound],
+    error: [...staffOperationErrors, WorkConflict, OralQuestionNotFound],
   },
 )
 
@@ -200,7 +200,7 @@ export const SaveOralDraftEndpoint = HttpApiEndpoint.put(
     payload: SaveOralDraftPayload,
     success: OralDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       OralDraftConflict,
       QuestionImageUnknown,
@@ -216,7 +216,7 @@ export const VerifyOralDraftEndpoint = HttpApiEndpoint.put(
     params: OralDraftParams,
     payload: VerifyDraftPayload,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       OralDraftConflict,
       OralDraftVerificationMismatch,
@@ -234,7 +234,7 @@ export const PublishOralDraftEndpoint = HttpApiEndpoint.post(
     payload: PublishDraftPayload,
     success: PublishDraftResponse,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       OralQuestionNotFound,
       OralDraftConflict,
       OralDraftNotVerified,
@@ -250,7 +250,7 @@ export const WithdrawOralRevisionEndpoint = HttpApiEndpoint.post(
   {
     params: OralDraftParams,
     payload: WithdrawRevisionPayload,
-    error: [...staffWriteErrors, OralQuestionNotFound, OralRevisionNotWithdrawable],
+    error: [...staffOperationErrors, OralQuestionNotFound, OralRevisionNotWithdrawable],
   },
 )
 
@@ -261,7 +261,7 @@ export const DiscardOralDraftEndpoint = HttpApiEndpoint.delete(
     params: OralDraftParams,
     query: DiscardDraftQuery,
     success: DiscardedDraft,
-    error: [...staffWriteErrors, OralQuestionNotFound, OralDraftConflict],
+    error: [...staffOperationErrors, OralQuestionNotFound, OralDraftConflict],
   },
 )
 
@@ -271,7 +271,7 @@ export const SetOralQuestionPathsEndpoint = HttpApiEndpoint.put(
   {
     params: OralQuestionParams,
     payload: SetQuestionPathsPayload,
-    error: [...staffWriteErrors, OralQuestionNotFound, QuestionPathUnavailable],
+    error: [...staffOperationErrors, OralQuestionNotFound, QuestionPathUnavailable],
   },
 )
 
@@ -281,7 +281,7 @@ export const ReorderOralQuestionEndpoint = HttpApiEndpoint.put(
   {
     params: OralQuestionParams,
     payload: ReorderOralQuestionPayload,
-    error: [...staffWriteErrors, OralQuestionNotFound, OralStructureInvalid],
+    error: [...staffOperationErrors, OralQuestionNotFound, OralStructureInvalid],
   },
 )
 
@@ -291,7 +291,7 @@ export const AddOralRegionalLinkEndpoint = HttpApiEndpoint.post(
   {
     params: OralQuestionParams,
     payload: AddOralRegionalLinkPayload,
-    error: [...staffWriteErrors, OralQuestionNotFound, OralStructureInvalid],
+    error: [...staffOperationErrors, OralQuestionNotFound, OralStructureInvalid],
   },
 )
 
@@ -300,7 +300,7 @@ export const RemoveOralRegionalLinkEndpoint = HttpApiEndpoint.delete(
   '/admin/oral-questions/:questionId/regional-links/:linkId',
   {
     params: OralRegionalLinkParams,
-    error: [...staffWriteErrors, OralQuestionNotFound],
+    error: [...staffOperationErrors, OralQuestionNotFound],
   },
 )
 

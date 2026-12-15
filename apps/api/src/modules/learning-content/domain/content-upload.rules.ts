@@ -1,10 +1,19 @@
+import { sourcesManagePermission, contentEditPermission } from '@inzpro/domain/common/permission'
 import {
+  type ContentAssetMediaType,
+  pdfMediaType,
   type ContentAssetId,
   ImageDimension,
   jpegMediaType,
   pngMediaType,
   webpMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
+import {
+  requestSourcePdfOperation,
+  confirmSourcePdfOperation,
+  requestContentUploadOperation,
+  confirmContentUploadOperation,
+} from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Duration, Option, Schema } from 'effect'
 import { disableTypes, imageSize, types } from 'image-size'
 
@@ -46,8 +55,23 @@ export const stagedUploadKey = (id: ContentAssetId) => `content-uploads/${id}`
 
 export const contentAssetKey = (id: ContentAssetId) => `content-assets/${id}`
 
-export const isConfirmable = (upload: ContentUpload, now: DateTime.Utc) =>
+export const isConfirmable = (upload: Pick<ContentUpload, 'createdAt'>, now: DateTime.Utc) =>
   DateTime.isLessThan(now, DateTime.addDuration(upload.createdAt, uploadConfirmationWindow))
 
 export const unconfirmedUploadCutoff = (now: DateTime.Utc) =>
   DateTime.subtractDuration(now, unconfirmedUploadRetention)
+
+export const pdfUploadPolicy = {
+  permission: sourcesManagePermission,
+  request: requestSourcePdfOperation,
+  confirm: confirmSourcePdfOperation,
+} as const
+
+export const imageUploadPolicy = {
+  permission: contentEditPermission,
+  request: requestContentUploadOperation,
+  confirm: confirmContentUploadOperation,
+} as const
+
+export const uploadPolicy = (mediaType: ContentAssetMediaType) =>
+  mediaType === pdfMediaType ? pdfUploadPolicy : imageUploadPolicy
