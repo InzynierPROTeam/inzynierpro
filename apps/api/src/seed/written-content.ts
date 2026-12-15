@@ -251,6 +251,7 @@ export const verifiedDraftQuestion = {
 
 export const publishedQuestionFix = {
   questionNumber: 1,
+  revisionId: catalogueId('48', 3),
   body: 'Która z wymienionych osób jest uczestnikiem procesu budowlanego w rozumieniu art. 17 Prawa budowlanego?',
   answers: ['Projektant', 'Rzeczoznawca majątkowy', 'Pośrednik w obrocie nieruchomościami'],
   explanation: [
