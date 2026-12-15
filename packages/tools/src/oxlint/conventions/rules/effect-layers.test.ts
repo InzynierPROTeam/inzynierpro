@@ -13,6 +13,17 @@ tester.run('conventions/effect-layers', effectLayersRule, {
   valid: [
     { filename, code: service },
     {
+      filename,
+      code: "export class Access extends Context.Service<Access, {}>()('api/modules/staff/Access') {}",
+    },
+    {
+      filename,
+      code: service.replace(
+        'readonly check: () => Effect.Effect<void>',
+        'readonly check: <R>(operation: Effect.Effect<void, never, R>) => Effect.Effect<void, never, R>',
+      ),
+    },
+    {
       filename: file('layers.ts'),
       code: 'export const services = Layer.mergeAll(One.layer,Two.layer)',
     },
@@ -44,7 +55,7 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       errors: [{ messageId: 'placement' }],
     },
     {
-      filename: file('application/access.port.ts'),
+      filename: file('application/access.reader.ts'),
       code: service,
       errors: [{ messageId: 'adapter' }],
     },

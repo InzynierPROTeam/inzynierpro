@@ -38,7 +38,7 @@ export const queriesReadOnlyRule = defineRule({
         return
       }
 
-      if (!typeOnly && apiFileRole(source).role !== 'transaction') {
+      if (!typeOnly) {
         const chain = writeDependency(file, source)
 
         if (chain) {
@@ -50,7 +50,7 @@ export const queriesReadOnlyRule = defineRule({
     return {
       ImportDeclaration(node) {
         if (
-          node.source.value.endsWith('/file-storage.port.js') &&
+          node.source.value.endsWith('/file-storage.service.js') &&
           storageWrite(parseSync(file, context.sourceCode.getText()).program)
         ) {
           context.report({ node, messageId: 'write' })

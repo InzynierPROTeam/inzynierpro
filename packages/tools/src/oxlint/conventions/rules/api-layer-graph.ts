@@ -18,6 +18,7 @@ export const layerFacts = (file: string, source: string) => {
   const uses: string[] = []
   const keys: string[] = []
   const implementations: string[] = []
+  const localLayers = new Set<string>()
 
   for (const statement of program.body) {
     if (statement.type === 'ImportDeclaration' && statement.importKind !== 'type') {
@@ -72,6 +73,18 @@ export const layerFacts = (file: string, source: string) => {
         Predicate.isString(key.value)
       ) {
         keys.push(key.value)
+
+        if (
+          node.body.body.some(
+            member =>
+              member.type === 'PropertyDefinition' &&
+              member.static &&
+              member.key.type === 'Identifier' &&
+              member.key.name === 'layer',
+          )
+        ) {
+          localLayers.add(key.value)
+        }
       }
     },
     CallExpression(node) {
@@ -93,7 +106,7 @@ export const layerFacts = (file: string, source: string) => {
 
   visitor.visit(program)
 
-  return { groups, uses, keys, implementations }
+  return { groups, uses, keys, implementations, localLayers }
 }
 
 export const layerProblems = (root: string) => {
@@ -123,10 +136,11 @@ export const checkLayerGraph = (
     const [, module] = file.split('/')
     const { role, adapter } = apiFileRole(file)
     const registry = file.endsWith('/layers.ts')
-    const service = role === 'service' || role === 'queue'
-    const port = !adapter && (role === 'reader' || role === 'repository' || role === 'port')
+    const service = !adapter && role === 'service'
+    const queue = role === 'queue'
+    const persistence = !adapter && (role === 'reader' || role === 'repository')
 
-    if (!registry && !service && !port && !adapter) {
+    if (!registry && !service && !queue && !persistence && !adapter) {
       continue
     }
 
@@ -155,7 +169,7 @@ export const checkLayerGraph = (
 
       identifiers.set(key, file)
 
-      if (port) {
+      if (persistence || (service && !facts.localLayers.has(key))) {
         ports.add(module + '/' + key.split('/').at(-1))
       }
     }
@@ -166,7 +180,11 @@ export const checkLayerGraph = (
       }
     }
 
-    if (service || (adapter && (facts.groups.has('layer') || facts.implementations.length))) {
+    if (
+      queue ||
+      (service && facts.localLayers.size > 0) ||
+      (adapter && (facts.groups.has('layer') || facts.implementations.length))
+    ) {
       registrations.set(file, 'modules/' + module + '/layers.ts')
     }
   }

@@ -27,7 +27,7 @@ describe('API dependency graph', () => {
       ],
       [
         service,
-        "export class Access extends Context.Service<Access, {}>()('api/modules/staff/Access') {}",
+        "export class Access extends Context.Service<Access, {}>()('api/modules/staff/Access') { static readonly layer = Layer.effect(Access, make) }",
       ],
       [
         port,

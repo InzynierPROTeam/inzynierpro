@@ -40,15 +40,15 @@ export const apiLayerRoles = {
   },
   application: {
     pattern:
-      /^(?:[a-z0-9-]+\.(command|query|policy|reader|repository|service|port|queue|projection|transaction|job|event-handler)|(?:[a-z0-9-]+\.)?errors)\.ts$/,
+      /^(?:[a-z0-9-]+\.(command|query|policy|reader|repository|service|queue|projection|job|event-handler)|(?:[a-z0-9-]+\.)?errors)\.ts$/,
     description:
-      '<concept>.command.ts, .query.ts, .policy.ts, .reader.ts, .repository.ts, .service.ts, .port.ts, .queue.ts, .projection.ts, .transaction.ts, .job.ts, .event-handler.ts and [<topic>.]errors.ts',
+      '<concept>.command.ts, .query.ts, .policy.ts, .reader.ts, .repository.ts, .service.ts, .queue.ts, .projection.ts, .job.ts, .event-handler.ts and [<topic>.]errors.ts',
   },
   infrastructure: {
     pattern:
-      /^[a-z0-9-]+\.(?:(reader|repository|port|client)\.(postgres|http|redis|file|auth|s3)|(statements)\.postgres)\.ts$/,
+      /^[a-z0-9-]+\.(?:(reader|repository|service|client)\.(postgres|http|redis|file|auth|s3)|(statements)\.postgres)\.ts$/,
     description:
-      '<concept>.<reader|repository|port|client>.<postgres|http|redis|file|auth|s3>.ts and <concept>.statements.postgres.ts',
+      '<concept>.<reader|repository|service|client>.<postgres|http|redis|file|auth|s3>.ts and <concept>.statements.postgres.ts',
   },
   http: {
     pattern: /^(?:[a-z0-9-]+\.)?(?:handlers|mappers|errors)\.ts$/,

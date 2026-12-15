@@ -6,15 +6,13 @@ const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' 
 const code = 'export const value = 1'
 
 const accepted = [
-  'apps/api/src/modules/preparation/application/access.port.ts',
+  'apps/api/src/modules/preparation/application/access.service.ts',
   'apps/api/src/modules/preparation/application/access.queue.ts',
-  'apps/api/src/modules/preparation/application/access.transaction.ts',
   'apps/api/src/modules/preparation/application/access.projection.ts',
   'apps/api/src/modules/preparation/domain/nested/goal.model.ts',
-  'apps/api/src/modules/preparation/infrastructure/access.port.http.ts',
-  'apps/api/src/modules/preparation/infrastructure/account.port.auth.ts',
-  'apps/api/src/modules/preparation/infrastructure/storage.port.s3.ts',
-  'apps/api/src/modules/preparation/application/access.service.ts',
+  'apps/api/src/modules/preparation/infrastructure/access.service.http.ts',
+  'apps/api/src/modules/preparation/infrastructure/account.service.auth.ts',
+  'apps/api/src/modules/preparation/infrastructure/storage.service.s3.ts',
   'apps/api/src/database/table.ts',
   'apps/api/src/database/tables/submissions.ts',
   'apps/api/src/lib/transaction.ts',
@@ -83,6 +81,9 @@ const accepted = [
 ]
 
 const rejected = [
+  'apps/api/src/modules/preparation/application/access.transaction.ts',
+  'apps/api/src/modules/preparation/application/access.port.ts',
+  'apps/api/src/modules/preparation/infrastructure/access.port.http.ts',
   'apps/api/src/modules/preparation/application/service.ts',
   'apps/api/src/modules/preparation/http/study.http.ts',
   'apps/api/src/modules/preparation/infrastructure/goal.statements.redis.ts',

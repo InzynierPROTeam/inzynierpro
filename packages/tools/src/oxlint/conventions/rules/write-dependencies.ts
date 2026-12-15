@@ -9,13 +9,7 @@ import { apiFileRole } from '../../source-role-policy.ts'
 export const writes = (path: string) => {
   const { role } = apiFileRole(path)
 
-  return (
-    (role === 'port' && !path.endsWith('/file-storage.port.js')) ||
-    role === 'repository' ||
-    role === 'command' ||
-    role === 'queue' ||
-    role === 'job'
-  )
+  return role === 'repository' || role === 'command' || role === 'queue' || role === 'job'
 }
 
 const readableStorage = new Set(['read', 'storedSize', 'signedGetUrl', 'signedDownloadUrl'])
@@ -27,7 +21,7 @@ export const storageWrite = (program: Program) => {
 
   const visitor = new Visitor({
     ImportDeclaration(node) {
-      if (!node.source.value.endsWith('/file-storage.port.js') || node.importKind === 'type') {
+      if (!node.source.value.endsWith('/file-storage.service.js') || node.importKind === 'type') {
         return
       }
 
@@ -81,6 +75,15 @@ const dependencies = (file: string) => {
   const paths = new Set<string>()
   const { program } = parseSync(file, readFileSync(file, 'utf8'))
 
+  const externalService =
+    apiFileRole(file).role === 'service' &&
+    program.body.some(
+      statement =>
+        statement.type === 'ExportNamedDeclaration' &&
+        statement.declaration?.type === 'ClassDeclaration' &&
+        statement.declaration.body.body.length === 0,
+    )
+
   const visitor = new Visitor({
     ImportDeclaration(node) {
       if (
@@ -108,7 +111,7 @@ const dependencies = (file: string) => {
 
   visitor.visit(program)
 
-  return { paths, storage: storageWrite(program) }
+  return { paths, storage: storageWrite(program), externalService }
 }
 
 export const writeDependency = (
@@ -116,7 +119,7 @@ export const writeDependency = (
   source: string,
   seen = new Set<string>(),
 ): string[] | undefined => {
-  if (writes(source) || apiFileRole(source).role === 'transaction') {
+  if (writes(source)) {
     return [source]
   }
 
@@ -143,7 +146,11 @@ export const writeDependency = (
 
   seen.add(file)
 
-  const { paths, storage } = dependencies(file)
+  const { paths, storage, externalService } = dependencies(file)
+
+  if (externalService && !file.endsWith('/file-storage.service.ts')) {
+    return [source]
+  }
 
   if (storage) {
     return [source, 'FileStorage']

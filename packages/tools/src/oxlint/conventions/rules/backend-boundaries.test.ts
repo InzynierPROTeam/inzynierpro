@@ -9,7 +9,7 @@ const sql = 'const rows = sql`SELECT id FROM users`'
 tester.run('conventions/backend-boundaries', backendBoundariesRule, {
   valid: [
     {
-      filename: file('modules/study/infrastructure/access.port.http.ts'),
+      filename: file('modules/study/infrastructure/access.service.http.ts'),
       code: 'export const layer = Layer.empty',
     },
     { filename: file('modules/study/infrastructure/notes/note.reader.postgres.ts'), code: sql },

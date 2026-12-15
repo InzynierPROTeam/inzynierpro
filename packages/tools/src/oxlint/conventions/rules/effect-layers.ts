@@ -4,11 +4,42 @@ import { apiFileRole } from '../../source-role-policy.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 
+const forwardedContext = (
+  node: ESTree.TSTypeReference,
+  name: string,
+  text: (node: ESTree.Node) => string,
+) => {
+  const parent = node.parent
+
+  if (parent.type !== 'TSTypeAnnotation') {
+    return false
+  }
+
+  const annotated = parent.parent
+  const signature = annotated.type === 'Identifier' ? annotated.parent : annotated
+
+  if (signature.type !== 'TSFunctionType') {
+    return false
+  }
+
+  return (
+    signature.typeParameters?.params.some(parameter => text(parameter.name) === name) &&
+    signature.params.some(
+      parameter =>
+        parameter.type === 'Identifier' &&
+        parameter.typeAnnotation?.typeAnnotation.type === 'TSTypeReference' &&
+        text(parameter.typeAnnotation.typeAnnotation.typeName) === 'Effect.Effect' &&
+        parameter.typeAnnotation.typeAnnotation.typeArguments?.params[2] !== undefined &&
+        text(parameter.typeAnnotation.typeAnnotation.typeArguments.params[2]) === name,
+    )
+  )
+}
+
 export const effectLayersRule = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: 'Keep application services, ports and composition in their owning files.',
+      description: 'Keep application services, adapters and composition in their owning files.',
     },
     schema: [],
     messages: {
@@ -17,11 +48,12 @@ export const effectLayersRule = defineRule({
       identifier: 'Use {{expected}} as the Context.Service identifier.',
       contract:
         'Capture dependencies in the layer. Public methods must not require other services.',
-      adapter: 'Export the adapter as layer. Keep its port free of implementation details.',
+      adapter:
+        'Export the adapter as layer. Keep its application contract free of adapter details.',
       composition:
         'Register owned layers in layers.ts and wire dependencies in the composition root.',
       placement:
-        'Keep service tags in application service, queue or port files. Keep queue construction in a queue file.',
+        'Keep service tags in application service, queue, reader or repository files. Keep queue construction in a queue file.',
     },
   },
   create(context) {
@@ -42,13 +74,15 @@ export const effectLayersRule = defineRule({
       return { VariableDeclarator: checkName }
     }
 
-    const { role, adapter, driver } = apiFileRole(path)
-    const service = role === 'service' || role === 'queue'
-    const port = !driver && (role === 'reader' || role === 'repository' || role === 'port')
+    const { role, adapter } = apiFileRole(path)
+    const service = !adapter && role === 'service'
+    const queue = role === 'queue'
+    const persistence = !adapter && (role === 'reader' || role === 'repository')
     const operation = role === 'command' || role === 'query'
     const text = (node: ESTree.Node) => context.sourceCode.getText(node)
 
     const registered = path.endsWith('/layers.ts')
+    let contract: ESTree.Node | undefined
 
     return {
       VariableDeclarator: checkName,
@@ -59,7 +93,10 @@ export const effectLayersRule = defineRule({
           item.declaration?.type === 'ClassDeclaration' ? [item.declaration] : [],
         )
 
-        if (service && classes.length !== 1) {
+        const localImplementation =
+          service && classes.some(declaration => declaration.body.body.length > 0)
+
+        if ((service || queue) && classes.length !== 1) {
           context.report({ node, messageId: 'service' })
         }
 
@@ -68,15 +105,19 @@ export const effectLayersRule = defineRule({
           const base = declaration.superClass
 
           if (!base || !text(base).startsWith('Context.Service<')) {
-            if (service) {
+            if (service || queue) {
               context.report({ node: declaration, messageId: 'service' })
             }
 
             continue
           }
 
-          if (!service && !port) {
+          if (!service && !queue && !persistence) {
             context.report({ node: declaration, messageId: 'placement' })
+          }
+
+          if (service || queue) {
+            contract = base
           }
 
           const expected = 'api/modules/' + module + '/' + name
@@ -105,11 +146,14 @@ export const effectLayersRule = defineRule({
                   member.value.arguments[0].name === name)),
           )
 
-          if (service && (layers.length !== 1 || declaration.body.body.length !== 1)) {
+          if (
+            (queue || (service && declaration.body.body.length > 0)) &&
+            (layers.length !== 1 || declaration.body.body.length !== 1)
+          ) {
             context.report({ node: declaration, messageId: 'service' })
           }
 
-          if (port && declaration.body.body.length) {
+          if (persistence && declaration.body.body.length) {
             context.report({ node: declaration, messageId: 'adapter' })
           }
         }
@@ -121,7 +165,7 @@ export const effectLayersRule = defineRule({
 
           const value = item.declaration
 
-          if (service && value?.type !== 'ClassDeclaration') {
+          if ((localImplementation || queue) && value?.type !== 'ClassDeclaration') {
             context.report({ node: item, messageId: 'service' })
           }
 
@@ -150,13 +194,13 @@ export const effectLayersRule = defineRule({
         }
       },
       ExportDefaultDeclaration(node) {
-        if (service || registered || operation || adapter) {
+        if (service || queue || registered || operation || adapter) {
           context.report({ node, messageId: 'composition' })
         }
       },
       YieldExpression(node) {
         if (
-          !service ||
+          (!service && !queue) ||
           node.argument?.type !== 'Identifier' ||
           !/^[A-Z]/.test(node.argument.name)
         ) {
@@ -181,9 +225,12 @@ export const effectLayersRule = defineRule({
       },
       TSTypeReference(node) {
         if (
-          service &&
+          contract &&
+          node.start >= contract.start &&
+          node.end <= contract.end &&
           text(node.typeName) === 'Effect.Effect' &&
-          (node.typeArguments?.params.length ?? 0) > 2
+          node.typeArguments?.params[2] &&
+          !forwardedContext(node, text(node.typeArguments.params[2]), text)
         ) {
           context.report({ node, messageId: 'contract' })
         }
@@ -195,7 +242,8 @@ export const effectLayersRule = defineRule({
 
         if (
           (role === 'job' && target === 'repository') ||
-          (role === 'projection' && (target === 'reader' || target === 'port'))
+          (role === 'projection' &&
+            (target === 'reader' || source.endsWith('/file-storage.service.js')))
         ) {
           context.report({ node, messageId: 'placement' })
         }

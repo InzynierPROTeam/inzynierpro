@@ -54,7 +54,7 @@ export const tracedBackendOperationsRule = defineRule({
     }
 
     const { role, adapter } = apiFileRole(filename)
-    const service = role === 'service'
+    const service = !adapter && role === 'service'
     const operation = role === 'command' || role === 'query'
     const methods = new Set<string>()
     const bindings = new Map<string, ESTree.Node>()
@@ -125,7 +125,12 @@ export const tracedBackendOperationsRule = defineRule({
         }
       },
       ClassDeclaration(node) {
-        if (service && node.superClass && node.parent.type === 'ExportNamedDeclaration') {
+        if (
+          service &&
+          node.superClass &&
+          node.parent.type === 'ExportNamedDeclaration' &&
+          node.body.body.length > 0
+        ) {
           contract = node.superClass
           owner = node.id?.name
         }

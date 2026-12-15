@@ -13,10 +13,9 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
   valid: [
     { filename: file('service'), code: "import type {Transaction} from '~api/lib/transaction.js'" },
     { filename: file('query'), code: "import {failTransaction} from '~api/lib/transaction.js'" },
-    { filename, code: "import {within} from './save.transaction.js'" },
     { filename: '/repo/apps/api/src/lib/transaction.ts', code: 'sql.withTransaction(effect)' },
     { filename, code: transaction },
-    { filename: file('transaction'), code: transaction },
+    { filename: '/repo/apps/api/src/seed/accounts.ts', code: transaction },
     { filename: file('job'), code: imported },
     { filename, code: command + '; export const edit = (save) => save()' },
   ],
@@ -33,7 +32,7 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       errors: [{ messageId: 'rawTransaction' }],
     },
     {
-      filename: file('transaction'),
+      filename: '/repo/apps/api/src/seed/accounts.ts',
       code: 'const {withTransaction: run} = sql',
       errors: [{ messageId: 'rawTransaction' }],
     },
@@ -58,16 +57,10 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       errors: [{ messageId: 'command' }],
     },
     { filename, code: imported, errors: [{ messageId: 'command' }] },
-    { filename: file('transaction'), code: imported, errors: [{ messageId: 'command' }] },
     { filename: file('service'), code: transaction, errors: [{ messageId: 'transaction' }] },
     {
       filename: file('service'),
       code: "import * as Tx from '~api/lib/transaction.js'",
-      errors: [{ messageId: 'transaction' }],
-    },
-    {
-      filename: file('service'),
-      code: "import {within} from './save.transaction.js'",
       errors: [{ messageId: 'transaction' }],
     },
   ],

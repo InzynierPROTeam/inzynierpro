@@ -20,7 +20,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
     {
       filename,
-      code: "import {FileStorage} from './file-storage.port.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
+      code: "import {FileStorage} from './file-storage.service.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
     },
     {
       filename: staff,
@@ -39,8 +39,13 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   ],
   invalid: [
     {
+      filename: staff,
+      code: "import { AccountSessions } from '~api/modules/account-deletion/application/account-sessions.service.js'",
+      errors: [{ messageId: 'indirect' }],
+    },
+    {
       filename,
-      code: "import {FileStorage as Storage} from './file-storage.port.js'; function* read(){ const bucket = yield* Storage; yield* bucket.remove(key) }",
+      code: "import {FileStorage as Storage} from './file-storage.service.js'; function* read(){ const bucket = yield* Storage; yield* bucket.remove(key) }",
       errors: [error],
     },
     {

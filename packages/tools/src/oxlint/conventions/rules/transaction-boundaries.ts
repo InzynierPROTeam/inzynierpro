@@ -8,25 +8,32 @@ const transactionModule = /\/transaction(?:\.[cm]?[jt]s)?$/
 export const transactionBoundariesRule = defineRule({
   meta: {
     type: 'problem',
-    docs: { description: 'Keep transaction ownership in commands and their transaction scopes.' },
+    docs: {
+      description: 'Keep transaction ownership in commands and use the shared Transaction service.',
+    },
     schema: [],
     messages: {
       command:
         'Extract shared work into an application service. Commands cannot call other commands.',
       rawTransaction:
-        'Use Transaction.run in a command or shared transaction scope. The SQL transaction belongs in ~api/lib/transaction.js.',
-      transaction: 'Only commands and their transaction scopes can open transactions.',
+        'Use Transaction.run. The SQL transaction belongs in ~api/lib/transaction.js.',
+      transaction: 'Only commands can open transactions inside API modules.',
     },
   },
   create(context) {
     const file = normalizedPath(context.filename)
 
-    if (!file.includes('/apps/api/src/modules/') || /\.(test|spec)\.ts$/.test(file)) {
+    if (
+      !file.includes('/apps/api/src/') ||
+      file.endsWith('/apps/api/src/lib/transaction.ts') ||
+      /\.(test|spec)\.ts$/.test(file)
+    ) {
       return {}
     }
 
     const { role } = apiFileRole(file)
     const command = role === 'command'
+    const inModule = file.includes('/apps/api/src/modules/')
 
     return {
       MemberExpression(node) {
@@ -56,42 +63,42 @@ export const transactionBoundariesRule = defineRule({
         const target = apiFileRole(source).role
 
         if (
+          inModule &&
           target === 'command' &&
-          (command || role === 'service' || role === 'transaction' || role === 'queue')
+          (command || role === 'service' || role === 'queue')
         ) {
           context.report({ node, messageId: 'command' })
         }
 
         if (
+          inModule &&
           !command &&
-          (target === 'transaction' ||
-            (role !== 'transaction' &&
-              transactionModule.test(source) &&
-              node.importKind !== 'type' &&
-              node.specifiers.some(
-                s =>
-                  s.type === 'ImportNamespaceSpecifier' ||
-                  (s.type === 'ImportSpecifier' &&
-                    s.importKind !== 'type' &&
-                    s.imported.type === 'Identifier' &&
-                    s.imported.name === 'Transaction'),
-              )))
+          transactionModule.test(source) &&
+          node.importKind !== 'type' &&
+          node.specifiers.some(
+            specifier =>
+              specifier.type === 'ImportNamespaceSpecifier' ||
+              (specifier.type === 'ImportSpecifier' &&
+                specifier.importKind !== 'type' &&
+                specifier.imported.type === 'Identifier' &&
+                specifier.imported.name === 'Transaction'),
+          )
         ) {
           context.report({ node, messageId: 'transaction' })
         }
       },
       ExportNamedDeclaration(node) {
         if (
+          inModule &&
           node.source &&
           node.exportKind !== 'type' &&
-          (apiFileRole(node.source.value).role === 'transaction' ||
-            (transactionModule.test(node.source.value) &&
-              node.specifiers.some(
-                specifier =>
-                  specifier.exportKind !== 'type' &&
-                  specifier.local.type === 'Identifier' &&
-                  specifier.local.name === 'Transaction',
-              )))
+          transactionModule.test(node.source.value) &&
+          node.specifiers.some(
+            specifier =>
+              specifier.exportKind !== 'type' &&
+              specifier.local.type === 'Identifier' &&
+              specifier.local.name === 'Transaction',
+          )
         ) {
           context.report({ node, messageId: 'transaction' })
         }
