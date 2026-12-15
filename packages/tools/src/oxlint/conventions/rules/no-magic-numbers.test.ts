@@ -11,7 +11,7 @@ tester.run('conventions/no-magic-numbers', noMagicNumbersRule, {
     { filename, code: 'const quizCheckLimit = 5' },
     { filename, code: 'export const lifetime = Duration.days(365)' },
     { filename, code: 'const names = new Map([[-3, "a"]])' },
-    { filename, code: 'const maximumSize = ByteSize.make(5 * 1024 * 1024)' },
+    { filename, code: 'const maximumSize = ByteSize.make(5 * bytesPerMebibyte)' },
     { filename, code: 'const rewards = { [streakBadge]: LearningXp.make(50) }' },
     { filename, code: 'export const pageLimits = [10, 50] as const' },
     { filename, code: 'const last = items.at(-1); const half = width / 2; const first = list[3]' },

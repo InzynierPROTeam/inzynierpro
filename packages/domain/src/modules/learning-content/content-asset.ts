@@ -1,4 +1,5 @@
 import { Schema } from 'effect'
+import { bytesPerMebibyte } from '~domain/common/bytes.js'
 import { Uuid } from '~domain/common/id.js'
 
 export const ContentAssetId = Uuid.pipe(Schema.brand('ContentAssetId'))
@@ -30,7 +31,8 @@ export const ByteSize = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.br
 
 export type ByteSize = typeof ByteSize.Type
 
-export const maxImageUploadSize = ByteSize.make(5 * 1024 * 1024)
+export const maxPdfUploadSize = ByteSize.make(100 * bytesPerMebibyte)
+export const maxImageUploadSize = ByteSize.make(5 * bytesPerMebibyte)
 
 export const missingUploadRejection = 'missing'
 export const unsupportedTypeRejection = 'unsupported_type'
