@@ -23,7 +23,7 @@ import { ApiErrorMiddleware } from '~api/middleware/api-error.js'
 import { RequestIdMiddleware } from '~api/middleware/request-id.js'
 import { SecureHeadersMiddleware } from '~api/middleware/secure-headers.js'
 import { AuthHttp } from '~api/modules/identity/http/handlers.js'
-import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.port.s3.js'
+import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { AdminBootstrapToken } from '~api/modules/staff/http/bootstrap.handlers.js'
 
 export const httpServerLayer = (

@@ -1,7 +1,7 @@
 import { Duration, Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.port.js'
+import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 import { fixtureAssetBytes } from '~api/test/content-fixtures.js'
 import { runWithFileStorage } from '~api/test/file-storage.js'
 

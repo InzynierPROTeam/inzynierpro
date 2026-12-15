@@ -1,7 +1,7 @@
 import { officialConsolidatedText } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Cause, Effect, Layer } from 'effect'
 
-import { EliDocumentParser } from '../application/eli-document-parser.port.js'
+import { EliDocumentParser } from '../application/eli-document-parser.service.js'
 import { toEliDocumentParseError } from '../application/errors.js'
 import { inspectPdf } from './eli-pdf.client.file.js'
 import { importEliStructure } from './eli-structure.client.file.js'

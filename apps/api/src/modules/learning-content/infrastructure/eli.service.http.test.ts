@@ -7,9 +7,9 @@ import { describe, expect, it, test } from 'vitest'
 import { recordedEli } from '~api/test/eli-fixtures.js'
 
 import { EliBaseTextService } from '../application/eli-base-text.service.js'
-import { EliDocumentParser } from '../application/eli-document-parser.port.js'
-import * as EliDocumentParserFile from './eli-document-parser.port.file.js'
-import { layer } from './eli.port.http.js'
+import { EliDocumentParser } from '../application/eli-document-parser.service.js'
+import * as EliDocumentParserFile from './eli-document-parser.service.file.js'
+import { layer } from './eli.service.http.js'
 
 const importAct = (input: string) =>
   Effect.runPromise(

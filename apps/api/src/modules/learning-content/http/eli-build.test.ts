@@ -20,7 +20,7 @@ import { runFixture } from '~api/test/run-fixture.js'
 
 import { processEliBuilds } from '../application/eli-build.job.js'
 import { FileStorageError } from '../application/errors.js'
-import { FileStorage } from '../application/file-storage.port.js'
+import { FileStorage } from '../application/file-storage.service.js'
 import { LearningContentRepository } from '../application/learning-content.repository.js'
 import { SourceRepository } from '../application/source.repository.js'
 import { SectionPosition } from '../domain/learning-content.model.js'

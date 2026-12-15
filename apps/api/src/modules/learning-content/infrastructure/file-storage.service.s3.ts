@@ -3,7 +3,7 @@ import { AwsClient } from 'aws4fetch'
 import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
 import { fileStorageEnv } from '~api/lib/env.js'
 import { FileStorageError } from '~api/modules/learning-content/application/errors.js'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.port.js'
+import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
 
 import { toFileStorageError } from '../application/errors.js'
 

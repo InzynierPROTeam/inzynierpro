@@ -3,8 +3,8 @@ import { Context, Effect, Layer, Option } from 'effect'
 
 import type { EliBaseText } from '../domain/eli-document.model.js'
 import { OfficialEliPdfUnavailable } from '../domain/errors.js'
-import { EliDocumentParser } from './eli-document-parser.port.js'
-import { Eli } from './eli.port.js'
+import { EliDocumentParser } from './eli-document-parser.service.js'
+import { Eli } from './eli.service.js'
 import type { EliDocumentParseError, EliReadError } from './errors.js'
 
 export class EliBaseTextService extends Context.Service<

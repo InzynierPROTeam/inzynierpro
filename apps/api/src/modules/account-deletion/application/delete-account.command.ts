@@ -4,7 +4,7 @@ import { Transaction } from '~api/lib/transaction.js'
 
 import { scheduleAccountCleanup } from './account-cleanup.job.js'
 import { AccountDeletionRepository } from './account-deletion.repository.js'
-import { AccountSessions } from './account-sessions.port.js'
+import { AccountSessions } from './account-sessions.service.js'
 
 export const deleteAccount = Effect.fn('AccountDeletion.deleteAccount')(function* (userId: UserId) {
   const transaction = yield* Transaction

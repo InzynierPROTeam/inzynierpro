@@ -20,7 +20,7 @@ import { runFixture } from '~api/test/run-fixture.js'
 
 import { contentAssetKey, stagedUploadKey } from '../domain/content-upload.rules.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.port.js'
+import { FileStorage } from './file-storage.service.js'
 import { purgeStaleContentUploads } from './purge-stale-content-uploads.command.js'
 
 const uploadedAt = DateTime.makeUnsafe('2001-03-10T12:00:00.000Z')

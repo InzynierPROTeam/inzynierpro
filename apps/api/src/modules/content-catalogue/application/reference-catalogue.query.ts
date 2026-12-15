@@ -5,7 +5,7 @@ import { Effect, type Option } from 'effect'
 import {
   FileStorage,
   signedReadLifetime,
-} from '~api/modules/learning-content/application/file-storage.port.js'
+} from '~api/modules/learning-content/application/file-storage.service.js'
 import {
   documentTree,
   inDocumentOrder,

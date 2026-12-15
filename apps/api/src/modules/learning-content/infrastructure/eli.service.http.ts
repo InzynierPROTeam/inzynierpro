@@ -12,7 +12,7 @@ import {
 import { Cause, DateTime, Duration, Effect, Layer, Option, Schema } from 'effect'
 import { HttpClient, HttpClientRequest, type HttpClientResponse } from 'effect/http'
 
-import { Eli, type EliPublication } from '../application/eli.port.js'
+import { Eli, type EliPublication } from '../application/eli.service.js'
 import { toEliReadError } from '../application/errors.js'
 
 const origin = 'https://api.sejm.gov.pl/eli/acts'

@@ -1,7 +1,7 @@
 import { Auth } from '@inzpro/auth'
 import { Effect, Layer } from 'effect'
 
-import { AccountSessions } from '../application/account-sessions.port.js'
+import { AccountSessions } from '../application/account-sessions.service.js'
 import { AccountSessionsRevocationError } from '../application/errors.js'
 
 export const layer = Layer.effect(

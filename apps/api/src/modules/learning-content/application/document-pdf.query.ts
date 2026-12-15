@@ -11,7 +11,7 @@ import {
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
 import { ContentAssetReader } from './content-asset.reader.js'
-import { FileStorage, signedReadLifetime } from './file-storage.port.js'
+import { FileStorage, signedReadLifetime } from './file-storage.service.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
 
 const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
