@@ -7,7 +7,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { acceptsPause } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
@@ -27,7 +27,8 @@ export const pauseAttempt = Effect.fn('MockExams.pauseAttempt')(function* (
   const currentAttemptService = yield* CurrentAttemptService
   const assignmentService = yield* AssignmentService
 
-  yield* finishAttemptIfExpired(userId, pathId, attemptId)
+  const attemptEndingService = yield* AttemptEndingService
+  yield* transaction.run(attemptEndingService.finishIfExpired(userId, pathId, attemptId))
 
   return yield* transaction.run(
     Effect.gen(function* () {

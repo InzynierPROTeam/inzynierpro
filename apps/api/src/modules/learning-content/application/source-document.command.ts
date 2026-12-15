@@ -6,10 +6,11 @@ import {
   editDocumentOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
 import type { DocumentDetails } from '../domain/source.model.js'
-import { changeSource } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { SourceReader } from './source.reader.js'
 import { SourceRepository } from './source.repository.js'
 
@@ -38,21 +39,26 @@ export const createDocument = Effect.fn('LearningContent.createDocument')(functi
   userId: UserId,
   input: DocumentDetails,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: createDocumentOperation, resourceId }),
-    Effect.gen(function* () {
-      if (Option.isSome(yield* (yield* SourceReader).byCode(input.code))) {
-        return yield* new SourceConflict()
-      }
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      yield* checkEliIdentity(input.eliIdentifier, Option.none())
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: createDocumentOperation, resourceId }),
+      Effect.gen(function* () {
+        if (Option.isSome(yield* (yield* SourceReader).byCode(input.code))) {
+          return yield* new SourceConflict()
+        }
 
-      return yield* (yield* SourceRepository).create({
-        ...input,
-        eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
-      })
-    }),
+        yield* checkEliIdentity(input.eliIdentifier, Option.none())
+
+        return yield* (yield* SourceRepository).create({
+          ...input,
+          eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
+        })
+      }),
+    ),
   )
 })
 
@@ -61,30 +67,35 @@ export const editDocument = Effect.fn('LearningContent.editDocument')(function* 
   id: ReferenceDocumentId,
   input: DocumentDetails,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: editDocumentOperation, resourceId }),
-    Effect.gen(function* () {
-      const sourceReader = yield* SourceReader
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      if (Option.isNone(yield* sourceReader.find(id))) {
-        return yield* new UnknownReferenceDocument()
-      }
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: editDocumentOperation, resourceId }),
+      Effect.gen(function* () {
+        const sourceReader = yield* SourceReader
 
-      const existing = yield* sourceReader.byCode(input.code)
+        if (Option.isNone(yield* sourceReader.find(id))) {
+          return yield* new UnknownReferenceDocument()
+        }
 
-      if (Option.isSome(existing) && existing.value.id !== id) {
-        return yield* new SourceConflict()
-      }
+        const existing = yield* sourceReader.byCode(input.code)
 
-      yield* checkEliIdentity(input.eliIdentifier, Option.some(id))
-      yield* (yield* SourceRepository).edit({
-        ...input,
-        id,
-        eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
-      })
+        if (Option.isSome(existing) && existing.value.id !== id) {
+          return yield* new SourceConflict()
+        }
 
-      return { id }
-    }),
+        yield* checkEliIdentity(input.eliIdentifier, Option.some(id))
+        yield* (yield* SourceRepository).edit({
+          ...input,
+          id,
+          eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
+        })
+
+        return { id }
+      }),
+    ),
   )
 })

@@ -9,8 +9,9 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
-import { changeSource } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { EliBuildProgressService } from './eli-build-progress.service.js'
 import { EliBuildQueue } from './eli-build.queue.js'
 import { EliBuildReader } from './eli-build.reader.js'
@@ -30,42 +31,47 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
   const eliBuildReader = yield* EliBuildReader
   const eliBuildProgressService = yield* EliBuildProgressService
 
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: startEliBuildOperation, resourceId }),
-    Effect.gen(function* () {
-      const identifier = Option.getOrThrow(readEliIdentifier(input))
-      yield* sourceRepository.lockEliIdentifier(identifier)
-      const existing = yield* eliBuildReader.latest(identifier)
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      if (Option.isSome(existing)) {
-        const progress = yield* eliBuildProgressService.read(existing.value)
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: startEliBuildOperation, resourceId }),
+      Effect.gen(function* () {
+        const identifier = Option.getOrThrow(readEliIdentifier(input))
+        yield* sourceRepository.lockEliIdentifier(identifier)
+        const existing = yield* eliBuildReader.latest(identifier)
 
-        if (progress.status === eliBuildQueued) {
-          return { id: progress.id }
-        }
+        if (Option.isSome(existing)) {
+          const progress = yield* eliBuildProgressService.read(existing.value)
 
-        if (progress.status === eliBuildSucceeded) {
-          const edition = yield* sourceReader.edition(progress.editionId)
+          if (progress.status === eliBuildQueued) {
+            return { id: progress.id }
+          }
 
-          if (Option.isSome(edition)) {
-            const match = yield* sourceReader.matchingBaseEdition(
-              edition.value.documentId,
-              identifier,
-              progress.report.stateDate,
-            )
+          if (progress.status === eliBuildSucceeded) {
+            const edition = yield* sourceReader.edition(progress.editionId)
 
-            if (Option.exists(match, candidate => candidate.id === progress.editionId)) {
-              return { id: progress.id }
+            if (Option.isSome(edition)) {
+              const match = yield* sourceReader.matchingBaseEdition(
+                edition.value.documentId,
+                identifier,
+                progress.report.stateDate,
+              )
+
+              if (Option.exists(match, candidate => candidate.id === progress.editionId)) {
+                return { id: progress.id }
+              }
             }
           }
         }
-      }
 
-      const { id } = yield* eliBuildRepository.create(identifier)
-      yield* eliBuildQueue.offer({ id }, { id }).pipe(toLearningContentWriteError)
+        const { id } = yield* eliBuildRepository.create(identifier)
+        yield* eliBuildQueue.offer({ id }, { id }).pipe(toLearningContentWriteError)
 
-      return { id }
-    }),
+        return { id }
+      }),
+    ),
   )
 })

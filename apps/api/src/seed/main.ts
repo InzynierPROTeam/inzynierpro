@@ -1,6 +1,7 @@
 import { NodeRuntime } from '@effect/platform-node'
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { seedAccounts } from '~api/seed/accounts.js'
 import { readSeedArguments } from '~api/seed/arguments.js'
@@ -12,7 +13,11 @@ Effect.gen(function* () {
   yield* seedTechnicalCatalogue
   yield* seedAccounts(accounts)
 }).pipe(
-  Effect.provide(Layer.mergeAll(databaseLayerFromConfig, LearningContent.storage)),
+  Effect.provide(
+    Layer.mergeAll(Transaction.layer, LearningContent.storage).pipe(
+      Layer.provideMerge(databaseLayerFromConfig),
+    ),
+  ),
   Effect.scoped,
   NodeRuntime.runMain,
 )

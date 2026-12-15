@@ -4,6 +4,7 @@ import { ContentAssetService } from './application/content-asset.service.js'
 import { ContentEditingService } from './application/content-editing.service.js'
 import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
 import { DraftVerificationService } from './application/draft-verification.service.js'
+import { EditorialChangeService } from './application/editorial-change.service.js'
 import { EliBaseTextService } from './application/eli-base-text.service.js'
 import { EliBuildProgressService } from './application/eli-build-progress.service.js'
 import { EliBuildQueue } from './application/eli-build.queue.js'
@@ -20,9 +21,9 @@ import * as ContentUploadRepositoryPostgres from './infrastructure/content-uploa
 import * as EditorialReaderPostgres from './infrastructure/editorial.reader.postgres.js'
 import * as EliBuildReaderPostgres from './infrastructure/eli-build.reader.postgres.js'
 import * as EliBuildRepositoryPostgres from './infrastructure/eli-build.repository.postgres.js'
-import * as EliDocumentParserFile from './infrastructure/eli-document-parser.port.file.js'
-import * as EliHttp from './infrastructure/eli.port.http.js'
-import * as FileStorageS3 from './infrastructure/file-storage.port.s3.js'
+import * as EliDocumentParserFile from './infrastructure/eli-document-parser.service.file.js'
+import * as EliHttp from './infrastructure/eli.service.http.js'
+import * as FileStorageS3 from './infrastructure/file-storage.service.s3.js'
 import * as KnowledgeCheckDraftRepositoryPostgres from './infrastructure/knowledge-check-draft.repository.postgres.js'
 import * as LearningContentRepositoryPostgres from './infrastructure/learning-content.repository.postgres.js'
 import * as LinkedQuestionReaderPostgres from './infrastructure/linked-question.reader.postgres.js'
@@ -74,4 +75,8 @@ export const services = Layer.mergeAll(
   WrittenEditingService.layer,
 )
 
-export const workflows = Layer.mergeAll(OralDraftService.layer, WrittenDraftService.layer)
+export const workflows = Layer.mergeAll(
+  OralDraftService.layer,
+  WrittenDraftService.layer,
+  EditorialChangeService.layer,
+)

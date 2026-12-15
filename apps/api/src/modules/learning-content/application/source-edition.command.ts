@@ -15,10 +15,11 @@ import {
   changeEditionSharingOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
 import type { EditionDetails, EditionSharing } from '../domain/source.model.js'
-import { changeSource } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { LearningContentRepository } from './learning-content.repository.js'
 import { requireEdition } from './source-edition.query.js'
 import { SourceReader } from './source.reader.js'
@@ -72,18 +73,23 @@ export const createEdition = Effect.fn('LearningContent.createEdition')(function
   documentId: ReferenceDocumentId,
   input: EditionDetails,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: createEditionOperation, resourceId }),
-    Effect.gen(function* () {
-      if (Option.isNone(yield* (yield* SourceReader).find(documentId))) {
-        return yield* new UnknownReferenceDocument()
-      }
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      yield* checkFile(input)
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: createEditionOperation, resourceId }),
+      Effect.gen(function* () {
+        if (Option.isNone(yield* (yield* SourceReader).find(documentId))) {
+          return yield* new UnknownReferenceDocument()
+        }
 
-      return yield* (yield* SourceRepository).createEdition({ ...input, documentId })
-    }),
+        yield* checkFile(input)
+
+        return yield* (yield* SourceRepository).createEdition({ ...input, documentId })
+      }),
+    ),
   )
 })
 
@@ -92,17 +98,22 @@ export const editEdition = Effect.fn('LearningContent.editEdition')(function* (
   id: DocumentEditionId,
   input: EditionDetails,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: editEditionOperation, resourceId }),
-    Effect.gen(function* () {
-      yield* requireDraftEdition(id)
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      yield* checkFile(input)
-      yield* (yield* SourceRepository).editEdition({ ...input, id })
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: editEditionOperation, resourceId }),
+      Effect.gen(function* () {
+        yield* requireDraftEdition(id)
 
-      return { id }
-    }),
+        yield* checkFile(input)
+        yield* (yield* SourceRepository).editEdition({ ...input, id })
+
+        return { id }
+      }),
+    ),
   )
 })
 
@@ -110,25 +121,30 @@ export const publishEdition = Effect.fn('LearningContent.publishEdition')(functi
   userId: UserId,
   id: DocumentEditionId,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({ operation: publishEditionOperation, resourceId }),
-    Effect.gen(function* () {
-      const edition = yield* requireDraftEdition(id)
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      if (
-        edition.amendingProvisions.length > 0 !==
-        (edition.textKind === editorialConsolidationText)
-      ) {
-        return yield* new SourceConflict()
-      }
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({ operation: publishEditionOperation, resourceId }),
+      Effect.gen(function* () {
+        const edition = yield* requireDraftEdition(id)
 
-      yield* checkFile(edition)
-      yield* checkStructure(id, edition.availability)
-      yield* (yield* LearningContentRepository).publishEdition(id)
+        if (
+          edition.amendingProvisions.length > 0 !==
+          (edition.textKind === editorialConsolidationText)
+        ) {
+          return yield* new SourceConflict()
+        }
 
-      return { id }
-    }),
+        yield* checkFile(edition)
+        yield* checkStructure(id, edition.availability)
+        yield* (yield* LearningContentRepository).publishEdition(id)
+
+        return { id }
+      }),
+    ),
   )
 })
 
@@ -136,23 +152,28 @@ export const setCurrentEdition = Effect.fn('LearningContent.setCurrentEdition')(
   userId: UserId,
   id: DocumentEditionId,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({
-      operation: setCurrentEditionOperation,
-      resourceId,
-    }),
-    Effect.gen(function* () {
-      const edition = yield* requireEdition(id)
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      if (Option.isNone(edition.publishedAt)) {
-        return yield* new SourceConflict()
-      }
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({
+        operation: setCurrentEditionOperation,
+        resourceId,
+      }),
+      Effect.gen(function* () {
+        const edition = yield* requireEdition(id)
 
-      yield* (yield* LearningContentRepository).makeCurrentEdition(edition.documentId, id)
+        if (Option.isNone(edition.publishedAt)) {
+          return yield* new SourceConflict()
+        }
 
-      return { id }
-    }),
+        yield* (yield* LearningContentRepository).makeCurrentEdition(edition.documentId, id)
+
+        return { id }
+      }),
+    ),
   )
 })
 
@@ -161,23 +182,28 @@ export const changeEditionSharing = Effect.fn('LearningContent.changeEditionShar
   id: DocumentEditionId,
   input: EditionSharing,
 ) {
-  return yield* changeSource(
-    userId,
-    ({ id: resourceId }) => ({
-      operation: changeEditionSharingOperation,
-      resourceId,
-    }),
-    Effect.gen(function* () {
-      const edition = yield* requireEdition(id)
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
 
-      if (Option.isSome(edition.publishedAt)) {
-        yield* checkStructure(id, input.availability)
-      }
+  return yield* transaction.run(
+    editorialChangeService.changeSource(
+      userId,
+      ({ id: resourceId }) => ({
+        operation: changeEditionSharingOperation,
+        resourceId,
+      }),
+      Effect.gen(function* () {
+        const edition = yield* requireEdition(id)
 
-      yield* checkFile({ ...input, pdfAssetId: edition.pdfAssetId })
-      yield* (yield* SourceRepository).share({ ...input, id })
+        if (Option.isSome(edition.publishedAt)) {
+          yield* checkStructure(id, input.availability)
+        }
 
-      return { id }
-    }),
+        yield* checkFile({ ...input, pdfAssetId: edition.pdfAssetId })
+        yield* (yield* SourceRepository).share({ ...input, id })
+
+        return { id }
+      }),
+    ),
   )
 })

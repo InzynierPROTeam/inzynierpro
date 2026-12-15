@@ -9,7 +9,7 @@ import {
 } from '../domain/content-upload.rules.js'
 import { ContentUploadReader } from './content-upload.reader.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.port.js'
+import { FileStorage } from './file-storage.service.js'
 
 const uploadBatchSize = 100
 

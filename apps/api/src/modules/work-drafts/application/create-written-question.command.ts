@@ -7,16 +7,24 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { changeContent } from '~api/modules/learning-content/application/content-editing.transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
+import { EditorialChangeService } from '~api/modules/learning-content/application/editorial-change.service.js'
 import { WrittenDraftService } from '~api/modules/learning-content/application/written-draft.service.js'
 import type { NewWrittenQuestionDraft } from '~api/modules/learning-content/domain/written-draft.model.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
 import { WorkDraftService } from '~api/modules/work-items/application/work-draft.service.js'
 import type { RecallSource } from '~api/modules/work-items/domain/work-draft.model.js'
 
-export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion')(
-  (userId: UserId, question: NewWrittenQuestionDraft, recall: Option.Option<RecallSource>) =>
-    changeContent(
+export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion')(function* (
+  userId: UserId,
+  question: NewWrittenQuestionDraft,
+  recall: Option.Option<RecallSource>,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       createWrittenQuestionOperation,
@@ -47,4 +55,5 @@ export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion
         return draft
       }),
     ),
-)
+  )
+})

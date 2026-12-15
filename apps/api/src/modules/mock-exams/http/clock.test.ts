@@ -107,11 +107,11 @@ it('refuses a write after the deadline and finishes the attempt from the saved a
   })
 
   expect(refused.status).toBe(409)
-  expect(await late.attempt(attempt.id)).toMatchObject({
+  expect(await learner.attempt(attempt.id)).toMatchObject({
     status: 'finished',
     endReason: 'time-expired',
     finishedAt: '2026-11-13T12:10:00.000Z',
-    serverTime: '2026-11-13T12:10:01.000Z',
+    serverTime: '2026-11-13T12:00:00.000Z',
     result: { correct: 1, incorrect: 1, unanswered: 1, activeSeconds: 600 },
   })
 })

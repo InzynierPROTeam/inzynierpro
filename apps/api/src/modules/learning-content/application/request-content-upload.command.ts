@@ -14,7 +14,7 @@ import { StaffActivityService } from '~api/modules/staff/application/staff-activ
 import type { IssuedContentUpload } from '../domain/content-upload.model.js'
 import { uploadPolicy, stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.port.js'
+import { FileStorage } from './file-storage.service.js'
 
 export type ContentUploadRequest = {
   readonly mediaType: ContentAssetMediaType

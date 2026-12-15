@@ -14,7 +14,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import {
@@ -98,7 +98,9 @@ const prepareAttemptStart = Effect.fn('MockExams.prepareAttemptStart')(function*
 
   const { id } = unfinished.value
 
-  yield* finishAttemptIfExpired(userId, pathId, id)
+  const transaction = yield* Transaction
+  const attemptEndingService = yield* AttemptEndingService
+  yield* transaction.run(attemptEndingService.finishIfExpired(userId, pathId, id))
   const existing = yield* readAttempt(userId, pathId, id)
 
   return { goalVersion: goal.version, existing: Option.some(existing) }

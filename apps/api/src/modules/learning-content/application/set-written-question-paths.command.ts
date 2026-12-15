@@ -4,25 +4,36 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { setWrittenQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { WrittenEditingService } from './written-editing.service.js'
 
 export const setWrittenQuestionPaths = Effect.fn('LearningContent.setWrittenQuestionPaths')(
-  (userId: UserId, questionId: WrittenQuestionId, pathIds: ReadonlyArray<QualificationPathId>) =>
-    changeContent(
-      userId,
-      contentEditPermission,
-      setWrittenQuestionPathsOperation,
-      () => questionId,
-      Effect.gen(function* () {
-        const writtenEditingService = yield* WrittenEditingService
+  function* (
+    userId: UserId,
+    questionId: WrittenQuestionId,
+    pathIds: ReadonlyArray<QualificationPathId>,
+  ) {
+    const transaction = yield* Transaction
+    const editorialChangeService = yield* EditorialChangeService
 
-        yield* writtenEditingService.changeWrittenQuestionPaths({
-          question: yield* writtenEditingService.lockWrittenQuestion(questionId),
-          actorId: userId,
-          pathIds,
-        })
-      }),
-    ),
+    return yield* transaction.run(
+      editorialChangeService.changeContent(
+        userId,
+        contentEditPermission,
+        setWrittenQuestionPathsOperation,
+        () => questionId,
+        Effect.gen(function* () {
+          const writtenEditingService = yield* WrittenEditingService
+
+          yield* writtenEditingService.changeWrittenQuestionPaths({
+            question: yield* writtenEditingService.lockWrittenQuestion(questionId),
+            actorId: userId,
+            pathIds,
+          })
+        }),
+      ),
+    )
+  },
 )

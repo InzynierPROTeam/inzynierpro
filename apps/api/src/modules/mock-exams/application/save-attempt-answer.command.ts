@@ -11,7 +11,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import {
@@ -40,7 +40,8 @@ export const saveAttemptAnswer = Effect.fn('MockExams.saveAttemptAnswer')(functi
   const transaction = yield* Transaction
   const assignmentService = yield* AssignmentService
 
-  yield* finishAttemptIfExpired(userId, pathId, attemptId)
+  const attemptEndingService = yield* AttemptEndingService
+  yield* transaction.run(attemptEndingService.finishIfExpired(userId, pathId, attemptId))
 
   return yield* transaction.run(
     Effect.gen(function* () {

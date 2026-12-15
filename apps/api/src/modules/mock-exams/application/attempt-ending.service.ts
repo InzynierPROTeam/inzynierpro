@@ -17,7 +17,7 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
-import { Context, Layer, Array as Arr, type DateTime, Effect, Option, Order } from 'effect'
+import { Context, Layer, Array as Arr, DateTime, Effect, Option, Order } from 'effect'
 import type { UserLockError } from '~api/modules/identity/application/errors.js'
 import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
 import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
@@ -50,7 +50,7 @@ import {
 
 import type { AttemptClock } from '../domain/mock-exam-attempt.model.js'
 import { attemptScoreCounts, scoreAttempt } from '../domain/mock-exam-attempt.rules.js'
-import { attemptEnding } from '../domain/mock-exam-clock.rules.js'
+import { attemptEnding, isDueToExpire } from '../domain/mock-exam-clock.rules.js'
 import {
   finalExamAnswerXp,
   finishedExamXp,
@@ -59,6 +59,19 @@ import {
 import type { MockExamWriteError, MockExamReadError } from './errors.js'
 import { MockExamReader } from './mock-exam.reader.js'
 import { MockExamRepository } from './mock-exam.repository.js'
+
+type AttemptEndingError =
+  | MockExamWriteError
+  | StudyWriteError
+  | NotificationsWriteError
+  | XpWriteError
+  | XpReadError
+  | StreakReadError
+  | StreakWriteError
+  | StudyReadError
+  | PathPermissionDenied
+  | PreparationReadError
+  | MockExamReadError
 
 export class AttemptEndingService extends Context.Service<
   AttemptEndingService,
@@ -74,20 +87,12 @@ export class AttemptEndingService extends Context.Service<
       attemptId: MockExamAttemptId,
       clock: AttemptClock,
       now: DateTime.Utc,
-    ) => Effect.Effect<
-      LearningRewards,
-      | MockExamWriteError
-      | StudyWriteError
-      | NotificationsWriteError
-      | XpWriteError
-      | XpReadError
-      | StreakReadError
-      | StreakWriteError
-      | StudyReadError
-      | PathPermissionDenied
-      | PreparationReadError
-      | MockExamReadError
-    >
+    ) => Effect.Effect<LearningRewards, AttemptEndingError>
+    readonly finishIfExpired: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      attemptId: MockExamAttemptId,
+    ) => Effect.Effect<void, AttemptEndingError | UserLockError>
   }
 >()('api/modules/mock-exams/AttemptEndingService') {
   static readonly layer = Layer.effect(
@@ -248,7 +253,20 @@ export class AttemptEndingService extends Context.Service<
         )
       })
 
-      return AttemptEndingService.of({ lockAttemptForEnding, endLockedAttempt })
+      const finishIfExpired = Effect.fn('AttemptEndingService.finishIfExpired')(function* (
+        userId: UserId,
+        pathId: QualificationPathId,
+        attemptId: MockExamAttemptId,
+      ) {
+        const clock = yield* lockAttemptForEnding(userId, pathId, attemptId)
+        const now = yield* DateTime.now
+
+        if (Option.isSome(clock) && isDueToExpire(clock.value, now)) {
+          yield* endLockedAttempt(userId, pathId, attemptId, clock.value, now)
+        }
+      })
+
+      return AttemptEndingService.of({ lockAttemptForEnding, endLockedAttempt, finishIfExpired })
     }),
   )
 }

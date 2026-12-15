@@ -6,42 +6,49 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import { UnwithdrawableRevision } from '../domain/errors.js'
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { LearningContentRepository } from './learning-content.repository.js'
 import { WrittenEditingService } from './written-editing.service.js'
 
 export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWrittenRevision')(
-  (
+  function* (
     userId: UserId,
     target: { readonly questionId: WrittenQuestionId; readonly revisionId: QuestionRevisionId },
     reason: string,
-  ) =>
-    changeContent(
-      userId,
-      contentPublishPermission,
-      withdrawWrittenRevisionOperation,
-      () => target.questionId,
-      Effect.gen(function* () {
-        const writtenEditingService = yield* WrittenEditingService
+  ) {
+    const transaction = yield* Transaction
+    const editorialChangeService = yield* EditorialChangeService
 
-        const learningContentRepository = yield* LearningContentRepository
-        const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
+    return yield* transaction.run(
+      editorialChangeService.changeContent(
+        userId,
+        contentPublishPermission,
+        withdrawWrittenRevisionOperation,
+        () => target.questionId,
+        Effect.gen(function* () {
+          const writtenEditingService = yield* WrittenEditingService
 
-        const isLive =
-          question.currentRevisionId === target.revisionId &&
-          question.published &&
-          !question.withdrawn
+          const learningContentRepository = yield* LearningContentRepository
+          const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
 
-        if (!isLive) {
-          return yield* new UnwithdrawableRevision()
-        }
+          const isLive =
+            question.currentRevisionId === target.revisionId &&
+            question.published &&
+            !question.withdrawn
 
-        yield* learningContentRepository.withdrawRevision({
-          revisionId: target.revisionId,
-          reason,
-        })
-      }),
-    ),
+          if (!isLive) {
+            return yield* new UnwithdrawableRevision()
+          }
+
+          yield* learningContentRepository.withdrawRevision({
+            revisionId: target.revisionId,
+            reason,
+          })
+        }),
+      ),
+    )
+  },
 )

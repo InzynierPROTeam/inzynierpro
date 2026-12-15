@@ -2,15 +2,22 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { discardWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
 import { WrittenEditingService } from './written-editing.service.js'
 
-export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(
-  (userId: UserId, target: WrittenDraftRef) =>
-    changeContent(
+export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(function* (
+  userId: UserId,
+  target: WrittenDraftRef,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       discardWrittenDraftOperation,
@@ -32,4 +39,5 @@ export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraf
         return { questionRemoved: !question.published }
       }),
     ),
-)
+  )
+})

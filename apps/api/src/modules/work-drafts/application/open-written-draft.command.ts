@@ -5,14 +5,22 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { changeContent } from '~api/modules/learning-content/application/content-editing.transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
+import { EditorialChangeService } from '~api/modules/learning-content/application/editorial-change.service.js'
 import { WrittenDraftService } from '~api/modules/learning-content/application/written-draft.service.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
 import { WorkDraftService } from '~api/modules/work-items/application/work-draft.service.js'
 
-export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(
-  (userId: UserId, questionId: WrittenQuestionId, itemId: Option.Option<WorkItemId>) =>
-    changeContent(
+export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(function* (
+  userId: UserId,
+  questionId: WrittenQuestionId,
+  itemId: Option.Option<WorkItemId>,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       openWrittenDraftOperation,
@@ -33,4 +41,5 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(
         return draft
       }),
     ),
-)
+  )
+})

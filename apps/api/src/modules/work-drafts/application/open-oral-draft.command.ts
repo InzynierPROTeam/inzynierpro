@@ -5,14 +5,22 @@ import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/qu
 import { openOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { changeContent } from '~api/modules/learning-content/application/content-editing.transaction.js'
+import { Transaction } from '~api/lib/transaction.js'
+import { EditorialChangeService } from '~api/modules/learning-content/application/editorial-change.service.js'
 import { OralDraftService } from '~api/modules/learning-content/application/oral-draft.service.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
 import { WorkDraftService } from '~api/modules/work-items/application/work-draft.service.js'
 
-export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(
-  (userId: UserId, questionId: OralQuestionId, itemId: Option.Option<WorkItemId>) =>
-    changeContent(
+export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(function* (
+  userId: UserId,
+  questionId: OralQuestionId,
+  itemId: Option.Option<WorkItemId>,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       openOralDraftOperation,
@@ -33,4 +41,5 @@ export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(
         return draft
       }),
     ),
-)
+  )
+})

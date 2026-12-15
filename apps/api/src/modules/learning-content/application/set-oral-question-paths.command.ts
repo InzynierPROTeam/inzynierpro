@@ -4,13 +4,21 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { OralEditingService } from './oral-editing.service.js'
 
-export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPaths')(
-  (userId: UserId, questionId: OralQuestionId, pathIds: ReadonlyArray<QualificationPathId>) =>
-    changeContent(
+export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPaths')(function* (
+  userId: UserId,
+  questionId: OralQuestionId,
+  pathIds: ReadonlyArray<QualificationPathId>,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       setOralQuestionPathsOperation,
@@ -25,4 +33,5 @@ export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPa
         })
       }),
     ),
-)
+  )
+})

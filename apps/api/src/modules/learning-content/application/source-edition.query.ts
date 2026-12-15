@@ -8,7 +8,7 @@ import { requirePermission } from '~api/modules/staff/application/staff-access.p
 
 import { inDocumentOrder } from '../domain/document-section.rules.js'
 import { UnknownReferenceDocument } from '../domain/errors.js'
-import { FileStorage, signedReadLifetime } from './file-storage.port.js'
+import { FileStorage, signedReadLifetime } from './file-storage.service.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
 import { SourceReader } from './source.reader.js'
 

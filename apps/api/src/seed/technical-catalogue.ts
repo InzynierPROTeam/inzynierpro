@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { SqlClient } from 'effect/sql'
+import { Transaction } from '~api/lib/transaction.js'
 
 import { seedChamberContacts } from './chamber-contacts.js'
 import { seedMockExamCatalogue } from './mock-exam-catalogue.js'
@@ -9,8 +9,8 @@ import { seedQualificationProcess } from './qualification-process.js'
 import { seedWrittenCatalogue } from './written-catalogue.js'
 
 export const seedTechnicalCatalogue = Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient
-  yield* sql.withTransaction(
+  const transaction = yield* Transaction
+  yield* transaction.run(
     Effect.gen(function* () {
       const pathIds = yield* seedQualificationCatalogue
       yield* seedChamberContacts

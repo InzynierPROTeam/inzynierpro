@@ -9,7 +9,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
 import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { finishAttemptIfExpired } from '~api/modules/mock-exams/application/attempt-expiration.transaction.js'
+import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
 import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
 import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
 import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
@@ -28,7 +28,8 @@ export const resumeAttempt = Effect.fn('MockExams.resumeAttempt')(function* (
   const currentAttemptService = yield* CurrentAttemptService
   const assignmentService = yield* AssignmentService
 
-  yield* finishAttemptIfExpired(userId, pathId, attemptId)
+  const attemptEndingService = yield* AttemptEndingService
+  yield* transaction.run(attemptEndingService.finishIfExpired(userId, pathId, attemptId))
 
   return yield* transaction.run(
     Effect.gen(function* () {

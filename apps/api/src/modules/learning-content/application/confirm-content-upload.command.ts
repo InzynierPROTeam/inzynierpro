@@ -33,7 +33,7 @@ import { ContentAssetReader } from './content-asset.reader.js'
 import { ContentUploadReader } from './content-upload.reader.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
 import type { FileStorageError, LearningContentReadError } from './errors.js'
-import { FileStorage, signedReadLifetime } from './file-storage.port.js'
+import { FileStorage, signedReadLifetime } from './file-storage.service.js'
 import { LearningContentRepository } from './learning-content.repository.js'
 import { SourceReader } from './source.reader.js'
 

@@ -13,8 +13,9 @@ import { workerApplication } from '~api/layers.js'
 import { outboxAdapter } from '~api/lib/email-outbox.js'
 import { env } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
+import { Transaction } from '~api/lib/transaction.js'
 import { processEliBuilds } from '~api/modules/learning-content/application/eli-build.job.js'
-import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.port.s3.js'
+import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
@@ -48,10 +49,10 @@ const program = Effect.gen(function* () {
   yield* seedTechnicalCatalogue.pipe(
     Effect.provide(
       Layer.mergeAll(
-        databaseLayerFromConfig,
+        Transaction.layer,
         FileStorageS3.configured(config.FILE_STORAGE),
         fixedWallClockLayer(catalogueTestTime),
-      ),
+      ).pipe(Layer.provideMerge(databaseLayerFromConfig)),
     ),
     Effect.scoped,
   )

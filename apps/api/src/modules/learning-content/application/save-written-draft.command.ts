@@ -2,16 +2,24 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import type { WrittenDraftContent, WrittenDraftRef } from '../domain/written-draft.model.js'
 import { ContentEditingService } from './content-editing.service.js'
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { WrittenDraftRepository } from './written-draft.repository.js'
 import { WrittenEditingService } from './written-editing.service.js'
 
-export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
-  (userId: UserId, target: WrittenDraftRef, content: WrittenDraftContent) =>
-    changeContent(
+export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(function* (
+  userId: UserId,
+  target: WrittenDraftRef,
+  content: WrittenDraftContent,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       saveWrittenDraftOperation,
@@ -35,4 +43,5 @@ export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(
         return { questionId: target.questionId, revisionId: target.revisionId, version }
       }),
     ),
-)
+  )
+})

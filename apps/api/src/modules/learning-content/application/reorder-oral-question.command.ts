@@ -6,22 +6,26 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
 
 import { InvalidOralStructure, UnknownOralQuestion } from '../domain/oral-draft.errors.js'
 import { oralQuestionMove } from '../domain/oral-question-order.rules.js'
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
 import { OralEditingService } from './oral-editing.service.js'
 
-export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestion')(
-  (
-    userId: UserId,
-    questionId: OralQuestionId,
-    neighborId: OralQuestionId,
-    direction: MoveDirection,
-  ) =>
-    changeContent(
+export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestion')(function* (
+  userId: UserId,
+  questionId: OralQuestionId,
+  neighborId: OralQuestionId,
+  direction: MoveDirection,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       reorderOralQuestionOperation,
@@ -75,4 +79,5 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
         }
       }),
     ),
-)
+  )
+})

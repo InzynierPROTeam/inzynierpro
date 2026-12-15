@@ -11,16 +11,20 @@ import { Effect } from 'effect'
 import { AdminRoleMissing, StaffPermissionMissing } from '../domain/errors.js'
 import { StaffReader } from './staff.reader.js'
 
-export const requirePermission = Effect.fn('Staff.requirePermission')(function* (
+export const checkPermission = Effect.fn('Staff.checkPermission')(function* (
+  staffReader: typeof StaffReader.Service,
   userId: UserId,
   permission: Permission,
 ) {
-  const staffReader = yield* StaffReader
-
   if (!hasPermission(yield* staffReader.accessOf(userId), permission)) {
     return yield* new StaffPermissionMissing({ permission })
   }
 })
+
+export const requirePermission = Effect.fn('Staff.requirePermission')(
+  (userId: UserId, permission: Permission) =>
+    StaffReader.use(reader => checkPermission(reader, userId, permission)),
+)
 
 export const requireContentAccess = Effect.fn('Staff.requireContentAccess')(function* (
   userId: UserId,

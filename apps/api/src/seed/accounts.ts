@@ -1,5 +1,5 @@
 import { Effect, Layer } from 'effect'
-import { SqlClient } from 'effect/sql'
+import { Transaction } from '~api/lib/transaction.js'
 import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
 import * as StaffReaderPostgres from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
 import * as StaffRepositoryPostgres from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
@@ -13,15 +13,15 @@ export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
   admin,
   demo,
 }: SeedArguments) {
-  const sql = yield* SqlClient.SqlClient
+  const transaction = yield* Transaction
 
   if (demo !== undefined) {
-    yield* sql.withTransaction(seedDemoLearner(demo).pipe(Effect.andThen(seedRankedLearners())))
+    yield* transaction.run(seedDemoLearner(demo).pipe(Effect.andThen(seedRankedLearners())))
     yield* Effect.logInfo('Seeded demo learning data for the --demo account and ranked learners')
   }
 
   if (admin !== undefined) {
-    yield* sql.withTransaction(
+    yield* transaction.run(
       seedAdmin(admin).pipe(
         Effect.provide(
           StaffAccessService.layer.pipe(

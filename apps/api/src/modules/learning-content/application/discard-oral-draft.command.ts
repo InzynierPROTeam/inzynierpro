@@ -2,15 +2,22 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { discardOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
 import type { OralDraftRef } from '../domain/oral-draft.model.js'
-import { changeContent } from './content-editing.transaction.js'
+import { EditorialChangeService } from './editorial-change.service.js'
 import { OralDraftRepository } from './oral-draft.repository.js'
 import { OralEditingService } from './oral-editing.service.js'
 
-export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(
-  (userId: UserId, target: OralDraftRef) =>
-    changeContent(
+export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(function* (
+  userId: UserId,
+  target: OralDraftRef,
+) {
+  const transaction = yield* Transaction
+  const editorialChangeService = yield* EditorialChangeService
+
+  return yield* transaction.run(
+    editorialChangeService.changeContent(
       userId,
       contentEditPermission,
       discardOralDraftOperation,
@@ -32,4 +39,5 @@ export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(
         return { questionRemoved: !question.published }
       }),
     ),
-)
+  )
+})

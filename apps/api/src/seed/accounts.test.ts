@@ -5,6 +5,7 @@ import { Email } from '@inzpro/domain/common/email'
 import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { Transaction } from '~api/lib/transaction.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { startTestApi, type TestApi } from '~api/test/api-server.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
@@ -20,10 +21,10 @@ const seeding = <A, E>(
 
 const seedServices = () =>
   Layer.mergeAll(
-    databaseLayerFromConfig,
+    Transaction.layer,
     LearningContent.storage,
     fixedWallClockLayer(catalogueTestTime),
-  )
+  ).pipe(Layer.provideMerge(databaseLayerFromConfig))
 
 const seed = (...args: ReadonlyArray<string>) =>
   seeding(Effect.flatMap(readSeedArguments(args), seedAccounts))
