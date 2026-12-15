@@ -1,0 +1,12 @@
+{
+  "ELI": "DU/2025/9999",
+  "title": "Synthetic amendment of Building Law for parser tests",
+  "type": "Ustawa",
+  "displayAddress": "Dz.U. 2025 poz. 9999",
+  "textHTML": true,
+  "textPDF": true,
+  "promulgation": "2025-11-01",
+  "entryIntoForce": "2025-11-02",
+  "texts": [{ "fileName": "D20251080.pdf", "type": "O" }],
+  "references": { "Akty zmienione": [{ "id": "DU/1994/414", "date": "2025-11-02" }] }
+}

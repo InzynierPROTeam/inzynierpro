@@ -269,3 +269,67 @@ test('the PDF package selects the downloadable documents, keeps a reordering aft
   expect(first.lookup(PDFName.of('Dest'), PDFArray).get(0)).toEqual(merged.getPage(2).ref)
   expect(second.lookup(PDFName.of('Dest'), PDFArray).get(0)).toEqual(merged.getPage(9).ref)
 })
+
+test('official files in an editorial edition fit the source page and download by title', async ({
+  onboarded: { page },
+}) => {
+  const title =
+    'Zmiana: Ustawa o szczególnych zasadach przygotowania i realizacji strategicznych inwestycji w zakresie potrzeb obronności państwa'
+
+  const assetId = '10000000-0000-7000-8000-000000000011'
+  const sourceUrl = 'https://eli.gov.pl/eli/DU/2025/1080/ogl'
+  await page.goto('/zrodla')
+  const pdfUrl = new URL('/official-amendment.pdf', page.url()).href
+
+  await page.context().route('**/api/v1/sources/paths/*/documents/prawo-budowlane', async route => {
+    const response = await route.fetch()
+    const { document } = await response.json()
+
+    await route.fulfill({
+      response,
+      json: {
+        document: {
+          ...document,
+          edition: {
+            ...document.edition,
+            textKind: 'editorial_consolidation',
+            availability: 'pdf_only',
+          },
+          files: [{ assetId, title, sourceUrl, pageCount: 1 }],
+        },
+      },
+    })
+  })
+  await page.context().route('**/prawo-budowlane/pdf/download', route =>
+    route.fulfill({
+      json: {
+        url: 'https://example.com/base.pdf',
+        files: [{ assetId, title, sourceUrl, url: pdfUrl }],
+      },
+    }),
+  )
+  await page.route(pdfUrl, route =>
+    route.fulfill({
+      contentType: 'application/pdf',
+      headers: { 'content-disposition': 'attachment; filename="nowelizacja.pdf"' },
+      body: 'PDF fixture',
+    }),
+  )
+
+  await page.getByRole('link', { name: /Prawo budowlane/ }).click()
+
+  const file = page
+    .getByRole('group', { name: 'Oficjalne pliki PDF' })
+    .getByRole('button', { name: title })
+
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 })
+    await expect(file).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+
+  await expect(page.getByRole('button', { name: 'Pobierz PDF', exact: true })).toHaveCount(0)
+  const download = page.waitForEvent('download')
+  await file.click()
+  expect((await download).suggestedFilename()).toBe('nowelizacja.pdf')
+})

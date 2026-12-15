@@ -3,6 +3,7 @@ import {
   officialConsolidatedText,
   originalText,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliStateDate } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   codeDocument,
@@ -18,12 +19,19 @@ import { toEliReadError } from '../application/errors.js'
 const origin = 'https://api.sejm.gov.pl/eli/acts'
 const requestTimeout = Duration.seconds(45)
 const consolidatedReference = 'Tekst jednolity dla aktu'
+const amendingActs = 'Akty zmieniające'
+const amendedActs = 'Akty zmienione'
 const officialPublication = 'O'
 const officialConsolidation = 'T'
 const statute = 'Ustawa'
 const regulation = 'Rozporządzenie'
 const pdfFilename = /^D\d+L?\.pdf$/
-const date = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/u))
+const date = EliStateDate
+
+const Relation = Schema.Struct({
+  id: EliIdentifier,
+  date: Schema.optionalKey(Schema.NullOr(Schema.String)),
+})
 
 const Metadata = Schema.Struct({
   ELI: EliIdentifier,
@@ -38,6 +46,8 @@ const Metadata = Schema.Struct({
   texts: Schema.Array(Schema.Struct({ type: Schema.String, fileName: Schema.String })),
   references: Schema.optionalKey(
     Schema.Struct({
+      [amendingActs]: Schema.optionalKey(Schema.Array(Relation)),
+      [amendedActs]: Schema.optionalKey(Schema.Array(Relation)),
       [consolidatedReference]: Schema.optionalKey(
         Schema.Array(Schema.Struct({ id: EliIdentifier })),
       ),
@@ -56,6 +66,11 @@ const documentKind = (type: string) => {
 
   return codeDocument
 }
+
+const relation = ({ id, date }: typeof Relation.Type) => ({
+  id,
+  date: Schema.is(EliStateDate)(date) ? DateTime.make(date) : Option.none(),
+})
 
 const translatePublication = (metadata: typeof Metadata.Type): EliPublication => {
   const consolidatedFor = metadata.references?.[consolidatedReference]?.[0]?.id
@@ -78,6 +93,9 @@ const translatePublication = (metadata: typeof Metadata.Type): EliPublication =>
       effectiveFrom: DateTime.makeUnsafe(metadata.entryIntoForce ?? metadata.promulgation),
       stateDate: DateTime.makeUnsafe(metadata.legalStatusDate ?? metadata.promulgation),
       hasHtml: metadata.textHTML,
+      amendments: (metadata.references?.[amendingActs] ?? []).map(relation),
+      amendedActs: (metadata.references?.[amendedActs] ?? []).map(relation),
+      promulgatedAt: DateTime.makeUnsafe(metadata.promulgation),
     },
     pdf:
       metadata.textPDF && pdf !== undefined

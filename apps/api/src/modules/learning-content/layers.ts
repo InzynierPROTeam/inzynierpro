@@ -5,6 +5,7 @@ import { ContentEditingService } from './application/content-editing.service.js'
 import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
 import { DraftVerificationService } from './application/draft-verification.service.js'
 import { EditorialChangeService } from './application/editorial-change.service.js'
+import { EliAmendmentsService } from './application/eli-amendments.service.js'
 import { EliBaseTextService } from './application/eli-base-text.service.js'
 import { EliBuildProgressService } from './application/eli-build-progress.service.js'
 import { EliBuildQueue } from './application/eli-build.queue.js'
@@ -59,7 +60,7 @@ export const queues = ContentUploadPurgeQueue.layer
 export const requestQueues = EliBuildQueue.layer
 export const eli = EliHttp.layer
 export const eliDocumentParser = EliDocumentParserFile.layer
-export const eliBaseText = EliBaseTextService.layer
+export const eliBaseText = Layer.mergeAll(EliBaseTextService.layer, EliAmendmentsService.layer)
 
 export const storage = FileStorageS3.layer
 export const signing = ContentAssetService.layer

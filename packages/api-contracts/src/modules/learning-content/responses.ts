@@ -20,7 +20,9 @@ import {
   EliArticleCount,
   EliUnitCount,
   EliBuildId,
+  EliArticleDesignation,
   EliBuildWarningKind,
+  EliAmendmentWarningReason,
   eliBuildFailed,
   eliBuildQueued,
   eliBuildSucceeded,
@@ -87,6 +89,16 @@ export const DocumentEdition = Schema.Struct({
 export type DocumentEdition = typeof DocumentEdition.Type
 
 export const ReferenceDocument = Schema.Struct({
+  files: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        assetId: ContentAssetId,
+        title: Schema.NonEmptyString,
+        pageCount: DocumentPageCount,
+        sourceUrl: ExternalUrl,
+      }),
+    ),
+  ),
   id: ReferenceDocumentId,
   code: ReferenceDocumentCode,
   kind: ReferenceDocumentKind,
@@ -115,6 +127,20 @@ export type DocumentSection = typeof DocumentSection.Type
 export const DocumentSectionsResponse = Schema.Struct({ sections: Schema.Array(DocumentSection) })
 
 export const DocumentPdfResponse = Schema.Struct({ url: Schema.String })
+
+export const DocumentPdfDownloadResponse = Schema.Struct({
+  url: Schema.String,
+  files: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        assetId: ContentAssetId,
+        title: Schema.NonEmptyString,
+        sourceUrl: ExternalUrl,
+        url: Schema.String,
+      }),
+    ),
+  ),
+})
 
 export type DocumentPdfResponse = typeof DocumentPdfResponse.Type
 
@@ -260,12 +286,22 @@ export const UploadedPdf = Schema.Struct({ id: ContentAssetId, pageCount: Docume
 
 export const StartedEliBuild = Schema.Struct({ id: EliBuildId })
 
+export const EliAmendmentChange = Schema.Struct({
+  identifier: EliIdentifier,
+  article: EliArticleDesignation,
+  point: Schema.String,
+  address: DocumentSectionAddress,
+})
+
 const EliBuildReport = Schema.Struct({
   unitCount: EliUnitCount,
   pdfArticleCount: Schema.NullOr(EliArticleCount),
+  changes: Schema.optionalKey(Schema.Array(EliAmendmentChange)),
   warnings: Schema.Array(
     Schema.Struct({
       kind: EliBuildWarningKind,
+      instruction: Schema.optionalKey(Schema.String),
+      reason: Schema.optionalKey(EliAmendmentWarningReason),
       address: Schema.NullOr(DocumentSectionAddress),
     }),
   ),

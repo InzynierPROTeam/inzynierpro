@@ -6,6 +6,7 @@ import { UnknownReferenceDocument } from '~api/modules/learning-content/domain/e
 import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
 
 import { ReferenceDocumentReader } from './reference-document.reader.js'
+import { SourceReader } from './source.reader.js'
 
 export const getReferenceDocument = Effect.fn('LearningContent.getReferenceDocument')(function* (
   userId: UserId,
@@ -21,5 +22,16 @@ export const getReferenceDocument = Effect.fn('LearningContent.getReferenceDocum
     return yield* new UnknownReferenceDocument()
   }
 
-  return document.value
+  const edition = document.value.edition
+  const files = edition.downloadable ? yield* (yield* SourceReader).officialFiles(edition.id) : []
+
+  return {
+    ...document.value,
+    files: files.map(({ assetId, title, pageCount, sourceUrl }) => ({
+      assetId,
+      title,
+      pageCount,
+      sourceUrl,
+    })),
+  }
 })

@@ -21,7 +21,7 @@ import {
 import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
-import { Option } from 'effect'
+import { Array as Arr, Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
 import type { IssuedContentUpload } from '~api/modules/learning-content/domain/content-upload.model.js'
 import type { DocumentPackageCandidate } from '~api/modules/learning-content/domain/document-package.model.js'
@@ -57,24 +57,30 @@ export const toResolvedRichContentDto = (
 })
 
 export const toReferenceDocumentDto = (
-  document: PublishedReferenceDocument,
-): ReferenceDocumentDto => ({
-  id: document.id,
-  code: document.code,
-  kind: document.kind,
-  abbreviation: document.abbreviation,
-  title: document.title,
-  description: Option.getOrNull(document.description),
-  edition: {
-    id: document.edition.id,
-    label: document.edition.label,
-    textKind: document.edition.textKind,
-    effectiveFrom: dateTimeUtcToUtcIsoDateTime(document.edition.effectiveFrom),
-    externalUrl: document.edition.externalUrl,
-    availability: document.edition.availability,
-    downloadable: document.edition.downloadable,
+  document: PublishedReferenceDocument & {
+    readonly files: ReadonlyArray<NonNullable<ReferenceDocumentDto['files']>[number]>
   },
-})
+): ReferenceDocumentDto => {
+  const dto = {
+    id: document.id,
+    code: document.code,
+    kind: document.kind,
+    abbreviation: document.abbreviation,
+    title: document.title,
+    description: Option.getOrNull(document.description),
+    edition: {
+      id: document.edition.id,
+      label: document.edition.label,
+      textKind: document.edition.textKind,
+      effectiveFrom: dateTimeUtcToUtcIsoDateTime(document.edition.effectiveFrom),
+      externalUrl: document.edition.externalUrl,
+      availability: document.edition.availability,
+      downloadable: document.edition.downloadable,
+    },
+  }
+
+  return Arr.isReadonlyArrayNonEmpty(document.files) ? { ...dto, files: document.files } : dto
+}
 
 export const toDocumentSectionDtos = (
   sections: ReadonlyArray<DocumentSection>,
@@ -209,6 +215,7 @@ export const toEliBuildDto = (build: EliBuildProgress): EliBuildResponse => {
     ...build,
     report: {
       unitCount: build.report.unitCount,
+      changes: build.report.changes ?? [],
       pdfArticleCount: Option.getOrNull(build.report.pdfArticleCount),
       comparison: Option.getOrNull(build.report.comparison),
       warnings: build.report.warnings.map(warning => ({

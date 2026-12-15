@@ -3,7 +3,7 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, type Effect } from 'effect'
 
-import type { EditionSharing, EditionDetails } from '../domain/source.model.js'
+import type { EditionSharing, EditionDetails, EditionOfficialFile } from '../domain/source.model.js'
 import type { DocumentDetails } from '../domain/source.model.js'
 import type { LearningContentWriteError } from './errors.js'
 
@@ -12,6 +12,10 @@ export class SourceRepository extends Context.Service<
   {
     readonly lockEliIdentifier: (
       identifier: EliIdentifier,
+    ) => Effect.Effect<void, LearningContentWriteError>
+    readonly recordOfficialFiles: (
+      editionId: DocumentEditionId,
+      files: ReadonlyArray<EditionOfficialFile>,
     ) => Effect.Effect<void, LearningContentWriteError>
     readonly createEdition: (
       input: EditionDetails & { readonly documentId: ReferenceDocumentId },

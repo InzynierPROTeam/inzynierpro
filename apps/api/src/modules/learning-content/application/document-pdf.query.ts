@@ -1,5 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { metadataOnlyAvailability } from '@inzpro/domain/modules/learning-content/document-edition'
+import {
+  editorialConsolidationText,
+  metadataOnlyAvailability,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Effect, Option } from 'effect'
@@ -13,6 +16,7 @@ import { requirePathAccess } from '~api/modules/preparation/application/path-acc
 import { ContentAssetReader } from './content-asset.reader.js'
 import { FileStorage, signedReadLifetime } from './file-storage.service.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
+import { SourceReader } from './source.reader.js'
 
 const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   userId: UserId,
@@ -49,13 +53,18 @@ export const getDocumentPdfUrl = Effect.fn('LearningContent.getDocumentPdfUrl')(
   pathId: QualificationPathId,
   code: ReferenceDocumentCode,
 ) {
-  const { storageKey } = yield* pdfLocation(userId, pathId, code)
+  const { document, storageKey } = yield* pdfLocation(userId, pathId, code)
+
+  if (document.edition.textKind === editorialConsolidationText) {
+    return yield* new ReferenceDocumentPdfUnavailable()
+  }
+
   const fileStorage = yield* FileStorage
 
   return yield* fileStorage.signedGetUrl(storageKey, signedReadLifetime)
 })
 
-export const getDocumentPdfDownloadUrl = Effect.fn('LearningContent.getDocumentPdfDownloadUrl')(
+export const getDocumentPdfDownloads = Effect.fn('LearningContent.getDocumentPdfDownloads')(
   function* (userId: UserId, pathId: QualificationPathId, code: ReferenceDocumentCode) {
     const { document, storageKey } = yield* pdfLocation(userId, pathId, code)
 
@@ -65,10 +74,44 @@ export const getDocumentPdfDownloadUrl = Effect.fn('LearningContent.getDocumentP
 
     const fileStorage = yield* FileStorage
 
-    return yield* fileStorage.signedDownloadUrl(
+    const officialFiles = yield* (yield* SourceReader).officialFiles(document.edition.id)
+
+    if (Arr.isReadonlyArrayNonEmpty(officialFiles)) {
+      const locations = yield* (yield* ContentAssetReader).locations(
+        officialFiles.map(file => file.assetId),
+      )
+
+      const keys = new Map(locations.map(location => [location.id, location.storageKey]))
+
+      const files = yield* Effect.forEach(
+        officialFiles,
+        Effect.fnUntraced(function* ({
+          assetId,
+          title,
+          sourceUrl,
+        }: (typeof officialFiles)[number]) {
+          const key = keys.get(assetId)
+
+          if (key === undefined) {
+            return yield* new ReferenceDocumentPdfUnavailable()
+          }
+
+          const url = yield* fileStorage.signedDownloadUrl(key, signedReadLifetime, `${title}.pdf`)
+
+          return { assetId, title, sourceUrl, url }
+        }),
+        { concurrency: 'unbounded' },
+      )
+
+      return { url: files[0].url, files }
+    }
+
+    const url = yield* fileStorage.signedDownloadUrl(
       storageKey,
       signedReadLifetime,
       `${document.code}.pdf`,
     )
+
+    return { url }
   },
 )

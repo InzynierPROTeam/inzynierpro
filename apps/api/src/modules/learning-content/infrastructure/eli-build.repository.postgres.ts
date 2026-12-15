@@ -11,8 +11,8 @@ export const layer = Layer.effect(
     const statements = makeEliBuildStatements(yield* SqlClient.SqlClient)
 
     return EliBuildRepository.of({
-      create: Effect.fn('EliBuildRepository.create')(function* (identifier) {
-        return yield* statements.create({ identifier })
+      create: Effect.fn('EliBuildRepository.create')(function* (identifier, amendments) {
+        return yield* statements.create({ identifier, amendments })
       }, toLearningContentWriteError),
       complete: Effect.fn('EliBuildRepository.complete')(function* (id, editionId, report) {
         yield* statements.complete({

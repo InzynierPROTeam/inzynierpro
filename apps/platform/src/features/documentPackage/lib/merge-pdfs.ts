@@ -9,8 +9,8 @@ import { PackageError } from './package-error'
 export type PackageDocument = {
   readonly title: string
   readonly editionLabel: string
-  readonly textKindLabel: string
-  readonly effectiveDate: string
+  readonly textKindLabel?: string | undefined
+  readonly effectiveDate?: string | undefined
   readonly sourceUrl: string
 }
 
@@ -179,8 +179,15 @@ const writeContents = (
 const writeDocumentTitle = (merged: PDFDocument, font: PDFFont, document: PackageDocument) => {
   const title = pageWriter(merged, font, document.title)
   title.paragraph(`Wydanie: ${document.editionLabel}`)
-  title.paragraph(document.textKindLabel)
-  title.paragraph(`Obowiązuje od: ${document.effectiveDate}`)
+
+  if (document.textKindLabel !== undefined) {
+    title.paragraph(document.textKindLabel)
+  }
+
+  if (document.effectiveDate !== undefined) {
+    title.paragraph(`Obowiązuje od: ${document.effectiveDate}`)
+  }
+
   title.paragraph(`Źródło: ${document.sourceUrl}`)
 }
 

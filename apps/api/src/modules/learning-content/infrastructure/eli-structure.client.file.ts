@@ -57,7 +57,7 @@ const variantNote =
 
 const futureNote = /wejdzie w życie z dniem (\d+) ([a-ząćęłńóśźż]+) (\d{4}) r\./iu
 
-const polishMonths = [
+export const polishMonths = [
   'stycznia',
   'lutego',
   'marca',
@@ -87,7 +87,7 @@ const contentOf = (blocks: ReadonlyArray<AnyRichContentNode>) =>
         }),
       )
 
-const unitsAndContent = (node: Element): ReadonlyArray<Element> =>
+export const unitsAndContent = (node: Element): ReadonlyArray<Element> =>
   node.matches('.unit, .cite-box, [data-template="xText"], ul, ol, table, p')
     ? [node]
     : Array.from(node.children).flatMap(unitsAndContent)
@@ -143,7 +143,7 @@ const importTirets = (
     ]
   })
 
-const importUnit = (
+export const importUnit = (
   node: Element,
   parent: DocumentSectionAddress | null,
 ): ReadonlyArray<DocumentSection> => {

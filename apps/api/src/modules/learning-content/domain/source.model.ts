@@ -1,3 +1,4 @@
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type {
   ReferenceDocumentKind,
@@ -21,6 +22,13 @@ export type DocumentDetails = {
 export type SourceDocument = DocumentDetails & {
   readonly id: ReferenceDocumentId
   readonly currentEditionId: Option.Option<DocumentEditionId>
+}
+
+export type EditionOfficialFile = {
+  readonly assetId: ContentAssetId
+  readonly title: string
+  readonly position: number
+  readonly sourceUrl: string
 }
 
 export type EditionDetails = Omit<DocumentEdition, 'published' | 'id' | 'documentId'> & {

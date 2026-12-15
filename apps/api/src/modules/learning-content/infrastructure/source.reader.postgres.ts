@@ -17,12 +17,32 @@ export const layer = Layer.effect(
       byEliIdentifier: Effect.fn('SourceReader.byEliIdentifier')(function* (identifier) {
         return yield* statements.byEliIdentifier(identifier)
       }, toLearningContentReadError),
+      officialFiles: Effect.fn('SourceReader.officialFiles')(function* (editionId) {
+        const rows = yield* statements.officialFiles(editionId)
+
+        return rows.map(({ pageCount, ...file }) => ({
+          ...file,
+          pageCount: Option.getOrThrow(pageCount),
+        }))
+      }, toLearningContentReadError),
+      hasOfficialFiles: Effect.fn('SourceReader.hasOfficialFiles')(function* (editionId) {
+        return Option.isSome(yield* statements.firstOfficialFile(editionId))
+      }, toLearningContentReadError),
+      hasBuildWarning: Effect.fn('SourceReader.hasBuildWarning')(function* (editionId, kind) {
+        return Option.isSome(yield* statements.firstBuildWarning({ editionId, kind }))
+      }, toLearningContentReadError),
       matchingBaseEdition: Effect.fn('SourceReader.matchingBaseEdition')(function* (
         documentId,
         identifier,
         stateDate,
+        provisions,
       ) {
-        return yield* statements.matchingBaseEdition({ documentId, identifier, stateDate })
+        return yield* statements.matchingBaseEdition({
+          documentId,
+          identifier,
+          stateDate,
+          provisions,
+        })
       }, toLearningContentReadError),
       previousStructuredEdition: Effect.fn('SourceReader.previousStructuredEdition')(function* (
         documentId,
