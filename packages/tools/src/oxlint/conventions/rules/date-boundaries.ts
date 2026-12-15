@@ -1,6 +1,9 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
+import { Predicate } from 'effect'
 
 import { isFrontendSource, normalizedPath } from './path.ts'
+
+const startsIsoTime = (text: string) => /^T(?:\d{2}:\d{2}|$)/.test(text)
 
 const richSchemas = new Set([
   'Date',
@@ -40,6 +43,8 @@ export const dateBoundariesRule = defineRule({
     type: 'problem',
     schema: [],
     messages: {
+      manualIso:
+        'Use formatWarsawIsoDate or pickedDayToUtcIsoDateTime from @inzpro/utils/date for calendar days.',
       json: 'HTTP DTOs must preserve JSON: use UtcIsoDateTime and Schema.NullOr, without runtime transformations.',
       client:
         'Keep date operations in @inzpro/utils/date; client state and query caches contain ISO strings and null.',
@@ -75,6 +80,42 @@ export const dateBoundariesRule = defineRule({
     const dateNamespaces = new Set<string>()
 
     return {
+      CallExpression(node) {
+        const separator = node.arguments[0]
+
+        if (
+          client &&
+          node.callee.type === 'MemberExpression' &&
+          !node.callee.computed &&
+          node.callee.property.type === 'Identifier' &&
+          node.callee.property.name === 'split' &&
+          separator?.type === 'Literal' &&
+          separator.value === 'T'
+        ) {
+          context.report({ node, messageId: 'manualIso' })
+        }
+      },
+      BinaryExpression(node) {
+        if (
+          client &&
+          node.operator === '+' &&
+          node.right.type === 'Literal' &&
+          Predicate.isString(node.right.value) &&
+          startsIsoTime(node.right.value)
+        ) {
+          context.report({ node, messageId: 'manualIso' })
+        }
+      },
+      TemplateLiteral(node) {
+        if (
+          client &&
+          node.quasis.some(
+            (part, index) => index > 0 && startsIsoTime(part.value.cooked ?? part.value.raw),
+          )
+        ) {
+          context.report({ node, messageId: 'manualIso' })
+        }
+      },
       ImportDeclaration(node) {
         const source = node.source.value
 

@@ -11,6 +11,12 @@ const model = '/repo/apps/api/src/modules/preparation/domain/preparation.model.t
 
 tester.run('conventions/date-boundaries', dateBoundariesRule, {
   valid: [
+    { filename: client, code: 'const day = formatWarsawIsoDate(edition.effectiveFrom)' },
+    { filename: client, code: 'const at = pickedDayToUtcIsoDateTime(day)' },
+    { filename: client, code: "const parts = value.split('-')" },
+    { filename: client, code: "const at = '2024-01-01T00:00:00Z'" },
+    { filename: client, code: "const title = name + 'Title'" },
+    { filename: client.replace('.ts', '.test.ts'), code: "const at = day + 'T00:00:00Z'" },
     {
       filename: '/repo/packages/api-contracts/src/modules/study/requests/session.ts',
       code: "import { Schema } from 'effect'; const Q = Schema.FiniteFromString.pipe(Schema.decodeTo(Schema.Int))",
@@ -41,6 +47,31 @@ tester.run('conventions/date-boundaries', dateBoundariesRule, {
     { filename: client.replace('.ts', '.test.ts'), code: "import {DateTime} from 'effect'" },
   ],
   invalid: [
+    {
+      filename: client,
+      code: "edition.effectiveFrom.split('T')[0]",
+      errors: [{ messageId: 'manualIso' }],
+    },
+    {
+      filename: '/repo/apps/admin/src/features/sources/form.ts',
+      code: "date?.split('T')[0]",
+      errors: [{ messageId: 'manualIso' }],
+    },
+    {
+      filename: client,
+      code: "UtcIsoDateTime.make(day + 'T00:00:00.000Z')",
+      errors: [{ messageId: 'manualIso' }],
+    },
+    {
+      filename: client,
+      code: 'const end = `${day}T23:59:59Z`',
+      errors: [{ messageId: 'manualIso' }],
+    },
+    {
+      filename: client,
+      code: 'const start = `${day}T${time}Z`',
+      errors: [{ messageId: 'manualIso' }],
+    },
     {
       filename: '/repo/packages/api-contracts/src/modules/study/responses/session.ts',
       code: "import { Schema } from 'effect'; const Q = Schema.OptionFromNullOr(Schema.String)",
