@@ -49,7 +49,7 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A module declares ports and services in `application/`, implements external ports in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands own transactions. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
+A module declares its services, readers and repositories in `application/`, implements adapters in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands open transactions through `Transaction.run` from `apps/api/src/lib/transaction.ts`. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`apiModuleDependencies`), and lint keeps its layer folders and file roles. A new module or dependency starts with its entry there and its row here.
 

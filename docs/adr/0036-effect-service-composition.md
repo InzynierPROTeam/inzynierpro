@@ -4,11 +4,11 @@ A submission once acquired its intake implementation through an unrelated HTTP g
 
 ## Ownership
 
-Each application service declares its contract and implementation together in one `Context.Service` class. Its static `layer` captures the readers, repositories and other services. Effectful methods expose only the result and failures. Request data, timestamps and transaction state are resolved during the operation. Tests can replace either the service or its dependencies.
+An application service implemented in `application/` declares its contract and static `layer` together in one `Context.Service` class. Its layer captures the readers, repositories and other services. A method can preserve the requirements of an Effect supplied by its caller. Request data, timestamps and transaction state are resolved during the operation. Tests can replace either the service or its dependencies.
 
-An external system has a port in `application/` and an adapter in `infrastructure/`. Readers and repositories follow the same split. The adapter exports `layer`. This keeps database, storage and authentication dependencies outside the application. Queue classes define their own static layer in `*.queue.ts`. Jobs connect durable delivery to application operations.
+An external integration declares its `Context.Service` in `application/<name>.service.ts` and exports its adapter `layer` from `infrastructure/<name>.service.<driver>.ts`. Readers and repositories follow the same split using their own names. This keeps database, storage and authentication dependencies outside the application. Queue classes define their own static layer in `*.queue.ts`. Jobs connect durable delivery to application operations.
 
-Commands own transaction scope, including the order of locks and writes. Shared transaction scopes are explicit in `*.transaction.ts`. Reusable operations inside those transactions belong to services. Queries, policies and projections have no write access.
+Commands open transactions through `Transaction.run` from `apps/api/src/lib/transaction.ts` and own the order of locks and writes. Services provide reusable operations that run inside the caller’s transaction. Other API entry points such as seeds use the same transaction service. Queries, policies and projections have no write access.
 
 The `submission-processing` module coordinates submission receipt and work item intake. The three submission commands write through `SubmissionReceiptService` and `WorkItemIntakeService` in one transaction. Work item commands call `SubmissionStatusService` inside their own transaction. This preserves the dependency direction from work items to submissions.
 
