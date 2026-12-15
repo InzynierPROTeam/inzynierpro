@@ -117,13 +117,11 @@ const seedVerifiedDraftQuestion = Effect.fn('seedVerifiedDraftQuestion')(functio
 })
 
 const seedPublishedQuestionFix = Effect.fn('seedPublishedQuestionFix')(function* () {
-  const { questionNumber } = publishedQuestionFix
-  const revisionId = catalogueId('48', 3)
+  const { questionNumber, revisionId } = publishedQuestionFix
 
   const inserted = yield* insertDraft({
     ...publishedQuestionFix,
     questionId: catalogueId('30', questionNumber),
-    revisionId,
     answerGroup: 2,
   })
 

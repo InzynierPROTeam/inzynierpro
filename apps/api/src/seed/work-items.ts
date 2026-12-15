@@ -1,10 +1,20 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import {
+  workEventFix,
+  workStatusInProgress,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-export const seedWorkItems = Effect.fn('Seed.seedWorkItems')(function* (admin: UserId) {
+import { catalogueId } from './catalogue-id.js'
+import { publishedQuestionFix } from './written-content.js'
+
+const question = 'e2030000-0000-7000-8000-000000000001'
+
+const seedWorkItemExamples = Effect.fn('Seed.seedWorkItemExamples')(function* (admin: UserId) {
   const sql = yield* SqlClient.SqlClient
-  const question = 'e2030000-0000-7000-8000-000000000001'
   const recall = 'e2030000-0000-7000-8000-000000000002'
   const app = 'e2030000-0000-7000-8000-000000000003'
   const task = 'e2030000-0000-7000-8000-000000000004'
@@ -28,8 +38,9 @@ ON CONFLICT DO NOTHING RETURNING id`
   yield* sql`WITH selected AS (SELECT p.qualification_path_id,q.id,q.current_revision_id
  FROM written_questions q
  JOIN path_questions p ON p.question_id=q.id
- WHERE q.current_revision_id IS NOT NULL
- ORDER BY q.id,p.qualification_path_id
+ WHERE q.id = ${catalogueId('30', publishedQuestionFix.questionNumber)}
+ AND q.current_revision_id IS NOT NULL
+ ORDER BY p.qualification_path_id
  LIMIT 1),
 target AS (INSERT INTO work_targets SELECT ${question},'written_question',id FROM selected),
 reports AS (INSERT INTO question_reports(qualification_path_id,question_revision_id,kind,comment,location,client_version,status) SELECT qualification_path_id,current_revision_id,reason,description,'written_session','web','in_review'
@@ -57,4 +68,28 @@ INSERT INTO work_sources(item_id,type,source_id) SELECT ${app},'app_report',id F
  WHERE item_id IN (${question},${recall},${app})`
   yield* sql`INSERT INTO work_events(item_id,actor_id,kind,value,related_id)
  VALUES(${merged},${admin},'merged','out',${task}),(${task},${admin},'merged','in',${merged}),(${app},${admin},'status','done',NULL),(${question},${admin},'status','in_progress',NULL),(${dismissed},${admin},'status','dismissed',NULL)`
+})
+
+export const seedWorkItems = Effect.fn('Seed.seedWorkItems')(function* (admin: UserId) {
+  const sql = yield* SqlClient.SqlClient
+  const { revisionId } = publishedQuestionFix
+
+  yield* seedWorkItemExamples(admin)
+  yield* sql`
+    INSERT INTO work_events (item_id, actor_id, kind, value, related_id)
+    SELECT w.id, ${admin}, ${workEventFix}, ${writtenQuestionRevision}, r.id
+    FROM work_items w
+    JOIN work_targets t ON t.item_id = w.id AND t.type = ${writtenQuestionRevision}
+    JOIN question_revisions r ON r.question_id = t.target_id
+    WHERE w.id = ${question}
+      AND w.status IN (${workStatusOpen}, ${workStatusInProgress})
+      AND r.id = ${revisionId}
+      AND r.published_at IS NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM work_events e
+        WHERE e.item_id = w.id
+          AND e.kind = ${workEventFix}
+          AND e.related_id = r.id
+      )`
 })
