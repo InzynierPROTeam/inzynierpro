@@ -10,6 +10,8 @@ import {
 import {
   EditionPayload,
   EditionParams,
+  EliBuildParams,
+  StartEliBuildPayload,
   EditionSharingPayload,
   SourceDocumentPayload,
   SourcePdfUploadPayload,
@@ -40,7 +42,7 @@ import {
 } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination, CursorPagination } from '~api-contracts/utils/pagination.js'
 
-import { SourceConflict } from './errors.js'
+import { EliBuildNotFound, SourceConflict } from './errors.js'
 import * as Responses from './responses.js'
 
 export const GetReferenceDocumentsEndpoint = HttpApiEndpoint.get(
@@ -324,7 +326,21 @@ export const ConfirmSourcePdfEndpoint = HttpApiEndpoint.post(
   },
 )
 
+export const StartEliBuildEndpoint = HttpApiEndpoint.post('StartEliBuild', '/eli-builds', {
+  payload: StartEliBuildPayload,
+  success: Responses.StartedEliBuild,
+  error: staffOperationErrors,
+})
+
+export const GetEliBuildEndpoint = HttpApiEndpoint.get('GetEliBuild', '/eli-builds/:buildId', {
+  params: EliBuildParams,
+  success: Responses.EliBuild,
+  error: [...staffOperationErrors, EliBuildNotFound],
+})
+
 export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
+  .add(StartEliBuildEndpoint)
+  .add(GetEliBuildEndpoint)
   .add(RequestSourcePdfEndpoint)
   .add(ConfirmSourcePdfEndpoint)
   .add(ListDocumentsEndpoint)

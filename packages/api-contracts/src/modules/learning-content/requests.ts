@@ -14,6 +14,8 @@ import {
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliInput } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -199,3 +201,7 @@ export const EditionPayload = Schema.Struct({
 export const SourcePdfUploadPayload = Schema.Struct({
   size: ByteSize.check(Schema.isLessThanOrEqualTo(maxPdfUploadSize)),
 })
+
+export const StartEliBuildPayload = Schema.Struct({ identifier: EliInput })
+
+export const EliBuildParams = Schema.Struct({ buildId: EliBuildId })

@@ -14,6 +14,23 @@ export const layer = Layer.effect(
     const lookups = makeSourceLookups(sql)
 
     return SourceReader.of({
+      byEliIdentifier: Effect.fn('SourceReader.byEliIdentifier')(function* (identifier) {
+        return yield* statements.byEliIdentifier(identifier)
+      }, toLearningContentReadError),
+      matchingBaseEdition: Effect.fn('SourceReader.matchingBaseEdition')(function* (
+        documentId,
+        identifier,
+        stateDate,
+      ) {
+        return yield* statements.matchingBaseEdition({ documentId, identifier, stateDate })
+      }, toLearningContentReadError),
+      previousStructuredEdition: Effect.fn('SourceReader.previousStructuredEdition')(function* (
+        documentId,
+        effectiveFrom,
+        exclude,
+      ) {
+        return yield* statements.previousStructuredEdition({ documentId, effectiveFrom, exclude })
+      }, toLearningContentReadError),
       hasSections: Effect.fn('SourceReader.hasSections')(function* (id) {
         return Option.isSome(yield* statements.firstSection(id))
       }, toLearningContentReadError),

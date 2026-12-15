@@ -4,6 +4,9 @@ import { ContentAssetService } from './application/content-asset.service.js'
 import { ContentEditingService } from './application/content-editing.service.js'
 import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
 import { DraftVerificationService } from './application/draft-verification.service.js'
+import { EliBaseTextService } from './application/eli-base-text.service.js'
+import { EliBuildProgressService } from './application/eli-build-progress.service.js'
+import { EliBuildQueue } from './application/eli-build.queue.js'
 import { KnowledgeCheckEditingService } from './application/knowledge-check-editing.service.js'
 import { OralAssignmentService } from './application/oral-assignment.service.js'
 import { OralDraftService } from './application/oral-draft.service.js'
@@ -15,6 +18,10 @@ import * as ContentAssetReaderPostgres from './infrastructure/content-asset.read
 import * as ContentUploadReaderPostgres from './infrastructure/content-upload.reader.postgres.js'
 import * as ContentUploadRepositoryPostgres from './infrastructure/content-upload.repository.postgres.js'
 import * as EditorialReaderPostgres from './infrastructure/editorial.reader.postgres.js'
+import * as EliBuildReaderPostgres from './infrastructure/eli-build.reader.postgres.js'
+import * as EliBuildRepositoryPostgres from './infrastructure/eli-build.repository.postgres.js'
+import * as EliDocumentParserFile from './infrastructure/eli-document-parser.port.file.js'
+import * as EliHttp from './infrastructure/eli.port.http.js'
 import * as FileStorageS3 from './infrastructure/file-storage.port.s3.js'
 import * as KnowledgeCheckDraftRepositoryPostgres from './infrastructure/knowledge-check-draft.repository.postgres.js'
 import * as LearningContentRepositoryPostgres from './infrastructure/learning-content.repository.postgres.js'
@@ -30,6 +37,8 @@ import * as WrittenDraftRepositoryPostgres from './infrastructure/written-draft.
 export const adapters = Layer.mergeAll(
   ContentAssetReaderPostgres.layer,
   SourceReaderPostgres.layer,
+  EliBuildReaderPostgres.layer,
+  EliBuildRepositoryPostgres.layer,
   ContentUploadReaderPostgres.layer,
   SourceRepositoryPostgres.layer,
   ContentUploadRepositoryPostgres.layer,
@@ -46,10 +55,16 @@ export const adapters = Layer.mergeAll(
 
 export const queues = ContentUploadPurgeQueue.layer
 
+export const requestQueues = EliBuildQueue.layer
+export const eli = EliHttp.layer
+export const eliDocumentParser = EliDocumentParserFile.layer
+export const eliBaseText = EliBaseTextService.layer
+
 export const storage = FileStorageS3.layer
 export const signing = ContentAssetService.layer
 
 export const services = Layer.mergeAll(
+  EliBuildProgressService.layer,
   QuestionReferencesService.layer,
   ContentEditingService.layer,
   DraftVerificationService.layer,

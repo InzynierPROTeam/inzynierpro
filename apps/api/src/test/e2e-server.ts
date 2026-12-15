@@ -7,12 +7,18 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { layer as EmailLayer } from '@inzpro/email/email-service'
 import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
+import { HttpClient } from 'effect/http'
 import { httpServerLayer } from '~api/http.js'
+import { workerApplication } from '~api/layers.js'
 import { outboxAdapter } from '~api/lib/email-outbox.js'
 import { env } from '~api/lib/env.js'
+import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
+import { processEliBuilds } from '~api/modules/learning-content/application/eli-build.job.js'
 import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.port.s3.js'
+import * as LearningContent from '~api/modules/learning-content/layers.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
+import { recordedEli } from '~api/test/eli-fixtures.js'
 
 import { catalogueTestTime, fixedWallClockLayer, liveTimeRateLimiterLayer } from './clock.js'
 import { technicalPathA } from './preparation.js'
@@ -52,11 +58,32 @@ const program = Effect.gen(function* () {
 
   yield* Effect.forkDetach(noticeMaterialUpdateLearners)
 
+  const eliWorker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
+    Layer.provide([
+      workerApplication.pipe(
+        Layer.provide(jobQueueStoreLayer()),
+        Layer.provide(databaseLayerFromConfig),
+      ),
+      LearningContent.eliBaseText.pipe(
+        Layer.provideMerge([
+          LearningContent.eli.pipe(
+            Layer.provide(Layer.succeed(HttpClient.HttpClient, recordedEli)),
+          ),
+          LearningContent.eliDocumentParser,
+        ]),
+      ),
+      FileStorageS3.configured(config.FILE_STORAGE),
+    ]),
+  )
+
   return yield* Layer.launch(
-    httpServerLayer(config, liveTimeRateLimiterLayer(liveClock)).pipe(
-      Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
-      Layer.provide(EmailLayer(outboxAdapter(outbox))),
-      Layer.provide(fixedWallClockLayer(catalogueTestTime)),
+    Layer.mergeAll(
+      eliWorker,
+      httpServerLayer(config, liveTimeRateLimiterLayer(liveClock)).pipe(
+        Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
+        Layer.provide(EmailLayer(outboxAdapter(outbox))),
+        Layer.provide(fixedWallClockLayer(catalogueTestTime)),
+      ),
     ),
   )
 })

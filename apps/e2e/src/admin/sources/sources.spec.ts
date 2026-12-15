@@ -47,7 +47,16 @@ for (const width of [375, 1280]) {
     await expect(page.getByRole('textbox', { name: 'Nazwa wydania' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Otwórz PDF' })).toBeVisible()
     await page.getByRole('checkbox', { name: 'Zezwalaj na pobieranie' }).check()
+
+    const saved = page.waitForResponse(
+      response =>
+        response.request().method() === 'PUT' &&
+        response.url().endsWith('/sharing') &&
+        response.ok(),
+    )
+
     await page.getByRole('button', { name: 'Zapisz udostępnianie' }).click()
+    await saved
     await expect(page.getByRole('button', { name: 'Zapisz udostępnianie' })).toBeDisabled()
     await page.reload()
     await expect(page.getByRole('checkbox', { name: 'Zezwalaj na pobieranie' })).toBeChecked()

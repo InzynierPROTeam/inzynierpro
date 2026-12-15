@@ -18,6 +18,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckId,
@@ -70,6 +72,7 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn, nullableJsonColumn } from '~api/database/json-column.js'
 import * as Table from '~api/database/table.js'
+import { EliBuildReport } from '~api/modules/learning-content/domain/eli-build.model.js'
 
 class ContentAssetsRow extends Model.Class<ContentAssetsRow>('api/database/ContentAssetsRow')({
   id: ContentAssetId,
@@ -122,6 +125,13 @@ class DocumentEditionsRow extends Model.Class<DocumentEditionsRow>(
   publishedAt: Model.FieldOption(DateTimeUtc),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class EliBuildsRow extends Model.Class<EliBuildsRow>('api/database/EliBuildsRow')({
+  id: Model.GeneratedByDb(EliBuildId),
+  identifier: EliIdentifier,
+  editionId: Model.FieldOption(DocumentEditionId),
+  report: nullableJsonColumn(EliBuildReport),
 }) {}
 
 class DocumentSectionContentsRow extends Model.Class<DocumentSectionContentsRow>(
@@ -381,6 +391,8 @@ export const contentUploads = Table.make('content_uploads', ContentUploadsRow)
 export const referenceDocuments = Table.make('reference_documents', ReferenceDocumentsRow)
 
 export const documentEditions = Table.make('document_editions', DocumentEditionsRow)
+
+export const eliBuilds = Table.make('eli_builds', EliBuildsRow)
 
 export const documentSectionContents = Table.make(
   'document_section_contents',

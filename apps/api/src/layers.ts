@@ -87,7 +87,12 @@ export const applicationServices = workflows.pipe(Layer.provideMerge(services))
 
 export const commands = applicationServices.pipe(Layer.provideMerge(adapters))
 
-const requestQueues = Layer.mergeAll(AccountDeletion.queues, MockExams.queues, WorkItems.queues)
+const requestQueues = Layer.mergeAll(
+  AccountDeletion.queues,
+  MockExams.queues,
+  WorkItems.queues,
+  LearningContent.requestQueues,
+)
 
 export const workerApplication = Layer.mergeAll(
   commands,

@@ -43,7 +43,7 @@ const documentInput = () => ({
   title: 'Prawo budowlane',
   abbreviation: 'PB',
   description: null,
-  eliIdentifier: 'DU/1994/414',
+  eliIdentifier: null,
 })
 
 test('handling work items does not grant access to sources', async () => {
@@ -64,7 +64,7 @@ test('only source managers can create, list and edit reference documents', async
     permissions: [contentEditPermission],
   })
 
-  const input = documentInput()
+  const input = { ...documentInput(), eliIdentifier: 'https://eli.gov.pl/eli/DU/1994/999999/ogl' }
   expect((await request(editor, 'documents', 'POST', JSON.stringify(input))).status).toBe(403)
   expect((await request(editor, 'documents')).status).toBe(403)
   const visitor = await manager()
@@ -75,7 +75,14 @@ test('only source managers can create, list and edit reference documents', async
   expect((await request(editor, path)).status).toBe(403)
   expect((await request(editor, path, 'PUT', JSON.stringify(input))).status).toBe(403)
   expect((await request(visitor, 'documents', 'POST', JSON.stringify(input))).status).toBe(409)
-  expect(await (await request(visitor, path)).json()).toMatchObject(input)
+  expect(await (await request(visitor, path)).json()).toMatchObject({
+    ...input,
+    eliIdentifier: 'DU/1994/999999',
+  })
+  const duplicateEli = { ...documentInput(), eliIdentifier: 'DU/1994/999999' }
+  expect((await request(visitor, 'documents', 'POST', JSON.stringify(duplicateEli))).status).toBe(
+    409,
+  )
   const edited = { ...input, title: 'Ustawa', eliIdentifier: null }
   expect((await request(visitor, path, 'PUT', JSON.stringify(edited))).status).toBe(200)
   expect(await (await request(visitor, path)).json()).toMatchObject(edited)

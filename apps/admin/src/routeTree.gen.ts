@@ -25,6 +25,7 @@ import { Route as AuthenticatedStaffContentWrittenQuestionsRouteImport } from '.
 import { Route as AuthenticatedStaffSourcesIndexRouteImport } from './routes/_authenticated/_staff/sources/index'
 import { Route as AuthenticatedStaffSourcesDocumentIdRouteImport } from './routes/_authenticated/_staff/sources/$documentId'
 import { Route as AuthenticatedStaffSourcesAddRouteImport } from './routes/_authenticated/_staff/sources/add'
+import { Route as AuthenticatedStaffSourcesAddEliRouteImport } from './routes/_authenticated/_staff/sources/add-eli'
 import { Route as AuthenticatedStaffTeamIndexRouteImport } from './routes/_authenticated/_staff/team/index'
 import { Route as AuthenticatedStaffTeamUserIdRouteImport } from './routes/_authenticated/_staff/team/$userId'
 import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authenticated/_staff/team/add'
@@ -125,6 +126,12 @@ const AuthenticatedStaffSourcesAddRoute =
   AuthenticatedStaffSourcesAddRouteImport.update({
     id: '/add',
     path: '/add',
+    getParentRoute: () => AuthenticatedStaffSourcesRoute,
+  } as any)
+const AuthenticatedStaffSourcesAddEliRoute =
+  AuthenticatedStaffSourcesAddEliRouteImport.update({
+    id: '/add-eli',
+    path: '/add-eli',
     getParentRoute: () => AuthenticatedStaffSourcesRoute,
   } as any)
 const AuthenticatedStaffTeamIndexRoute =
@@ -239,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
+  '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -264,6 +272,7 @@ export interface FileRoutesByTo {
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
+  '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -299,6 +308,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
   '/_authenticated/_staff/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/_authenticated/_staff/sources/add': typeof AuthenticatedStaffSourcesAddRoute
+  '/_authenticated/_staff/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
   '/_authenticated/_staff/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/_authenticated/_staff/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/_authenticated/_staff/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/content/written-questions'
     | '/sources/$documentId'
     | '/sources/add'
+    | '/sources/add-eli'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/verify-code'
     | '/sources/$documentId'
     | '/sources/add'
+    | '/sources/add-eli'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
@@ -391,6 +403,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/written-questions'
     | '/_authenticated/_staff/sources/$documentId'
     | '/_authenticated/_staff/sources/add'
+    | '/_authenticated/_staff/sources/add-eli'
     | '/_authenticated/_staff/team/$userId'
     | '/_authenticated/_staff/team/add'
     | '/_authenticated/_staff/work/$id'
@@ -529,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffSourcesAddRouteImport
       parentRoute: typeof AuthenticatedStaffSourcesRoute
     }
+    '/_authenticated/_staff/sources/add-eli': {
+      id: '/_authenticated/_staff/sources/add-eli'
+      path: '/add-eli'
+      fullPath: '/sources/add-eli'
+      preLoaderRoute: typeof AuthenticatedStaffSourcesAddEliRouteImport
+      parentRoute: typeof AuthenticatedStaffSourcesRoute
+    }
     '/_authenticated/_staff/team/': {
       id: '/_authenticated/_staff/team/'
       path: '/'
@@ -647,6 +667,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedStaffSourcesRouteChildren {
   AuthenticatedStaffSourcesDocumentIdRoute: typeof AuthenticatedStaffSourcesDocumentIdRoute
   AuthenticatedStaffSourcesAddRoute: typeof AuthenticatedStaffSourcesAddRoute
+  AuthenticatedStaffSourcesAddEliRoute: typeof AuthenticatedStaffSourcesAddEliRoute
   AuthenticatedStaffSourcesIndexRoute: typeof AuthenticatedStaffSourcesIndexRoute
   AuthenticatedStaffSourcesEditionsEditionIdRoute: typeof AuthenticatedStaffSourcesEditionsEditionIdRoute
   AuthenticatedStaffSourcesDocumentIdEditionsAddRoute: typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
@@ -657,6 +678,7 @@ const AuthenticatedStaffSourcesRouteChildren: AuthenticatedStaffSourcesRouteChil
     AuthenticatedStaffSourcesDocumentIdRoute:
       AuthenticatedStaffSourcesDocumentIdRoute,
     AuthenticatedStaffSourcesAddRoute: AuthenticatedStaffSourcesAddRoute,
+    AuthenticatedStaffSourcesAddEliRoute: AuthenticatedStaffSourcesAddEliRoute,
     AuthenticatedStaffSourcesIndexRoute: AuthenticatedStaffSourcesIndexRoute,
     AuthenticatedStaffSourcesEditionsEditionIdRoute:
       AuthenticatedStaffSourcesEditionsEditionIdRoute,

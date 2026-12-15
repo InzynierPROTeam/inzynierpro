@@ -27,6 +27,18 @@ export const makeContentUploadStatements = (sql: SqlClient.SqlClient) => ({
       LIMIT 1
     `,
   }),
+  findStale: SqlSchema.findOneOption({
+    Request: Schema.Struct({ id: ContentAssetId, cutoff: DateTimeUtc }),
+    Result: staleUpload.Result,
+    execute: ({ id, cutoff }) => sql`
+      SELECT ${staleUpload.columns}
+      FROM ${uploads}
+      LEFT JOIN ${assets} ON ${assets.id} = ${uploads.id}
+      WHERE ${uploads.id} = ${id}
+        AND ${uploads.createdAt} <= ${cutoff}
+      LIMIT 1
+    `,
+  }),
   findCreatedBefore: SqlSchema.findAll({
     Request: Schema.Struct({ until: DateTimeUtc, limit: Schema.Int }),
     Result: staleUpload.Result,
@@ -42,6 +54,14 @@ export const makeContentUploadStatements = (sql: SqlClient.SqlClient) => ({
   add: SqlSchema.void({
     Request: contentUploads.insertSchema('id', 'mediaType', 'createdAt'),
     execute: values => sql`INSERT INTO ${contentUploads} ${sql.insert(values)}`,
+  }),
+  trackStorageWrite: SqlSchema.void({
+    Request: contentUploads.insertSchema('id', 'mediaType', 'createdAt'),
+    execute: values => sql`
+      INSERT INTO ${contentUploads} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(contentUploads.id)})
+      DO UPDATE SET ${Table.assignExcluded(contentUploads.createdAt)}
+    `,
   }),
   lock: SqlSchema.void({
     Request: ContentAssetId,

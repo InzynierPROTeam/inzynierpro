@@ -28,6 +28,7 @@ export default Effect.gen(function* () {
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
+  yield* sql`CREATE UNIQUE INDEX reference_documents_by_eli_identifier ON reference_documents (eli_identifier) WHERE eli_identifier ~ '^(DU|MP)/[1-9][0-9]{3}/[1-9][0-9]*$'`
   yield* sql`CREATE TRIGGER reference_documents_updated_at BEFORE UPDATE ON reference_documents FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE document_editions (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -62,7 +63,7 @@ export default Effect.gen(function* () {
   yield* sql`ALTER TABLE reference_documents ADD FOREIGN KEY (current_edition_id, id) REFERENCES document_editions(id, document_id)`
   yield* sql`CREATE TABLE document_section_contents (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
-    address text NOT NULL CHECK (address ~ '^[a-z]+:[0-9a-z]+(/[a-z]+:[0-9a-z]+)*$'),
+    address text NOT NULL CHECK (address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
     parent_address text,
     position integer NOT NULL CHECK (position > 0),
     title text CHECK (length(title) > 0),
@@ -89,8 +90,8 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TRIGGER document_section_content_immutable BEFORE INSERT OR UPDATE OR DELETE ON document_section_contents FOR EACH ROW EXECUTE FUNCTION protect_published_section_content()`
   yield* sql`CREATE TABLE section_relocations (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
-    from_address text NOT NULL CHECK (from_address ~ '^[a-z]+:[0-9a-z]+(/[a-z]+:[0-9a-z]+)*$'),
-    to_address text NOT NULL CHECK (to_address ~ '^[a-z]+:[0-9a-z]+(/[a-z]+:[0-9a-z]+)*$'),
+    from_address text NOT NULL CHECK (from_address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
+    to_address text NOT NULL CHECK (to_address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
     reason text NOT NULL CHECK (length(reason) > 0),
     PRIMARY KEY (edition_id, from_address),
     CHECK (from_address <> to_address),

@@ -121,6 +121,21 @@ export const makeLearningContentStatements = (sql: SqlClient.SqlClient) => ({
       `
     },
   }),
+  addEditionSections: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      documentSectionContents.insertSchema(
+        'editionId',
+        'address',
+        'parentAddress',
+        'position',
+        'title',
+        'marker',
+        'status',
+        'content',
+      ),
+    ),
+    execute: values => sql`INSERT INTO ${documentSectionContents} ${sql.insert(values)}`,
+  }),
   saveSectionContent: SqlSchema.void({
     Request: documentSectionContents.insertSchema(
       'editionId',

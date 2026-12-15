@@ -15,6 +15,9 @@ export const layer = Layer.effect(
       find: Effect.fn('ContentUploadReader.find')(function* (assetId) {
         return yield* statements.find(assetId)
       }, toLearningContentReadError),
+      findStale: Effect.fn('ContentUploadReader.findStale')(function* (id, cutoff) {
+        return yield* statements.findStale({ id, cutoff })
+      }, toLearningContentReadError),
       createdBefore: Effect.fn('ContentUploadReader.createdBefore')(function* (cutoff, limit) {
         return yield* statements.findCreatedBefore({ until: cutoff, limit })
       }, toLearningContentReadError),

@@ -12,6 +12,9 @@ export const layer = Layer.effect(
     const statements = makeBackgroundJobsStatements(sql)
 
     return BackgroundJobsReader.of({
+      isPending: Effect.fn('BackgroundJobsReader.isPending')(function* (job) {
+        return Option.isSome(yield* statements.findPending(job))
+      }, toBackgroundJobsReadError),
       backlog: statements.findBacklog().pipe(
         Effect.map(rows =>
           rows.map(row => ({

@@ -23,6 +23,18 @@ export const makeBackgroundJobsStatements = (sql: SqlClient.SqlClient) => {
   const jobs = sql(jobQueueTable)
 
   return {
+    findPending: SqlSchema.findOneOption({
+      Request: Schema.Struct({ queue: Schema.String, id: Schema.String }),
+      Result: Schema.Struct({}),
+      execute: ({ queue, id }) => sql`
+        SELECT 1
+        FROM ${jobs}
+        WHERE queue_name = ${queue}
+          AND id = ${id}
+          AND state = 'pending'
+        LIMIT 1
+      `,
+    }),
     findBacklog: SqlSchema.findAll({
       Request: Schema.Void,
       Result: BacklogRow,

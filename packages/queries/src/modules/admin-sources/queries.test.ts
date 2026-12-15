@@ -1,6 +1,7 @@
 import { PageNumber, PageLimit } from '@inzpro/domain/common/pagination'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect } from 'effect'
@@ -11,6 +12,7 @@ import { withQueryClient } from '~queries/test/query-client.js'
 import { adminSourcesKeys } from './keys.js'
 import {
   listDocumentsQueryOptions,
+  getEliBuildQueryOptions,
   getDocumentQueryOptions,
   getEditionQueryOptions,
   getEditionSectionsQueryOptions,
@@ -134,3 +136,32 @@ test('document lists, details and edition structure keep separate cache entries'
         expect(client.getQueryData(sections.queryKey)).toEqual({ sections: [] })
       }),
   ))
+
+test('ELI build progress has a cache entry for the selected build and account', () => {
+  const buildId = EliBuildId.make('21000000-0000-7000-8000-000000000001')
+  const otherBuildId = EliBuildId.make('21000000-0000-7000-8000-000000000002')
+  const result = { id: buildId, identifier: 'DU/2024/725', status: 'queued' }
+
+  return withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        `/api/v1/admin/sources/eli-builds/${buildId}`,
+        HttpServerResponse.jsonUnsafe(result),
+      ),
+    ],
+    ({ httpClient }) =>
+      withQueryClient(async client => {
+        const options = getEliBuildQueryOptions(httpClient, user, { params: { buildId } })
+        const anotherAccount = getEliBuildQueryOptions(httpClient, other, { params: { buildId } })
+
+        const anotherBuild = getEliBuildQueryOptions(httpClient, user, {
+          params: { buildId: otherBuildId },
+        })
+
+        expect(await client.query(options)).toEqual(result)
+        expect(client.getQueryData(anotherAccount.queryKey)).toBeUndefined()
+        expect(client.getQueryData(anotherBuild.queryKey)).toBeUndefined()
+      }),
+  )
+})

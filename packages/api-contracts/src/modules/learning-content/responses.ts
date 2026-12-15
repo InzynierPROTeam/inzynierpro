@@ -16,6 +16,16 @@ import {
 import { PackageAvailability } from '@inzpro/domain/modules/learning-content/document-package'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
+import {
+  EliArticleCount,
+  EliUnitCount,
+  EliBuildId,
+  EliBuildWarningKind,
+  eliBuildFailed,
+  eliBuildQueued,
+  eliBuildSucceeded,
+} from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
   QuestionReferenceKind,
@@ -247,3 +257,39 @@ export const SourceEdition = Schema.Struct({
 })
 
 export const UploadedPdf = Schema.Struct({ id: ContentAssetId, pageCount: DocumentPageCount })
+
+export const StartedEliBuild = Schema.Struct({ id: EliBuildId })
+
+const EliBuildReport = Schema.Struct({
+  unitCount: EliUnitCount,
+  pdfArticleCount: Schema.NullOr(EliArticleCount),
+  warnings: Schema.Array(
+    Schema.Struct({
+      kind: EliBuildWarningKind,
+      address: Schema.NullOr(DocumentSectionAddress),
+    }),
+  ),
+  comparison: Schema.NullOr(
+    Schema.Struct({
+      previousEditionId: DocumentEditionId,
+      added: Schema.Array(DocumentSectionAddress),
+      changed: Schema.Array(DocumentSectionAddress),
+      removed: Schema.Array(DocumentSectionAddress),
+    }),
+  ),
+})
+
+const eliBuildFields = { id: EliBuildId, identifier: EliIdentifier }
+
+export const EliBuild = Schema.Union([
+  Schema.Struct({ ...eliBuildFields, status: Schema.Literal(eliBuildQueued) }),
+  Schema.Struct({ ...eliBuildFields, status: Schema.Literal(eliBuildFailed) }),
+  Schema.Struct({
+    ...eliBuildFields,
+    status: Schema.Literal(eliBuildSucceeded),
+    editionId: DocumentEditionId,
+    report: EliBuildReport,
+  }),
+])
+
+export type EliBuild = typeof EliBuild.Type

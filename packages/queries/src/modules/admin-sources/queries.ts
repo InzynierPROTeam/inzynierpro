@@ -45,3 +45,9 @@ export const getEditionSectionsQueryOptions = (
     sources.getEditionSections(req),
     client,
   )
+
+export const getEliBuildQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: sources.GetEliBuildRequest,
+) => effectQueryOptions(adminSourcesKeys.getEliBuild(userId, req), sources.getEliBuild(req), client)

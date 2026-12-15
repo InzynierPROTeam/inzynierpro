@@ -38,6 +38,7 @@ const referenceDocuments = [
     id: buildingLaw,
     kind: statuteDocument,
     code: 'prawo-budowlane',
+    eliIdentifier: 'DU/1994/414',
     abbreviation: 'PB',
     title: 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane',
     description: null,
@@ -130,14 +131,17 @@ export const seedReferenceDocuments = Effect.gen(function* () {
   for (const document of referenceDocuments) {
     const { edition } = document
 
-    yield* sql`INSERT INTO reference_documents (id,kind,code,abbreviation,title,description)
-        VALUES (${document.id},${document.kind},${document.code},${document.abbreviation},${document.title},${document.description})
-        ON CONFLICT (id) DO UPDATE SET kind=EXCLUDED.kind,code=EXCLUDED.code,abbreviation=EXCLUDED.abbreviation,title=EXCLUDED.title,description=EXCLUDED.description`
+    yield* sql`INSERT INTO reference_documents (id,kind,code,abbreviation,title,description,eli_identifier)
+        VALUES (${document.id},${document.kind},${document.code},${document.abbreviation},${document.title},${document.description},${'eliIdentifier' in document ? document.eliIdentifier : null})
+        ON CONFLICT (id) DO UPDATE SET kind=EXCLUDED.kind,code=EXCLUDED.code,abbreviation=EXCLUDED.abbreviation,title=EXCLUDED.title,description=EXCLUDED.description,eli_identifier=COALESCE(EXCLUDED.eli_identifier, reference_documents.eli_identifier)`
     yield* sql`INSERT INTO document_editions (id,document_id,label,text_kind,effective_from,external_url,pdf_asset_id,availability,downloadable,published_at)
         VALUES (${edition.id},${document.id},${edition.label},${edition.textKind},${edition.effectiveFrom},${edition.externalUrl},${edition.pdfAssetId},${edition.availability},${edition.downloadable},NULL)
         ON CONFLICT (id) DO UPDATE SET label=EXCLUDED.label,text_kind=EXCLUDED.text_kind,effective_from=EXCLUDED.effective_from,external_url=EXCLUDED.external_url,pdf_asset_id=EXCLUDED.pdf_asset_id,availability=EXCLUDED.availability,downloadable=EXCLUDED.downloadable`
 
-    for (const section of withSiblingPositions(document.sections)) {
+    for (const section of withSiblingPositions(
+      document.sections,
+      section => section.parentAddress ?? null,
+    )) {
       const content = yield* sectionContentJson(section)
 
       yield* sql`INSERT INTO document_section_contents (edition_id,address,parent_address,position,title,marker,status,content)

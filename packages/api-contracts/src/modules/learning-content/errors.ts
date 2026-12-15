@@ -8,6 +8,11 @@ import {
   errorFields,
 } from '~api-contracts/utils/api-error.js'
 
+export class EliBuildNotFound extends Schema.TaggedError<
+  EliBuildNotFound,
+  { readonly brand: unique symbol }
+>()('EliBuildNotFound', errorFields('eli_build_not_found'), NotFoundAnnotations()) {}
+
 export class ReferenceDocumentNotFound extends Schema.TaggedError<
   ReferenceDocumentNotFound,
   { readonly brand: unique symbol }

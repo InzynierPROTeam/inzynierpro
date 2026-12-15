@@ -28,3 +28,6 @@ export const requestSourcePdf = (req: sources.RequestSourcePdfRequest) =>
 
 export const confirmSourcePdf = (req: sources.ConfirmSourcePdfRequest) =>
   runApi(sources.confirmSourcePdf(req), apiHttpClient)
+
+export const startEliBuild = (req: sources.StartEliBuildRequest) =>
+  runApi(sources.startEliBuild(req), apiHttpClient)

@@ -32,7 +32,8 @@ const files = new Set(fileList)
 
 const addPackageFile = async (fromPackage: string, specifier: string) => {
   const file = createRequire(join(fromPackage, 'package.json')).resolve(specifier)
-  const name = specifier.split('/').slice(0, 2).join('/')
+  const parts = specifier.split('/')
+  const name = specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]!
   const link = join(fromPackage, 'node_modules', name)
 
   const linked = await lstat(link).then(
@@ -56,6 +57,15 @@ const email = join(root, 'packages/email')
 await addPackageFile(email, '@inzpro/ui/theme.css')
 
 await addPackageFile(email, '@inzpro/email/theme.css')
+
+await addPackageFile(join(root, 'apps/api'), 'pdfjs-dist/legacy/build/pdf.worker.mjs')
+
+const pdfjs = createRequire(join(root, 'apps/api/package.json')).resolve('pdfjs-dist/package.json')
+const pdfFonts = join(dirname(pdfjs), 'standard_fonts')
+
+for (const name of await readdir(pdfFonts)) {
+  files.add(relative(root, join(pdfFonts, name)))
+}
 
 for (const file of files) {
   const source = join(root, file)

@@ -30,6 +30,8 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 - `content-upload-purges` (`learning-content`): removes image uploads older than 24 hours ([rich-content.md](rich-content.md#image-upload)): the staged file, the file of an upload that never became an asset and the upload entry. The worker offers the purge every hour with the job ID `content-upload-purge-<hour since the epoch>`, and running it again changes nothing.
 - `work-redactions` (`work-items`): each redaction schedules deletion of its original after 30 days. The job carries only the redaction ID. Restoring before expiry makes delivery a no-op.
 
+- `eli-base-text-builds` (`learning-content`): imports a base text from ELI, stores its official PDF, and records the draft edition and validation report. Jobs carry a build ID. Repeated delivery reuses a committed edition, and the content upload purge removes a PDF left behind by a worker that stopped before committing.
+
 ## Adding a queue
 
 1. Declare the payload schema in `domain/`. Define the queue in `application/<concept>.queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.

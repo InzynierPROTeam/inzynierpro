@@ -1,4 +1,5 @@
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, type Effect } from 'effect'
 
@@ -9,6 +10,9 @@ import type { LearningContentWriteError } from './errors.js'
 export class SourceRepository extends Context.Service<
   SourceRepository,
   {
+    readonly lockEliIdentifier: (
+      identifier: EliIdentifier,
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly createEdition: (
       input: EditionDetails & { readonly documentId: ReferenceDocumentId },
     ) => Effect.Effect<{ readonly id: DocumentEditionId }, LearningContentWriteError>

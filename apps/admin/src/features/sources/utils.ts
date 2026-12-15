@@ -15,6 +15,7 @@ import { pageSearch } from '~admin/utils/table-search'
 
 import type { SourceSearch } from './validation'
 
+export const eliBuildRouteApi = getRouteApi('/_authenticated/_staff/sources/add-eli')
 export const documentsRouteApi = getRouteApi('/_authenticated/_staff/sources/')
 export const documentRouteApi = getRouteApi('/_authenticated/_staff/sources/$documentId')
 

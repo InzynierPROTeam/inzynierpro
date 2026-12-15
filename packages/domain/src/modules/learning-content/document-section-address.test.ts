@@ -50,7 +50,7 @@ describe('DocumentSectionAddress', () => {
     'ust:1',
     'pkt:2',
     'lit:a',
-    'txt:1',
+    'txt:0',
     'tir:1',
     'art:5/lit:a',
     'art:5/ust:1/ust:2',
@@ -151,4 +151,11 @@ describe('isDocumentOutlineSection', () => {
   ])('treats %s as outline unit: %s', (normalized, isOutline) => {
     expect(isDocumentOutlineSection(address(normalized))).toBe(isOutline)
   })
+})
+
+it('supports unnumbered introductions, Roman divisions, numbered superscripts and double tirets', () => {
+  expect(Schema.is(DocumentSectionAddress)('txt:1')).toBe(true)
+  expect(Schema.is(DocumentSectionAddress)('cz:i/ks:ii/rozdz:iii/odd:iv/txt:1')).toBe(true)
+  expect(Schema.is(DocumentSectionAddress)('art:5_2/ust:1/pkt:1/lit:a/tir:1/dtir:2')).toBe(true)
+  expect(Schema.is(DocumentSectionAddress)('art:5_0')).toBe(false)
 })

@@ -33,13 +33,14 @@ export const inDocumentOrder = (
   return (children.get(null) ?? []).flatMap(unitWithDescendants)
 }
 
-export const withSiblingPositions = <Section extends { readonly parentAddress?: string | null }>(
+export const withSiblingPositions = <Section>(
   sections: ReadonlyArray<Section>,
+  parentOf: (section: Section) => string | null,
 ): ReadonlyArray<Section & { readonly position: number }> => {
   const lastPositions = new Map<string | null, number>()
 
   return sections.map(section => {
-    const parent = section.parentAddress ?? null
+    const parent = parentOf(section)
     const position = (lastPositions.get(parent) ?? 0) + 1
 
     lastPositions.set(parent, position)

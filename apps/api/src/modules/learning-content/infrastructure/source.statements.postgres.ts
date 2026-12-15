@@ -1,6 +1,8 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
 import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   ReferenceDocumentId,
   ReferenceDocumentCode,
@@ -40,7 +42,66 @@ const pdf = Table.select({
   size: contentAssets.sizeBytes,
 })
 
+const editionIdentity = Table.select(editions.pick('id'))
+const lockPrefix = 'source-eli:'
+
 export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
+  lockEliIdentifier: SqlSchema.void({
+    Request: EliIdentifier,
+    execute: identifier =>
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockPrefix + identifier}, 0))`,
+  }),
+  byEliIdentifier: SqlSchema.findOneOption({
+    Request: EliIdentifier,
+    Result: document.Result,
+    execute: identifier => sql`
+      SELECT ${document.columns}
+      FROM ${documents}
+      WHERE ${documents.eliIdentifier} = ${identifier}
+      LIMIT 1
+    `,
+  }),
+  matchingBaseEdition: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      documentId: ReferenceDocumentId,
+      identifier: EliIdentifier,
+      stateDate: DateTimeUtc,
+    }),
+    Result: editionIdentity.Result,
+    execute: ({ documentId, identifier, stateDate }) => sql`
+      SELECT ${editionIdentity.columns}
+      FROM ${editions}
+      WHERE ${editions.documentId} = ${documentId}
+        AND ${editions.baseText} = ${identifier}
+        AND ${editions.stateDate} = ${stateDate}
+        AND jsonb_array_length(${editions.amendingProvisions}) = 0
+        AND ${editions.pdfAssetId} IS NOT NULL
+      ORDER BY ${editions.id} DESC
+      LIMIT 1
+    `,
+  }),
+  previousStructuredEdition: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      documentId: ReferenceDocumentId,
+      exclude: Schema.OptionFromNullOr(DocumentEditionId),
+      effectiveFrom: DateTimeUtc,
+    }),
+    Result: editionIdentity.Result,
+    execute: ({ documentId, exclude, effectiveFrom }) => sql`
+      SELECT ${editionIdentity.columns}
+      FROM ${editions}
+      WHERE ${editions.documentId} = ${documentId}
+        AND ${editions.effectiveFrom} <= ${effectiveFrom}
+        AND ${editions.id} IS DISTINCT FROM ${exclude}::uuid
+        AND EXISTS (
+          SELECT 1
+          FROM ${documentSectionContents}
+          WHERE ${documentSectionContents.editionId} = ${editions.id}
+        )
+      ORDER BY ${editions.effectiveFrom} DESC, ${editions.id} DESC
+      LIMIT 1
+    `,
+  }),
   firstSection: SqlSchema.findOneOption({
     Request: DocumentEditionId,
     Result: Schema.Struct({}),
