@@ -7,6 +7,7 @@ import { toExamCalendarReadError } from '~api/modules/exam-calendar/application/
 import type { ChamberOffice } from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
 
 import { makeChamberContactStatements } from './chamber-contacts.statements.postgres.js'
+import { makeExamCalendarLookups } from './exam-calendar.statements.postgres.js'
 
 type Chamber = {
   readonly id: GeneralChamberId | DistrictChamberId
@@ -19,6 +20,7 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     const statements = makeChamberContactStatements(sql)
+    const lookups = makeExamCalendarLookups(sql)
 
     const contacts = Effect.fn('ChamberContactsReader.contacts')(function* <T extends Chamber>(
       chamber: T,
@@ -52,9 +54,12 @@ export const layer = Layer.effect(
         return yield* contacts(chamber, false)
       }, toExamCalendarReadError),
       district: Effect.fn('ChamberContactsReader.district')(function* (id) {
-        const chamber = yield* statements.findDistrictChamber(id)
+        const chamber = yield* lookups.districtChamber(id)
 
-        return yield* contacts(chamber, true)
+        return yield* contacts(
+          { id: chamber.id, name: chamber.name, shortName: chamber.shortName },
+          true,
+        )
       }, toExamCalendarReadError),
     })
   }),

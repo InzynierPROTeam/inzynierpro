@@ -7,8 +7,36 @@ const infrastructure = '/repo/apps/api/src/modules/study/infrastructure'
 const statements = `${infrastructure}/study.statements.postgres.ts`
 const reader = `${infrastructure}/study.reader.postgres.ts`
 
+const byId = (table: string, tail = '', method = 'findOneOption') =>
+  'SqlSchema.' +
+  method +
+  '({Request:Id,Result:row.Result,execute:id=>sql`SELECT ${row.columns} FROM ${' +
+  table +
+  '} WHERE ${' +
+  table +
+  '.id} = ${id} ' +
+  tail +
+  '`})'
+
 tester.run('conventions/typed-sql', typedSqlRule, {
   valid: [
+    { filename: statements, code: byId('contentUploads') },
+    {
+      filename: statements,
+      code: byId('referenceDocuments', 'AND ${referenceDocuments.ownerId} = ${userId} LIMIT 1'),
+    },
+    { filename: statements, code: byId('documentEditions', 'FOR UPDATE') },
+    {
+      filename: statements,
+      code: byId(
+        'contentAssets',
+        'AND ${contentAssets.mediaType} = ${pdfMediaType} AND ${contentAssets.ownerId} = ${userId}',
+      ),
+    },
+    {
+      filename: statements,
+      code: 'SqlResolver.findById({execute:ids=>sql`SELECT ${row.columns} FROM ${contentAssets} WHERE ${contentAssets.id} IN ${sql.in(ids)}`})',
+    },
     { filename: statements, code: 'const query = sql`SELECT ${record.columns} FROM ${users}`' },
     { filename: statements, code: 'const query = sql`SELECT id FROM (SELECT 1 AS id) recent`' },
     {
@@ -31,6 +59,31 @@ tester.run('conventions/typed-sql', typedSqlRule, {
     },
   ],
   invalid: [
+    {
+      filename: statements,
+      code: byId('contentAssets', 'AND ${contentAssets.mediaType} = ${pdfMediaType} LIMIT 1'),
+      errors: [{ messageId: 'sharedById' }],
+    },
+    {
+      filename: statements,
+      code: byId(
+        'contentAssets',
+        'AND ${contentAssets.mediaType} IN ${sql.in(imageMediaTypes)} LIMIT 1',
+      ),
+      errors: [{ messageId: 'sharedById' }],
+    },
+    {
+      filename: statements,
+      code: byId('districtChambers', 'LIMIT 1', 'findOne'),
+      errors: [{ messageId: 'sharedById' }],
+    },
+    {
+      filename: statements,
+      code:
+        "import {documentEditions as editions} from '~api/database/tables/learning-content.js';" +
+        byId('editions'),
+      errors: [{ messageId: 'sharedById' }],
+    },
     {
       filename: reader,
       code: 'const run = function* () { const sql = yield* SqlClient.SqlClient\n return sql.unsafe(query) }',

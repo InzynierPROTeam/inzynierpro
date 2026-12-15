@@ -55,7 +55,6 @@ export const persistenceAdaptersRule = defineRule({
     },
     schema: [],
     messages: {
-      transaction: 'The command owns the transaction. Run it there with Transaction.run.',
       behaviour:
         'A persistence adapter does not apply domain rules or raise business errors. Return or take plain data and decide in the application.',
       value:
@@ -155,10 +154,6 @@ export const persistenceAdaptersRule = defineRule({
         }
 
         const [owner, ...members] = path.split('.')
-
-        if (members.at(-1) === 'withTransaction') {
-          context.report({ node, messageId: 'transaction' })
-        }
 
         const [statement] = members
 

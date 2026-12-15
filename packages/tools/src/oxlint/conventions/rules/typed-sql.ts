@@ -27,6 +27,59 @@ const literalRelation = new RegExp(
   'i',
 )
 
+const sharedTables = new Set([
+  'contentAssets',
+  'referenceDocuments',
+  'documentEditions',
+  'districtChambers',
+  'generalChambers',
+  'examSessions',
+  'qualificationPaths',
+  'specializations',
+])
+
+const singleRow = new Set(['SqlSchema.findOne', 'SqlSchema.findOneOption'])
+
+const byId =
+  /^\s*SELECT\s+\?\s+FROM\s+\?\s+WHERE\s+\?\s*=\s*\?(?:\s+AND\s+\?\s*(?:=|IN)\s*\?)?(?:\s+LIMIT\s+1)?\s*;?\s*$/i
+
+const sharedLookup = (
+  node: ESTree.TaggedTemplateExpression,
+  text: string,
+  tables: ReadonlySet<string>,
+) => {
+  if (!byId.test(text)) {
+    return false
+  }
+
+  const execute = node.parent
+
+  if (
+    execute.type !== 'ArrowFunctionExpression' ||
+    execute.parent.type !== 'Property' ||
+    execute.parent.key.type !== 'Identifier' ||
+    execute.parent.key.name !== 'execute'
+  ) {
+    return false
+  }
+
+  const call = execute.parent.parent.parent
+
+  if (call?.type !== 'CallExpression' || !singleRow.has(memberPath(call.callee) ?? '')) {
+    return false
+  }
+
+  const [, table, column, , filter] = node.quasi.expressions
+
+  return (
+    table?.type === 'Identifier' &&
+    tables.has(table.name) &&
+    column !== undefined &&
+    memberPath(column) === table.name + '.id' &&
+    (filter === undefined || memberPath(filter) === table.name + '.mediaType')
+  )
+}
+
 const decoders = new Set(['decodeUnknownEffect', 'decodeUnknownSync'])
 
 const isSqlClient = (init: ESTree.Expression | null) =>
@@ -44,6 +97,8 @@ export const typedSqlRule = defineRule({
     },
     schema: [],
     messages: {
+      sharedById:
+        'Use SqlResolver.findById in make<Topic>Lookups for shared reference data. Preserve any media type filter.',
       outsideStatements:
         'Declare this query in a <topic>.statements.postgres.ts file and compose it here.',
       composedOutside:
@@ -63,10 +118,27 @@ export const typedSqlRule = defineRule({
       return {}
     }
 
+    const tables = new Set(sharedTables)
+
     const passedOn = (identifier: ESTree.Node) =>
       identifier.parent?.type === 'CallExpression' && identifier.parent.callee !== identifier
 
     return {
+      ImportDeclaration(node) {
+        if (!node.source.value.includes('/database/tables/')) {
+          return
+        }
+
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === 'ImportSpecifier' &&
+            specifier.imported.type === 'Identifier' &&
+            sharedTables.has(specifier.imported.name)
+          ) {
+            tables.add(specifier.local.name)
+          }
+        }
+      },
       VariableDeclarator(node) {
         if (role === statementsRole || !isSqlClient(node.init)) {
           return
@@ -96,6 +168,10 @@ export const typedSqlRule = defineRule({
         }
 
         const text = node.quasi.quasis.map(quasi => quasi.value.raw).join('?')
+
+        if (sharedLookup(node, text, tables)) {
+          context.report({ node, messageId: 'sharedById' })
+        }
 
         if (literalRelation.test(text)) {
           context.report({ node, messageId: 'literalRelation' })

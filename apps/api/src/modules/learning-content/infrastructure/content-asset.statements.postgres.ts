@@ -5,7 +5,7 @@ import {
   imageMediaTypes,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
-import { type SqlClient, SqlSchema } from 'effect/sql'
+import { type SqlClient, SqlSchema, SqlResolver } from 'effect/sql'
 import * as Table from '~api/database/table.js'
 import { contentAssets } from '~api/database/tables/learning-content.js'
 
@@ -32,15 +32,20 @@ export const makeContentAssetStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${contentAssets.id} IN ${sql.in(assetIds)}
     `,
   }),
-  findImage: SqlSchema.findOneOption({
-    Request: ContentAssetId,
-    Result: ImageAssetRecord,
-    execute: assetId => sql`
+})
+
+export const makeContentAssetLookups = (sql: SqlClient.SqlClient) => ({
+  image: SqlResolver.request(
+    SqlResolver.findById({
+      Id: ContentAssetId,
+      Result: ImageAssetRecord,
+      ResultId: row => row.id,
+      execute: ids => sql`
       SELECT ${imageAsset.columns}
       FROM ${contentAssets}
-      WHERE ${contentAssets.id} = ${assetId}
+      WHERE ${contentAssets.id} IN ${sql.in(ids)}
         AND ${contentAssets.mediaType} IN ${sql.in(imageMediaTypes)}
-      LIMIT 1
     `,
-  }),
+    }),
+  ),
 })

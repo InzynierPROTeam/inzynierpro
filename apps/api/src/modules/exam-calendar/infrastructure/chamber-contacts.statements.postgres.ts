@@ -9,7 +9,6 @@ import {
   chamberOfficePhones,
   chamberOffices,
   chamberWebsites,
-  districtChambers,
   generalChambers,
 } from '~api/database/tables/exam-calendar.js'
 import { qualificationPaths, specializations } from '~api/database/tables/qualification-paths.js'
@@ -46,8 +45,6 @@ const listedWebsite = Table.select(
 
 const generalChamber = Table.select(general.pick('id', 'name', 'shortName'))
 
-const districtChamber = Table.select(districtChambers.pick('id', 'name', 'shortName'))
-
 const ChamberOwner = Schema.Struct({
   chamberId: Schema.Union([GeneralChamberId, DistrictChamberId]),
   district: Schema.Boolean,
@@ -63,16 +60,6 @@ export const makeChamberContactStatements = (sql: SqlClient.SqlClient) => ({
       JOIN ${specialized} ON ${specialized.generalChamberId} = ${general.id}
       JOIN ${paths} ON ${paths.specializationId} = ${specialized.id}
       WHERE ${paths.id} = ${pathId}
-      LIMIT 1
-    `,
-  }),
-  findDistrictChamber: SqlSchema.findOne({
-    Request: DistrictChamberId,
-    Result: districtChamber.Result,
-    execute: id => sql`
-      SELECT ${districtChamber.columns}
-      FROM ${districtChambers}
-      WHERE ${districtChambers.id} = ${id}
       LIMIT 1
     `,
   }),

@@ -85,10 +85,5 @@ tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
       code: "import { UnknownWork } from '~api/modules/work/domain/errors.js'",
       errors: [{ messageId: 'behaviour' }],
     },
-    {
-      filename: repository,
-      code: inMethod('yield* sql.withTransaction(statements.add(id))'),
-      errors: [{ messageId: 'transaction' }],
-    },
   ],
 })
