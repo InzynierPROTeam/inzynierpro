@@ -25,7 +25,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import type { PackageWorkerResponse } from '../lib/package-worker'
+import type { PackageWorkerRequest, PackageWorkerResponse } from '../lib/package-worker'
 import { packagePathName } from '../utils'
 import { PackageBuilder } from './PackageBuilder'
 
@@ -254,7 +254,12 @@ class DownloadWorker extends EventTarget {
     downloadWorkers.push(this)
   }
 
-  postMessage() {}
+  requests: Array<PackageWorkerRequest> = []
+
+  postMessage(message: PackageWorkerRequest) {
+    this.requests.push(message)
+  }
+
   terminate() {}
 
   respond(data: PackageWorkerResponse) {
@@ -340,4 +345,54 @@ test('removing the failed document changes only that document and does not resta
   expect(packageOrder()).toEqual(['USZ'])
   expect(container.querySelector('[role=alert]')).toBeNull()
   expect(button('Anuluj przygotowanie')).toBeUndefined()
+})
+
+test('official documents enter the package separately and in edition order under their own titles and sources', async () => {
+  stubDownloads()
+  const legacyFetch = globalThis.fetch
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = input instanceof Request ? input.url : String(input)
+
+    if (!url.endsWith('prawo-budowlane/pdf/download')) {
+      return legacyFetch(input, init)
+    }
+
+    return Promise.resolve(
+      Response.json({
+        url: 'https://example.com/base.pdf',
+        files: [
+          {
+            assetId: '10000000-0000-7000-8000-000000000011',
+            title: 'Prawo budowlane – t.j. Dz.U. 2025 poz. 418',
+            sourceUrl: 'https://eli.gov.pl/eli/DU/2025/418/tj',
+            url: 'https://example.com/base.pdf',
+          },
+          {
+            assetId: '10000000-0000-7000-8000-000000000012',
+            title: 'Zmiana: Dz.U. 2025 poz. 1080',
+            sourceUrl: 'https://eli.gov.pl/eli/DU/2025/1080/ogl',
+            url: 'https://example.com/amendment.pdf',
+          },
+        ],
+      }),
+    )
+  })
+  await renderBuilder(seededCandidates)
+  const worker = await startDownload()
+  expect(worker.requests[0]).toMatchObject({
+    type: 'assemble',
+    documents: [
+      {
+        title: 'Prawo budowlane – t.j. Dz.U. 2025 poz. 418',
+        sourceUrl: 'https://eli.gov.pl/eli/DU/2025/418/tj',
+        url: 'https://example.com/base.pdf',
+      },
+      {
+        title: 'Zmiana: Dz.U. 2025 poz. 1080',
+        sourceUrl: 'https://eli.gov.pl/eli/DU/2025/1080/ogl',
+        url: 'https://example.com/amendment.pdf',
+      },
+      { title: 'Dokument USZ' },
+    ],
+  })
 })

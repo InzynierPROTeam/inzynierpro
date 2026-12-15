@@ -1,6 +1,7 @@
 import { ReferenceDocumentNotFound } from '@inzpro/api-contracts/modules/learning-content/errors'
 import {
   fullContentAvailability,
+  editorialConsolidationText,
   pdfOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { referenceDocumentQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
@@ -26,6 +27,7 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { referenceDocumentRouteApi } from '../utils'
 import { DocumentPdf } from './DocumentPdf'
 import { DocumentReader } from './DocumentReader'
+import { OfficialDocumentFiles } from './OfficialDocumentFiles'
 import {
   ReferenceDocumentDetails,
   ReferenceDocumentDetailsSkeleton,
@@ -61,10 +63,12 @@ export const ReferenceDocumentSection = () => {
           {({ document }) => (
             <>
               <ReferenceDocumentDetails document={document} />
+              {document.files !== undefined && <OfficialDocumentFiles files={document.files} />}
               {document.edition.availability === fullContentAvailability && <DocumentReader />}
-              {document.edition.availability === pdfOnlyAvailability && (
-                <DocumentPdf downloadable={document.edition.downloadable} />
-              )}
+              {document.edition.availability === pdfOnlyAvailability &&
+                document.edition.textKind !== editorialConsolidationText && (
+                  <DocumentPdf downloadable={document.edition.downloadable} />
+                )}
             </>
           )}
         </SuspenseQuery>
