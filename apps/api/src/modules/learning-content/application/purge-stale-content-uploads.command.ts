@@ -1,6 +1,7 @@
-import { DateTime, Effect } from 'effect'
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~api/lib/transaction.js'
 
-import type { StaleContentUpload } from '../domain/content-upload.model.js'
 import {
   contentAssetKey,
   stagedUploadKey,
@@ -12,20 +13,35 @@ import { FileStorage } from './file-storage.port.js'
 
 const uploadBatchSize = 100
 
-const purgeUpload = Effect.fn('LearningContent.purgeContentUpload')(function* ({
-  id,
-  isRecorded,
-}: StaleContentUpload) {
+const purgeUpload = Effect.fn('LearningContent.purgeContentUpload')(function* (
+  id: ContentAssetId,
+  cutoff: DateTime.Utc,
+) {
   const fileStorage = yield* FileStorage
   const contentUploadRepository = yield* ContentUploadRepository
 
-  yield* fileStorage.remove(stagedUploadKey(id))
+  const contentUploadReader = yield* ContentUploadReader
+  const transaction = yield* Transaction
 
-  if (!isRecorded) {
-    yield* fileStorage.remove(contentAssetKey(id))
-  }
+  yield* transaction.run(
+    Effect.gen(function* () {
+      yield* contentUploadRepository.lock(id)
 
-  yield* contentUploadRepository.remove(id)
+      const upload = yield* contentUploadReader.findStale(id, cutoff)
+
+      if (Option.isNone(upload)) {
+        return
+      }
+
+      yield* fileStorage.remove(stagedUploadKey(id))
+
+      if (!upload.value.isRecorded) {
+        yield* fileStorage.remove(contentAssetKey(id))
+      }
+
+      yield* contentUploadRepository.remove(id)
+    }),
+  )
 })
 
 export const purgeStaleContentUploads = Effect.fn('LearningContent.purgeStaleContentUploads')(
@@ -38,7 +54,7 @@ export const purgeStaleContentUploads = Effect.fn('LearningContent.purgeStaleCon
     do {
       const uploads = yield* contentUploadReader.createdBefore(cutoff, uploadBatchSize)
 
-      yield* Effect.forEach(uploads, purgeUpload, { discard: true })
+      yield* Effect.forEach(uploads, ({ id }) => purgeUpload(id, cutoff), { discard: true })
 
       purged = uploads.length
     } while (purged === uploadBatchSize)

@@ -16,6 +16,7 @@ export const translatedPathnames = {
     pl: '/zrodla/$documentId/wydania/dodaj',
     en: '/en/sources/$documentId/editions/add',
   },
+  '/sources/add-eli': { pl: '/zrodla/dodaj-z-eli', en: '/en/sources/add-eli' },
   '/sources/add': { pl: '/zrodla/dodaj', en: '/en/sources/add' },
   '/sources/$documentId': { pl: '/zrodla/$documentId', en: '/en/sources/$documentId' },
   '/sources': { pl: '/zrodla', en: '/en/sources' },

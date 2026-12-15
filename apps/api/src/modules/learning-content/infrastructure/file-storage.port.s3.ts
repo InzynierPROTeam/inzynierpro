@@ -67,7 +67,7 @@ export const configured = (config: FileStorageS3Config) =>
         const response = yield* send(file.key, {
           method: 'PUT',
           headers: { 'content-type': file.mediaType },
-          body: file.body,
+          body: file.body.slice(),
         })
 
         if (!response.ok) {

@@ -118,6 +118,8 @@ export const createDocumentOperation = 'create_document'
 export const editDocumentOperation = 'edit_document'
 export const documentOperations = [createDocumentOperation, editDocumentOperation] as const
 
+export const startEliBuildOperation = 'start_eli_build'
+
 export const createEditionOperation = 'create_edition'
 export const editEditionOperation = 'edit_edition'
 export const publishEditionOperation = 'publish_edition'
@@ -133,6 +135,7 @@ export const editionOperations = [
 ] as const
 
 export const staffOperations = [
+  startEliBuildOperation,
   ...editionOperations,
   ...documentOperations,
   ...teamOperations,

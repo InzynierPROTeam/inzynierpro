@@ -9,7 +9,7 @@ export default Effect.gen(function* () {
     oral_revision_id uuid REFERENCES oral_revisions(id),
     position integer NOT NULL CHECK (position > 0),
     document_id uuid NOT NULL REFERENCES reference_documents(id),
-    address text CHECK (address ~ '^[a-z]+:[0-9a-z]+(/[a-z]+:[0-9a-z]+)*$'),
+    address text CHECK (address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
     pdf_page integer CHECK (pdf_page > 0),
     kind text NOT NULL CHECK (kind IN ('direct_basis','aid','topic')),
     is_critical boolean NOT NULL DEFAULT false,

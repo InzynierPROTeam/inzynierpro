@@ -1,0 +1,121 @@
+import { originalText } from '@inzpro/domain/modules/learning-content/document-edition'
+import { readEliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import { plainText } from '@inzpro/rich-content/rich-content'
+import { DateTime, Effect, Layer, Option } from 'effect'
+import { HttpClient } from 'effect/http'
+import { describe, expect, it, test } from 'vitest'
+import { recordedEli } from '~api/test/eli-fixtures.js'
+
+import { EliBaseTextService } from '../application/eli-base-text.service.js'
+import { EliDocumentParser } from '../application/eli-document-parser.port.js'
+import * as EliDocumentParserFile from './eli-document-parser.port.file.js'
+import { layer } from './eli.port.http.js'
+
+const importAct = (input: string) =>
+  Effect.runPromise(
+    EliBaseTextService.use(service =>
+      service.load(Option.getOrThrow(readEliIdentifier(input))),
+    ).pipe(
+      Effect.provide(
+        EliBaseTextService.layer.pipe(Layer.provide([layer, EliDocumentParserFile.layer])),
+      ),
+      Effect.provideService(HttpClient.HttpClient, recordedEli),
+    ),
+  )
+
+describe('ELI base texts', () => {
+  it('imports the official consolidated Building Law with stable citations, divisions and repeals', async () => {
+    const act = await importAct('https://eli.gov.pl/eli/DU/2024/725/tj')
+
+    const units = new Map<string, (typeof act.sections)[number]>(
+      act.sections.map(section => [section.address, section]),
+    )
+
+    expect(act.documentIdentifier).toBe('DU/1994/414')
+    expect(act.textKind).toBe('official_consolidated')
+    expect(act.pdf.pageCount).toBeGreaterThan(50)
+    expect(act.pdf.articleCount).toEqual(Option.some(233))
+    expect(act.sections.filter(section => /^art:[^/]+$/.test(section.address))).toHaveLength(233)
+    expect(units.get('rozdz:1')).toMatchObject({
+      marker: Option.some('Rozdział 1'),
+      title: Option.some('Przepisy ogólne'),
+    })
+    expect(units.get('art:5a')).toMatchObject({ parentAddress: Option.some('rozdz:1') })
+    expect(units.get('art:5a/ust:1a')).toMatchObject({ marker: Option.some('1a.') })
+    expect(units.get('art:3/pkt:16')).toMatchObject({ status: 'repealed' })
+    expect(act.sections.some(section => /\/pkt:\d+\/lit:[a-z]+$/.test(section.address))).toBe(true)
+    expect(units.has('zal:1')).toBe(true)
+    expect(units.get('art:35/ust:1/pkt:1/lit:c')).toMatchObject({ status: 'in_force' })
+    expect(units.size).toBe(act.sections.length)
+    expect(units.get('art:5_1')).toMatchObject({
+      marker: Option.some('Art. 5¹.'),
+      status: 'repealed',
+    })
+    expect(units.get('art:14/ust:3/pkt:2/lit:a/tir:1')).toMatchObject({
+      marker: Option.some('-'),
+      parentAddress: Option.some('art:14/ust:3/pkt:2/lit:a'),
+    })
+    expect(plainText(Option.getOrThrow(units.get('art:3/txt:1')!.content))).toContain(
+      'Ilekroć w ustawie',
+    )
+    expect(units.has('zal:1/tab:1')).toBe(true)
+  })
+
+  it('imports only the official PDF when ELI has no HTML for the consolidated act', async () => {
+    const act = await importAct('DU/2025/418')
+
+    expect(act.textKind).toBe('official_consolidated')
+    expect(act.sections).toEqual([])
+    expect(act.pdf.pageCount).toBeGreaterThan(50)
+    expect(act.pdf.articleCount).toEqual(Option.none())
+  })
+
+  it('keeps the provisions quoted by an amending regulation inside the citing unit', async () => {
+    const act = await importAct('DU/2020/1')
+    expect(act.textKind).toBe('original')
+    expect(act.sections.map(section => section.address)).toEqual(['txt:1', 'par:1', 'par:2'])
+    expect(plainText(Option.getOrThrow(act.sections[0]!.content))).toContain('Na podstawie')
+    const content = Option.getOrThrow(act.sections[1]!.content)
+    expect(content.doc.content.some(block => block.type === 'blockquote')).toBe(true)
+    expect(plainText(content)).toContain('Zgłoszenie celne o objęcie procedurą')
+  })
+})
+
+test('imports nested division kinds and double tirets through the shared address grammar', async () => {
+  const title = 'Przepisy ogólne'
+
+  const unit = (id: string, marker: string, body: string) => {
+    const kind = id.split('_')[0]
+
+    return `<div class="unit unit_${kind}" data-id="${id}"><h3>${marker}</h3><div class="unit-inner">${body}</div></div>`
+  }
+
+  const enumeration = (content: string) =>
+    `<ul data-template="xEnum"><li><div>–</div>${content}</li></ul>`
+
+  const text = `<div data-template="xText">${title}</div>`
+  const provisions = unit('para_1', '§ 1.', enumeration(text + enumeration(text)))
+  const divisions = ['schp_i', 'chpt_i', 'bran_i', 'titl_i', 'book_i', 'part_i']
+  const html = divisions.reduce((body, id) => unit(id, id, body), provisions)
+
+  const sections = await Effect.runPromise(
+    EliDocumentParser.use(parser =>
+      parser.sections(html, {
+        textKind: originalText,
+        stateDate: DateTime.makeUnsafe('2024-01-01'),
+      }),
+    ).pipe(Effect.provide(EliDocumentParserFile.layer)),
+  )
+
+  expect(sections.map(section => section.address)).toEqual([
+    'cz:i',
+    'cz:i/ks:i',
+    'cz:i/ks:i/tyt:i',
+    'cz:i/ks:i/tyt:i/dz:i',
+    'cz:i/ks:i/tyt:i/dz:i/rozdz:i',
+    'cz:i/ks:i/tyt:i/dz:i/rozdz:i/odd:i',
+    'par:1',
+    'par:1/tir:1',
+    'par:1/tir:1/dtir:1',
+  ])
+})

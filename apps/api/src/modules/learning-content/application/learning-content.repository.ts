@@ -45,6 +45,9 @@ export class LearningContentRepository extends Context.Service<
     readonly createEdition: (
       edition: DocumentEdition,
     ) => Effect.Effect<void, LearningContentWriteError>
+    readonly addEditionSections: (
+      sections: ReadonlyArray<DocumentSectionContent>,
+    ) => Effect.Effect<void, LearningContentWriteError>
     readonly saveSectionContent: (
       section: DocumentSectionContent,
     ) => Effect.Effect<void, LearningContentWriteError>

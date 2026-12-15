@@ -13,6 +13,8 @@ type ReferenceRevision =
   | { readonly writtenRevisionId: QuestionRevisionId }
   | { readonly oralRevisionId: OralRevisionId }
 
+const sectionBatchSize = 500
+
 export const layer = Layer.effect(
   LearningContentRepository,
   Effect.gen(function* () {
@@ -60,6 +62,13 @@ export const layer = Layer.effect(
       }, toLearningContentWriteError),
       createEdition: Effect.fn('LearningContentRepository.createEdition')(function* (edition) {
         yield* statements.addEdition(edition)
+      }, toLearningContentWriteError),
+      addEditionSections: Effect.fn('LearningContentRepository.addEditionSections')(function* (
+        sections,
+      ) {
+        for (const batch of Arr.chunksOf(sections, sectionBatchSize)) {
+          yield* statements.addEditionSections(batch)
+        }
       }, toLearningContentWriteError),
       saveSectionContent: Effect.fn('LearningContentRepository.saveSectionContent')(function* (
         section,

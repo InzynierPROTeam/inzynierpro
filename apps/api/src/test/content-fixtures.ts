@@ -208,7 +208,10 @@ export const addFixtureReferenceDocument = (
         published: false,
       })
 
-      for (const section of withSiblingPositions(sections)) {
+      for (const section of withSiblingPositions(
+        sections,
+        section => section.parentAddress ?? null,
+      )) {
         yield* saveSectionContent(editionId, section)
       }
 

@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { readEliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   createDocumentOperation,
@@ -12,6 +13,27 @@ import { changeSource } from './content-editing.transaction.js'
 import { SourceReader } from './source.reader.js'
 import { SourceRepository } from './source.repository.js'
 
+const normalizeEliIdentifier = (identifier: DocumentDetails['eliIdentifier']) =>
+  Option.map(identifier, value => Option.getOrElse(readEliIdentifier(value), () => value))
+
+const checkEliIdentity = Effect.fn('LearningContent.checkEliIdentity')(function* (
+  identifier: DocumentDetails['eliIdentifier'],
+  current: Option.Option<ReferenceDocumentId>,
+) {
+  const canonical = Option.flatMap(identifier, readEliIdentifier)
+
+  if (Option.isNone(canonical)) {
+    return
+  }
+
+  yield* (yield* SourceRepository).lockEliIdentifier(canonical.value)
+  const existing = yield* (yield* SourceReader).byEliIdentifier(canonical.value)
+
+  if (Option.exists(existing, document => !Option.contains(current, document.id))) {
+    return yield* new SourceConflict()
+  }
+})
+
 export const createDocument = Effect.fn('LearningContent.createDocument')(function* (
   userId: UserId,
   input: DocumentDetails,
@@ -24,7 +46,12 @@ export const createDocument = Effect.fn('LearningContent.createDocument')(functi
         return yield* new SourceConflict()
       }
 
-      return yield* (yield* SourceRepository).create(input)
+      yield* checkEliIdentity(input.eliIdentifier, Option.none())
+
+      return yield* (yield* SourceRepository).create({
+        ...input,
+        eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
+      })
     }),
   )
 })
@@ -50,7 +77,12 @@ export const editDocument = Effect.fn('LearningContent.editDocument')(function* 
         return yield* new SourceConflict()
       }
 
-      yield* (yield* SourceRepository).edit({ ...input, id })
+      yield* checkEliIdentity(input.eliIdentifier, Option.some(id))
+      yield* (yield* SourceRepository).edit({
+        ...input,
+        id,
+        eliIdentifier: normalizeEliIdentifier(input.eliIdentifier),
+      })
 
       return { id }
     }),

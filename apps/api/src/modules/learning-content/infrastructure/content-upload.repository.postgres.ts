@@ -12,6 +12,9 @@ export const layer = Layer.effect(
     const statements = makeContentUploadStatements(sql)
 
     return ContentUploadRepository.of({
+      trackStorageWrite: Effect.fn('ContentUploadRepository.trackStorageWrite')(function* (upload) {
+        yield* statements.trackStorageWrite(upload)
+      }, toLearningContentWriteError),
       create: Effect.fn('ContentUploadRepository.create')(function* (upload) {
         yield* statements.add(upload)
       }, toLearningContentWriteError),

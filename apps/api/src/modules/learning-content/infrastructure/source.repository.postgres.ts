@@ -11,6 +11,9 @@ export const layer = Layer.effect(
     const statements = makeSourceStatements(yield* SqlClient.SqlClient)
 
     return SourceRepository.of({
+      lockEliIdentifier: Effect.fn('SourceRepository.lockEliIdentifier')(function* (identifier) {
+        yield* statements.lockEliIdentifier(identifier)
+      }, toLearningContentWriteError),
       createEdition: Effect.fn('SourceRepository.createEdition')(function* (input) {
         return yield* statements.createEdition(input)
       }, toLearningContentWriteError),

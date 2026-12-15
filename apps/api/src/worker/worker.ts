@@ -1,6 +1,7 @@
 import { databaseLayer } from '@inzpro/db'
 import { Duration, Effect, Layer, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { FetchHttpClient } from 'effect/http'
 import { PersistedQueue } from 'effect/persistence'
 import { workerApplication } from '~api/layers.js'
 import { processEnv } from '~api/lib/env.js'
@@ -13,6 +14,7 @@ import {
   processContentUploadPurges,
   scheduleContentUploadPurges,
 } from '~api/modules/learning-content/application/content-upload-purge.job.js'
+import { processEliBuilds } from '~api/modules/learning-content/application/eli-build.job.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
 import {
   processMaterialUpdateRuns,
@@ -54,13 +56,22 @@ export const layer = Layer.effectDiscard(
     yield* Effect.forkScoped(processRedactions)
     yield* Effect.forkScoped(scheduleContentUploadPurges)
     yield* Effect.forkScoped(processContentUploadPurges)
+    yield* Effect.forkScoped(processEliBuilds)
 
     yield* Effect.logInfo('Worker started')
     yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))
   }),
 ).pipe(
   Layer.provideMerge(cleanup),
-  Layer.provide(LearningContent.storage),
+  Layer.provide([
+    LearningContent.storage,
+    LearningContent.eliBaseText.pipe(
+      Layer.provideMerge([
+        LearningContent.eli.pipe(Layer.provide(FetchHttpClient.layer)),
+        LearningContent.eliDocumentParser,
+      ]),
+    ),
+  ]),
   Layer.provide(SecureRandom.layerWebCrypto),
   Layer.provideMerge(queueReadiness),
   Layer.provideMerge(backgroundJobs),

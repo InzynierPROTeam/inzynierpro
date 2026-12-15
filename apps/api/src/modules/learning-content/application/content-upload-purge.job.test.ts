@@ -2,9 +2,12 @@ import { UploadedImage } from '@inzpro/api-contracts/modules/learning-content/re
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
-import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { PDFDocument } from 'pdf-lib'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { Transaction } from '~api/lib/transaction.js'
 import * as ContentUploadReaderPostgres from '~api/modules/learning-content/infrastructure/content-upload.reader.postgres.js'
 import * as ContentUploadRepositoryPostgres from '~api/modules/learning-content/infrastructure/content-upload.repository.postgres.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
@@ -13,8 +16,10 @@ import { fixedWallClockLayer } from '~api/test/clock.js'
 import { contentAssetsClient, signedInAccount } from '~api/test/content-assets.js'
 import { runWithFileStorage } from '~api/test/file-storage.js'
 import { pngBytes } from '~api/test/image-fixtures.js'
+import { runFixture } from '~api/test/run-fixture.js'
 
-import { stagedUploadKey } from '../domain/content-upload.rules.js'
+import { contentAssetKey, stagedUploadKey } from '../domain/content-upload.rules.js'
+import { ContentUploadRepository } from './content-upload.repository.js'
 import { FileStorage } from './file-storage.port.js'
 import { purgeStaleContentUploads } from './purge-stale-content-uploads.command.js'
 
@@ -41,6 +46,7 @@ const purgeAt = (now: string) =>
     purgeStaleContentUploads().pipe(
       Effect.provide(
         Layer.mergeAll(
+          Transaction.layer,
           ContentUploadReaderPostgres.layer,
           ContentUploadRepositoryPostgres.layer,
           LearningContent.storage,
@@ -89,4 +95,32 @@ test('purging again changes nothing', async () => {
 
   expect(Option.isNone(await stagedFile(assetId))).toBe(true)
   expect((await confirm(kept)).status).toBe(200)
+})
+
+test('purges a tracked PDF when its worker stopped before recording the edition', async () => {
+  const id = ContentAssetId.make(SecureRandom.uuidV7Unsafe())
+  const key = contentAssetKey(id)
+  const pdf = await PDFDocument.create()
+  pdf.addPage()
+  const body = await pdf.save()
+
+  await runFixture(
+    Effect.gen(function* () {
+      const contentUploadRepository = yield* ContentUploadRepository
+      const fileStorage = yield* FileStorage
+
+      yield* contentUploadRepository.trackStorageWrite({
+        id,
+        mediaType: pdfMediaType,
+        createdAt: uploadedAt,
+      })
+      yield* fileStorage.put({ key, mediaType: pdfMediaType, body })
+    }),
+  )
+
+  await purgeAt('2001-03-11T12:00:00.000Z')
+
+  expect(await runWithFileStorage(FileStorage.use(storage => storage.storedSize(key)))).toEqual(
+    Option.none(),
+  )
 })

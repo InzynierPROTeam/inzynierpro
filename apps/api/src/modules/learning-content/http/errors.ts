@@ -1,4 +1,7 @@
-import { SourceConflict } from '@inzpro/api-contracts/modules/learning-content/errors'
+import {
+  EliBuildNotFound,
+  SourceConflict,
+} from '@inzpro/api-contracts/modules/learning-content/errors'
 import {
   DocumentDownloadNotAllowed,
   ReferenceDocumentNotFound,
@@ -36,3 +39,10 @@ export const sourceConflict = Effect.fail(
 )
 
 export const failSourceWrite = logAndFailInternalServerError('Could not save the source.')
+
+export const eliBuildNotFound = Effect.fail(
+  new EliBuildNotFound({
+    type: 'eli_build_not_found',
+    message: 'The requested ELI build was not found.',
+  }),
+)

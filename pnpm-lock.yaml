@@ -380,7 +380,9 @@ snapshots:
 				"dotenv": "catalog:",
 				"effect": "catalog:",
 				"image-size": "catalog:",
+				"jsdom": "catalog:",
 				"pdf-lib": "catalog:",
+				"pdfjs-dist": "catalog:",
 				"ts-fsrs": "catalog:",
 			},
 			"devDependencies": {

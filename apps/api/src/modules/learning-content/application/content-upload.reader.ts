@@ -13,6 +13,10 @@ export class ContentUploadReader extends Context.Service<
     readonly find: (
       assetId: ContentAssetId,
     ) => Effect.Effect<Option.Option<ContentUpload>, LearningContentReadError>
+    readonly findStale: (
+      id: ContentAssetId,
+      cutoff: DateTime.Utc,
+    ) => Effect.Effect<Option.Option<StaleContentUpload>, LearningContentReadError>
     readonly createdBefore: (
       cutoff: DateTime.Utc,
       limit: number,

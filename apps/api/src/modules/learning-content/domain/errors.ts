@@ -2,6 +2,7 @@ import {
   type ContentAssetId,
   type ContentUploadRejection,
 } from '@inzpro/domain/modules/learning-content/content-asset'
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Data } from 'effect'
 
 export class UnknownContentAsset extends Data.TaggedError('UnknownContentAsset')<{
@@ -41,3 +42,11 @@ export class MismatchedChangeKind extends Data.TaggedError('MismatchedChangeKind
 export class UnwithdrawableRevision extends Data.TaggedError('UnwithdrawableRevision') {}
 
 export class SourceConflict extends Data.TaggedError('SourceConflict') {}
+
+export class UnknownEliBuild extends Data.TaggedError('UnknownEliBuild') {}
+
+export class DuplicateEliSection extends Data.TaggedError('DuplicateEliSection')<{
+  readonly address: DocumentSectionAddress
+}> {}
+
+export class OfficialEliPdfUnavailable extends Data.TaggedError('OfficialEliPdfUnavailable') {}

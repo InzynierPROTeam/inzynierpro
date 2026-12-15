@@ -6,6 +6,7 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { accountWriteLimit, accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { failBackgroundJobsRead } from '~api/modules/background-jobs/http/errors.js'
 import {
   failStaffRead,
   failStaffWrite,
@@ -14,6 +15,7 @@ import {
 
 import { confirmSourcePdf } from '../application/confirm-content-upload.command.js'
 import { withContentAssetAddresses } from '../application/content-asset-addresses.projection.js'
+import { getEliBuild } from '../application/eli-build.query.js'
 import { requestContentUpload } from '../application/request-content-upload.command.js'
 import { createDocument, editDocument } from '../application/source-document.command.js'
 import { listDocuments, getDocument } from '../application/source-document.query.js'
@@ -29,6 +31,7 @@ import {
   getEditionSections,
   listEditions,
 } from '../application/source-edition.query.js'
+import { startEliBuild } from '../application/start-eli-build.command.js'
 import type { DocumentSection } from '../domain/reference-document.model.js'
 import {
   contentUploadNotFound,
@@ -40,11 +43,12 @@ import {
 import { failDocumentPdfSigning } from './errors.js'
 import {
   sourceConflict,
+  eliBuildNotFound,
   failSourceWrite,
   failLearningContentRead,
   referenceDocumentNotFound,
 } from './errors.js'
-import { toContentUploadDto } from './mappers.js'
+import { toEliBuildDto, toContentUploadDto } from './mappers.js'
 import {
   toDocumentSectionDtos,
   toEditionDetails,
@@ -55,6 +59,35 @@ import { toDocumentDetails, toSourceDocumentDto } from './mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
   handlers
+    .handle('StartEliBuild', ({ payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => startEliBuild(user.id, payload.identifier)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          BackgroundJobsReadError: failBackgroundJobsRead,
+          StaffWriteError: failStaffWrite,
+          LearningContentReadError: failLearningContentRead,
+          LearningContentWriteError: failSourceWrite,
+          TransactionError: failTransaction,
+        }),
+      ),
+    )
+    .handle('GetEliBuild', ({ params }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => getEliBuild(user.id, params.buildId)),
+        Effect.map(toEliBuildDto),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          BackgroundJobsReadError: failBackgroundJobsRead,
+          LearningContentReadError: failLearningContentRead,
+          UnknownEliBuild: () => eliBuildNotFound,
+        }),
+      ),
+    )
     .handle('RequestSourcePdf', ({ payload }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),

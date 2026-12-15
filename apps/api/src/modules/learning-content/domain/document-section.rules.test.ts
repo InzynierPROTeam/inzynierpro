@@ -41,15 +41,18 @@ test('units read in document order: each unit followed by its descendants, sibli
 })
 
 test('each unit is numbered among the units that share its parent, in the order given', () => {
-  const positioned = withSiblingPositions([
-    { address: 'rozdz:1', parentAddress: null },
-    { address: 'art:1', parentAddress: 'rozdz:1' },
-    { address: 'art:1/ust:1', parentAddress: 'art:1' },
-    { address: 'art:1/ust:2', parentAddress: 'art:1' },
-    { address: 'art:2', parentAddress: 'rozdz:1' },
-    { address: 'rozdz:2' },
-    { address: 'art:3', parentAddress: 'rozdz:2' },
-  ])
+  const positioned = withSiblingPositions(
+    [
+      { address: 'rozdz:1', parentAddress: null },
+      { address: 'art:1', parentAddress: 'rozdz:1' },
+      { address: 'art:1/ust:1', parentAddress: 'art:1' },
+      { address: 'art:1/ust:2', parentAddress: 'art:1' },
+      { address: 'art:2', parentAddress: 'rozdz:1' },
+      { address: 'rozdz:2' },
+      { address: 'art:3', parentAddress: 'rozdz:2' },
+    ],
+    section => section.parentAddress ?? null,
+  )
 
   expect(positioned.map(({ address, position }) => [address, position])).toEqual([
     ['rozdz:1', 1],

@@ -1,4 +1,6 @@
 import type {
+  StartEliBuildEndpoint,
+  GetEliBuildEndpoint,
   ListDocumentsEndpoint,
   GetDocumentEndpoint,
   ListEditionsEndpoint,
@@ -143,3 +145,21 @@ export type ConfirmSourcePdfRequest = InferEndpointRequest<typeof ConfirmSourceP
 export type ConfirmSourcePdfRes = Effect.Success<ReturnType<typeof confirmSourcePdf>>
 
 export type ConfirmSourcePdfError = Effect.Error<ReturnType<typeof confirmSourcePdf>>
+
+export const startEliBuild = (req: StartEliBuildRequest) =>
+  apiAction(api => api.AdminSources.StartEliBuild(req))
+
+export type StartEliBuildRequest = InferEndpointRequest<typeof StartEliBuildEndpoint>
+
+export type StartEliBuildRes = Effect.Success<ReturnType<typeof startEliBuild>>
+
+export type StartEliBuildError = Effect.Error<ReturnType<typeof startEliBuild>>
+
+export const getEliBuild = (req: GetEliBuildRequest) =>
+  apiAction(api => api.AdminSources.GetEliBuild(req))
+
+export type GetEliBuildRequest = InferEndpointRequest<typeof GetEliBuildEndpoint>
+
+export type GetEliBuildRes = Effect.Success<ReturnType<typeof getEliBuild>>
+
+export type GetEliBuildError = Effect.Error<ReturnType<typeof getEliBuild>>

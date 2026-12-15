@@ -3,6 +3,7 @@ import {
   SourceDocumentPayload,
   EditionPayload,
   SourcePdfUploadPayload,
+  StartEliBuildPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { EditionParams } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { withHttpServer } from '@inzpro/testing/http'
@@ -13,6 +14,7 @@ import { runApi } from '~api-client/lib/run-api.js'
 
 import {
   createDocument,
+  startEliBuild,
   editDocument,
   createEdition,
   editEdition,
@@ -215,3 +217,29 @@ test('PDF confirmation returns the page count for the signed asset', () =>
       })
     },
   ))
+
+test('starting an ELI build sends the supplied link and returns the build id', () => {
+  const id = '21000000-0000-7000-8000-000000000001'
+
+  const payload = Schema.decodeSync(StartEliBuildPayload)({
+    identifier: 'https://eli.gov.pl/eli/DU/2024/725/tj',
+  })
+
+  return withHttpServer(
+    [
+      HttpRouter.route(
+        'POST',
+        '/api/v1/admin/sources/eli-builds',
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+          expect(yield* request.json.pipe(Effect.orDie)).toEqual(payload)
+
+          return HttpServerResponse.jsonUnsafe({ id })
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      expect(await runApi(startEliBuild({ payload }), httpClient)).toEqual({ id })
+    },
+  )
+})

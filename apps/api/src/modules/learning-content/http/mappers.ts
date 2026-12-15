@@ -2,6 +2,7 @@ import type {
   EditionPayload,
   SourceDocumentPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
+import type { EliBuild as EliBuildResponse } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type { SourceEdition as SourceEditionDto } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type {
   ContentUpload as ContentUploadDto,
@@ -17,6 +18,7 @@ import {
   utcIsoDateTimeToDateTimeUtc,
   dateTimeUtcToUtcIsoDateTime,
 } from '@inzpro/domain/common/date-time'
+import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
@@ -33,6 +35,7 @@ import type {
   PublishedReferenceDocument,
 } from '~api/modules/learning-content/domain/reference-document.model.js'
 
+import type { EliBuildProgress } from '../domain/eli-build.model.js'
 import type { SourceEdition, SourceDocument } from '../domain/source.model.js'
 
 export const toContentUploadDto = ({
@@ -196,3 +199,22 @@ export const toEditionDto = ({
   baseText: Option.getOrNull(edition.baseText),
   stateDate: Option.getOrNull(Option.map(edition.stateDate, dateTimeUtcToUtcIsoDateTime)),
 })
+
+export const toEliBuildDto = (build: EliBuildProgress): EliBuildResponse => {
+  if (build.status !== eliBuildSucceeded) {
+    return build
+  }
+
+  return {
+    ...build,
+    report: {
+      unitCount: build.report.unitCount,
+      pdfArticleCount: Option.getOrNull(build.report.pdfArticleCount),
+      comparison: Option.getOrNull(build.report.comparison),
+      warnings: build.report.warnings.map(warning => ({
+        ...warning,
+        address: Option.getOrNull(warning.address),
+      })),
+    },
+  }
+}

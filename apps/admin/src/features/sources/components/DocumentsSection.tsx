@@ -18,6 +18,12 @@ export const DocumentsSection = () => (
         <SectionHeaderTitle render={<h1 />}>{m['sources.title']()}</SectionHeaderTitle>
       </SectionHeaderContent>
       <SectionHeaderActions>
+        <Button
+          variant="outline"
+          render={<Link to="/sources/add-eli" />}
+        >
+          {m['sources.addEli']()}
+        </Button>
         <Button render={<Link to="/sources/add" />}>
           <Plus />
           {m['sources.add']()}

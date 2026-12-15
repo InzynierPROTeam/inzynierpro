@@ -5,6 +5,7 @@ import { type UserRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -19,6 +20,7 @@ import {
   type StaffAccessItem,
   type StoredAccessActor,
 } from '@inzpro/domain/modules/staff/staff-access-change'
+import type { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type {
   StaffActivityId,
   StaffOperation,
@@ -74,6 +76,7 @@ export type AccessHistoryEntry = AccessChange & {
 }
 
 export type SourceActivity =
+  | { readonly operation: typeof startEliBuildOperation; readonly resourceId: EliBuildId }
   | {
       readonly operation: (typeof documentOperations)[number]
       readonly resourceId: ReferenceDocumentId

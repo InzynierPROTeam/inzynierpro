@@ -19,3 +19,15 @@ export class FileStorageError extends Data.TaggedError('FileStorageError')<{
 }> {}
 
 export const toFileStorageError = wrapCause(FileStorageError)
+
+export class EliReadError extends Data.TaggedError('EliReadError')<{
+  readonly cause: StorageFailure
+}> {}
+
+export const toEliReadError = wrapCause(EliReadError)
+
+export class EliDocumentParseError extends Data.TaggedError('EliDocumentParseError')<{
+  readonly cause: StorageFailure
+}> {}
+
+export const toEliDocumentParseError = wrapCause(EliDocumentParseError)

@@ -1,10 +1,11 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import type {
   ReferenceDocumentId,
   ReferenceDocumentCode,
 } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Context, type Effect, type Option } from 'effect'
+import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
 
 import type { PdfAsset } from '../domain/learning-content.model.js'
@@ -15,6 +16,19 @@ import type { LearningContentReadError } from './errors.js'
 export class SourceReader extends Context.Service<
   SourceReader,
   {
+    readonly byEliIdentifier: (
+      identifier: EliIdentifier,
+    ) => Effect.Effect<Option.Option<SourceDocument>, LearningContentReadError>
+    readonly matchingBaseEdition: (
+      documentId: ReferenceDocumentId,
+      identifier: EliIdentifier,
+      stateDate: DateTime.Utc,
+    ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, LearningContentReadError>
+    readonly previousStructuredEdition: (
+      documentId: ReferenceDocumentId,
+      effectiveFrom: DateTime.Utc,
+      exclude: Option.Option<DocumentEditionId>,
+    ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, LearningContentReadError>
     readonly hasSections: (
       id: DocumentEditionId,
     ) => Effect.Effect<boolean, LearningContentReadError>
