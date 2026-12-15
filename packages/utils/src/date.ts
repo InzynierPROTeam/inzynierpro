@@ -248,7 +248,7 @@ export const getWarsawHour = (date: DateInput): number => DateTime.toParts(toWar
 
 export const toPickerDate = (date: DateInput): Date => DateTime.toDateUtc(toDateTime(date))
 
-export const pickedDayToUtcIsoDateTime = (date: Date): UtcIsoDateTime =>
+export const pickedDayToUtcIsoDateTime = (date: DateInput): UtcIsoDateTime =>
   dateTimeUtcToUtcIsoDateTime(warsawStartOfDay(date))
 
 export const addWarsawDays = (date: DateInput, days: number): DateTime.Utc =>
