@@ -3,7 +3,7 @@ import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
-import { staffWriteErrors } from '~api-contracts/modules/learning-content/api.js'
+import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import {
   ChangeKindMismatch,
   QuestionImageUnknown,
@@ -127,7 +127,7 @@ export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
     payload: CreateWrittenQuestionPayload,
     success: WrittenDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       WorkConflict,
       QuestionDocumentNotFound,
       QuestionPathUnavailable,
@@ -144,7 +144,7 @@ export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
     params: WrittenQuestionParams,
     query: OpenDraftQuery,
     success: WrittenDraftRef,
-    error: [...staffWriteErrors, WorkConflict, WrittenQuestionNotFound],
+    error: [...staffOperationErrors, WorkConflict, WrittenQuestionNotFound],
   },
 )
 
@@ -156,7 +156,7 @@ export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
     payload: SaveWrittenDraftPayload,
     success: WrittenDraftRef,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       QuestionImageUnknown,
@@ -172,7 +172,7 @@ export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
     params: WrittenDraftParams,
     payload: VerifyDraftPayload,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       WrittenDraftVerificationMismatch,
@@ -190,7 +190,7 @@ export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
     payload: PublishDraftPayload,
     success: PublishDraftResponse,
     error: [
-      ...staffWriteErrors,
+      ...staffOperationErrors,
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       WrittenDraftNotVerified,
@@ -205,7 +205,7 @@ export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
   {
     params: WrittenDraftParams,
     payload: WithdrawRevisionPayload,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
+    error: [...staffOperationErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
   },
 )
 
@@ -216,7 +216,7 @@ export const DiscardWrittenDraftEndpoint = HttpApiEndpoint.delete(
     params: WrittenDraftParams,
     query: DiscardDraftQuery,
     success: DiscardedDraft,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, WrittenDraftConflict],
+    error: [...staffOperationErrors, WrittenQuestionNotFound, WrittenDraftConflict],
   },
 )
 
@@ -226,7 +226,7 @@ export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
   {
     params: WrittenQuestionParams,
     payload: SetQuestionPathsPayload,
-    error: [...staffWriteErrors, WrittenQuestionNotFound, QuestionPathUnavailable],
+    error: [...staffOperationErrors, WrittenQuestionNotFound, QuestionPathUnavailable],
   },
 )
 

@@ -2,6 +2,7 @@ import { Schema } from 'effect'
 
 import { isAdmin, staffRole, userRole, type UserRole } from './role.js'
 
+export const sourcesManagePermission = 'sources:manage'
 export const teamManagePermission = 'team:manage'
 
 export const workItemsHandlePermission = 'work_items:handle'
@@ -16,6 +17,7 @@ export const contentPermissions = [
 ] as const
 
 export const allPermissions = [
+  sourcesManagePermission,
   teamManagePermission,
   workItemsHandlePermission,
   ...contentPermissions,

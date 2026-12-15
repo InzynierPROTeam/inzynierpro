@@ -1,4 +1,5 @@
 import {
+  sourcesManagePermission,
   hasPermission,
   workItemsHandlePermission,
   teamManagePermission,
@@ -8,6 +9,7 @@ import {
 } from '@inzpro/domain/common/permission'
 import type { LinkProps } from '@tanstack/react-router'
 import {
+  Library,
   ClipboardList,
   House,
   Inbox,
@@ -44,6 +46,12 @@ export const navigationSections: ReadonlyArray<NavigationSection> = [
     label: m['knowledgeCheckContent.title'],
     icon: ListChecks,
     permissions: contentPermissions,
+  },
+  {
+    to: '/sources',
+    label: m['sources.title'],
+    icon: Library,
+    permissions: [sourcesManagePermission],
   },
   { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },
   { to: '/team', label: m['nav.team'], icon: Users, permissions: [teamManagePermission] },

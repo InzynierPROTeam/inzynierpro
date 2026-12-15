@@ -17,7 +17,7 @@ export const contentUploadRejected = (reason: ContentUploadRejection) =>
   Effect.fail(
     new ContentUploadRejected({
       type: 'content_upload_rejected',
-      message: 'The uploaded file is not an accepted image.',
+      message: 'The uploaded file is not an accepted file.',
       reason,
     }),
   )

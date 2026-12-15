@@ -8,7 +8,11 @@ import {
   KnowledgeCheckCatalogueApi,
   KnowledgeCheckDraftsApi,
 } from '~api-contracts/modules/knowledge-check-content/api.js'
-import { ContentAssetsApi, SourcesApi } from '~api-contracts/modules/learning-content/api.js'
+import {
+  AdminSourcesApi,
+  ContentAssetsApi,
+  SourcesApi,
+} from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
@@ -46,6 +50,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(RankingsApi)
   .add(PathResetApi)
   .add(SourcesApi)
+  .add(AdminSourcesApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)

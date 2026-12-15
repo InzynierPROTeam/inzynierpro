@@ -9,7 +9,7 @@ const uploads = contentUploads.as('u')
 
 const assets = contentAssets.as('a')
 
-const upload = Table.select(contentUploads.pick('id', 'createdAt'))
+const upload = Table.select(contentUploads.pick('id', 'mediaType', 'createdAt'))
 
 const staleUpload = Table.select({
   id: uploads.id,
@@ -40,7 +40,7 @@ export const makeContentUploadStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   add: SqlSchema.void({
-    Request: contentUploads.insertSchema('id', 'createdAt'),
+    Request: contentUploads.insertSchema('id', 'mediaType', 'createdAt'),
     execute: values => sql`INSERT INTO ${contentUploads} ${sql.insert(values)}`,
   }),
   lock: SqlSchema.void({

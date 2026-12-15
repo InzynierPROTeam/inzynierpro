@@ -39,3 +39,5 @@ export class UnavailableQuestionReference extends Data.TaggedError(
 export class MismatchedChangeKind extends Data.TaggedError('MismatchedChangeKind') {}
 
 export class UnwithdrawableRevision extends Data.TaggedError('UnwithdrawableRevision') {}
+
+export class SourceConflict extends Data.TaggedError('SourceConflict') {}

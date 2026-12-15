@@ -1,10 +1,15 @@
+import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { ExternalUrl } from '@inzpro/domain/common/external-url'
 import {
   ByteSize,
   ContentAssetId,
   ImageMediaType,
+  maxPdfUploadSize,
   maxImageUploadSize,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
+  EditionTextKind,
+  ContentAvailability,
   DocumentEditionId,
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
@@ -28,6 +33,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import {
+  ReferenceDocumentKind,
   ReferenceDocumentCode,
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -161,3 +167,35 @@ export const RecallSource = Schema.Struct({
 })
 
 export type RecallSource = typeof RecallSource.Type
+
+export const SourceDocumentPayload = Schema.Struct({
+  kind: ReferenceDocumentKind,
+  code: ReferenceDocumentCode,
+  abbreviation: Schema.NonEmptyString.check(Schema.isTrimmed()),
+  title: Schema.NonEmptyString.check(Schema.isTrimmed()),
+  description: Schema.NullOr(Schema.NonEmptyString.check(Schema.isTrimmed())),
+  eliIdentifier: Schema.NullOr(Schema.NonEmptyString.check(Schema.isTrimmed())),
+})
+
+export const EditionParams = Schema.Struct({ editionId: DocumentEditionId })
+
+export const EditionSharingPayload = Schema.Struct({
+  availability: ContentAvailability,
+  downloadable: Schema.Boolean,
+})
+
+export const EditionPayload = Schema.Struct({
+  ...EditionSharingPayload.fields,
+  label: Schema.NonEmptyString.check(Schema.isTrimmed()),
+  textKind: EditionTextKind,
+  effectiveFrom: UtcIsoDateTime,
+  externalUrl: ExternalUrl,
+  pdfAssetId: Schema.NullOr(ContentAssetId),
+  baseText: Schema.NullOr(Schema.NonEmptyString),
+  amendingProvisions: Schema.Array(Schema.NonEmptyString),
+  stateDate: Schema.NullOr(UtcIsoDateTime),
+})
+
+export const SourcePdfUploadPayload = Schema.Struct({
+  size: ByteSize.check(Schema.isLessThanOrEqualTo(maxPdfUploadSize)),
+})

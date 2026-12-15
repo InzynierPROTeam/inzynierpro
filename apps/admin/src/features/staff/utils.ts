@@ -1,4 +1,5 @@
 import {
+  sourcesManagePermission,
   contentEditPermission,
   contentPublishPermission,
   contentVerifyPermission,
@@ -21,6 +22,7 @@ export const roleNames = {
 } satisfies Record<UserRole, () => string>
 
 export const permissionNames = {
+  [sourcesManagePermission]: m['sources.manage'],
   [workItemsHandlePermission]: m['permissions.workItems'],
   [teamManagePermission]: m['permissions.teamManage'],
   [contentEditPermission]: m['permissions.contentEdit'],

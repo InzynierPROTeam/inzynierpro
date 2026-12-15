@@ -104,12 +104,37 @@ export const questionOperations = [
 export const requestContentUploadOperation = 'request_content_upload'
 export const confirmContentUploadOperation = 'confirm_content_upload'
 
+export const requestSourcePdfOperation = 'request_source_pdf'
+export const confirmSourcePdfOperation = 'confirm_source_pdf'
+
 export const assetOperations = [
+  requestSourcePdfOperation,
+  confirmSourcePdfOperation,
   requestContentUploadOperation,
   confirmContentUploadOperation,
 ] as const
 
+export const createDocumentOperation = 'create_document'
+export const editDocumentOperation = 'edit_document'
+export const documentOperations = [createDocumentOperation, editDocumentOperation] as const
+
+export const createEditionOperation = 'create_edition'
+export const editEditionOperation = 'edit_edition'
+export const publishEditionOperation = 'publish_edition'
+export const setCurrentEditionOperation = 'set_current_edition'
+export const changeEditionSharingOperation = 'change_edition_sharing'
+
+export const editionOperations = [
+  createEditionOperation,
+  editEditionOperation,
+  publishEditionOperation,
+  setCurrentEditionOperation,
+  changeEditionSharingOperation,
+] as const
+
 export const staffOperations = [
+  ...editionOperations,
+  ...documentOperations,
   ...teamOperations,
   ...workOperations,
   ...questionOperations,

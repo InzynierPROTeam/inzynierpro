@@ -1,4 +1,5 @@
 import type {
+  ContentAssetMediaType,
   ByteSize,
   ContentAssetId,
   ImageDimension,
@@ -7,6 +8,7 @@ import type {
 import type { DateTime } from 'effect'
 
 export type ContentUpload = {
+  readonly mediaType: ContentAssetMediaType
   readonly id: ContentAssetId
   readonly createdAt: DateTime.Utc
 }

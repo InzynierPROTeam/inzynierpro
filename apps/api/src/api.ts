@@ -12,6 +12,7 @@ import * as WrittenCatalogue from '~api/modules/content-catalogue/http/written-c
 import * as ExamCalendar from '~api/modules/exam-calendar/http/handlers.js'
 import * as Health from '~api/modules/health/http/handlers.js'
 import * as Identity from '~api/modules/identity/http/handlers.js'
+import * as AdminSources from '~api/modules/learning-content/http/admin-sources.handlers.js'
 import * as ContentAssets from '~api/modules/learning-content/http/content-assets.handlers.js'
 import * as Sources from '~api/modules/learning-content/http/handlers.js'
 import * as KnowledgeCheckDrafts from '~api/modules/learning-content/http/knowledge-check-drafts.handlers.js'
@@ -52,6 +53,7 @@ export const layer = HttpApiBuilder.layer(Api).pipe(
       Rankings.layer,
       PathReset.layer,
       Sources.layer,
+      AdminSources.layer,
       ContentAssets.layer,
       WrittenDrafts.layer,
       OralDrafts.layer,

@@ -1,4 +1,9 @@
 import type {
+  EditionPayload,
+  SourceDocumentPayload,
+} from '@inzpro/api-contracts/modules/learning-content/requests'
+import type { SourceEdition as SourceEditionDto } from '@inzpro/api-contracts/modules/learning-content/responses'
+import type {
   ContentUpload as ContentUploadDto,
   DocumentPackageCandidate as DocumentPackageCandidateDto,
   DocumentSection as DocumentSectionDto,
@@ -8,7 +13,10 @@ import type {
   ReferenceDocument as ReferenceDocumentDto,
   ResolvedRichContent,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
-import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import {
+  utcIsoDateTimeToDateTimeUtc,
+  dateTimeUtcToUtcIsoDateTime,
+} from '@inzpro/domain/common/date-time'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
@@ -24,6 +32,8 @@ import type {
   DocumentSection,
   PublishedReferenceDocument,
 } from '~api/modules/learning-content/domain/reference-document.model.js'
+
+import type { SourceEdition, SourceDocument } from '../domain/source.model.js'
 
 export const toContentUploadDto = ({
   assetId,
@@ -140,4 +150,49 @@ export const toDocumentPackageCandidateDto = (
 ): DocumentPackageCandidateDto => ({
   ...candidate,
   pdf: Option.getOrNull(candidate.pdf),
+})
+
+export const toDocumentDetails = (input: typeof SourceDocumentPayload.Type) => ({
+  ...input,
+  description: Option.fromNullishOr(input.description),
+  eliIdentifier: Option.fromNullishOr(input.eliIdentifier),
+})
+
+export const toSourceDocumentDto = (doc: SourceDocument) => ({
+  ...doc,
+  description: Option.getOrNull(doc.description),
+  eliIdentifier: Option.getOrNull(doc.eliIdentifier),
+  currentEditionId: Option.getOrNull(doc.currentEditionId),
+})
+
+export const toEditionDetails = (input: typeof EditionPayload.Type) => ({
+  ...input,
+  effectiveFrom: utcIsoDateTimeToDateTimeUtc(input.effectiveFrom),
+  pdfAssetId: Option.fromNullishOr(input.pdfAssetId),
+  baseText: Option.fromNullishOr(input.baseText),
+  stateDate: Option.map(Option.fromNullishOr(input.stateDate), utcIsoDateTimeToDateTimeUtc),
+})
+
+export const toEditionSummary = (edition: SourceEdition) => ({
+  id: edition.id,
+  documentId: edition.documentId,
+  label: edition.label,
+  availability: edition.availability,
+  publishedAt: Option.getOrNull(Option.map(edition.publishedAt, dateTimeUtcToUtcIsoDateTime)),
+})
+
+export const toEditionDto = ({
+  edition,
+  pdf,
+}: {
+  edition: SourceEdition
+  pdf: Option.Option<NonNullable<(typeof SourceEditionDto.Type)['pdf']>>
+}) => ({
+  pdf: Option.getOrNull(pdf),
+  ...edition,
+  ...toEditionSummary(edition),
+  effectiveFrom: dateTimeUtcToUtcIsoDateTime(edition.effectiveFrom),
+  pdfAssetId: Option.getOrNull(edition.pdfAssetId),
+  baseText: Option.getOrNull(edition.baseText),
+  stateDate: Option.getOrNull(Option.map(edition.stateDate, dateTimeUtcToUtcIsoDateTime)),
 })

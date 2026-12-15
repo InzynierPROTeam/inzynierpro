@@ -1,6 +1,7 @@
 import { ContentUploadRejection } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
 import {
+  ConflictAnnotations,
   ForbiddenAnnotations,
   NotFoundAnnotations,
   UnprocessableEntityAnnotations,
@@ -88,3 +89,8 @@ export class ChangeKindMismatch extends Schema.TaggedError<
   ChangeKindMismatch,
   { readonly brand: unique symbol }
 >()('ChangeKindMismatch', errorFields('change_kind_mismatch'), UnprocessableEntityAnnotations()) {}
+
+export class SourceConflict extends Schema.TaggedError<
+  SourceConflict,
+  { readonly brand: unique symbol }
+>()('SourceConflict', errorFields('source_conflict'), ConflictAnnotations()) {}

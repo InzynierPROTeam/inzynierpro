@@ -1,3 +1,4 @@
+import { bytesPerMebibyte } from '@inzpro/domain/common/bytes'
 import { fixtureAssetId, richContentNodeFixtures } from '@inzpro/rich-content/fixtures'
 import {
   type AnyRichContent,
@@ -494,7 +495,7 @@ describe('images', () => {
 
   test.each([
     ['without alternative text', file(), '', 'Opisz obraz.'],
-    ['over 5 MB', file(5 * 1024 * 1024 + 1), 'Schody', 'Obraz może mieć do 5 MB.'],
+    ['over 5 MB', file(5 * bytesPerMebibyte + 1), 'Schody', 'Obraz może mieć do 5 MB.'],
   ])('an image %s is not uploaded', async (_case, chosen, alt, message) => {
     const onUpload = vi.fn(async () => ({ id: uploadedAssetId, url: null }))
     const view = await open(paragraphs('Stan'), { onUpload })

@@ -1,9 +1,15 @@
+import { contentEditPermission, sourcesManagePermission } from '@inzpro/domain/common/permission'
+import {
+  imageMediaTypes,
+  pdfMediaType,
+} from '@inzpro/domain/modules/learning-content/content-asset'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { jpegBytes, pngBytes } from '~api/test/image-fixtures.js'
 
+import { uploadPolicy } from './content-upload.rules.js'
 import { isConfirmable, readImageDetails, unconfirmedUploadCutoff } from './content-upload.rules.js'
 
 const uploadedAt = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
@@ -39,4 +45,12 @@ test('uploads become stale after 24 hours', () => {
   expect(unconfirmedUploadCutoff(DateTime.makeUnsafe('2026-11-14T12:00:00.000Z'))).toStrictEqual(
     uploadedAt,
   )
+})
+
+test('PDF uploads require source management and images require content editing', () => {
+  expect(uploadPolicy(pdfMediaType).permission).toBe(sourcesManagePermission)
+
+  for (const mediaType of imageMediaTypes) {
+    expect(uploadPolicy(mediaType).permission).toBe(contentEditPermission)
+  }
 })

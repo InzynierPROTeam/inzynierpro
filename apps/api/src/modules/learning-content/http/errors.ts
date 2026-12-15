@@ -1,3 +1,4 @@
+import { SourceConflict } from '@inzpro/api-contracts/modules/learning-content/errors'
 import {
   DocumentDownloadNotAllowed,
   ReferenceDocumentNotFound,
@@ -26,3 +27,12 @@ export const failLearningContentRead = logAndFailInternalServerError(
 export const failDocumentPdfSigning = logAndFailInternalServerError(
   'Could not sign the document PDF address.',
 )
+
+export const sourceConflict = Effect.fail(
+  new SourceConflict({
+    type: 'source_conflict',
+    message: 'The source conflicts with the current catalogue.',
+  }),
+)
+
+export const failSourceWrite = logAndFailInternalServerError('Could not save the source.')
