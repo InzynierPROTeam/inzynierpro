@@ -10,7 +10,7 @@ Two-axis review of a working-tree change or a committed comparison:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+For issue references, follow [the issue tracker instructions](../../../docs/agents/issue-tracker.md).
 
 ## Process
 
@@ -73,7 +73,13 @@ The Standards axis gets one reviewer per side of the codebase. Frontend is every
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-### 5. Aggregate
+### 5. Check coverage before aggregating
+
+Collect a report for every applicable brief, including explicit zero-finding results. If concurrency is limited, run remaining reviewers sequentially in fresh contexts. If delegation is unavailable or a reviewer fails to return a complete report, perform each missing review locally in a separate pass using the same scope and brief. Label these reports as self-review and state why. If any required pass remains incomplete, report the gap and mark the review incomplete.
+
+For a recheck, give fresh reviewers the updated scope and prior findings. Verify each correction and check for regressions. Repeat Spec for behaviour changes and Standards for each affected side. Apply the same fallback to rechecks.
+
+### 6. Aggregate
 
 Present the reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned; two Standards reports go under `## Standards: frontend` and `## Standards: backend`. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
