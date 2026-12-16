@@ -19,6 +19,8 @@ export const adminSourcesKeys = {
     [...adminSourcesKeys.editionLists(userId), req] as const,
   getEdition: (userId: UserId, req: Sources.GetEditionRequest) =>
     [...adminSourcesKeys.account(userId), 'getEdition', req] as const,
+  listRelocations: (userId: UserId, req: Sources.ListRelocationsRequest) =>
+    [...adminSourcesKeys.account(userId), 'listRelocations', req] as const,
   getEditionSections: (userId: UserId, req: Sources.GetEditionSectionsRequest) =>
     [...adminSourcesKeys.account(userId), 'getEditionSections', req] as const,
 }
