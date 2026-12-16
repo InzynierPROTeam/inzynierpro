@@ -3,6 +3,7 @@ import { type DocumentSectionAddress } from '@inzpro/domain/modules/learning-con
 import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { adminSourcesKeys } from '@inzpro/queries/modules/admin-sources/keys'
 import { contentCatalogueKeys } from '@inzpro/queries/modules/content-catalogue/keys'
+import { workKeys } from '@inzpro/queries/modules/work-items/keys'
 import {
   Accordion,
   AccordionContent,
@@ -17,6 +18,7 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
 import { sectionLabel, sourceCount } from '../utils'
+import { EditionReviewLink } from './EditionReviewLink'
 import { WarningLabel } from './WarningLabel'
 
 type UnitChangesProps = {
@@ -51,6 +53,7 @@ export const EliBuildSummary = ({ build }: EliBuildSummaryProps) => {
     void queryClient.invalidateQueries({ queryKey: adminSourcesKeys.documentLists(userId) })
     void queryClient.invalidateQueries({ queryKey: adminSourcesKeys.editionLists(userId) })
     void queryClient.invalidateQueries({ queryKey: contentCatalogueKeys.documents(userId) })
+    void queryClient.invalidateQueries({ queryKey: workKeys.queue(userId) })
   }, [queryClient, userId])
 
   const { report } = build
@@ -115,6 +118,10 @@ export const EliBuildSummary = ({ build }: EliBuildSummaryProps) => {
           </Accordion>
         </div>
       )}
+      <EditionReviewLink
+        buildId={build.id}
+        variant="outline"
+      />
       <Button
         render={
           <Link

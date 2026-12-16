@@ -8,6 +8,8 @@ import type {
   ListWorkRedactionsRequest,
   ListWorkHistoryRequest,
   GetWorkItemRequest,
+  GetEditionReviewRequest,
+  ListEditionReviewChangesRequest,
   SearchCatalogueRequest,
 } from '@inzpro/api-client/modules/work-items'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
@@ -32,6 +34,10 @@ export const workKeys = {
     [...workKeys.queue(user), 'listWorkRedactions', req] as const,
   listWorkHistory: (user: UserId, req: ListWorkHistoryRequest) =>
     [...workKeys.queue(user), 'listWorkHistory', req] as const,
+  listEditionReviewChanges: (user: UserId, req: ListEditionReviewChangesRequest) =>
+    [...workKeys.queue(user), 'listEditionReviewChanges', req] as const,
+  getEditionReview: (user: UserId, req: GetEditionReviewRequest) =>
+    [...workKeys.queue(user), 'getEditionReview', req] as const,
   getWorkItem: (user: UserId, req: GetWorkItemRequest) =>
     [...workKeys.queue(user), 'getWorkItem', req] as const,
   searchCatalogue: (user: UserId, req: SearchCatalogueRequest) =>

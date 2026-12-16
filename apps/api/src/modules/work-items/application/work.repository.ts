@@ -1,5 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type {
   WorkItemId,
@@ -8,7 +10,11 @@ import type {
   WorkStatus,
   WorkKind,
   Assessment,
-  WorkSource,
+  WorkSourceType,
+  WorkTargetType,
+  workKindEditionReview,
+  workTargetDocumentEdition,
+  workSourceEliBuild,
   workStatusMerged,
   workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
@@ -23,7 +29,7 @@ export type LockedItem = {
   id: WorkItemId
   status: WorkStatus
   kind: WorkKind
-  targetTypes: ReadonlyArray<QuestionContentRevisionKind>
+  targetTypes: ReadonlyArray<WorkTargetType>
   sources: ReadonlyArray<SubmissionReference>
 }
 
@@ -41,7 +47,7 @@ export type EventData = EventFields &
     | { kind: 'priority'; value: WorkPriority }
     | { kind: 'assignment'; assigneeId: Option.Option<UserId> }
     | { kind: 'note'; value: string }
-    | { kind: 'attached'; value: WorkSource; sourceId: Uuid }
+    | { kind: 'attached'; value: WorkSourceType; sourceId: Uuid }
     | { kind: 'detached'; sourceId: Uuid }
     | { kind: 'moved'; sourceId: Uuid; relatedId: WorkItemId; value: 'in' | 'out' }
     | { kind: 'merged'; relatedId: WorkItemId; value: 'in' | 'out' }
@@ -64,6 +70,31 @@ export type EventData = EventFields &
 export class WorkRepository extends Context.Service<
   WorkRepository,
   {
+    lockUnreviewedBuild: (type: typeof workSourceEliBuild) => Write<
+      Option.Option<{
+        buildId: EliBuildId
+        editionId: DocumentEditionId
+        published: boolean
+      }>
+    >
+    hasBuildReview: (type: typeof workSourceEliBuild, buildId: EliBuildId) => Write<boolean>
+    createReview: (input: {
+      kind: typeof workKindEditionReview
+      priority: WorkPriority
+      status: WorkStatus
+    }) => Write<WorkItemId>
+    addReviewTarget: (
+      id: WorkItemId,
+      type: typeof workTargetDocumentEdition,
+      editionId: DocumentEditionId,
+    ) => Write
+    addReviewSource: (id: WorkItemId, type: typeof workSourceEliBuild, buildId: EliBuildId) => Write
+    lockEditionReviews: (
+      editionId: DocumentEditionId,
+      kind: typeof workKindEditionReview,
+      type: typeof workTargetDocumentEdition,
+      statuses: ReadonlyArray<WorkStatus>,
+    ) => Write<ReadonlyArray<WorkItemId>>
     create: (task: Task & { kind: typeof workKindTask }) => Write<WorkItemId>
     target: (id: WorkItemId, type: QuestionContentRevisionKind, targetId: Uuid) => Write<boolean>
     move: (from: WorkItemId, to: WorkItemId, source: SubmissionReference) => Write
@@ -73,7 +104,7 @@ export class WorkRepository extends Context.Service<
     lockIdentities: (id: WorkItemId) => Write
     hasActiveSuccessor: (id: WorkItemId) => Write<boolean>
     lock: (id: WorkItemId) => Write<Option.Option<LockedItem>>
-    record: (actor: UserId, id: WorkItemId, event: EventData) => Write
+    record: (actor: Option.Option<UserId>, id: WorkItemId, event: EventData) => Write
     assign: (id: WorkItemId, user: Option.Option<UserId>) => Write
     prioritize: (id: WorkItemId, priority: WorkPriority) => Write
     transition: (id: WorkItemId, status: WorkStatus) => Write

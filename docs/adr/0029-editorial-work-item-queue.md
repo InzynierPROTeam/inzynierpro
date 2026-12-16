@@ -24,6 +24,8 @@ Default priority is `low`, `normal`, `high` or `urgent` by rule: wrong answers a
 
 Each work item has one assignee or none, chosen among people with `work_items.handle`, with "take it" for oneself. Losing the grant keeps existing assignments but marks them for reassignment.
 
+An edition review belongs to one ELI build and targets one edition. Publishing the edition from a review completes every open review of that edition. A new build that reuses a published edition starts with a completed review. Reviews cannot be merged, dismissed, closed manually or reopened.
+
 ## Recalled questions
 
 Each item of a recalled set gets an editorial assessment: a candidate for a new question, a duplicate of a chosen catalogue question, or unusable. Developing a candidate into a draft belongs to content editing. The original submission never changes.

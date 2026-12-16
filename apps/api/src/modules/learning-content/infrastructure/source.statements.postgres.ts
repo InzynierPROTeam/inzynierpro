@@ -161,6 +161,17 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
       ORDER BY ${sectionRelocations.toAddress}, ${sectionRelocations.createdAt}, ${sectionRelocations.fromAddress}
     `,
   }),
+  firstEditionBuild: SqlSchema.findOneOption({
+    Request: DocumentEditionId,
+    Result: Table.select(eliBuilds.pick('id')).Result,
+    execute: id => sql`
+      SELECT ${eliBuilds.id}
+      FROM ${eliBuilds}
+      WHERE ${eliBuilds.editionId} = ${id}
+      ORDER BY ${eliBuilds.id}
+      LIMIT 1
+    `,
+  }),
   warningReport: SqlSchema.findOneOption({
     Request: Schema.Struct({ id: DocumentEditionId, buildId: EliBuildId }),
     Result: buildReport.Result,
@@ -187,6 +198,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
           SELECT 1
           FROM jsonb_array_elements(${eliBuilds.report} -> 'warnings') entry
           WHERE entry ->> 'handled' IS DISTINCT FROM 'true'
+            OR entry ? 'resolutionAddress'
         )
       ORDER BY ${eliBuilds.id}
       LIMIT ${warningReportBatchSize}
@@ -202,20 +214,22 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   firstBuildWarning: SqlSchema.findOneOption({
-    Request: Schema.Struct({ editionId: DocumentEditionId, kind: EliBuildWarningKind }),
+    Request: Schema.Struct({
+      editionId: DocumentEditionId,
+      kind: Schema.OptionFromNullOr(EliBuildWarningKind),
+    }),
     Result: Schema.Struct({}),
     execute: ({ editionId, kind }) => {
-      const warning = JSON.stringify({ kind })
+      const match = kind === null ? sql`TRUE` : sql`entry ->> 'kind' = ${kind}`
 
       return sql`
       SELECT 1
       FROM ${eliBuilds}
       WHERE ${eliBuilds.editionId} = ${editionId}
-        AND ${eliBuilds.amendments} IS NOT NULL
         AND EXISTS (
           SELECT 1
           FROM jsonb_array_elements(${eliBuilds.report} -> 'warnings') entry
-          WHERE entry @> ${warning}::jsonb
+          WHERE ${match}
             AND entry ->> 'handled' IS DISTINCT FROM 'true'
         )
       LIMIT 1
@@ -241,7 +255,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
         AND ${editions.stateDate} = ${stateDate}
         AND ${editions.amendingProvisions} = ${encodedProvisions}::jsonb
         AND ${editions.pdfAssetId} IS NOT NULL
-      ORDER BY ${editions.id} DESC
+      ORDER BY (${editions.publishedAt} IS NOT NULL) DESC, ${editions.id} DESC
       LIMIT 1
     `
     },

@@ -14,9 +14,9 @@ import { outboxAdapter } from '~api/lib/email-outbox.js'
 import { env } from '~api/lib/env.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
 import { Transaction } from '~api/lib/transaction.js'
-import { processEliBuilds } from '~api/modules/learning-content/application/eli-build.job.js'
 import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
+import { processEliBuilds } from '~api/modules/source-editorial/application/eli-build.job.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~api/seed/material-updates.js'
 import { seedTechnicalCatalogue } from '~api/seed/technical-catalogue.js'
 import { recordedEli } from '~api/test/eli-fixtures.js'
@@ -60,6 +60,7 @@ const program = Effect.gen(function* () {
   yield* Effect.forkDetach(noticeMaterialUpdateLearners)
 
   const eliWorker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
+    Layer.provide(LearningContent.eliBuild),
     Layer.provide([
       workerApplication.pipe(
         Layer.provide(jobQueueStoreLayer()),

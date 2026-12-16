@@ -2,7 +2,7 @@ import { PageNumber } from '@inzpro/domain/common/pagination'
 
 import { detailRoute } from '../utils'
 
-type PageKey = 'sourcePage' | 'historyPage' | 'targetPage' | 'redactionPage'
+type PageKey = 'sourcePage' | 'historyPage' | 'targetPage' | 'redactionPage' | 'reviewPage'
 
 export const useWorkPage = (key: PageKey) => {
   const page = detailRoute.useSearch({ select: search => search[key] })

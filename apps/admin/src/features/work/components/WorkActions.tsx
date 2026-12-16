@@ -9,15 +9,15 @@ import {
 import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Match } from 'effect'
-import { CircleCheck, Merge, Play, RotateCcw } from 'lucide-react'
+import { CircleCheck, Merge } from 'lucide-react'
 import { useState } from 'react'
 import { ActionMenu } from '~admin/components/ActionMenu'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
-import { detailRoute, label, showWorkProgress, shouldOfferClosure } from '../utils'
+import { detailRoute, label, shouldOfferClosure } from '../utils'
 import { ActionModal } from './ActionDialog'
 import { CloseForm } from './CloseForm'
+import { ReopenWorkItem, StartWorkItem } from './StartWorkItem'
 import { MergeForm } from './TransferForm'
 
 const closeDialog = 'close'
@@ -26,7 +26,6 @@ const mergeDialog = 'merge'
 type WorkActionsProps = { item: WorkItem }
 
 export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
-  const mutation = useChangeWorkStatus()
   const closeRevision = detailRoute.useSearch({ select: search => search.closeRevision })
   const navigate = detailRoute.useNavigate()
   const [dialog, setDialog] = useState<typeof closeDialog | typeof mergeDialog | null>(null)
@@ -41,14 +40,6 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
       })
     }
   }
-
-  const start = () =>
-    showWorkProgress(
-      mutation.mutateAsync({
-        params: { id: item.id },
-        payload: { status: workStatusInProgress, reply: null, overrides: [] },
-      }),
-    )
 
   const activeActions = (
     <>
@@ -67,26 +58,12 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
     Match.when(workStatusMerged, () => null),
     Match.when(workStatusOpen, () => (
       <>
-        <DropdownMenuItem
-          disabled={mutation.isPending}
-          onClick={start}
-        >
-          <Play />
-          {m['work.start']()}
-        </DropdownMenuItem>
+        <StartWorkItem id={item.id} />
         {activeActions}
       </>
     )),
     Match.when(workStatusInProgress, () => activeActions),
-    Match.whenOr(workStatusDone, workStatusDismissed, () => (
-      <DropdownMenuItem
-        disabled={mutation.isPending}
-        onClick={start}
-      >
-        <RotateCcw />
-        {m['work.reopen']()}
-      </DropdownMenuItem>
-    )),
+    Match.whenOr(workStatusDone, workStatusDismissed, () => <ReopenWorkItem id={item.id} />),
     Match.exhaustive,
   )
 

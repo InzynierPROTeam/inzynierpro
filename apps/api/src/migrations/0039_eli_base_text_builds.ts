@@ -21,4 +21,5 @@ export default Effect.gen(function* () {
     PRIMARY KEY (edition_id, position)
   )`
   yield* sql`CREATE INDEX eli_builds_by_identifier ON eli_builds (identifier, id DESC)`
+  yield* sql`CREATE INDEX eli_builds_by_edition ON eli_builds (edition_id, id)`
 })

@@ -1,11 +1,11 @@
-import { WorkAssigneesQuery } from '@inzpro/api-contracts/modules/work-items/requests'
+import { WorkAssigneesQuery, WorkParams } from '@inzpro/api-contracts/modules/work-items/requests'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 
-import { getWorkCounts, listWorkAssignees } from './work-items.js'
+import { getWorkCounts, listWorkAssignees, publishReviewedEdition } from './work-items.js'
 
 test('the queue counters describe the signed-in editor', () =>
   withHttpServer(
@@ -52,5 +52,22 @@ test('the assignee picker preserves the search when requesting another page', ()
 
       const options = await runApi(listWorkAssignees({ query }), httpClient)
       expect(options.meta.offset).toBe(10)
+    },
+  ))
+
+test('publishes the edition through the selected review', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'POST',
+        '/api/v1/admin/work-items/21000000-0000-7000-8000-000000000221/edition-review/publish',
+        HttpServerResponse.jsonUnsafe({ id: '21000000-0000-7000-8000-000000000001' }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      const params = Schema.decodeSync(WorkParams)({ id: '21000000-0000-7000-8000-000000000221' })
+      expect(await runApi(publishReviewedEdition({ params }), httpClient)).toEqual({
+        id: '21000000-0000-7000-8000-000000000001',
+      })
     },
   ))

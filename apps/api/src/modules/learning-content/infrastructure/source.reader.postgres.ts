@@ -23,6 +23,11 @@ export const layer = Layer.effect(
       comparisonRelocations: Effect.fn('SourceReader.comparisonRelocations')(function* (id) {
         return yield* statements.comparisonRelocations(id)
       }, toLearningContentReadError),
+      firstEditionBuild: Effect.fn('SourceReader.firstEditionBuild')(id =>
+        statements
+          .firstEditionBuild(id)
+          .pipe(Effect.map(Option.map(row => row.id)), toLearningContentReadError),
+      ),
       warningReport: Effect.fn('SourceReader.warningReport')(function* (id, buildId) {
         return Option.flatMap(yield* statements.warningReport({ id, buildId }), row => row.report)
       }, toLearningContentReadError),

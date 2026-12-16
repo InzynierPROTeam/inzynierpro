@@ -8,6 +8,9 @@ import type {
   ListWorkRedactionsEndpoint,
   ListWorkHistoryEndpoint,
   GetWorkItemEndpoint,
+  GetEditionReviewEndpoint,
+  PublishReviewedEditionEndpoint,
+  ListEditionReviewChangesEndpoint,
   SearchCatalogueEndpoint,
   GetOriginalEndpoint,
   AssignWorkEndpoint,
@@ -97,6 +100,41 @@ export type ListWorkHistoryRequest = InferEndpointRequest<typeof ListWorkHistory
 export type ListWorkHistoryRes = Effect.Success<ReturnType<typeof listWorkHistory>>
 
 export type ListWorkHistoryError = Effect.Error<ReturnType<typeof listWorkHistory>>
+
+export const publishReviewedEdition = (req: PublishReviewedEditionRequest) =>
+  apiAction(api => api.WorkItems.PublishReviewedEdition(req))
+
+export type PublishReviewedEditionRequest = InferEndpointRequest<
+  typeof PublishReviewedEditionEndpoint
+>
+
+export type PublishReviewedEditionRes = Effect.Success<ReturnType<typeof publishReviewedEdition>>
+
+export type PublishReviewedEditionError = Effect.Error<ReturnType<typeof publishReviewedEdition>>
+
+export const getEditionReview = (req: GetEditionReviewRequest) =>
+  apiAction(api => api.WorkItems.GetEditionReview(req))
+
+export type GetEditionReviewRequest = InferEndpointRequest<typeof GetEditionReviewEndpoint>
+
+export type GetEditionReviewRes = Effect.Success<ReturnType<typeof getEditionReview>>
+
+export type GetEditionReviewError = Effect.Error<ReturnType<typeof getEditionReview>>
+
+export const listEditionReviewChanges = (req: ListEditionReviewChangesRequest) =>
+  apiAction(api => api.WorkItems.ListEditionReviewChanges(req))
+
+export type ListEditionReviewChangesRequest = InferEndpointRequest<
+  typeof ListEditionReviewChangesEndpoint
+>
+
+export type ListEditionReviewChangesRes = Effect.Success<
+  ReturnType<typeof listEditionReviewChanges>
+>
+
+export type ListEditionReviewChangesError = Effect.Error<
+  ReturnType<typeof listEditionReviewChanges>
+>
 
 export const getWorkItem = (req: GetWorkItemRequest) =>
   apiAction(api => api.WorkItems.GetWorkItem(req))

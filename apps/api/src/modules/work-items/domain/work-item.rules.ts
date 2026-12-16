@@ -10,16 +10,31 @@ import {
 } from '@inzpro/domain/modules/submissions/question-report'
 import {
   type WorkPriority,
+  type WorkKind,
+  type WorkStatus,
+  workStatusOpen,
+  workStatusInProgress,
   workSourceValues,
   workPriorityHigh,
   workPriorityLow,
   workPriorityNormal,
+  workSourceEliBuild,
+  workTargetDocumentEdition,
+  workKindEditionReview,
 } from '@inzpro/domain/modules/work-items/work-item'
 
 export const replyClosing = 'reply'
 export const replyIfAttachedClosing = 'replyIfAttached'
 
+export const publishEditionClosing = 'publishEdition'
+
 export const workKinds = {
+  [workKindEditionReview]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: [workTargetDocumentEdition],
+    sources: [workSourceEliBuild],
+    closing: publishEditionClosing,
+  },
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>
       reason === wrongAnswerReport || reason === outdatedLegalBasisReport
@@ -49,3 +64,13 @@ export const workKinds = {
     closing: replyIfAttachedClosing,
   },
 } as const
+
+export const isActiveWork = (status: WorkStatus) =>
+  status === workStatusOpen || status === workStatusInProgress
+
+export const allowsManualTransition = (kind: WorkKind, from: WorkStatus, to: WorkStatus) =>
+  workKinds[kind].closing !== publishEditionClosing || (isActiveWork(from) && isActiveWork(to))
+
+export const allowsWorkTransfer = (from: WorkKind, to: WorkKind) =>
+  workKinds[from].closing !== publishEditionClosing &&
+  workKinds[to].closing !== publishEditionClosing

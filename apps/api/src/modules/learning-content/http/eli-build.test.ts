@@ -13,14 +13,23 @@ import {
   DocumentSectionsResponse,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import type { ChangeWorkStatusPayload } from '@inzpro/api-contracts/modules/work-items/requests'
 import { databaseLayerFromConfig } from '@inzpro/db'
-import { sourcesManagePermission } from '@inzpro/domain/common/permission'
+import {
+  sourcesManagePermission,
+  workItemsHandlePermission,
+} from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
-import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import {
+  ReferenceDocumentCode,
+  ReferenceDocumentId,
+} from '@inzpro/domain/modules/learning-content/reference-document'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
@@ -28,6 +37,8 @@ import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { workerApplication } from '~api/layers.js'
 import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
+import { processEliBuilds } from '~api/modules/source-editorial/application/eli-build.job.js'
+import { recoverEditionReviews } from '~api/modules/work-items/application/recover-edition-reviews.command.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
 import { signedInAccount } from '~api/test/content-assets.js'
 import { recordedEli } from '~api/test/eli-fixtures.js'
@@ -36,7 +47,7 @@ import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
 import { runFixture } from '~api/test/run-fixture.js'
 
 import { attachPathDocument } from '../application/attach-path-document.command.js'
-import { processEliBuilds } from '../application/eli-build.job.js'
+import { EliBuildRepository } from '../application/eli-build.repository.js'
 import { FileStorageError } from '../application/errors.js'
 import { FileStorage } from '../application/file-storage.service.js'
 import { LearningContentRepository } from '../application/learning-content.repository.js'
@@ -118,6 +129,7 @@ beforeAll(async () => {
   ).pipe(Layer.provide(LearningContent.storage))
 
   const worker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
+    Layer.provide(LearningContent.eliBuild),
     Layer.provide([
       workerApplication.pipe(
         Layer.provide(jobQueueStoreLayer()),
@@ -144,7 +156,10 @@ afterAll(async () => {
 })
 
 const manager = () =>
-  signedInAccount(api, { role: staffRole, permissions: [sourcesManagePermission] })
+  signedInAccount(api, {
+    role: staffRole,
+    permissions: [sourcesManagePermission, workItemsHandlePermission],
+  })
 
 const request = (
   visitor: TestVisitor,
@@ -160,6 +175,27 @@ const request = (
     headers: { 'content-type': 'application/json' },
     body: payload === undefined ? null : JSON.stringify(payload),
   })
+
+const workRequest = (
+  visitor: TestVisitor,
+  path: string,
+  payload?: typeof ChangeWorkStatusPayload.Encoded,
+  method = payload === undefined ? 'GET' : 'POST',
+) =>
+  visitor.jar.fetch(new URL('/api/v1/admin/work-items' + path, api.baseUrl), {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: payload === undefined ? null : JSON.stringify(payload),
+  })
+
+const publishReview = async (editor: TestVisitor, buildId: EliBuildId) => {
+  const queue = await workRequest(editor, `?kind=edition_review&sourceId=${buildId}`)
+  expect(queue.status, await queue.clone().text()).toBe(200)
+  const { data } = await queue.json()
+  expect(data).toMatchObject([{ kind: 'edition_review' }])
+
+  return workRequest(editor, `/${data[0].id}/edition-review/publish`, undefined, 'POST')
+}
 
 const start = async (editor: TestVisitor, identifier: string) => {
   const response = await request(editor, 'eli-builds', 'POST', { identifier })
@@ -223,6 +259,67 @@ const priorEdition = (documentId: ReferenceDocumentId) =>
     }),
   )
 
+test('recovers the review of an existing completed ELI draft and publishes it', async () => {
+  const editor = await manager()
+
+  const document = await runFixture(
+    SourceRepository.use(repository =>
+      repository.create({
+        kind: 'statute',
+        code: ReferenceDocumentCode.make('recovered-eli-review-fixture'),
+        abbreviation: 'Akt testowy',
+        title: 'Akt do odzyskania przeglądu',
+        description: Option.none(),
+        eliIdentifier: Option.none(),
+      }),
+    ),
+  )
+
+  const editionId = await priorEdition(document.id)
+
+  const buildId = await runFixture(
+    Effect.gen(function* () {
+      const eliBuildRepository = yield* EliBuildRepository
+
+      const { id } = yield* eliBuildRepository.create(
+        EliIdentifier.make('DU/2024/1'),
+        Option.none(),
+      )
+
+      yield* eliBuildRepository.complete(id, editionId, {
+        stateDate: DateTime.makeUnsafe('2024-01-01'),
+        unitCount: EliUnitCount.make(1),
+        pdfArticleCount: Option.none(),
+        warnings: [],
+        comparison: Option.none(),
+        amendmentBase: Option.none(),
+      })
+
+      return id
+    }),
+  )
+
+  expect(await (await request(editor, `editions/${editionId}`)).json()).toMatchObject({
+    reviewBuildId: buildId,
+  })
+
+  await Promise.all([runFixture(recoverEditionReviews()), runFixture(recoverEditionReviews())])
+
+  const queue = await workRequest(editor, `?kind=edition_review&sourceId=${buildId}`)
+  const { data } = await queue.json()
+  expect(data).toMatchObject([{ kind: 'edition_review', status: 'open' }])
+  const summary = await workRequest(editor, `/${data[0].id}/edition-review`)
+  expect(await summary.json()).toMatchObject({
+    addedCount: null,
+    changedCount: null,
+    removedCount: null,
+  })
+  expect((await publishReview(editor, buildId)).status).toBe(200)
+  expect(await (await workRequest(editor, `/${data[0].id}`)).json()).toMatchObject({
+    status: 'done',
+  })
+})
+
 test('retries a failed upload without leaving an edition and reuses the successful import', async () => {
   const editor = await manager()
   const forbidden = await signedInAccount(api, { role: staffRole, permissions: [] })
@@ -237,6 +334,20 @@ test('retries a failed upload without leaving an edition and reuses the successf
   )
 
   const previousEditionId = await priorEdition(ReferenceDocumentId.make(buildingLaw.id))
+  await runFixture(
+    LearningContentRepository.use(repository =>
+      repository.saveSectionContent({
+        editionId: previousEditionId,
+        address: DocumentSectionAddress.make('art:9999'),
+        parentAddress: Option.none(),
+        position: SectionPosition.make(2),
+        title: Option.none(),
+        marker: Option.none(),
+        status: inForceSection,
+        content: Option.some(paragraphs('Removed article.')),
+      }),
+    ),
+  )
   const editions = `documents/${buildingLaw.id}/editions`
   const before = (await (await request(editor, editions)).json()).meta.total
 
@@ -254,9 +365,58 @@ test('retries a failed upload without leaving an edition and reuses the successf
     previousEditionId,
     added: expect.arrayContaining(['art:5a']),
     changed: ['art:1'],
-    removed: [],
+    removed: ['art:9999'],
   })
   expect(duplicate.id).toBe(run.id)
+
+  const reviewer = await signedInAccount(api, {
+    role: staffRole,
+    permissions: [workItemsHandlePermission],
+  })
+
+  const queue = await workRequest(reviewer, `?kind=edition_review&sourceId=${id}`)
+  expect(queue.status, await queue.clone().text()).toBe(200)
+  const { data } = await queue.json()
+  expect(data).toMatchObject([{ kind: 'edition_review', status: 'open', submissionCount: 0 }])
+  const review = await workRequest(reviewer, `/${data[0].id}/edition-review`)
+  expect(review.status, await review.clone().text()).toBe(200)
+  expect(await review.json()).toMatchObject({
+    editionId: run.editionId,
+    buildId: id,
+    unitCount: run.report.unitCount,
+    amendingActs: [],
+    changedCount: 1,
+    addedCount: run.report.unitCount - 1,
+    removedCount: 1,
+  })
+  const changes = await workRequest(reviewer, `/${data[0].id}/edition-review/changes`)
+  expect(changes.status, await changes.clone().text()).toBe(200)
+  const changePage = await changes.json()
+  expect(changePage).toMatchObject({
+    data: [
+      {
+        before: { address: 'art:1', content: { content: paragraphs('Previous wording.') } },
+        after: { address: 'art:1' },
+        buildIdentifier: 'DU/2024/725',
+        instructions: [],
+        manualInstructions: [],
+      },
+    ],
+    meta: { total: 1 },
+  })
+  expect(changePage.data[0].after.content).not.toEqual(changePage.data[0].before.content)
+
+  expect((await publishReview(reviewer, id)).status).toBe(403)
+  expect((await request(editor, `editions/${run.editionId}/publish`, 'POST')).status).toBe(409)
+  expect(
+    (
+      await workRequest(reviewer, `/${data[0].id}/status`, {
+        status: 'done',
+        reply: null,
+        overrides: [],
+      })
+    ).status,
+  ).toBe(409)
   const edition = await (await request(editor, `editions/${run.editionId}`)).json()
   expect(edition).toMatchObject({
     documentId: buildingLaw.id,
@@ -319,7 +479,7 @@ test('keeps a PIIB consolidation with missing official HTML unpublished and repo
     publishedAt: null,
     amendingProvisions: ['DU/2025/1080 art.41'],
   })
-  expect((await request(editor, `editions/${build.editionId}/publish`, 'POST')).status).toBe(409)
+  expect((await publishReview(editor, build.id)).status).toBe(409)
 })
 
 test('rebuilds the PIIB edition from its dated syllabus and official excerpts when text is available', async () => {
@@ -384,10 +544,30 @@ test('applies recognized fixture instructions in order and records the changed u
   const { editionId, report } = await waitForBuild(editor, id)
   expect(report.changes).toEqual(
     expect.arrayContaining([
-      { identifier: 'DU/2025/9999', article: '41', point: 'pint_1', address: 'art:2' },
-      { identifier: 'DU/2025/9999', article: '41', point: 'pint_2', address: 'art:2a' },
-      { identifier: 'DU/2025/9999', article: '41', point: 'pint_3', address: 'art:3' },
-      { identifier: 'DU/2025/9999', article: '41', point: 'pint_4', address: 'art:2' },
+      expect.objectContaining({
+        identifier: 'DU/2025/9999',
+        article: '41',
+        point: 'pint_1',
+        address: 'art:2',
+      }),
+      expect.objectContaining({
+        identifier: 'DU/2025/9999',
+        article: '41',
+        point: 'pint_2',
+        address: 'art:2a',
+      }),
+      expect.objectContaining({
+        identifier: 'DU/2025/9999',
+        article: '41',
+        point: 'pint_3',
+        address: 'art:3',
+      }),
+      expect.objectContaining({
+        identifier: 'DU/2025/9999',
+        article: '41',
+        point: 'pint_4',
+        address: 'art:2',
+      }),
     ]),
   )
   expect(report.warnings).toContainEqual({
@@ -440,7 +620,7 @@ test('applies recognized fixture instructions in order and records the changed u
   const replacement = Schema.decodeUnknownSync(StartedEliBuild)(await rebuild.json())
   expect((await waitForBuild(editor, replacement.id)).editionId).not.toBe(editionId)
   const path = 'editions/' + editionId
-  expect((await request(editor, path + '/publish', 'POST')).status).toBe(409)
+  expect((await publishReview(editor, id)).status).toBe(409)
 
   const tree = Schema.decodeUnknownSync(EditionTree)(
     await (await request(editor, path + '/sections')).json(),
@@ -453,7 +633,7 @@ test('applies recognized fixture instructions in order and records the changed u
   expect(
     (await request(editor, path + '/sections/remove', 'POST', { address: unit.address })).status,
   ).toBe(409)
-  expect((await request(editor, path + '/publish', 'POST')).status).toBe(409)
+  expect((await publishReview(editor, id)).status).toBe(409)
 
   const unchanged = await request(editor, path + '/sections', 'PUT', {
     ...unit,
@@ -475,7 +655,13 @@ test('applies recognized fixture instructions in order and records the changed u
 
   expect(saved.status, await saved.clone().text()).toBe(200)
 
-  expect((await request(editor, path + '/publish', 'POST')).status).toBe(200)
+  const repaired = Schema.decodeUnknownSync(EditionTree)(
+    await (await request(editor, path + '/sections')).json(),
+  )
+
+  expect(repaired.warnings.map(item => item.kind)).not.toContain('amendment_unresolved')
+  expect(repaired.warnings.length).toBeGreaterThan(0)
+  expect((await publishReview(editor, id)).status).toBe(409)
 })
 
 test('discovers and applies amendments by effective date and exposes the official files in package order', async () => {
@@ -492,10 +678,73 @@ test('discovers and applies amendments by effective date and exposes the officia
   expect(report.changes?.map(change => change.identifier)).toEqual(['DU/2025/9997', 'DU/2025/9995'])
   expect(report.warnings.map(warning => warning.kind)).toEqual(['article_count_mismatch'])
 
+  const reviewer = await signedInAccount(api, {
+    role: staffRole,
+    permissions: [workItemsHandlePermission],
+  })
+
+  const queue = await workRequest(reviewer, `?kind=edition_review&sourceId=${id}`)
+  const { data } = await queue.json()
+  expect(data).toMatchObject([{ status: 'open' }])
+  const review = await workRequest(reviewer, `/${data[0].id}/edition-review`)
+  expect(review.status, await review.clone().text()).toBe(200)
+  expect(await review.json()).toMatchObject({
+    amendingActs: ['DU/2025/9995', 'DU/2025/9997'],
+    warnings: [{ kind: 'article_count_mismatch' }],
+  })
+
+  const changes = await workRequest(reviewer, `/${data[0].id}/edition-review/changes?limit=1`)
+  expect(changes.status, await changes.clone().text()).toBe(200)
+  expect(await changes.json()).toMatchObject({
+    data: [
+      {
+        before: { address: 'art:1' },
+        after: { address: 'art:1' },
+        instructions: [
+          { identifier: 'DU/2025/9997', instruction: expect.any(String) },
+          { identifier: 'DU/2025/9995', instruction: expect.any(String) },
+        ],
+      },
+    ],
+    meta: { limit: 1 },
+  })
+
   const path = `editions/${editionId}`
   const edition = await (await request(editor, path)).json()
-  expect((await request(editor, `${path}/publish`, 'POST')).status).toBe(200)
+  expect((await publishReview(editor, id)).status).toBe(409)
+
+  const tree = Schema.decodeUnknownSync(EditionTree)(
+    await (await request(editor, path + '/sections')).json(),
+  )
+
+  const [warning] = tree.warnings
+  const unit = tree.sections.find(row => row.address === 'art:1')!
+
+  const correction = await request(editor, path + '/sections', 'PUT', {
+    ...unit,
+    originalAddress: unit.address,
+    position: 1,
+    content: unit.content ? Schema.decodeUnknownSync(RichContent)(unit.content.content) : null,
+    warning: { buildId: warning!.buildId, index: warning!.index },
+  })
+
+  expect(correction.status, await correction.clone().text()).toBe(200)
+  expect((await publishReview(editor, id)).status).toBe(200)
+  expect(await (await workRequest(reviewer, `/${data[0].id}`)).json()).toMatchObject({
+    status: 'done',
+  })
   expect((await request(editor, `${path}/current`, 'POST')).status).toBe(200)
+
+  const rebuild = await request(editor, 'eli-builds', 'POST', {
+    identifier: 'DU/2025/9996',
+    amendments: { mode: 'by_date', stateDate: '2025-10-01' },
+  })
+
+  const repeated = Schema.decodeUnknownSync(StartedEliBuild)(await rebuild.json())
+  expect(repeated.id).not.toBe(id)
+  expect((await waitForBuild(editor, repeated.id)).editionId).toBe(editionId)
+  const repeatedReview = await workRequest(reviewer, `?kind=edition_review&sourceId=${repeated.id}`)
+  expect(await repeatedReview.json()).toMatchObject({ data: [{ status: 'done' }] })
 
   const learner = await loginForPreparation(api)
   const fixture = await createStudyFixture()

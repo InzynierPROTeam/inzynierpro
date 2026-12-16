@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
 import { removeUnit } from '../actions'
-import { useInvalidateSources } from '../hooks/useInvalidateSources'
+import { useInvalidateSources, useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
 import { editionRouteApi, removalKey, sourceToast } from '../utils'
 
 type RemoveUnitProps = { address: DocumentSectionAddress; close: () => void; disabled: boolean }
@@ -15,12 +15,13 @@ export const RemoveUnit = ({ address, close, disabled }: RemoveUnitProps) => {
   const params = editionRouteApi.useParams()
   const [confirm, setConfirm] = useState(false)
   const invalidate = useInvalidateSources()
+  const invalidateWork = useInvalidateSourceReviews()
 
   const remove = useMutation({
     mutationKey: removalKey(params.editionId),
     mutationFn: removeUnit,
     onSuccess: async () => {
-      await invalidate()
+      await Promise.all([invalidate(), invalidateWork()])
       close()
     },
   })

@@ -1,20 +1,23 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
-import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
-import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
-import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   Assessment,
   WorkItemId,
   WorkKind,
   WorkPriority,
-  WorkSource,
+  WorkTargetType,
+  WorkSourceType,
+  workSourceValues,
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~api/database/table.js'
-import { editorialRevisions } from '~api/database/tables/learning-content.js'
+import {
+  documentEditions,
+  editorialRevisions,
+  eliBuilds,
+} from '~api/database/tables/learning-content.js'
 import { recalledQuestions } from '~api/database/tables/submissions.js'
 import {
   workAssessments,
@@ -40,15 +43,76 @@ const lockedItem = Table.select(workItems.pick('id', 'kind', 'status'))
 
 const targetType = Table.select(workTargets.pick('type'))
 
-const AttachedSource = Schema.Union([
-  Schema.Struct({ type: Schema.Literal('question_report'), id: QuestionReportId }),
-  Schema.Struct({ type: Schema.Literal('app_report'), id: AppReportId }),
-  Schema.Struct({ type: Schema.Literal('recalled_question_set'), id: RecalledQuestionSetId }),
-])
+const SourceMatch = Schema.Struct({
+  itemId: WorkItemId,
+  sourceId: Uuid,
+  type: workSources.submissionType,
+})
 
-const SourceMatch = Schema.Struct({ itemId: WorkItemId, sourceId: Uuid, type: WorkSource })
+const unreviewedBuild = Table.select({
+  buildId: eliBuilds.id,
+  editionId: documentEditions.id,
+  published: Table.expression(Schema.Boolean)`${documentEditions.publishedAt} IS NOT NULL`,
+})
 
 export const makeWorkStatements = (sql: SqlClient.SqlClient) => ({
+  lockUnreviewedBuild: SqlSchema.findOneOption({
+    Request: WorkSourceType,
+    Result: unreviewedBuild.Result,
+    execute: type => sql`
+      SELECT ${unreviewedBuild.columns}
+      FROM ${eliBuilds}
+      JOIN ${documentEditions} ON ${documentEditions.id} = ${eliBuilds.editionId}
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM ${workSources}
+        WHERE ${workSources.type} = ${type}
+          AND ${workSources.sourceId} = ${eliBuilds.id}
+      )
+      ORDER BY ${eliBuilds.id}
+      LIMIT 1
+      FOR UPDATE OF ${documentEditions}
+    `,
+  }),
+  findBuildReview: SqlSchema.findOneOption({
+    Request: Schema.Struct({ type: WorkSourceType, buildId: workSources.buildIdSchema }),
+    Result: Schema.Struct({}),
+    execute: ({ type, buildId }) => sql`
+      SELECT 1
+      FROM ${workSources}
+      WHERE ${workSources.type} = ${type}
+        AND ${workSources.sourceId} = ${buildId}
+      LIMIT 1
+    `,
+  }),
+  addReview: SqlSchema.findOne({
+    Request: workItems.insertSchema('kind', 'priority', 'status'),
+    Result: insertedItem.Result,
+    execute: values => sql`
+      INSERT INTO ${workItems} ${sql.insert(values)}
+      RETURNING ${insertedItem.columns}
+    `,
+  }),
+  lockEditionReviews: SqlSchema.findAll({
+    Request: Schema.Struct({
+      editionId: workTargets.editionIdSchema,
+      kind: WorkKind,
+      type: WorkTargetType,
+      statuses: Schema.Array(WorkStatus),
+    }),
+    Result: insertedItem.Result,
+    execute: ({ editionId, kind, type, statuses }) => sql`
+      SELECT ${insertedItem.columns}
+      FROM ${workItems}
+      JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
+      WHERE ${workTargets.targetId} = ${editionId}
+        AND ${workTargets.type} = ${type}
+        AND ${workItems.kind} = ${kind}
+        AND ${workItems.status} IN ${sql.in(statuses)}
+      ORDER BY ${workItems.id}
+      FOR UPDATE OF ${workItems}
+    `,
+  }),
   addTask: SqlSchema.findOne({
     Request: Schema.Struct({
       kind: WorkKind,
@@ -183,11 +247,12 @@ export const makeWorkStatements = (sql: SqlClient.SqlClient) => ({
   }),
   findSources: SqlSchema.findAll({
     Request: WorkItemId,
-    Result: AttachedSource,
+    Result: workSources.submissionReference,
     execute: itemId => sql`
       SELECT ${workSources.type}, ${workSources.sourceId} AS id
       FROM ${workSources}
       WHERE ${workSources.itemId} = ${itemId}
+        AND ${workSources.type} IN ${sql.in(workSourceValues)}
       ORDER BY ${workSources.sourceId}
     `,
   }),

@@ -1,5 +1,8 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
-import { workStatusMerged } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  workKindEditionReview,
+  workStatusMerged,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
 import {
   SectionHeader,
@@ -16,6 +19,7 @@ import { formatTime } from '~admin/utils/format-time'
 
 import { label } from '../utils'
 import { Assignment } from './Assignment'
+import { EditionReviewActions } from './EditionReviewActions'
 import { ItemLink } from './ItemLink'
 import { PriorityField } from './PriorityField'
 import { WorkActions } from './WorkActions'
@@ -47,7 +51,11 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>
-          <WorkActions item={item} />
+          {item.kind === workKindEditionReview ? (
+            <EditionReviewActions item={item} />
+          ) : (
+            <WorkActions item={item} />
+          )}
         </SectionHeaderActions>
       </SectionHeader>
       <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">

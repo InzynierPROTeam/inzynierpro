@@ -5,37 +5,41 @@ import { test } from '~e2e/fixtures/admin/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
 import { expectNoSidewaysScroll } from '~e2e/support/admin-content'
 
-for (const width of [375, 1280]) {
-  test(`a source manager imports a draft edition from ELI at ${width} px`, async ({
-    visitor: page,
-  }) => {
-    const staff = await createStaffAccount('staff', 'sources:manage')
-    await page.setViewportSize({ width, height: 812 })
-    await shareSession(page, staff.jar, adminUrl)
-    await page.goto('/zrodla')
-    await page.getByRole('link', { name: 'Dodaj z ELI' }).click()
-    await expect(page.getByRole('heading', { name: 'Dodaj z ELI' })).toBeVisible()
-    await expectNoSidewaysScroll(page)
+test('a source manager reviews and publishes an ELI edition', async ({ visitor: page }) => {
+  const staff = await createStaffAccount('staff', 'sources:manage', 'work_items:handle')
+  await shareSession(page, staff.jar, adminUrl)
+  await page.goto('/zrodla')
+  await page.getByRole('link', { name: 'Dodaj z ELI' }).click()
+  await expect(page.getByRole('heading', { name: 'Dodaj z ELI' })).toBeVisible()
 
-    const input = page.getByRole('textbox', { name: 'Link lub identyfikator ELI' })
-    await input.fill('https://eli.gov.pl/eli/DU/2025/418/tj')
-    await page.getByRole('button', { name: 'Rozpocznij import' }).click()
-    await expect(page.getByText('Import aktu DU/2025/418 zakończony.')).toBeVisible()
+  const input = page.getByRole('textbox', { name: 'Link lub identyfikator ELI' })
+  await input.fill('https://eli.gov.pl/eli/DU/2025/418/tj')
+  await page.getByRole('button', { name: 'Rozpocznij import' }).click()
+  await expect(page.getByText('Import aktu DU/2025/418 zakończony.')).toBeVisible()
+  await page.reload()
+  await page.getByRole('link', { name: 'Otwórz wydanie' }).click()
+  await expect(page.getByRole('heading', { name: 'Dz.U. 2025 poz. 418' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Otwórz PDF' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await expect(page.getByRole('heading', { name: 'Przegląd wydania' })).toBeVisible()
+
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 })
     await expectNoSidewaysScroll(page)
-    await page.reload()
-    await page.getByRole('link', { name: 'Otwórz wydanie' }).click()
-    await expect(page.getByRole('heading', { name: 'Dz.U. 2025 poz. 418' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Otwórz PDF' })).toBeVisible()
-    await page.getByRole('link', { name: 'Dodaj z ELI' }).click()
-    await expect(page.getByText('Import aktu DU/2025/418 zakończony.')).toBeVisible()
-  })
-}
+    await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toBeEnabled()
+  }
+
+  await page.getByRole('button', { name: 'Opublikuj wydanie' }).click()
+  await expect(page.getByText(/Przegląd wydania · Rozwiązane/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toHaveCount(0)
+})
 
 test('a source manager builds a syllabus edition and sees missing official HTML', async ({
   visitor: page,
 }) => {
-  const staff = await createStaffAccount('staff', 'sources:manage')
+  const staff = await createStaffAccount('staff', 'sources:manage', 'work_items:handle')
   await shareSession(page, staff.jar, adminUrl)
   await page.goto('/zrodla')
   await page.getByRole('link', { name: 'Dodaj z ELI' }).click()
@@ -62,7 +66,13 @@ test('a source manager builds a syllabus edition and sees missing official HTML'
   await expect(
     page.getByText(/Artykuł zmieniający jest niedostępny w HTML\. DU\/2025\/1080 art\.41/),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Otwórz wydanie' }).click()
+  await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await expect(page.getByRole('heading', { name: 'Przegląd wydania' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toBeDisabled()
+  await expect(page.getByText('Akty zmieniające (1)')).toBeVisible()
+  await expectNoSidewaysScroll(page)
+  await page.getByRole('link', { name: 'Otwórz edytor drzewa' }).click()
   await expect(
     page.getByRole('heading', { name: 'tekst ujednolicony wg wykazu, stan na 2026-01-01' }),
   ).toBeVisible()

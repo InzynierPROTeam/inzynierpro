@@ -37,6 +37,7 @@ const publicationConcurrency = 4
 
 const warning = (instruction: string): typeof EliBuildWarning.Type => ({
   handled: false,
+  resolutionAddress: Option.none(),
   kind: amendmentUnresolved,
   address: Option.none(),
   instruction,
@@ -293,6 +294,7 @@ export class EliAmendmentsService extends Context.Service<
                   identifier: metadata.identifier,
                   article,
                   point: point.point,
+                  instruction: Option.some(point.text),
                   address,
                 })
               }

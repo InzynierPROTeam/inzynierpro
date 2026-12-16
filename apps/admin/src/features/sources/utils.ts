@@ -85,6 +85,8 @@ export const sharingToast = () => conflictToast(m['sources.sharingConflict'])
 export const sectionLabel = (address: DocumentSectionAddress) =>
   isCitableDocumentSection(address) ? documentSectionLabel(address) : address
 
+export const treeEditorAnchor = 'edition-tree-editor'
+
 export const warningKey = (item: (typeof EditionTree.Type)['warnings'][number]) =>
   item.buildId + ':' + item.index
 

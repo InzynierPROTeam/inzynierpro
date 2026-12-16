@@ -18,6 +18,8 @@ import {
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, type Option, Schema } from 'effect'
 
+import { DocumentSection } from './reference-document.model.js'
+
 export const EliAmendments = Schema.Union([
   Schema.Struct({
     mode: Schema.Literal(listedEliAmendments),
@@ -38,12 +40,14 @@ export const EliAmendmentChange = Schema.Struct({
   identifier: EliIdentifier,
   article: EliArticleDesignation,
   point: Schema.String,
+  instruction: Schema.OptionFromOptionalKey(Schema.String),
   address: DocumentSectionAddress,
 })
 
 export type EliAmendmentChange = typeof EliAmendmentChange.Type
 
 export const EliBuildWarning = Schema.Struct({
+  resolutionAddress: Schema.OptionFromOptionalKey(DocumentSectionAddress),
   handled: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
   kind: EliBuildWarningKind,
   instruction: Schema.optionalKey(Schema.String),
@@ -65,6 +69,7 @@ export const EliBuildReport = Schema.Struct({
   warnings: Schema.Array(EliBuildWarning),
   changes: Schema.optionalKey(Schema.Array(EliAmendmentChange)),
   comparison: Schema.OptionFromNullOr(EliComparison),
+  amendmentBase: Schema.OptionFromOptionalKey(Schema.Array(DocumentSection)),
 })
 
 export type EliBuildReport = typeof EliBuildReport.Type

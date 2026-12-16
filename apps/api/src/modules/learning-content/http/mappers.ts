@@ -38,6 +38,7 @@ import type {
 } from '~api/modules/learning-content/domain/reference-document.model.js'
 
 import type { getEditionSections } from '../application/source-edition.query.js'
+import type { EliAmendmentChange } from '../domain/eli-build.model.js'
 import type { EliBuildWarning } from '../domain/eli-build.model.js'
 import type { EliBuildProgress } from '../domain/eli-build.model.js'
 import type { SourceEdition, SourceDocument } from '../domain/source.model.js'
@@ -92,7 +93,7 @@ export const toDocumentSectionDtos = (
 ): ReadonlyArray<DocumentSectionDto> =>
   sections.map(section => toDocumentSectionDto(section, addresses))
 
-const toDocumentSectionDto = (
+export const toDocumentSectionDto = (
   section: DocumentSection,
   addresses: ContentAssetAddresses,
 ): DocumentSectionDto => ({
@@ -197,10 +198,13 @@ export const toEditionSummary = (edition: SourceEdition) => ({
 export const toEditionDto = ({
   edition,
   pdf,
+  reviewBuildId,
 }: {
   edition: SourceEdition
+  reviewBuildId: Option.Option<NonNullable<(typeof SourceEditionDto.Type)['reviewBuildId']>>
   pdf: Option.Option<NonNullable<(typeof SourceEditionDto.Type)['pdf']>>
 }) => ({
+  reviewBuildId: Option.getOrNull(reviewBuildId),
   pdf: Option.getOrNull(pdf),
   ...edition,
   ...toEditionSummary(edition),
@@ -208,6 +212,11 @@ export const toEditionDto = ({
   pdfAssetId: Option.getOrNull(edition.pdfAssetId),
   baseText: Option.getOrNull(edition.baseText),
   stateDate: Option.getOrNull(Option.map(edition.stateDate, dateTimeUtcToUtcIsoDateTime)),
+})
+
+export const toEliAmendmentChangeDto = ({ instruction, ...change }: EliAmendmentChange) => ({
+  ...change,
+  ...Option.match(instruction, { onNone: () => ({}), onSome: text => ({ instruction: text }) }),
 })
 
 export const toEliBuildDto = (build: EliBuildProgress): EliBuildResponse => {
@@ -219,7 +228,7 @@ export const toEliBuildDto = (build: EliBuildProgress): EliBuildResponse => {
     ...build,
     report: {
       unitCount: build.report.unitCount,
-      changes: build.report.changes ?? [],
+      changes: (build.report.changes ?? []).map(toEliAmendmentChangeDto),
       pdfArticleCount: Option.getOrNull(build.report.pdfArticleCount),
       comparison: Option.getOrNull(build.report.comparison),
       warnings: build.report.warnings.filter(item => !item.handled).map(toWarningDto),
@@ -248,6 +257,14 @@ const toWarningDto = ({ kind, reason, instruction, address }: typeof EliBuildWar
   ...(instruction !== undefined && { instruction }),
 })
 
+export const toEditionWarningDto = (
+  warning: Effect.Success<ReturnType<typeof getEditionSections>>['warnings'][number],
+) => ({
+  ...toWarningDto(warning),
+  buildId: warning.buildId,
+  index: warning.index,
+})
+
 export const toEditionTreeDto = (
   tree: Effect.Success<ReturnType<typeof getEditionSections>>,
   addresses: ContentAssetAddresses,
@@ -255,9 +272,5 @@ export const toEditionTreeDto = (
   ...tree,
   sections: toDocumentSectionDtos(tree.sections, addresses),
   previousEditionId: Option.getOrNull(tree.previousEditionId),
-  warnings: tree.warnings.map(item => ({
-    ...toWarningDto(item),
-    buildId: item.buildId,
-    index: item.index,
-  })),
+  warnings: tree.warnings.map(toEditionWarningDto),
 })

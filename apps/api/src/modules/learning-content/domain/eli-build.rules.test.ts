@@ -25,13 +25,34 @@ test('checks gaps after letter suffixes, emptiness and a count from the PDF', ()
 
   expect(result).toMatchObject({
     warnings: expect.arrayContaining([
-      { handled: false, kind: 'numbering_gap', address: Option.some('art:1c') },
-      { handled: false, kind: 'numbering_gap', address: Option.some('art:4') },
-      { handled: false, kind: 'empty_unit', address: Option.some('art:1') },
-      { handled: false, kind: 'article_count_mismatch', address: Option.none() },
+      {
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: 'numbering_gap',
+        address: Option.some('art:1c'),
+      },
+      {
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: 'numbering_gap',
+        address: Option.some('art:4'),
+      },
+      {
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: 'empty_unit',
+        address: Option.some('art:1'),
+      },
+      {
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: 'article_count_mismatch',
+        address: Option.none(),
+      },
     ]),
   })
   expect(result.warnings).not.toContainEqual({
+    resolutionAddress: Option.none(),
     handled: false,
     kind: 'numbering_gap',
     address: Option.some('art:2'),
@@ -64,7 +85,12 @@ test('checks Roman-numbered divisions in source order', () => {
   const { warnings } = validateEliSections(sections, Option.none())
 
   expect(warnings.filter(warning => warning.kind === 'numbering_gap')).toEqual([
-    { handled: false, kind: 'numbering_gap', address: Option.some('cz:iv') },
+    {
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: 'numbering_gap',
+      address: Option.some('cz:iv'),
+    },
   ])
 })
 

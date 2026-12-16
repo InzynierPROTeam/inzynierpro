@@ -7,6 +7,12 @@ import {
 } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
+import {
+  EliBuildNotFound,
+  SourceConflict,
+  ReferenceDocumentNotFound,
+} from '../learning-content/errors.js'
+import { SavedEdition } from '../learning-content/responses.js'
 import { StaffPermissionRequired } from '../staff/errors.js'
 import { WorkConflict } from './errors.js'
 import {
@@ -31,6 +37,8 @@ import {
 } from './requests.js'
 import {
   WorkPage,
+  EditionReview,
+  EditionReviewChanges,
   WorkItem,
   WorkCounts,
   WorkAssigneesResponse,
@@ -109,6 +117,60 @@ export const ChangeWorkStatusEndpoint = HttpApiEndpoint.post(
       InvalidRequest,
       StaffPermissionRequired,
       WorkConflict,
+    ],
+  },
+)
+
+export const GetEditionReviewEndpoint = HttpApiEndpoint.get(
+  'GetEditionReview',
+  '/admin/work-items/:id/edition-review',
+  {
+    params: WorkParams,
+    success: EditionReview,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+      ReferenceDocumentNotFound,
+      EliBuildNotFound,
+    ],
+  },
+)
+
+export const ListEditionReviewChangesEndpoint = HttpApiEndpoint.get(
+  'ListEditionReviewChanges',
+  '/admin/work-items/:id/edition-review/changes',
+  {
+    params: WorkParams,
+    query: OffsetPagination,
+    success: EditionReviewChanges,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+      EliBuildNotFound,
+    ],
+  },
+)
+
+export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
+  'PublishReviewedEdition',
+  '/admin/work-items/:id/edition-review/publish',
+  {
+    params: WorkParams,
+    success: SavedEdition,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+      SourceConflict,
+      ReferenceDocumentNotFound,
     ],
   },
 )
@@ -324,6 +386,9 @@ export const GetOriginalEndpoint = HttpApiEndpoint.get(
 
 export const WorkItemsApi = HttpApiGroup.make('WorkItems')
   .add(GetWorkItemEndpoint)
+  .add(GetEditionReviewEndpoint)
+  .add(PublishReviewedEditionEndpoint)
+  .add(ListEditionReviewChangesEndpoint)
   .add(SearchCatalogueEndpoint)
   .add(GetWorkCountsEndpoint)
   .add(ListWorkAssigneesEndpoint)

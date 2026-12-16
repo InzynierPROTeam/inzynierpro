@@ -4,6 +4,7 @@ import { SqlClient } from 'effect/sql'
 
 import { toWorkError } from '../application/errors.js'
 import { WorkRepository } from '../application/work.repository.js'
+import { makeIntakeStatements } from './intake.statements.postgres.js'
 import { makeWorkStatements } from './work.statements.postgres.js'
 
 export const layer = Layer.effect(
@@ -12,7 +13,34 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeWorkStatements(sql)
 
+    const intake = makeIntakeStatements(sql)
+
     return WorkRepository.of({
+      lockUnreviewedBuild: Effect.fn('WorkRepository.lockUnreviewedBuild')(type =>
+        statements.lockUnreviewedBuild(type).pipe(toWorkError),
+      ),
+      hasBuildReview: Effect.fn('WorkRepository.hasBuildReview')((type, buildId) =>
+        statements.findBuildReview({ type, buildId }).pipe(Effect.map(Option.isSome), toWorkError),
+      ),
+      createReview: Effect.fn('WorkRepository.createReview')(input =>
+        statements.addReview(input).pipe(
+          Effect.map(row => row.id),
+          toWorkError,
+        ),
+      ),
+      addReviewTarget: Effect.fn('WorkRepository.addReviewTarget')((itemId, type, targetId) =>
+        intake.addTarget({ itemId, type, targetId }).pipe(toWorkError),
+      ),
+      addReviewSource: Effect.fn('WorkRepository.addReviewSource')((itemId, type, sourceId) =>
+        intake.addSource({ itemId, type, sourceId, pathId: Option.none() }).pipe(toWorkError),
+      ),
+      lockEditionReviews: Effect.fn('WorkRepository.lockEditionReviews')(
+        (editionId, kind, type, statuses) =>
+          statements.lockEditionReviews({ editionId, kind, type, statuses }).pipe(
+            Effect.map(rows => rows.map(row => row.id)),
+            toWorkError,
+          ),
+      ),
       create: Effect.fn('WorkRepository.create')(task =>
         statements.addTask(task).pipe(
           Effect.map(({ id }) => id),
@@ -68,7 +96,7 @@ export const layer = Layer.effect(
         yield* statements.touchItem(id)
         yield* statements.addEvent({
           itemId: id,
-          actorId: Option.some(actor),
+          actorId: actor,
           kind,
           value: Option.fromUndefinedOr(value),
           sourceId: Option.fromUndefinedOr(sourceId),

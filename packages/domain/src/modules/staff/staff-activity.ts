@@ -126,6 +126,7 @@ export const saveUnitOperation = 'save_unit'
 export const removeUnitOperation = 'remove_unit'
 export const recordRelocationOperation = 'record_relocation'
 export const publishEditionOperation = 'publish_edition'
+export const publishReviewedEditionOperation = 'publish_reviewed_edition'
 export const setCurrentEditionOperation = 'set_current_edition'
 export const changeEditionSharingOperation = 'change_edition_sharing'
 
@@ -136,6 +137,7 @@ export const editionOperations = [
   removeUnitOperation,
   recordRelocationOperation,
   publishEditionOperation,
+  publishReviewedEditionOperation,
   setCurrentEditionOperation,
   changeEditionSharingOperation,
 ] as const

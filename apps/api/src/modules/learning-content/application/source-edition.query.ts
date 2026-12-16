@@ -48,11 +48,22 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
   yield* requirePermission(userId, sourcesManagePermission)
   const edition = yield* requireEdition(id)
 
-  if (Option.isNone(edition.pdfAssetId)) {
-    return { edition, pdf: Option.none() }
-  }
+  const sourceReader = yield* SourceReader
 
-  const asset = yield* (yield* SourceReader).pdf(edition.pdfAssetId.value)
+  const [reviewBuildId, asset] = yield* Effect.all(
+    [
+      sourceReader.firstEditionBuild(id),
+      Option.match(edition.pdfAssetId, {
+        onSome: sourceReader.pdf,
+        onNone: () => Effect.succeed(Option.none()),
+      }),
+    ],
+    { concurrency: 'unbounded' },
+  )
+
+  if (Option.isNone(edition.pdfAssetId)) {
+    return { edition, reviewBuildId, pdf: Option.none() }
+  }
 
   if (Option.isNone(asset)) {
     return yield* new UnknownReferenceDocument()
@@ -60,7 +71,7 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
 
   const url = yield* (yield* FileStorage).signedGetUrl(asset.value.storageKey, signedReadLifetime)
 
-  return { edition, pdf: Option.some({ url, pageCount: asset.value.pageCount }) }
+  return { edition, reviewBuildId, pdf: Option.some({ url, pageCount: asset.value.pageCount }) }
 })
 
 export const listRelocations = Effect.fn('LearningContent.listRelocations')(function* (
@@ -90,6 +101,32 @@ export const warningReports = Effect.fn('LearningContent.warningReports')(functi
   )
 })
 
+export const unresolvedEditionWarnings = Effect.fn('LearningContent.unresolvedEditionWarnings')(
+  function* (id: DocumentEditionId) {
+    const seen = new Set<string>()
+
+    return yield* (yield* warningReports(id)).pipe(
+      Stream.map(({ id: buildId, report }) =>
+        Option.toArray(report).flatMap(row =>
+          row.warnings.flatMap((warning, index) => {
+            const key = warningIdentity(warning)
+
+            if (warning.handled || seen.has(key)) {
+              return []
+            }
+
+            seen.add(key)
+
+            return [{ ...warning, buildId, index: EliWarningIndex.make(index) }]
+          }),
+        ),
+      ),
+      Stream.runCollect,
+      Effect.map(rows => rows.flat()),
+    )
+  },
+)
+
 export const getEditionSections = Effect.fn('LearningContent.getEditionSections')(function* (
   userId: UserId,
   id: DocumentEditionId,
@@ -97,8 +134,6 @@ export const getEditionSections = Effect.fn('LearningContent.getEditionSections'
   yield* requirePermission(userId, sourcesManagePermission)
   const edition = yield* requireEdition(id)
   const sourceReader = yield* SourceReader
-
-  const seen = new Set<string>()
 
   const [sections, previous, warnings, relocations] = yield* Effect.all(
     [
@@ -108,25 +143,7 @@ export const getEditionSections = Effect.fn('LearningContent.getEditionSections'
         edition.effectiveFrom,
         Option.some(id),
       ),
-      (yield* warningReports(id)).pipe(
-        Stream.map(({ id: buildId, report }) =>
-          Option.toArray(report).flatMap(row =>
-            row.warnings.flatMap((warning, index) => {
-              const key = warningIdentity(warning)
-
-              if (warning.handled || seen.has(key)) {
-                return []
-              }
-
-              seen.add(key)
-
-              return [{ ...warning, buildId, index: EliWarningIndex.make(index) }]
-            }),
-          ),
-        ),
-        Stream.runCollect,
-        Effect.map(rows => rows.flat()),
-      ),
+      unresolvedEditionWarnings(id),
       sourceReader.comparisonRelocations(id),
     ],
     { concurrency: 'unbounded' },

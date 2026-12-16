@@ -106,6 +106,7 @@ test('document lists, details and edition structure keep separate cache entries'
           stateDate: null,
           amendingProvisions: [],
           pdfAssetId: null,
+          reviewBuildId: null,
           pdf: null,
           publishedAt: null,
         }),

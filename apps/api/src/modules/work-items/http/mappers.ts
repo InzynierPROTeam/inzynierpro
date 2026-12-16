@@ -4,9 +4,18 @@ import type {
 } from '@inzpro/api-contracts/modules/work-items/requests'
 import type { WorkItem as WorkItemDto } from '@inzpro/api-contracts/modules/work-items/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import { Option } from 'effect'
+import { Option, type Effect } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
+import type {
+  readEditionReview,
+  listEditionReviewChanges,
+} from '~api/modules/learning-content/application/edition-review.query.js'
 import type { EditorialPreview } from '~api/modules/learning-content/application/editorial.reader.js'
+import {
+  toDocumentSectionDto,
+  toEliAmendmentChangeDto,
+  toEditionWarningDto,
+} from '~api/modules/learning-content/http/mappers.js'
 import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
 
 import type {
@@ -123,4 +132,42 @@ export const toEvaluation = (payload: AssessRecallPayload) => ({
 export const toTransition = (payload: ChangeWorkStatusPayload) => ({
   ...payload,
   reply: Option.fromNullOr(payload.reply),
+})
+
+export const toEditionReviewDto = (
+  review: Effect.Success<ReturnType<typeof readEditionReview>>,
+) => ({
+  ...review,
+  addedCount: Option.getOrNull(review.addedCount),
+  changedCount: Option.getOrNull(review.changedCount),
+  removedCount: Option.getOrNull(review.removedCount),
+  warnings: review.warnings.map(toEditionWarningDto),
+})
+
+type ReviewChange = Effect.Success<ReturnType<typeof listEditionReviewChanges>>['data'][number]
+
+export const editionReviewContents = ({ before, after }: ReviewChange) => [
+  ...Option.toArray(before.content),
+  ...Option.toArray(after.content),
+]
+
+export const toEditionReviewChangeDto = (
+  {
+    before,
+    after,
+    beforePosition,
+    afterPosition,
+    buildIdentifier,
+    instructions,
+    manualInstructions,
+  }: ReviewChange,
+  addresses: ContentAssetAddresses,
+) => ({
+  before: toDocumentSectionDto(before, addresses),
+  after: toDocumentSectionDto(after, addresses),
+  beforePosition,
+  afterPosition,
+  buildIdentifier,
+  instructions: instructions.map(toEliAmendmentChangeDto),
+  manualInstructions,
 })

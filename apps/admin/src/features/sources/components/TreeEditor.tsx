@@ -7,7 +7,13 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { previousUnitAddress, sectionLabel, sourceCount, warningKey } from '../utils'
+import {
+  previousUnitAddress,
+  sectionLabel,
+  sourceCount,
+  treeEditorAnchor,
+  warningKey,
+} from '../utils'
 import { editionRouteApi } from '../utils'
 import { PreviousUnit } from './PreviousUnit'
 import { UnitForm } from './UnitForm'
@@ -52,7 +58,10 @@ export const TreeEditor = ({ tree }: TreeEditorProps) => {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {tree.warnings.length > 0 && (
-        <details className="rounded-xl border p-4 wrap-anywhere">
+        <details
+          id={treeEditorAnchor}
+          className="scroll-mt-24 rounded-xl border p-4 wrap-anywhere"
+        >
           <summary className="cursor-pointer font-medium">
             {m['sources.eliWarnings']({ count: sourceCount(tree.warnings.length) })}
           </summary>

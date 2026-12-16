@@ -16,6 +16,10 @@ import {
   type ListWorkRedactionsRequest,
   type ListWorkHistoryRequest,
   getWorkItem,
+  getEditionReview,
+  type GetEditionReviewRequest,
+  listEditionReviewChanges,
+  type ListEditionReviewChangesRequest,
   type GetWorkItemRequest,
   searchCatalogue,
   type SearchCatalogueRequest,
@@ -73,6 +77,23 @@ export const listWorkHistoryQueryOptions = (
   user: UserId,
   req: ListWorkHistoryRequest,
 ) => effectQueryOptions(workKeys.listWorkHistory(user, req), listWorkHistory(req), httpClient)
+
+export const listEditionReviewChangesQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  user: UserId,
+  req: ListEditionReviewChangesRequest,
+) =>
+  effectQueryOptions(
+    workKeys.listEditionReviewChanges(user, req),
+    listEditionReviewChanges(req),
+    httpClient,
+  )
+
+export const getEditionReviewQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  user: UserId,
+  req: GetEditionReviewRequest,
+) => effectQueryOptions(workKeys.getEditionReview(user, req), getEditionReview(req), httpClient)
 
 export const getWorkItemQueryOptions = (
   httpClient: HttpClient.HttpClient,

@@ -1,36 +1,21 @@
 import { type SourceEdition } from '@inzpro/api-contracts/modules/learning-content/responses'
-import {
-  contentAvailabilityValues,
-  editorialConsolidationText,
-} from '@inzpro/domain/modules/learning-content/document-edition'
+import { contentAvailabilityValues } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Button } from '@inzpro/ui/components/button'
-import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
+import { useIsMutating } from '@tanstack/react-query'
 import { m } from '~admin/paraglide/messages.js'
 
-import { editEdition, publishEdition } from '../actions'
-import { useInvalidateSources } from '../hooks/useInvalidateSources'
-import { sharingToast } from '../utils'
+import { editEdition } from '../actions'
+import { useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
 import { EditionForm } from './EditionForm'
+import { EditionReviewLink } from './EditionReviewLink'
+import { PublishManualEdition, publishManualEditionKey } from './PublishManualEdition'
 
 type DraftEditionFormProps = { edition: typeof SourceEdition.Type }
 
 export const DraftEditionForm = ({ edition }: DraftEditionFormProps) => {
+  const invalidateWork = useInvalidateSourceReviews()
   const params = { editionId: edition.id }
-  const publish = useMutation({ mutationFn: publishEdition, onSuccess: useInvalidateSources() })
-
-  const publishSavedEdition = () => {
-    if (
-      edition.amendingProvisions.length > 0 !==
-      (edition.textKind === editorialConsolidationText)
-    ) {
-      toast.error({ title: m['sources.amendmentError']() })
-
-      return
-    }
-
-    void toast.promise(publish.mutateAsync({ params }), sharingToast())
-  }
+  const publishing = useIsMutating({ mutationKey: publishManualEditionKey(edition.id) }) > 0
 
   return (
     <EditionForm
@@ -38,8 +23,10 @@ export const DraftEditionForm = ({ edition }: DraftEditionFormProps) => {
       availableModes={contentAvailabilityValues}
       save={async payload => {
         await editEdition({ params, payload })
+
+        await invalidateWork()
       }}
-      publishing={publish.isPending}
+      publishing={publishing}
     >
       {({ dirty, busy }) => (
         <div className="flex flex-wrap items-center gap-3">
@@ -50,13 +37,14 @@ export const DraftEditionForm = ({ edition }: DraftEditionFormProps) => {
           >
             {m['sources.saveEdition']()}
           </Button>
-          <Button
-            type="button"
-            disabled={dirty || busy}
-            onClick={publishSavedEdition}
-          >
-            {m['sources.publish']()}
-          </Button>
+          {edition.reviewBuildId === null ? (
+            <PublishManualEdition
+              edition={edition}
+              disabled={dirty || busy}
+            />
+          ) : (
+            <EditionReviewLink buildId={edition.reviewBuildId} />
+          )}
           {dirty && <span className="text-muted-foreground text-sm">{m['sources.dirty']()}</span>}
         </div>
       )}

@@ -4,11 +4,13 @@ import { ContentAssetService } from './application/content-asset.service.js'
 import { ContentEditingService } from './application/content-editing.service.js'
 import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
 import { DraftVerificationService } from './application/draft-verification.service.js'
+import { EditionWriteService } from './application/edition-write.service.js'
 import { EditorialChangeService } from './application/editorial-change.service.js'
 import { EliAmendmentsService } from './application/eli-amendments.service.js'
 import { EliBaseTextService } from './application/eli-base-text.service.js'
 import { EliBuildProgressService } from './application/eli-build-progress.service.js'
 import { EliBuildQueue } from './application/eli-build.queue.js'
+import { EliBuildService } from './application/eli-build.service.js'
 import { KnowledgeCheckEditingService } from './application/knowledge-check-editing.service.js'
 import { OralAssignmentService } from './application/oral-assignment.service.js'
 import { OralDraftService } from './application/oral-draft.service.js'
@@ -81,3 +83,6 @@ export const workflows = Layer.mergeAll(
   WrittenDraftService.layer,
   EditorialChangeService.layer,
 )
+
+export const editionWriting = EditionWriteService.layer
+export const eliBuild = EliBuildService.layer
