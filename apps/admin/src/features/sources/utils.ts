@@ -1,9 +1,15 @@
 import { SourceConflict } from '@inzpro/api-contracts/modules/learning-content/errors'
+import type { EditionTree } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { PageNumber, PageLimit, defaultPageLimit } from '@inzpro/domain/common/pagination'
 import {
   metadataOnlyAvailability,
   type ContentAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import {
+  DocumentSectionAddress,
+  documentSectionLabel,
+  isCitableDocumentSection,
+} from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { DataTablePageState } from '@inzpro/ui/components/data-table/use-data-table'
 import { formatNumber } from '@inzpro/utils/number'
 import { getRouteApi } from '@tanstack/react-router'
@@ -50,10 +56,10 @@ export const sourceToast = () => ({
 
 export const pdfUploadKey = ['uploadSourcePdf'] as const
 
-export const sharingToast = () => ({
+const conflictToast = (message: () => string) => ({
   ...sourceToast(),
   error: (error: SourceConflict | Error) => ({
-    title: Schema.is(SourceConflict)(error) ? m['sources.sharingConflict']() : m['sources.error'](),
+    title: Schema.is(SourceConflict)(error) ? message() : m['sources.error'](),
   }),
 })
 
@@ -72,3 +78,49 @@ export const sourceTableOptions = (
   pagination: { page: query.page, pageSize: query.limit },
   onPaginationChange: (pagination: DataTablePageState) => changePage(pageSearch(pagination)),
 })
+
+export const treeToast = () => conflictToast(m['sources.treeError'])
+export const sharingToast = () => conflictToast(m['sources.sharingConflict'])
+
+export const sectionLabel = (address: DocumentSectionAddress) =>
+  isCitableDocumentSection(address) ? documentSectionLabel(address) : address
+
+export const warningKey = (item: (typeof EditionTree.Type)['warnings'][number]) =>
+  item.buildId + ':' + item.index
+
+export const previousUnitAddress = (
+  address: DocumentSectionAddress,
+  moves: (typeof EditionTree.Type)['relocations'],
+) => {
+  let target: string = address
+
+  while (target) {
+    const move = moves.find(row => row.toAddress === target)
+
+    if (move) {
+      const previous = move.fromAddress + address.slice(target.length)
+
+      return Schema.is(DocumentSectionAddress)(previous) ? previous : undefined
+    }
+
+    const separator = target.lastIndexOf('/')
+
+    if (separator === -1) {
+      break
+    }
+
+    target = target.slice(0, separator)
+  }
+
+  return address
+}
+
+export const removalKey = (editionId: string) => ['removeUnit', editionId] as const
+
+export const newUnitRouteApi = getRouteApi(
+  '/_authenticated/_staff/sources/editions/$editionId/units/add',
+)
+
+export const editionIndexRouteApi = getRouteApi(
+  '/_authenticated/_staff/sources/editions/$editionId/',
+)

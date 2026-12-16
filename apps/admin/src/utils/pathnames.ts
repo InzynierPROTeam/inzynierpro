@@ -8,6 +8,14 @@ type LocalizedPathname = {
 export const rootPath = '/'
 
 export const translatedPathnames = {
+  '/sources/editions/$editionId/units/add': {
+    pl: '/zrodla/wydania/$editionId/jednostki/dodaj',
+    en: '/en/sources/editions/$editionId/units/add',
+  },
+  '/sources/editions/$editionId/relocations/add': {
+    pl: '/zrodla/wydania/$editionId/przeniesienia/dodaj',
+    en: '/en/sources/editions/$editionId/relocations/add',
+  },
   '/sources/editions/$editionId': {
     pl: '/zrodla/wydania/$editionId',
     en: '/en/sources/editions/$editionId',

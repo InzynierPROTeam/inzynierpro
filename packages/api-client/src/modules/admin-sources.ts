@@ -3,6 +3,7 @@ import type {
   GetEliBuildEndpoint,
   ListDocumentsEndpoint,
   GetDocumentEndpoint,
+  ListRelocationsEndpoint,
   ListEditionsEndpoint,
   GetEditionEndpoint,
   GetEditionSectionsEndpoint,
@@ -10,6 +11,9 @@ import type {
   EditDocumentEndpoint,
   CreateEditionEndpoint,
   EditEditionEndpoint,
+  SaveUnitEndpoint,
+  RemoveUnitEndpoint,
+  RecordRelocationEndpoint,
   PublishEditionEndpoint,
   SetCurrentEditionEndpoint,
   ChangeEditionSharingEndpoint,
@@ -37,6 +41,15 @@ export type GetDocumentRequest = InferEndpointRequest<typeof GetDocumentEndpoint
 export type GetDocumentRes = Effect.Success<ReturnType<typeof getDocument>>
 
 export type GetDocumentError = Effect.Error<ReturnType<typeof getDocument>>
+
+export const listRelocations = (req: ListRelocationsRequest) =>
+  apiAction(api => api.AdminSources.ListRelocations(req))
+
+export type ListRelocationsRequest = InferEndpointRequest<typeof ListRelocationsEndpoint>
+
+export type ListRelocationsRes = Effect.Success<ReturnType<typeof listRelocations>>
+
+export type ListRelocationsError = Effect.Error<ReturnType<typeof listRelocations>>
 
 export const listEditions = (req: ListEditionsRequest) =>
   apiAction(api => api.AdminSources.ListEditions(req))
@@ -163,3 +176,29 @@ export type GetEliBuildRequest = InferEndpointRequest<typeof GetEliBuildEndpoint
 export type GetEliBuildRes = Effect.Success<ReturnType<typeof getEliBuild>>
 
 export type GetEliBuildError = Effect.Error<ReturnType<typeof getEliBuild>>
+
+export const saveUnit = (req: SaveUnitRequest) => apiAction(api => api.AdminSources.SaveUnit(req))
+
+export type SaveUnitRequest = InferEndpointRequest<typeof SaveUnitEndpoint>
+
+export type SaveUnitRes = Effect.Success<ReturnType<typeof saveUnit>>
+
+export type SaveUnitError = Effect.Error<ReturnType<typeof saveUnit>>
+
+export const removeUnit = (req: RemoveUnitRequest) =>
+  apiAction(api => api.AdminSources.RemoveUnit(req))
+
+export type RemoveUnitRequest = InferEndpointRequest<typeof RemoveUnitEndpoint>
+
+export type RemoveUnitRes = Effect.Success<ReturnType<typeof removeUnit>>
+
+export type RemoveUnitError = Effect.Error<ReturnType<typeof removeUnit>>
+
+export const recordRelocation = (req: RecordRelocationRequest) =>
+  apiAction(api => api.AdminSources.RecordRelocation(req))
+
+export type RecordRelocationRequest = InferEndpointRequest<typeof RecordRelocationEndpoint>
+
+export type RecordRelocationRes = Effect.Success<ReturnType<typeof recordRelocation>>
+
+export type RecordRelocationError = Effect.Error<ReturnType<typeof recordRelocation>>

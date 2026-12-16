@@ -1,5 +1,6 @@
 import type {
   EditionPayload,
+  SaveUnitPayload,
   SourceDocumentPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
 import type { EliBuild as EliBuildResponse } from '@inzpro/api-contracts/modules/learning-content/responses'
@@ -21,6 +22,7 @@ import {
 import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
+import type { Effect } from 'effect'
 import { Array as Arr, Option } from 'effect'
 import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
 import type { IssuedContentUpload } from '~api/modules/learning-content/domain/content-upload.model.js'
@@ -35,6 +37,8 @@ import type {
   PublishedReferenceDocument,
 } from '~api/modules/learning-content/domain/reference-document.model.js'
 
+import type { getEditionSections } from '../application/source-edition.query.js'
+import type { EliBuildWarning } from '../domain/eli-build.model.js'
 import type { EliBuildProgress } from '../domain/eli-build.model.js'
 import type { SourceEdition, SourceDocument } from '../domain/source.model.js'
 
@@ -218,10 +222,42 @@ export const toEliBuildDto = (build: EliBuildProgress): EliBuildResponse => {
       changes: build.report.changes ?? [],
       pdfArticleCount: Option.getOrNull(build.report.pdfArticleCount),
       comparison: Option.getOrNull(build.report.comparison),
-      warnings: build.report.warnings.map(warning => ({
-        ...warning,
-        address: Option.getOrNull(warning.address),
-      })),
+      warnings: build.report.warnings.filter(item => !item.handled).map(toWarningDto),
     },
   }
 }
+
+export const toUnitEdit = (payload: typeof SaveUnitPayload.Type) => ({
+  originalAddress: Option.fromNullishOr(payload.originalAddress),
+  warning: Option.fromNullishOr(payload.warning),
+  position: payload.position,
+  unit: {
+    address: payload.address,
+    parentAddress: Option.fromNullishOr(payload.parentAddress),
+    title: Option.fromNullishOr(payload.title),
+    marker: Option.fromNullishOr(payload.marker),
+    status: payload.status,
+    content: Option.fromNullishOr(payload.content),
+  },
+})
+
+const toWarningDto = ({ kind, reason, instruction, address }: typeof EliBuildWarning.Type) => ({
+  kind,
+  address: Option.getOrNull(address),
+  ...(reason !== undefined && { reason }),
+  ...(instruction !== undefined && { instruction }),
+})
+
+export const toEditionTreeDto = (
+  tree: Effect.Success<ReturnType<typeof getEditionSections>>,
+  addresses: ContentAssetAddresses,
+) => ({
+  ...tree,
+  sections: toDocumentSectionDtos(tree.sections, addresses),
+  previousEditionId: Option.getOrNull(tree.previousEditionId),
+  warnings: tree.warnings.map(item => ({
+    ...toWarningDto(item),
+    buildId: item.buildId,
+    index: item.index,
+  })),
+})

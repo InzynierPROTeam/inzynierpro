@@ -201,3 +201,23 @@ export const defaultDocumentSectionMarker = (address: DocumentSectionAddress) =>
 
 export const allowsDocumentSectionChild = (address: DocumentSectionAddress, child: UnitKind) =>
   unitKinds[documentSectionSegment(address).kind].children.some(kind => kind === child)
+
+const independentUnits: ReadonlyArray<UnitKind> = ['art', 'par', 'tab', 'zal']
+
+export const allowsDocumentUnit = (
+  parent: DocumentSectionAddress,
+  address: DocumentSectionAddress,
+) => {
+  const kind = documentSectionSegment(address).kind
+
+  return (
+    allowsDocumentSectionChild(parent, kind) ||
+    (isDocumentDivision(parent) && !address.includes('/') && independentUnits.includes(kind))
+  )
+}
+
+export const SectionPosition = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
+  Schema.brand('SectionPosition'),
+)
+
+export type SectionPosition = typeof SectionPosition.Type

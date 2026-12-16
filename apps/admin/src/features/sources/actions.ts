@@ -31,3 +31,12 @@ export const confirmSourcePdf = (req: sources.ConfirmSourcePdfRequest) =>
 
 export const startEliBuild = (req: sources.StartEliBuildRequest) =>
   runApi(sources.startEliBuild(req), apiHttpClient)
+
+export const saveUnit = (req: sources.SaveUnitRequest) =>
+  runApi(sources.saveUnit(req), apiHttpClient)
+
+export const removeUnit = (req: sources.RemoveUnitRequest) =>
+  runApi(sources.removeUnit(req), apiHttpClient)
+
+export const recordRelocation = (req: sources.RecordRelocationRequest) =>
+  runApi(sources.recordRelocation(req), apiHttpClient)

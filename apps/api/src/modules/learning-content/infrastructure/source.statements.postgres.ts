@@ -2,7 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
 import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
-import { EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliBuildId, EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   ReferenceDocumentId,
@@ -13,6 +13,7 @@ import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
 import * as Table from '~api/database/table.js'
 import { editionOfficialFiles, eliBuilds } from '~api/database/tables/learning-content.js'
 import {
+  sectionRelocations,
   documentSectionContents,
   documentEditions as editions,
   contentAssets,
@@ -51,6 +52,10 @@ const officialFile = Table.select({
 
 const editionIdentity = Table.select(editions.pick('id'))
 const lockPrefix = 'source-eli:'
+
+const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
+const warningReportBatchSize = 32
+const buildReport = Table.select(eliBuilds.pick('id', 'report'))
 
 export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
   lockEliIdentifier: SqlSchema.void({
@@ -95,18 +100,124 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
       LIMIT 1
     `,
   }),
+  lockEdition: SqlSchema.findOneOption({
+    Request: DocumentEditionId,
+    Result: editionIdentity.Result,
+    execute: id =>
+      sql`
+      SELECT ${editionIdentity.columns}
+      FROM ${editions}
+      WHERE ${editions.id} = ${id}
+      LIMIT 1
+      FOR UPDATE
+    `,
+  }),
+  clearSections: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: id =>
+      sql`
+      DELETE FROM ${documentSectionContents}
+      WHERE ${documentSectionContents.editionId} = ${id}
+    `,
+  }),
+  firstRelocation: SqlSchema.findOneOption({
+    Request: sectionRelocations.insertSchema('editionId', 'fromAddress'),
+    Result: Schema.Struct({}),
+    execute: ({ editionId, fromAddress }) => sql`
+      SELECT 1
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.editionId} = ${editionId}
+        AND ${sectionRelocations.fromAddress} = ${fromAddress}
+      LIMIT 1
+    `,
+  }),
+  paginateRelocations: offsetQuery(sql, {
+    Request: DocumentEditionId,
+    Result: relocation.Result,
+    sort: {
+      columns: { createdAt: sectionRelocations.createdAt },
+      defaultColumn: 'createdAt',
+      uniqueColumn: sectionRelocations.fromAddress,
+      defaultDirection: descendingSort,
+    },
+    rows: id => sql`
+      SELECT ${relocation.columns}
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.editionId} = ${id}
+    `,
+  }),
+  comparisonRelocations: SqlSchema.findAll({
+    Request: DocumentEditionId,
+    Result: relocation.Result,
+    execute: id => sql`
+      SELECT DISTINCT ON (${sectionRelocations.toAddress}) ${relocation.columns}
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.editionId} = ${id}
+        AND ${sectionRelocations.toAddress} IN (
+          SELECT ${documentSectionContents.address}
+          FROM ${documentSectionContents}
+          WHERE ${documentSectionContents.editionId} = ${id}
+        )
+      ORDER BY ${sectionRelocations.toAddress}, ${sectionRelocations.createdAt}, ${sectionRelocations.fromAddress}
+    `,
+  }),
+  warningReport: SqlSchema.findOneOption({
+    Request: Schema.Struct({ id: DocumentEditionId, buildId: EliBuildId }),
+    Result: buildReport.Result,
+    execute: ({ id, buildId }) => sql`
+      SELECT ${buildReport.columns}
+      FROM ${eliBuilds}
+      WHERE ${eliBuilds.editionId} = ${id}
+        AND ${eliBuilds.id} = ${buildId}
+      LIMIT 1
+    `,
+  }),
+  warningReports: SqlSchema.findAll({
+    Request: Schema.Struct({ id: DocumentEditionId, after: Schema.OptionFromNullOr(EliBuildId) }),
+    Result: buildReport.Result,
+    execute: ({ id, after }) => sql`
+      SELECT ${buildReport.columns}
+      FROM ${eliBuilds}
+      WHERE ${eliBuilds.editionId} = ${id}
+        AND (
+          ${after}::uuid IS NULL
+          OR ${eliBuilds.id} > ${after}::uuid
+        )
+        AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(${eliBuilds.report} -> 'warnings') entry
+          WHERE entry ->> 'handled' IS DISTINCT FROM 'true'
+        )
+      ORDER BY ${eliBuilds.id}
+      LIMIT ${warningReportBatchSize}
+    `,
+  }),
+  updateReport: SqlSchema.void({
+    Request: Schema.Struct({ id: EliBuildId, ...eliBuilds.updateSchema('report').fields }),
+    execute: ({ id, ...changes }) =>
+      sql`
+      UPDATE ${eliBuilds}
+      SET ${sql.update(changes)}
+      WHERE ${eliBuilds.id} = ${id}
+    `,
+  }),
   firstBuildWarning: SqlSchema.findOneOption({
     Request: Schema.Struct({ editionId: DocumentEditionId, kind: EliBuildWarningKind }),
     Result: Schema.Struct({}),
     execute: ({ editionId, kind }) => {
-      const warning = JSON.stringify([{ kind }])
+      const warning = JSON.stringify({ kind })
 
       return sql`
       SELECT 1
       FROM ${eliBuilds}
       WHERE ${eliBuilds.editionId} = ${editionId}
         AND ${eliBuilds.amendments} IS NOT NULL
-        AND (${eliBuilds.report} -> 'warnings') @> ${warning}::jsonb
+        AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(${eliBuilds.report} -> 'warnings') entry
+          WHERE entry @> ${warning}::jsonb
+            AND entry ->> 'handled' IS DISTINCT FROM 'true'
+        )
       LIMIT 1
     `
     },
@@ -147,7 +258,11 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${editions}
       WHERE ${editions.documentId} = ${documentId}
         AND ${editions.effectiveFrom} <= ${effectiveFrom}
-        AND ${editions.id} IS DISTINCT FROM ${exclude}::uuid
+        AND (
+          ${exclude}::uuid IS NULL
+          OR ${editions.effectiveFrom} < ${effectiveFrom}
+          OR ${editions.id} < ${exclude}::uuid
+        )
         AND EXISTS (
           SELECT 1
           FROM ${documentSectionContents}

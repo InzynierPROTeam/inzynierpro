@@ -122,6 +122,9 @@ export const startEliBuildOperation = 'start_eli_build'
 
 export const createEditionOperation = 'create_edition'
 export const editEditionOperation = 'edit_edition'
+export const saveUnitOperation = 'save_unit'
+export const removeUnitOperation = 'remove_unit'
+export const recordRelocationOperation = 'record_relocation'
 export const publishEditionOperation = 'publish_edition'
 export const setCurrentEditionOperation = 'set_current_edition'
 export const changeEditionSharingOperation = 'change_edition_sharing'
@@ -129,6 +132,9 @@ export const changeEditionSharingOperation = 'change_edition_sharing'
 export const editionOperations = [
   createEditionOperation,
   editEditionOperation,
+  saveUnitOperation,
+  removeUnitOperation,
+  recordRelocationOperation,
   publishEditionOperation,
   setCurrentEditionOperation,
   changeEditionSharingOperation,

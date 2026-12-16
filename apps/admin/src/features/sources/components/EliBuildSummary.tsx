@@ -1,15 +1,6 @@
 import type { EliBuild } from '@inzpro/api-contracts/modules/learning-content/responses'
-import {
-  documentSectionLabel,
-  type DocumentSectionAddress,
-} from '@inzpro/domain/modules/learning-content/document-section-address'
-import {
-  articleCountMismatch,
-  amendmentUnresolved,
-  eliBuildSucceeded,
-  emptyUnit,
-  numberingGap,
-} from '@inzpro/domain/modules/learning-content/eli-build'
+import { type DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { adminSourcesKeys } from '@inzpro/queries/modules/admin-sources/keys'
 import { contentCatalogueKeys } from '@inzpro/queries/modules/content-catalogue/keys'
 import {
@@ -25,24 +16,8 @@ import { useEffect } from 'react'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { sourceCount } from '../utils'
-
-const warningText = {
-  [numberingGap]: m['sources.eliNumberingGap'],
-  [emptyUnit]: m['sources.eliEmptyUnit'],
-  [articleCountMismatch]: m['sources.eliArticleCountMismatch'],
-}
-
-const warningReason = {
-  baseHtmlUnavailable: m['sources.eliBaseHtmlUnavailable'],
-  stateDateBeforeBase: m['sources.eliStateDateBeforeBase'],
-  uncertainEffectiveDate: m['sources.eliUncertainEffectiveDate'],
-  amendmentBeforeBase: m['sources.eliAmendmentBeforeBase'],
-  articleUnidentified: m['sources.eliArticleUnidentified'],
-  articleUnavailable: m['sources.eliArticleUnavailable'],
-}
-
-const sectionLabel = (address: DocumentSectionAddress) => documentSectionLabel(address) || address
+import { sectionLabel, sourceCount } from '../utils'
+import { WarningLabel } from './WarningLabel'
 
 type UnitChangesProps = {
   value: string
@@ -100,21 +75,11 @@ export const EliBuildSummary = ({ build }: EliBuildSummaryProps) => {
             </AccordionTrigger>
             <AccordionContent>
               <ul className="flex list-disc flex-col gap-1 py-2 pl-6">
-                {report.warnings.map(({ kind, address, instruction, reason }) => (
-                  <li key={`${kind}:${reason}:${address}:${instruction ?? ''}`}>
-                    {kind === amendmentUnresolved
-                      ? [
-                          reason === undefined
-                            ? m['sources.eliAmendmentUnresolved']()
-                            : warningReason[reason](),
-                          address === null ? null : sectionLabel(address),
-                          instruction,
-                        ]
-                          .filter(Boolean)
-                          .join(' ')
-                      : warningText[kind]({
-                          address: address === null ? '' : sectionLabel(address),
-                        })}
+                {report.warnings.map(warning => (
+                  <li
+                    key={`${warning.kind}:${warning.reason}:${warning.address}:${warning.instruction ?? ''}`}
+                  >
+                    <WarningLabel warning={warning} />
                   </li>
                 ))}
               </ul>

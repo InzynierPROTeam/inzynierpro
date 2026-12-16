@@ -12,6 +12,7 @@ import { withQueryClient } from '~queries/test/query-client.js'
 import { adminSourcesKeys } from './keys.js'
 import {
   listDocumentsQueryOptions,
+  listRelocationsQueryOptions,
   getEliBuildQueryOptions,
   getDocumentQueryOptions,
   getEditionQueryOptions,
@@ -111,8 +112,21 @@ test('document lists, details and edition structure keep separate cache entries'
       ),
       HttpRouter.route(
         'GET',
+        '/api/v1/admin/sources/editions/:editionId/relocations',
+        HttpServerResponse.jsonUnsafe({
+          data: [],
+          meta: { page: 1, total: 0, limit: 10, offset: 0 },
+        }),
+      ),
+      HttpRouter.route(
+        'GET',
         '/api/v1/admin/sources/editions/:editionId/sections',
-        HttpServerResponse.jsonUnsafe({ sections: [] }),
+        HttpServerResponse.jsonUnsafe({
+          sections: [],
+          previousEditionId: null,
+          warnings: [],
+          relocations: [],
+        }),
       ),
     ],
     ({ httpClient }) =>
@@ -130,10 +144,26 @@ test('document lists, details and edition structure keep separate cache entries'
         await client.query(document)
         await client.query(edition)
         await client.query(sections)
+
+        const moves = (id: UserId, page: number) =>
+          listRelocationsQueryOptions(httpClient, id, {
+            params,
+            query: { page: PageNumber.make(page) },
+          })
+
+        await client.query(moves(user, 1))
+        expect(client.getQueryData(moves(user, 1).queryKey)).toMatchObject({ data: [] })
+        expect(client.getQueryData(moves(other, 1).queryKey)).toBeUndefined()
+        expect(client.getQueryData(moves(user, 2).queryKey)).toBeUndefined()
         expect(client.getQueryData(list.queryKey)).toMatchObject({ data: [] })
         expect(client.getQueryData(document.queryKey)).toMatchObject({ id: first })
         expect(client.getQueryData(edition.queryKey)).toMatchObject({ id: params.editionId })
-        expect(client.getQueryData(sections.queryKey)).toEqual({ sections: [] })
+        expect(client.getQueryData(sections.queryKey)).toEqual({
+          sections: [],
+          previousEditionId: null,
+          warnings: [],
+          relocations: [],
+        })
       }),
   ))
 

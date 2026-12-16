@@ -1,3 +1,4 @@
+import { Option } from 'effect'
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -11,6 +12,15 @@ export const layer = Layer.effect(
     const statements = makeSourceStatements(yield* SqlClient.SqlClient)
 
     return SourceRepository.of({
+      updateReport: Effect.fn('SourceRepository.updateReport')(function* (id, report) {
+        yield* statements.updateReport({ id, report: Option.some(report) })
+      }, toLearningContentWriteError),
+      lockEdition: Effect.fn('SourceRepository.lockEdition')(function* (id) {
+        yield* statements.lockEdition(id)
+      }, toLearningContentWriteError),
+      clearSections: Effect.fn('SourceRepository.clearSections')(function* (id) {
+        yield* statements.clearSections(id)
+      }, toLearningContentWriteError),
       lockEliIdentifier: Effect.fn('SourceRepository.lockEliIdentifier')(function* (identifier) {
         yield* statements.lockEliIdentifier(identifier)
       }, toLearningContentWriteError),

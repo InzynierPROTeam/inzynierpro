@@ -17,6 +17,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
   DocumentSectionAddress,
+  SectionPosition,
   enclosingUnitAddress,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
@@ -76,12 +77,6 @@ export const DocumentEdition = Schema.Struct({
 })
 
 export type DocumentEdition = typeof DocumentEdition.Type
-
-export const SectionPosition = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
-  Schema.brand('SectionPosition'),
-)
-
-export type SectionPosition = typeof SectionPosition.Type
 
 export const DocumentSectionContent = Schema.Struct({
   editionId: DocumentEditionId,

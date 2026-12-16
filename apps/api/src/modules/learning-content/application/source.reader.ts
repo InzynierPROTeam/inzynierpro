@@ -3,6 +3,7 @@ import type {
   DocumentEditionId,
   DocumentPageCount,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import type {
@@ -12,7 +13,9 @@ import type {
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
 
+import type { EliBuildReport } from '../domain/eli-build.model.js'
 import type { PdfAsset } from '../domain/learning-content.model.js'
+import type { EditionRelocation } from '../domain/source.model.js'
 import type { EditionOfficialFile, SourceEdition } from '../domain/source.model.js'
 import type { SourceDocument } from '../domain/source.model.js'
 import type { LearningContentReadError } from './errors.js'
@@ -20,6 +23,28 @@ import type { LearningContentReadError } from './errors.js'
 export class SourceReader extends Context.Service<
   SourceReader,
   {
+    readonly hasRelocation: (
+      id: DocumentEditionId,
+      fromAddress: EditionRelocation['fromAddress'],
+    ) => Effect.Effect<boolean, LearningContentReadError>
+    readonly relocations: (
+      id: DocumentEditionId,
+      request: OffsetPageRequest<never>,
+    ) => Effect.Effect<OffsetPage<EditionRelocation>, LearningContentReadError>
+    readonly comparisonRelocations: (
+      id: DocumentEditionId,
+    ) => Effect.Effect<ReadonlyArray<EditionRelocation>, LearningContentReadError>
+    readonly warningReport: (
+      id: DocumentEditionId,
+      buildId: EliBuildId,
+    ) => Effect.Effect<Option.Option<EliBuildReport>, LearningContentReadError>
+    readonly warningReports: (
+      id: DocumentEditionId,
+      after: Option.Option<EliBuildId>,
+    ) => Effect.Effect<
+      ReadonlyArray<{ readonly id: EliBuildId; readonly report: Option.Option<EliBuildReport> }>,
+      LearningContentReadError
+    >
     readonly byEliIdentifier: (
       identifier: EliIdentifier,
     ) => Effect.Effect<Option.Option<SourceDocument>, LearningContentReadError>

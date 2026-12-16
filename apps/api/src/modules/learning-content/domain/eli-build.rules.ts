@@ -121,7 +121,7 @@ export const validateEliSections = (
       !parents.has(address) &&
       status !== repealedSection
     ) {
-      warnings.push({ kind: emptyUnit, address: Option.some(address) })
+      warnings.push({ handled: false, kind: emptyUnit, address: Option.some(address) })
     }
 
     if (!isCitableDocumentSection(address)) {
@@ -139,14 +139,14 @@ export const validateEliSections = (
       kind === article || kind === paragraph ? kind : `${Option.getOrNull(parentAddress)}:${kind}`
 
     if (isGap(kind, previous.get(key), current)) {
-      warnings.push({ kind: numberingGap, address: Option.some(address) })
+      warnings.push({ handled: false, kind: numberingGap, address: Option.some(address) })
     }
 
     previous.set(key, current)
   }
 
   if (Option.exists(pdfArticleCount, count => count !== articleCount)) {
-    warnings.push({ kind: articleCountMismatch, address: Option.none() })
+    warnings.push({ handled: false, kind: articleCountMismatch, address: Option.none() })
   }
 
   return { duplicate, warnings }
@@ -196,3 +196,11 @@ export const compareEliSections = (
 
   return { previousEditionId, added, changed, removed: [...old.keys()] }
 }
+
+export const warningIdentity = (warning: typeof EliBuildWarning.Type) =>
+  JSON.stringify([
+    warning.kind,
+    Option.getOrNull(warning.address),
+    warning.instruction,
+    warning.reason,
+  ])

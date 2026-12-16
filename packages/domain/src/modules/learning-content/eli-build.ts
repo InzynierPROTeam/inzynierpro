@@ -58,3 +58,9 @@ export const EliArticleCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)
 )
 
 export type EliArticleCount = typeof EliArticleCount.Type
+
+export const EliWarningIndex = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).pipe(
+  Schema.brand('EliWarningIndex'),
+)
+
+export type EliWarningIndex = typeof EliWarningIndex.Type

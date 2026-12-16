@@ -1,11 +1,15 @@
 import { CatalogueDocumentParams } from '@inzpro/api-contracts/modules/content-catalogue/requests'
 import {
+  SaveUnitPayload,
+  RemoveUnitPayload,
+  RecordRelocationPayload,
   SourceDocumentPayload,
   EditionPayload,
   SourcePdfUploadPayload,
   StartEliBuildPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { EditionParams } from '@inzpro/api-contracts/modules/learning-content/requests'
+import { OffsetPagination } from '@inzpro/api-contracts/utils/pagination'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
@@ -13,6 +17,9 @@ import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 
 import {
+  saveUnit,
+  removeUnit,
+  recordRelocation,
   createDocument,
   startEliBuild,
   editDocument,
@@ -24,6 +31,7 @@ import {
   listDocuments,
   getEdition,
   listEditions,
+  listRelocations,
 } from './admin-sources.js'
 import {
   changeEditionSharing,
@@ -42,7 +50,16 @@ const params = { editionId }
 test('source actions use the selected edition and send only sharing settings', () =>
   withHttpServer(
     [
-      HttpRouter.route('GET', `${path}/sections`, HttpServerResponse.jsonUnsafe({ sections: [] })),
+      HttpRouter.route(
+        'GET',
+        `${path}/sections`,
+        HttpServerResponse.jsonUnsafe({
+          sections: [],
+          previousEditionId: null,
+          warnings: [],
+          relocations: [],
+        }),
+      ),
       HttpRouter.route('POST', `${path}/publish`, HttpServerResponse.jsonUnsafe({ id: editionId })),
       HttpRouter.route('POST', `${path}/current`, HttpServerResponse.jsonUnsafe({ id: editionId })),
       HttpRouter.route(
@@ -60,7 +77,12 @@ test('source actions use the selected edition and send only sharing settings', (
       ),
     ],
     async ({ httpClient }) => {
-      expect(await runApi(getEditionSections({ params }), httpClient)).toEqual({ sections: [] })
+      expect(await runApi(getEditionSections({ params }), httpClient)).toEqual({
+        sections: [],
+        previousEditionId: null,
+        warnings: [],
+        relocations: [],
+      })
       expect(await runApi(publishEdition({ params }), httpClient)).toEqual({ id: editionId })
       expect(await runApi(setCurrentEdition({ params }), httpClient)).toEqual({ id: editionId })
       expect(
@@ -240,6 +262,88 @@ test('starting an ELI build sends the supplied link and returns the build id', (
     ],
     async ({ httpClient }) => {
       expect(await runApi(startEliBuild({ payload }), httpClient)).toEqual({ id })
+    },
+  )
+})
+
+test('tree writes send the unit, removal and relocation to the selected edition', () => {
+  const unit = Schema.decodeSync(SaveUnitPayload)({
+    originalAddress: null,
+    address: 'art:2',
+    parentAddress: null,
+    position: 1,
+    title: null,
+    marker: null,
+    status: 'in_force',
+    content: null,
+    warning: null,
+  })
+
+  const removal = Schema.decodeSync(RemoveUnitPayload)({ address: 'art:2' })
+
+  const relocation = Schema.decodeSync(RecordRelocationPayload)({
+    fromAddress: 'art:1',
+    toAddress: 'art:2',
+    reason: 'Renumbered',
+  })
+
+  const saved = { id: editionId }
+
+  const receive = (payload: typeof unit | typeof removal | typeof relocation) =>
+    Effect.gen(function* () {
+      const request = yield* HttpServerRequest.HttpServerRequest
+      expect(yield* request.json.pipe(Effect.orDie)).toEqual(payload)
+
+      return HttpServerResponse.jsonUnsafe(saved)
+    })
+
+  return withHttpServer(
+    [
+      HttpRouter.route('PUT', `${path}/sections`, receive(unit)),
+      HttpRouter.route('POST', `${path}/sections/remove`, receive(removal)),
+      HttpRouter.route('POST', `${path}/relocations`, receive(relocation)),
+    ],
+    async ({ httpClient }) => {
+      expect(await runApi(saveUnit({ params, payload: unit }), httpClient)).toEqual(saved)
+      expect(await runApi(recordRelocation({ params, payload: relocation }), httpClient)).toEqual(
+        saved,
+      )
+      expect(await runApi(removeUnit({ params, payload: removal }), httpClient)).toEqual(saved)
+    },
+  )
+})
+
+test('relocation history requests the selected edition and page', () => {
+  const result = {
+    data: [{ fromAddress: 'art:1', toAddress: 'art:2', reason: 'Zmiana' }],
+    meta: { page: 2, limit: 10, offset: 10, total: 11 },
+  }
+
+  return withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        `${path}/relocations`,
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+          const query = new URL(request.url, 'http://localhost').searchParams
+          expect(query.get('page')).toBe('2')
+          expect(query.get('limit')).toBe('10')
+
+          return HttpServerResponse.jsonUnsafe(result)
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      expect(
+        await runApi(
+          listRelocations({
+            params,
+            query: Schema.decodeSync(OffsetPagination)({ page: '2', limit: '10' }),
+          }),
+          httpClient,
+        ),
+      ).toEqual(result)
     },
   )
 })

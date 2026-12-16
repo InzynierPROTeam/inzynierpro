@@ -35,7 +35,9 @@ test('polling a queued build opens its completed report and edition', async () =
     await vi.waitFor(() => expect(page.api).toHaveBeenCalled(), { timeout: 4_000 })
   })
 
-  expect(document.body.textContent).toContain(m['sources.eliSuccess']({ identifier }))
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain(m['sources.eliSuccess']({ identifier })),
+  )
   expect(
     Array.from(document.querySelectorAll('a')).some(
       link => link.textContent === m['sources.eliOpenDraft'](),

@@ -22,6 +22,17 @@ export const getDocumentQueryOptions = (
   req: sources.GetDocumentRequest,
 ) => effectQueryOptions(adminSourcesKeys.getDocument(userId, req), sources.getDocument(req), client)
 
+export const listRelocationsQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: sources.ListRelocationsRequest,
+) =>
+  effectQueryOptions(
+    adminSourcesKeys.listRelocations(userId, req),
+    sources.listRelocations(req),
+    client,
+  )
+
 export const listEditionsQueryOptions = (
   client: HttpClient.HttpClient,
   userId: UserId,

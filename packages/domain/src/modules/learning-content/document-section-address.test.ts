@@ -2,6 +2,7 @@ import { Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 
 import {
+  allowsDocumentUnit,
   defaultDocumentSectionMarker,
   DocumentSectionAddress,
   documentSectionLabel,
@@ -158,4 +159,9 @@ it('supports unnumbered introductions, Roman divisions, numbered superscripts an
   expect(Schema.is(DocumentSectionAddress)('cz:i/ks:ii/rozdz:iii/odd:iv/txt:1')).toBe(true)
   expect(Schema.is(DocumentSectionAddress)('art:5_2/ust:1/pkt:1/lit:a/tir:1/dtir:2')).toBe(true)
   expect(Schema.is(DocumentSectionAddress)('art:5_0')).toBe(false)
+})
+
+it('allows independent article citations inside chapters but rejects inverted divisions', () => {
+  expect(allowsDocumentUnit(address('rozdz:1'), address('art:5'))).toBe(true)
+  expect(allowsDocumentUnit(address('rozdz:1'), address('cz:1'))).toBe(false)
 })
