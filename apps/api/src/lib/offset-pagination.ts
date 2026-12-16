@@ -30,6 +30,13 @@ export const mapOffsetPage = <A, B>(page: OffsetPage<A>, f: (item: A) => B): Off
   data: page.data.map(f),
 })
 
+export const offsetWindow = (request: OffsetPageRequest<string>) => {
+  const page = request.page ?? PageNumber.make(1)
+  const limit = request.limit ?? PageLimit.make(defaultPageLimit)
+
+  return { page, limit, offset: (page - 1) * limit }
+}
+
 const TotalRows = Schema.Tuple([Schema.Struct({ total: Schema.Int })])
 
 export type OffsetSortDeclaration<Column extends string> = {
@@ -75,9 +82,7 @@ export const offsetQuery = <
         ordered(uniqueColumn, direction),
       ])
 
-      const page = request.page ?? PageNumber.make(1)
-      const limit = request.limit ?? PageLimit.make(defaultPageLimit)
-      const offset = (page - 1) * limit
+      const { page, limit, offset } = offsetWindow(request)
       const matching = rows(yield* encodeParams(params))
 
       const [counted, found] = yield* Effect.all(

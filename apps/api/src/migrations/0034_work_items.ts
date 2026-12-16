@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE work_items (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task')),
+    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review')),
     title text CHECK ((kind='task') = (title IS NOT NULL)),
     description text NOT NULL DEFAULT '',
     status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','done','dismissed','merged')),
@@ -26,6 +26,8 @@ export default Effect.gen(function* () {
     PRIMARY KEY (item_id,type,target_id)
   )`
   yield* sql`CREATE INDEX work_targets_identity ON work_targets(type,target_id)`
+  yield* sql`CREATE UNIQUE INDEX work_targets_one_edition_per_review
+    ON work_targets (item_id) WHERE type = 'document_edition'`
   yield* sql`CREATE TABLE work_sources (
     item_id uuid NOT NULL REFERENCES work_items,
     type text,
@@ -34,6 +36,8 @@ export default Effect.gen(function* () {
     PRIMARY KEY (type,source_id)
   )`
   yield* sql`CREATE INDEX work_sources_item ON work_sources(item_id)`
+  yield* sql`CREATE UNIQUE INDEX work_sources_one_build_per_review
+    ON work_sources (item_id) WHERE type = 'eli_build'`
   yield* sql`CREATE TABLE work_events (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     item_id uuid NOT NULL REFERENCES work_items,

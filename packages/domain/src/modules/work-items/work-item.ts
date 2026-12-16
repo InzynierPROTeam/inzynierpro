@@ -1,5 +1,6 @@
 import { Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
+import { questionContentRevisionKindValues } from '~domain/modules/learning-content/question-content-revision.js'
 import {
   questionReportSubmission,
   recalledQuestionSetSubmission,
@@ -17,6 +18,7 @@ export type WorkItemId = typeof WorkItemId.Type
 export const workKindQuestionIssue = 'question_issue'
 export const workKindRecalledQuestions = 'recalled_questions'
 export const workKindAppIssue = 'app_issue'
+export const workKindEditionReview = 'edition_review'
 export const workKindTask = 'task'
 
 export const workKindValues = [
@@ -24,6 +26,7 @@ export const workKindValues = [
   workKindRecalledQuestions,
   workKindAppIssue,
   workKindTask,
+  workKindEditionReview,
 ] as const
 
 export const WorkKind = Schema.Literals(workKindValues)
@@ -120,6 +123,24 @@ export const workSourceValues = [
 export const WorkSource = Schema.Literals(workSourceValues)
 
 export type WorkSource = typeof WorkSource.Type
+
+export const workSourceEliBuild = 'eli_build'
+export const workSourceTypeValues = [...workSourceValues, workSourceEliBuild] as const
+
+export const WorkSourceType = Schema.Literals(workSourceTypeValues)
+
+export type WorkSourceType = typeof WorkSourceType.Type
+
+export const workTargetDocumentEdition = 'document_edition'
+
+export const workTargetTypeValues = [
+  ...questionContentRevisionKindValues,
+  workTargetDocumentEdition,
+] as const
+
+export const WorkTargetType = Schema.Literals(workTargetTypeValues)
+
+export type WorkTargetType = typeof WorkTargetType.Type
 
 export const assessmentCandidate = 'candidate'
 export const assessmentDuplicate = 'duplicate'

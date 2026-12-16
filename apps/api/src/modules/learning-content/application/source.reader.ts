@@ -34,6 +34,9 @@ export class SourceReader extends Context.Service<
     readonly comparisonRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, LearningContentReadError>
+    readonly firstEditionBuild: (
+      id: DocumentEditionId,
+    ) => Effect.Effect<Option.Option<EliBuildId>, LearningContentReadError>
     readonly warningReport: (
       id: DocumentEditionId,
       buildId: EliBuildId,
@@ -59,7 +62,7 @@ export class SourceReader extends Context.Service<
     ) => Effect.Effect<boolean, LearningContentReadError>
     readonly hasBuildWarning: (
       editionId: DocumentEditionId,
-      kind: typeof EliBuildWarningKind.Type,
+      kind: Option.Option<typeof EliBuildWarningKind.Type>,
     ) => Effect.Effect<boolean, LearningContentReadError>
     readonly matchingBaseEdition: (
       documentId: ReferenceDocumentId,

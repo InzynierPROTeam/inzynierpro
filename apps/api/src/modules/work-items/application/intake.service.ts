@@ -44,7 +44,7 @@ export class WorkItemIntakeService extends Context.Service<
       ) {
         yield* intakeRepository.addSource(item, source, path)
         yield* workRepository
-          .record(author, item, {
+          .record(Option.some(author), item, {
             kind: workEventAttached,
             sourceId: source.id,
             value: source.type,

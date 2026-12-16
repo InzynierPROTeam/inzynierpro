@@ -1,8 +1,10 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
-import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { WorkItemId, workKindEditionReview } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
+  getEditionReviewQueryOptions,
+  listEditionReviewChangesQueryOptions,
   listWorkSourcesQueryOptions,
   listWorkTargetsQueryOptions,
   listWorkRedactionsQueryOptions,
@@ -26,6 +28,7 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
       targetPage: Schema.optional(PageNumber),
       redactionPage: Schema.optional(PageNumber),
       historyPage: Schema.optional(PageNumber),
+      reviewPage: Schema.optional(PageNumber),
     }),
   ),
   loaderDeps: ({ search }) => search,
@@ -33,6 +36,22 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
     void queryClient
       .query(getWorkItemQueryOptions(apiHttpClient, session.user.id, { params }))
       .then(item => {
+        if (item.kind === workKindEditionReview) {
+          void queryClient
+            .query(getEditionReviewQueryOptions(apiHttpClient, session.user.id, { params }))
+            .then(review => {
+              if (review.changedCount !== null) {
+                return queryClient.query(
+                  listEditionReviewChangesQueryOptions(apiHttpClient, session.user.id, {
+                    params,
+                    query: { page: deps.reviewPage },
+                  }),
+                )
+              }
+            })
+            .catch(constVoid)
+        }
+
         if (item.submissionCount > 0) {
           void queryClient
             .query(

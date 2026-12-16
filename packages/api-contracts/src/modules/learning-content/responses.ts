@@ -280,6 +280,7 @@ export const SourceEditions = OffsetPaginatedResponse(EditionSummary)
 export const SourceEdition = Schema.Struct({
   ...EditionSummary.fields,
   ...EditionPayload.fields,
+  reviewBuildId: Schema.NullOr(EliBuildId),
   pdf: Schema.NullOr(Schema.Struct({ url: Schema.String, pageCount: DocumentPageCount })),
 })
 
@@ -291,6 +292,7 @@ export const EliAmendmentChange = Schema.Struct({
   identifier: EliIdentifier,
   article: EliArticleDesignation,
   point: Schema.String,
+  instruction: Schema.optionalKey(Schema.String),
   address: DocumentSectionAddress,
 })
 

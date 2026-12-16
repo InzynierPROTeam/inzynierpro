@@ -31,7 +31,6 @@ import {
   workStatusDone,
   workStatusInProgress,
   workStatusMerged,
-  workStatusOpen,
   workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
@@ -45,7 +44,14 @@ import { SubmissionStatusService } from '~api/modules/submissions/application/su
 import type { SubmissionField } from '~api/modules/submissions/domain/redaction.model.js'
 
 import { InvalidWorkChange } from '../domain/errors.js'
-import { replyClosing, replyIfAttachedClosing, workKinds } from '../domain/work-item.rules.js'
+import {
+  allowsManualTransition,
+  allowsWorkTransfer,
+  isActiveWork,
+  replyClosing,
+  replyIfAttachedClosing,
+  workKinds,
+} from '../domain/work-item.rules.js'
 import { WorkError } from './errors.js'
 import { PurgeQueue } from './redaction.queue.js'
 import { WorkRepository, type LockedItem, type Task, type Evaluation } from './work.repository.js'
@@ -108,7 +114,7 @@ export const assignWork = Effect.fn('WorkItems.assignWork')(
         }
 
         yield* workRepository.assign(id, assigneeId)
-        yield* workRepository.record(actor, id, { kind: 'assignment', assigneeId })
+        yield* workRepository.record(Option.some(actor), id, { kind: 'assignment', assigneeId })
       }),
     ),
 )
@@ -118,7 +124,7 @@ export const prioritizeWork = Effect.fn('WorkItems.prioritizeWork')(
     edit(actor, id, prioritizeWorkOperation, workRepository =>
       Effect.gen(function* () {
         yield* workRepository.prioritize(id, priority)
-        yield* workRepository.record(actor, id, { kind: 'priority', value: priority })
+        yield* workRepository.record(Option.some(actor), id, { kind: 'priority', value: priority })
       }),
     ),
 )
@@ -126,7 +132,7 @@ export const prioritizeWork = Effect.fn('WorkItems.prioritizeWork')(
 export const noteWork = Effect.fn('WorkItems.noteWork')(
   (actor: UserId, id: WorkItemId, { note }: { note: string }) =>
     edit(actor, id, noteWorkOperation, workRepository =>
-      workRepository.record(actor, id, { kind: 'note', value: note }),
+      workRepository.record(Option.some(actor), id, { kind: 'note', value: note }),
     ),
 )
 
@@ -152,7 +158,10 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
         const closed = item.status === workStatusDone || item.status === workStatusDismissed
         const closing = status === workStatusDone || status === workStatusDismissed
 
+        const closingEffect = workKinds[item.kind].closing
+
         if (
+          !allowsManualTransition(item.kind, item.status, status) ||
           status === item.status ||
           (closed && status !== workStatusInProgress) ||
           (closed &&
@@ -167,8 +176,6 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
         ) {
           return yield* new InvalidWorkChange()
         }
-
-        const closingEffect = workKinds[item.kind].closing
 
         if (
           !closing ||
@@ -186,7 +193,7 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
         }
 
         yield* workRepository.transition(id, status)
-        yield* workRepository.record(actor, id, { kind: 'status', value: status })
+        yield* workRepository.record(Option.some(actor), id, { kind: 'status', value: status })
       }),
     ),
 )
@@ -211,7 +218,7 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
           }
         }
 
-        yield* workRepository.record(actor, id, { kind: 'status', value: 'open' })
+        yield* workRepository.record(Option.some(actor), id, { kind: 'status', value: 'open' })
         yield* staffActivityService.record({
           actorId: actor,
           operation: createTaskOperation,
@@ -224,9 +231,6 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
   ),
 )
 
-const active = (item: LockedItem) =>
-  item.status === workStatusOpen || item.status === workStatusInProgress
-
 const transfer = Effect.fn('WorkItems.transfer')(function* (
   actor: UserId,
   from: LockedItem,
@@ -237,14 +241,15 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
 
   const redactionService = yield* RedactionService
 
-  if (from.id === targetId || !active(from)) {
+  if (from.id === targetId || !isActiveWork(from.status)) {
     return yield* new InvalidWorkChange()
   }
 
   const to = yield* lock(targetId)
 
   if (
-    !active(to) ||
+    !isActiveWork(to.status) ||
+    !allowsWorkTransfer(from.kind, to.kind) ||
     (Option.isNone(sourceId) &&
       from.targetTypes.some(target => !workKinds[to.kind].targets.some(type => type === target)))
   ) {
@@ -277,13 +282,13 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
       to.status === workStatusInProgress ? inReviewSubmission : receivedSubmission,
       Option.none(),
     )
-    yield* workRepository.record(actor, from.id, {
+    yield* workRepository.record(Option.some(actor), from.id, {
       kind: 'moved',
       sourceId: source.id,
       relatedId: targetId,
       value: 'out',
     })
-    yield* workRepository.record(actor, targetId, {
+    yield* workRepository.record(Option.some(actor), targetId, {
       kind: 'moved',
       sourceId: source.id,
       relatedId: from.id,
@@ -294,12 +299,12 @@ const transfer = Effect.fn('WorkItems.transfer')(function* (
   if (Option.isNone(sourceId)) {
     yield* redactionService.transferAll(from.id, targetId)
     yield* workRepository.merge(from.id, targetId, workStatusMerged)
-    yield* workRepository.record(actor, from.id, {
+    yield* workRepository.record(Option.some(actor), from.id, {
       kind: 'merged',
       relatedId: targetId,
       value: 'out',
     })
-    yield* workRepository.record(actor, targetId, {
+    yield* workRepository.record(Option.some(actor), targetId, {
       kind: 'merged',
       relatedId: from.id,
       value: 'in',
@@ -333,7 +338,7 @@ export const detachSource = Effect.fn('WorkItems.detachSource')(
 
         const source = item.sources.find(s => s.id === sourceId)
 
-        if (!source || !active(item)) {
+        if (!source || !isActiveWork(item.status)) {
           return yield* new InvalidWorkChange()
         }
 
@@ -343,7 +348,7 @@ export const detachSource = Effect.fn('WorkItems.detachSource')(
           Option.some(reply),
         )
         yield* workRepository.detach(id, source)
-        yield* workRepository.record(actor, id, { kind: 'detached', sourceId })
+        yield* workRepository.record(Option.some(actor), id, { kind: 'detached', sourceId })
       }),
     ),
 )
@@ -362,7 +367,7 @@ export const assessRecall = Effect.fn('WorkItems.assessRecall')(
           return yield* new InvalidWorkChange()
         }
 
-        yield* workRepository.record(actor, id, {
+        yield* workRepository.record(Option.some(actor), id, {
           kind: 'assessment',
           sourceId,
           position,
@@ -406,7 +411,7 @@ export const redactField = Effect.fn('WorkItems.redactField')(
         yield* PurgeQueue.use(q =>
           q.offer({ id: redactionId }, { id: 'work-redaction-' + redactionId, delay: retention }),
         ).pipe(Effect.mapError(cause => new WorkError({ cause })))
-        yield* workRepository.record(actor, id, {
+        yield* workRepository.record(Option.some(actor), id, {
           kind: 'redaction',
           sourceId: input.sourceId,
           position: input.position,
@@ -431,7 +436,7 @@ export const restoreField = Effect.fn('WorkItems.restoreField')(
         }
 
         const { sourceId, field, position } = result.value
-        yield* workRepository.record(actor, id, {
+        yield* workRepository.record(Option.some(actor), id, {
           kind: 'restored',
           sourceId,
           position,

@@ -296,8 +296,9 @@ describe('mail delivery', () => {
       const { error } = await failing.visitor().sendCode(uniqueEmail('undelivered'))
 
       expect(error).toMatchObject({ status: 503, code: 'SIGN_IN_CODE_NOT_SENT' })
-      expect(failing.logs.join('\n')).toContain('Sign-in code not sent')
-      expect(failing.logs.join('\n')).not.toMatch(/\b\d{6}\b/)
+      const logs = failing.logs.map(log => log.replace(/,"fiberId":"#\d+"\}$/u, '}')).join('\n')
+      expect(logs).toContain('Sign-in code not sent')
+      expect(logs).not.toMatch(/\b\d{6}\b/)
     } finally {
       await failing.close()
     }

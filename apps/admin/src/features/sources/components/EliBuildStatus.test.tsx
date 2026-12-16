@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { sourcesManagePermission } from '@inzpro/domain/common/permission'
+import {
+  sourcesManagePermission,
+  workItemsHandlePermission,
+} from '@inzpro/domain/common/permission'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { adminSourcesKeys } from '@inzpro/queries/modules/admin-sources/keys'
@@ -43,6 +46,24 @@ test('polling a queued build opens its completed report and edition', async () =
       link => link.textContent === m['sources.eliOpenDraft'](),
     ),
   ).toBe(true)
+})
+
+test('links the finished build to the work queue for a reviewer', async () => {
+  page.preload(key, {
+    id: buildId,
+    identifier,
+    status: 'succeeded',
+    editionId,
+    report: { unitCount: 1, pdfArticleCount: null, warnings: [], comparison: null },
+  })
+
+  await page.render(EliBuildStatus, sourcesManagePermission, workItemsHandlePermission)
+
+  const review = [...document.querySelectorAll('a')].find(
+    link => link.textContent === m['work.edition_review'](),
+  )
+
+  expect(review?.search).toContain(`sourceId=${buildId}`)
 })
 
 test('a failed build offers a link back to the import form', async () => {

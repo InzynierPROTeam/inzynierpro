@@ -121,7 +121,12 @@ export const validateEliSections = (
       !parents.has(address) &&
       status !== repealedSection
     ) {
-      warnings.push({ handled: false, kind: emptyUnit, address: Option.some(address) })
+      warnings.push({
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: emptyUnit,
+        address: Option.some(address),
+      })
     }
 
     if (!isCitableDocumentSection(address)) {
@@ -139,20 +144,30 @@ export const validateEliSections = (
       kind === article || kind === paragraph ? kind : `${Option.getOrNull(parentAddress)}:${kind}`
 
     if (isGap(kind, previous.get(key), current)) {
-      warnings.push({ handled: false, kind: numberingGap, address: Option.some(address) })
+      warnings.push({
+        resolutionAddress: Option.none(),
+        handled: false,
+        kind: numberingGap,
+        address: Option.some(address),
+      })
     }
 
     previous.set(key, current)
   }
 
   if (Option.exists(pdfArticleCount, count => count !== articleCount)) {
-    warnings.push({ handled: false, kind: articleCountMismatch, address: Option.none() })
+    warnings.push({
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: articleCountMismatch,
+      address: Option.none(),
+    })
   }
 
   return { duplicate, warnings }
 }
 
-const commonSiblingPositions = (
+export const commonSiblingPositions = (
   sections: ReadonlyArray<DocumentSection>,
   common: ReadonlySet<DocumentSectionAddress>,
 ) =>

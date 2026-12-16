@@ -39,6 +39,7 @@ const draft = {
   textKind: 'original',
   availability: 'metadata_only',
   downloadable: false,
+  reviewBuildId: null,
   pdf: null,
   pdfAssetId: null,
 }

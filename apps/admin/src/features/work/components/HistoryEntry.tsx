@@ -14,6 +14,8 @@ import {
   workEventMerged,
   workEventMoved,
   workEventNote,
+  workEventAttached,
+  workSourceEliBuild,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Link } from '@tanstack/react-router'
@@ -26,12 +28,17 @@ import { ItemLink } from './ItemLink'
 type HistoryEntryProps = { event: WorkHistoryEntry }
 
 export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
+  const actor =
+    event.kind === workEventAttached && event.value === workSourceEliBuild
+      ? m['work.system']()
+      : (event.actor ?? m['work.deleted']())
+
   const link = event.relatedId && (event.kind === workEventMerged || event.kind === workEventMoved)
 
   return (
     <li className="flex min-w-0 flex-col gap-1 py-4 text-sm [overflow-wrap:anywhere]">
       <p className="text-muted-foreground">
-        {joinWithDivider([formatTime(event.createdAt), event.actor ?? m['work.deleted']()], ' · ')}
+        {joinWithDivider([formatTime(event.createdAt), actor], ' · ')}
       </p>
       <div>
         <strong>{label(event.kind)}</strong>{' '}

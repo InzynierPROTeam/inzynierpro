@@ -81,7 +81,10 @@ const dependentServices = Layer.mergeAll(
   WrittenStudy.workflows,
 )
 
-export const workflows = MockExams.attemptEnding.pipe(Layer.provideMerge(dependentServices))
+export const workflows = Layer.mergeAll(
+  MockExams.attemptEnding,
+  LearningContent.editionWriting,
+).pipe(Layer.provideMerge(dependentServices))
 
 export const applicationServices = workflows.pipe(Layer.provideMerge(services))
 

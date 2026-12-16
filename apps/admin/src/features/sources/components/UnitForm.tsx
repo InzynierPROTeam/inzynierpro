@@ -12,6 +12,7 @@ import {
   inForceSection,
   repealedSection,
 } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { amendmentUnresolved } from '@inzpro/domain/modules/learning-content/eli-build'
 import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
@@ -26,7 +27,7 @@ import { blankRichContent } from '~admin/features/content/utils/draft'
 import { m } from '~admin/paraglide/messages.js'
 
 import { saveUnit } from '../actions'
-import { useInvalidateSources } from '../hooks/useInvalidateSources'
+import { useInvalidateSources, useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
 import { editionRouteApi, treeToast, warningKey, removalKey } from '../utils'
 import { RemoveUnit } from './RemoveUnit'
 import { WarningLabel } from './WarningLabel'
@@ -53,6 +54,7 @@ export const UnitForm = ({
   const initialContent: RichContent = Option.getOrElse(content, blankRichContent)
   const params = editionRouteApi.useParams()
   const invalidate = useInvalidateSources()
+  const invalidateWork = useInvalidateSourceReviews()
 
   const matchesAddress = (target: DocumentSectionAddress | null, address: string) =>
     target === null || target === (unit?.address ?? address)
@@ -109,7 +111,7 @@ export const UnitForm = ({
           warning: warning ? { buildId: warning.buildId, index: warning.index } : null,
         },
       })
-        .then(invalidate)
+        .then(() => Promise.all([invalidate(), invalidateWork()]))
         .then(close)
 
       void toast.promise(saving, treeToast())
@@ -235,7 +237,10 @@ export const UnitForm = ({
                       checked={field.state.value === key}
                       onCheckedChange={checked => field.handleChange(checked ? key : '')}
                     />
-                    <WarningLabel warning={item} />
+                    <span>
+                      {item.kind !== amendmentUnresolved && m['sources.confirmValidationWarning']()}
+                      <WarningLabel warning={item} />
+                    </span>
                   </Label>
                 )
               })}

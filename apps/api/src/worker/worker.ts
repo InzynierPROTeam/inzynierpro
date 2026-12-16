@@ -14,13 +14,14 @@ import {
   processContentUploadPurges,
   scheduleContentUploadPurges,
 } from '~api/modules/learning-content/application/content-upload-purge.job.js'
-import { processEliBuilds } from '~api/modules/learning-content/application/eli-build.job.js'
 import * as LearningContent from '~api/modules/learning-content/layers.js'
 import {
   processMaterialUpdateRuns,
   scheduleMaterialUpdateRuns,
 } from '~api/modules/material-updates/application/material-update-run.job.js'
 import { processAttemptDeadlines } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
+import { processEliBuilds } from '~api/modules/source-editorial/application/eli-build.job.js'
+import { recoverEditionReviews } from '~api/modules/work-items/application/recover-edition-reviews.command.js'
 import { processRedactions } from '~api/modules/work-items/application/redaction.job.js'
 
 // EXTERNAL: Building Effect's SQL job store also runs its migrations.
@@ -42,6 +43,11 @@ const recordBacklog = recordJobBacklog().pipe(
 // EXTERNAL: Effect cleanup retains completed jobs for 30 days by default; their IDs remain deduplicated during that period. Failed jobs remain stored.
 const cleanup = PersistedQueue.layerCleanup()
 
+const recoverReviews = recoverEditionReviews().pipe(
+  Effect.tapError(error => Effect.logWarning('Could not recover edition reviews', error)),
+  Effect.retry(Schedule.spaced(Duration.minutes(1))),
+)
+
 const queueReadiness = Layer.effectDiscard(
   BackgroundJobsReader.use(backgroundJobsReader => backgroundJobsReader.backlog),
 )
@@ -56,6 +62,7 @@ export const layer = Layer.effectDiscard(
     yield* Effect.forkScoped(processRedactions)
     yield* Effect.forkScoped(scheduleContentUploadPurges)
     yield* Effect.forkScoped(processContentUploadPurges)
+    yield* Effect.forkScoped(recoverReviews)
     yield* Effect.forkScoped(processEliBuilds)
 
     yield* Effect.logInfo('Worker started')
@@ -63,6 +70,7 @@ export const layer = Layer.effectDiscard(
   }),
 ).pipe(
   Layer.provideMerge(cleanup),
+  Layer.provide(LearningContent.eliBuild),
   Layer.provide([
     LearningContent.storage,
     LearningContent.eliBaseText.pipe(

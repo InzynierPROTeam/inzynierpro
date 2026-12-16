@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { questionContentRevisionKindValues } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { AppReportCategory } from '@inzpro/domain/modules/submissions/app-report'
@@ -17,7 +18,10 @@ import {
   WorkItemId,
   WorkKind,
   WorkPriority,
-  WorkSource,
+  workSourceValues,
+  workSourceEliBuild,
+  workTargetDocumentEdition,
+  workKindEditionReview,
   WorkSourceCount,
   WorkStatus,
   workAssigneeUnassigned,
@@ -87,8 +91,6 @@ const redaction = Table.select(
   workRedactions.pick('id', 'sourceId', 'field', 'position', 'expiresAt'),
 )
 
-const target = Table.select(workTargets.pick('type', 'targetId'))
-
 const WorkItemRow = Schema.Struct({
   id: WorkItemId,
   title: Schema.OptionFromNullOr(Schema.String),
@@ -131,7 +133,7 @@ const RecallRow = Schema.Struct({
 
 const SourceRow = Schema.Struct({
   id: Uuid,
-  type: WorkSource,
+  type: workSources.submissionType,
   path: Schema.OptionFromNullOr(Schema.String),
   category: Schema.OptionFromNullOr(Schema.Union([QuestionReportKind, AppReportCategory])),
   comment: Schema.OptionFromNullOr(Schema.String),
@@ -197,6 +199,7 @@ export const makeWorkQueueStatements = (sql: SqlClient.SqlClient) => {
         SELECT count(*)::int
         FROM ${sources}
         WHERE ${sources.itemId} = ${items.id}
+          AND ${sources.type} IN ${sql.in(workSourceValues)}
       ) AS submission_count
     FROM ${items}
     LEFT JOIN ${assignees} ON ${assignees.id} = ${items.assigneeId}
@@ -225,6 +228,7 @@ export const makeWorkQueueStatements = (sql: SqlClient.SqlClient) => {
     SELECT ${workTargets.type}, ${workTargets.targetId}
     FROM ${workTargets}
     WHERE ${workTargets.itemId} = ${itemId}
+      AND ${workTargets.type} IN ${sql.in(questionContentRevisionKindValues)}
     UNION
     SELECT ${editorial.type}, ${editorial.questionId}
     FROM ${sources}
@@ -351,7 +355,7 @@ export const makeWorkQueueStatements = (sql: SqlClient.SqlClient) => {
     }),
     paginateTargets: offsetQuery(sql, {
       Request: TargetFilter,
-      Result: target.Result,
+      Result: workTargets.questionRow,
       sort: {
         columns: { type: sql`type` },
         defaultColumn: 'type',
@@ -375,6 +379,24 @@ export const makeWorkQueueStatements = (sql: SqlClient.SqlClient) => {
         SELECT ${redaction.columns}
         FROM ${workRedactions}
         WHERE ${unexpired(filter)}
+      `,
+    }),
+    findEditionReview: SqlSchema.findOneOption({
+      Request: WorkItemId,
+      Result: Schema.Struct({
+        editionId: workTargets.editionIdSchema,
+        buildId: workSources.buildIdSchema,
+      }),
+      execute: id => sql`
+        SELECT ${workTargets.targetId} AS edition_id, ${sources.sourceId} AS build_id
+        FROM ${items}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${items.id}
+          AND ${workTargets.type} = ${workTargetDocumentEdition}
+        JOIN ${sources} ON ${sources.itemId} = ${items.id}
+          AND ${sources.type} = ${workSourceEliBuild}
+        WHERE ${items.id} = ${id}
+          AND ${items.kind} = ${workKindEditionReview}
+        LIMIT 1
       `,
     }),
     paginateSources: offsetQuery(sql, {
@@ -414,6 +436,7 @@ export const makeWorkQueueStatements = (sql: SqlClient.SqlClient) => {
         LEFT JOIN ${sessions} ON ${sessions.id} = ${recalledSets.examSessionId}
         LEFT JOIN ${chambers} ON ${chambers.id} = ${recalledSets.districtChamberId}
         WHERE ${sources.itemId} = ${itemId}
+          AND ${sources.type} IN ${sql.in(workSourceValues)}
       `,
     }),
     findOriginal: SqlSchema.findOneOption({

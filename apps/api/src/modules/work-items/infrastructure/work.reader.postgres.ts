@@ -15,6 +15,9 @@ export const layer = Layer.effect(
     const statements = makeWorkQueueStatements(sql)
 
     return WorkReader.of({
+      editionReview: Effect.fn('WorkReader.editionReview')(id =>
+        statements.findEditionReview(id).pipe(toWorkError),
+      ),
       original: Effect.fn('WorkReader.original')((itemId, id, now) =>
         statements
           .findOriginal({ id, itemId, now })

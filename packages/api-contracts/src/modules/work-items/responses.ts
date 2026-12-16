@@ -1,6 +1,10 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { EliBuildId, EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -25,7 +29,12 @@ import {
 import { Schema } from 'effect'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
-import { ResolvedRichContent } from '../learning-content/responses.js'
+import {
+  DocumentSection,
+  EditionTree,
+  EliAmendmentChange,
+  ResolvedRichContent,
+} from '../learning-content/responses.js'
 
 export const WorkItem = Schema.Struct({
   id: WorkItemId,
@@ -46,6 +55,34 @@ export const WorkItem = Schema.Struct({
 })
 
 export type WorkItem = typeof WorkItem.Type
+
+export const EditionReview = Schema.Struct({
+  editionId: DocumentEditionId,
+  buildId: EliBuildId,
+  label: Schema.String,
+  unitCount: EliUnitCount,
+  amendingActs: Schema.Array(EliIdentifier),
+  addedCount: Schema.NullOr(EliUnitCount),
+  removedCount: Schema.NullOr(EliUnitCount),
+  changedCount: Schema.NullOr(EliUnitCount),
+  warnings: EditionTree.fields.warnings,
+})
+
+export type EditionReview = typeof EditionReview.Type
+
+export const EditionReviewChanges = OffsetPaginatedResponse(
+  Schema.Struct({
+    before: DocumentSection,
+    after: DocumentSection,
+    beforePosition: SectionPosition,
+    afterPosition: SectionPosition,
+    buildIdentifier: EliIdentifier,
+    instructions: Schema.Array(EliAmendmentChange),
+    manualInstructions: Schema.Array(Schema.String),
+  }),
+)
+
+export type EditionReviewChanges = typeof EditionReviewChanges.Type
 
 export const WorkPage = OffsetPaginatedResponse(WorkItem)
 

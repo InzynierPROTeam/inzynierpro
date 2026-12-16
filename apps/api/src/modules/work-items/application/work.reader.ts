@@ -1,5 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -41,6 +43,13 @@ export type WorkPathFilter = OffsetPageRequest<never> & {
 export class WorkReader extends Context.Service<
   WorkReader,
   {
+    editionReview: (id: WorkItemId) => Effect.Effect<
+      Option.Option<{
+        editionId: DocumentEditionId
+        buildId: EliBuildId
+      }>,
+      WorkError
+    >
     original: (
       item: WorkItemId,
       id: Uuid,

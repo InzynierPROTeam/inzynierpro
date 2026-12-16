@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
+import { EliBuildQueue } from '~api/modules/learning-content/application/eli-build.queue.js'
 
 import { buildEliEdition } from './build-eli-edition.command.js'
-import { EliBuildQueue } from './eli-build.queue.js'
 
 export const processEliBuilds = Effect.gen(function* () {
   const eliBuildQueue = yield* EliBuildQueue

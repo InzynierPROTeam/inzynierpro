@@ -229,19 +229,21 @@ describe('material update notices', () => {
 
   test("a learner gets only their own path's notices and cannot read another path's changes", async () => {
     const own = await pathWithMaterial()
-    const other = await pathWithMaterial('60000000-0000-7000-8000-000000000007')
+    const other = await createStudyFixture('60000000-0000-7000-8000-000000000007')
+    const otherQuestion = await addFixtureQuestion(other.pathId, other.documentId)
+    await collectFixtureMaterialUpdate(other.pathId)
     const learner = await onboard(own.fixture, 'both')
-    const otherLearner = await onboard(other.fixture, 'both')
+    const otherLearner = await onboard(other, 'both')
 
     await publishFixtureRevision(own.updated.id)
-    await publishFixtureRevision(other.updated.id)
+    await publishFixtureRevision(otherQuestion.id)
     await collectFixtureMaterialUpdate(own.fixture.pathId)
-    await collectFixtureMaterialUpdate(other.fixture.pathId)
+    await collectFixtureMaterialUpdate(other.pathId)
 
-    const [otherNotice] = await materialUpdateNotices(otherLearner, other.fixture)
+    const [otherNotice] = await materialUpdateNotices(otherLearner, other)
     const otherUpdateId = otherNotice!.materialUpdate.id
 
-    expect(await materialUpdateNotices(learner, other.fixture)).toEqual([])
+    expect(await materialUpdateNotices(learner, other)).toEqual([])
     expect(await materialUpdateNotices(learner, own.fixture)).toHaveLength(1)
 
     const onOwnPath = await learner.jar.fetch(
@@ -255,7 +257,7 @@ describe('material update notices', () => {
 
     const onOtherPath = await learner.jar.fetch(
       new URL(
-        `/api/v1/paths/${other.fixture.pathId}/material-updates/${otherUpdateId}/written-questions`,
+        `/api/v1/paths/${other.pathId}/material-updates/${otherUpdateId}/written-questions`,
         api.baseUrl,
       ),
     )

@@ -1,5 +1,6 @@
 import { Layer } from 'effect'
 
+import { EditionReviewService } from './application/edition-review.service.js'
 import { WorkItemIntakeService } from './application/intake.service.js'
 import { PurgeQueue } from './application/redaction.queue.js'
 import { WorkDraftService } from './application/work-draft.service.js'
@@ -15,5 +16,10 @@ export const adapters = Layer.mergeAll(
   WorkDraftRepositoryPostgres.layer,
 )
 
-export const services = Layer.mergeAll(WorkItemIntakeService.layer, WorkDraftService.layer)
+export const services = Layer.mergeAll(
+  WorkItemIntakeService.layer,
+  WorkDraftService.layer,
+  EditionReviewService.layer,
+)
+
 export const queues = PurgeQueue.layer

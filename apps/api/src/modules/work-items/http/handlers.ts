@@ -6,7 +6,13 @@ import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { limitByUser, accountReadLimit, accountWriteLimit } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
 import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
+import {
+  failLearningContentRead,
+  failSourceWrite,
+  sourceConflict,
+  eliBuildNotFound,
+  referenceDocumentNotFound,
+} from '~api/modules/learning-content/http/errors.js'
 import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
 import {
   failStaffRead,
@@ -15,6 +21,10 @@ import {
 } from '~api/modules/staff/http/errors.js'
 import { failSubmissionsWrite } from '~api/modules/submissions/http/errors.js'
 
+import {
+  getWorkEditionReview,
+  listWorkEditionReviewChanges,
+} from '../application/edition-review.query.js'
 import {
   listWork,
   getWorkCounts,
@@ -28,6 +38,7 @@ import {
   searchCatalogue,
   getOriginal,
 } from '../application/list-work.query.js'
+import { publishEditionReview } from '../application/publish-edition-review.command.js'
 import {
   assignWork,
   prioritizeWork,
@@ -44,6 +55,9 @@ import {
 import { workConflict, failWork } from './errors.js'
 import {
   toTransition,
+  editionReviewContents,
+  toEditionReviewChangeDto,
+  toEditionReviewDto,
   toEvaluation,
   previewContents,
   toWorkTargetDto,
@@ -158,6 +172,57 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           LearningContentReadError: failLearningContentRead,
+        }),
+      ),
+    )
+    .handle('GetEditionReview', ({ params }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => getWorkEditionReview(user.id, params.id)),
+        Effect.map(toEditionReviewDto),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          InvalidWorkChange: () => workConflict,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          UnknownEliBuild: () => eliBuildNotFound,
+          LearningContentReadError: failLearningContentRead,
+          WorkError: failWork,
+        }),
+      ),
+    )
+    .handle('ListEditionReviewChanges', ({ params, query }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => listWorkEditionReviewChanges(user.id, params.id, query)),
+        Effect.flatMap(
+          withOffsetPageContentAssetAddresses(editionReviewContents, toEditionReviewChangeDto),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          InvalidWorkChange: () => workConflict,
+          UnknownEliBuild: () => eliBuildNotFound,
+          LearningContentReadError: failLearningContentRead,
+          WorkError: failWork,
+        }),
+      ),
+    )
+    .handle('PublishReviewedEdition', ({ params }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => publishEditionReview(user.id, params.id)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          InvalidWorkChange: () => workConflict,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          SourceConflict: () => sourceConflict,
+          LearningContentReadError: failLearningContentRead,
+          LearningContentWriteError: failSourceWrite,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          WorkError: failWork,
         }),
       ),
     )
