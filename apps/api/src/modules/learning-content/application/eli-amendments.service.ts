@@ -36,6 +36,7 @@ type AmendedEliText = {
 const publicationConcurrency = 4
 
 const warning = (instruction: string): typeof EliBuildWarning.Type => ({
+  handled: false,
   kind: amendmentUnresolved,
   address: Option.none(),
   instruction,

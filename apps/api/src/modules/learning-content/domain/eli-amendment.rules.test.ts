@@ -33,3 +33,17 @@ test('replaces only the unique named words and preserves historic section addres
     applyEliInstruction([section], { operation: 'words', address, before: 'a', after: 'b' }),
   ).toBeUndefined()
 })
+
+test('an amendment cannot insert a part into a chapter', () => {
+  const chapter = { ...section, address: DocumentSectionAddress.make('rozdz:1') }
+
+  const part = {
+    ...section,
+    address: DocumentSectionAddress.make('cz:1'),
+    parentAddress: Option.some(chapter.address),
+  }
+
+  expect(
+    applyEliInstruction([chapter], { operation: 'add', address: part.address, units: [part] }),
+  ).toBeUndefined()
+})

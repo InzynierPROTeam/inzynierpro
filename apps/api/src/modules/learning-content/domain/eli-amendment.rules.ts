@@ -1,8 +1,7 @@
 import {
   DocumentSectionAddress,
-  allowsDocumentSectionChild,
+  allowsDocumentUnit,
   documentSectionSegment,
-  isDocumentDivision,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { repealedSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import {
@@ -132,14 +131,7 @@ export const applyEliInstruction = (
     const parent = Option.getOrUndefined(parentAddress)
     const kind = documentSectionSegment(address).kind
 
-    if (
-      parent !== undefined &&
-      (!byAddress.has(parent) ||
-        !(
-          allowsDocumentSectionChild(parent, kind) ||
-          (isDocumentDivision(parent) && !address.includes('/'))
-        ))
-    ) {
+    if (parent !== undefined && (!byAddress.has(parent) || !allowsDocumentUnit(parent, address))) {
       return undefined
     }
 

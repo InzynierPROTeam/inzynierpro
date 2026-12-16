@@ -2,7 +2,8 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import { compareEliSections, validateEliSections } from './eli-build.rules.js'
+import { EliBuildWarning } from './eli-build.model.js'
+import { warningIdentity, compareEliSections, validateEliSections } from './eli-build.rules.js'
 import { DocumentSection } from './reference-document.model.js'
 
 const section = (address: string, marker: string | null = null) =>
@@ -24,13 +25,14 @@ test('checks gaps after letter suffixes, emptiness and a count from the PDF', ()
 
   expect(result).toMatchObject({
     warnings: expect.arrayContaining([
-      { kind: 'numbering_gap', address: Option.some('art:1c') },
-      { kind: 'numbering_gap', address: Option.some('art:4') },
-      { kind: 'empty_unit', address: Option.some('art:1') },
-      { kind: 'article_count_mismatch', address: Option.none() },
+      { handled: false, kind: 'numbering_gap', address: Option.some('art:1c') },
+      { handled: false, kind: 'numbering_gap', address: Option.some('art:4') },
+      { handled: false, kind: 'empty_unit', address: Option.some('art:1') },
+      { handled: false, kind: 'article_count_mismatch', address: Option.none() },
     ]),
   })
   expect(result.warnings).not.toContainEqual({
+    handled: false,
     kind: 'numbering_gap',
     address: Option.some('art:2'),
   })
@@ -62,7 +64,7 @@ test('checks Roman-numbered divisions in source order', () => {
   const { warnings } = validateEliSections(sections, Option.none())
 
   expect(warnings.filter(warning => warning.kind === 'numbering_gap')).toEqual([
-    { kind: 'numbering_gap', address: Option.some('cz:iv') },
+    { handled: false, kind: 'numbering_gap', address: Option.some('cz:iv') },
   ])
 })
 
@@ -77,4 +79,15 @@ test('an inserted sibling does not change the remaining units', () => {
     changed: [],
     removed: [],
   })
+})
+
+test('warning identity tracks the unit and instruction independently of resolution', () => {
+  const warning = Schema.decodeSync(EliBuildWarning)({ kind: 'empty_unit', address: 'art:1' })
+  expect(warning.handled).toBe(false)
+  const key = warningIdentity(warning)
+  expect(warningIdentity({ ...warning, handled: true })).toBe(key)
+  expect(warningIdentity({ ...warning, address: Option.some(section('art:2').address) })).not.toBe(
+    key,
+  )
+  expect(warningIdentity({ ...warning, instruction: 'Zmiana' })).not.toBe(key)
 })

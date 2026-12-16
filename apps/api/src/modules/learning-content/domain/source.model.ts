@@ -8,6 +8,7 @@ import type {
 import type { DateTime } from 'effect'
 import type { Option } from 'effect'
 
+import type { SectionRelocation } from './learning-content.model.js'
 import type { DocumentEdition } from './learning-content.model.js'
 
 export type DocumentDetails = {
@@ -44,3 +45,5 @@ export type SourceEdition = EditionDetails & {
 }
 
 export type EditionSharing = Pick<EditionDetails, 'availability' | 'downloadable'>
+
+export type EditionRelocation = Omit<SectionRelocation, 'editionId'>

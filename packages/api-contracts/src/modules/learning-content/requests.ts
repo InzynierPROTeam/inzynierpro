@@ -13,7 +13,12 @@ import {
   DocumentEditionId,
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
-import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import {
+  DocumentSectionAddress,
+  SectionPosition,
+} from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { EliWarningIndex } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
   discoverEliAmendments,
   EliArticleDesignation,
@@ -234,3 +239,28 @@ export const StartEliBuildPayload = Schema.Struct({
 })
 
 export const EliBuildParams = Schema.Struct({ buildId: EliBuildId })
+
+export const SaveUnitPayload = Schema.Struct({
+  parentAddress: Schema.NullOr(DocumentSectionAddress),
+  originalAddress: Schema.NullOr(DocumentSectionAddress),
+  address: DocumentSectionAddress,
+  position: SectionPosition,
+  title: Schema.NullOr(Schema.NonEmptyString),
+  marker: Schema.NullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
+  content: Schema.NullOr(RichContent),
+  warning: Schema.NullOr(
+    Schema.Struct({
+      buildId: EliBuildId,
+      index: EliWarningIndex,
+    }),
+  ),
+})
+
+export const RemoveUnitPayload = Schema.Struct({ address: DocumentSectionAddress })
+
+export const RecordRelocationPayload = Schema.Struct({
+  fromAddress: DocumentSectionAddress,
+  toAddress: DocumentSectionAddress,
+  reason: Schema.NonEmptyString.check(Schema.isTrimmed()),
+})

@@ -1,12 +1,14 @@
 import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { type EliBuildId, EliWarningIndex } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect, Option } from 'effect'
+import { Effect, Option, Stream } from 'effect'
 import type { OffsetPageRequest } from '~api/lib/offset-pagination.js'
 import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
 
 import { inDocumentOrder } from '../domain/document-section.rules.js'
+import { warningIdentity } from '../domain/eli-build.rules.js'
 import { UnknownReferenceDocument } from '../domain/errors.js'
 import { FileStorage, signedReadLifetime } from './file-storage.service.js'
 import { ReferenceDocumentReader } from './reference-document.reader.js'
@@ -61,12 +63,79 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
   return { edition, pdf: Option.some({ url, pageCount: asset.value.pageCount }) }
 })
 
+export const listRelocations = Effect.fn('LearningContent.listRelocations')(function* (
+  userId: UserId,
+  id: DocumentEditionId,
+  request: OffsetPageRequest<never>,
+) {
+  yield* requirePermission(userId, sourcesManagePermission)
+  yield* requireEdition(id)
+
+  return yield* (yield* SourceReader).relocations(id, request)
+})
+
+export const warningReports = Effect.fn('LearningContent.warningReports')(function* (
+  id: DocumentEditionId,
+) {
+  const sourceReader = yield* SourceReader
+
+  return Stream.paginate(Option.none<EliBuildId>(), after =>
+    sourceReader.warningReports(id, after).pipe(
+      Effect.map(rows => {
+        const last = rows.at(-1)
+
+        return [rows, last ? Option.some(Option.some(last.id)) : Option.none()] as const
+      }),
+    ),
+  )
+})
+
 export const getEditionSections = Effect.fn('LearningContent.getEditionSections')(function* (
   userId: UserId,
   id: DocumentEditionId,
 ) {
   yield* requirePermission(userId, sourcesManagePermission)
-  yield* requireEdition(id)
+  const edition = yield* requireEdition(id)
+  const sourceReader = yield* SourceReader
 
-  return inDocumentOrder(yield* (yield* ReferenceDocumentReader).siblingOrderedEditionSections(id))
+  const seen = new Set<string>()
+
+  const [sections, previous, warnings, relocations] = yield* Effect.all(
+    [
+      (yield* ReferenceDocumentReader).siblingOrderedEditionSections(id),
+      sourceReader.previousStructuredEdition(
+        edition.documentId,
+        edition.effectiveFrom,
+        Option.some(id),
+      ),
+      (yield* warningReports(id)).pipe(
+        Stream.map(({ id: buildId, report }) =>
+          Option.toArray(report).flatMap(row =>
+            row.warnings.flatMap((warning, index) => {
+              const key = warningIdentity(warning)
+
+              if (warning.handled || seen.has(key)) {
+                return []
+              }
+
+              seen.add(key)
+
+              return [{ ...warning, buildId, index: EliWarningIndex.make(index) }]
+            }),
+          ),
+        ),
+        Stream.runCollect,
+        Effect.map(rows => rows.flat()),
+      ),
+      sourceReader.comparisonRelocations(id),
+    ],
+    { concurrency: 'unbounded' },
+  )
+
+  return {
+    sections: inDocumentOrder(sections),
+    previousEditionId: Option.map(previous, row => row.id),
+    relocations,
+    warnings,
+  }
 })

@@ -8,6 +8,9 @@ import {
   ReferenceDocumentNotFound,
 } from '~api-contracts/modules/learning-content/errors.js'
 import {
+  SaveUnitPayload,
+  RemoveUnitPayload,
+  RecordRelocationPayload,
   EditionPayload,
   EditionParams,
   EliBuildParams,
@@ -235,6 +238,17 @@ export const EditDocumentEndpoint = HttpApiEndpoint.put('EditDocument', '/docume
   error: [...staffOperationErrors, SourceConflict, ReferenceDocumentNotFound],
 })
 
+export const ListRelocationsEndpoint = HttpApiEndpoint.get(
+  'ListRelocations',
+  '/editions/:editionId/relocations',
+  {
+    params: EditionParams,
+    query: OffsetPagination,
+    success: Responses.EditionRelocations,
+    error: [...staffOperationErrors, ReferenceDocumentNotFound],
+  },
+)
+
 export const ListEditionsEndpoint = HttpApiEndpoint.get(
   'ListEditions',
   '/documents/:documentId/editions',
@@ -257,7 +271,7 @@ export const GetEditionSectionsEndpoint = HttpApiEndpoint.get(
   '/editions/:editionId/sections',
   {
     params: EditionParams,
-    success: DocumentSectionsResponse,
+    success: Responses.EditionTree,
     error: [...staffOperationErrors, ReferenceDocumentNotFound],
   },
 )
@@ -279,6 +293,35 @@ export const EditEditionEndpoint = HttpApiEndpoint.put('EditEdition', '/editions
   success: Responses.SavedEdition,
   error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
 })
+
+export const SaveUnitEndpoint = HttpApiEndpoint.put('SaveUnit', '/editions/:editionId/sections', {
+  params: EditionParams,
+  payload: SaveUnitPayload,
+  success: Responses.SavedEdition,
+  error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+})
+
+export const RemoveUnitEndpoint = HttpApiEndpoint.post(
+  'RemoveUnit',
+  '/editions/:editionId/sections/remove',
+  {
+    params: EditionParams,
+    payload: RemoveUnitPayload,
+    success: Responses.SavedEdition,
+    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+  },
+)
+
+export const RecordRelocationEndpoint = HttpApiEndpoint.post(
+  'RecordRelocation',
+  '/editions/:editionId/relocations',
+  {
+    params: EditionParams,
+    payload: RecordRelocationPayload,
+    success: Responses.SavedEdition,
+    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+  },
+)
 
 export const PublishEditionEndpoint = HttpApiEndpoint.post(
   'PublishEdition',
@@ -348,11 +391,15 @@ export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
   .add(GetDocumentEndpoint)
   .add(CreateDocumentEndpoint)
   .add(EditDocumentEndpoint)
+  .add(ListRelocationsEndpoint)
   .add(ListEditionsEndpoint)
   .add(GetEditionEndpoint)
   .add(GetEditionSectionsEndpoint)
   .add(CreateEditionEndpoint)
   .add(EditEditionEndpoint)
+  .add(SaveUnitEndpoint)
+  .add(RemoveUnitEndpoint)
+  .add(RecordRelocationEndpoint)
   .add(PublishEditionEndpoint)
   .add(SetCurrentEditionEndpoint)
   .add(ChangeEditionSharingEndpoint)

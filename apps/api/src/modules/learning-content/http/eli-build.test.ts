@@ -1,6 +1,11 @@
 import { readFile } from 'node:fs/promises'
 
+import type {
+  RemoveUnitPayload,
+  SaveUnitPayload,
+} from '@inzpro/api-contracts/modules/learning-content/requests'
 import type { StartEliBuildPayload } from '@inzpro/api-contracts/modules/learning-content/requests'
+import { EditionTree } from '@inzpro/api-contracts/modules/learning-content/responses'
 import {
   StartedEliBuild,
   EliBuild,
@@ -12,9 +17,11 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
 import { HttpClient, HttpClientResponse } from 'effect/http'
@@ -34,7 +41,6 @@ import { FileStorageError } from '../application/errors.js'
 import { FileStorage } from '../application/file-storage.service.js'
 import { LearningContentRepository } from '../application/learning-content.repository.js'
 import { SourceRepository } from '../application/source.repository.js'
-import { SectionPosition } from '../domain/learning-content.model.js'
 import * as LearningContent from '../layers.js'
 
 let api: TestApi
@@ -144,7 +150,10 @@ const request = (
   visitor: TestVisitor,
   path: string,
   method = 'GET',
-  payload?: typeof StartEliBuildPayload.Encoded,
+  payload?:
+    | typeof RemoveUnitPayload.Encoded
+    | typeof StartEliBuildPayload.Encoded
+    | typeof SaveUnitPayload.Encoded,
 ) =>
   visitor.jar.fetch(new URL('/api/v1/admin/sources/' + path, api.baseUrl), {
     method,
@@ -430,6 +439,43 @@ test('applies recognized fixture instructions in order and records the changed u
 
   const replacement = Schema.decodeUnknownSync(StartedEliBuild)(await rebuild.json())
   expect((await waitForBuild(editor, replacement.id)).editionId).not.toBe(editionId)
+  const path = 'editions/' + editionId
+  expect((await request(editor, path + '/publish', 'POST')).status).toBe(409)
+
+  const tree = Schema.decodeUnknownSync(EditionTree)(
+    await (await request(editor, path + '/sections')).json(),
+  )
+
+  const unit = tree.sections.find(row => row.address === 'art:4')!
+
+  const warning = tree.warnings.find(item => item.kind === 'amendment_unresolved')!
+
+  expect(
+    (await request(editor, path + '/sections/remove', 'POST', { address: unit.address })).status,
+  ).toBe(409)
+  expect((await request(editor, path + '/publish', 'POST')).status).toBe(409)
+
+  const unchanged = await request(editor, path + '/sections', 'PUT', {
+    ...unit,
+    originalAddress: unit.address,
+    position: 1,
+    content: unit.content ? Schema.decodeUnknownSync(RichContent)(unit.content.content) : null,
+    warning: { buildId: warning.buildId, index: warning.index },
+  })
+
+  expect(unchanged.status).toBe(409)
+
+  const saved = await request(editor, path + '/sections', 'PUT', {
+    ...unit,
+    originalAddress: unit.address,
+    position: 1,
+    content: paragraphs('Poprawiona treść'),
+    warning: { buildId: warning.buildId, index: warning.index },
+  })
+
+  expect(saved.status, await saved.clone().text()).toBe(200)
+
+  expect((await request(editor, path + '/publish', 'POST')).status).toBe(200)
 })
 
 test('discovers and applies amendments by effective date and exposes the official files in package order', async () => {

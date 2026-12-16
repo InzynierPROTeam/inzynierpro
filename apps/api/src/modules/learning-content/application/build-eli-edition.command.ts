@@ -8,6 +8,7 @@ import {
   editorialConsolidationText,
   pdfOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   type EliBuildId,
   EliUnitCount,
@@ -24,7 +25,6 @@ import { contentAssetKey } from '../domain/content-upload.rules.js'
 import { withSiblingPositions } from '../domain/document-section.rules.js'
 import { compareEliSections, validateEliSections } from '../domain/eli-build.rules.js'
 import { DuplicateEliSection, SourceConflict } from '../domain/errors.js'
-import { SectionPosition } from '../domain/learning-content.model.js'
 import { ContentUploadRepository } from './content-upload.repository.js'
 import { EliAmendmentsService } from './eli-amendments.service.js'
 import { EliBaseTextService } from './eli-base-text.service.js'

@@ -14,6 +14,21 @@ export const layer = Layer.effect(
     const lookups = makeSourceLookups(sql)
 
     return SourceReader.of({
+      hasRelocation: Effect.fn('SourceReader.hasRelocation')(function* (editionId, fromAddress) {
+        return Option.isSome(yield* statements.firstRelocation({ editionId, fromAddress }))
+      }, toLearningContentReadError),
+      relocations: Effect.fn('SourceReader.relocations')(function* (id, request) {
+        return yield* statements.paginateRelocations(id, request)
+      }, toLearningContentReadError),
+      comparisonRelocations: Effect.fn('SourceReader.comparisonRelocations')(function* (id) {
+        return yield* statements.comparisonRelocations(id)
+      }, toLearningContentReadError),
+      warningReport: Effect.fn('SourceReader.warningReport')(function* (id, buildId) {
+        return Option.flatMap(yield* statements.warningReport({ id, buildId }), row => row.report)
+      }, toLearningContentReadError),
+      warningReports: Effect.fn('SourceReader.warningReports')(function* (id, after) {
+        return yield* statements.warningReports({ id, after })
+      }, toLearningContentReadError),
       byEliIdentifier: Effect.fn('SourceReader.byEliIdentifier')(function* (identifier) {
         return yield* statements.byEliIdentifier(identifier)
       }, toLearningContentReadError),

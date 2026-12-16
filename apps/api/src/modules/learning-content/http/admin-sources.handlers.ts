@@ -22,6 +22,9 @@ import { listDocuments, getDocument } from '../application/source-document.query
 import {
   createEdition,
   editEdition,
+  saveUnit,
+  removeUnit,
+  recordRelocation,
   publishEdition,
   setCurrentEdition,
   changeEditionSharing,
@@ -30,9 +33,9 @@ import {
   getEdition,
   getEditionSections,
   listEditions,
+  listRelocations,
 } from '../application/source-edition.query.js'
 import { startEliBuild } from '../application/start-eli-build.command.js'
-import type { DocumentSection } from '../domain/reference-document.model.js'
 import {
   contentUploadNotFound,
   contentUploadRejected,
@@ -50,7 +53,8 @@ import {
 } from './errors.js'
 import { toEliBuildDto, toContentUploadDto } from './mappers.js'
 import {
-  toDocumentSectionDtos,
+  toUnitEdit,
+  toEditionTreeDto,
   toEditionDetails,
   toEditionDto,
   toEditionSummary,
@@ -122,6 +126,19 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         }),
       ),
     )
+    .handle('ListRelocations', ({ params, query }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => listRelocations(user.id, params.editionId, query)),
+
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          LearningContentReadError: failLearningContentRead,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+        }),
+      ),
+    )
     .handle('ListEditions', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
@@ -155,12 +172,12 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => getEditionSections(user.id, params.editionId)),
         Effect.flatMap(
           withContentAssetAddresses(
-            (sections: ReadonlyArray<DocumentSection>) =>
-              sections.flatMap(section => Option.toArray(section.content)),
-            toDocumentSectionDtos,
+            (tree: Effect.Success<ReturnType<typeof getEditionSections>>) =>
+              tree.sections.flatMap(section => Option.toArray(section.content)),
+            toEditionTreeDto,
           ),
         ),
-        Effect.map(sections => ({ sections })),
+
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
@@ -191,6 +208,54 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => editEdition(user.id, params.editionId, toEditionDetails(payload))),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          LearningContentReadError: failLearningContentRead,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          LearningContentWriteError: failSourceWrite,
+          SourceConflict: () => sourceConflict,
+        }),
+      ),
+    )
+    .handle('SaveUnit', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => saveUnit(user.id, params.editionId, toUnitEdit(payload))),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          LearningContentReadError: failLearningContentRead,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          LearningContentWriteError: failSourceWrite,
+          SourceConflict: () => sourceConflict,
+        }),
+      ),
+    )
+    .handle('RemoveUnit', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => removeUnit(user.id, params.editionId, payload)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          LearningContentReadError: failLearningContentRead,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          LearningContentWriteError: failSourceWrite,
+          SourceConflict: () => sourceConflict,
+        }),
+      ),
+    )
+    .handle('RecordRelocation', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => recordRelocation(user.id, params.editionId, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,

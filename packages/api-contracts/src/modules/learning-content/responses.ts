@@ -16,6 +16,7 @@ import {
 import { PackageAvailability } from '@inzpro/domain/modules/learning-content/document-package'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { EliWarningIndex } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
   EliArticleCount,
   EliUnitCount,
@@ -293,18 +294,18 @@ export const EliAmendmentChange = Schema.Struct({
   address: DocumentSectionAddress,
 })
 
+const warningFields = {
+  kind: EliBuildWarningKind,
+  instruction: Schema.optionalKey(Schema.String),
+  reason: Schema.optionalKey(EliAmendmentWarningReason),
+  address: Schema.NullOr(DocumentSectionAddress),
+}
+
 const EliBuildReport = Schema.Struct({
   unitCount: EliUnitCount,
   pdfArticleCount: Schema.NullOr(EliArticleCount),
   changes: Schema.optionalKey(Schema.Array(EliAmendmentChange)),
-  warnings: Schema.Array(
-    Schema.Struct({
-      kind: EliBuildWarningKind,
-      instruction: Schema.optionalKey(Schema.String),
-      reason: Schema.optionalKey(EliAmendmentWarningReason),
-      address: Schema.NullOr(DocumentSectionAddress),
-    }),
-  ),
+  warnings: Schema.Array(Schema.Struct(warningFields)),
   comparison: Schema.NullOr(
     Schema.Struct({
       previousEditionId: DocumentEditionId,
@@ -329,3 +330,24 @@ export const EliBuild = Schema.Union([
 ])
 
 export type EliBuild = typeof EliBuild.Type
+
+export const EditionRelocation = Schema.Struct({
+  fromAddress: DocumentSectionAddress,
+  toAddress: DocumentSectionAddress,
+  reason: Schema.String,
+})
+
+export const EditionRelocations = OffsetPaginatedResponse(EditionRelocation)
+
+export const EditionTree = Schema.Struct({
+  sections: Schema.Array(DocumentSection),
+  previousEditionId: Schema.NullOr(DocumentEditionId),
+  warnings: Schema.Array(
+    Schema.Struct({
+      buildId: EliBuildId,
+      index: EliWarningIndex,
+      ...warningFields,
+    }),
+  ),
+  relocations: Schema.Array(EditionRelocation),
+})

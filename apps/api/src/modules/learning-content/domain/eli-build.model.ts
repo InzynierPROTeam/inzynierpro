@@ -16,7 +16,7 @@ import {
   eliBuildSucceeded,
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
-import { type Option, Schema } from 'effect'
+import { Effect, type Option, Schema } from 'effect'
 
 export const EliAmendments = Schema.Union([
   Schema.Struct({
@@ -44,6 +44,7 @@ export const EliAmendmentChange = Schema.Struct({
 export type EliAmendmentChange = typeof EliAmendmentChange.Type
 
 export const EliBuildWarning = Schema.Struct({
+  handled: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
   kind: EliBuildWarningKind,
   instruction: Schema.optionalKey(Schema.String),
   reason: Schema.optionalKey(EliAmendmentWarningReason),

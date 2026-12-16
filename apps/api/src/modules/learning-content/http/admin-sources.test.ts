@@ -325,3 +325,145 @@ test.each(['original', 'official_consolidated'])(
     expect(await (await request(visitor, path)).json()).toMatchObject({ publishedAt: null })
   },
 )
+
+test('draft edits move descendants, reject invalid parents and freeze the tree on publication', async () => {
+  const visitor = await manager()
+  const { pathId } = await createStudyFixture()
+
+  const doc = await addFixtureReferenceDocument(pathId, {
+    published: false,
+    sections: [
+      { address: 'art:1', title: 'Zakres' },
+      { address: 'art:1/ust:1', parentAddress: 'art:1', title: 'Cel' },
+    ],
+  })
+
+  const path = 'editions/' + doc.editionId
+
+  const save = async (originalAddress: string | null, address: string) =>
+    (
+      await request(
+        visitor,
+        path + '/sections',
+        'PUT',
+        JSON.stringify({
+          originalAddress,
+          address,
+          parentAddress: null,
+          position: 1,
+          title: 'Zmiana',
+          marker: 'Art. 2.',
+          status: 'in_force',
+          content: null,
+          warning: null,
+        }),
+      )
+    ).status
+
+  expect(await save(null, 'txt:1')).toBe(409)
+  expect(await save(null, 'art:3/ust:1')).toBe(409)
+  expect(
+    (await Promise.all([save(null, 'art:3'), save(null, 'art:3')])).sort(
+      (left, right) => left - right,
+    ),
+  ).toEqual([200, 409])
+  expect(await save('art:1', 'art:3')).toBe(409)
+  expect(await save('art:1', 'art:2')).toBe(200)
+  expect(await (await request(visitor, path + '/sections')).json()).toMatchObject({
+    sections: [
+      { address: 'art:2' },
+      { address: 'art:2/ust:1', parentAddress: 'art:2' },
+      { address: 'art:3' },
+    ],
+  })
+
+  const relocation = JSON.stringify({
+    fromAddress: 'art:1',
+    toAddress: 'art:2',
+    reason: 'Zmiana numeracji',
+  })
+
+  expect((await request(visitor, path + '/relocations', 'POST', relocation)).status).toBe(200)
+  expect((await request(visitor, path + '/relocations', 'POST', relocation)).status).toBe(409)
+  expect(
+    (
+      await request(
+        visitor,
+        path + '/sections/remove',
+        'POST',
+        JSON.stringify({ address: 'art:2' }),
+      )
+    ).status,
+  ).toBe(200)
+  expect(await (await request(visitor, path + '/sections')).json()).toMatchObject({
+    sections: [{ address: 'art:3' }],
+    relocations: [],
+  })
+  expect(
+    (
+      await request(
+        visitor,
+        path + '/relocations',
+        'POST',
+        JSON.stringify({ fromAddress: 'art:4', toAddress: 'art:3', reason: 'Korekta' }),
+      )
+    ).status,
+  ).toBe(200)
+  expect(await (await request(visitor, path + '/relocations?page=1&limit=1')).json()).toMatchObject(
+    { meta: { total: 2 }, data: [{ fromAddress: 'art:4' }] },
+  )
+  expect(await (await request(visitor, path + '/relocations?page=2&limit=1')).json()).toMatchObject(
+    {
+      meta: { total: 2, offset: 1 },
+      data: [{ fromAddress: 'art:1', toAddress: 'art:2', reason: 'Zmiana numeracji' }],
+    },
+  )
+  expect((await request(visitor, path + '/publish', 'POST')).status).toBe(200)
+  expect(await save('art:3', 'art:4')).toBe(409)
+})
+
+test('editions with equal effective dates only compare with lower IDs', async () => {
+  const visitor = await manager()
+  const { id } = await createDocument(visitor)
+
+  const create = async (label: string) => {
+    const draft = await request(
+      visitor,
+      'documents/' + id + '/editions',
+      'POST',
+      JSON.stringify({ ...editionInput, label }),
+    )
+
+    const { id: editionId } = Schema.decodeUnknownSync(SavedEdition)(await draft.json())
+    expect(
+      (
+        await request(
+          visitor,
+          'editions/' + editionId + '/sections',
+          'PUT',
+          JSON.stringify({
+            originalAddress: null,
+            address: 'art:1',
+            parentAddress: null,
+            position: 1,
+            title: label,
+            marker: 'Art. 1.',
+            status: 'in_force',
+            content: null,
+            warning: null,
+          }),
+        )
+      ).status,
+    ).toBe(200)
+
+    return editionId
+  }
+
+  const [first, second] = [await create('A'), await create('B')].sort()
+  expect(await (await request(visitor, 'editions/' + first + '/sections')).json()).toMatchObject({
+    previousEditionId: null,
+  })
+  expect(await (await request(visitor, 'editions/' + second + '/sections')).json()).toMatchObject({
+    previousEditionId: first,
+  })
+})
