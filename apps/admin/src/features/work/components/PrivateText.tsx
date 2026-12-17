@@ -6,11 +6,11 @@ import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { ActionMenu } from '~admin/components/ActionMenu'
+import { ActionModal } from '~admin/components/ActionModal'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useRedactField } from '../hooks/useRedactField'
 import { showWorkProgress, detailRoute } from '../utils'
-import { ActionModal } from './ActionDialog'
 
 type PrivateTextProps = {
   sourceId: Uuid

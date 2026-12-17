@@ -6,6 +6,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { editEdition } from '../actions'
 import { useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
+import { AnalyzeEditionImpact } from './AnalyzeEditionImpact'
 import { EditionForm } from './EditionForm'
 import { EditionReviewLink } from './EditionReviewLink'
 import { PublishManualEdition, publishManualEditionKey } from './PublishManualEdition'
@@ -45,6 +46,7 @@ export const DraftEditionForm = ({ edition }: DraftEditionFormProps) => {
           ) : (
             <EditionReviewLink buildId={edition.reviewBuildId} />
           )}
+          <AnalyzeEditionImpact edition={edition} />
           {dirty && <span className="text-muted-foreground text-sm">{m['sources.dirty']()}</span>}
         </div>
       )}

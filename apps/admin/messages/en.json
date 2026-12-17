@@ -191,6 +191,16 @@
     "deleted": "Deleted person"
   },
   "work": {
+    "reference_check": "Reference check",
+    "referenceComparison": "Unit comparison",
+    "referenceMissingUnit": "This unit is absent from this edition.",
+    "referenceNoImpact": "No impact on correctness",
+    "referenceConfirm": "Confirm on new edition",
+    "referenceReasoningInvalid": "Enter the reasoning.",
+    "referenceReasoning": "Reasoning",
+    "referenceDecision": "View the work item with the decision",
+    "referenceVerified": "New edition verification",
+    "referenceSaved": "Decision saved.",
     "taskOptions": "Task options",
     "sourceOptions": "Submission options",
     "textOptions": "Text options",
@@ -658,6 +668,10 @@
     "total": "Knowledge checks: {count}"
   },
   "sources": {
+    "analyzeImpact": "Analyze impact on questions",
+    "impactFromEdition": "Base edition",
+    "impactNoEditions": "No other edition on this page.",
+    "impactSaved": "Impact analysis complete.",
     "addUnit": "Add unit",
     "editUnit": "Edit unit",
     "chooseUnit": "Select a unit",

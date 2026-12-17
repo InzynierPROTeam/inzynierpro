@@ -40,3 +40,6 @@ export const removeUnit = (req: sources.RemoveUnitRequest) =>
 
 export const recordRelocation = (req: sources.RecordRelocationRequest) =>
   runApi(sources.recordRelocation(req), apiHttpClient)
+
+export const analyzeEditionImpact = (req: sources.AnalyzeEditionImpactRequest) =>
+  runApi(sources.analyzeEditionImpact(req), apiHttpClient)

@@ -1,6 +1,7 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
   workStatusDismissed,
+  workKindReferenceCheck,
   workStatusDone,
   workStatusInProgress,
   workStatusMerged,
@@ -12,10 +13,10 @@ import { Match } from 'effect'
 import { CircleCheck, Merge } from 'lucide-react'
 import { useState } from 'react'
 import { ActionMenu } from '~admin/components/ActionMenu'
+import { ActionModal } from '~admin/components/ActionModal'
 import { m } from '~admin/paraglide/messages.js'
 
 import { detailRoute, label, shouldOfferClosure } from '../utils'
-import { ActionModal } from './ActionDialog'
 import { CloseForm } from './CloseForm'
 import { ReopenWorkItem, StartWorkItem } from './StartWorkItem'
 import { MergeForm } from './TransferForm'
@@ -41,16 +42,22 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
     }
   }
 
+  const referenceCheck = item.kind === workKindReferenceCheck
+
   const activeActions = (
     <>
-      <DropdownMenuItem onClick={() => setDialog(closeDialog)}>
-        <CircleCheck />
-        {m['work.close']()}
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setDialog(mergeDialog)}>
-        <Merge />
-        {m['work.merge']()}
-      </DropdownMenuItem>
+      {(!referenceCheck || item.resolvingRevisionId) && (
+        <DropdownMenuItem onClick={() => setDialog(closeDialog)}>
+          <CircleCheck />
+          {m['work.close']()}
+        </DropdownMenuItem>
+      )}
+      {!referenceCheck && (
+        <DropdownMenuItem onClick={() => setDialog(mergeDialog)}>
+          <Merge />
+          {m['work.merge']()}
+        </DropdownMenuItem>
+      )}
     </>
   )
 
@@ -62,8 +69,12 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
         {activeActions}
       </>
     )),
-    Match.when(workStatusInProgress, () => activeActions),
-    Match.whenOr(workStatusDone, workStatusDismissed, () => <ReopenWorkItem id={item.id} />),
+    Match.when(workStatusInProgress, () =>
+      referenceCheck && !item.resolvingRevisionId ? null : activeActions,
+    ),
+    Match.whenOr(workStatusDone, workStatusDismissed, () =>
+      referenceCheck ? null : <ReopenWorkItem id={item.id} />,
+    ),
     Match.exhaustive,
   )
 
@@ -87,7 +98,12 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
             : m['work.common']()
         }
       >
-        {close => <CloseForm close={close} />}
+        {close => (
+          <CloseForm
+            close={close}
+            outcomes={referenceCheck ? [workStatusDone] : undefined}
+          />
+        )}
       </ActionModal>
       <ActionModal
         open={dialog === mergeDialog}

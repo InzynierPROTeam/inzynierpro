@@ -2,8 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, test, vi } from 'vitest'
-
-import { ActionDialog } from './ActionDialog'
+import { ActionDialog } from '~admin/components/ActionDialog'
 
 test('closing a private preview removes its content and reopening starts fresh', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

@@ -1,8 +1,13 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
-import { WorkItemId, workKindEditionReview } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  WorkItemId,
+  workKindEditionReview,
+  workKindReferenceCheck,
+} from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
+  getReferenceCheckQueryOptions,
   getEditionReviewQueryOptions,
   listEditionReviewChangesQueryOptions,
   listWorkSourcesQueryOptions,
@@ -49,6 +54,12 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
                 )
               }
             })
+            .catch(constVoid)
+        }
+
+        if (item.kind === workKindReferenceCheck) {
+          void queryClient
+            .query(getReferenceCheckQueryOptions(apiHttpClient, session.user.id, { params }))
             .catch(constVoid)
         }
 
