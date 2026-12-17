@@ -57,6 +57,7 @@ beforeEach(() => {
   })
   queryClient.setQueryData(
     documentQuestionCountsQueryOptions(apiHttpClient, userId, {
+      query: {},
       params: { qualificationPathId: pathId, code },
     }).queryKey,
     Schema.decodeSync(DocumentQuestionCountsResponse)({

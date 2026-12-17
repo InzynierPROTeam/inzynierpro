@@ -10,6 +10,7 @@ import { withQueryClient } from '~queries/test/query-client.js'
 
 import {
   getEditionReviewQueryOptions,
+  getReferenceCheckQueryOptions,
   listEditionReviewChangesQueryOptions,
   listWorkItemsQueryOptions,
 } from './queries.js'
@@ -97,3 +98,33 @@ test('caches the summary and each comparison page for the selected review', () =
         expect(client.getQueryData(first.queryKey)).toBeUndefined()
       }),
   ))
+
+test('loads reference comparison details into the account queue cache', () => {
+  const params = { id: WorkItemId.make(SecureRandom.uuidV7Unsafe()) }
+  const user = UserId.make(SecureRandom.uuidV7Unsafe())
+
+  const response = {
+    beforeLabel: 'Original edition',
+    afterLabel: 'New edition',
+    canResolve: false,
+    verification: null,
+    fragments: [],
+  }
+
+  return withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        `/api/v1/admin/work-items/${params.id}/reference-check`,
+        HttpServerResponse.jsonUnsafe(response),
+      ),
+    ],
+    ({ httpClient }) =>
+      withQueryClient(async client => {
+        const options = getReferenceCheckQueryOptions(httpClient, user, { params })
+
+        expect(await client.query(options)).toEqual(response)
+        expect(client.getQueryData(options.queryKey)).toEqual(response)
+      }),
+  )
+})

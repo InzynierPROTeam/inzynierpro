@@ -158,6 +158,7 @@ export const saveFixtureSectionContent = (editionId: DocumentEditionId, section:
 
 export const recordFixtureSectionRelocation = (relocation: {
   readonly editionId: DocumentEditionId
+  readonly fromEditionId?: DocumentEditionId
   readonly fromAddress: string
   readonly toAddress: string
   readonly reason: string
@@ -167,7 +168,10 @@ export const recordFixtureSectionRelocation = (relocation: {
       const learningContentRepository = yield* LearningContentRepository
 
       yield* learningContentRepository.recordSectionRelocation(
-        yield* Schema.decodeEffect(SectionRelocation)(relocation),
+        yield* Schema.decodeEffect(SectionRelocation)({
+          ...relocation,
+          fromEditionId: relocation.fromEditionId ?? null,
+        }),
       )
     }),
   )

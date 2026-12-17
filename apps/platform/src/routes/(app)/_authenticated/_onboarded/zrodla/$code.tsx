@@ -1,5 +1,6 @@
 import {
   fullContentAvailability,
+  editorialConsolidationText,
   pdfOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -22,24 +23,31 @@ export const Route = createFileRoute('/(app)/_authenticated/_onboarded/zrodla/$c
     parse: params => ({ code: Schema.decodeSync(ReferenceDocumentCode)(params.code) }),
   },
   validateSearch: Schema.toStandardSchemaV1(ReferenceDocumentSearch),
-  loader: ({ context: { queryClient, session, selectedPath }, params }) => {
+  loaderDeps: ({ search }) => ({ editionId: search.wydanie }),
+  loader: ({ context: { queryClient, session, selectedPath }, params, deps }) => {
     const req = { params: { qualificationPathId: selectedPath.id, code: params.code } }
+    const editionReq = { ...req, query: deps.editionId ? { editionId: deps.editionId } : {} }
 
     void queryClient
-      .query(referenceDocumentQueryOptions(apiHttpClient, session.user.id, req))
+      .query(referenceDocumentQueryOptions(apiHttpClient, session.user.id, editionReq))
       .then(({ document }) => {
         if (document.edition.availability === fullContentAvailability) {
           return Promise.all([
-            queryClient.query(documentSectionsQueryOptions(apiHttpClient, session.user.id, req)),
             queryClient.query(
-              documentQuestionCountsQueryOptions(apiHttpClient, session.user.id, req),
+              documentSectionsQueryOptions(apiHttpClient, session.user.id, editionReq),
+            ),
+            queryClient.query(
+              documentQuestionCountsQueryOptions(apiHttpClient, session.user.id, editionReq),
             ),
           ]).then(constVoid)
         }
 
-        if (document.edition.availability === pdfOnlyAvailability) {
+        if (
+          document.edition.availability === pdfOnlyAvailability &&
+          document.edition.textKind !== editorialConsolidationText
+        ) {
           return queryClient
-            .query(documentPdfQueryOptions(apiHttpClient, session.user.id, req))
+            .query(documentPdfQueryOptions(apiHttpClient, session.user.id, editionReq))
             .then(constVoid)
         }
 

@@ -35,7 +35,10 @@ const loadPackageDocument = (
   code: ReferenceDocumentCode,
 ) =>
   Effect.gen(function* () {
-    const { document } = yield* getReferenceDocument({ params: { qualificationPathId, code } })
+    const { document } = yield* getReferenceDocument({
+      params: { qualificationPathId, code },
+      query: {},
+    })
 
     return {
       files: document.files ?? [],
@@ -97,7 +100,7 @@ export const downloadDocumentPackage = ({
             const [{ files: _summaries, ...document }, download] = yield* Effect.all(
               [
                 loadPackageDocument(qualificationPathId, code),
-                getDocumentPdfDownload({ params: { qualificationPathId, code } }),
+                getDocumentPdfDownload({ params: { qualificationPathId, code }, query: {} }),
               ],
               { concurrency: 'unbounded' },
             )
@@ -127,7 +130,10 @@ export const downloadDocumentPackage = ({
           refreshUrl: packageFileIndex => {
             const { code, assetId } = files[packageFileIndex]!
 
-            return getDocumentPdfDownload({ params: { qualificationPathId, code } }).pipe(
+            return getDocumentPdfDownload({
+              params: { qualificationPathId, code },
+              query: {},
+            }).pipe(
               Effect.flatMap(download => {
                 if (download.files === undefined && assetId === undefined) {
                   return Effect.succeed(download.url)

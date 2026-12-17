@@ -66,7 +66,7 @@ export const toReferenceDocumentDto = (
     readonly files: ReadonlyArray<NonNullable<ReferenceDocumentDto['files']>[number]>
   },
 ): ReferenceDocumentDto => {
-  const dto = {
+  const dto: ReferenceDocumentDto = {
     id: document.id,
     code: document.code,
     kind: document.kind,
@@ -134,22 +134,28 @@ const toReferenceExcerptDto = (
 export const toQuestionReferenceDto = (
   reference: QuestionReference,
   addresses: ContentAssetAddresses,
-): QuestionReferenceDto => ({
-  document: {
-    code: reference.documentCode,
-    abbreviation: reference.documentAbbreviation,
-    title: reference.documentTitle,
-  },
-  address: Option.getOrNull(reference.address),
-  page: Option.getOrNull(reference.page),
-  kind: reference.kind,
-  isCritical: reference.isCritical,
-  isLinked: reference.isLinked,
-  excerpt: Option.match(reference.excerpt, {
-    onNone: () => null,
-    onSome: excerpt => toReferenceExcerptDto(excerpt, addresses),
-  }),
-})
+): QuestionReferenceDto => {
+  const dto: QuestionReferenceDto = {
+    document: {
+      code: reference.documentCode,
+      abbreviation: reference.documentAbbreviation,
+      title: reference.documentTitle,
+    },
+    address: Option.getOrNull(reference.address),
+    page: Option.getOrNull(reference.page),
+    kind: reference.kind,
+    isCritical: reference.isCritical,
+    isLinked: reference.isLinked,
+    excerpt: Option.match(reference.excerpt, {
+      onNone: () => null,
+      onSome: excerpt => toReferenceExcerptDto(excerpt, addresses),
+    }),
+  }
+
+  return Option.isSome(reference.historicalEditionId)
+    ? { ...dto, historicalEditionId: reference.historicalEditionId.value }
+    : dto
+}
 
 export const toLinkedOralQuestionDto = (
   question: LinkedOralQuestion,

@@ -13,6 +13,7 @@ import type {
   WorkSourceType,
   WorkTargetType,
   workKindEditionReview,
+  workKindReferenceCheck,
   workTargetDocumentEdition,
   workSourceEliBuild,
   workStatusMerged,
@@ -29,6 +30,7 @@ export type LockedItem = {
   id: WorkItemId
   status: WorkStatus
   kind: WorkKind
+  resolvingRevisionId: Option.Option<Uuid>
   targetTypes: ReadonlyArray<WorkTargetType>
   sources: ReadonlyArray<SubmissionReference>
 }
@@ -79,14 +81,14 @@ export class WorkRepository extends Context.Service<
     >
     hasBuildReview: (type: typeof workSourceEliBuild, buildId: EliBuildId) => Write<boolean>
     createReview: (input: {
-      kind: typeof workKindEditionReview
+      kind: typeof workKindEditionReview | typeof workKindReferenceCheck
       priority: WorkPriority
       status: WorkStatus
     }) => Write<WorkItemId>
     addReviewTarget: (
       id: WorkItemId,
-      type: typeof workTargetDocumentEdition,
-      editionId: DocumentEditionId,
+      type: typeof workTargetDocumentEdition | QuestionContentRevisionKind,
+      targetId: Uuid,
     ) => Write
     addReviewSource: (id: WorkItemId, type: typeof workSourceEliBuild, buildId: EliBuildId) => Write
     lockEditionReviews: (

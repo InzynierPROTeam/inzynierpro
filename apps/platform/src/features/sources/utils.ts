@@ -50,12 +50,18 @@ export const questionReferenceLabel = ({ document, address, page }: QuestionRefe
   return page === null ? document.abbreviation : `${document.abbreviation} s. ${page}`
 }
 
-export const questionReferenceSearch = ({ address, page }: QuestionReference) => {
+export const questionReferenceSearch = ({
+  address,
+  page,
+  historicalEditionId,
+}: QuestionReference) => {
+  const edition = historicalEditionId ? { wydanie: historicalEditionId } : {}
+
   if (address !== null) {
-    return { jednostka: address }
+    return { ...edition, jednostka: address }
   }
 
-  return page === null ? {} : { strona: page }
+  return page === null ? edition : { ...edition, strona: page }
 }
 
 export const linkedQuestionsTitle = (questionCount: number) =>

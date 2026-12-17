@@ -40,6 +40,7 @@ export const ReferenceDocumentSection = () => {
   } = onboardedRouteApi.useRouteContext()
 
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   return (
     <section className="app-layout-section @container gap-8">
@@ -57,6 +58,7 @@ export const ReferenceDocumentSection = () => {
         <SuspenseQuery
           options={referenceDocumentQueryOptions(apiHttpClient, user.id, {
             params: { qualificationPathId: selectedPath.id, code },
+            query: editionId ? { editionId } : {},
           })}
           isDataEmpty={() => false}
         >

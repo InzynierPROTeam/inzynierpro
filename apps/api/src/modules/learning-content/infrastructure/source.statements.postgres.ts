@@ -146,6 +146,17 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${sectionRelocations.editionId} = ${id}
     `,
   }),
+  recordedRelocations: SqlSchema.findAll({
+    Request: Schema.Struct({ fromEditionId: DocumentEditionId, toEditionId: DocumentEditionId }),
+    Result: relocation.Result,
+    execute: ({ fromEditionId, toEditionId }) => sql`
+      SELECT ${relocation.columns}
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.editionId} = ${toEditionId}
+        AND ${sectionRelocations.fromEditionId} = ${fromEditionId}
+      ORDER BY ${sectionRelocations.fromAddress}
+    `,
+  }),
   comparisonRelocations: SqlSchema.findAll({
     Request: DocumentEditionId,
     Result: relocation.Result,

@@ -7,7 +7,9 @@ import type React from 'react'
 import { DocumentText } from './DocumentText'
 import { MissingUnitNotice } from './MissingUnitNotice'
 
-type DocumentContentProps = { sections: ReadonlyArray<DocumentSection> }
+type DocumentContentProps = {
+  sections: ReadonlyArray<DocumentSection>
+}
 
 export const DocumentContent: React.FC<DocumentContentProps> = ({ sections }) => {
   const tree = documentTree(sections)
@@ -27,7 +29,7 @@ export const DocumentContent: React.FC<DocumentContentProps> = ({ sections }) =>
               <Link
                 from="/zrodla/$code"
                 to="."
-                search={{ jednostka: address }}
+                search={previous => ({ ...previous, jednostka: address })}
                 resetScroll={false}
               />
             )}

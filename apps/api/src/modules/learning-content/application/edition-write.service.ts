@@ -7,6 +7,7 @@ import {
   pdfOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
+  setCurrentEditionOperation,
   publishEditionOperation,
   publishReviewedEditionOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
@@ -35,6 +36,10 @@ type SavedEdition = { readonly id: DocumentEditionId }
 export class EditionWriteService extends Context.Service<
   EditionWriteService,
   {
+    readonly makeCurrent: (
+      actor: UserId,
+      id: DocumentEditionId,
+    ) => Effect.Effect<Option.Option<DocumentEditionId>, PublicationError>
     readonly requireDraft: (id: DocumentEditionId) => Effect.Effect<SourceEdition, DraftError>
     readonly checkStructure: (
       id: DocumentEditionId,
@@ -148,6 +153,38 @@ export class EditionWriteService extends Context.Service<
       })
 
       return EditionWriteService.of({
+        makeCurrent: Effect.fn('EditionWriteService.makeCurrent')(function* (actor, id) {
+          return yield* editorialChangeService.changeSource(
+            actor,
+            () => ({ operation: setCurrentEditionOperation, resourceId: id }),
+            Effect.gen(function* () {
+              const edition = yield* sourceReader.edition(id)
+
+              if (Option.isNone(edition)) {
+                return yield* new UnknownReferenceDocument()
+              }
+
+              if (Option.isNone(edition.value.publishedAt)) {
+                return yield* new SourceConflict()
+              }
+
+              const document = yield* sourceReader.find(edition.value.documentId)
+
+              if (Option.isNone(document)) {
+                return yield* new UnknownReferenceDocument()
+              }
+
+              const previous = Option.filter(
+                document.value.currentEditionId,
+                current => current !== id,
+              )
+
+              yield* learningContentRepository.makeCurrentEdition(edition.value.documentId, id)
+
+              return previous
+            }),
+          )
+        }),
         requireDraft,
         checkStructure,
         checkFile,

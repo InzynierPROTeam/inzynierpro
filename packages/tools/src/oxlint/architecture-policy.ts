@@ -109,7 +109,7 @@ export const apiModuleDependencies = {
     'identity',
     'learning-xp',
   ],
-  'source-editorial': ['learning-content', 'work-items'],
+  'source-editorial': ['learning-content', 'staff', 'work-items'],
   'work-drafts': ['learning-content', 'staff', 'work-items'],
   'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
   submissions: [

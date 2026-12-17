@@ -141,7 +141,7 @@ test('reference documents and package candidates are cached per account and path
     ({ httpClient }) =>
       withQueryClient(async queryClient => {
         const listRequest = { params: { qualificationPathId: pathId }, query: {} }
-        const documentRequest = { params: { qualificationPathId: pathId, code } }
+        const documentRequest = { params: { qualificationPathId: pathId, code }, query: {} }
         const list = referenceDocumentsInfiniteQueryOptions(httpClient, userId, listRequest)
         const read = referenceDocumentQueryOptions(httpClient, userId, documentRequest)
         const content = documentSectionsQueryOptions(httpClient, userId, documentRequest)
@@ -209,7 +209,7 @@ test('linked written and oral questions page by cursor apart and stay in the pat
     ],
     ({ httpClient }) =>
       withQueryClient(async queryClient => {
-        const countsRequest = { params: { qualificationPathId: pathId, code } }
+        const countsRequest = { params: { qualificationPathId: pathId, code }, query: {} }
         const listRequest = { ...countsRequest, query: { address } }
         const counts = documentQuestionCountsQueryOptions(httpClient, userId, countsRequest)
         const written = linkedWrittenQuestionsInfiniteQueryOptions(httpClient, userId, listRequest)

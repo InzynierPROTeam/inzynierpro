@@ -26,7 +26,6 @@ import {
   removeUnit,
   recordRelocation,
   publishEdition,
-  setCurrentEdition,
   changeEditionSharing,
 } from '../application/source-edition.command.js'
 import {
@@ -272,22 +271,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => publishEdition(user.id, params.editionId)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
-          UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
-          SourceConflict: () => sourceConflict,
-        }),
-      ),
-    )
-    .handle('SetCurrentEdition', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
-        Effect.flatMap(user => setCurrentEdition(user.id, params.editionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,

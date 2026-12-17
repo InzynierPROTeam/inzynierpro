@@ -192,8 +192,9 @@ export const QuestionReference = Schema.Struct({
   page: Schema.NullOr(DocumentPageNumber),
   kind: QuestionReferenceKind,
   isCritical: Schema.Boolean,
-  // CONTRACT: False when the document is not on the path, has no published current edition, an address is absent from that edition's full content, or a page cites an edition that is not PDF-only.
+  // CONTRACT: False when the document is not on the path, has no published applicable edition, an address is absent from that edition's full content, or a page cites an edition that is not PDF-only.
   isLinked: Schema.Boolean,
+  historicalEditionId: Schema.optionalKey(DocumentEditionId),
   // CONTRACT: Null unless the reference is a linked direct basis citing a unit.
   excerpt: Schema.NullOr(ReferenceExcerpt),
 })

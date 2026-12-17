@@ -10,6 +10,7 @@ import {
 } from '~api-contracts/modules/knowledge-check-content/api.js'
 import {
   AdminSourcesApi,
+  SourceEditorialApi,
   ContentAssetsApi,
   SourcesApi,
 } from '~api-contracts/modules/learning-content/api.js'
@@ -51,6 +52,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(PathResetApi)
   .add(SourcesApi)
   .add(AdminSourcesApi)
+  .add(SourceEditorialApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)

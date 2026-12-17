@@ -25,6 +25,7 @@ export const LinkedOralQuestionList: React.FC<LinkedOralQuestionListProps> = ({ 
   } = onboardedRouteApi.useRouteContext()
 
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   return (
     <ItemGroup>
@@ -32,7 +33,7 @@ export const LinkedOralQuestionList: React.FC<LinkedOralQuestionListProps> = ({ 
         <SuspenseInfiniteQuery
           options={linkedOralQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
             params: { qualificationPathId: selectedPath.id, code },
-            query: { address },
+            query: editionId ? { address, editionId } : { address },
           })}
           isDataEmpty={() => false}
         >

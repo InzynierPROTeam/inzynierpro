@@ -21,6 +21,7 @@ import {
   workSourceEliBuild,
   workTargetDocumentEdition,
   workKindEditionReview,
+  workKindReferenceCheck,
 } from '@inzpro/domain/modules/work-items/work-item'
 
 export const replyClosing = 'reply'
@@ -28,7 +29,15 @@ export const replyIfAttachedClosing = 'replyIfAttached'
 
 export const publishEditionClosing = 'publishEdition'
 
+export const resolveReferenceClosing = 'resolveReference'
+
 export const workKinds = {
+  [workKindReferenceCheck]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: questionContentRevisionKindValues,
+    sources: [],
+    closing: resolveReferenceClosing,
+  },
   [workKindEditionReview]: {
     priority: (): WorkPriority => workPriorityNormal,
     targets: [workTargetDocumentEdition],
@@ -68,9 +77,12 @@ export const workKinds = {
 export const isActiveWork = (status: WorkStatus) =>
   status === workStatusOpen || status === workStatusInProgress
 
+const hasDedicatedResolution = (kind: WorkKind) =>
+  workKinds[kind].closing === publishEditionClosing ||
+  workKinds[kind].closing === resolveReferenceClosing
+
 export const allowsManualTransition = (kind: WorkKind, from: WorkStatus, to: WorkStatus) =>
-  workKinds[kind].closing !== publishEditionClosing || (isActiveWork(from) && isActiveWork(to))
+  !hasDedicatedResolution(kind) || (isActiveWork(from) && isActiveWork(to))
 
 export const allowsWorkTransfer = (from: WorkKind, to: WorkKind) =>
-  workKinds[from].closing !== publishEditionClosing &&
-  workKinds[to].closing !== publishEditionClosing
+  !hasDedicatedResolution(from) && !hasDedicatedResolution(to)

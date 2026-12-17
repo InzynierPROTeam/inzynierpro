@@ -20,6 +20,12 @@ export const layer = Layer.effect(
       relocations: Effect.fn('SourceReader.relocations')(function* (id, request) {
         return yield* statements.paginateRelocations(id, request)
       }, toLearningContentReadError),
+      recordedRelocations: Effect.fn('SourceReader.recordedRelocations')(
+        (fromEditionId, toEditionId) =>
+          statements
+            .recordedRelocations({ fromEditionId, toEditionId })
+            .pipe(toLearningContentReadError),
+      ),
       comparisonRelocations: Effect.fn('SourceReader.comparisonRelocations')(function* (id) {
         return yield* statements.comparisonRelocations(id)
       }, toLearningContentReadError),

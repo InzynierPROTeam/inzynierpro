@@ -1,3 +1,4 @@
+import type { NoReferenceImpactPayload } from '@inzpro/api-contracts/modules/work-items/requests'
 import type {
   AssessRecallPayload,
   ChangeWorkStatusPayload,
@@ -18,6 +19,7 @@ import {
 } from '~api/modules/learning-content/http/mappers.js'
 import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
 
+import type { getReferenceCheck } from '../application/reference-check.query.js'
 import type {
   WorkRedaction,
   WorkTarget,
@@ -170,4 +172,37 @@ export const toEditionReviewChangeDto = (
   buildIdentifier,
   instructions: instructions.map(toEliAmendmentChangeDto),
   manualInstructions,
+})
+
+type ReferenceCheckDetailsModel = Effect.Success<ReturnType<typeof getReferenceCheck>>
+
+export const referenceCheckContents = (check: ReferenceCheckDetailsModel) =>
+  check.fragments.flatMap(({ before, after }) =>
+    [before, after].flatMap(section =>
+      Option.toArray(Option.flatMap(section, unit => unit.content)),
+    ),
+  )
+
+export const toReferenceCheckDto = (
+  check: ReferenceCheckDetailsModel,
+  addresses: ContentAssetAddresses,
+) => ({
+  ...check,
+  verification: Option.getOrNull(check.verification),
+  fragments: check.fragments.map(({ before, after, beforeAddress, afterAddress, decision }) => ({
+    beforeAddress: Option.getOrNull(beforeAddress),
+    afterAddress: Option.getOrNull(afterAddress),
+    before: Option.getOrNull(Option.map(before, unit => toDocumentSectionDto(unit, addresses))),
+    after: Option.getOrNull(Option.map(after, unit => toDocumentSectionDto(unit, addresses))),
+    decision: Option.getOrNull(
+      Option.map(decision, ({ itemId, reasoning }) => ({ itemId, reasoning })),
+    ),
+  })),
+})
+
+export const toFragmentVersionPair = (
+  fragment: (typeof NoReferenceImpactPayload.Type)['fragment'],
+) => ({
+  beforeAddress: Option.fromNullishOr(fragment.beforeAddress),
+  afterAddress: Option.fromNullishOr(fragment.afterAddress),
 })

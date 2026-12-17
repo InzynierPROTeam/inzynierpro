@@ -1,5 +1,9 @@
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { directBasisReference } from '@inzpro/domain/modules/learning-content/question-reference'
+import {
+  directBasisReference,
+  topicReference,
+} from '@inzpro/domain/modules/learning-content/question-reference'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
@@ -12,6 +16,11 @@ import {
   questionReferences,
   referenceDocuments,
 } from '~api/database/tables/learning-content.js'
+import { referenceChecks, referenceCheckVerifications } from '~api/database/tables/work-items.js'
+
+const checkedEdition = documentEditions.as('checked_edition')
+
+const checkedSection = documentSectionContents.as('checked_section')
 
 const references = questionReferences.as('r')
 
@@ -23,7 +32,7 @@ const assigned = pathDocuments.as('pd')
 
 const sections = documentSectionContents.as('s')
 
-const referenceRecord = Table.select({
+const referenceColumns = {
   position: references.position,
   documentCode: documents.code,
   documentAbbreviation: documents.abbreviation,
@@ -46,7 +55,7 @@ const referenceRecord = Table.select({
       ELSE true
     END
   `,
-})
+}
 
 const excerptSection = Table.select({
   referencePosition: references.position,
@@ -62,6 +71,38 @@ export const makeQuestionReferenceStatements = (
     revisionId: Schema.Union([QuestionRevisionId, OralRevisionId]),
   })
 
+  const verificationEdition = sql`
+    COALESCE((
+      SELECT ${referenceChecks.toEditionId}
+      FROM ${referenceChecks}
+      JOIN ${referenceCheckVerifications} ON ${referenceCheckVerifications.itemId} = ${referenceChecks.itemId}
+      JOIN ${checkedSection} ON ${checkedSection.editionId} = ${referenceChecks.toEditionId}
+        AND ${checkedSection.address} = ${references.address}
+      JOIN ${checkedEdition} ON ${checkedEdition.id} = ${referenceChecks.toEditionId}
+      WHERE ${referenceChecks.revisionId} = ${references[revisionColumn]}
+        AND ${checkedEdition.documentId} = ${references.documentId}
+        AND ${references.isCritical}
+        AND ${references.kind} <> ${topicReference}
+        AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(${referenceChecks.fragments}) AS fragment
+          WHERE fragment ->> 'beforeAddress' = ${references.address}
+            AND fragment ->> 'afterAddress' = ${references.address}
+        )
+      ORDER BY ${referenceCheckVerifications.createdAt} DESC, ${referenceCheckVerifications.itemId} DESC
+      LIMIT 1
+    ), ${references.verifiedEditionId})
+  `
+
+  const applicableEdition = sql`COALESCE(${verificationEdition}, ${documents.currentEditionId})`
+
+  const referenceRecord = Table.select({
+    ...referenceColumns,
+    historicalEditionId: Table.expression(
+      Schema.OptionFromNullOr(DocumentEditionId),
+    )`${verificationEdition}`,
+  })
+
   return {
     findReferences: SqlSchema.findAll({
       Request: RevisionRequest,
@@ -70,7 +111,7 @@ export const makeQuestionReferenceStatements = (
         SELECT ${referenceRecord.columns}
         FROM ${references}
         JOIN ${documents} ON ${documents.id} = ${references.documentId}
-        LEFT JOIN ${editions} ON ${editions.id} = ${documents.currentEditionId}
+        LEFT JOIN ${editions} ON ${editions.id} = ${applicableEdition}
           AND ${editions.publishedAt} IS NOT NULL
         LEFT JOIN ${assigned} ON ${assigned.qualificationPathId} = ${pathId}
           AND ${assigned.documentId} = ${references.documentId}
@@ -85,7 +126,7 @@ export const makeQuestionReferenceStatements = (
         SELECT ${excerptSection.columns}
         FROM ${references}
         JOIN ${documents} ON ${documents.id} = ${references.documentId}
-        JOIN ${editions} ON ${editions.id} = ${documents.currentEditionId}
+        JOIN ${editions} ON ${editions.id} = ${applicableEdition}
           AND ${editions.publishedAt} IS NOT NULL
           AND ${editions.availability} = 'full_content'
         JOIN ${sections} ON ${sections.editionId} = ${editions.id}

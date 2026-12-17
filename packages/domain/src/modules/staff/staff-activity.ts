@@ -29,6 +29,10 @@ export const assessRecallOperation = 'assess_recall'
 export const redactFieldOperation = 'redact_field'
 export const restoreFieldOperation = 'restore_field'
 
+export const confirmReferenceCheckOperation = 'confirm_reference_check'
+
+export const decideNoReferenceImpactOperation = 'decide_no_reference_impact'
+
 export const workOperations = [
   assignWorkOperation,
   prioritizeWorkOperation,
@@ -40,6 +44,8 @@ export const workOperations = [
   detachSourceOperation,
   assessRecallOperation,
   redactFieldOperation,
+  confirmReferenceCheckOperation,
+  decideNoReferenceImpactOperation,
   restoreFieldOperation,
 ] as const
 
@@ -130,6 +136,8 @@ export const publishReviewedEditionOperation = 'publish_reviewed_edition'
 export const setCurrentEditionOperation = 'set_current_edition'
 export const changeEditionSharingOperation = 'change_edition_sharing'
 
+export const analyzeEditionImpactOperation = 'analyze_edition_impact'
+
 export const editionOperations = [
   createEditionOperation,
   editEditionOperation,
@@ -138,6 +146,7 @@ export const editionOperations = [
   recordRelocationOperation,
   publishEditionOperation,
   publishReviewedEditionOperation,
+  analyzeEditionImpactOperation,
   setCurrentEditionOperation,
   changeEditionSharingOperation,
 ] as const

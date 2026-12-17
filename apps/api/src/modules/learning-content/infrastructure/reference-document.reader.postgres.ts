@@ -86,8 +86,16 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, toDocumentSummary)
       }, toLearningContentReadError),
-      pathDocument: Effect.fn('ReferenceDocumentReader.pathDocument')(function* (pathId, code) {
-        const document = yield* statements.findPathDocument({ pathId, code })
+      pathDocument: Effect.fn('ReferenceDocumentReader.pathDocument')(function* (
+        pathId,
+        code,
+        editionId,
+      ) {
+        const document = yield* statements.findPathDocument({
+          pathId,
+          code,
+          editionId: editionId ?? Option.none(),
+        })
 
         return Option.map(document, toPublishedDocument)
       }, toLearningContentReadError),
@@ -96,6 +104,10 @@ export const layer = Layer.effect(
 
         return rows.map(toPackageDocument)
       }, toLearningContentReadError),
+      editionSectionsAt: Effect.fn('ReferenceDocumentReader.editionSectionsAt')(
+        (editionId, addresses) =>
+          statements.findSectionsAt({ editionId, addresses }).pipe(toLearningContentReadError),
+      ),
       siblingOrderedEditionSections: Effect.fn(
         'ReferenceDocumentReader.siblingOrderedEditionSections',
       )(function* (editionId) {

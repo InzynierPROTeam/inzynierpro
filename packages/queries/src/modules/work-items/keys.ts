@@ -7,6 +7,7 @@ import type {
   ListWorkTargetsRequest,
   ListWorkRedactionsRequest,
   ListWorkHistoryRequest,
+  GetReferenceCheckRequest,
   GetWorkItemRequest,
   GetEditionReviewRequest,
   ListEditionReviewChangesRequest,
@@ -38,6 +39,8 @@ export const workKeys = {
     [...workKeys.queue(user), 'listEditionReviewChanges', req] as const,
   getEditionReview: (user: UserId, req: GetEditionReviewRequest) =>
     [...workKeys.queue(user), 'getEditionReview', req] as const,
+  getReferenceCheck: (user: UserId, req: GetReferenceCheckRequest) =>
+    [...workKeys.queue(user), 'getReferenceCheck', req] as const,
   getWorkItem: (user: UserId, req: GetWorkItemRequest) =>
     [...workKeys.queue(user), 'getWorkItem', req] as const,
   searchCatalogue: (user: UserId, req: SearchCatalogueRequest) =>

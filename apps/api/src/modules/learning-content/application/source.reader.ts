@@ -31,6 +31,10 @@ export class SourceReader extends Context.Service<
       id: DocumentEditionId,
       request: OffsetPageRequest<never>,
     ) => Effect.Effect<OffsetPage<EditionRelocation>, LearningContentReadError>
+    readonly recordedRelocations: (
+      fromEditionId: DocumentEditionId,
+      toEditionId: DocumentEditionId,
+    ) => Effect.Effect<ReadonlyArray<EditionRelocation>, LearningContentReadError>
     readonly comparisonRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, LearningContentReadError>

@@ -39,7 +39,7 @@ const insertedTarget = Table.select(workTargets.pick('targetId'))
 
 const assessedSource = Table.select(workAssessments.pick('sourceId'))
 
-const lockedItem = Table.select(workItems.pick('id', 'kind', 'status'))
+const lockedItem = Table.select(workItems.pick('id', 'kind', 'status', 'resolvingRevisionId'))
 
 const targetType = Table.select(workTargets.pick('type'))
 

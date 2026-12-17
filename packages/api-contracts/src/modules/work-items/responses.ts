@@ -2,10 +2,12 @@ import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { EliBuildId, EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { AppReportCategory } from '@inzpro/domain/modules/submissions/app-report'
@@ -83,6 +85,29 @@ export const EditionReviewChanges = OffsetPaginatedResponse(
 )
 
 export type EditionReviewChanges = typeof EditionReviewChanges.Type
+
+export const ReferenceCheckDetails = Schema.Struct({
+  canResolve: Schema.Boolean,
+  beforeLabel: Schema.NonEmptyString,
+  afterLabel: Schema.NonEmptyString,
+  verification: Schema.NullOr(VerificationReasoning),
+  fragments: Schema.Array(
+    Schema.Struct({
+      beforeAddress: Schema.NullOr(DocumentSectionAddress),
+      afterAddress: Schema.NullOr(DocumentSectionAddress),
+      before: Schema.NullOr(DocumentSection),
+      after: Schema.NullOr(DocumentSection),
+      decision: Schema.NullOr(
+        Schema.Struct({
+          itemId: WorkItemId,
+          reasoning: VerificationReasoning,
+        }),
+      ),
+    }),
+  ),
+})
+
+export type ReferenceCheckDetails = typeof ReferenceCheckDetails.Type
 
 export const WorkPage = OffsetPaginatedResponse(WorkItem)
 

@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
@@ -12,11 +13,12 @@ export const getReferenceDocument = Effect.fn('LearningContent.getReferenceDocum
   userId: UserId,
   pathId: QualificationPathId,
   code: ReferenceDocumentCode,
+  editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
   yield* requirePathAccess(userId, pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
-  const document = yield* referenceDocumentReader.pathDocument(pathId, code)
+  const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
 
   if (Option.isNone(document)) {
     return yield* new UnknownReferenceDocument()

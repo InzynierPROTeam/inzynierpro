@@ -46,4 +46,4 @@ export type SourceEdition = EditionDetails & {
 
 export type EditionSharing = Pick<EditionDetails, 'availability' | 'downloadable'>
 
-export type EditionRelocation = Omit<SectionRelocation, 'editionId'>
+export type EditionRelocation = Omit<SectionRelocation, 'editionId' | 'fromEditionId'>

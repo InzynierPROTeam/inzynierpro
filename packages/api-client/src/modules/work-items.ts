@@ -1,4 +1,7 @@
 import type {
+  GetReferenceCheckEndpoint,
+  DecideNoReferenceImpactEndpoint,
+  ConfirmReferenceCheckEndpoint,
   ListWorkItemsEndpoint,
   GetWorkCountsEndpoint,
   ListWorkAssigneesEndpoint,
@@ -259,3 +262,34 @@ export type RestoreFieldRequest = InferEndpointRequest<typeof RestoreFieldEndpoi
 export type RestoreFieldRes = Effect.Success<ReturnType<typeof restoreField>>
 
 export type RestoreFieldError = Effect.Error<ReturnType<typeof restoreField>>
+
+export const getReferenceCheck = (req: GetReferenceCheckRequest) =>
+  apiAction(api => api.WorkItems.GetReferenceCheck(req))
+
+export type GetReferenceCheckRequest = InferEndpointRequest<typeof GetReferenceCheckEndpoint>
+
+export type GetReferenceCheckRes = Effect.Success<ReturnType<typeof getReferenceCheck>>
+
+export type GetReferenceCheckError = Effect.Error<ReturnType<typeof getReferenceCheck>>
+
+export const decideNoReferenceImpact = (req: DecideNoReferenceImpactRequest) =>
+  apiAction(api => api.WorkItems.DecideNoReferenceImpact(req))
+
+export type DecideNoReferenceImpactRequest = InferEndpointRequest<
+  typeof DecideNoReferenceImpactEndpoint
+>
+
+export type DecideNoReferenceImpactRes = Effect.Success<ReturnType<typeof decideNoReferenceImpact>>
+
+export type DecideNoReferenceImpactError = Effect.Error<ReturnType<typeof decideNoReferenceImpact>>
+
+export const confirmReferenceCheck = (req: ConfirmReferenceCheckRequest) =>
+  apiAction(api => api.WorkItems.ConfirmReferenceCheck(req))
+
+export type ConfirmReferenceCheckRequest = InferEndpointRequest<
+  typeof ConfirmReferenceCheckEndpoint
+>
+
+export type ConfirmReferenceCheckRes = Effect.Success<ReturnType<typeof confirmReferenceCheck>>
+
+export type ConfirmReferenceCheckError = Effect.Error<ReturnType<typeof confirmReferenceCheck>>

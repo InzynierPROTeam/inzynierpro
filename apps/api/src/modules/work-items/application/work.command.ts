@@ -32,6 +32,7 @@ import {
   workStatusInProgress,
   workStatusMerged,
   workKindTask,
+  workKindReferenceCheck,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
 import { Transaction } from '~api/lib/transaction.js'
@@ -160,8 +161,14 @@ export const changeWorkStatus = Effect.fn('WorkItems.changeWorkStatus')(
 
         const closingEffect = workKinds[item.kind].closing
 
+        const closingReferenceFix =
+          item.kind === workKindReferenceCheck &&
+          isActiveWork(item.status) &&
+          status === workStatusDone &&
+          Option.isSome(item.resolvingRevisionId)
+
         if (
-          !allowsManualTransition(item.kind, item.status, status) ||
+          (!closingReferenceFix && !allowsManualTransition(item.kind, item.status, status)) ||
           status === item.status ||
           (closed && status !== workStatusInProgress) ||
           (closed &&

@@ -514,7 +514,11 @@ describe('account deletion', () => {
     )
     const statisticsBefore = await learner.anonymousStatistics()
 
-    expect(emptyTables(await rowsReferencingUser(learner.userId))).toEqual(filledOnlyByGoogleSignIn)
+    expect(emptyTables(await rowsReferencingUser(learner.userId))).toEqual([
+      ...filledOnlyByGoogleSignIn,
+      'fragment_impact_decisions',
+      'reference_check_verifications',
+    ])
     expect(Object.values(statisticsBefore).filter(rows => rows.length === 0)).toEqual([])
 
     expect((await deleteAccount(learner)).status).toBe(204)

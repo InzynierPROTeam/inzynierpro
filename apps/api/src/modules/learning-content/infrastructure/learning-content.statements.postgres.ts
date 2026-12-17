@@ -170,7 +170,13 @@ export const makeLearningContentStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   addSectionRelocation: SqlSchema.void({
-    Request: sectionRelocations.insertSchema('editionId', 'fromAddress', 'toAddress', 'reason'),
+    Request: sectionRelocations.insertSchema(
+      'editionId',
+      'fromEditionId',
+      'fromAddress',
+      'toAddress',
+      'reason',
+    ),
     execute: values => sql`INSERT INTO ${sectionRelocations} ${sql.insert(values)}`,
   }),
   makeCurrentEdition: SqlSchema.void({
