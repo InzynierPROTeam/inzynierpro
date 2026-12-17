@@ -1,4 +1,5 @@
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type {
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -31,10 +32,15 @@ export class ReferenceDocumentReader extends Context.Service<
     readonly pathDocument: (
       pathId: QualificationPathId,
       code: ReferenceDocumentCode,
+      editionId?: Option.Option<DocumentEditionId>,
     ) => Effect.Effect<Option.Option<PublishedReferenceDocument>, LearningContentReadError>
     readonly packageDocuments: (
       pathId: QualificationPathId,
     ) => Effect.Effect<ReadonlyArray<PackageDocument>, LearningContentReadError>
+    readonly editionSectionsAt: (
+      editionId: DocumentEditionId,
+      addresses: ReadonlyArray<DocumentSectionAddress>,
+    ) => Effect.Effect<ReadonlyArray<DocumentSection>, LearningContentReadError>
     readonly siblingOrderedEditionSections: (
       editionId: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<DocumentSection>, LearningContentReadError>

@@ -75,14 +75,13 @@ export class WorkDraftService extends Context.Service<
         resolve: Effect.fn('WorkDraftService.resolve')(function* (actor, revisionId) {
           const item = yield* workDraftRepository.resolveDraft(revisionId)
 
-          if (
-            Option.isNone(item) ||
-            !hasPermission(yield* staffReader.accessOf(actor), workItemsHandlePermission)
-          ) {
+          if (Option.isNone(item)) {
             return Option.none()
           }
 
-          return item
+          return hasPermission(yield* staffReader.accessOf(actor), workItemsHandlePermission)
+            ? item
+            : Option.none()
         }),
       })
     }),

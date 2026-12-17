@@ -102,6 +102,7 @@ export type DocumentSectionContent = typeof DocumentSectionContent.Type
 
 export const SectionRelocation = Schema.Struct({
   editionId: DocumentEditionId,
+  fromEditionId: Schema.OptionFromNullOr(DocumentEditionId),
   fromAddress: DocumentSectionAddress,
   toAddress: DocumentSectionAddress,
   reason: Schema.NonEmptyString,

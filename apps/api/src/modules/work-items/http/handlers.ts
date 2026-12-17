@@ -5,6 +5,7 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~api/lib/offset-pagination.js'
 import { limitByUser, accountReadLimit, accountWriteLimit } from '~api/lib/rate-limit.js'
 import { failTransaction } from '~api/lib/transaction.js'
+import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
 import {
   failLearningContentRead,
@@ -40,6 +41,11 @@ import {
 } from '../application/list-work.query.js'
 import { publishEditionReview } from '../application/publish-edition-review.command.js'
 import {
+  confirmReferenceCheck,
+  decideNoReferenceImpact,
+} from '../application/reference-check.command.js'
+import { getReferenceCheck } from '../application/reference-check.query.js'
+import {
   assignWork,
   prioritizeWork,
   noteWork,
@@ -55,6 +61,9 @@ import {
 import { workConflict, failWork } from './errors.js'
 import {
   toTransition,
+  referenceCheckContents,
+  toReferenceCheckDto,
+  toFragmentVersionPair,
   editionReviewContents,
   toEditionReviewChangeDto,
   toEditionReviewDto,
@@ -172,6 +181,63 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
           StaffPermissionMissing: () => staffPermissionRequired,
           StaffReadError: failStaffRead,
           LearningContentReadError: failLearningContentRead,
+        }),
+      ),
+    )
+    .handle('GetReferenceCheck', ({ params }) =>
+      limitByUser(accountReadLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => getReferenceCheck(user.id, params.id)),
+        Effect.flatMap(withContentAssetAddresses(referenceCheckContents, toReferenceCheckDto)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          WorkError: failWork,
+          SourceConflict: () => workConflict,
+          InvalidWorkChange: () => workConflict,
+          LearningContentReadError: failLearningContentRead,
+          UnknownReferenceDocument: () => referenceDocumentNotFound,
+        }),
+      ),
+    )
+    .handle('DecideNoReferenceImpact', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user =>
+          decideNoReferenceImpact(
+            user.id,
+            params.id,
+            toFragmentVersionPair(payload.fragment),
+            payload.reasoning,
+          ),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          WorkError: failWork,
+          LearningContentReadError: failLearningContentRead,
+          SourceConflict: () => workConflict,
+          UnknownReferenceDocument: () => workConflict,
+          InvalidWorkChange: () => workConflict,
+        }),
+      ),
+    )
+    .handle('ConfirmReferenceCheck', ({ params, payload }) =>
+      limitByUser(accountWriteLimit).pipe(
+        Effect.andThen(CurrentUser),
+        Effect.flatMap(user => confirmReferenceCheck(user.id, params.id, payload.reasoning)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffReadError: failStaffRead,
+          StaffWriteError: failStaffWrite,
+          TransactionError: failTransaction,
+          WorkError: failWork,
+          LearningContentReadError: failLearningContentRead,
+          SourceConflict: () => workConflict,
+          UnknownReferenceDocument: () => workConflict,
+          InvalidWorkChange: () => workConflict,
         }),
       ),
     )

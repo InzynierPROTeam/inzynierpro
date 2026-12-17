@@ -15,6 +15,8 @@ import {
   type ListWorkTargetsRequest,
   type ListWorkRedactionsRequest,
   type ListWorkHistoryRequest,
+  getReferenceCheck,
+  type GetReferenceCheckRequest,
   getWorkItem,
   getEditionReview,
   type GetEditionReviewRequest,
@@ -106,3 +108,9 @@ export const searchCatalogueQueryOptions = (
   user: UserId,
   req: SearchCatalogueRequest,
 ) => effectQueryOptions(workKeys.searchCatalogue(user, req), searchCatalogue(req), httpClient)
+
+export const getReferenceCheckQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  user: UserId,
+  req: GetReferenceCheckRequest,
+) => effectQueryOptions(workKeys.getReferenceCheck(user, req), getReferenceCheck(req), httpClient)

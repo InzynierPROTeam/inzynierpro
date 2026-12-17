@@ -1,4 +1,5 @@
 import type {
+  AnalyzeEditionImpactEndpoint,
   StartEliBuildEndpoint,
   GetEliBuildEndpoint,
   ListDocumentsEndpoint,
@@ -124,7 +125,7 @@ export type PublishEditionRes = Effect.Success<ReturnType<typeof publishEdition>
 export type PublishEditionError = Effect.Error<ReturnType<typeof publishEdition>>
 
 export const setCurrentEdition = (req: SetCurrentEditionRequest) =>
-  apiAction(api => api.AdminSources.SetCurrentEdition(req))
+  apiAction(api => api.SourceEditorial.SetCurrentEdition(req))
 
 export type SetCurrentEditionRequest = InferEndpointRequest<typeof SetCurrentEditionEndpoint>
 
@@ -202,3 +203,12 @@ export type RecordRelocationRequest = InferEndpointRequest<typeof RecordRelocati
 export type RecordRelocationRes = Effect.Success<ReturnType<typeof recordRelocation>>
 
 export type RecordRelocationError = Effect.Error<ReturnType<typeof recordRelocation>>
+
+export const analyzeEditionImpact = (req: AnalyzeEditionImpactRequest) =>
+  apiAction(api => api.SourceEditorial.AnalyzeEditionImpact(req))
+
+export type AnalyzeEditionImpactRequest = InferEndpointRequest<typeof AnalyzeEditionImpactEndpoint>
+
+export type AnalyzeEditionImpactRes = Effect.Success<ReturnType<typeof analyzeEditionImpact>>
+
+export type AnalyzeEditionImpactError = Effect.Error<ReturnType<typeof analyzeEditionImpact>>

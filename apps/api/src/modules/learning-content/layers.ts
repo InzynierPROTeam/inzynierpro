@@ -4,6 +4,7 @@ import { ContentAssetService } from './application/content-asset.service.js'
 import { ContentEditingService } from './application/content-editing.service.js'
 import { ContentUploadPurgeQueue } from './application/content-upload-purge.queue.js'
 import { DraftVerificationService } from './application/draft-verification.service.js'
+import { EditionComparisonService } from './application/edition-comparison.service.js'
 import { EditionWriteService } from './application/edition-write.service.js'
 import { EditorialChangeService } from './application/editorial-change.service.js'
 import { EliAmendmentsService } from './application/eli-amendments.service.js'
@@ -86,3 +87,5 @@ export const workflows = Layer.mergeAll(
 
 export const editionWriting = EditionWriteService.layer
 export const eliBuild = EliBuildService.layer
+
+export const editionComparison = EditionComparisonService.layer

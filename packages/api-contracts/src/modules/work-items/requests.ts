@@ -1,6 +1,8 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { maxRecalledQuestionsPerSet } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { EditorReply } from '@inzpro/domain/modules/submissions/submission'
@@ -137,3 +139,18 @@ export type RedactFieldPayload = typeof RedactFieldPayload.Type
 export const RestoreFieldPayload = Schema.Struct({ redactionId: Uuid })
 
 export type RestoreFieldPayload = typeof RestoreFieldPayload.Type
+
+export const NoReferenceImpactPayload = Schema.Struct({
+  fragment: Schema.Struct({
+    beforeAddress: Schema.NullOr(DocumentSectionAddress),
+    afterAddress: Schema.NullOr(DocumentSectionAddress),
+  }).check(
+    Schema.makeFilter(
+      fragment => fragment.beforeAddress !== null || fragment.afterAddress !== null,
+      { message: 'A fragment pair requires at least one address.' },
+    ),
+  ),
+  reasoning: VerificationReasoning,
+})
+
+export const ConfirmReferenceCheckPayload = Schema.Struct({ reasoning: VerificationReasoning })

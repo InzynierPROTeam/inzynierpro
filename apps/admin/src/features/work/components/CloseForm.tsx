@@ -18,7 +18,7 @@ import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
-import { showWorkProgress, detailRoute, shortId } from '../utils'
+import { showWorkProgress, detailRoute, label, shortId } from '../utils'
 import { ReplyOverrides } from './ReplyOverrides'
 
 const CloseDraft = Schema.Struct({
@@ -29,10 +29,14 @@ const CloseDraft = Schema.Struct({
 })
 
 type CloseFormProps = {
+  outcomes?: ReadonlyArray<(typeof CloseDraft.Type)['status']>
   close: () => void
 }
 
-export const CloseForm = ({ close }: CloseFormProps) => {
+export const CloseForm = ({
+  close,
+  outcomes = CloseDraft.fields.status.literals,
+}: CloseFormProps) => {
   const params = detailRoute.useParams()
   const mutation = useChangeWorkStatus()
 
@@ -104,8 +108,14 @@ export const CloseForm = ({ close }: CloseFormProps) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="done">{m['work.done']()}</SelectItem>
-                <SelectItem value="dismissed">{m['work.dismissed']()}</SelectItem>
+                {outcomes.map(outcome => (
+                  <SelectItem
+                    key={outcome}
+                    value={outcome}
+                  >
+                    {label(outcome)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </Field>

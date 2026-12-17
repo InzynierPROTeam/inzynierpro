@@ -53,6 +53,8 @@ const anonymizedTables = [
   'work_items',
   'work_events',
   'work_redactions',
+  'fragment_impact_decisions',
+  'reference_check_verifications',
   'written_question_path_changes',
 ]
 

@@ -1,4 +1,5 @@
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   PathDocumentPosition,
   ReferenceDocumentCode,
@@ -63,15 +64,16 @@ const section = Table.select(
 const existingRow = Schema.Struct({})
 
 export const makeReferenceDocumentStatements = (sql: SqlClient.SqlClient) => {
-  const publishedDocumentEditions = sql`
+  const publishedDocumentEditions = (editionId: string | null) => sql`
     FROM ${assigned}
     JOIN ${documents} ON ${documents.id} = ${assigned.documentId}
-    JOIN ${editions} ON ${editions.id} = ${documents.currentEditionId}
+    JOIN ${editions} ON ${editions.documentId} = ${documents.id}
+      AND ${editions.id} = COALESCE(${editionId}, ${documents.currentEditionId})
       AND ${editions.publishedAt} IS NOT NULL
   `
 
-  const publishedPathDocuments = (pathId: string) => sql`
-    ${publishedDocumentEditions}
+  const publishedPathDocuments = (pathId: string, editionId: string | null) => sql`
+    ${publishedDocumentEditions(editionId)}
     WHERE ${assigned.qualificationPathId} = ${pathId}
   `
 
@@ -92,18 +94,22 @@ export const makeReferenceDocumentStatements = (sql: SqlClient.SqlClient) => {
       order: [['position', assigned.position, 'asc']],
       rows: ({ pathId }, window) => sql`
         SELECT ${documentSummary.columns}
-        ${publishedPathDocuments(pathId)}
+        ${publishedPathDocuments(pathId, null)}
           AND ${window.after}
         ORDER BY ${window.orderBy}
         LIMIT ${window.limit}
       `,
     }),
     findPathDocument: SqlSchema.findOneOption({
-      Request: Schema.Struct({ pathId: QualificationPathId, code: ReferenceDocumentCode }),
+      Request: Schema.Struct({
+        pathId: QualificationPathId,
+        code: ReferenceDocumentCode,
+        editionId: Schema.OptionFromNullOr(DocumentEditionId),
+      }),
       Result: publishedDocument.Result,
-      execute: ({ pathId, code }) => sql`
+      execute: ({ pathId, code, editionId }) => sql`
         SELECT ${publishedDocument.columns}
-        ${publishedPathDocuments(pathId)}
+        ${publishedPathDocuments(pathId, editionId)}
           AND ${documents.code} = ${code}
         LIMIT 1
       `,
@@ -113,10 +119,24 @@ export const makeReferenceDocumentStatements = (sql: SqlClient.SqlClient) => {
       Result: packageDocument.Result,
       execute: pathId => sql`
         SELECT ${packageDocument.columns}
-        ${publishedDocumentEditions}
+        ${publishedDocumentEditions(null)}
         LEFT JOIN ${assets} ON ${assets.id} = ${editions.pdfAssetId}
         WHERE ${assigned.qualificationPathId} = ${pathId}
         ORDER BY ${assigned.position}
+      `,
+    }),
+    findSectionsAt: SqlSchema.findAll({
+      Request: Schema.Struct({
+        editionId: DocumentEditionId,
+        addresses: Schema.Array(DocumentSectionAddress),
+      }),
+      Result: section.Result,
+      execute: ({ editionId, addresses }) => sql`
+        SELECT ${section.columns}
+        FROM ${documentSectionContents}
+        WHERE ${documentSectionContents.editionId} = ${editionId}
+          AND ${documentSectionContents.address} = ANY(${addresses}::text[])
+        ORDER BY ${documentSectionContents.address}
       `,
     }),
     findEditionSections: SqlSchema.findAll({

@@ -4,6 +4,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { sourceCount } from '../utils'
 import { textKindNames } from '../utils'
+import { AnalyzeEditionImpact } from './AnalyzeEditionImpact'
 import { CurrentEditionStatus } from './CurrentEditionStatus'
 import { SharingForm } from './SharingForm'
 
@@ -16,6 +17,7 @@ export const PublishedEdition = ({ edition }: PublishedEditionProps) => (
     <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
       {m['sources.published']()}
       <CurrentEditionStatus edition={edition} />
+      <AnalyzeEditionImpact edition={edition} />
     </div>
     <dl className="grid max-w-2xl grid-cols-1 gap-2 text-sm wrap-anywhere sm:grid-cols-[12rem_1fr] sm:gap-4">
       <dt className="text-muted-foreground">{m['sources.textKind']()}</dt>

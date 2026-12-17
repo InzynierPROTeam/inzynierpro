@@ -26,6 +26,7 @@ export const LinkedWrittenQuestionList: React.FC<LinkedWrittenQuestionListProps>
   } = onboardedRouteApi.useRouteContext()
 
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   return (
     <ItemGroup>
@@ -33,7 +34,7 @@ export const LinkedWrittenQuestionList: React.FC<LinkedWrittenQuestionListProps>
         <SuspenseInfiniteQuery
           options={linkedWrittenQuestionsInfiniteQueryOptions(apiHttpClient, user.id, {
             params: { qualificationPathId: selectedPath.id, code },
-            query: { address },
+            query: editionId ? { address, editionId } : { address },
           })}
           isDataEmpty={() => false}
         >

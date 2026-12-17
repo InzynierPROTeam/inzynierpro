@@ -14,12 +14,14 @@ import {
   EditionPayload,
   EditionParams,
   EliBuildParams,
+  AnalyzeEditionImpactPayload,
   StartEliBuildPayload,
   EditionSharingPayload,
   SourceDocumentPayload,
   SourcePdfUploadPayload,
   ContentUploadParams,
   GetReferenceDocumentParams,
+  DocumentEditionQuery,
   GetReferenceDocumentsParams,
   LinkedQuestionsQuery,
   RequestContentUploadPayload,
@@ -65,6 +67,7 @@ export const GetReferenceDocumentEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code',
   {
     params: GetReferenceDocumentParams,
+    query: DocumentEditionQuery,
     success: ReferenceDocumentResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
@@ -75,6 +78,7 @@ export const GetDocumentSectionsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code/sections',
   {
     params: GetReferenceDocumentParams,
+    query: DocumentEditionQuery,
     success: DocumentSectionsResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
@@ -85,6 +89,7 @@ export const GetDocumentPdfEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code/pdf',
   {
     params: GetReferenceDocumentParams,
+    query: DocumentEditionQuery,
     success: DocumentPdfResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
@@ -95,6 +100,7 @@ export const GetDocumentPdfDownloadEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code/pdf/download',
   {
     params: GetReferenceDocumentParams,
+    query: DocumentEditionQuery,
     success: DocumentPdfDownloadResponse,
     error: [
       InternalServerError,
@@ -121,6 +127,7 @@ export const GetDocumentQuestionCountsEndpoint = HttpApiEndpoint.get(
   '/paths/:qualificationPathId/documents/:code/question-counts',
   {
     params: GetReferenceDocumentParams,
+    query: DocumentEditionQuery,
     success: DocumentQuestionCountsResponse,
     error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
@@ -382,6 +389,16 @@ export const GetEliBuildEndpoint = HttpApiEndpoint.get('GetEliBuild', '/eli-buil
   error: [...staffOperationErrors, EliBuildNotFound],
 })
 
+export const AnalyzeEditionImpactEndpoint = HttpApiEndpoint.post(
+  'AnalyzeEditionImpact',
+  '/edition-impact',
+  {
+    payload: AnalyzeEditionImpactPayload,
+    success: Responses.SavedEdition,
+    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+  },
+)
+
 export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
   .add(StartEliBuildEndpoint)
   .add(GetEliBuildEndpoint)
@@ -401,7 +418,12 @@ export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
   .add(RemoveUnitEndpoint)
   .add(RecordRelocationEndpoint)
   .add(PublishEditionEndpoint)
-  .add(SetCurrentEditionEndpoint)
   .add(ChangeEditionSharingEndpoint)
+  .middleware(Authentication)
+  .prefix('/admin/sources')
+
+export const SourceEditorialApi = HttpApiGroup.make('SourceEditorial')
+  .add(SetCurrentEditionEndpoint)
+  .add(AnalyzeEditionImpactEndpoint)
   .middleware(Authentication)
   .prefix('/admin/sources')

@@ -1,4 +1,7 @@
-import { DocumentPageNumber } from '@inzpro/domain/modules/learning-content/document-edition'
+import {
+  DocumentEditionId,
+  DocumentPageNumber,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   excerptOmission,
@@ -33,6 +36,7 @@ export const QuestionReference = Schema.Struct({
   kind: QuestionReferenceKind,
   isCritical: Schema.Boolean,
   isLinked: Schema.Boolean,
+  historicalEditionId: Schema.OptionFromNullOr(DocumentEditionId),
   excerpt: Schema.Option(ReferenceExcerpt),
 })
 

@@ -16,12 +16,14 @@ export const DocumentPdf: React.FC<DocumentPdfProps> = ({ downloadable }) => {
   } = onboardedRouteApi.useRouteContext()
 
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   return (
     <SuspenseQueryWrapper fallback={<PdfPageSkeleton />}>
       <SuspenseQuery
         options={documentPdfQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id, code },
+          query: editionId ? { editionId } : {},
         })}
         isDataEmpty={() => false}
       >

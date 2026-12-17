@@ -6,11 +6,11 @@ import { Button } from '@inzpro/ui/components/button'
 import { ButtonGroup } from '@inzpro/ui/components/button-group'
 import { Field, FieldTitle } from '@inzpro/ui/components/field'
 import { useId } from 'react'
+import { ActionDialog } from '~admin/components/ActionDialog'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useAssessRecall } from '../hooks/useAssessRecall'
 import { showWorkProgress, detailRoute, label } from '../utils'
-import { ActionDialog } from './ActionDialog'
 import { QuestionPicker } from './QuestionPicker'
 
 type AssessmentControlsProps = { recall: WorkRecall }

@@ -27,6 +27,7 @@ import * as Profiles from '~api/modules/profiles/http/handlers.js'
 import * as QualificationPaths from '~api/modules/qualification-paths/http/handlers.js'
 import * as QualificationProcess from '~api/modules/qualification-process/http/handlers.js'
 import * as Rankings from '~api/modules/rankings/http/handlers.js'
+import * as SourceEditorial from '~api/modules/source-editorial/http/handlers.js'
 import * as StaffBootstrap from '~api/modules/staff/http/bootstrap.handlers.js'
 import * as Staff from '~api/modules/staff/http/handlers.js'
 import * as Streak from '~api/modules/streak/http/handlers.js'
@@ -54,6 +55,7 @@ export const layer = HttpApiBuilder.layer(Api).pipe(
       PathReset.layer,
       Sources.layer,
       AdminSources.layer,
+      SourceEditorial.layer,
       ContentAssets.layer,
       WrittenDrafts.layer,
       OralDrafts.layer,

@@ -19,3 +19,11 @@ test('edition reviews can start but can only close through publication', () => {
   expect(allowsWorkTransfer('task', 'edition_review')).toBe(false)
   expect(allowsWorkTransfer('question_issue', 'task')).toBe(true)
 })
+
+test('reference checks can start but require their own resolution', () => {
+  expect(allowsManualTransition('reference_check', 'open', 'in_progress')).toBe(true)
+  expect(allowsManualTransition('reference_check', 'open', 'done')).toBe(false)
+  expect(allowsManualTransition('reference_check', 'done', 'in_progress')).toBe(false)
+  expect(allowsWorkTransfer('reference_check', 'task')).toBe(false)
+  expect(allowsWorkTransfer('task', 'reference_check')).toBe(false)
+})

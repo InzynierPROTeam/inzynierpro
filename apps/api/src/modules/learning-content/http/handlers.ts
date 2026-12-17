@@ -60,11 +60,16 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetReferenceDocument', ({ params }) =>
+    .handle('GetReferenceDocument', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getReferenceDocument(user.id, params.qualificationPathId, params.code),
+            getReferenceDocument(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              Option.fromUndefinedOr(query.editionId),
+            ),
           ),
         ),
         Effect.map(document => ({ document: toReferenceDocumentDto(document) })),
@@ -76,11 +81,16 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetDocumentSections', ({ params }) =>
+    .handle('GetDocumentSections', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getDocumentSections(user.id, params.qualificationPathId, params.code),
+            getDocumentSections(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              Option.fromUndefinedOr(query.editionId),
+            ),
           ),
         ),
         Effect.flatMap(signedDocumentSectionDtos),
@@ -94,11 +104,16 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetDocumentPdf', ({ params }) =>
+    .handle('GetDocumentPdf', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getDocumentPdfUrl(user.id, params.qualificationPathId, params.code),
+            getDocumentPdfUrl(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              Option.fromUndefinedOr(query.editionId),
+            ),
           ),
         ),
         Effect.map(url => ({ url })),
@@ -112,11 +127,16 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetDocumentPdfDownload', ({ params }) =>
+    .handle('GetDocumentPdfDownload', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getDocumentPdfDownloads(user.id, params.qualificationPathId, params.code),
+            getDocumentPdfDownloads(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              Option.fromUndefinedOr(query.editionId),
+            ),
           ),
         ),
         Effect.catchTags({
@@ -145,11 +165,16 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetDocumentQuestionCounts', ({ params }) =>
+    .handle('GetDocumentQuestionCounts', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getDocumentQuestionCounts(user.id, params.qualificationPathId, params.code),
+            getDocumentQuestionCounts(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              Option.fromUndefinedOr(query.editionId),
+            ),
           ),
         ),
         Effect.map(units => ({ units })),
@@ -162,7 +187,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetLinkedWrittenQuestions', ({ params, query: { address, ...page } }) =>
+    .handle('GetLinkedWrittenQuestions', ({ params, query: { address, editionId, ...page } }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
@@ -172,6 +197,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
               params.code,
               address,
               page,
+              Option.fromUndefinedOr(editionId),
             ),
           ),
         ),
@@ -185,11 +211,18 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         }),
       ),
     )
-    .handle('GetLinkedOralQuestions', ({ params, query: { address, ...page } }) =>
+    .handle('GetLinkedOralQuestions', ({ params, query: { address, editionId, ...page } }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(
           Effect.flatMap(CurrentUser, user =>
-            getLinkedOralQuestions(user.id, params.qualificationPathId, params.code, address, page),
+            getLinkedOralQuestions(
+              user.id,
+              params.qualificationPathId,
+              params.code,
+              address,
+              page,
+              Option.fromUndefinedOr(editionId),
+            ),
           ),
         ),
         Effect.flatMap(

@@ -4,12 +4,19 @@ import { useMutation } from '@tanstack/react-query'
 import { m } from '~admin/paraglide/messages.js'
 
 import { setCurrentEdition } from '../actions'
-import { useInvalidateSources } from '../hooks/useInvalidateSources'
+import { useInvalidateSourceReviews, useInvalidateSources } from '../hooks/useInvalidateSources'
 import { editionRouteApi, sourceToast } from '../utils'
 
 export const CurrentEditionButton = () => {
   const params = editionRouteApi.useParams()
-  const current = useMutation({ mutationFn: setCurrentEdition, onSuccess: useInvalidateSources() })
+  const invalidateSources = useInvalidateSources()
+  const invalidateWork = useInvalidateSourceReviews()
+
+  const current = useMutation({
+    mutationFn: setCurrentEdition,
+    onSuccess: () => Promise.all([invalidateSources(), invalidateWork()]),
+  })
+
   const makeCurrent = () => void toast.promise(current.mutateAsync({ params }), sourceToast())
 
   return (

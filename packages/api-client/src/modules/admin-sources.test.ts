@@ -1,5 +1,6 @@
 import { CatalogueDocumentParams } from '@inzpro/api-contracts/modules/content-catalogue/requests'
 import {
+  AnalyzeEditionImpactPayload,
   SaveUnitPayload,
   RemoveUnitPayload,
   RecordRelocationPayload,
@@ -17,6 +18,7 @@ import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 
 import {
+  analyzeEditionImpact,
   saveUnit,
   removeUnit,
   recordRelocation,
@@ -345,6 +347,34 @@ test('relocation history requests the selected edition and page', () => {
           httpClient,
         ),
       ).toEqual(result)
+    },
+  )
+})
+
+test('analyzes the selected pair of editions in the requested direction', async () => {
+  const payload = Schema.decodeSync(AnalyzeEditionImpactPayload)({
+    fromEditionId: editionId,
+    toEditionId: '21000000-0000-7000-8000-000000000002',
+  })
+
+  await withHttpServer(
+    [
+      HttpRouter.route(
+        'POST',
+        '/api/v1/admin/sources/edition-impact',
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+
+          expect(yield* request.json.pipe(Effect.orDie)).toEqual(payload)
+
+          return HttpServerResponse.jsonUnsafe({ id: payload.toEditionId })
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      expect(await runApi(analyzeEditionImpact({ payload }), httpClient)).toEqual({
+        id: payload.toEditionId,
+      })
     },
   )
 })

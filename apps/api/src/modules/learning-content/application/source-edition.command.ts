@@ -16,7 +16,6 @@ import {
 import {
   createEditionOperation,
   editEditionOperation,
-  setCurrentEditionOperation,
   changeEditionSharingOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option, Stream } from 'effect'
@@ -107,35 +106,6 @@ export const publishEdition = Effect.fn('LearningContent.publishEdition')(functi
   const editionWriteService = yield* EditionWriteService
 
   return yield* transaction.run(editionWriteService.publishManual(userId, id))
-})
-
-export const setCurrentEdition = Effect.fn('LearningContent.setCurrentEdition')(function* (
-  userId: UserId,
-  id: DocumentEditionId,
-) {
-  const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
-
-  return yield* transaction.run(
-    editorialChangeService.changeSource(
-      userId,
-      ({ id: resourceId }) => ({
-        operation: setCurrentEditionOperation,
-        resourceId,
-      }),
-      Effect.gen(function* () {
-        const edition = yield* requireEdition(id)
-
-        if (Option.isNone(edition.publishedAt)) {
-          return yield* new SourceConflict()
-        }
-
-        yield* (yield* LearningContentRepository).makeCurrentEdition(edition.documentId, id)
-
-        return { id }
-      }),
-    ),
-  )
 })
 
 export const changeEditionSharing = Effect.fn('LearningContent.changeEditionSharing')(function* (
@@ -376,14 +346,22 @@ export const recordRelocation = Effect.fn('LearningContent.recordRelocation')(fu
       userId,
       () => ({ operation: recordRelocationOperation, resourceId: id }),
       Effect.gen(function* () {
-        yield* EditionWriteService.use(service => service.requireDraft(id))
-        const existing = yield* (yield* SourceReader).hasRelocation(id, input.fromAddress)
+        const edition = yield* EditionWriteService.use(service => service.requireDraft(id))
+        const sourceReader = yield* SourceReader
+        const existing = yield* sourceReader.hasRelocation(id, input.fromAddress)
 
         if (input.fromAddress === input.toAddress || existing) {
           return yield* new SourceConflict()
         }
 
+        const previous = yield* sourceReader.previousStructuredEdition(
+          edition.documentId,
+          edition.effectiveFrom,
+          Option.some(id),
+        )
+
         yield* (yield* LearningContentRepository).recordSectionRelocation({
+          fromEditionId: Option.map(previous, row => row.id),
           ...input,
           editionId: id,
         })

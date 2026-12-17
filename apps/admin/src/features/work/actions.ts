@@ -37,3 +37,9 @@ export const createTask = (req: workItems.CreateTaskRequest) =>
 
 export const getOriginal = (req: workItems.GetOriginalRequest) =>
   runApi(workItems.getOriginal(req), apiHttpClient)
+
+export const decideNoReferenceImpact = (req: workItems.DecideNoReferenceImpactRequest) =>
+  runApi(workItems.decideNoReferenceImpact(req), apiHttpClient)
+
+export const confirmReferenceCheck = (req: workItems.ConfirmReferenceCheckRequest) =>
+  runApi(workItems.confirmReferenceCheck(req), apiHttpClient)

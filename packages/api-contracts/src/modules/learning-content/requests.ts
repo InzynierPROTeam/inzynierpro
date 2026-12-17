@@ -90,6 +90,7 @@ export const GetReferenceDocumentParams = Schema.Struct({
 export const LinkedQuestionsQuery = Schema.Struct({
   address: DocumentSectionAddress,
   ...CursorPagination.fields,
+  editionId: Schema.optionalKey(DocumentEditionId),
 })
 
 export const RequestContentUploadPayload = Schema.Struct({
@@ -263,4 +264,13 @@ export const RecordRelocationPayload = Schema.Struct({
   fromAddress: DocumentSectionAddress,
   toAddress: DocumentSectionAddress,
   reason: Schema.NonEmptyString.check(Schema.isTrimmed()),
+})
+
+export const AnalyzeEditionImpactPayload = Schema.Struct({
+  fromEditionId: DocumentEditionId,
+  toEditionId: DocumentEditionId,
+})
+
+export const DocumentEditionQuery = Schema.Struct({
+  editionId: Schema.optionalKey(DocumentEditionId),
 })

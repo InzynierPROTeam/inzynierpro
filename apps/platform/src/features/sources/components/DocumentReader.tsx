@@ -14,12 +14,14 @@ export const DocumentReader = () => {
   } = onboardedRouteApi.useRouteContext()
 
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   return (
     <SuspenseQueryWrapper fallback={<DocumentReaderSkeleton />}>
       <SuspenseQuery
         options={documentSectionsQueryOptions(apiHttpClient, user.id, {
           params: { qualificationPathId: selectedPath.id, code },
+          query: editionId ? { editionId } : {},
         })}
         isDataEmpty={() => false}
       >

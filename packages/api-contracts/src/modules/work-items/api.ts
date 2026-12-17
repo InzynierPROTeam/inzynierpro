@@ -20,6 +20,8 @@ import {
   WorkPathsQuery,
   WorkTargetsQuery,
   WorkParams,
+  NoReferenceImpactPayload,
+  ConfirmReferenceCheckPayload,
   WorkQuery,
   AssignWorkPayload,
   PrioritizeWorkPayload,
@@ -37,6 +39,7 @@ import {
 } from './requests.js'
 import {
   WorkPage,
+  ReferenceCheckDetails,
   EditionReview,
   EditionReviewChanges,
   WorkItem,
@@ -384,8 +387,62 @@ export const GetOriginalEndpoint = HttpApiEndpoint.get(
   },
 )
 
+export const GetReferenceCheckEndpoint = HttpApiEndpoint.get(
+  'GetReferenceCheck',
+  '/admin/work-items/:id/reference-check',
+  {
+    params: WorkParams,
+    success: ReferenceCheckDetails,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+      ReferenceDocumentNotFound,
+    ],
+  },
+)
+
+export const DecideNoReferenceImpactEndpoint = HttpApiEndpoint.post(
+  'DecideNoReferenceImpact',
+  '/admin/work-items/:id/reference-check/no-impact',
+  {
+    params: WorkParams,
+    payload: NoReferenceImpactPayload,
+    success: WorkParams,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+    ],
+  },
+)
+
+export const ConfirmReferenceCheckEndpoint = HttpApiEndpoint.post(
+  'ConfirmReferenceCheck',
+  '/admin/work-items/:id/reference-check/confirm',
+  {
+    params: WorkParams,
+    payload: ConfirmReferenceCheckPayload,
+    success: WorkParams,
+    error: [
+      InternalServerError,
+      RateLimitExceeded,
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+    ],
+  },
+)
+
 export const WorkItemsApi = HttpApiGroup.make('WorkItems')
   .add(GetWorkItemEndpoint)
+  .add(GetReferenceCheckEndpoint)
+  .add(DecideNoReferenceImpactEndpoint)
+  .add(ConfirmReferenceCheckEndpoint)
   .add(GetEditionReviewEndpoint)
   .add(PublishReviewedEditionEndpoint)
   .add(ListEditionReviewChangesEndpoint)

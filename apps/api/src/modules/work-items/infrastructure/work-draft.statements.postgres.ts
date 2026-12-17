@@ -12,6 +12,7 @@ import {
   assessmentCandidate,
   workEventFix,
   workKindQuestionIssue,
+  workKindReferenceCheck,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -62,7 +63,7 @@ export const makeWorkDraftStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${workItems}
       JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
       WHERE ${workItems.id} = ${itemId}
-        AND ${workItems.kind} = ${workKindQuestionIssue}
+        AND ${workItems.kind} IN (${workKindQuestionIssue}, ${workKindReferenceCheck})
         AND ${workItems.status} IN (${workStatusOpen}, ${workStatusInProgress})
         AND ${workTargets.type} = ${type}
         AND ${workTargets.targetId} = ${targetId}

@@ -3,9 +3,9 @@ import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { ArrowRightLeft, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { ActionMenu } from '~admin/components/ActionMenu'
+import { ActionModal } from '~admin/components/ActionModal'
 import { m } from '~admin/paraglide/messages.js'
 
-import { ActionModal } from './ActionDialog'
 import { DetachForm } from './DetachForm'
 import { MoveForm } from './TransferForm'
 

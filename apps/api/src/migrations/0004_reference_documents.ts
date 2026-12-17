@@ -90,6 +90,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TRIGGER document_section_content_immutable BEFORE INSERT OR UPDATE OR DELETE ON document_section_contents FOR EACH ROW EXECUTE FUNCTION protect_published_section_content()`
   yield* sql`CREATE TABLE section_relocations (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
+    from_edition_id uuid REFERENCES document_editions(id),
     from_address text NOT NULL CHECK (from_address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
     to_address text NOT NULL CHECK (to_address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
     reason text NOT NULL CHECK (length(reason) > 0),

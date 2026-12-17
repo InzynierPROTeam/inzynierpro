@@ -1,5 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { fullContentAvailability } from '@inzpro/domain/modules/learning-content/document-edition'
+import {
+  fullContentAvailability,
+  type DocumentEditionId,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
@@ -13,9 +16,13 @@ import { requirePathAccess } from '~api/modules/preparation/application/path-acc
 import { ReferenceDocumentReader } from './reference-document.reader.js'
 
 export const requireFullContentDocument = Effect.fn('LearningContent.requireFullContentDocument')(
-  function* (pathId: QualificationPathId, code: ReferenceDocumentCode) {
+  function* (
+    pathId: QualificationPathId,
+    code: ReferenceDocumentCode,
+    editionId: Option.Option<DocumentEditionId> = Option.none(),
+  ) {
     const referenceDocumentReader = yield* ReferenceDocumentReader
-    const document = yield* referenceDocumentReader.pathDocument(pathId, code)
+    const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
 
     if (Option.isNone(document)) {
       return yield* new UnknownReferenceDocument()
@@ -33,10 +40,11 @@ export const getDocumentSections = Effect.fn('LearningContent.getDocumentSection
   userId: UserId,
   pathId: QualificationPathId,
   code: ReferenceDocumentCode,
+  editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
   yield* requirePathAccess(userId, pathId)
 
-  const document = yield* requireFullContentDocument(pathId, code)
+  const document = yield* requireFullContentDocument(pathId, code, editionId)
   const referenceDocumentReader = yield* ReferenceDocumentReader
 
   return inDocumentOrder(

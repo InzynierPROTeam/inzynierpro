@@ -1,5 +1,6 @@
 import type {
   PublishDraftPayload,
+  DraftReference,
   VerifyDraftPayload,
 } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { WrittenDraftRef } from '@inzpro/api-contracts/modules/written-content/responses'
@@ -67,6 +68,11 @@ export const publishQuestion = async (
   jar: CookieJar,
   { pathId, documentId }: PreparedContentDocument,
   body: string,
+  references: ReadonlyArray<DraftReference> = [],
+  verification: VerifyDraftPayload['verification'] = {
+    kind: 'expert',
+    reasoning: 'Ocena ekspercka.',
+  },
 ) => {
   const created = await sendJson(
     jar,
@@ -88,7 +94,7 @@ export const publishQuestion = async (
           content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Uzasadnienie.' }] }],
         },
       },
-      references: [],
+      references,
     }),
   )
 
@@ -101,7 +107,7 @@ export const publishQuestion = async (
     `${draftPath}/verification`,
     JSON.stringify({
       version: draft.version,
-      verification: { kind: 'expert', reasoning: 'Ocena ekspercka.' },
+      verification,
     } satisfies typeof VerifyDraftPayload.Encoded),
   )
 

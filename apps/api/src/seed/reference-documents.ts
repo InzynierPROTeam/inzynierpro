@@ -1,5 +1,6 @@
 import {
   fullContentAvailability,
+  editorialConsolidationText,
   metadataOnlyAvailability,
   officialConsolidatedText,
   pdfOnlyAvailability,
@@ -33,6 +34,9 @@ const structuralDesignBasisStandard = ReferenceDocumentId.make(catalogueId('20',
 
 export const professionalSelfGovernmentAct = ReferenceDocumentId.make(catalogueId('20', 4))
 
+const buildingLawEdition = catalogueId('21', 1)
+const revisedBuildingLawEdition = catalogueId('21', 5)
+
 const referenceDocuments = [
   {
     id: buildingLaw,
@@ -43,7 +47,7 @@ const referenceDocuments = [
     title: 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane',
     description: null,
     edition: {
-      id: catalogueId('21', 1),
+      id: buildingLawEdition,
       label: 'Dz.U. 2024 poz. 725 (t.j.)',
       textKind: officialConsolidatedText,
       effectiveFrom: '2024-05-15T22:00:00.000Z',
@@ -152,4 +156,46 @@ export const seedReferenceDocuments = Effect.gen(function* () {
     yield* sql`UPDATE document_editions SET published_at=clock_timestamp() WHERE id=${edition.id} AND published_at IS NULL`
     yield* sql`UPDATE reference_documents SET current_edition_id=${edition.id} WHERE id=${document.id}`
   }
+
+  const changedAddress = 'art:37/ust:1'
+  const originalAddress = 'art:47a/ust:1/pkt:2'
+  const relocatedAddress = 'art:47a/ust:1/pkt:2a'
+
+  const changedContent = yield* sectionContentJson({
+    ...buildingLawSections.find(section => section.address === changedAddress)!,
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Decyzja o pozwoleniu na budowę wygasa, jeżeli budowa nie została rozpoczęta przed upływem czterech lat od dnia, w którym decyzja stała się ostateczna, lub budowa została przerwana na czas dłuższy niż cztery lata.',
+          },
+        ],
+      },
+    ],
+  })
+
+  yield* sql`INSERT INTO document_editions
+      (id,document_id,label,text_kind,effective_from,external_url,availability,downloadable)
+    VALUES (${revisedBuildingLawEdition},${buildingLaw},'Prawo budowlane – wydanie demonstracyjne',${editorialConsolidationText},
+      '2026-01-01T00:00:00Z','https://eli.gov.pl/eli/DU/2024/725/ogl',${fullContentAvailability},false)
+    ON CONFLICT (id) DO NOTHING`
+  yield* sql`INSERT INTO document_section_contents
+      (edition_id,address,parent_address,position,title,marker,status,content)
+    SELECT ${revisedBuildingLawEdition},
+      CASE WHEN address=${originalAddress} THEN ${relocatedAddress} ELSE address END,
+      parent_address,position,title,
+      CASE WHEN address=${originalAddress} THEN '2a)' ELSE marker END,status,
+      CASE WHEN address=${changedAddress} THEN ${changedContent}::jsonb ELSE content END
+    FROM document_section_contents
+    WHERE edition_id=${buildingLawEdition}
+      AND EXISTS (SELECT 1 FROM document_editions WHERE id=${revisedBuildingLawEdition} AND published_at IS NULL)
+    ON CONFLICT (edition_id,address) DO NOTHING`
+  yield* sql`INSERT INTO section_relocations (edition_id,from_edition_id,from_address,to_address,reason)
+    SELECT id,${buildingLawEdition},${originalAddress},${relocatedAddress},'Zmiana numeracji w wydaniu demonstracyjnym.'
+    FROM document_editions WHERE id=${revisedBuildingLawEdition} AND published_at IS NULL
+    ON CONFLICT DO NOTHING`
+  yield* sql`UPDATE document_editions SET published_at=clock_timestamp()
+    WHERE id=${revisedBuildingLawEdition} AND published_at IS NULL`
 })

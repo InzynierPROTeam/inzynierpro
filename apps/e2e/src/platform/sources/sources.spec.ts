@@ -54,6 +54,25 @@ test('a structured statute opens with its table of contents, links to a provisio
   await expect(alertsOn(page)).toContainText('W tym wydaniu nie ma jednostki art. 999.')
 })
 
+test('a pinned document edition stays open when the reader follows its outline', async ({
+  onboarded: { page },
+}) => {
+  const editionId = '21000000-0000-7000-8000-000000000005'
+
+  await page.goto(`/zrodla/prawo-budowlane?wydanie=${editionId}`)
+  await expect(
+    page.getByText('Prawo budowlane – wydanie demonstracyjne', { exact: false }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Spis treści' }).click()
+  await page
+    .getByRole('navigation', { name: 'Spis treści' })
+    .getByRole('link', { name: 'Art. 37.', exact: true })
+    .click()
+
+  await expect(page).toHaveURL(new RegExp(`wydanie=${editionId}`))
+  await expect(page.locator('[data-highlighted="true"]')).toContainText('czterech lat')
+})
+
 test('a regulation shows its table with merged header cells and the note under it', async ({
   onboarded: { page },
 }) => {
@@ -122,7 +141,7 @@ test('a checked answer leads from its basis to the fragment, a related question 
     .getByRole('link')
     .first()
     .click()
-  await expect(page).toHaveURL(/\/zrodla\/prawo-budowlane\?jednostka=art/)
+  await expect(page).toHaveURL(/\/zrodla\/prawo-budowlane\?.*jednostka=art/)
 
   const fragment = page.locator('[data-highlighted="true"]')
   await expect(fragment).toBeInViewport()
@@ -177,14 +196,14 @@ test('a checked answer leads from its basis to the fragment, a related question 
     .getByRole('link')
     .first()
     .click()
-  await expect(page).toHaveURL(/\/zrodla\/prawo-budowlane\?jednostka=art/)
+  await expect(page).toHaveURL(/\/zrodla\/prawo-budowlane\?.*jednostka=art/)
 
   await page.getByRole('button', { name: 'Spis treści' }).click()
   await page
     .getByRole('navigation', { name: 'Spis treści' })
     .getByRole('link', { name: 'Art. 54.', exact: true })
     .click()
-  await expect(page).toHaveURL(/jednostka=art%3A54$/)
+  await expect(page).toHaveURL(/jednostka=art%3A54(?:&|$)/)
   await expect(page.locator('[data-highlighted="true"]')).toHaveAttribute('id', 'jednostka-art:54')
   await expect(page.locator('[data-highlighted="true"]')).toBeInViewport()
 

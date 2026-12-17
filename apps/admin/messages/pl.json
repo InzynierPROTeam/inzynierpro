@@ -195,6 +195,16 @@
     "deleted": "Usunięta osoba"
   },
   "work": {
+    "reference_check": "Kontrola referencji",
+    "referenceComparison": "Porównanie jednostek",
+    "referenceMissingUnit": "Brak jednostki w tym wydaniu.",
+    "referenceNoImpact": "Brak wpływu na poprawność",
+    "referenceConfirm": "Potwierdź w nowym wydaniu",
+    "referenceReasoningInvalid": "Podaj uzasadnienie.",
+    "referenceReasoning": "Uzasadnienie",
+    "referenceDecision": "Zobacz zadanie z decyzją",
+    "referenceVerified": "Weryfikacja nowego wydania",
+    "referenceSaved": "Zapisano decyzję.",
     "taskOptions": "Opcje zadania",
     "sourceOptions": "Opcje zgłoszenia",
     "textOptions": "Opcje tekstu",
@@ -662,6 +672,10 @@
     "total": "Pytania sprawdzające: {count}"
   },
   "sources": {
+    "analyzeImpact": "Sprawdź wpływ na pytania",
+    "impactFromEdition": "Wydanie początkowe",
+    "impactNoEditions": "Brak innego wydania na tej stronie.",
+    "impactSaved": "Zakończono analizę wpływu.",
     "addUnit": "Dodaj jednostkę",
     "editUnit": "Edytuj jednostkę",
     "chooseUnit": "Wybierz jednostkę",

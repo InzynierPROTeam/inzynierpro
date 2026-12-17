@@ -2,8 +2,10 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
@@ -22,6 +24,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
+import { jsonColumn } from '~api/database/json-column.js'
 import * as Table from '~api/database/table.js'
 
 class WorkItemsRow extends Model.Class<WorkItemsRow>('api/database/WorkItemsRow')({
@@ -108,3 +111,57 @@ export const workTargets: typeof workTargetsTable & {
 })
 
 export const workAssessments = Table.make('work_assessments', WorkAssessmentsRow)
+
+class ReferenceChecksRow extends Model.Class<ReferenceChecksRow>('api/database/ReferenceChecksRow')(
+  {
+    itemId: WorkItemId,
+    fromEditionId: DocumentEditionId,
+    toEditionId: DocumentEditionId,
+    questionKind: QuestionContentRevisionKind,
+    questionId: Uuid,
+    revisionId: Uuid,
+    fragments: jsonColumn(
+      Schema.Array(
+        Schema.Struct({
+          beforeAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
+          afterAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
+        }),
+      ),
+    ),
+  },
+) {}
+
+class FragmentImpactDecisionsRow extends Model.Class<FragmentImpactDecisionsRow>(
+  'api/database/FragmentImpactDecisionsRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  itemId: WorkItemId,
+  fromEditionId: DocumentEditionId,
+  toEditionId: DocumentEditionId,
+  beforeAddress: Model.FieldOption(DocumentSectionAddress),
+  afterAddress: Model.FieldOption(DocumentSectionAddress),
+  authorId: Model.FieldOption(UserId),
+  reasoning: VerificationReasoning,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class ReferenceCheckVerificationsRow extends Model.Class<ReferenceCheckVerificationsRow>(
+  'api/database/ReferenceCheckVerificationsRow',
+)({
+  itemId: WorkItemId,
+  authorId: Model.FieldOption(UserId),
+  reasoning: VerificationReasoning,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const referenceChecks = Table.make('reference_checks', ReferenceChecksRow)
+
+export const fragmentImpactDecisions = Table.make(
+  'fragment_impact_decisions',
+  FragmentImpactDecisionsRow,
+)
+
+export const referenceCheckVerifications = Table.make(
+  'reference_check_verifications',
+  ReferenceCheckVerificationsRow,
+)

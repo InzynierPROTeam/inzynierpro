@@ -155,6 +155,7 @@ class SectionRelocationsRow extends Model.Class<SectionRelocationsRow>(
   'api/database/SectionRelocationsRow',
 )({
   editionId: DocumentEditionId,
+  fromEditionId: Model.FieldOption(DocumentEditionId),
   fromAddress: DocumentSectionAddress,
   toAddress: DocumentSectionAddress,
   reason: Schema.String,

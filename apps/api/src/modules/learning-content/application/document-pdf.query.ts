@@ -1,6 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   editorialConsolidationText,
+  type DocumentEditionId,
   metadataOnlyAvailability,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -22,12 +23,13 @@ const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   code: ReferenceDocumentCode,
+  editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
   yield* requirePathAccess(userId, pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const contentAssetReader = yield* ContentAssetReader
-  const document = yield* referenceDocumentReader.pathDocument(pathId, code)
+  const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
 
   if (Option.isNone(document)) {
     return yield* new UnknownReferenceDocument()
@@ -52,8 +54,9 @@ export const getDocumentPdfUrl = Effect.fn('LearningContent.getDocumentPdfUrl')(
   userId: UserId,
   pathId: QualificationPathId,
   code: ReferenceDocumentCode,
+  editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
-  const { document, storageKey } = yield* pdfLocation(userId, pathId, code)
+  const { document, storageKey } = yield* pdfLocation(userId, pathId, code, editionId)
 
   if (document.edition.textKind === editorialConsolidationText) {
     return yield* new ReferenceDocumentPdfUnavailable()
@@ -65,8 +68,13 @@ export const getDocumentPdfUrl = Effect.fn('LearningContent.getDocumentPdfUrl')(
 })
 
 export const getDocumentPdfDownloads = Effect.fn('LearningContent.getDocumentPdfDownloads')(
-  function* (userId: UserId, pathId: QualificationPathId, code: ReferenceDocumentCode) {
-    const { document, storageKey } = yield* pdfLocation(userId, pathId, code)
+  function* (
+    userId: UserId,
+    pathId: QualificationPathId,
+    code: ReferenceDocumentCode,
+    editionId: Option.Option<DocumentEditionId> = Option.none(),
+  ) {
+    const { document, storageKey } = yield* pdfLocation(userId, pathId, code, editionId)
 
     if (!document.edition.downloadable) {
       return yield* new DocumentDownloadNotAllowed()

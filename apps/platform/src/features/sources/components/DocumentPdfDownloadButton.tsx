@@ -18,6 +18,7 @@ type PdfDownloadActionProps = {
 export const PdfDownloadAction = ({ children, selectUrl }: PdfDownloadActionProps) => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
   const { code } = referenceDocumentRouteApi.useParams()
+  const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
   const mutation = useMutation({
     mutationFn: getPdfDownloadUrl,
@@ -27,7 +28,10 @@ export const PdfDownloadAction = ({ children, selectUrl }: PdfDownloadActionProp
     toast
       .promise(
         mutation
-          .mutateAsync({ params: { qualificationPathId: selectedPath.id, code } })
+          .mutateAsync({
+            params: { qualificationPathId: selectedPath.id, code },
+            query: editionId ? { editionId } : {},
+          })
           .then(download => {
             const selected = selectUrl(download)
 

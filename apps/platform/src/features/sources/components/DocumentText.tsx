@@ -1,6 +1,7 @@
 import type {
   DocumentSection,
   DocumentUnitQuestionCount,
+  DocumentQuestionCountsResponse,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { documentQuestionCountsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
@@ -22,18 +23,19 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const { jednostka } = referenceDocumentRouteApi.useSearch()
+  const { jednostka, wydanie: editionId } = referenceDocumentRouteApi.useSearch()
   const { code } = referenceDocumentRouteApi.useParams()
 
-  const { data } = useQuery(
-    documentQuestionCountsQueryOptions(apiHttpClient, user.id, {
+  const { data } = useQuery({
+    ...documentQuestionCountsQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, code },
+      query: editionId ? { editionId } : {},
     }),
-  )
-
-  const questionCounts = new Map<DocumentSectionAddress, DocumentUnitQuestionCount>(
-    data?.units.map(unit => [unit.address, unit]),
-  )
+    select: (result: typeof DocumentQuestionCountsResponse.Type) =>
+      new Map<DocumentSectionAddress, DocumentUnitQuestionCount>(
+        result.units.map(unit => [unit.address, unit]),
+      ),
+  })
 
   useScrollToUnit(jednostka)
 
@@ -46,7 +48,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
         tree={tree}
         unitProps={section => ({ 'data-highlighted': section.address === jednostka })}
         gutter={section => {
-          const linkedQuestions = questionCounts.get(section.address)
+          const linkedQuestions = data?.get(section.address)
 
           return linkedQuestions && <UnitLinkedQuestions unit={linkedQuestions} />
         }}
