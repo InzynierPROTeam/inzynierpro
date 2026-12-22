@@ -24,10 +24,7 @@ Requires Node 26, pnpm 12.16.1, and Docker with Compose. From a fresh checkout:
 
 ```sh
 pnpm install --frozen-lockfile
-cp apps/api/.env.example apps/api/.env
-cp apps/platform/.env.example apps/platform/.env
-cp apps/admin/.env.example apps/admin/.env
-cp packages/db/.env.example packages/db/.env
+pnpm setup:worktree
 pnpm --filter @inzpro/api services:up
 pnpm --filter @inzpro/api migrate:latest
 pnpm dev
@@ -51,13 +48,7 @@ Automated Google checks cover our authorization URL configuration and callback a
 
 ## Tests
 
-Test services use separate databases and ports. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
-
-```sh
-cp apps/api/.env.test.example apps/api/.env.test
-cp packages/db/.env.test.example packages/db/.env.test
-pnpm check
-```
+Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. The other test settings are in the tracked `apps/api/test.env`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
 
 `pnpm test` (and so `pnpm check`) starts fresh test PostgreSQL, Redis and MinIO, applies migrations, runs the tests and removes the services, even when a test fails. Test data lives only in memory, so every run starts from an empty database. To run a single file, wrap the command the same way:
 

@@ -12,6 +12,7 @@
     "otp": "pnpm --filter @inzpro/api exec tsx src/lib/otp.ts",
     "build": "turbo build",
     "start": "turbo start",
+    "setup:worktree": "scripts/setup-worktree.sh",
     "seed": "pnpm --filter @inzpro/api seed:technical",
     "type-check": "pnpm type-check:infra && turbo type-check",
     "format": "oxfmt",

@@ -32,7 +32,7 @@ One merge of `refactor/architecture-vnext` to `dev` that leaves the backend in `
 
 ## Baseline
 
-Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files.
+Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 111 E2E tests pass; the knowledge check test at 1280 px was flaky, because it looked for one dialog while a second was closing.
 
 ## Steps
 

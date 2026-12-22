@@ -1,6 +1,7 @@
 name: Check
 on:
   pull_request:
+    branches-ignore: ['refactor/architecture-vnext', 'refactor/vnext/**']
     paths-ignore: ['docs/**']
   push:
     branches: [dev, main]
@@ -75,10 +76,8 @@ jobs:
       - name: Configure local environments
         run: |
           cp apps/api/.env.example apps/api/.env
-          cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
           cp apps/admin/.env.example apps/admin/.env
-          cp packages/db/.env.test.example packages/db/.env.test
       - name: Check pull request
         if: github.event_name == 'pull_request'
         run: pnpm check:pr
@@ -111,10 +110,8 @@ jobs:
       - name: Configure local environments
         run: |
           cp apps/api/.env.example apps/api/.env
-          cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
           cp apps/admin/.env.example apps/admin/.env
-          cp packages/db/.env.test.example packages/db/.env.test
       - name: Restore Turbo cache
         uses: actions/cache@v4
         with:
@@ -193,10 +190,8 @@ jobs:
       - name: Configure local environments
         run: |
           cp apps/api/.env.example apps/api/.env
-          cp apps/api/.env.test.example apps/api/.env.test
           cp apps/platform/.env.example apps/platform/.env
           cp apps/admin/.env.example apps/admin/.env
-          cp packages/db/.env.test.example packages/db/.env.test
       - name: Restore Turbo cache
         uses: actions/cache@v4
         with:

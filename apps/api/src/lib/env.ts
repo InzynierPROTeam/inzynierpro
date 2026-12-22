@@ -4,7 +4,7 @@ import { Config, type Effect, Schema } from 'effect'
 const testEnvironment = 'test'
 const defaultPort = 4000
 
-config({ path: process.env.NODE_ENV === testEnvironment ? '.env.test' : '.env', quiet: true })
+config({ path: process.env.NODE_ENV === testEnvironment ? 'test.env' : '.env', quiet: true })
 
 const processVariables = {
   NODE_ENV: Config.Literals(['development', 'test', 'production'], 'NODE_ENV'),
