@@ -17,7 +17,7 @@ export const createStaffAccount = async (
     await (await jar.fetch(`${apiUrl}/api/v1/identity/session`)).json(),
   )
 
-  await runApiScript('prepare-staff', identity.user.id, role, ...permissions)
+  await runApiScript('PrepareStaff', identity.user.id, role, ...permissions)
 
   return { email, jar }
 }

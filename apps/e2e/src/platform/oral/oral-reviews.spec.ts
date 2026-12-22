@@ -1,12 +1,10 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
-
 import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import { QualificationPathsResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { expect } from '@playwright/test'
 import { Schema } from 'effect'
-import { apiUrl, repositoryRoot } from '~e2e/environment'
+import { apiUrl } from '~e2e/environment'
 import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
+import { runApiScript } from '~e2e/fixtures/shared/api-script'
 import { reportUnclearQuestion } from '~e2e/support/question-reports'
 
 const category = 'Proces inwestycyjny i pozwolenie na budowę'
@@ -25,22 +23,11 @@ test('a learner opens oral reviews from the tile, resumes a category review and 
   )
 
   const path = paths.data[0]!
-  await promisify(execFile)(
-    'pnpm',
-    [
-      '--filter',
-      '@inzpro/api',
-      'exec',
-      'tsx',
-      'src/test/prepare-oral-review.ts',
-      identity.user.id,
-      path.id,
-      '32000000-0000-7000-8000-000000000001',
-    ],
-    {
-      cwd: repositoryRoot,
-      env: { ...process.env, NODE_ENV: 'test' },
-    },
+  await runApiScript(
+    'PrepareOralReview',
+    identity.user.id,
+    path.id,
+    '32000000-0000-7000-8000-000000000001',
   )
   await page.goto('/start')
   const tile = page.getByRole('region', { name: 'Powtórka ustna', exact: true })

@@ -54,7 +54,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'pnpm --filter @inzpro/api e2e:serve',
+      command: 'pnpm --filter @inzpro/backend e2e:serve',
       url: `${apiUrl}/api/v1/health-check`,
       env: {
         PORT: new URL(apiUrl).port,
