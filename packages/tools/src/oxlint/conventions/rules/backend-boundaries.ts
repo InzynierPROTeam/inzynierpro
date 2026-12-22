@@ -22,11 +22,6 @@ export const testSqlFiles = [
     reason:
       'Reads the PostgreSQL catalogue for the path reset and account deletion inventories and the timestamp, updated_at trigger and table definition schema tests; repositories cannot describe the schema or count rows across every table that references a user.',
   },
-  {
-    file: 'MockExamStatistics.ts',
-    reason:
-      'Reads the anonymous mock exam statistics, which the application only writes and no repository exposes.',
-  },
 ] as const satisfies ReadonlyArray<{ readonly file: string; readonly reason: string }>
 
 export const backendBoundariesRule = defineRule({

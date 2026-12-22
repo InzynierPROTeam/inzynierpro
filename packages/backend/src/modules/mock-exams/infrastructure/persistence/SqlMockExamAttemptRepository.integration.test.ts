@@ -8,7 +8,7 @@ import { mockExamPortContract } from '../../testing/MockExamPortContract.js'
 
 const newExam = Effect.gen(function* () {
   const exam = yield* publishExam({ sections: [{ drawn: 2 }], passThreshold: 1 })
-  const { userId } = yield* ExamLearner.onboardedLearner
+  const { userId } = yield* ExamLearner.onboardedLearner()
 
   return {
     userId,

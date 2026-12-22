@@ -19,10 +19,10 @@ import type { NewQuestionReference } from '~backend/modules/learning-content/dom
 import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprint.js'
 import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import * as ExamStatisticsStatements from '~backend/testing/ExamStatisticsStatements.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import { technicalConfiguration } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import * as MockExamStatistics from '~backend/testing/legacy/sql/MockExamStatistics.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 const combinedKind = '70000000-0000-7000-8000-000000000003'
@@ -134,9 +134,9 @@ export const createMockExamFixture = async (
 }
 
 export const mockExamStatistics = (blueprintId: ExamBlueprintId, version: ExamBlueprintVersion) =>
-  runFixture(MockExamStatistics.dailyStatistics({ blueprintId, version }))
+  runFixture(ExamStatisticsStatements.dailyStatistics({ blueprintId, version }))
 
 export const mockExamScoreStatistics = (
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
-) => runFixture(MockExamStatistics.scoreStatistics({ blueprintId, version }))
+) => runFixture(ExamStatisticsStatements.scoreStatistics({ blueprintId, version }))
