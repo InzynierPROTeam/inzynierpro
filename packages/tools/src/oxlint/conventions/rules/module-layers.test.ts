@@ -8,6 +8,14 @@ const file = (name: string) => `/repo/packages/backend/src/modules/preparation/$
 tester.run('conventions/module-layers', moduleLayersRule, {
   valid: [
     {
+      filename: file('application/ChangeGoalCommand.ts'),
+      code: "import { AccountPolicy } from '~backend/modules/identity/public.js'",
+    },
+    {
+      filename: file('domain/PreparationModel.ts'),
+      code: "import { AccountStatus } from '../../identity/public.js'",
+    },
+    {
       filename: file('layers.ts'),
       code: "import { Access } from './application/AccessService.js'",
     },
@@ -100,6 +108,16 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
   ],
   invalid: [
+    {
+      filename: file('application/ChangeGoalCommand.ts'),
+      code: "import { StudyAccess } from '~backend/modules/written-study/public.js'",
+      errors: [{ messageId: 'module', data: { module: 'preparation', target: 'written-study' } }],
+    },
+    {
+      filename: file('application/ChangeGoalCommand.ts'),
+      code: "import { PreparationAccess } from '../public.js'",
+      errors: [{ messageId: 'inward' }],
+    },
     {
       filename: file('layers.ts'),
       code: "import { layer } from './infrastructure/SqlAccessRepository.js'",

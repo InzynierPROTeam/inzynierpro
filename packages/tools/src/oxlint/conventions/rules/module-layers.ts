@@ -38,6 +38,8 @@ const httpAdapter = /\/infrastructure\/(?:[^/]+\/)*Http[A-Z][A-Za-z0-9]*\.ts$/
 
 const publicSource = /^\.\/(?:application|domain)\//
 
+const entry = 'public.js'
+
 type Target =
   | { readonly kind: 'layer'; readonly module: string; readonly layer: string }
   | { readonly kind: 'lib' }
@@ -209,6 +211,10 @@ export const moduleLayersRule = defineRule({
       if (target?.kind === 'layer' && target.module !== ownModule && repositoryPort.test(source)) {
         context.report({ node, messageId: 'foreignRepository', data: { target: target.module } })
 
+        return
+      }
+
+      if (target?.kind === 'layer' && target.module !== ownModule && target.layer === entry) {
         return
       }
 

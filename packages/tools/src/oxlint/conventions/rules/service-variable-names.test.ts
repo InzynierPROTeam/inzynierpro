@@ -15,6 +15,10 @@ const run = (body: string) => `function* run() { ${body} }`
 
 tester.run('conventions/service-variable-names', serviceVariableNamesRule, {
   valid: [
+    {
+      filename: '/repo/packages/backend/src/testing/legacy/Fixtures.ts',
+      code: run('const tx = yield* Transaction'),
+    },
     { filename: command, code: run('const preparationReader = yield* PreparationReader') },
     {
       filename: command,
@@ -40,11 +44,16 @@ tester.run('conventions/service-variable-names', serviceVariableNamesRule, {
     { filename: backend, code: run('const result = yield* repository.find()') },
   ],
   invalid: [
+    {
+      filename: '/repo/packages/backend/src/testing/legacy/Fixtures.ts',
+      code: run('const repo = yield* ExamCalendarRepository'),
+      errors: [error],
+    },
     { filename: command, code: run('const reader = yield* PreparationReader'), errors: [error] },
     { filename: command, code: run('const repo = yield* ExamCalendarRepository'), errors: [error] },
     { filename: command, code: run('const mail = yield* EmailService'), errors: [error] },
     {
-      filename: legacyCommand.replace('packages/backend/src', 'packages/backend/src'),
+      filename: legacyCommand,
       code: run('const repo = yield* ExamCalendarRepository'),
       errors: [error],
     },
