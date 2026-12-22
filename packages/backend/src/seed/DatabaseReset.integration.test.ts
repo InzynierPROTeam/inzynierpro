@@ -22,10 +22,24 @@ const countRows = Effect.gen(function* () {
   })(undefined)
 })
 
-const resetIn = (environment: string) =>
+const localUrl = 'postgresql://user:password@localhost:5432/inzpro'
+
+const resetIn = (environment: string, url = localUrl) =>
   resetDatabase.pipe(
-    Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ NODE_ENV: environment }))),
+    Effect.provide(
+      ConfigProvider.layer(
+        ConfigProvider.fromUnknown({ NODE_ENV: environment, DATABASE_URL: url }),
+      ),
+    ),
   )
+
+const unsafeUrls = [
+  'postgresql://user:password@database.example.com:5432/inzpro',
+  'postgresql://user:password@10.0.0.5:5432/inzpro',
+  'postgresql://user:password@localhost:5432/inzpro?host=database.example.com',
+  'postgresql://user:password@127.0.0.1:5432/inzpro?sslmode=require&hostaddr=10.0.0.5',
+  'postgresql:///inzpro',
+]
 
 const throwawayDatabase = Effect.gen(function* () {
   const { DATABASE_URL: server } = yield* processEnv
@@ -49,6 +63,25 @@ integration('database reset', it => {
         )
 
         expect(exits.map(Exit.isFailure)).toEqual([true, true])
+        expect(yield* countRows).toEqual(before)
+      }).pipe(Effect.provide(database))
+    }),
+  )
+
+  it.effect('refuses a database that is not on this machine and keeps the data', () =>
+    Effect.gen(function* () {
+      const database = yield* throwawayDatabase
+
+      yield* Effect.gen(function* () {
+        const before = yield* countRows
+
+        const failures = yield* Effect.forEach(unsafeUrls, url =>
+          Effect.flip(resetIn('development', url)),
+        )
+
+        expect(failures.map(failure => failure._tag)).toEqual(
+          unsafeUrls.map(() => 'UnsafeDatabaseReset'),
+        )
         expect(yield* countRows).toEqual(before)
       }).pipe(Effect.provide(database))
     }),
