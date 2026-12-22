@@ -33,7 +33,11 @@ export const readSession = (auth: Auth['Service']) =>
     const identity = yield* Schema.decodeEffect(SessionIdentity)({
       sessionId: session.session.id,
       user: { ...session.user, image: session.user.image ?? null },
-    }).pipe(InfrastructureError.wrap('Authentication'))
+    }).pipe(
+      Effect.mapError(
+        error => new InfrastructureError({ service: 'Authentication', cause: error._tag }),
+      ),
+    )
 
     yield* Effect.annotateCurrentSpan('user.id', identity.user.id)
 
