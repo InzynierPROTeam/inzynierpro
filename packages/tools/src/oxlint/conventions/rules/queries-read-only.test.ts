@@ -1,6 +1,10 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { RuleTester } from 'oxlint/plugins-dev'
+import { afterAll } from 'vitest'
 
 import { queriesReadOnlyRule } from './queries-read-only.ts'
 
@@ -15,9 +19,40 @@ const staff = fileURLToPath(
 )
 
 const error = { messageId: 'write' }
+const scratch = mkdtempSync(join(tmpdir(), 'inzpro-queries-'))
+const source = (path: string) => join(scratch, 'packages/backend/src', path)
+
+const fixtures = {
+  'modules/sources/public.ts':
+    "export { SourceAccess } from './application/SourceAccess.js'\nexport { SourceIntake } from './application/SourceIntake.js'\n",
+  'modules/sources/application/SourceAccess.ts':
+    "import { SourceReader } from './ports/SourceReader.js'\n\nexport const SourceAccess = SourceReader\n",
+  'modules/sources/application/SourceIntake.ts':
+    "import { SourceRepository } from './ports/SourceRepository.js'\n\nexport const SourceIntake = SourceRepository\n",
+  'workflows/publishing/application/Publishing.ts':
+    "import { SourceIntake } from '~backend/modules/sources/public.js'\n\nexport const Publishing = SourceIntake\n",
+  'workflows/publishing/application/Mixed.ts':
+    "import { SourceIntake } from '~backend/modules/sources/public.js'\nimport { SourceAccess } from '~backend/modules/sources/public.js'\n\nexport const Mixed = [SourceIntake, SourceAccess]\n",
+}
+
+for (const [path, code] of Object.entries(fixtures)) {
+  mkdirSync(dirname(source(path)), { recursive: true })
+  writeFileSync(source(path), code)
+}
+
+afterAll(() => {
+  rmSync(scratch, { recursive: true, force: true })
+})
+
+const workflowQuery = source('workflows/publishing/application/StatusQuery.ts')
+const indirect = { messageId: 'indirect' }
 
 tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
+    {
+      filename: workflowQuery,
+      code: "import { SourceAccess } from '~backend/modules/sources/public.js'",
+    },
     {
       filename,
       code: "import {FileStorage} from './FileStorageService.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
@@ -38,6 +73,26 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
   ],
   invalid: [
+    {
+      filename: workflowQuery,
+      code: "import { Mixed } from './Mixed.js'",
+      errors: [indirect],
+    },
+    {
+      filename: workflowQuery,
+      code: "import { SourceIntake } from '~backend/modules/sources/public.js'",
+      errors: [indirect],
+    },
+    {
+      filename: workflowQuery,
+      code: "import * as sources from '~backend/modules/sources/public.js'",
+      errors: [indirect],
+    },
+    {
+      filename: workflowQuery,
+      code: "import { Publishing } from '~backend/workflows/publishing/application/Publishing.js'",
+      errors: [indirect],
+    },
     {
       filename: staff,
       code: "import { AccountSessions } from '~backend/modules/account-deletion/application/AccountSessionsService.js'",

@@ -6,13 +6,13 @@ import type {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 import type { QualificationChecklist } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 import type {
   ProcessGuide,
   ProcessGuideStage,
 } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 const toProcessGuideStageDto = (
   stage: ProcessGuideStage,

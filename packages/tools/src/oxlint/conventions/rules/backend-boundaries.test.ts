@@ -32,6 +32,10 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
       filename: file('database/Transaction.ts'),
       code: "import { SqlClient } from 'effect/sql'",
     },
+    {
+      filename: file('runtime/jobs/JobQueue.ts'),
+      code: "import { SqlClient } from 'effect/sql'",
+    },
     { filename: file('database/migrations/0001_identity.ts'), code: sql },
     { filename: file('seed/Catalogue.ts'), code: sql },
     {

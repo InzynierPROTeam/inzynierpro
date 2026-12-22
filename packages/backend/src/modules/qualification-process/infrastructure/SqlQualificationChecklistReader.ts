@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toQualificationProcessReadError } from '~backend/modules/qualification-process/application/Errors.js'
 import { QualificationChecklistReader } from '~backend/modules/qualification-process/application/QualificationChecklistReader.js'
 import type { ArchivedChecklistHeader } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type archivedChecklist,
@@ -37,17 +37,17 @@ export const layer = Layer.effect(
         pathId,
       ) {
         return yield* statements.findLatestChecklist({ userId, pathId })
-      }, toQualificationProcessReadError),
+      }, InfrastructureError.wrap('QualificationChecklistReader')),
       items: Effect.fn('QualificationChecklistReader.items')(function* (generalChamberId) {
         return yield* statements.findItems(generalChamberId)
-      }, toQualificationProcessReadError),
+      }, InfrastructureError.wrap('QualificationChecklistReader')),
       ticks: Effect.fn('QualificationChecklistReader.ticks')(function* (checklistIds) {
         if (checklistIds.length === 0) {
           return []
         }
 
         return yield* statements.findTicks(checklistIds)
-      }, toQualificationProcessReadError),
+      }, InfrastructureError.wrap('QualificationChecklistReader')),
       archivedChecklists: Effect.fn('QualificationChecklistReader.archivedChecklists')(function* (
         userId,
         pathId,
@@ -57,7 +57,7 @@ export const layer = Layer.effect(
         const page = yield* statements.paginateArchived({ userId, pathId, currentId: current }, req)
 
         return mapCursorPage(page, archivedChecklistFromRow)
-      }, toQualificationProcessReadError),
+      }, InfrastructureError.wrap('QualificationChecklistReader')),
     })
   }),
 )

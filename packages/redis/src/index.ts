@@ -11,6 +11,8 @@ export class RedisError extends Data.TaggedError('RedisError')<{
 
 export class Redis extends Context.Service<Redis, RedisClientType>()('Redis') {}
 
+const commandTimeoutMillis = 1000
+
 export type RedisConfig = {
   readonly url: Redacted.Redacted
 }
@@ -19,7 +21,13 @@ export const make = (config: RedisConfig) =>
   Effect.acquireRelease(
     Effect.gen(function* () {
       const runFork = Effect.runForkWith(yield* Effect.context())
-      const client: RedisClientType = createClient({ url: Redacted.value(config.url) })
+
+      // EXTERNAL: node-redis otherwise holds commands while it reconnects and fails them only after 5 s.
+      const client: RedisClientType = createClient({
+        url: Redacted.value(config.url),
+        disableOfflineQueue: true,
+        commandOptions: { timeout: commandTimeoutMillis, rejectInFlight: true },
+      })
 
       // EXTERNAL: node-redis requires an error listener to avoid terminating the process on connection failure.
       client.on('error', (error: Error) => {

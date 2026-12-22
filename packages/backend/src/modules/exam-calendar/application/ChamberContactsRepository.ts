@@ -9,8 +9,7 @@ import type {
   ChamberOffice,
   ChamberWebsite,
 } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
-
-import type { ExamCalendarWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type ChamberContactPublication = {
   readonly generalChamberId: Option.Option<GeneralChamberId>
@@ -24,9 +23,9 @@ export class ChamberContactsRepository extends Context.Service<
   {
     readonly createOffice: (
       office: Omit<ChamberOffice, 'id'> & ChamberContactPublication,
-    ) => Effect.Effect<ChamberOfficeId, ExamCalendarWriteError>
+    ) => Effect.Effect<ChamberOfficeId, InfrastructureError>
     readonly createWebsite: (
       website: Omit<ChamberWebsite, 'id'> & ChamberContactPublication,
-    ) => Effect.Effect<ChamberWebsiteId, ExamCalendarWriteError>
+    ) => Effect.Effect<ChamberWebsiteId, InfrastructureError>
   }
 >()('api/modules/exam-calendar/ChamberContactsRepository') {}

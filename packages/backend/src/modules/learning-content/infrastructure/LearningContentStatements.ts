@@ -20,9 +20,6 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
-  contentAssets,
-  documentEditions,
-  documentSectionContents,
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
@@ -30,17 +27,21 @@ import {
   oralQuestionRegionalLinks,
   oralQuestions,
   oralRevisions,
-  pathDocuments,
   pathOralCategories,
   pathOralQuestions,
   pathQuestions,
   questionAnswers,
   questionReferences,
   questionRevisions,
-  referenceDocuments,
-  sectionRelocations,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import {
+  documentEditions,
+  documentSectionContents,
+  pathDocuments,
+  referenceDocuments,
+  sectionRelocations,
+} from '~backend/database/tables/sources.js'
 
 const written = writtenQuestions.as('q')
 
@@ -63,18 +64,6 @@ const nextOralCategory = Table.select({
 const existingRow = Schema.Struct({})
 
 export const makeLearningContentStatements = (sql: SqlClient.SqlClient) => ({
-  addAsset: SqlSchema.void({
-    Request: contentAssets.insertSchema(
-      'id',
-      'storageKey',
-      'mediaType',
-      'width',
-      'height',
-      'sizeBytes',
-      'pageCount',
-    ),
-    execute: values => sql`INSERT INTO ${contentAssets} ${sql.insert(values)}`,
-  }),
   addDocument: SqlSchema.void({
     Request: referenceDocuments.insertSchema(
       'id',

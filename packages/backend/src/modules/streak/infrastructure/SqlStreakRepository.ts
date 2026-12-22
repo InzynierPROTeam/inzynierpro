@@ -1,7 +1,7 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStreakWriteError } from '~backend/modules/streak/application/Errors.js'
 import { StreakRepository } from '~backend/modules/streak/application/StreakRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeStreakStatements } from './StreakStatements.js'
 
@@ -18,16 +18,16 @@ export const layer = Layer.effect(
         answerCount,
       ) {
         return yield* statements.addDailyAnswers({ userId, studyDay, answerCount })
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
       markQualifyingDay: Effect.fn('StreakRepository.markQualifyingDay')(function* (
         userId,
         studyDay,
       ) {
         yield* statements.markQualifyingDay({ userId, studyDay })
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
       storeStreak: Effect.fn('StreakRepository.storeStreak')(function* (userId, record) {
         yield* statements.storeStreak({ userId, ...record })
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
       recordBridgeEvent: Effect.fn('StreakRepository.recordBridgeEvent')(function* (
         userId,
         { key, ...event },
@@ -35,19 +35,19 @@ export const layer = Layer.effect(
         const recorded = yield* statements.addBridgeEvent({ userId, eventKey: key, ...event })
 
         return Option.isSome(recorded)
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
       storeBridgeCount: Effect.fn('StreakRepository.storeBridgeCount')(function* (
         userId,
         bridgeCount,
       ) {
         yield* statements.storeBridgeCount({ userId, bridgeCount })
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
       deleteAccountStreak: Effect.fn('StreakRepository.deleteAccountStreak')(function* (userId) {
         yield* statements.deleteBridgeEvents(userId)
         yield* statements.deleteBridgeBalance(userId)
         yield* statements.deleteStreak(userId)
         yield* statements.deleteDailyActivity(userId)
-      }, toStreakWriteError),
+      }, InfrastructureError.wrap('StreakRepository')),
     })
   }),
 )

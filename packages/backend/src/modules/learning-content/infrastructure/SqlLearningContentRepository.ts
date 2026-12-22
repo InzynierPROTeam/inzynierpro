@@ -3,9 +3,9 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { type NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeLearningContentStatements } from './LearningContentStatements.js'
 
@@ -46,57 +46,46 @@ export const layer = Layer.effect(
     })
 
     return LearningContentRepository.of({
-      createAsset: Effect.fn('LearningContentRepository.createAsset')(function* (asset) {
-        yield* statements.addAsset({
-          id: asset.id,
-          storageKey: asset.storageKey,
-          mediaType: asset.mediaType,
-          width: 'width' in asset ? Option.some(asset.width) : Option.none(),
-          height: 'height' in asset ? Option.some(asset.height) : Option.none(),
-          sizeBytes: asset.size,
-          pageCount: 'pageCount' in asset ? Option.some(asset.pageCount) : Option.none(),
-        })
-      }, toLearningContentWriteError),
       createDocument: Effect.fn('LearningContentRepository.createDocument')(function* (document) {
         yield* statements.addDocument(document)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       createEdition: Effect.fn('LearningContentRepository.createEdition')(function* (edition) {
         yield* statements.addEdition(edition)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       addEditionSections: Effect.fn('LearningContentRepository.addEditionSections')(function* (
         sections,
       ) {
         for (const batch of Arr.chunksOf(sections, sectionBatchSize)) {
           yield* statements.addEditionSections(batch)
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       saveSectionContent: Effect.fn('LearningContentRepository.saveSectionContent')(function* (
         section,
       ) {
         yield* statements.saveSectionContent(section)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       publishEdition: Effect.fn('LearningContentRepository.publishEdition')(function* (editionId) {
         yield* statements.publishEdition(editionId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       recordSectionRelocation: Effect.fn('LearningContentRepository.recordSectionRelocation')(
         function* (relocation) {
           yield* statements.addSectionRelocation(relocation)
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('LearningContentRepository'),
       ),
       makeCurrentEdition: Effect.fn('LearningContentRepository.makeCurrentEdition')(function* (
         documentId,
         editionId,
       ) {
         yield* statements.makeCurrentEdition({ documentId, editionId })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       nextDocumentPosition: Effect.fn('LearningContentRepository.nextDocumentPosition')(function* (
         pathId,
       ) {
         const { position } = yield* statements.findNextDocumentPosition(pathId)
 
         return position
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       attachDocument: Effect.fn('LearningContentRepository.attachDocument')(function* (
         pathId,
         documentId,
@@ -107,7 +96,7 @@ export const layer = Layer.effect(
           documentId,
           position,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       attachQuestion: Effect.fn('LearningContentRepository.attachQuestion')(function* (
         pathId,
         documentId,
@@ -118,7 +107,7 @@ export const layer = Layer.effect(
           documentId,
           questionId,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       createQuestion: Effect.fn('LearningContentRepository.createQuestion')(function* (
         question,
         changeKind,
@@ -154,7 +143,7 @@ export const layer = Layer.effect(
           documentId: question.documentId,
           questionId: question.id,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       publishRevision: Effect.fn('LearningContentRepository.publishRevision')(function* (revision) {
         yield* statements.addWrittenRevision({
           id: revision.revisionId,
@@ -174,7 +163,7 @@ export const layer = Layer.effect(
           id: revision.questionId,
           currentRevisionId: Option.some(revision.revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       addWrittenReference: Effect.fn('LearningContentRepository.addWrittenReference')(function* (
         revisionId,
         reference,
@@ -187,17 +176,17 @@ export const layer = Layer.effect(
           kind: reference.kind,
           isCritical: reference.isCritical,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       withdrawRevision: Effect.fn('LearningContentRepository.withdrawRevision')(function* (
         withdrawal,
       ) {
         yield* statements.withdrawWrittenRevision(withdrawal)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       createOralCategory: Effect.fn('LearningContentRepository.createOralCategory')(function* (
         category,
       ) {
         yield* statements.addOralCategory(category)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       createOralQuestion: Effect.fn('LearningContentRepository.createOralQuestion')(function* (
         question,
         changeKind,
@@ -224,20 +213,20 @@ export const layer = Layer.effect(
           id: question.id,
           currentRevisionId: Option.some(question.revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       hasOralCategory: Effect.fn('LearningContentRepository.hasOralCategory')(function* (
         pathId,
         categoryId,
       ) {
         return Option.isSome(yield* statements.findOralCategory({ pathId, categoryId }))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       nextOralCategoryPosition: Effect.fn('LearningContentRepository.nextOralCategoryPosition')(
         function* (pathId) {
           const { position } = yield* statements.findNextOralCategoryPosition(pathId)
 
           return position
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('LearningContentRepository'),
       ),
       attachOralCategory: Effect.fn('LearningContentRepository.attachOralCategory')(function* (
         pathId,
@@ -249,7 +238,7 @@ export const layer = Layer.effect(
           categoryId,
           position,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       assignOralQuestion: Effect.fn('LearningContentRepository.assignOralQuestion')(function* (
         pathId,
         question,
@@ -259,7 +248,7 @@ export const layer = Layer.effect(
           categoryId: question.categoryId,
           questionId: question.id,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       linkOralQuestionToChamber: Effect.fn('LearningContentRepository.linkOralQuestionToChamber')(
         function* (link) {
           yield* statements.addRegionalLink({
@@ -267,11 +256,11 @@ export const layer = Layer.effect(
             sourceKind: Option.some(link.sourceKind),
           })
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('LearningContentRepository'),
       ),
       editOralDraft: Effect.fn('LearningContentRepository.editOralDraft')(function* (edit) {
         yield* statements.editOralRevision(edit)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       publishOralRevision: Effect.fn('LearningContentRepository.publishOralRevision')(function* (
         revision,
       ) {
@@ -288,7 +277,7 @@ export const layer = Layer.effect(
           id: revision.questionId,
           currentRevisionId: Option.some(revision.revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       createKnowledgeCheck: Effect.fn('LearningContentRepository.createKnowledgeCheck')(function* (
         check,
       ) {
@@ -323,12 +312,12 @@ export const layer = Layer.effect(
           id: check.id,
           currentRevisionId: Option.some(check.revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
       withdrawOralRevision: Effect.fn('LearningContentRepository.withdrawOralRevision')(function* (
         withdrawal,
       ) {
         yield* statements.withdrawOralRevision(withdrawal)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('LearningContentRepository')),
     })
   }),
 )

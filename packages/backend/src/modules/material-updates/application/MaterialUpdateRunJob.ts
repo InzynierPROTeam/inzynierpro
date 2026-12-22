@@ -1,14 +1,12 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { formatWarsawIsoDate, warsawStartOfDay } from '@inzpro/utils/date'
+import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Duration, Effect, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
-import {
-  MaterialUpdateRunId,
-  MaterialUpdateRunJob,
-  materialUpdateRunTime,
-} from '../domain/MaterialUpdateModel.js'
+import { MaterialUpdateRunId, MaterialUpdateRunJob } from '../domain/MaterialUpdateModel.js'
+import { materialUpdateRunAt } from '../domain/MaterialUpdateRules.js'
 import { collectMaterialUpdate } from './CollectMaterialUpdateCommand.js'
 import { MaterialUpdateRunQueue } from './MaterialUpdateRunQueue.js'
 
@@ -35,7 +33,7 @@ export const runMaterialUpdates = Effect.fn('MaterialUpdates.runMaterialUpdates'
 const offerTodaysMaterialUpdateRun = Effect.gen(function* () {
   const materialUpdateRunQueue = yield* MaterialUpdateRunQueue
   const now = yield* DateTime.now
-  const runAt = DateTime.addDuration(warsawStartOfDay(now), materialUpdateRunTime)
+  const runAt = materialUpdateRunAt(now)
   const secureRandom = yield* SecureRandom.SecureRandom
   const runId = MaterialUpdateRunId.make(yield* secureRandom.uuidV7())
 
@@ -50,7 +48,7 @@ const offerTodaysMaterialUpdateRun = Effect.gen(function* () {
 
 export const scheduleMaterialUpdateRuns = offerTodaysMaterialUpdateRun.pipe(
   Effect.catchCause(cause =>
-    Effect.logWarning('Could not schedule the material update run', cause),
+    Effect.logWarning('Could not schedule the material update run', redactCause(cause)),
   ),
   Effect.repeat(Schedule.spaced(Duration.hours(1))),
 )

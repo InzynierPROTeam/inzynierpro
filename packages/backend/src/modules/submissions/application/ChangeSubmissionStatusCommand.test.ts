@@ -7,7 +7,6 @@ import {
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
@@ -21,11 +20,12 @@ import { SecureRandom } from 'effect/crypto'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { Transaction } from '~backend/database/Transaction.js'
-import { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
 import { NotificationsRepository } from '~backend/modules/notifications/application/NotificationsRepository.js'
 import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
 import { SubmissionNotFound } from '~backend/modules/submissions/domain/Errors.js'
 import * as SubmissionsRepositoryPostgres from '~backend/modules/submissions/infrastructure/SqlSubmissionsRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
@@ -161,7 +161,8 @@ const failingNotificationsLayer = Layer.succeed(
   NotificationsRepository.of({
     add: () =>
       Effect.fail(
-        new NotificationsWriteError({
+        new InfrastructureError({
+          service: 'ChangeSubmissionStatusCommand.test',
           cause: new SqlError.SqlError({
             reason: new SqlError.UnknownError({ cause: 'test-only failure' }),
           }),
@@ -335,7 +336,7 @@ describe('report resolved notifications', () => {
             Layer.provideMerge(
               Layer.mergeAll(Transaction.layer, SubmissionsRepositoryPostgres.layer),
             ),
-            Layer.provideMerge(databaseLayerFromConfig),
+            Layer.provideMerge(testDatabaseLayer),
           ),
         ),
         Effect.scoped,
@@ -343,7 +344,7 @@ describe('report resolved notifications', () => {
     )
 
     expect(Exit.isFailure(exit)).toBe(true)
-    expect(JSON.stringify(exit)).toContain('NotificationsWriteError')
+    expect(JSON.stringify(exit)).toContain('InfrastructureError')
     expect(await mySubmissionsOf(learner)).toMatchObject([{ id: report.id, status: 'received' }])
     expect(await notificationsOf(learner)).toEqual([])
 

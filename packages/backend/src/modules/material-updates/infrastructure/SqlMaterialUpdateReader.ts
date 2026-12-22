@@ -1,8 +1,8 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toMaterialUpdatesReadError } from '../application/Errors.js'
 import { MaterialUpdateReader } from '../application/MaterialUpdateReader.js'
 import { makeMaterialUpdateStatements } from './MaterialUpdateStatements.js'
 
@@ -19,12 +19,12 @@ export const layer = Layer.effect(
         const oral = yield* statements.findOralEvents(request)
 
         return { written, oral }
-      }, toMaterialUpdatesReadError),
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
       exists: Effect.fn('MaterialUpdateReader.exists')(function* (materialUpdate) {
         const found = yield* statements.findPathUpdate(materialUpdate)
 
         return Option.isSome(found)
-      }, toMaterialUpdatesReadError),
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
       writtenQuestions: Effect.fn('MaterialUpdateReader.writtenQuestions')(function* (
         { pathId, materialUpdateId },
         request,
@@ -42,7 +42,7 @@ export const layer = Layer.effect(
           body: row.body,
           document: { code: row.documentCode, title: row.documentTitle },
         }))
-      }, toMaterialUpdatesReadError),
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
       oralQuestions: Effect.fn('MaterialUpdateReader.oralQuestions')(function* (
         { pathId, materialUpdateId },
         request,
@@ -57,7 +57,7 @@ export const layer = Layer.effect(
           body: row.body,
           category: { id: row.categoryId, name: row.categoryName },
         }))
-      }, toMaterialUpdatesReadError),
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
     })
   }),
 )

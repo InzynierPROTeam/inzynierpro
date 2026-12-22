@@ -6,11 +6,11 @@ import {
   StudySession,
   SubmitSessionAnswerResponse,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
 import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
@@ -248,7 +248,7 @@ test('a due review adds one XP and every period receives exactly the awarded amo
   ] as const) {
     const total = await Effect.runPromise(
       XpReader.use(reader => reader.periodTotal(user.visitor.userId, period)).pipe(
-        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
+        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(testDatabaseLayer))),
         Effect.scoped,
       ),
     )

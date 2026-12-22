@@ -17,36 +17,32 @@ import type {
   PublishedReferenceDocument,
   ReferenceDocumentSummary,
 } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
-
-import type { LearningContentReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class ReferenceDocumentReader extends Context.Service<
   ReferenceDocumentReader,
   {
     readonly documentsExist: (
       documentIds: ReadonlyArray<ReferenceDocumentId>,
-    ) => Effect.Effect<boolean, LearningContentReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly pathDocuments: (
       pathId: QualificationPathId,
       page: CursorPageRequest,
-    ) => Effect.Effect<
-      CursorPage<ReferenceDocumentSummary>,
-      LearningContentReadError | InvalidCursor
-    >
+    ) => Effect.Effect<CursorPage<ReferenceDocumentSummary>, InfrastructureError | InvalidCursor>
     readonly pathDocument: (
       pathId: QualificationPathId,
       code: ReferenceDocumentCode,
       editionId?: Option.Option<DocumentEditionId>,
-    ) => Effect.Effect<Option.Option<PublishedReferenceDocument>, LearningContentReadError>
+    ) => Effect.Effect<Option.Option<PublishedReferenceDocument>, InfrastructureError>
     readonly packageDocuments: (
       pathId: QualificationPathId,
-    ) => Effect.Effect<ReadonlyArray<PackageDocument>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<PackageDocument>, InfrastructureError>
     readonly editionSectionsAt: (
       editionId: DocumentEditionId,
       addresses: ReadonlyArray<DocumentSectionAddress>,
-    ) => Effect.Effect<ReadonlyArray<DocumentSection>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<DocumentSection>, InfrastructureError>
     readonly siblingOrderedEditionSections: (
       editionId: DocumentEditionId,
-    ) => Effect.Effect<ReadonlyArray<DocumentSection>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<DocumentSection>, InfrastructureError>
   }
 >()('api/modules/learning-content/ReferenceDocumentReader') {}

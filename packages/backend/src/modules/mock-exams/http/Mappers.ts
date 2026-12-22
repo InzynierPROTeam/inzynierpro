@@ -10,7 +10,6 @@ import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exam
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
@@ -27,6 +26,7 @@ import type {
   MockExamAttempt,
   MockExamAttemptSummary,
 } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 export const toAttemptSummaryDto = (
   attempt: MockExamAttemptSummary,

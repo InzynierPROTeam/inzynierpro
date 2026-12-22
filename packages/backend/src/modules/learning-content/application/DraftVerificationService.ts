@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   DraftVerificationMismatch,
@@ -22,18 +23,17 @@ import {
   coversEssentialReferences,
   locatesEssentialReferences,
 } from '../domain/QuestionVerificationRules.js'
-import type { LearningContentWriteError } from './Errors.js'
 import { OralDraftRepository } from './OralDraftRepository.js'
 import { WrittenDraftRepository } from './WrittenDraftRepository.js'
 
 type VerificationPersistence<RevisionId> = {
   readonly essentialReferences: (
     id: RevisionId,
-  ) => Effect.Effect<ReadonlyArray<EssentialReference>, LearningContentWriteError>
+  ) => Effect.Effect<ReadonlyArray<EssentialReference>, InfrastructureError>
   readonly recordReferenceVerification: (
     id: RevisionId,
     verification: ReferenceVerification,
-  ) => Effect.Effect<void, LearningContentWriteError>
+  ) => Effect.Effect<void, InfrastructureError>
   readonly recordVerification: (
     id: RevisionId,
     verification: {
@@ -41,7 +41,7 @@ type VerificationPersistence<RevisionId> = {
       readonly verifiedAt: DateTime.Utc
       readonly expertReasoning: Option.Option<string>
     },
-  ) => Effect.Effect<void, LearningContentWriteError>
+  ) => Effect.Effect<void, InfrastructureError>
 }
 
 export class DraftVerificationService extends Context.Service<
@@ -53,7 +53,7 @@ export class DraftVerificationService extends Context.Service<
       verification: DraftVerification,
     ) => Effect.Effect<
       void,
-      | LearningContentWriteError
+      | InfrastructureError
       | DraftVerificationMismatch
       | UnlocatedQuestionReference
       | UnavailableQuestionReference
@@ -64,7 +64,7 @@ export class DraftVerificationService extends Context.Service<
       verification: DraftVerification,
     ) => Effect.Effect<
       void,
-      | LearningContentWriteError
+      | InfrastructureError
       | DraftVerificationMismatch
       | UnlocatedQuestionReference
       | UnavailableQuestionReference

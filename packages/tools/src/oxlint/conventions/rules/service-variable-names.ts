@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { legacyModuleSource, rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
 
 const suffixedService = /^[A-Z][A-Za-z0-9]*(?:Reader|Repository|Service)$/
@@ -41,11 +41,13 @@ export const serviceVariableNamesRule = defineRule({
     },
   },
   create(context) {
-    const everyService = rewrittenBackendSource(context.filename) !== undefined
+    const source = backendSource(context.filename)
 
-    if (!everyService && legacyModuleSource(context.filename) === undefined) {
+    if (source === undefined) {
       return {}
     }
+
+    const everyService = !source.legacy
 
     const serviceOf = (expression: ESTree.Expression) => {
       if (!everyService) {

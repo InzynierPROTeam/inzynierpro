@@ -1,6 +1,5 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
-import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId, EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
@@ -10,16 +9,18 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
-import { editionOfficialFiles, eliBuilds } from '~backend/database/tables/learning-content.js'
 import {
-  sectionRelocations,
-  documentSectionContents,
   documentEditions as editions,
-  contentAssets,
+  documentSectionContents,
+  editionOfficialFiles,
+  eliBuilds,
   referenceDocuments as documents,
-} from '~backend/database/tables/learning-content.js'
+  sectionRelocations,
+} from '~backend/database/tables/sources.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 
@@ -40,18 +41,12 @@ const editionFields = [
 
 const edition = Table.select(editions.pick('id', 'documentId', ...editionFields, 'publishedAt'))
 
-const pdf = Table.select({
-  ...contentAssets.pick('id', 'storageKey', 'mediaType', 'pageCount'),
-  size: contentAssets.sizeBytes,
-})
-
 const officialFile = Table.select({
   ...editionOfficialFiles.pick('assetId', 'title', 'position', 'sourceUrl'),
-  ...contentAssets.pick('pageCount'),
+  ...storedFiles.pick('pageCount'),
 })
 
 const editionIdentity = Table.select(editions.pick('id'))
-const lockPrefix = 'source-eli:'
 
 const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
 const warningReportBatchSize = 32
@@ -61,7 +56,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
   lockEliIdentifier: SqlSchema.void({
     Request: EliIdentifier,
     execute: identifier =>
-      sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockPrefix + identifier}, 0))`,
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('eli-identifier', identifier)}, 0))`,
   }),
   byEliIdentifier: SqlSchema.findOneOption({
     Request: EliIdentifier,
@@ -79,7 +74,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
     execute: editionId => sql`
       SELECT ${officialFile.columns}
       FROM ${editionOfficialFiles}
-      JOIN ${contentAssets} ON ${contentAssets.id} = ${editionOfficialFiles.assetId}
+      JOIN ${storedFiles} ON ${storedFiles.id} = ${editionOfficialFiles.assetId}
       WHERE ${editionOfficialFiles.editionId} = ${editionId}
       ORDER BY ${editionOfficialFiles.position}
     `,
@@ -388,19 +383,6 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
 })
 
 export const makeSourceLookups = (sql: SqlClient.SqlClient) => ({
-  pdf: SqlResolver.request(
-    SqlResolver.findById({
-      Id: ContentAssetId,
-      Result: pdf.Result,
-      ResultId: row => row.id,
-      execute: ids => sql`
-      SELECT ${pdf.columns}
-      FROM ${contentAssets}
-      WHERE ${contentAssets.id} IN ${sql.in(ids)}
-      AND ${contentAssets.mediaType} = ${pdfMediaType}
-    `,
-    }),
-  ),
   edition: SqlResolver.request(
     SqlResolver.findById({
       Id: DocumentEditionId,

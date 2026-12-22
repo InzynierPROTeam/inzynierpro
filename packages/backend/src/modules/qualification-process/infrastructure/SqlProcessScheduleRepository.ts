@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationProcessWriteError } from '~backend/modules/qualification-process/application/Errors.js'
 import { ProcessScheduleRepository } from '~backend/modules/qualification-process/application/ProcessScheduleRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeProcessScheduleStatements } from './ProcessScheduleStatements.js'
 
@@ -16,12 +16,12 @@ export const layer = Layer.effect(
         const { id } = yield* statements.addStage(stage)
 
         return id
-      }, toQualificationProcessWriteError),
+      }, InfrastructureError.wrap('ProcessScheduleRepository')),
       createStageDate: Effect.fn('ProcessScheduleRepository.createStageDate')(function* (date) {
         const { id } = yield* statements.addStageDate(date)
 
         return id
-      }, toQualificationProcessWriteError),
+      }, InfrastructureError.wrap('ProcessScheduleRepository')),
     })
   }),
 )

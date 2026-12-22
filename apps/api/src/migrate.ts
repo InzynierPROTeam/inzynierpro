@@ -1,9 +1,11 @@
-import { NodeRuntime, NodeServices } from '@effect/platform-node'
+import { NodeRuntime } from '@effect/platform-node'
 import { databaseLayerFromConfig, migrate } from '@inzpro/backend/database'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
+
+const migrationConnections = 1
 
 migrate.pipe(
-  Effect.provide(Layer.mergeAll(databaseLayerFromConfig, NodeServices.layer)),
+  Effect.provide(databaseLayerFromConfig(migrationConnections)),
   Effect.scoped,
   NodeRuntime.runMain,
 )

@@ -38,7 +38,7 @@ Editors upload images straight from the browser to the bucket, under the `conten
 2. The browser sends the file with `PUT` to `uploadUrl`, with `content-type` set to the declared media type. The signature covers the media type and the size, so the bucket refuses another one.
 3. `POST /api/v1/admin/content-assets/uploads/{assetId}/confirmation`, within an hour of the request, reads the stored file, takes its media type and dimensions (as shown, after EXIF rotation) from its bytes and records the row in `content_assets`. It returns the asset with a signed `url`. Confirming a recorded asset returns it again. A missing, oversized or unsupported file is refused with `content_upload_rejected`, and an unknown or expired upload with `content_upload_not_found`.
 
-The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to `content-assets/{assetId}`, so a later `PUT` to the same signed address cannot change a recorded image. Each request is tracked in `content_uploads`, and the worker's hourly purge removes entries older than 24 hours with their staged files ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
+The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to a new key under `content-assets/{assetId}/`, so a later `PUT` to the same signed address cannot change a recorded image. Every object is recorded in `pending_files` before it is written, and recording the asset removes that entry in the same transaction. The worker's hourly purge removes entries older than 24 hours with their objects ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
 
 ## Web editor
 

@@ -17,7 +17,6 @@ import type {
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
-import type { MockExamReadError } from '~backend/modules/mock-exams/application/Errors.js'
 import type {
   ExamBlueprint,
   ExamSectionEligibility,
@@ -38,6 +37,7 @@ import type {
   MockExamScoreStatistics,
   MockExamStatistics,
 } from '~backend/modules/mock-exams/domain/MockExamStatisticsModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class MockExamReader extends Context.Service<
   MockExamReader,
@@ -45,12 +45,12 @@ export class MockExamReader extends Context.Service<
     readonly hasFivePassedAttempts: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<boolean, MockExamReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly scoreAttempt: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<StoredAttemptScore>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<StoredAttemptScore>, InfrastructureError>
     readonly retryCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -59,78 +59,78 @@ export class MockExamReader extends Context.Service<
       ReadonlyArray<
         ExamCandidate & { blueprintId: ExamBlueprintId; blueprintVersion: ExamBlueprintVersion }
       >,
-      MockExamReadError
+      InfrastructureError
     >
     readonly finalAnswers: (
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<ReadonlyArray<FinalAttemptAnswer>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<FinalAttemptAnswer>, InfrastructureError>
     readonly history: (
       userId: UserId,
       pathId: QualificationPathId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<MockExamAttemptSummary>, MockExamReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<MockExamAttemptSummary>, InfrastructureError | InvalidCursor>
     readonly review: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<AttemptReviewQuestion>, MockExamReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<AttemptReviewQuestion>, InfrastructureError | InvalidCursor>
     readonly pathBlueprint: (
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<ExamBlueprint>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<ExamBlueprint>, InfrastructureError>
     readonly blueprint: (
       blueprintId: ExamBlueprintId,
-    ) => Effect.Effect<Option.Option<ExamBlueprint>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<ExamBlueprint>, InfrastructureError>
     readonly assignedPaths: (
       blueprintId: ExamBlueprintId,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
     readonly pathDocumentIds: (
       pathId: QualificationPathId,
-    ) => Effect.Effect<ReadonlyArray<ReferenceDocumentId>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<ReferenceDocumentId>, InfrastructureError>
     readonly sectionEligibility: (
       pathId: QualificationPathId,
       blueprintId: ExamBlueprintId,
       version: ExamBlueprintVersion,
-    ) => Effect.Effect<ReadonlyArray<ExamSectionEligibility>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<ExamSectionEligibility>, InfrastructureError>
     readonly sectionCandidates: (
       pathId: QualificationPathId,
       blueprintId: ExamBlueprintId,
       version: ExamBlueprintVersion,
-    ) => Effect.Effect<ReadonlyArray<ExamCandidate>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<ExamCandidate>, InfrastructureError>
     readonly candidateAnswers: (
       revisionIds: ReadonlyArray<QuestionRevisionId>,
-    ) => Effect.Effect<ReadonlyArray<CandidateAnswer>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<CandidateAnswer>, InfrastructureError>
     readonly unfinishedAttempt: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<MockExamAttemptSummary>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<MockExamAttemptSummary>, InfrastructureError>
     readonly latestAttemptId: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<MockExamAttemptId>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<MockExamAttemptId>, InfrastructureError>
     readonly storedAttempt: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<StoredMockExamAttempt>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<StoredMockExamAttempt>, InfrastructureError>
     readonly attemptStatus: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<MockExamAttemptStatus>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<MockExamAttemptStatus>, InfrastructureError>
     readonly attemptQuestion: (
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
       position: AttemptQuestionPosition,
-    ) => Effect.Effect<Option.Option<AttemptQuestion>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<AttemptQuestion>, InfrastructureError>
     readonly attemptStatistics: (
       blueprintId: ExamBlueprintId,
       version: ExamBlueprintVersion,
-    ) => Effect.Effect<ReadonlyArray<MockExamStatistics>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<MockExamStatistics>, InfrastructureError>
     readonly scoreStatistics: (
       blueprintId: ExamBlueprintId,
       version: ExamBlueprintVersion,
-    ) => Effect.Effect<ReadonlyArray<MockExamScoreStatistics>, MockExamReadError>
+    ) => Effect.Effect<ReadonlyArray<MockExamScoreStatistics>, InfrastructureError>
   }
 >()('api/modules/mock-exams/MockExamReader') {}

@@ -2,7 +2,7 @@ import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-conte
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { KnowledgeCheckCatalogueReader } from '../application/KnowledgeCheckCatalogueReader.js'
 import type { KnowledgeCheckRevision } from '../domain/KnowledgeCheckCatalogueModel.js'
@@ -39,7 +39,7 @@ export const layer = Layer.effect(
     return KnowledgeCheckCatalogueReader.of({
       checks: Effect.fn('KnowledgeCheckCatalogueReader.checks')(function* (filter) {
         return yield* statements.paginateChecks(filter, filter)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('KnowledgeCheckCatalogueReader')),
       questionChecks: Effect.fn('KnowledgeCheckCatalogueReader.questionChecks')(function* (
         questionId,
         page,
@@ -57,7 +57,7 @@ export const layer = Layer.effect(
             draft: Option.fromUndefinedOr(own.find(revision => !revision.published)),
           }
         })
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('KnowledgeCheckCatalogueReader')),
     })
   }),
 )

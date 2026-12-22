@@ -1,8 +1,7 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import type { ExamCalendarReadError } from '~backend/modules/exam-calendar/application/Errors.js'
 import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { RecalledQuestionSetSessionMissing } from '../domain/Errors.js'
 import type {
   RecalledQuestionSet,
   ReportedRecalledQuestionSet,
@@ -13,10 +12,7 @@ export class ReportedRecalledSetsService extends Context.Service<
   {
     readonly reportRecalledQuestionSet: (
       set: RecalledQuestionSet,
-    ) => Effect.Effect<
-      ReportedRecalledQuestionSet,
-      RecalledQuestionSetSessionMissing | ExamCalendarReadError
-    >
+    ) => Effect.Effect<ReportedRecalledQuestionSet, InfrastructureError>
   }
 >()('api/modules/submissions/ReportedRecalledSetsService') {
   static readonly layer = Layer.effect(
@@ -38,13 +34,11 @@ export class ReportedRecalledSetsService extends Context.Service<
           { concurrency: 'unbounded' },
         )
 
-        if (Option.isNone(examSession)) {
-          return yield* new RecalledQuestionSetSessionMissing()
-        }
-
         const reported: ReportedRecalledQuestionSet = {
           set,
-          examSession: examSession.value,
+          examSession: yield* Effect.fromOption(examSession).pipe(
+            InfrastructureError.wrap('ReportedRecalledSetsService'),
+          ),
           districtChamber,
         }
 

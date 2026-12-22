@@ -14,7 +14,6 @@ import {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ChangeWorkStatusPayload } from '@inzpro/api-contracts/modules/work-items/requests'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import {
   sourcesManagePermission,
   workItemsHandlePermission,
@@ -33,12 +32,19 @@ import {
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Duration, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { workerApplication } from '~backend/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
@@ -48,8 +54,6 @@ import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 import { attachPathDocument } from '../application/AttachPathDocumentCommand.js'
 import { EliBuildRepository } from '../application/EliBuildRepository.js'
-import { FileStorageError } from '../application/Errors.js'
-import { FileStorage } from '../application/FileStorageService.js'
 import { LearningContentRepository } from '../application/LearningContentRepository.js'
 import { SourceRepository } from '../application/SourceRepository.js'
 import * as LearningContent from '../layers.js'
@@ -120,7 +124,10 @@ beforeAll(async () => {
               failNextStorageWrite = false
 
               return Effect.fail(
-                new FileStorageError({ cause: new Error('Temporary storage failure') }),
+                new InfrastructureError({
+                  service: 'EliBuild.test',
+                  cause: new Error('Temporary storage failure'),
+                }),
               )
             }
 
@@ -128,15 +135,12 @@ beforeAll(async () => {
           }),
       })
     }),
-  ).pipe(Layer.provide(LearningContent.storage))
+  ).pipe(Layer.provide(S3FileStorage.layer))
 
   const worker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
     Layer.provide(LearningContent.eliBuild),
     Layer.provide([
-      workerApplication.pipe(
-        Layer.provide(jobQueueStoreLayer()),
-        Layer.provide(databaseLayerFromConfig),
-      ),
+      workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
       LearningContent.eliBaseText.pipe(
         Layer.provideMerge([
           LearningContent.eli.pipe(
@@ -145,7 +149,13 @@ beforeAll(async () => {
           LearningContent.eliDocumentParser,
         ]),
       ),
-      storage,
+      FileUploads.layer.pipe(
+        Layer.provideMerge(storage),
+        Layer.provide([
+          StoredFiles.layer.pipe(Layer.provide(testDatabaseLayer)),
+          SecureRandom.layerWebCrypto,
+        ]),
+      ),
     ]),
   )
 

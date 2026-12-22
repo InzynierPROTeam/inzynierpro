@@ -1,5 +1,3 @@
-export { StreakReadError, StreakWriteError } from './application/Errors.js'
-
 export { StreakDataService } from './application/LearnerDataService.js'
 
 export { StreakActivityService } from './application/StreakActivityService.js'

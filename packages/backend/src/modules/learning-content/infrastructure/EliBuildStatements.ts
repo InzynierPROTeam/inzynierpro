@@ -2,7 +2,7 @@ import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { eliBuilds as builds } from '~backend/database/tables/learning-content.js'
+import { eliBuilds as builds } from '~backend/database/tables/sources.js'
 
 const build = Table.select(builds.pick('id', 'identifier', 'amendments', 'editionId', 'report'))
 

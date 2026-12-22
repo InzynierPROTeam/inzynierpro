@@ -23,6 +23,11 @@ tester.run('conventions/public-exports', publicExportsRule, {
     },
   ],
   invalid: [
+    {
+      filename: `/repo/packages/backend/src/modules/${legacy}/public.ts`,
+      code: "export { GoalRepository } from './application/GoalRepository.js'",
+      errors: [{ messageId: 'private' }],
+    },
     failing("export * from './domain/Streak.js'", 'wildcard'),
     failing("export * as Streak from './domain/Streak.js'", 'wildcard'),
     failing('export const value = 1', 'direct'),

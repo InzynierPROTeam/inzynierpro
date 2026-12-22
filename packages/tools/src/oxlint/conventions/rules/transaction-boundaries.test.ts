@@ -20,7 +20,7 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     },
     {
       filename: file('Query'),
-      code: "import {failTransaction} from '~backend/database/Transaction.js'",
+      code: "import {transactionName} from '~backend/database/Transaction.js'",
     },
     {
       filename: '/repo/packages/backend/src/database/Transaction.ts',

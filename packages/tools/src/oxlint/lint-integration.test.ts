@@ -72,6 +72,36 @@ const probes: ReadonlyArray<Probe> = [
     rules: ['service-variable-names'],
   },
   {
+    path: `${gamification}/application/${probeName}Effects.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const value = Effect.runSync(Effect.void)\n",
+    rules: ['no-runtime-outside-boundaries'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Promises.ts`,
+    code: 'export const load = async () => 1\n',
+    rules: ['no-promises-in-core'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Dropped.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const value = Effect.ignore(Effect.void)\n",
+    rules: ['no-swallowed-errors'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Unchecked.ts`,
+    code: "import { Option } from 'effect'\n\nexport const value = Option.getOrThrow(Option.some(1))\n",
+    rules: ['no-unchecked-values'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Forked.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const value = Effect.forkDetach(Effect.void)\n",
+    rules: ['no-forks-outside-boundaries'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Thrown.ts`,
+    code: "export const check = () => {\n  throw new Error('no')\n}\n",
+    rules: ['no-defects-in-core'],
+  },
+  {
     path: `${gamification}/domain/${probeName}.ts`,
     code: 'export const value = 1\n',
     rules: [],
@@ -337,7 +367,7 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
   {
     path: `${preparation}/domain/${probeName}Rules.ts`,
     code: "import { Effect } from 'effect'\n\nexport type Goal = { readonly createdAt: string }\n\nexport const missing = Effect.die('missing')\n",
-    rules: ['no-module-defects', 'date-boundaries'],
+    rules: ['no-defects-in-core', 'date-boundaries'],
   },
   {
     path: `${preparation}/domain/${probeName}Model.ts`,
@@ -346,8 +376,8 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
   },
   {
     path: `${preparation}/infrastructure/Sql${probeName}Reader.ts`,
-    code: "import { Effect } from 'effect'\n\nexport const query = sql`SELECT 1`\nexport const map = Effect.mapError((cause: Error) => new StudyReadError({ cause }))\n",
-    rules: ['typed-sql', 'error-mappers'],
+    code: 'export const query = sql`SELECT 1`\n',
+    rules: ['typed-sql'],
   },
   {
     path: `${preparation}/infrastructure/Sql${probeName}Repository.ts`,
@@ -358,11 +388,6 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     path: `${preparation}/infrastructure/${probeName}Statements.ts`,
     code: "export const insert = sql`INSERT INTO ${notes} VALUES ('fixed')`\nexport const nested = sql`SELECT json_agg(${notes.id}) FROM ${notes}`\nexport const statements = { paginateNotes: makeQuery(sql) }\n",
     rules: ['statement-writes', 'flat-sql-selects', 'paginated-queries'],
-  },
-  {
-    path: `${preparation}/http/${probeName}Handlers.ts`,
-    code: "export const layer = handlers.handle('GetPaths', () => getPaths)\n",
-    rules: ['handler-rate-limit'],
   },
   {
     path: `${backend}/database/Sql${probeName}Repository.ts`,

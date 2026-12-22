@@ -16,13 +16,13 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
+import { workItems } from '~backend/database/tables/editorial-work.js'
 import {
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
   oralQuestionCategories,
 } from '~backend/database/tables/learning-content.js'
-import { workItems } from '~backend/database/tables/work-items.js'
 
 import {
   KnowledgeCheckHead,

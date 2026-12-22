@@ -19,7 +19,6 @@ import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { districtChambers } from '~backend/database/tables/exam-calendar.js'
 import {
   oralQuestionCategories,
   oralQuestionRegionalLinks,
@@ -30,7 +29,7 @@ import {
   pathOralQuestions,
   questionReferences,
 } from '~backend/database/tables/learning-content.js'
-import { qualificationPaths } from '~backend/database/tables/qualification-paths.js'
+import { districtChambers, qualificationPaths } from '~backend/database/tables/qualifications.js'
 import { recalledQuestionSets } from '~backend/database/tables/submissions.js'
 
 const questions = oralQuestions.as('q')

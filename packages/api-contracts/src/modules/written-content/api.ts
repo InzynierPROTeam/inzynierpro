@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
@@ -56,7 +57,7 @@ export const ListWrittenQuestionsEndpoint = HttpApiEndpoint.get(
     success: WrittenQuestionCatalogueResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetWrittenQuestionEndpoint = HttpApiEndpoint.get(
   'GetWrittenQuestion',
@@ -66,7 +67,7 @@ export const GetWrittenQuestionEndpoint = HttpApiEndpoint.get(
     success: WrittenQuestionDetails,
     error: [...catalogueReadErrors, CatalogueQuestionNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWrittenRevisionsEndpoint = HttpApiEndpoint.get(
   'ListWrittenRevisions',
@@ -77,7 +78,7 @@ export const ListWrittenRevisionsEndpoint = HttpApiEndpoint.get(
     success: WrittenRevisionsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetWrittenRevisionEndpoint = HttpApiEndpoint.get(
   'GetWrittenRevision',
@@ -87,7 +88,7 @@ export const GetWrittenRevisionEndpoint = HttpApiEndpoint.get(
     success: WrittenRevision,
     error: [...catalogueReadErrors, CatalogueQuestionNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWrittenPathChangesEndpoint = HttpApiEndpoint.get(
   'ListWrittenPathChanges',
@@ -98,7 +99,7 @@ export const ListWrittenPathChangesEndpoint = HttpApiEndpoint.get(
     success: WrittenPathChangesResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWrittenWorkItemsEndpoint = HttpApiEndpoint.get(
   'ListWrittenWorkItems',
@@ -109,7 +110,7 @@ export const ListWrittenWorkItemsEndpoint = HttpApiEndpoint.get(
     success: QuestionWorkItemsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const WrittenCatalogueApi = HttpApiGroup.make('WrittenCatalogue')
   .add(ListWrittenQuestionsEndpoint)
@@ -135,7 +136,7 @@ export const CreateWrittenQuestionEndpoint = HttpApiEndpoint.post(
       QuestionReferenceDocumentUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
   'OpenWrittenDraft',
@@ -146,7 +147,7 @@ export const OpenWrittenDraftEndpoint = HttpApiEndpoint.post(
     success: WrittenDraftRef,
     error: [...staffOperationErrors, WorkConflict, WrittenQuestionNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
   'SaveWrittenDraft',
@@ -163,7 +164,7 @@ export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
       QuestionReferenceDocumentUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
   'VerifyWrittenDraft',
@@ -180,7 +181,7 @@ export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
       QuestionReferenceUnlocated,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
   'PublishWrittenDraft',
@@ -197,7 +198,7 @@ export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
       ChangeKindMismatch,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
   'WithdrawWrittenRevision',
@@ -207,7 +208,7 @@ export const WithdrawWrittenRevisionEndpoint = HttpApiEndpoint.post(
     payload: WithdrawRevisionPayload,
     error: [...staffOperationErrors, WrittenQuestionNotFound, WrittenRevisionNotWithdrawable],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const DiscardWrittenDraftEndpoint = HttpApiEndpoint.delete(
   'DiscardWrittenDraft',
@@ -218,7 +219,7 @@ export const DiscardWrittenDraftEndpoint = HttpApiEndpoint.delete(
     success: DiscardedDraft,
     error: [...staffOperationErrors, WrittenQuestionNotFound, WrittenDraftConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
   'SetWrittenQuestionPaths',
@@ -228,7 +229,7 @@ export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
     payload: SetQuestionPathsPayload,
     error: [...staffOperationErrors, WrittenQuestionNotFound, QuestionPathUnavailable],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
   .add(CreateWrittenQuestionEndpoint)

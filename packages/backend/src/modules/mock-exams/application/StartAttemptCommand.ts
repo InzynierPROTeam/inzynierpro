@@ -18,7 +18,6 @@ import { AttemptEndingService } from '~backend/modules/mock-exams/application/At
 import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
 import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
 import {
-  MockExamAttemptNotFound,
   MockExamRetryUnavailable,
   MockExamUnavailable,
 } from '~backend/modules/mock-exams/domain/Errors.js'
@@ -31,6 +30,7 @@ import {
   shuffleAnswerOptions,
 } from '~backend/modules/mock-exams/domain/MockExamDrawRules.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { CurrentAttemptService } from './CurrentAttemptService.js'
 
@@ -74,11 +74,7 @@ const readAttempt = Effect.fn('MockExams.readStartedAttempt')(function* (
 
   const attempt = yield* currentAttemptService.find(userId, pathId, attemptId)
 
-  if (Option.isNone(attempt)) {
-    return yield* new MockExamAttemptNotFound()
-  }
-
-  return attempt.value
+  return yield* Effect.fromOption(attempt).pipe(InfrastructureError.wrap('MockExams'))
 })
 
 const prepareAttemptStart = Effect.fn('MockExams.prepareAttemptStart')(function* (

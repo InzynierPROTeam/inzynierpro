@@ -1,5 +1,4 @@
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer, Schema } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -9,6 +8,7 @@ import { OralStudyRepository } from '~backend/modules/oral-study/application/Ora
 import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureOralCategory,
@@ -33,7 +33,7 @@ const transactionLayer = Layer.mergeAll(
   Transaction.layer,
   StudyRepositoryPostgres.layer,
   OralStudyRepositoryPostgres.layer,
-).pipe(Layer.provide(databaseLayerFromConfig))
+).pipe(Layer.provide(testDatabaseLayer))
 
 const errors = [
   { name: 'business', error: new QuestionNotOnPath() },

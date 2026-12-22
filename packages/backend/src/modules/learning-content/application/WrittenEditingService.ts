@@ -9,11 +9,11 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { type QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { UnavailableQuestionPath } from '../domain/Errors.js'
 import { StaleWrittenDraft, UnknownWrittenQuestion } from '../domain/WrittenDraftErrors.js'
 import { type EditableWrittenQuestion, type WrittenDraft } from '../domain/WrittenDraftModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 import { type RecordedPathChange, WrittenDraftRepository } from './WrittenDraftRepository.js'
 
 export class WrittenEditingService extends Context.Service<
@@ -21,7 +21,7 @@ export class WrittenEditingService extends Context.Service<
   {
     readonly lockWrittenQuestion: (
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<EditableWrittenQuestion, LearningContentWriteError | UnknownWrittenQuestion>
+    ) => Effect.Effect<EditableWrittenQuestion, InfrastructureError | UnknownWrittenQuestion>
     readonly requireOpenWrittenDraft: (
       question: EditableWrittenQuestion,
       expected: {
@@ -33,7 +33,7 @@ export class WrittenEditingService extends Context.Service<
       readonly question: Pick<EditableWrittenQuestion, 'id' | 'documentId'>
       readonly actorId: UserId
       readonly pathIds: ReadonlyArray<QualificationPathId>
-    }) => Effect.Effect<void, LearningContentWriteError | UnavailableQuestionPath>
+    }) => Effect.Effect<void, InfrastructureError | UnavailableQuestionPath>
   }
 >()('api/modules/learning-content/WrittenEditingService') {
   static readonly layer = Layer.effect(

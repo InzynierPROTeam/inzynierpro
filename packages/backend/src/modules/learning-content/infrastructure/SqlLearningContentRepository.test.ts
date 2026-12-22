@@ -4,10 +4,11 @@ import { type AnyRichContentNode, paragraphs } from '@inzpro/rich-content/rich-c
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { LearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { UnknownContentAsset } from '~backend/modules/learning-content/domain/Errors.js'
-import { ContentAsset } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import {
   addFixtureAsset,
   addFixtureReferenceDocument,
@@ -73,7 +74,7 @@ test('references stay editable on a draft revision and become immutable once it 
 
   await expect(addFixtureWrittenReference(draft.revisionId, reference)).resolves.toBeUndefined()
   await expect(addFixtureWrittenReference(published.revisionId, reference)).rejects.toBeInstanceOf(
-    LearningContentWriteError,
+    InfrastructureError,
   )
 })
 
@@ -101,13 +102,13 @@ test('a published oral revision rejects edits, also after withdrawal', async () 
   const question = await addFixtureOralQuestion(pathId, category, 1)
 
   await expect(editFixtureOralDraft(question.revisionId)).rejects.toBeInstanceOf(
-    LearningContentWriteError,
+    InfrastructureError,
   )
 
   await withdrawFixtureOralRevision(question.revisionId)
 
   await expect(editFixtureOralDraft(question.revisionId)).rejects.toBeInstanceOf(
-    LearningContentWriteError,
+    InfrastructureError,
   )
 })
 
@@ -149,7 +150,7 @@ test('a PDF asset is stored with its page count and without dimensions and can b
         const learningContentRepository = yield* LearningContentRepository
         const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
-        yield* learningContentRepository.createAsset(pdf)
+        yield* (yield* StoredFiles).add(pdf)
         yield* learningContentRepository.createEdition({
           id: editionId,
           documentId: document.id,
@@ -190,7 +191,7 @@ test('a PDF-only edition without a PDF asset is rejected on write', async () => 
         })
       }),
     ),
-  ).rejects.toBeInstanceOf(LearningContentWriteError)
+  ).rejects.toBeInstanceOf(InfrastructureError)
 })
 
 test('section contents stay editable while their edition is a draft', async () => {
@@ -224,14 +225,14 @@ test('published section contents cannot be changed, removed or extended', async 
       address: 'art:1',
       content: paragraphs('Zmieniona treść.'),
     }),
-  ).rejects.toBeInstanceOf(LearningContentWriteError)
+  ).rejects.toBeInstanceOf(InfrastructureError)
   await expect(
     saveFixtureSectionContent(document.editionId, {
       address: 'art:2',
       position: 2,
       content: paragraphs('Nowy artykuł.'),
     }),
-  ).rejects.toBeInstanceOf(LearningContentWriteError)
+  ).rejects.toBeInstanceOf(InfrastructureError)
 })
 
 test('a section whose parent unit is not in the edition is rejected on write', async () => {
@@ -243,7 +244,7 @@ test('a section whose parent unit is not in the edition is rejected on write', a
       parentAddress: 'art:5',
       content: paragraphs('Ustęp bez artykułu.'),
     }),
-  ).rejects.toBeInstanceOf(LearningContentWriteError)
+  ).rejects.toBeInstanceOf(InfrastructureError)
 })
 
 test('a nested unit whose parent is not the unit its address extends is rejected', async () => {
@@ -264,18 +265,27 @@ test('a nested unit whose parent is not the unit its address extends is rejected
   ).rejects.toThrow('A nested unit belongs to the unit its address extends.')
 })
 
-test('a relocation records a unit moved in an edition, once per source address', async () => {
-  const document = await addFixtureReferenceDocument(undefined)
+const relocationIn = (editionId: DocumentEditionId) => ({
+  editionId,
+  fromAddress: 'art:5a',
+  toAddress: 'art:6',
+  reason: 'Przenumerowanie przepisów nowelizacją.',
+})
 
-  const relocation = {
-    editionId: document.editionId,
-    fromAddress: 'art:5a',
-    toAddress: 'art:6',
-    reason: 'Przenumerowanie przepisów nowelizacją.',
-  }
+test('a relocation records a unit moved in an edition, once per source address', async () => {
+  const document = await addFixtureReferenceDocument(undefined, { published: false })
+  const relocation = relocationIn(document.editionId)
 
   await expect(recordFixtureSectionRelocation(relocation)).resolves.toBeUndefined()
   await expect(recordFixtureSectionRelocation(relocation)).rejects.toBeInstanceOf(
-    LearningContentWriteError,
+    InfrastructureError,
   )
+})
+
+test('a published edition takes no further relocation', async () => {
+  const document = await addFixtureReferenceDocument(undefined)
+
+  await expect(
+    recordFixtureSectionRelocation(relocationIn(document.editionId)),
+  ).rejects.toBeInstanceOf(InfrastructureError)
 })

@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { PreparationWriteError } from './Errors.js'
 import { PreparationRepository } from './PreparationRepository.js'
 
 export class AssignmentService extends Context.Service<
@@ -12,19 +12,19 @@ export class AssignmentService extends Context.Service<
     readonly lockForShare: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockForUpdate: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockAssignedPaths: (
       userId: UserId,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, PreparationWriteError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
     readonly advanceVersion: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<UserQualificationPathVersion, PreparationWriteError>
-    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<UserQualificationPathVersion, InfrastructureError>
+    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/preparation/AssignmentService') {
   static readonly layer = Layer.effect(

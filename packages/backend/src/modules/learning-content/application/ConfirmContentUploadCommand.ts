@@ -1,125 +1,43 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import {
-  ByteSize,
-  type ContentAssetId,
-  pdfMediaType,
-  maxPdfUploadSize,
-  maxImageUploadSize,
-  missingUploadRejection,
-  tooLargeRejection,
-  unsupportedTypeRejection,
-} from '@inzpro/domain/modules/learning-content/content-asset'
-import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
-import { DateTime, Effect, Option, Schema } from 'effect'
-import { PDFDocument } from 'pdf-lib'
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
 import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import type { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import { ContentUploadMissing } from '~backend/runtime/storage/UploadErrors.js'
+import { isConfirmable } from '~backend/runtime/storage/UploadRules.js'
 
-import type { ImageAsset } from '../domain/ContentUploadModel.js'
-import {
-  uploadPolicy,
-  pdfUploadPolicy,
-  imageUploadPolicy,
-  contentAssetKey,
-  isConfirmable,
-  readImageDetails,
-  stagedUploadKey,
-} from '../domain/ContentUploadRules.js'
-import { ContentUploadMissing, ContentUploadRejected } from '../domain/Errors.js'
-import type { PdfAsset } from '../domain/LearningContentModel.js'
-import { ContentAssetReader } from './ContentAssetReader.js'
-import { ContentUploadReader } from './ContentUploadReader.js'
-import { ContentUploadRepository } from './ContentUploadRepository.js'
-import type { FileStorageError, LearningContentReadError } from './Errors.js'
-import { FileStorage, signedReadLifetime } from './FileStorageService.js'
-import { LearningContentRepository } from './LearningContentRepository.js'
-import { SourceReader } from './SourceReader.js'
+import { pdfUploadPolicy, imageUploadPolicy } from '../domain/ContentUploadRules.js'
 
-const readStagedFile = Effect.fn('LearningContent.readStagedFile')(function* (
-  assetId: ContentAssetId,
-  limit: ByteSize,
-) {
-  const fileStorage = yield* FileStorage
-  const key = stagedUploadKey(assetId)
-  const storedSize = yield* fileStorage.storedSize(key)
+type Policy = typeof pdfUploadPolicy | typeof imageUploadPolicy
 
-  if (Option.isNone(storedSize)) {
-    return yield* new ContentUploadRejected({ reason: missingUploadRejection })
-  }
+type StagedAsset<A extends ContentAsset> = {
+  readonly body: Uint8Array
+  readonly mediaType: A['mediaType']
+  readonly storedAt: (storageKey: string) => A
+}
 
-  if (storedSize.value > limit) {
-    return yield* new ContentUploadRejected({ reason: tooLargeRejection })
-  }
-
-  const body = yield* fileStorage.read(key)
-
-  if (body.byteLength > limit) {
-    return yield* new ContentUploadRejected({ reason: tooLargeRejection })
-  }
-
-  return body
-})
-
-const readStagedImage = Effect.fn('LearningContent.readStagedImage')(function* (
-  assetId: ContentAssetId,
-) {
-  const body = yield* readStagedFile(assetId, maxImageUploadSize)
-  const details = readImageDetails(body)
-
-  if (Option.isNone(details)) {
-    return yield* new ContentUploadRejected({ reason: unsupportedTypeRejection })
-  }
-
-  return { body, asset: { id: assetId, size: ByteSize.make(body.byteLength), ...details.value } }
-})
-
-const readStagedPdf = Effect.fn('LearningContent.readStagedPdf')(function* (
-  assetId: ContentAssetId,
-) {
-  const body = yield* readStagedFile(assetId, maxPdfUploadSize)
-
-  const count = yield* Effect.tryPromise({
-    try: async () => (await PDFDocument.load(body, { updateMetadata: false })).getPageCount(),
-    catch: () => new ContentUploadRejected({ reason: unsupportedTypeRejection }),
-  })
-
-  if (!Schema.is(DocumentPageCount)(count)) {
-    return yield* new ContentUploadRejected({ reason: unsupportedTypeRejection })
-  }
-
-  return {
-    body,
-    asset: {
-      id: assetId,
-      mediaType: pdfMediaType,
-      size: ByteSize.make(body.byteLength),
-      pageCount: count,
-    } as const,
-  }
-})
-
-type UploadedAsset = ImageAsset | Omit<typeof PdfAsset.Type, 'storageKey'>
-
-const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <A extends UploadedAsset>(
+const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <
+  A extends ContentAsset,
+  E,
+  R,
+>(
   userId: UserId,
   assetId: ContentAssetId,
-  policy: ReturnType<typeof uploadPolicy>,
-  existingAsset: Effect.Effect<Option.Option<A>, LearningContentReadError>,
-  read: Effect.Effect<
-    { body: Uint8Array; asset: A },
-    ContentUploadRejected | FileStorageError,
-    FileStorage
-  >,
+  policy: Policy,
+  existingAsset: Effect.Effect<Option.Option<A>, InfrastructureError>,
+  read: Effect.Effect<StagedAsset<A>, E, R>,
 ) {
-  const contentUploadReader = yield* ContentUploadReader
-  const contentUploadRepository = yield* ContentUploadRepository
-  const learningContentRepository = yield* LearningContentRepository
-  const fileStorage = yield* FileStorage
   const transaction = yield* Transaction
   const staffAccountService = yield* StaffAccountService
   const staffActivityService = yield* StaffActivityService
+  const fileUploads = yield* FileUploads
 
   const recordConfirmation = Effect.gen(function* () {
     yield* staffAccountService.lockManagement
@@ -139,23 +57,29 @@ const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <A exte
     return existing.value
   }
 
-  const upload = yield* contentUploadReader.find(assetId)
+  const upload = yield* fileUploads.find(assetId)
 
   if (
     Option.isNone(upload) ||
-    uploadPolicy(upload.value.mediaType).permission !== policy.permission ||
+    upload.value.purpose !== policy.purpose ||
     !isConfirmable(upload.value, yield* DateTime.now)
   ) {
     return yield* new ContentUploadMissing()
   }
 
-  const { body, asset } = yield* read
-  const storageKey = contentAssetKey(assetId)
+  const { body, mediaType, storedAt } = yield* read
+
+  const storageKey = yield* fileUploads.write({
+    assetId,
+    purpose: policy.purpose,
+    ownerId: Option.some(userId),
+    mediaType,
+    body,
+  })
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* recordConfirmation
-      yield* contentUploadRepository.lock(assetId)
 
       const recorded = yield* existingAsset
 
@@ -163,10 +87,11 @@ const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <A exte
         return recorded.value
       }
 
-      yield* fileStorage.put({ key: storageKey, mediaType: asset.mediaType, body })
-      yield* learningContentRepository.createAsset({ ...asset, storageKey })
+      const written = storedAt(storageKey)
 
-      return asset
+      yield* fileUploads.record(written)
+
+      return written
     }),
   )
 })
@@ -179,17 +104,21 @@ export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpl
 
   const fileStorage = yield* FileStorage
 
-  const url = yield* fileStorage.signedGetUrl(contentAssetKey(assetId), signedReadLifetime)
-
-  const asset = yield* confirmAsset(
+  const { storageKey, ...asset } = yield* confirmAsset(
     userId,
     assetId,
     imageUploadPolicy,
-    (yield* ContentAssetReader).image(assetId),
-    readStagedImage(assetId),
+    (yield* StoredFiles).image(assetId),
+    (yield* FileUploads).readImage(assetId).pipe(
+      Effect.map(({ body, asset }) => ({
+        body,
+        mediaType: asset.mediaType,
+        storedAt: (storageKey: string) => ({ ...asset, storageKey }),
+      })),
+    ),
   )
 
-  return { ...asset, url }
+  return { ...asset, url: yield* fileStorage.signedGetUrl(storageKey, signedReadLifetime) }
 })
 
 export const confirmSourcePdf = Effect.fn('LearningContent.confirmSourcePdf')(function* (
@@ -198,12 +127,18 @@ export const confirmSourcePdf = Effect.fn('LearningContent.confirmSourcePdf')(fu
 ) {
   yield* requirePermission(userId, pdfUploadPolicy.permission)
 
-  const asset = yield* confirmAsset<Omit<typeof PdfAsset.Type, 'storageKey'>>(
+  const asset = yield* confirmAsset(
     userId,
     assetId,
     pdfUploadPolicy,
-    (yield* SourceReader).pdf(assetId),
-    readStagedPdf(assetId),
+    (yield* StoredFiles).pdf(assetId),
+    (yield* FileUploads).readPdf(assetId).pipe(
+      Effect.map(({ body, asset }) => ({
+        body,
+        mediaType: asset.mediaType,
+        storedAt: (storageKey: string) => ({ ...asset, storageKey }),
+      })),
+    ),
   )
 
   return { id: asset.id, pageCount: asset.pageCount }

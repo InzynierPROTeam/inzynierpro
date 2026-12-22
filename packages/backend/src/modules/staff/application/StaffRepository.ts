@@ -1,26 +1,33 @@
 import type { UserRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type DateTime, type Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
   AccessChangeRecord,
   PermissionGrant,
   StaffActivityRecord,
 } from '../domain/StaffModel.js'
-import type { StaffWriteError } from './Errors.js'
 
 export class StaffRepository extends Context.Service<
   StaffRepository,
   {
-    readonly lockStaffManagement: Effect.Effect<void, StaffWriteError>
-    readonly addActivity: (activity: StaffActivityRecord) => Effect.Effect<void, StaffWriteError>
-    readonly changeRole: (userId: UserId, role: UserRole) => Effect.Effect<void, StaffWriteError>
+    readonly lockStaffManagement: Effect.Effect<void, InfrastructureError>
+    readonly addActivity: (
+      activity: StaffActivityRecord,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly changeRole: (
+      userId: UserId,
+      role: UserRole,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly addPermission: (
       grant: PermissionGrant,
       createdAt: DateTime.Utc,
-    ) => Effect.Effect<void, StaffWriteError>
-    readonly deletePermission: (grant: PermissionGrant) => Effect.Effect<void, StaffWriteError>
-    readonly addAccessChange: (change: AccessChangeRecord) => Effect.Effect<void, StaffWriteError>
-    readonly removeAccount: (userId: UserId) => Effect.Effect<void, StaffWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly deletePermission: (grant: PermissionGrant) => Effect.Effect<void, InfrastructureError>
+    readonly addAccessChange: (
+      change: AccessChangeRecord,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly removeAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/staff/StaffRepository') {}

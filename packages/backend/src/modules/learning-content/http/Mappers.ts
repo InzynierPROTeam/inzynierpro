@@ -24,8 +24,6 @@ import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-re
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import type { Effect } from 'effect'
 import { Array as Arr, Option } from 'effect'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
-import type { IssuedContentUpload } from '~backend/modules/learning-content/domain/ContentUploadModel.js'
 import type { DocumentPackageCandidate } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
 import type { LinkedOralQuestion } from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
 import type {
@@ -36,6 +34,8 @@ import type {
   DocumentSection,
   PublishedReferenceDocument,
 } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
+import type { IssuedContentUpload } from '~backend/runtime/storage/StoredFileModel.js'
 
 import type { getEditionSections } from '../application/SourceEditionQuery.js'
 import type { EliAmendmentChange } from '../domain/EliBuildModel.js'

@@ -1,18 +1,16 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { QualificationPathsWriteError } from './Errors.js'
 import { QualificationPathsRepository } from './QualificationPathsRepository.js'
 
 export class PathLockService extends Context.Service<
   PathLockService,
   {
-    readonly lock: (
-      pathId: QualificationPathId,
-    ) => Effect.Effect<void, QualificationPathsWriteError>
+    readonly lock: (pathId: QualificationPathId) => Effect.Effect<void, InfrastructureError>
     readonly lockExclusively: (
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, QualificationPathsWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/qualification-paths/PathLockService') {
   static readonly layer = Layer.effect(

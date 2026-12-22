@@ -11,7 +11,7 @@ import {
   revisionWithdrawal,
   substantivePublication,
 } from './MaterialUpdateModel.js'
-import { changedQuestions, noticeCounts } from './MaterialUpdateRules.js'
+import { changedQuestions, materialUpdateRunAt, noticeCounts } from './MaterialUpdateRules.js'
 
 const first = WrittenQuestionId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b01')
 const second = WrittenQuestionId.make('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b02')
@@ -125,5 +125,17 @@ describe('counts of a material update notice', () => {
 
   test('a learner whose scope has no changes gets no counts', () => {
     expect(noticeCounts({ written: [], oral: changes.oral }, 'written')).toEqual(Option.none())
+  })
+})
+
+describe('time of the daily material update run', () => {
+  test.each([
+    ['in winter', '2027-01-15T12:00:00Z', '2027-01-15T05:00:00.000Z'],
+    ['in summer', '2027-07-15T12:00:00Z', '2027-07-15T04:00:00.000Z'],
+    ['on the day clocks move forward', '2027-03-28T12:00:00Z', '2027-03-28T04:00:00.000Z'],
+    ['on the day clocks move back', '2027-10-31T12:00:00Z', '2027-10-31T05:00:00.000Z'],
+    ['just after midnight in Warsaw', '2027-07-14T22:30:00Z', '2027-07-15T04:00:00.000Z'],
+  ])('is 06:00 in Warsaw %s', (_, now, runAt) => {
+    expect(DateTime.formatIso(materialUpdateRunAt(DateTime.makeUnsafe(now)))).toBe(runAt)
   })
 })

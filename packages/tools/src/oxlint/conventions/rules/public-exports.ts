@@ -1,8 +1,9 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { importedBackendPath, rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource, importedBackendPath } from '../../backend-source.ts'
 
 const privateName = /^Sql[A-Z]|(?:Repository|Reader|Statements)$/
+const repositoryName = /Repository$/
 const privateFolders = /^(?:application\/ports|infrastructure|http|jobs|testing)\//
 
 const exportedName = (name: ESTree.ModuleExportName) =>
@@ -24,10 +25,24 @@ export const publicExportsRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source?.layer !== 'entry' || source.name !== 'public' || source.test !== undefined) {
       return {}
+    }
+
+    if (source.legacy) {
+      return {
+        ExportNamedDeclaration(node) {
+          const name = node.specifiers
+            .map(specifier => exportedName(specifier.local))
+            .find(exported => repositoryName.test(exported))
+
+          if (name !== undefined) {
+            context.report({ node, messageId: 'private', data: { name } })
+          }
+        },
+      }
     }
 
     const root = source.path.slice(0, -'public.ts'.length)

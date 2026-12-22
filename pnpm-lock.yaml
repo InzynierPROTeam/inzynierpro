@@ -244,7 +244,6 @@ snapshots:
 				"alchemy": "2.0.0-beta.88",
 				"aws4fetch": "1.0.20",
 				"better-auth": "1.7.30",
-				"dotenv": "18.0.10",
 				"drizzle-kit": "0.31.11",
 				"effect": "4.2.1",
 				"husky": "9.1.7",
@@ -312,7 +311,6 @@ snapshots:
 				"@vitejs/plugin-react": "catalog:",
 				"@vitest/coverage-v8": "catalog:",
 				"alchemy": "catalog:",
-				"dotenv": "catalog:",
 				"drizzle-kit": "catalog:",
 				"effect": "catalog:",
 				"husky": "catalog:",
@@ -369,7 +367,6 @@ snapshots:
 			"dependencies": {
 				"@effect/platform-node": "catalog:",
 				"@inzpro/backend": "workspace:*",
-				"dotenv": "catalog:",
 				"effect": "catalog:",
 			},
 		},
@@ -423,7 +420,6 @@ snapshots:
 			"dependencies": {
 				"@effect/platform-node": "catalog:",
 				"@inzpro/backend": "workspace:*",
-				"dotenv": "catalog:",
 				"effect": "catalog:",
 			},
 			"devDependencies": {
@@ -523,7 +519,6 @@ snapshots:
 			"name": "@inzpro/db",
 			"dependencies": {
 				"@effect/sql-pg": "catalog:",
-				"dotenv": "catalog:",
 				"effect": "catalog:",
 				"pg": "catalog:",
 			},
@@ -8340,12 +8335,6 @@ snapshots:
 		"dotenv@17.4.2": {
 			"integrity": "sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==",
 			"engines": {"node": ">=12"},
-		},
-
-		"dotenv@18.0.10": {
-			"integrity": "sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==",
-			"engines": {"node": ">=12"},
-			"hasBin": true,
 		},
 
 		"drizzle-kit@0.31.11": {

@@ -31,25 +31,28 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
-import { districtChambers, examSessions } from '~backend/database/tables/exam-calendar.js'
-import { users } from '~backend/database/tables/identity.js'
-import { editorialRevisions } from '~backend/database/tables/learning-content.js'
-import { qualificationPaths } from '~backend/database/tables/qualification-paths.js'
-import { staffPermissions } from '~backend/database/tables/staff.js'
-import {
-  appReports,
-  questionReports,
-  recalledQuestions,
-  recalledQuestionSets,
-  workRedactions,
-} from '~backend/database/tables/submissions.js'
 import {
   workAssessments,
   workEvents,
   workItems,
+  workRedactions,
   workSources,
   workTargets,
-} from '~backend/database/tables/work-items.js'
+} from '~backend/database/tables/editorial-work.js'
+import { users } from '~backend/database/tables/identity.js'
+import { editorialRevisions } from '~backend/database/tables/learning-content.js'
+import {
+  districtChambers,
+  examSessions,
+  qualificationPaths,
+} from '~backend/database/tables/qualifications.js'
+import { staffPermissions } from '~backend/database/tables/staff.js'
+import {
+  appReports,
+  questionReports,
+  recalledQuestionSets,
+  recalledQuestions,
+} from '~backend/database/tables/submissions.js'
 
 const items = workItems.as('w')
 

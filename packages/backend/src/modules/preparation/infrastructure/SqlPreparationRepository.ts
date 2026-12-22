@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toPreparationWriteError } from '~backend/modules/preparation/application/Errors.js'
 import { PreparationRepository } from '~backend/modules/preparation/application/PreparationRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makePreparationStatements } from './PreparationStatements.js'
 
@@ -14,17 +14,17 @@ export const layer = Layer.effect(
     return PreparationRepository.of({
       lockAssignmentForUpdate: Effect.fn('PreparationRepository.lockAssignmentForUpdate')(
         (userId, pathId) => statements.lockAssignmentForUpdate({ userId, pathId }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       lockAssignmentForShare: Effect.fn('PreparationRepository.lockAssignmentForShare')(
         (userId, pathId) => statements.lockAssignmentForShare({ userId, pathId }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       advanceVersion: Effect.fn('PreparationRepository.advanceVersion')(function* (userId, pathId) {
         const { version } = yield* statements.advanceVersion({ userId, pathId })
 
         return version
-      }, toPreparationWriteError),
+      }, InfrastructureError.wrap('PreparationRepository')),
       insert: Effect.fn('PreparationRepository.insert')(
         (userId, pathId, scope) =>
           statements.insertAssignment({
@@ -32,7 +32,7 @@ export const layer = Layer.effect(
             qualificationPathId: pathId,
             accessScope: scope,
           }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       appendGoal: Effect.fn('PreparationRepository.appendGoal')(
         (userId, pathId, version, sessionId, scope, oralDate) =>
@@ -44,34 +44,34 @@ export const layer = Layer.effect(
             accessScope: scope,
             oralExamDate: oralDate,
           }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       archive: Effect.fn('PreparationRepository.archive')(
         (userId, pathId) => statements.archive({ userId, pathId }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       restore: Effect.fn('PreparationRepository.restore')(
         (userId, pathId) => statements.restore({ userId, pathId }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       setDistrictChamber: Effect.fn('PreparationRepository.setDistrictChamber')(
         (userId, pathId, districtChamberId) =>
           statements.setDistrictChamber({ userId, pathId, districtChamberId }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       extend: Effect.fn('PreparationRepository.extend')(
         (userId, pathId, scope) => statements.extend({ userId, pathId, scope }),
-        toPreparationWriteError,
+        InfrastructureError.wrap('PreparationRepository'),
       ),
       lockAssignedPaths: Effect.fn('PreparationRepository.lockAssignedPaths')(function* (userId) {
         const assigned = yield* statements.lockAssignedPaths(userId)
 
         return assigned.map(row => row.qualificationPathId)
-      }, toPreparationWriteError),
+      }, InfrastructureError.wrap('PreparationRepository')),
       deleteAssignments: Effect.fn('PreparationRepository.deleteAssignments')(function* (userId) {
         yield* statements.deleteGoals(userId)
         yield* statements.deleteAssignments(userId)
-      }, toPreparationWriteError),
+      }, InfrastructureError.wrap('PreparationRepository')),
     })
   }),
 )

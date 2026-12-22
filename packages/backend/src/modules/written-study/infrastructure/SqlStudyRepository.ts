@@ -6,12 +6,9 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { Array as Arr, Effect, Layer, Option, Predicate } from 'effect'
 import { SqlClient } from 'effect/sql'
-import {
-  QuestionNoteWriteError,
-  toStudyWriteError,
-} from '~backend/modules/written-study/application/Errors.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { WrittenEvidenceSource } from '~backend/modules/written-study/domain/ReviewStateModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeDailyPlanStatements } from './DailyPlanStatements.js'
 import { makeFavoriteStatements } from './FavoritesStatements.js'
@@ -72,14 +69,14 @@ export const layer = Layer.effect(
         }
 
         return created
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       markFavorite: Effect.fn('StudyRepository.markFavorite')(
         (userId, questionId) => favorites.mark({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       unmarkFavorite: Effect.fn('StudyRepository.unmarkFavorite')(
         (userId, questionId) => favorites.unmark({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       recordExplanationOpening: Effect.fn('StudyRepository.recordExplanationOpening')(function* (
         sessionId,
@@ -88,7 +85,7 @@ export const layer = Layer.effect(
         const { openedAt } = yield* sessions.openExplanation({ sessionId, position })
 
         return openedAt
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       recordNoteOpening: Effect.fn('StudyRepository.recordNoteOpening')(function* (
         sessionId,
         position,
@@ -96,19 +93,20 @@ export const layer = Layer.effect(
         const { openedAt } = yield* sessions.openNote({ sessionId, position })
 
         return openedAt
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       saveNote: Effect.fn('StudyRepository.saveNote')(
         (userId, questionId, text) => notes.save({ userId, questionId, text }),
         Effect.mapError(
           error =>
-            new QuestionNoteWriteError({
-              reason: Predicate.isTagged(error, 'SqlError') ? error.reason._tag : error._tag,
+            new InfrastructureError({
+              service: 'StudyRepository',
+              cause: Predicate.isTagged(error, 'SqlError') ? error.reason._tag : error._tag,
             }),
         ),
       ),
       clearNote: Effect.fn('StudyRepository.clearNote')(
         (userId, questionId) => notes.clear({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       recordAnswer: Effect.fn('StudyRepository.recordAnswer')(
         answer =>
@@ -120,7 +118,7 @@ export const layer = Layer.effect(
             isCorrect: answer.isCorrect,
             isAssisted: answer.isAssisted,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       recordLearningEvent: Effect.fn('StudyRepository.recordLearningEvent')(function* (
         evidence,
@@ -155,7 +153,7 @@ export const layer = Layer.effect(
         })
 
         return event.id
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       recordAnswerStatistic: Effect.fn('StudyRepository.recordAnswerStatistic')(function* ({
         questionRevisionId,
         answerId,
@@ -178,20 +176,20 @@ export const layer = Layer.effect(
           assistance,
           studyDay,
         })
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       storeReviewState: Effect.fn('StudyRepository.storeReviewState')(function* ({
         card,
         ...state
       }) {
         yield* reviews.storeState({ ...card, ...state })
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       moveSession: Effect.fn('StudyRepository.moveSession')(
         (sessionId, currentPosition) => sessions.moveSession({ sessionId, currentPosition }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       endSession: Effect.fn('StudyRepository.endSession')(
         sessionId => sessions.endSession(sessionId),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       recordCoverage: Effect.fn('StudyRepository.recordCoverage')(
         (userId, pathId, questionId, questionRevisionId, roundNumber) =>
@@ -202,7 +200,7 @@ export const layer = Layer.effect(
             questionRevisionId,
             roundNumber,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       createDailyPlan: Effect.fn('StudyRepository.createDailyPlan')(
         (userId, pathId, plan) =>
@@ -216,7 +214,7 @@ export const layer = Layer.effect(
             targetQuestionCount: plan.targetQuestionCount,
             planSettingsVersion: plan.settingsVersion,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       replanDailyPlan: Effect.fn('StudyRepository.replanDailyPlan')(
         (userId, pathId, plan) =>
@@ -228,7 +226,7 @@ export const layer = Layer.effect(
             targetQuestionCount: plan.targetQuestionCount,
             planSettingsVersion: plan.settingsVersion,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       appendDailyPlanSettings: Effect.fn('StudyRepository.appendDailyPlanSettings')(
         (userId, pathId, { version, preference }) =>
@@ -246,7 +244,7 @@ export const layer = Layer.effect(
                 ? Option.some(preference.dailyQuestionCount)
                 : Option.none(),
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
       countDailyPlanAnswer: Effect.fn('StudyRepository.countDailyPlanAnswer')(function* (
         userId,
@@ -256,7 +254,7 @@ export const layer = Layer.effect(
         const plan = yield* dailyPlans.countAnswer({ userId, pathId, studyDay })
 
         return Option.exists(plan, ({ completed }) => completed)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       completeDailyPlanRound: Effect.fn('StudyRepository.completeDailyPlanRound')(function* (
         userId,
         pathId,
@@ -265,7 +263,7 @@ export const layer = Layer.effect(
         const plan = yield* dailyPlans.completeRound({ userId, pathId, studyDay })
 
         return Option.exists(plan, ({ completed }) => completed)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       resetPath: Effect.fn('StudyRepository.resetPath')(function* (userId, pathId) {
         const path = { userId, pathId }
 
@@ -276,17 +274,17 @@ export const layer = Layer.effect(
         yield* material.deletePathLearningRounds(path)
         yield* dailyPlans.deletePathPlans(path)
         yield* dailyPlans.deletePathSettings(path)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       deleteNotesAndFavorites: Effect.fn('StudyRepository.deleteNotesAndFavorites')(function* (
         userId,
       ) {
         yield* notes.deleteByUser(userId)
         yield* favorites.deleteByUser(userId)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('StudyRepository')),
       storeLearningRound: Effect.fn('StudyRepository.storeLearningRound')(
         (userId, pathId, roundNumber) =>
           material.storeLearningRound({ userId, qualificationPathId: pathId, roundNumber }),
-        toStudyWriteError,
+        InfrastructureError.wrap('StudyRepository'),
       ),
     })
   }),

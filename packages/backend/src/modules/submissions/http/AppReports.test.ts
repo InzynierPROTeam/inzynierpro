@@ -12,7 +12,6 @@ import {
   WorkAssigneesResponse,
   WorkPathsResponse,
 } from '@inzpro/api-contracts/modules/work-items/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Uuid } from '@inzpro/domain/common/id'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Schema, Option } from 'effect'
@@ -24,12 +23,13 @@ import { submitAppReport } from '~backend/modules/submission-processing/applicat
 import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
 import { NewAppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
-import { WorkError } from '~backend/modules/work-items/application/Errors.js'
 import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
 import { purgeOriginal } from '~backend/modules/work-items/application/PurgeOriginalCommand.js'
 import { WorkReader } from '~backend/modules/work-items/application/WorkReader.js'
 import { WorkRepository } from '~backend/modules/work-items/application/WorkRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
@@ -88,7 +88,8 @@ describe('app problem or idea reports', () => {
     const learner = await loginForPreparation(api)
     const report = Schema.decodeSync(NewAppReport)(bugReport())
 
-    const failure = new WorkError({
+    const failure = new InfrastructureError({
+      service: 'AppReports.test',
       cause: new SqlError.SqlError({
         reason: new SqlError.ConnectionError({ cause: new Error('History unavailable') }),
       }),
@@ -118,7 +119,7 @@ describe('app problem or idea reports', () => {
     ).pipe(
       Layer.provide(Layer.merge(adapters, failingHistory)),
       Layer.merge(Transaction.layer),
-      Layer.provide(databaseLayerFromConfig),
+      Layer.provide(testDatabaseLayer),
     )
 
     const error = await Effect.runPromise(
@@ -402,10 +403,7 @@ test('a retried purge removes the original only once the thirty day window ends'
       purgeOriginal(id).pipe(
         Effect.provide(
           Layer.mergeAll(
-            RedactionService.layer.pipe(
-              Layer.provide(adapters),
-              Layer.provide(databaseLayerFromConfig),
-            ),
+            RedactionService.layer.pipe(Layer.provide(adapters), Layer.provide(testDatabaseLayer)),
             fixedWallClockLayer(DateTime.add(catalogueTestTime, { days })),
           ),
         ),

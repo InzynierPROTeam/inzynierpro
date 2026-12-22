@@ -11,7 +11,6 @@ import {
   StudySessionResponse,
   StudySessionSummary,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
@@ -20,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { commands } from '~backend/layers.js'
 import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
@@ -42,7 +42,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const commandLayer = commands.pipe(Layer.provideMerge(databaseLayerFromConfig))
+const commandLayer = commands.pipe(Layer.provideMerge(testDatabaseLayer))
 
 const daysBeforeNow = (days: number) => DateTime.subtract(catalogueTestTime, { days })
 

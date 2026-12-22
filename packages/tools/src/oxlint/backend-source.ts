@@ -89,6 +89,12 @@ export const rewrittenBackendSource = (filename: string) => {
   return source?.legacy === false ? source : undefined
 }
 
+export const productionBackendSource = (filename: string) => {
+  const source = rewrittenBackendSource(filename)
+
+  return source?.test === undefined && source?.testing === false ? source : undefined
+}
+
 const isUnit = (source: BackendSource) =>
   source.unit.kind === 'module' || source.unit.kind === 'workflow'
 

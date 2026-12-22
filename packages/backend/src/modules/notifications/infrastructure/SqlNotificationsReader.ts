@@ -7,8 +7,8 @@ import {
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toNotificationsReadError } from '../application/Errors.js'
 import { NotificationsReader } from '../application/NotificationsReader.js'
 import type { Notification } from '../domain/NotificationModel.js'
 import { makeNotificationStatements, type NotificationRow } from './NotificationsStatements.js'
@@ -42,12 +42,12 @@ export const layer = Layer.effect(
         const page = yield* paginate({ userId }, request)
 
         return mapCursorPage(page, notificationFromRow)
-      }, toNotificationsReadError),
+      }, InfrastructureError.wrap('NotificationsReader')),
       unreadCount: Effect.fn('NotificationsReader.unreadCount')(function* (userId) {
         const { unreadCount } = yield* statements.countUnread(userId)
 
         return unreadCount
-      }, toNotificationsReadError),
+      }, InfrastructureError.wrap('NotificationsReader')),
     })
   }),
 )

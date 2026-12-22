@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { Predicate } from 'effect'
 import { parseSync, type Program, Visitor } from 'oxc-parser'
 
+import { backendSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 
 export const writes = (path: string) => {
@@ -71,8 +72,55 @@ export const storageWrite = (program: Program) => {
   return write
 }
 
+const followed = /^(?:\.|~backend\/(?:modules|workflows)\/)/
+
+type Imported = ReadonlyArray<string> | undefined
+
+export const importedNames = (
+  specifiers: ReadonlyArray<{
+    readonly type: string
+    readonly importKind?: string | null
+    readonly imported?: unknown
+  }>,
+): Imported => {
+  const values = specifiers.filter(specifier => specifier.importKind !== 'type')
+
+  const names = values.flatMap(({ imported }) =>
+    Predicate.hasProperty(imported, 'name') && Predicate.isString(imported.name)
+      ? [imported.name]
+      : [],
+  )
+
+  return names.length === values.length && names.length > 0 ? names : undefined
+}
+
+const reexports = (program: Program, names: Imported) =>
+  program.body.flatMap(statement => {
+    if (
+      statement.type !== 'ExportNamedDeclaration' ||
+      statement.source === null ||
+      statement.exportKind === 'type'
+    ) {
+      return []
+    }
+
+    const { value } = statement.source
+
+    const reached = statement.specifiers.filter(
+      specifier =>
+        specifier.exportKind !== 'type' &&
+        (names === undefined ||
+          (specifier.exported.type === 'Identifier' && names.includes(specifier.exported.name))),
+    )
+
+    return reached.map(specifier => ({
+      path: value,
+      names: specifier.local.type === 'Identifier' ? [specifier.local.name] : undefined,
+    }))
+  })
+
 const dependencies = (file: string) => {
-  const paths = new Set<string>()
+  const paths = new Map<string, Imported>()
   const { program } = parseSync(file, readFileSync(file, 'utf8'))
 
   const externalService =
@@ -84,6 +132,13 @@ const dependencies = (file: string) => {
         statement.declaration.body.body.length === 0,
     )
 
+  const reach = (path: string, names: Imported) => {
+    const previous = paths.get(path)
+    const everything = names === undefined || (paths.has(path) && previous === undefined)
+
+    paths.set(path, everything ? undefined : [...(previous ?? []), ...names])
+  }
+
   const visitor = new Visitor({
     ImportDeclaration(node) {
       if (
@@ -91,20 +146,20 @@ const dependencies = (file: string) => {
         (node.specifiers.length === 0 ||
           node.specifiers.some(s => s.type !== 'ImportSpecifier' || s.importKind !== 'type'))
       ) {
-        paths.add(node.source.value)
+        reach(node.source.value, importedNames(node.specifiers))
       }
     },
     ExportNamedDeclaration(node) {
       if (node.source && node.exportKind !== 'type') {
-        paths.add(node.source.value)
+        reach(node.source.value, undefined)
       }
     },
     ExportAllDeclaration(node) {
-      paths.add(node.source.value)
+      reach(node.source.value, undefined)
     },
     ImportExpression(node) {
       if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-        paths.add(node.source.value)
+        reach(node.source.value, undefined)
       }
     },
   })
@@ -114,37 +169,58 @@ const dependencies = (file: string) => {
   return { paths, storage: storageWrite(program), externalService }
 }
 
+const sourceRoot = (filename: string) => {
+  const source = backendSource(filename)
+
+  return source === undefined ? '' : filename.slice(0, -source.path.length)
+}
+
 export const writeDependency = (
   filename: string,
   source: string,
+  names?: Imported,
   seen = new Set<string>(),
 ): string[] | undefined => {
   if (writes(source)) {
     return [source]
   }
 
-  if (!source.startsWith('.') && !source.startsWith('~backend/modules/')) {
+  if (!followed.test(source)) {
     return
   }
 
-  const root = filename.split('/modules/')[0] ?? ''
-
   const target = source.startsWith('~backend/')
-    ? resolve(root, source.slice('~backend/'.length))
+    ? resolve(sourceRoot(filename), source.slice('~backend/'.length))
     : resolve(dirname(filename), source)
 
   const file = target.replace(/\.js$/, '.ts')
+  const entry = file.endsWith('/public.ts')
+  const visit = entry ? `${file}:${names?.join(',') ?? '*'}` : file
 
   if (
-    !file.includes('/application/') ||
+    !(entry || file.includes('/application/')) ||
     !file.endsWith('.ts') ||
-    seen.has(file) ||
+    seen.has(visit) ||
     !existsSync(file)
   ) {
     return
   }
 
-  seen.add(file)
+  seen.add(visit)
+
+  if (entry) {
+    const { program } = parseSync(file, readFileSync(file, 'utf8'))
+
+    for (const reexport of reexports(program, names)) {
+      const chain = writeDependency(file, reexport.path, reexport.names, seen)
+
+      if (chain) {
+        return [source, ...chain]
+      }
+    }
+
+    return
+  }
 
   const { paths, storage, externalService } = dependencies(file)
 
@@ -156,8 +232,8 @@ export const writeDependency = (
     return [source, 'FileStorage']
   }
 
-  for (const path of paths) {
-    const chain = writeDependency(file, path, seen)
+  for (const [path, imported] of paths) {
+    const chain = writeDependency(file, path, imported, seen)
 
     if (chain) {
       return [source, ...chain]

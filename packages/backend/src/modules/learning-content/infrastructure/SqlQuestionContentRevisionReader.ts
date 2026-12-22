@@ -6,8 +6,8 @@ import {
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeQuestionContentRevisionStatements } from './QuestionContentRevisionStatements.js'
 
@@ -36,7 +36,7 @@ export const layer = Layer.effect(
         )
 
         return Option.isSome(published)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('QuestionContentRevisionReader')),
       texts: Effect.fn('QuestionContentRevisionReader.texts')(function* (revisions) {
         const writtenIds = revisions.flatMap(revision =>
           revision.kind === writtenQuestionRevision ? [revision.revisionId] : [],
@@ -62,7 +62,7 @@ export const layer = Layer.effect(
           ...checks,
           ...oral.map(row => ({ revisionId: row.revisionId, text: plainText(row.body) })),
         ]
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('QuestionContentRevisionReader')),
     })
   }),
 )

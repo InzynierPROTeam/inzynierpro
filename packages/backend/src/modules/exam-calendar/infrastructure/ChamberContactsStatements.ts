@@ -10,11 +10,9 @@ import {
   chamberOffices,
   chamberWebsites,
   generalChambers,
-} from '~backend/database/tables/exam-calendar.js'
-import {
   qualificationPaths,
   specializations,
-} from '~backend/database/tables/qualification-paths.js'
+} from '~backend/database/tables/qualifications.js'
 
 const insertedOffice = Table.select(chamberOffices.pick('id'))
 

@@ -161,8 +161,14 @@ export const seedReferenceDocuments = Effect.gen(function* () {
   const originalAddress = 'art:47a/ust:1/pkt:2'
   const relocatedAddress = 'art:47a/ust:1/pkt:2a'
 
+  const changedSection = buildingLawSections.find(section => section.address === changedAddress)
+
+  if (changedSection === undefined) {
+    return yield* Effect.die(`Missing seeded section ${changedAddress}`)
+  }
+
   const changedContent = yield* sectionContentJson({
-    ...buildingLawSections.find(section => section.address === changedAddress)!,
+    ...changedSection,
     content: [
       {
         type: 'paragraph',

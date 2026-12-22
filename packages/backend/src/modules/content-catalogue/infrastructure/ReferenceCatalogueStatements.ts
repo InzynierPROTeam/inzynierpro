@@ -10,12 +10,12 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import {
-  contentAssets,
   documentEditions,
   documentSectionContents,
   pathDocuments,
   referenceDocuments,
-} from '~backend/database/tables/learning-content.js'
+} from '~backend/database/tables/sources.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 import { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
 import { catalogueFragments, contentPaths, PathRow, pathRowFields } from './CatalogueStatements.js'
@@ -24,7 +24,7 @@ const documents = referenceDocuments.as('d')
 
 const editions = documentEditions.as('e')
 
-const pdfAssets = contentAssets.as('pdf')
+const pdfAssets = storedFiles.as('pdf')
 
 const sections = documentSectionContents.as('s')
 

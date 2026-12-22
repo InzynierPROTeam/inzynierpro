@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type DateTime, type Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
   BadgeXpAward,
@@ -8,7 +9,6 @@ import type {
   XpPeriod,
 } from '../domain/LearningXpModel.js'
 import type { xpStudyDate } from '../domain/LearningXpRules.js'
-import type { XpWriteError } from './Errors.js'
 
 export class XpRepository extends Context.Service<
   XpRepository,
@@ -17,13 +17,13 @@ export class XpRepository extends Context.Service<
       award: XpAward,
       studyDate: ReturnType<typeof xpStudyDate>,
       dailyLimit?: DailyXpAwardLimit,
-    ) => Effect.Effect<boolean, XpWriteError>
-    readonly recordBadge: (award: BadgeXpAward) => Effect.Effect<boolean, XpWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
+    readonly recordBadge: (award: BadgeXpAward) => Effect.Effect<boolean, InfrastructureError>
     readonly addPeriodXp: (
       award: XpAward,
       period: XpPeriod,
       reachedAt: DateTime.Utc,
-    ) => Effect.Effect<void, XpWriteError>
-    readonly deleteAccountXp: (userId: UserId) => Effect.Effect<void, XpWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly deleteAccountXp: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/learning-xp/XpRepository') {}

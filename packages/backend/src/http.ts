@@ -1,8 +1,8 @@
 import { layer as AuthLayer } from '@inzpro/auth'
 import { databaseLayer } from '@inzpro/db'
 import { pgPoolLayer } from '@inzpro/db/pool'
-import { layer as RedisLayer, type Redis } from '@inzpro/redis'
-import { layer as RateLimiterLayer, type RateLimiter } from '@inzpro/redis/rate-limiter'
+import { layer as RedisLayer } from '@inzpro/redis'
+import { layer as RateLimiterLayer } from '@inzpro/redis/rate-limiter'
 import { Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { adminBootstrapToken, fileStorage, httpRoutes } from '~backend/layers.js'
@@ -16,16 +16,16 @@ export { env, type Env } from '~backend/runtime/config/Environment.js'
 
 export { EmailLocal, EmailResend, EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
-export type HttpServerOptions = {
-  readonly rateLimiterLayer?: Layer.Layer<RateLimiter, never, Redis>
-  readonly maxDatabaseConnections?: number
-}
+export const httpServerLayer = (config: Env) => {
+  const database = {
+    url: config.DATABASE_URL,
+    maxConnections: config.DATABASE_POOL_SIZE,
+  }
 
-export const httpServerLayer = (
-  config: Env,
-  { rateLimiterLayer = RateLimiterLayer, maxDatabaseConnections }: HttpServerOptions = {},
-) => {
-  const database = { url: config.DATABASE_URL, maxConnections: maxDatabaseConnections }
+  const authDatabase = {
+    url: config.DATABASE_URL,
+    maxConnections: config.AUTH_DATABASE_POOL_SIZE,
+  }
 
   return HttpApplication.serve(config, httpRoutes).pipe(
     Layer.provide(
@@ -38,10 +38,10 @@ export const httpServerLayer = (
         google: config.GOOGLE,
       }),
     ),
-    Layer.provide(rateLimiterLayer),
+    Layer.provide(RateLimiterLayer),
     Layer.provideMerge(
       Layer.mergeAll(
-        pgPoolLayer(database),
+        pgPoolLayer(authDatabase),
         jobQueueStoreLayer().pipe(Layer.provideMerge(databaseLayer(database))),
         RedisLayer({ url: config.REDIS_URL }),
         fileStorage(config),

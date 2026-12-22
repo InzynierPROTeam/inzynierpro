@@ -1,13 +1,11 @@
 import { Context, Effect, Layer, Redacted } from 'effect'
 import { Pool } from 'pg'
 
-const defaultMaxConnections = 10
-
 export class PgPool extends Context.Service<PgPool, Pool>()('PgPool') {}
 
 export type PgPoolConfig = {
   readonly url: Redacted.Redacted
-  readonly maxConnections?: number | undefined
+  readonly maxConnections: number
 }
 
 export const pgPoolLayer = (config: PgPoolConfig) =>
@@ -19,7 +17,7 @@ export const pgPoolLayer = (config: PgPoolConfig) =>
 
         const pgPool = new Pool({
           connectionString: Redacted.value(config.url),
-          max: config.maxConnections ?? defaultMaxConnections,
+          max: config.maxConnections,
         })
 
         pgPool.on('error', (error: Error) => {

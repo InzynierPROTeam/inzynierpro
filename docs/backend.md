@@ -12,13 +12,11 @@ A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#
 - A legacy module never imports the inside of a rewritten one.
 - Rewriting a module removes it from `legacyModules`. The list only shrinks.
 
-While the [refactor](refactor-progress.md) runs, the shared mechanisms below (`InfrastructureError`, the HTTP boundary, `contractError`, `runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
-
 ## Workspaces
 
 ```text
-apps/api/src/        main.ts server.ts layers.ts env.ts migrate.ts
-apps/worker/src/     main.ts worker.ts layers.ts status.ts env.ts
+apps/api/src/        main.ts server.ts layers.ts migrate.ts
+apps/worker/src/     main.ts worker.ts layers.ts status.ts
 packages/backend/src/
   http.ts worker.ts database.ts telemetry.ts   the only package exports
   layers.ts                                    every module and workflow layer, one list
@@ -160,7 +158,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - A dependency is a `Context.Service` provided by a `Layer`. A plain function that needs neither injection nor hidden dependencies stays a plain function.
 - `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge. Domain and application code has no `async`, `await` or `new Promise`.
 - Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in domain and application code, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
-- Fibers are forked only in `runtime/` and `jobs/`.
+- Fibers are forked only in `runtime/`, `jobs/` and the root `layers.ts`, which starts the worker's consumers.
 - Configuration is read with `Config`, secrets as `Redacted`. Only the applications load environment files; the backend never reads `process.env`.
 
 ## Domain
@@ -263,7 +261,7 @@ save: Effect.fn('SqlStudySessionRepository.save')(function* (session) {
 
 - Every table has one owner file, and a module imports only its own. A read model that joins another owner's tables is listed in the lint policy with its reason. Writes to another owner's data go through its public operations.
 - A new table with learner data is classified for account deletion and path reset ([ADR-0023](adr/0023-account-deletion-and-retention.md)); a test fails for an unclassified one.
-- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until the refactor is merged a module edits its own migration and local databases are recreated; after that, numbers only grow and merged files do not change.
+- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until the refactor is merged a module edits its own migration and local databases are recreated with `pnpm db:reset`; after that, numbers only grow and merged files do not change.
 - Queue tables belong to Effect ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)).
 
 ## Transactions and concurrency
@@ -283,7 +281,7 @@ Every error is a `Schema.TaggedError`.
 | Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`     |
 | Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`    |
 
-**Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
+**Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store, a failed foreign call) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
 
 **At the HTTP boundary** one middleware logs an `InfrastructureError` once, with cause, service and endpoint, tags the span and answers 500. The handler neither names nor logs it, and it never reaches the contract. The contract declares 500 once for the whole API, so endpoints do not list it. In a job the same error is an ordinary failure and the queue retries. Defects and interruption stay distinct from expected errors.
 
@@ -301,13 +299,12 @@ export class StudySessionNotFound extends Schema.TaggedError<StudySessionNotFoun
 
 ## HTTP
 
-A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler limits the rate first ([ADR-0026](adr/0026-api-rate-limiting.md)), takes the actor from `CurrentUser`, calls one operation, maps each business error to a contract error and shapes the response. It holds no business logic.
+A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation, maps each business error to a contract error and shapes the response. It holds no business logic.
 
 ```ts
 export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
   handlers.handle('FinishSession', ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(CurrentUser),
+    CurrentUser.pipe(
       Effect.flatMap(user =>
         FinishSessionCommand.execute({ actorId: user.id, sessionId: params.sessionId }),
       ),
@@ -321,6 +318,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
 )
 ```
 
+Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). A daily quota is different: the handler consumes it after decoding. Endpoint middleware goes before `Authentication`, which has to wrap an account limit:
+
+```ts
+HttpApiEndpoint.post('FinishSession', '/sessions/:sessionId/finish', { ... })
+  .middleware(AccountWriteLimit)
+  .middleware(Authentication)
+```
+
+A request body is limited to 2 MiB, and a larger one is answered with 413 `PayloadTooLarge`. A route that hands the request to a library's own handler uses `fromBoundedWebHandler`, or the library reads the body past the limit.
+
 An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
 
 ## Jobs and the worker
@@ -333,10 +340,10 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 | `infrastructure/jobs/AttemptDeadlineQueue.ts`   | Payload Schema and the offer to the queue.                               |
 | `jobs/AttemptDeadlineHandler.ts`                | `handle`: takes the decoded payload and calls one application operation. |
 
-`runtime/jobs` and `runtime/worker` run and supervise the consumers; `apps/worker` composes them.
+`runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
 
 - A command offers a job inside its transaction, so the job exists only if the change commits.
-- Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect.
+- Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect and returns `jobSkipped`, so it can be told from a completed one.
 - A payload holds identifiers and versions, no secrets or private content. The handler loads current data.
 - One level owns retries: the queue. Do not add a retry around it.
 - Calendar work is planned as a local time in Europe/Warsaw.
@@ -386,7 +393,8 @@ describe('StudySessionDecider', () => {
 })
 ```
 
-- `it.effect` runs on `TestClock`. Integration tests use a shared layer with `excludeTestServices: true`, so sleeps, pools and polling use the real clock; business time is set through the test helpers.
+- `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
+- `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.
 - Each test creates its own accounts and data. No `TRUNCATE`, no unfiltered `DELETE`, no dependence on order.
 - Synchronize concurrent operations with `Deferred`, never with sleeps.

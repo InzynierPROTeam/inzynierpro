@@ -1,7 +1,5 @@
 export { LearningRewardsService } from './application/AwardXpService.js'
 
-export { XpReadError, XpWriteError } from './application/Errors.js'
-
 export { XpDataService } from './application/LearnerDataService.js'
 
 export { accountLearningXp } from './application/LearningXpQuery.js'

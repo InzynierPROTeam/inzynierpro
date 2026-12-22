@@ -231,11 +231,13 @@ const expectedRole = (filename: string) => {
 }
 
 const sharedMechanismFolders = ['runtime', 'database']
+const sharedTableMechanisms = /^runtime\/(?:jobs|storage)\/[A-Za-z0-9]+Statements\.ts$/
 
 const expectedSharedRole = ({ path }: BackendSource) => {
   const parts = path.split('/')
 
   return sharedMechanismFolders.includes(parts[0] ?? '') &&
+    !sharedTableMechanisms.test(path) &&
     apiLayerRoles.infrastructure.pattern.test(parts.at(-1) ?? '')
     ? 'repository, reader and port adapters in the owning module infrastructure/'
     : undefined

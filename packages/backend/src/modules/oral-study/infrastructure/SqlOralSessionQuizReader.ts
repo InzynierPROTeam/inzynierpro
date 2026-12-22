@@ -1,12 +1,12 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import type {
   KnowledgeCheckCandidate,
   OralQuizCheck,
 } from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type CandidateRow,
@@ -74,19 +74,19 @@ export const layer = Layer.effect(
         const found = yield* statements.findIncorrectAnswer(quizId)
 
         return Option.isSome(found)
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       availableFormats: Effect.fn('OralSessionQuizReader.availableFormats')(function* (sessionId) {
         const rows = yield* statements.findAvailableFormats(sessionId)
 
         return rows.map(row => row.format)
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       candidates: Effect.fn('OralSessionQuizReader.candidates')(function* (sessionId, formats) {
         if (!Arr.isReadonlyArrayNonEmpty(formats)) {
           return []
         }
 
         return toCandidates(yield* statements.findCandidates({ sessionId, formats }))
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       quiz: Effect.fn('OralSessionQuizReader.quiz')(function* (userId, pathId, sessionId) {
         const found = yield* statements.findQuiz({ userId, pathId, sessionId })
 
@@ -97,12 +97,12 @@ export const layer = Layer.effect(
         const formatRows = yield* statements.findQuizFormats(found.value.id)
 
         return Option.some({ ...found.value, formats: formatRows.map(row => row.format) })
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       checks: Effect.fn('OralSessionQuizReader.checks')(function* (userId, pathId, sessionId, req) {
         const page = yield* statements.paginateChecks({ userId, pathId, sessionId }, req)
 
         return { ...page, data: yield* withOptions(page.data) }
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       check: Effect.fn('OralSessionQuizReader.check')(function* (
         userId,
         pathId,
@@ -112,10 +112,10 @@ export const layer = Layer.effect(
         const found = yield* statements.findCheck({ userId, pathId, sessionId, position })
 
         return Arr.head(yield* withOptions(Option.toArray(found)))
-      }, toStudyReadError),
+      }, InfrastructureError.wrap('OralSessionQuizReader')),
       checkStatistics: Effect.fn('OralSessionQuizReader.checkStatistics')(
         knowledgeCheckRevisionId => statements.findCheckStatistics(knowledgeCheckRevisionId),
-        toStudyReadError,
+        InfrastructureError.wrap('OralSessionQuizReader'),
       ),
     })
   }),

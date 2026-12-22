@@ -10,8 +10,7 @@ import type {
   ProcessStage,
   PublishedStageDate,
 } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
-
-import type { QualificationProcessWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type ProcessStagePublication = {
   readonly generalChamberId: GeneralChamberId
@@ -29,9 +28,9 @@ export class ProcessScheduleRepository extends Context.Service<
   {
     readonly createStage: (
       stage: Omit<ProcessStage, 'id'> & ProcessStagePublication,
-    ) => Effect.Effect<ProcessStageId, QualificationProcessWriteError>
+    ) => Effect.Effect<ProcessStageId, InfrastructureError>
     readonly createStageDate: (
       date: ProcessStageDateEntry,
-    ) => Effect.Effect<ProcessStageDateId, QualificationProcessWriteError>
+    ) => Effect.Effect<ProcessStageDateId, InfrastructureError>
   }
 >()('api/modules/qualification-process/ProcessScheduleRepository') {}

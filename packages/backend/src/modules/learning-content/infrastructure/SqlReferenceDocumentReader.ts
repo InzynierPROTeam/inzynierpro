@@ -1,13 +1,13 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 import { ReferenceDocumentReader } from '~backend/modules/learning-content/application/ReferenceDocumentReader.js'
 import type { PackageDocument } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
 import type {
   PublishedReferenceDocument,
   ReferenceDocumentSummary,
 } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeReferenceDocumentStatements } from './ReferenceDocumentStatements.js'
 
@@ -80,12 +80,12 @@ export const layer = Layer.effect(
         const rows = yield* statements.findExisting(ids)
 
         return rows.length === ids.length
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ReferenceDocumentReader')),
       pathDocuments: Effect.fn('ReferenceDocumentReader.pathDocuments')(function* (pathId, req) {
         const page = yield* statements.paginate({ pathId }, req)
 
         return mapCursorPage(page, toDocumentSummary)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ReferenceDocumentReader')),
       pathDocument: Effect.fn('ReferenceDocumentReader.pathDocument')(function* (
         pathId,
         code,
@@ -98,21 +98,23 @@ export const layer = Layer.effect(
         })
 
         return Option.map(document, toPublishedDocument)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ReferenceDocumentReader')),
       packageDocuments: Effect.fn('ReferenceDocumentReader.packageDocuments')(function* (pathId) {
         const rows = yield* statements.findPackageDocuments(pathId)
 
         return rows.map(toPackageDocument)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ReferenceDocumentReader')),
       editionSectionsAt: Effect.fn('ReferenceDocumentReader.editionSectionsAt')(
         (editionId, addresses) =>
-          statements.findSectionsAt({ editionId, addresses }).pipe(toLearningContentReadError),
+          statements
+            .findSectionsAt({ editionId, addresses })
+            .pipe(InfrastructureError.wrap('ReferenceDocumentReader')),
       ),
       siblingOrderedEditionSections: Effect.fn(
         'ReferenceDocumentReader.siblingOrderedEditionSections',
       )(function* (editionId) {
         return yield* statements.findEditionSections(editionId)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ReferenceDocumentReader')),
     })
   }),
 )

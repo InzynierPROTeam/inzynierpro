@@ -15,15 +15,8 @@ const root = resolve(rootArgument)
 const out = resolve(outArgument)
 const backend = join(root, 'packages/backend')
 
-// EXTERNAL: The migrator discovers migration files at runtime, outside node-file-trace analysis.
-const migrationFolder = join(backend, 'dist/database/migrations')
-
-const migrations = (await readdir(migrationFolder))
-  .filter(file => file.endsWith('.js'))
-  .map(file => join(migrationFolder, file))
-
 const { fileList } = await nodeFileTrace(
-  [...entries.map(entry => join(root, entry)), ...migrations],
+  entries.map(entry => join(root, entry)),
   { base: root },
 )
 

@@ -2,7 +2,7 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { recalledQuestions, recalledQuestionSets } from '~backend/database/tables/submissions.js'
+import { recalledQuestionSets, recalledQuestions } from '~backend/database/tables/submissions.js'
 
 export const recalledQuestionSetRecord = Table.select(
   recalledQuestionSets.pick(

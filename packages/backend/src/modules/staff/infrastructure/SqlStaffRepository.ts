@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toStaffWriteError } from '../application/Errors.js'
 import { StaffRepository } from '../application/StaffRepository.js'
 import { makeStaffStatements } from './StaffStatements.js'
 
@@ -14,32 +14,35 @@ export const layer = Layer.effect(
     return StaffRepository.of({
       lockStaffManagement: statements
         .lockStaffManagement()
-        .pipe(toStaffWriteError, Effect.withSpan('StaffRepository.lockStaffManagement')),
+        .pipe(
+          InfrastructureError.wrap('StaffRepository'),
+          Effect.withSpan('StaffRepository.lockStaffManagement'),
+        ),
       addActivity: Effect.fn('StaffRepository.addActivity')(
         activity => statements.addActivity(activity),
-        toStaffWriteError,
+        InfrastructureError.wrap('StaffRepository'),
       ),
       changeRole: Effect.fn('StaffRepository.changeRole')(
         (userId, role) => statements.changeRole({ userId, role }),
-        toStaffWriteError,
+        InfrastructureError.wrap('StaffRepository'),
       ),
       addPermission: Effect.fn('StaffRepository.addPermission')(
         (grant, createdAt) => statements.addPermission({ ...grant, createdAt }),
-        toStaffWriteError,
+        InfrastructureError.wrap('StaffRepository'),
       ),
       deletePermission: Effect.fn('StaffRepository.deletePermission')(
         grant => statements.deletePermission(grant),
-        toStaffWriteError,
+        InfrastructureError.wrap('StaffRepository'),
       ),
       addAccessChange: Effect.fn('StaffRepository.addAccessChange')(
         change => statements.addAccessChange(change),
-        toStaffWriteError,
+        InfrastructureError.wrap('StaffRepository'),
       ),
       removeAccount: Effect.fn('StaffRepository.removeAccount')(function* (userId) {
         yield* statements.deletePermissions(userId)
         yield* statements.anonymizeAccessActor(userId)
         yield* statements.anonymizeAccessTarget(userId)
-      }, toStaffWriteError),
+      }, InfrastructureError.wrap('StaffRepository')),
     })
   }),
 )

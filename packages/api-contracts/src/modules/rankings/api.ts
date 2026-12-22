@@ -1,10 +1,7 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { AccountReadLimit } from '~api-contracts/middleware/rate-limit/api.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 
 import { ExamSessionRankingParams, PeriodRankingParams } from './requests.js'
 import { Ranking } from './responses.js'
@@ -15,9 +12,9 @@ export const GetPeriodRankingEndpoint = HttpApiEndpoint.get(
   {
     params: PeriodRankingParams,
     success: Ranking,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(AccountReadLimit)
 
 // CONTRACT: An exam session without recorded XP, including an unknown one, has an empty ranking.
 export const GetExamSessionRankingEndpoint = HttpApiEndpoint.get(
@@ -26,9 +23,9 @@ export const GetExamSessionRankingEndpoint = HttpApiEndpoint.get(
   {
     params: ExamSessionRankingParams,
     success: Ranking,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(AccountReadLimit)
 
 export const RankingsApi = HttpApiGroup.make('Rankings')
   .add(GetPeriodRankingEndpoint)

@@ -8,10 +8,10 @@ import type {
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChangedOralQuestion, ChangedWrittenQuestion } from '../domain/ChangedQuestionModel.js'
 import type { MaterialUpdateWindow, QuestionEvent } from '../domain/MaterialUpdateModel.js'
-import type { MaterialUpdatesReadError } from './Errors.js'
 
 export type PathMaterialUpdate = {
   readonly pathId: QualificationPathId
@@ -29,18 +29,18 @@ export class MaterialUpdateReader extends Context.Service<
         readonly written: ReadonlyArray<QuestionEvent<WrittenQuestionId>>
         readonly oral: ReadonlyArray<QuestionEvent<OralQuestionId>>
       },
-      MaterialUpdatesReadError
+      InfrastructureError
     >
     readonly exists: (
       materialUpdate: PathMaterialUpdate,
-    ) => Effect.Effect<boolean, MaterialUpdatesReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly writtenQuestions: (
       materialUpdate: PathMaterialUpdate,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<ChangedWrittenQuestion>, MaterialUpdatesReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<ChangedWrittenQuestion>, InfrastructureError | InvalidCursor>
     readonly oralQuestions: (
       materialUpdate: PathMaterialUpdate,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<ChangedOralQuestion>, MaterialUpdatesReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<ChangedOralQuestion>, InfrastructureError | InvalidCursor>
   }
 >()('api/modules/material-updates/MaterialUpdateReader') {}

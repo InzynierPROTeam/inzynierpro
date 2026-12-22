@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { CatalogueDocumentMaterialNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import {
   CatalogueDocumentFragmentQuery,
@@ -14,18 +15,9 @@ import {
 } from '~api-contracts/modules/content-catalogue/responses.js'
 import { DocumentPdfResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 
-export const catalogueReadErrors = [
-  InternalServerError,
-  RateLimitExceeded,
-  InvalidRequest,
-  StaffPermissionRequired,
-] as const
+export const catalogueReadErrors = [InvalidRequest, StaffPermissionRequired] as const
 
 export const ListContentDocumentsEndpoint = HttpApiEndpoint.get(
   'ListContentDocuments',
@@ -35,7 +27,7 @@ export const ListContentDocumentsEndpoint = HttpApiEndpoint.get(
     success: ContentDocumentsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetCatalogueDocumentFragmentEndpoint = HttpApiEndpoint.get(
   'GetCatalogueDocumentFragment',
@@ -46,7 +38,7 @@ export const GetCatalogueDocumentFragmentEndpoint = HttpApiEndpoint.get(
     success: CatalogueDocumentFragment,
     error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetCatalogueDocumentSectionsEndpoint = HttpApiEndpoint.get(
   'GetCatalogueDocumentSections',
@@ -56,7 +48,7 @@ export const GetCatalogueDocumentSectionsEndpoint = HttpApiEndpoint.get(
     success: CatalogueDocumentFragment,
     error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetCatalogueDocumentPdfEndpoint = HttpApiEndpoint.get(
   'GetCatalogueDocumentPdf',
@@ -66,7 +58,7 @@ export const GetCatalogueDocumentPdfEndpoint = HttpApiEndpoint.get(
     success: DocumentPdfResponse,
     error: [...catalogueReadErrors, CatalogueDocumentMaterialNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListContentPathsEndpoint = HttpApiEndpoint.get(
   'ListContentPaths',
@@ -76,7 +68,7 @@ export const ListContentPathsEndpoint = HttpApiEndpoint.get(
     success: ContentPathsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ContentCatalogueApi = HttpApiGroup.make('ContentCatalogue')
   .add(ListContentDocumentsEndpoint)

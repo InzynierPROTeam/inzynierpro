@@ -26,9 +26,9 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
 import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { Item } from '../domain/WorkItemModel.js'
-import type { WorkError } from './Errors.js'
 
 export type AssigneeFilter = OffsetPageRequest<never> & {
   readonly search?: string | undefined
@@ -48,39 +48,42 @@ export class WorkReader extends Context.Service<
         editionId: DocumentEditionId
         buildId: EliBuildId
       }>,
-      WorkError
+      InfrastructureError
     >
     original: (
       item: WorkItemId,
       id: Uuid,
       now: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<string>, WorkError>
-    counts: (user: UserId) => Effect.Effect<WorkCounts, WorkError>
+    ) => Effect.Effect<Option.Option<string>, InfrastructureError>
+    counts: (user: UserId) => Effect.Effect<WorkCounts, InfrastructureError>
     assignees: (
       filter: AssigneeFilter,
-    ) => Effect.Effect<OffsetPage<{ id: UserId; name: string }>, WorkError>
+    ) => Effect.Effect<OffsetPage<{ id: UserId; name: string }>, InfrastructureError>
     paths: (
       filter: WorkPathFilter,
-    ) => Effect.Effect<OffsetPage<{ id: QualificationPathId; name: string }>, WorkError>
+    ) => Effect.Effect<OffsetPage<{ id: QualificationPathId; name: string }>, InfrastructureError>
     history: (
       id: WorkItemId,
       filter: OffsetPageRequest<never>,
-    ) => Effect.Effect<OffsetPage<WorkHistoryEntry>, WorkError>
+    ) => Effect.Effect<OffsetPage<WorkHistoryEntry>, InfrastructureError>
     sources: (
       id: WorkItemId,
       filter: OffsetPageRequest<never>,
-    ) => Effect.Effect<OffsetPage<WorkSourceDetails>, WorkError>
-    item: (id: WorkItemId) => Effect.Effect<Option.Option<Item>, WorkError>
+    ) => Effect.Effect<OffsetPage<WorkSourceDetails>, InfrastructureError>
+    item: (id: WorkItemId) => Effect.Effect<Option.Option<Item>, InfrastructureError>
     targets: (
       id: WorkItemId,
       filter: TargetFilter,
-    ) => Effect.Effect<OffsetPage<WorkTarget>, WorkError>
+    ) => Effect.Effect<OffsetPage<WorkTarget>, InfrastructureError>
     redactions: (
       id: WorkItemId,
       now: DateTime.Utc,
       filter: OffsetPageRequest<never>,
-    ) => Effect.Effect<OffsetPage<WorkRedaction>, WorkError>
-    list: (user: UserId, filter: QueueFilter) => Effect.Effect<OffsetPage<Item>, WorkError>
+    ) => Effect.Effect<OffsetPage<WorkRedaction>, InfrastructureError>
+    list: (
+      user: UserId,
+      filter: QueueFilter,
+    ) => Effect.Effect<OffsetPage<Item>, InfrastructureError>
   }
 >()('api/modules/work-items/WorkReader') {}
 

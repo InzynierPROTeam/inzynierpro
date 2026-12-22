@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toExamCalendarWriteError } from '~backend/modules/exam-calendar/application/Errors.js'
 import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeExamSessionStatements } from './ExamCalendarStatements.js'
 
@@ -16,16 +16,16 @@ export const layer = Layer.effect(
         const { id } = yield* statements.add({ ...session, published: true })
 
         return id
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ExamCalendarRepository')),
       closeSelection: Effect.fn('ExamCalendarRepository.closeSelection')(function* (id, at) {
         yield* statements.closeSelection({ id, selectionClosesAt: at })
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ExamCalendarRepository')),
       lock: Effect.fn('ExamCalendarRepository.lock')(function* (id) {
         yield* statements.lock(id)
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ExamCalendarRepository')),
       lockDistrictChamber: Effect.fn('ExamCalendarRepository.lockDistrictChamber')(function* (id) {
         yield* statements.lockDistrictChamber(id)
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ExamCalendarRepository')),
     })
   }),
 )

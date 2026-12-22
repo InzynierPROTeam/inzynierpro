@@ -60,13 +60,14 @@ const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', '
 const transaction = /^database\/Transaction\.ts$/
 const pagination = /^database\/(?:Cursor|Offset)Pagination\.ts$/
 const infrastructureError = /^runtime\/InfrastructureError\.ts$/
+const storage = /^runtime\/storage\/(?!S3|[A-Za-z0-9]*Statements\.ts$)/
 
 const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   domain: [],
   ports: [infrastructureError, pagination],
-  application: [infrastructureError, pagination, transaction],
+  application: [infrastructureError, pagination, transaction, storage],
   infrastructure: [/^runtime\//],
-  http: [/^runtime\/http\//],
+  http: [/^runtime\/http\//, storage],
   jobs: [/^runtime\/jobs\//],
 }
 

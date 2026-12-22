@@ -9,9 +9,9 @@ import { maxImageUploadSize } from '@inzpro/domain/modules/learning-content/cont
 import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { jpegBytes, pngBytes, webpBytes } from '~backend/testing/ImageFixtures.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient, signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
-import { jpegBytes, pngBytes, webpBytes } from '~backend/testing/legacy/ImageFixtures.js'
 
 const adminOrigin = 'http://localhost:8102'
 

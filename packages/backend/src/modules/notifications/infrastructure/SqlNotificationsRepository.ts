@@ -1,8 +1,8 @@
 import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toNotificationsWriteError } from '../application/Errors.js'
 import { NotificationsRepository } from '../application/NotificationsRepository.js'
 import type { NewNotification } from '../domain/NotificationModel.js'
 import { makeNotificationStatements } from './NotificationsStatements.js'
@@ -33,7 +33,7 @@ export const layer = Layer.effect(
           payload: storedPayload(notification),
           createdAt,
         })
-      }, toNotificationsWriteError),
+      }, InfrastructureError.wrap('NotificationsRepository')),
       addToEach: Effect.fn('NotificationsRepository.addToEach')(function* (
         userIds,
         notification,
@@ -47,7 +47,7 @@ export const layer = Layer.effect(
             createdAt,
           })
         }
-      }, toNotificationsWriteError),
+      }, InfrastructureError.wrap('NotificationsRepository')),
       markRead: Effect.fn('NotificationsRepository.markRead')(function* (
         userId,
         notificationId,
@@ -56,15 +56,15 @@ export const layer = Layer.effect(
         const marked = yield* statements.markRead({ userId, notificationId, readAt })
 
         return Option.isSome(marked)
-      }, toNotificationsWriteError),
+      }, InfrastructureError.wrap('NotificationsRepository')),
       markAllRead: Effect.fn('NotificationsRepository.markAllRead')(function* (userId, readAt) {
         yield* statements.markAllRead({ userId, readAt })
-      }, toNotificationsWriteError),
+      }, InfrastructureError.wrap('NotificationsRepository')),
       deleteAccountNotifications: Effect.fn('NotificationsRepository.deleteAccountNotifications')(
         function* (userId) {
           yield* statements.deleteAccountNotifications(userId)
         },
-        toNotificationsWriteError,
+        InfrastructureError.wrap('NotificationsRepository'),
       ),
     })
   }),

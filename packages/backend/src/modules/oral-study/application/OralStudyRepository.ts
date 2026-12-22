@@ -19,8 +19,6 @@ import type {
 import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 import type { LearningEventId } from '~backend/modules/learning/domain/ReviewStateModel.js'
-import type { QuestionNoteWriteError } from '~backend/modules/oral-study/application/Errors.js'
-import type { StudyWriteError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   NewOralEvidence,
   NewOralReviewState,
@@ -31,6 +29,7 @@ import type {
   OralStudySession,
   StoredOralSelfAssessment,
 } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class OralStudyRepository extends Context.Service<
   OralStudyRepository,
@@ -39,84 +38,86 @@ export class OralStudyRepository extends Context.Service<
       userId: UserId,
       questionId: OralQuestionId,
       text: QuestionNoteText,
-    ) => Effect.Effect<QuestionNote, QuestionNoteWriteError>
+    ) => Effect.Effect<QuestionNote, InfrastructureError>
     readonly clearNote: (
       userId: UserId,
       questionId: OralQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly markFavorite: (
       userId: UserId,
       questionId: OralQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly unmarkFavorite: (
       userId: UserId,
       questionId: OralQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly recordLearningEvent: (
       evidence: NewOralEvidence,
-    ) => Effect.Effect<LearningEventId, StudyWriteError>
-    readonly storeReviewState: (state: NewOralReviewState) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<LearningEventId, InfrastructureError>
+    readonly storeReviewState: (
+      state: NewOralReviewState,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly recordSelfAssessmentStatistic: (
       statistic: OralStatisticSelfAssessment,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly createSession: (
       session: NewOralStudySession,
-    ) => Effect.Effect<OralStudySession, StudyWriteError>
+    ) => Effect.Effect<OralStudySession, InfrastructureError>
     readonly recordSelfAssessment: (
       sessionId: OralStudySessionId,
       position: SessionQuestionPosition,
       oralRevisionId: OralRevisionId,
       selfAssessment: OralSelfAssessment,
       earnedXp: LearningXp,
-    ) => Effect.Effect<StoredOralSelfAssessment, StudyWriteError>
+    ) => Effect.Effect<StoredOralSelfAssessment, InfrastructureError>
     readonly moveSession: (
       sessionId: OralStudySessionId,
       currentPosition: SessionQuestionPosition,
-    ) => Effect.Effect<OralStudySession, StudyWriteError>
+    ) => Effect.Effect<OralStudySession, InfrastructureError>
     readonly endSession: (
       sessionId: OralStudySessionId,
-    ) => Effect.Effect<OralStudySession, StudyWriteError>
+    ) => Effect.Effect<OralStudySession, InfrastructureError>
     readonly recordCoverage: (
       userId: UserId,
       pathId: QualificationPathId,
       questionId: OralQuestionId,
       revisionId: OralRevisionId,
       round: LearningRoundNumber,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly storeLearningRound: (
       userId: UserId,
       pathId: QualificationPathId,
       round: LearningRoundNumber,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly createDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       plan: NewDailyPlan,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly replanDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       plan: NewDailyPlan,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly appendDailyPlanSettings: (
       userId: UserId,
       pathId: QualificationPathId,
       settings: DailyPlanSettings,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly countDailyPlanAnswer: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly completeDailyPlanRound: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, StudyWriteError>
-    readonly deleteNotesAndFavorites: (userId: UserId) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly deleteNotesAndFavorites: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/oral-study/OralStudyRepository') {}

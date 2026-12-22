@@ -1,13 +1,13 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { UserLockError } from './Errors.js'
 import { UserLockRepository } from './UserLockRepository.js'
 
 export class UserLockService extends Context.Service<
   UserLockService,
   {
-    readonly lockUser: (userId: UserId) => Effect.Effect<void, UserLockError>
+    readonly lockUser: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/identity/UserLockService') {
   static readonly layer = Layer.effect(

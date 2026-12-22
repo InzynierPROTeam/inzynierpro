@@ -10,8 +10,7 @@ import type {
   ChecklistHeader,
   ChecklistSequence,
 } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
-
-import type { QualificationProcessWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type ChecklistMark = {
   readonly checklistId: UserQualificationChecklistId
@@ -31,15 +30,15 @@ export class QualificationChecklistRepository extends Context.Service<
         readonly examSessionId: ExamSessionId
         readonly createdAt: DateTime.Utc
       },
-    ) => Effect.Effect<ChecklistHeader, QualificationProcessWriteError>
+    ) => Effect.Effect<ChecklistHeader, InfrastructureError>
     readonly recordMark: (
       userId: UserId,
       pathId: QualificationPathId,
       mark: ChecklistMark,
-    ) => Effect.Effect<void, QualificationProcessWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, QualificationProcessWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/qualification-process/QualificationChecklistRepository') {}

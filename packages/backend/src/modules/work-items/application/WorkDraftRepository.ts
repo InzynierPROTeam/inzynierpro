@@ -3,11 +3,11 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { RecallSource } from '../domain/WorkDraftModel.js'
-import type { WorkError } from './Errors.js'
 
-type Write<A = void> = Effect.Effect<A, WorkError>
+type Write<A = void> = Effect.Effect<A, InfrastructureError>
 
 type DraftEvent = { value: QuestionContentRevisionKind; relatedId: Uuid } & (
   | ({ kind: 'developed' } & Pick<RecallSource, 'sourceId' | 'position'>)

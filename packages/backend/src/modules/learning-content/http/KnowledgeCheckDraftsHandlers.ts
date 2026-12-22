@@ -1,4 +1,3 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import type { KnowledgeCheckContent } from '@inzpro/api-contracts/modules/knowledge-check-content/requests'
 import {
@@ -7,13 +6,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
-import {
-  failStaffRead,
-  failStaffWrite,
-  staffPermissionRequired,
-} from '~backend/modules/staff/http/Errors.js'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { createKnowledgeCheckDraft } from '../application/CreateKnowledgeCheckDraftCommand.js'
 import { discardKnowledgeCheckDraft } from '../application/DiscardKnowledgeCheckDraftCommand.js'
@@ -24,7 +18,6 @@ import { saveKnowledgeCheckDraft } from '../application/SaveKnowledgeCheckDraftC
 import { withdrawKnowledgeCheckRevision } from '../application/WithdrawKnowledgeCheckRevisionCommand.js'
 import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
 import {
-  failKnowledgeCheckWrite,
   knowledgeCheckBasisUnavailable,
   knowledgeCheckContentInvalid,
   knowledgeCheckDraftConflict,
@@ -45,45 +38,33 @@ const toDraftContent = (content: KnowledgeCheckContent): KnowledgeCheckDraftCont
       : content.options,
 })
 
-export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckDrafts', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', handlers =>
   handlers
     .handle('CreateKnowledgeCheck', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           createKnowledgeCheckDraft(user.id, params.questionId, toDraftContent(payload)),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
           UnknownContentAsset: () => questionImageUnknown,
-          LearningContentReadError: failKnowledgeCheckWrite,
         }),
       ),
     )
     .handle('OpenKnowledgeCheckDraft', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => openKnowledgeCheckDraft(user.id, params)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
         }),
       ),
     )
     .handle('SaveKnowledgeCheckDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           saveKnowledgeCheckDraft(
             user.id,
@@ -93,21 +74,15 @@ export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckDrafts', handlers 
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
           StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
           UnknownContentAsset: () => questionImageUnknown,
-          LearningContentReadError: failKnowledgeCheckWrite,
         }),
       ),
     )
     .handle('PublishKnowledgeCheckDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           publishKnowledgeCheckDraft(
             user.id,
@@ -117,11 +92,7 @@ export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckDrafts', handlers 
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
           StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
           UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
@@ -130,16 +101,11 @@ export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckDrafts', handlers 
       ),
     )
     .handle('ReapproveKnowledgeCheck', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => reapproveKnowledgeCheck(user.id, params, payload.oralRevisionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
           UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
           UnreapprovableKnowledgeCheck: () => knowledgeCheckNotReapprovable,
@@ -147,34 +113,24 @@ export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckDrafts', handlers 
       ),
     )
     .handle('WithdrawKnowledgeCheckRevision', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => withdrawKnowledgeCheckRevision(user.id, params, payload.reason)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
           UnwithdrawableKnowledgeCheckRevision: () => knowledgeCheckNotWithdrawable,
         }),
       ),
     )
     .handle('DiscardKnowledgeCheckDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           discardKnowledgeCheckDraft(user.id, { ...params, version: query.version }),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           UnknownOralQuestion: () => oralQuestionNotFound,
-          LearningContentWriteError: failKnowledgeCheckWrite,
-          TransactionError: failTransaction,
           UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
           StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
         }),

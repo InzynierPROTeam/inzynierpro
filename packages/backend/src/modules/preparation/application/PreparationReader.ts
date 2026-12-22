@@ -11,33 +11,32 @@ import type {
   UserExamGoal,
   UserQualificationPath,
 } from '~backend/modules/preparation/domain/PreparationModel.js'
-
-import type { PreparationReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class PreparationReader extends Context.Service<
   PreparationReader,
   {
-    readonly assignmentCount: (userId: UserId) => Effect.Effect<number, PreparationReadError>
+    readonly assignmentCount: (userId: UserId) => Effect.Effect<number, InfrastructureError>
     readonly paths: (
       userId: UserId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<UserQualificationPath>, PreparationReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<UserQualificationPath>, InfrastructureError | InvalidCursor>
     readonly activePaths: (
       userId: UserId,
-    ) => Effect.Effect<ReadonlyArray<UserQualificationPath>, PreparationReadError>
+    ) => Effect.Effect<ReadonlyArray<UserQualificationPath>, InfrastructureError>
     readonly path: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<UserQualificationPath>, PreparationReadError>
+    ) => Effect.Effect<Option.Option<UserQualificationPath>, InfrastructureError>
     readonly activeLearners: (
       pathId: QualificationPathId,
       after: Option.Option<UserId>,
       limit: number,
-    ) => Effect.Effect<ReadonlyArray<PathLearner>, PreparationReadError>
+    ) => Effect.Effect<ReadonlyArray<PathLearner>, InfrastructureError>
     readonly goals: (
       userId: UserId,
       pathId: QualificationPathId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<UserExamGoal>, PreparationReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<UserExamGoal>, InfrastructureError | InvalidCursor>
   }
 >()('api/modules/preparation/PreparationReader') {}

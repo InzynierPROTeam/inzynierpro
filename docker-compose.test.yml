@@ -21,7 +21,18 @@ services:
       retries: 30
   redis-test:
     image: redis:7-alpine
-    command: ['redis-server', '--requirepass', 'password', '--save', '', '--appendonly', 'no']
+    command:
+      [
+        'redis-server',
+        '--requirepass',
+        'password',
+        '--save',
+        '',
+        '--appendonly',
+        'no',
+        '--databases',
+        '128',
+      ]
     environment:
       REDISCLI_AUTH: password
     ports:

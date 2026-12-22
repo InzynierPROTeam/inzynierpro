@@ -1,9 +1,19 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  AccountReadLimit,
+  AccountWriteLimit,
+  AdminBootstrapLimit,
+  PublicReadLimit,
+  SubmissionAttemptLimit,
+} from '@inzpro/api-contracts/middleware/rate-limit/api'
 import { RateLimitExceeded } from '@inzpro/api-contracts/utils/api-error'
 import { RateLimiter, type RateLimitResult } from '@inzpro/redis/rate-limiter'
-import { Context, Data, type Duration, Effect, Option, Ref } from 'effect'
+import { Context, type Duration, Effect, Layer, Option } from 'effect'
 import { Digest } from 'effect/crypto'
 import { Headers, HttpEffect, HttpServerRequest, HttpServerResponse } from 'effect/http'
+import type { HttpApiMiddleware } from 'effect/http-api'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 export type RateLimitPolicy = {
   readonly name: string
@@ -15,31 +25,31 @@ export type RateLimitPolicy = {
 const keyHashLength = 32
 const allowRequest: RateLimitPolicy['whenStoreUnavailable'] = 'allow'
 
-export const publicReadLimit: RateLimitPolicy = {
+const publicRead: RateLimitPolicy = {
   name: 'public-read',
   limit: 120,
   window: '1 minute',
   whenStoreUnavailable: 'allow',
 }
 
-export const accountReadLimit: RateLimitPolicy = {
+const adminBootstrap: RateLimitPolicy = {
+  name: 'admin-bootstrap',
+  limit: 5,
+  window: '15 minutes',
+  whenStoreUnavailable: 'reject',
+}
+
+export const accountReadPolicy: RateLimitPolicy = {
   name: 'account-read',
   limit: 300,
   window: '1 minute',
   whenStoreUnavailable: 'allow',
 }
 
-export const accountWriteLimit: RateLimitPolicy = {
+export const accountWritePolicy: RateLimitPolicy = {
   name: 'account-write',
   limit: 30,
   window: '1 minute',
-  whenStoreUnavailable: 'reject',
-}
-
-export const adminBootstrapLimit: RateLimitPolicy = {
-  name: 'admin-bootstrap',
-  limit: 5,
-  window: '15 minutes',
   whenStoreUnavailable: 'reject',
 }
 
@@ -48,36 +58,23 @@ export const TrustedClientIpHeader = Context.Reference<Option.Option<string>>(
   { defaultValue: Option.none },
 )
 
-type RateLimitOutcome = Data.TaggedEnum<{
-  Allowed: { readonly result: RateLimitResult }
-  Exceeded: {
-    readonly limit: number
-    readonly resetAtUnixSeconds: number
-    readonly retryAfterSeconds: number
-  }
-}>
-
-const RateLimitOutcome = Data.taggedEnum<RateLimitOutcome>()
-
-const CurrentRateLimitOutcome = Context.Reference<
-  Option.Option<Ref.Ref<Option.Option<RateLimitOutcome>>>
->('api/CurrentRateLimitOutcome', { defaultValue: Option.none })
-
-const recordOutcome = (outcome: RateLimitOutcome) =>
-  Effect.flatMap(
-    CurrentRateLimitOutcome,
-    Option.match({
-      onNone: () => Effect.void,
-      onSome: ref => Ref.set(ref, Option.some(outcome)),
-    }),
+const respondWithHeaders = (headers: Readonly<Record<string, string>>) =>
+  HttpEffect.appendPreResponseHandler((_request, response) =>
+    Effect.succeed(HttpServerResponse.setHeaders(response, headers)),
   )
+
+const limitHeaders = ({ limit, remaining, resetAtUnixSeconds }: RateLimitResult) => ({
+  'x-ratelimit-limit': String(limit),
+  'x-ratelimit-remaining': String(remaining),
+  'x-ratelimit-reset': String(resetAtUnixSeconds),
+})
 
 const hashed = (value: string) =>
   Effect.flatMap(Digest.Digest, digest =>
     digest.digestHex(Digest.sha256, new TextEncoder().encode(value)),
   ).pipe(Effect.map(hex => hex.slice(0, keyHashLength)))
 
-const consume = Effect.fn('RateLimit.consume')(function* (
+export const consumeRateLimit = Effect.fn('RateLimit.consume')(function* (
   policy: RateLimitPolicy,
   dimension: 'ip' | 'user',
   subject: string,
@@ -89,11 +86,11 @@ const consume = Effect.fn('RateLimit.consume')(function* (
     'app.rate_limit.dimension': dimension,
   })
 
-  const subjectHash = yield* hashed(subject)
+  const subjectHash = yield* hashed(subject).pipe(Effect.orDie)
 
   const result = yield* rateLimiter
     .consume({
-      key: `ratelimit:${policy.name}:${dimension}:${subjectHash}`,
+      key: `rate-limit:${policy.name}:${dimension}:${subjectHash}`,
       limit: policy.limit,
       window: policy.window,
     })
@@ -102,14 +99,17 @@ const consume = Effect.fn('RateLimit.consume')(function* (
       Effect.catchTags({
         RateLimiterStoreError: error =>
           policy.whenStoreUnavailable === allowRequest
-            ? Effect.logWarning('Rate limiter unavailable; request allowed', error).pipe(
+            ? Effect.logWarning(
+                'Rate limiter unavailable; request allowed',
+                redactFailure(error),
+              ).pipe(
                 Effect.annotateLogs('app.rate_limit.policy', policy.name),
                 Effect.andThen(
                   Effect.annotateCurrentSpan('app.rate_limit.store_unavailable', true),
                 ),
                 Effect.as(Option.none<RateLimitResult>()),
               )
-            : Effect.die(error),
+            : Effect.die(new InfrastructureError({ service: 'RateLimiter', cause: error })),
         RateLimitExceeded: exceeded =>
           Effect.logInfo('Rate limit exceeded').pipe(
             Effect.annotateLogs({
@@ -118,78 +118,97 @@ const consume = Effect.fn('RateLimit.consume')(function* (
             }),
             Effect.andThen(Effect.annotateCurrentSpan('app.rate_limit.exceeded', true)),
             Effect.andThen(
-              recordOutcome(
-                RateLimitOutcome.Exceeded({
+              respondWithHeaders({
+                ...limitHeaders({
                   limit: exceeded.limit,
+                  remaining: 0,
                   resetAtUnixSeconds: exceeded.resetAtUnixSeconds,
-                  retryAfterSeconds: exceeded.retryAfterSeconds,
                 }),
-              ),
+                'retry-after': String(exceeded.retryAfterSeconds),
+              }),
             ),
-            Effect.andThen(
-              Effect.fail(
-                new RateLimitExceeded({
-                  type: 'rate_limit_exceeded',
-                  message: 'Too many requests. Please try again later.',
-                }),
-              ),
-            ),
+            Effect.andThen(Effect.fail(new RateLimitExceeded())),
           ),
       }),
     )
 
   if (Option.isSome(result)) {
-    yield* recordOutcome(RateLimitOutcome.Allowed({ result: result.value }))
+    yield* respondWithHeaders(limitHeaders(result.value))
   }
 })
 
-const clientAddress = Effect.gen(function* () {
-  const httpServerRequest = yield* HttpServerRequest.HttpServerRequest
-  const trustedClientIpHeader = yield* TrustedClientIpHeader
-
-  return Option.flatMap(trustedClientIpHeader, name =>
-    Headers.get(httpServerRequest.headers, name),
-  ).pipe(
-    Option.map(value => value.trim()),
-    Option.orElse(() => httpServerRequest.remoteAddress),
-    Option.getOrElse(() => 'unknown'),
+const clientAddress = (trustedHeader: Option.Option<string>) =>
+  Effect.map(HttpServerRequest.HttpServerRequest, httpServerRequest =>
+    Option.flatMap(trustedHeader, name => Headers.get(httpServerRequest.headers, name)).pipe(
+      Option.map(value => value.trim()),
+      Option.orElse(() => httpServerRequest.remoteAddress),
+      Option.getOrElse(() => 'unknown'),
+    ),
   )
-})
 
-export const limitByClient = (policy: RateLimitPolicy) =>
-  Effect.flatMap(clientAddress, address => consume(policy, 'ip', address))
+type ClientLimit = HttpApiMiddleware.HttpApiMiddleware<never, typeof RateLimitExceeded, never>
+
+type AccountLimit = HttpApiMiddleware.HttpApiMiddleware<
+  never,
+  typeof RateLimitExceeded,
+  CurrentUser
+>
+
+const rateLimitServices = Effect.context<RateLimiter | Digest.Digest>()
+
+const limitClient = <Id>(middleware: Context.Key<Id, ClientLimit>, policy: RateLimitPolicy) =>
+  Layer.effect(
+    middleware,
+    Effect.gen(function* () {
+      const services = yield* rateLimitServices
+      const trustedClientIpHeader = yield* TrustedClientIpHeader
+
+      const limit: ClientLimit = httpEffect =>
+        clientAddress(trustedClientIpHeader).pipe(
+          Effect.flatMap(address => consumeRateLimit(policy, 'ip', address)),
+          Effect.provideContext(services),
+          Effect.andThen(httpEffect),
+        )
+
+      return limit
+    }),
+  )
 
 export const limitByUser = (policy: RateLimitPolicy) =>
-  Effect.flatMap(CurrentUser, user => consume(policy, 'user', user.id))
+  CurrentUser.pipe(Effect.flatMap(user => consumeRateLimit(policy, 'user', user.id)))
 
-const headersFor = RateLimitOutcome.$match({
-  Allowed: ({ result }) => ({
-    'x-ratelimit-limit': String(result.limit),
-    'x-ratelimit-remaining': String(result.remaining),
-    'x-ratelimit-reset': String(result.resetAtUnixSeconds),
+const limitAccount = <Id>(middleware: Context.Key<Id, AccountLimit>, policy: RateLimitPolicy) =>
+  Layer.effect(
+    middleware,
+    Effect.gen(function* () {
+      const services = yield* rateLimitServices
+
+      const limit: AccountLimit = httpEffect =>
+        limitByUser(policy).pipe(Effect.provideContext(services), Effect.andThen(httpEffect))
+
+      return limit
+    }),
+  )
+
+const limitSubmissionAttempts = Layer.effect(
+  SubmissionAttemptLimit,
+  Effect.gen(function* () {
+    const services = yield* rateLimitServices
+
+    const limit: AccountLimit = (httpEffect, { endpoint }) =>
+      limitByUser({ ...accountWritePolicy, name: `attempt:${endpoint.identifier}` }).pipe(
+        Effect.provideContext(services),
+        Effect.andThen(httpEffect),
+      )
+
+    return limit
   }),
-  Exceeded: outcome => ({
-    'x-ratelimit-limit': String(outcome.limit),
-    'x-ratelimit-remaining': '0',
-    'x-ratelimit-reset': String(outcome.resetAtUnixSeconds),
-    'retry-after': String(outcome.retryAfterSeconds),
-  }),
-})
+)
 
-export const RateLimitHeadersMiddleware = <E, R>(
-  app: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>,
-) =>
-  Effect.suspend(() => {
-    const outcome = Ref.makeUnsafe(Option.none<RateLimitOutcome>())
-
-    return HttpEffect.withPreResponseHandler(app, (_request, response) =>
-      Ref.get(outcome).pipe(
-        Effect.map(
-          Option.match({
-            onNone: () => response,
-            onSome: value => HttpServerResponse.setHeaders(response, headersFor(value)),
-          }),
-        ),
-      ),
-    ).pipe(Effect.provideService(CurrentRateLimitOutcome, Option.some(outcome)))
-  })
+export const layer = Layer.mergeAll(
+  limitClient(PublicReadLimit, publicRead),
+  limitClient(AdminBootstrapLimit, adminBootstrap),
+  limitAccount(AccountReadLimit, accountReadPolicy),
+  limitAccount(AccountWriteLimit, accountWritePolicy),
+  limitSubmissionAttempts,
+)

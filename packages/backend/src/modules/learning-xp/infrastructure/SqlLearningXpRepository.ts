@@ -1,7 +1,7 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toXpWriteError } from '../application/Errors.js'
 import { XpRepository } from '../application/LearningXpRepository.js'
 import { makeXpStatements } from './LearningXpStatements.js'
 
@@ -25,7 +25,7 @@ export const layer = Layer.effect(
         })
 
         return Option.isSome(recorded)
-      }, toXpWriteError),
+      }, InfrastructureError.wrap('XpRepository')),
       recordBadge: Effect.fn('XpRepository.recordBadge')(function* ({
         pathId,
         badgeCode,
@@ -38,7 +38,7 @@ export const layer = Layer.effect(
         })
 
         return Option.isSome(recorded)
-      }, toXpWriteError),
+      }, InfrastructureError.wrap('XpRepository')),
       addPeriodXp: Effect.fn('XpRepository.addPeriodXp')(function* (award, period, reachedAt) {
         yield* statements.addPeriodXp({
           userId: award.userId,
@@ -47,11 +47,11 @@ export const layer = Layer.effect(
           total: award.amount,
           reachedAt,
         })
-      }, toXpWriteError),
+      }, InfrastructureError.wrap('XpRepository')),
       deleteAccountXp: Effect.fn('XpRepository.deleteAccountXp')(function* (userId) {
         yield* statements.deletePeriodXp(userId)
         yield* statements.deleteEvents(userId)
-      }, toXpWriteError),
+      }, InfrastructureError.wrap('XpRepository')),
     })
   }),
 )

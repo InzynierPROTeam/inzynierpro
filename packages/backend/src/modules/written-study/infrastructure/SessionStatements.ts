@@ -17,9 +17,9 @@ import * as Table from '~backend/database/Table.js'
 import {
   questionAnswers,
   questionRevisions,
-  referenceDocuments,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import { referenceDocuments } from '~backend/database/tables/sources.js'
 import {
   writtenFavoriteQuestions,
   writtenQuestionNotes,

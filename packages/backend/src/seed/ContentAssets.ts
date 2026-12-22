@@ -8,7 +8,7 @@ import {
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { PDFDocument } from 'pdf-lib'
-import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
+import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 
 import { catalogueId } from './CatalogueId.js'
 
@@ -75,7 +75,7 @@ export const seedContentAssets = Effect.gen(function* () {
     const pageCount = yield* pageCountOf(asset, body)
 
     yield* fileStorage.put({ key: asset.storageKey, mediaType: asset.mediaType, body })
-    yield* sql`INSERT INTO content_assets (id,storage_key,media_type,width,height,size_bytes,page_count)
+    yield* sql`INSERT INTO stored_files (id,storage_key,media_type,width,height,size_bytes,page_count)
       VALUES (${asset.id},${asset.storageKey},${asset.mediaType},${asset.width},${asset.height},${body.byteLength},${pageCount})
       ON CONFLICT (id) DO UPDATE SET storage_key=EXCLUDED.storage_key,media_type=EXCLUDED.media_type,width=EXCLUDED.width,height=EXCLUDED.height,size_bytes=EXCLUDED.size_bytes,page_count=EXCLUDED.page_count`
   }

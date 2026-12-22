@@ -3,8 +3,7 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Context, type Effect, type Option } from 'effect'
 import type { ProcessSchedule } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
-
-import type { QualificationProcessReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class ProcessScheduleReader extends Context.Service<
   ProcessScheduleReader,
@@ -13,6 +12,6 @@ export class ProcessScheduleReader extends Context.Service<
       generalChamberId: GeneralChamberId,
       examSessionId: ExamSessionId,
       districtChamberId: Option.Option<DistrictChamberId>,
-    ) => Effect.Effect<ProcessSchedule, QualificationProcessReadError>
+    ) => Effect.Effect<ProcessSchedule, InfrastructureError>
   }
 >()('api/modules/qualification-process/ProcessScheduleReader') {}

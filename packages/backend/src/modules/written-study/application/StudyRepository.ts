@@ -19,10 +19,6 @@ import type { LearningRoundNumber } from '~backend/modules/learning/domain/Learn
 import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 import type { LearningEventId } from '~backend/modules/learning/domain/ReviewStateModel.js'
 import type {
-  QuestionNoteWriteError,
-  StudyWriteError,
-} from '~backend/modules/written-study/application/Errors.js'
-import type {
   LearningEventContext,
   NewReviewState,
   NewWrittenEvidence,
@@ -34,95 +30,98 @@ import type {
   StudySession,
 } from '~backend/modules/written-study/domain/StudySessionModel.js'
 import type { WrittenStatisticAnswer } from '~backend/modules/written-study/domain/WrittenStatisticsModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class StudyRepository extends Context.Service<
   StudyRepository,
   {
     readonly createSession: (
       session: NewStudySession,
-    ) => Effect.Effect<StudySession, StudyWriteError>
+    ) => Effect.Effect<StudySession, InfrastructureError>
     readonly recordExplanationOpening: (
       sessionId: StudySessionId,
       position: SessionQuestionPosition,
-    ) => Effect.Effect<DateTimeUtc, StudyWriteError>
+    ) => Effect.Effect<DateTimeUtc, InfrastructureError>
     readonly recordNoteOpening: (
       sessionId: StudySessionId,
       position: SessionQuestionPosition,
-    ) => Effect.Effect<DateTimeUtc, StudyWriteError>
+    ) => Effect.Effect<DateTimeUtc, InfrastructureError>
     readonly recordAnswer: (
       answer: NewSessionAnswer,
-    ) => Effect.Effect<SessionAnswer, StudyWriteError>
+    ) => Effect.Effect<SessionAnswer, InfrastructureError>
     readonly recordLearningEvent: (
       evidence: NewWrittenEvidence,
       context: LearningEventContext,
-    ) => Effect.Effect<LearningEventId, StudyWriteError>
-    readonly storeReviewState: (state: NewReviewState) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<LearningEventId, InfrastructureError>
+    readonly storeReviewState: (state: NewReviewState) => Effect.Effect<void, InfrastructureError>
     readonly recordAnswerStatistic: (
       statistic: WrittenStatisticAnswer,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly markFavorite: (
       userId: UserId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly unmarkFavorite: (
       userId: UserId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly saveNote: (
       userId: UserId,
       questionId: WrittenQuestionId,
       text: QuestionNoteText,
-    ) => Effect.Effect<QuestionNote, QuestionNoteWriteError>
+    ) => Effect.Effect<QuestionNote, InfrastructureError>
     readonly clearNote: (
       userId: UserId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly moveSession: (
       sessionId: StudySessionId,
       currentPosition: SessionQuestionPosition,
-    ) => Effect.Effect<StudySession, StudyWriteError>
-    readonly endSession: (sessionId: StudySessionId) => Effect.Effect<StudySession, StudyWriteError>
+    ) => Effect.Effect<StudySession, InfrastructureError>
+    readonly endSession: (
+      sessionId: StudySessionId,
+    ) => Effect.Effect<StudySession, InfrastructureError>
     readonly recordCoverage: (
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
       revisionId: QuestionRevisionId,
       round: LearningRoundNumber,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly storeLearningRound: (
       userId: UserId,
       pathId: QualificationPathId,
       round: LearningRoundNumber,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly createDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       plan: NewDailyPlan,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly replanDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       plan: NewDailyPlan,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly appendDailyPlanSettings: (
       userId: UserId,
       pathId: QualificationPathId,
       settings: DailyPlanSettings,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly countDailyPlanAnswer: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly completeDailyPlanRound: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, StudyWriteError>
-    readonly deleteNotesAndFavorites: (userId: UserId) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly deleteNotesAndFavorites: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/written-study/StudyRepository') {}

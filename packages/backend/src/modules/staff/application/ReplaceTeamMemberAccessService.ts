@@ -2,11 +2,11 @@ import { type UserAccess } from '@inzpro/domain/common/permission'
 import { isTeamRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Layer, Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type AdminRoleMissing, LastAdmin, TeamMemberMissing } from '../domain/Errors.js'
 import { endsAdministration, touchesAdmin } from '../domain/StaffAccessRules.js'
 import { AccessActor } from '../domain/StaffModel.js'
-import type { StaffReadError, StaffWriteError } from './Errors.js'
 import { StaffAccessService } from './SaveStaffAccessService.js'
 import { checkAdmin } from './StaffAccessPolicy.js'
 import { StaffReader } from './StaffReader.js'
@@ -18,10 +18,7 @@ export class TeamAccessService extends Context.Service<
       actorId: UserId,
       userId: UserId,
       access: UserAccess,
-    ) => Effect.Effect<
-      void,
-      StaffReadError | StaffWriteError | TeamMemberMissing | LastAdmin | AdminRoleMissing
-    >
+    ) => Effect.Effect<void, InfrastructureError | TeamMemberMissing | LastAdmin | AdminRoleMissing>
   }
 >()('api/modules/staff/TeamAccessService') {
   static readonly layer = Layer.effect(

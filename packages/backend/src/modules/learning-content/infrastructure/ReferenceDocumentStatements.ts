@@ -11,12 +11,12 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
-  contentAssets,
   documentEditions,
   documentSectionContents,
   pathDocuments,
   referenceDocuments,
-} from '~backend/database/tables/learning-content.js'
+} from '~backend/database/tables/sources.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 
 const assigned = pathDocuments.as('pd')
 
@@ -24,7 +24,7 @@ const documents = referenceDocuments.as('d')
 
 const editions = documentEditions.as('e')
 
-const assets = contentAssets.as('a')
+const assets = storedFiles.as('a')
 
 const summaryColumns = documents.pick('id', 'code', 'kind', 'abbreviation', 'title')
 

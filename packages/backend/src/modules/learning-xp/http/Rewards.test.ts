@@ -13,7 +13,6 @@ import {
   StudySession,
   SubmitSessionAnswerResponse,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
@@ -28,6 +27,7 @@ import * as XpRepositoryPostgres from '~backend/modules/learning-xp/infrastructu
 import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
 import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   constructionKind,
@@ -168,7 +168,7 @@ const examSessionTotal = (userId: string, examSessionId: string) =>
       }),
     ).pipe(
       Effect.map(Option.map(({ total }) => total)),
-      Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
+      Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(testDatabaseLayer))),
       Effect.scoped,
     ),
   )
@@ -335,7 +335,7 @@ test('a badge and its notification are rolled back together', async () => {
             Layer.provideMerge(
               Layer.mergeAll(Transaction.layer, XpReaderPostgres.layer, XpRepositoryPostgres.layer),
             ),
-            Layer.provide(databaseLayerFromConfig),
+            Layer.provide(testDatabaseLayer),
           ),
         ),
         Effect.scoped,

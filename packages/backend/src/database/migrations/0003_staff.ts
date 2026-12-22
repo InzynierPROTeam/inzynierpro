@@ -1,0 +1,55 @@
+import { Effect } from 'effect'
+import { SqlClient } from 'effect/sql'
+
+export default Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient
+  yield* sql`CREATE TABLE staff_permissions (
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    permission text NOT NULL CHECK (permission IN ('sources:manage','team:manage','work_items:handle','content:edit','content:verify','content:publish')),
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, permission)
+  )`
+  yield* sql`CREATE TABLE staff_activity (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    actor_kind text NOT NULL CHECK (actor_kind IN ('account','bootstrap')),
+    actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    operation text NOT NULL CHECK (operation IN (
+      'start_eli_build','create_edition','edit_edition','save_unit','remove_unit',
+      'record_relocation','publish_edition','publish_reviewed_edition','analyze_edition_impact',
+      'set_current_edition','change_edition_sharing','create_document','edit_document',
+      'add_team_member','change_team_member_access','remove_team_member','bootstrap_staff',
+      'assign_work','prioritize_work','note_work','change_work_status','create_task','merge_work',
+      'move_source','detach_source','assess_recall','redact_field','confirm_reference_check',
+      'decide_no_reference_impact','restore_field','create_written_question','open_written_draft',
+      'save_written_draft','verify_written_draft','publish_written_draft',
+      'withdraw_written_revision','discard_written_draft','set_written_question_paths',
+      'create_oral_question','open_oral_draft','save_oral_draft','verify_oral_draft',
+      'publish_oral_draft','withdraw_oral_revision','discard_oral_draft','set_oral_question_paths',
+      'reorder_oral_question','add_oral_regional_link','remove_oral_regional_link',
+      'create_knowledge_check','open_knowledge_check_draft','save_knowledge_check_draft',
+      'publish_knowledge_check_draft','reapprove_knowledge_check',
+      'withdraw_knowledge_check_revision','discard_knowledge_check_draft','request_source_pdf',
+      'confirm_source_pdf','request_content_upload','confirm_content_upload'
+    )),
+    target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    resource_id uuid,
+    occurred_at timestamptz(3) NOT NULL,
+    CHECK (actor_kind = 'account' OR actor_user_id IS NULL),
+    CHECK (target_user_id IS NULL OR resource_id IS NULL)
+  )`
+  yield* sql`CREATE INDEX staff_activity_by_time ON staff_activity (occurred_at DESC, id DESC)`
+  yield* sql`CREATE INDEX staff_activity_by_actor ON staff_activity (actor_user_id, occurred_at DESC, id DESC)`
+  yield* sql`CREATE INDEX staff_activity_by_target ON staff_activity (target_user_id) WHERE target_user_id IS NOT NULL`
+  yield* sql`CREATE TABLE staff_access_changes (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    actor_kind text NOT NULL CHECK (actor_kind IN ('account','bootstrap','seed')),
+    actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    item text NOT NULL CHECK (item IN ('staff','admin','sources:manage','team:manage','work_items:handle','content:edit','content:verify','content:publish')),
+    change text NOT NULL CHECK (change IN ('added','removed')),
+    changed_at timestamptz(3) NOT NULL,
+    CHECK (actor_kind = 'account' OR actor_user_id IS NULL)
+  )`
+  yield* sql`CREATE INDEX staff_access_changes_by_target ON staff_access_changes (target_user_id, changed_at DESC, id DESC)`
+  yield* sql`CREATE INDEX staff_access_changes_by_actor ON staff_access_changes (actor_user_id)`
+})

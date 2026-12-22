@@ -11,13 +11,13 @@ export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(func
   const prepared = yield* eliBuildService.prepare(id)
 
   if (Option.isNone(prepared)) {
-    return
+    return false
   }
 
   const transaction = yield* Transaction
   const editionReviewService = yield* EditionReviewService
 
-  yield* transaction.run(
+  return yield* transaction.run(
     Effect.gen(function* () {
       const completed = yield* prepared.value.finalize
 
@@ -28,6 +28,8 @@ export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(func
           completed.value.published,
         )
       }
+
+      return Option.isSome(completed)
     }),
   )
 })

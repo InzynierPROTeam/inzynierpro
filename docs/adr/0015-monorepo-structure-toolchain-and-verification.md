@@ -22,7 +22,7 @@ Local `pnpm check` applies safe lint fixes and formatting first, then checks typ
 
 Local PostgreSQL and Redis share one Docker Compose configuration with repository commands for starting services and running migrations. Local, test and production settings are separate. Every checkout gets test services of its own on free ports, so agents can test in several worktrees at once.
 
-Backend tests reuse module imports within a Vitest worker. Each file owns and closes its API and scoped connections; each test still owns unique accounts and queue names. Shared catalogue seeding runs once before the suite. Test helpers supply time and dependencies through layers rather than mutating process globals.
+Backend tests reuse module imports within a Vitest worker. Integration tests also share one API per Vitest worker, with its own copy of the seeded database, its own Redis database and its own bucket; the old HTTP tests still start their own. Each test owns unique accounts and queue names. Shared catalogue seeding runs once before the suite. Test helpers supply time and dependencies through layers rather than mutating process globals.
 
 We test behaviour through explicit module interfaces. Pure rules have fast unit tests. Transactions, SQL adapters, auth and the job queue have integration tests against real PostgreSQL and Redis. Critical user flows have E2E tests. External providers are replaced by controlled adapters where repeatability requires it.
 

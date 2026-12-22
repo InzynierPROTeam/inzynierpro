@@ -23,7 +23,7 @@ import {
   workItems,
   workSources,
   workTargets,
-} from '~backend/database/tables/work-items.js'
+} from '~backend/database/tables/editorial-work.js'
 
 const linkedItems = workItems.as('linked')
 const resolvedItem = Table.select(workItems.pick('id'))

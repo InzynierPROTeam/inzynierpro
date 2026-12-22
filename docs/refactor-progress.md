@@ -49,11 +49,28 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 ## Open items
 
-- **Step 4:** only PostgreSQL is separate per test worker; Redis and object storage are shared. The harness needs a settable business clock before the first time-dependent test.
-- **Step 4:** `file-roles` still refuses repository, reader, port adapter and statements names in `runtime/` and `database/`, as it did for `lib/`. Relax it if a shared storage adapter needs such a name.
 - **Steps 5 and 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
 - **Step 5:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6:** name the write access of `staff` to `users.role` as an explicit exception; give user locks, Better Auth adapters and the ELI integration a file role.
+- **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
+- **Steps 5 and 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
+- **Steps 5 and 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests).
+- **Step 7:** pin pnpm and Turbo in the Dockerfiles, make Turbo's environment mode strict, remove dead tooling entries and the repeated setup of the CI jobs.
+
+### Schema fixes left to the module steps
+
+The clean migrations keep the shape the old modules read. The step that rewrites an owner edits its migration file and ticks its line off.
+
+- **Step 5, `mock-exams`:** tie the section position of an attempt's results to the blueprint.
+- **Step 6a, `qualifications`:** `checklist_items` get `published`, `source_url` and `checked_at`.
+- **Step 6a, `learning`:** study days as `date`; one `daily_plans` and one `daily_plan_settings` table, keyed by exam part.
+- **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
+- **Step 6b, `gamification`:** study days as `date`.
+- **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
+- **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
+- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events; the XP of a session on the session.
+- **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
+- **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
 
 ## Steps
 
@@ -62,7 +79,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 | 1. Audit, isolated test services, E2E baseline                                          | Done    |
 | 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
 | 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Pending |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
 | 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending |
 | 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |

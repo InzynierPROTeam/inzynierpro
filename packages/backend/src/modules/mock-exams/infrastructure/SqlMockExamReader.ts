@@ -10,7 +10,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toMockExamReadError } from '~backend/modules/mock-exams/application/Errors.js'
 import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
 import type { ExamBlueprint } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 import type {
@@ -18,6 +17,7 @@ import type {
   AttemptReviewQuestion,
   MockExamAttemptSummary,
 } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type attemptSummary,
@@ -132,7 +132,7 @@ export const layer = Layer.effect(
     )(
       (userId, pathId, attemptId, position) =>
         readQuestionRows(userId, pathId, attemptId, [position]).pipe(Effect.map(toQuestion)),
-      toMockExamReadError,
+      InfrastructureError.wrap('MockExamReader'),
     )
 
     return MockExamReader.of({
@@ -142,7 +142,7 @@ export const layer = Layer.effect(
         attemptId,
       ) {
         return yield* attempts.findRetryCandidates({ userId, pathId, attemptId })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       hasFivePassedAttempts: Effect.fn('MockExamReader.hasFivePassedAttempts')(function* (
         userId,
         pathId,
@@ -150,7 +150,7 @@ export const layer = Layer.effect(
         const fifth = yield* attempts.findFifthPassedAttempt({ userId, pathId })
 
         return Option.isSome(fifth)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       scoreAttempt: Effect.fn('MockExamReader.scoreAttempt')(function* (userId, pathId, attemptId) {
         const score = yield* attempts.findScore({ userId, pathId, attemptId })
 
@@ -161,10 +161,10 @@ export const layer = Layer.effect(
         const sections = yield* attempts.findSectionScores(attemptId)
 
         return Option.some({ ...score.value, sections })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       finalAnswers: Effect.fn('MockExamReader.finalAnswers')(function* (attemptId) {
         return yield* attempts.findFinalAnswers(attemptId)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       history: Effect.fn('MockExamReader.history')(function* (userId, pathId, page) {
         const result = yield* attempts.paginateHistory({ userId, pathId }, page)
 
@@ -179,7 +179,7 @@ export const layer = Layer.effect(
             sections.filter(section => section.attemptId === row.id),
           ),
         )
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       review: Effect.fn('MockExamReader.review')(function* (userId, pathId, attemptId, page) {
         const result = yield* attempts.paginateReview({ userId, pathId, attemptId }, page)
 
@@ -217,54 +217,54 @@ export const layer = Layer.effect(
         )
 
         return { ...result, data }
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       pathBlueprint: Effect.fn('MockExamReader.pathBlueprint')(function* (pathId) {
         return yield* readBlueprint(yield* blueprints.findPathVersion(pathId))
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       blueprint: Effect.fn('MockExamReader.blueprint')(function* (blueprintId) {
         return yield* readBlueprint(yield* blueprints.findLatestVersion(blueprintId))
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       assignedPaths: Effect.fn('MockExamReader.assignedPaths')(function* (blueprintId) {
         const paths = yield* blueprints.findAssignedPaths(blueprintId)
 
         return paths.map(path => path.qualificationPathId)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       pathDocumentIds: Effect.fn('MockExamReader.pathDocumentIds')(function* (pathId) {
         const documents = yield* blueprints.findPathDocuments(pathId)
 
         return documents.map(document => document.documentId)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       sectionEligibility: Effect.fn('MockExamReader.sectionEligibility')(function* (
         pathId,
         blueprintId,
         version,
       ) {
         return yield* blueprints.findSectionEligibility({ pathId, blueprintId, version })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       sectionCandidates: Effect.fn('MockExamReader.sectionCandidates')(function* (
         pathId,
         blueprintId,
         version,
       ) {
         return yield* blueprints.findSectionCandidates({ pathId, blueprintId, version })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       candidateAnswers: Effect.fn('MockExamReader.candidateAnswers')(function* (revisionIds) {
         if (!Arr.isReadonlyArrayNonEmpty(revisionIds)) {
           return []
         }
 
         return yield* blueprints.findCandidateAnswers(revisionIds)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       unfinishedAttempt: Effect.fn('MockExamReader.unfinishedAttempt')(function* (userId, pathId) {
         const attempt = yield* attempts.findUnfinished({ userId, pathId })
 
         return Option.map(attempt, row => readSummary(row, []))
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       latestAttemptId: Effect.fn('MockExamReader.latestAttemptId')(function* (userId, pathId) {
         const latest = yield* attempts.findLatest({ userId, pathId })
 
         return Option.map(latest, attempt => attempt.id)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       storedAttempt: Effect.fn('MockExamReader.storedAttempt')(function* (
         userId,
         pathId,
@@ -298,7 +298,7 @@ export const layer = Layer.effect(
           sections,
           questions,
         })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       attemptStatus: Effect.fn('MockExamReader.attemptStatus')(function* (
         userId,
         pathId,
@@ -307,20 +307,20 @@ export const layer = Layer.effect(
         const found = yield* attempts.findStatus({ userId, pathId, attemptId })
 
         return Option.map(found, attempt => attempt.status)
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       attemptQuestion: readQuestion,
       attemptStatistics: Effect.fn('MockExamReader.attemptStatistics')(function* (
         blueprintId,
         version,
       ) {
         return yield* statistics.findDailyStatistics({ blueprintId, version })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
       scoreStatistics: Effect.fn('MockExamReader.scoreStatistics')(function* (
         blueprintId,
         version,
       ) {
         return yield* statistics.findScoreStatistics({ blueprintId, version })
-      }, toMockExamReadError),
+      }, InfrastructureError.wrap('MockExamReader')),
     })
   }),
 )

@@ -12,24 +12,24 @@ import {
   workTargetDocumentEdition,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { workKinds } from '../domain/WorkItemRules.js'
-import type { WorkError } from './Errors.js'
 import { WorkRepository } from './WorkRepository.js'
 
 export class EditionReviewService extends Context.Service<
   EditionReviewService,
   {
-    readonly recoverBuild: Effect.Effect<boolean, WorkError>
+    readonly recoverBuild: Effect.Effect<boolean, InfrastructureError>
     readonly registerBuild: (
       editionId: DocumentEditionId,
       buildId: EliBuildId,
       published: boolean,
-    ) => Effect.Effect<void, WorkError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly finishReviews: (
       actor: UserId,
       editionId: DocumentEditionId,
-    ) => Effect.Effect<void, WorkError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/work-items/EditionReviewService') {
   static readonly layer = Layer.effect(

@@ -134,7 +134,7 @@ test.each([
   expect(Result.isFailure(office)).toBe(true)
 
   if (Result.isFailure(office)) {
-    expect(office.failure._tag).toBe('ExamCalendarWriteError')
+    expect(office.failure._tag).toBe('InfrastructureError')
   }
 
   const website = await runFixture(
@@ -146,6 +146,6 @@ test.each([
   expect(Result.isFailure(website)).toBe(true)
 
   if (Result.isFailure(website)) {
-    expect(website.failure._tag).toBe('ExamCalendarWriteError')
+    expect(website.failure._tag).toBe('InfrastructureError')
   }
 })

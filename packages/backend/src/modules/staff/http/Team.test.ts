@@ -17,9 +17,9 @@ import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
 import { Schema, String as Str } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { pngBytes } from '~backend/testing/ImageFixtures.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient } from '~backend/testing/legacy/ContentAssets.js'
-import { pngBytes } from '~backend/testing/legacy/ImageFixtures.js'
 import {
   revokeFixtureStaffAccessBefore,
   setFixtureStaffAccess,

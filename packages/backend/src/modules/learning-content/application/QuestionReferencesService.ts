@@ -2,10 +2,10 @@ import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Context, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { QuestionReference } from '../domain/QuestionReferenceModel.js'
 import { withExcerpt } from '../domain/ReferenceExcerptRules.js'
-import type { LearningContentReadError } from './Errors.js'
 import { QuestionReferenceReader } from './QuestionReferenceReader.js'
 
 export class QuestionReferencesService extends Context.Service<
@@ -14,11 +14,11 @@ export class QuestionReferencesService extends Context.Service<
     readonly written: (
       pathId: QualificationPathId,
       revisionId: QuestionRevisionId,
-    ) => Effect.Effect<ReadonlyArray<QuestionReference>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<QuestionReference>, InfrastructureError>
     readonly oral: (
       pathId: QualificationPathId,
       revisionId: OralRevisionId,
-    ) => Effect.Effect<ReadonlyArray<QuestionReference>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<QuestionReference>, InfrastructureError>
   }
 >()('api/modules/learning-content/QuestionReferencesService') {
   static readonly layer = Layer.effect(
