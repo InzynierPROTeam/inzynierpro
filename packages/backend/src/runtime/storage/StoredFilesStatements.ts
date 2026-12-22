@@ -117,12 +117,17 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   findPendingUntil: SqlSchema.findAll({
-    Request: Schema.Struct({ until: DateTimeUtc, limit: Schema.Int }),
+    Request: Schema.Struct({
+      until: DateTimeUtc,
+      after: Schema.Struct({ createdAt: DateTimeUtc, storageKey: Schema.String }),
+      limit: Schema.Int,
+    }),
     Result: pending.Result,
-    execute: ({ until, limit }) => sql`
+    execute: ({ until, after, limit }) => sql`
       SELECT ${pending.columns}
       FROM ${pendingFiles}
       WHERE ${pendingFiles.createdAt} <= ${until}
+        AND (${pendingFiles.createdAt}, ${pendingFiles.storageKey}) > (${after.createdAt}, ${after.storageKey})
       ORDER BY ${pendingFiles.createdAt}, ${pendingFiles.storageKey}
       LIMIT ${limit}
     `,

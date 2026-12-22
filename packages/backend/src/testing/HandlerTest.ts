@@ -4,10 +4,8 @@ import {
   AccountReadLimit,
   AccountWriteLimit,
   AdminBootstrapLimit,
-  AppReportLimit,
   PublicReadLimit,
-  QuestionReportLimit,
-  RecalledQuestionSetLimit,
+  SubmissionAttemptLimit,
 } from '@inzpro/api-contracts/middleware/rate-limit/api'
 import { Effect, Layer } from 'effect'
 import { HttpServer } from 'effect/http'
@@ -21,10 +19,8 @@ export const signedInRequests = (user: CurrentUser['Service']) =>
     Layer.succeed(AccountReadLimit, httpEffect => httpEffect),
     Layer.succeed(AccountWriteLimit, httpEffect => httpEffect),
     Layer.succeed(AdminBootstrapLimit, httpEffect => httpEffect),
-    Layer.succeed(AppReportLimit, httpEffect => httpEffect),
     Layer.succeed(PublicReadLimit, httpEffect => httpEffect),
-    Layer.succeed(QuestionReportLimit, httpEffect => httpEffect),
-    Layer.succeed(RecalledQuestionSetLimit, httpEffect => httpEffect),
+    Layer.succeed(SubmissionAttemptLimit, httpEffect => httpEffect),
     InfrastructureBoundary.layer,
     HttpServer.layerServices,
   )

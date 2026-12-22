@@ -1,6 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 
+import { BacklogWatch } from './BacklogWatch.js'
 import { writeHeartbeats } from './Heartbeat.js'
 import { type Supervise, Supervision } from './Supervision.js'
 
@@ -19,12 +20,21 @@ export const layer = <A, E, R>(
 ) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
-      const { supervise, isHealthy } = yield* Supervision
+      const supervision = yield* Supervision
+      const backlogWatch = yield* BacklogWatch
 
-      yield* startConsumers(supervise)
+      yield* supervision.supervise('watchBacklog', backlogWatch.watch)
+      yield* startConsumers(supervision.supervise)
+
+      const isHealthy = Effect.zipWith(
+        supervision.isHealthy,
+        backlogWatch.isRecent,
+        (settled, recent) => settled && recent,
+      )
+
       yield* Effect.forkScoped(writeHeartbeats(heartbeatFile, release, isHealthy))
 
       yield* Effect.logInfo('Worker started')
       yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))
     }),
-  ).pipe(Layer.provide(Supervision.layer), Layer.provideMerge(cleanup))
+  ).pipe(Layer.provide([Supervision.layer, BacklogWatch.layer]), Layer.provideMerge(cleanup))

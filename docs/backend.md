@@ -318,7 +318,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
 )
 ```
 
-Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). Endpoint middleware goes before `Authentication`, which has to wrap an account limit:
+Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). A daily quota is different: the handler consumes it after decoding. Endpoint middleware goes before `Authentication`, which has to wrap an account limit:
 
 ```ts
 HttpApiEndpoint.post('FinishSession', '/sessions/:sessionId/finish', { ... })

@@ -72,8 +72,7 @@ import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBou
 import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
-import { makeJobBacklogRecorder } from '~backend/runtime/jobs/RecordJobBacklog.js'
-import { redactCause, redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -220,15 +219,6 @@ export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE
 export const adminBootstrapToken = (config: Env) =>
   Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN)
 
-const recordBacklog = Effect.flatMap(makeJobBacklogRecorder, record =>
-  record.pipe(
-    Effect.catchCause(cause =>
-      Effect.logWarning('Could not read the background job backlog', redactCause(cause)),
-    ),
-    Effect.repeat(Schedule.spaced(Duration.minutes(1))),
-  ),
-)
-
 const recoverReviews = recoverEditionReviews().pipe(
   Effect.tapError(error =>
     Effect.logWarning('Could not recover edition reviews', redactFailure(error)),
@@ -238,7 +228,6 @@ const recoverReviews = recoverEditionReviews().pipe(
 
 export const startJobConsumers = (supervise: Supervise) =>
   Effect.all([
-    supervise('recordBacklog', recordBacklog),
     supervise('processAttemptDeadlines', processAttemptDeadlines),
     supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
     supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),

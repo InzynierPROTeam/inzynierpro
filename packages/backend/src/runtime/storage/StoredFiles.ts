@@ -29,10 +29,11 @@ export class StoredFiles extends Context.Service<
     readonly findPending: (
       storageKey: string,
     ) => Effect.Effect<Option.Option<PendingFile>, InfrastructureError>
-    readonly pendingUntil: (
-      until: DateTime.Utc,
-      limit: number,
-    ) => Effect.Effect<ReadonlyArray<PendingFile>, InfrastructureError>
+    readonly pendingUntil: (page: {
+      readonly until: DateTime.Utc
+      readonly after: Pick<PendingFile, 'createdAt' | 'storageKey'>
+      readonly limit: number
+    }) => Effect.Effect<ReadonlyArray<PendingFile>, InfrastructureError>
     readonly claimPending: (
       storageKey: string,
       after: DateTime.Utc,
@@ -80,8 +81,8 @@ export class StoredFiles extends Context.Service<
         findPending: Effect.fn('StoredFiles.findPending')(function* (storageKey) {
           return yield* statements.findPending(storageKey)
         }, wrap),
-        pendingUntil: Effect.fn('StoredFiles.pendingUntil')(function* (until, limit) {
-          return yield* statements.findPendingUntil({ until, limit })
+        pendingUntil: Effect.fn('StoredFiles.pendingUntil')(function* (page) {
+          return yield* statements.findPendingUntil(page)
         }, wrap),
         claimPending: Effect.fn('StoredFiles.claimPending')(function* (storageKey, after) {
           return Option.isSome(yield* statements.claimPending({ storageKey, after }))

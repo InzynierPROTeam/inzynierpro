@@ -40,16 +40,28 @@ describe('supervision of worker consumers', () => {
     }).pipe(Effect.provide(Supervision.layer)),
   )
 
-  it.effect('is unhealthy until a consumer has run without failures for a while', () =>
+  it.effect('stays healthy when a consumer fails once and restarts', () =>
     Effect.gen(function* () {
-      yield* TestClock.adjust('1 hour')
-
       const starts = yield* Ref.make(0)
       const { supervise, isHealthy } = yield* Supervision
 
       yield* supervise('consumer', failingTimes(starts, 1))
       yield* TestClock.adjust('1 second')
 
+      expect(yield* Ref.get(starts)).toBe(2)
+      expect(yield* isHealthy).toBe(true)
+    }).pipe(Effect.provide(Supervision.layer)),
+  )
+
+  it.effect('is unhealthy while a consumer keeps failing', () =>
+    Effect.gen(function* () {
+      const starts = yield* Ref.make(0)
+      const { supervise, isHealthy } = yield* Supervision
+
+      yield* supervise('consumer', failingTimes(starts, 3))
+      yield* TestClock.adjust('3 seconds')
+
+      expect(yield* Ref.get(starts)).toBe(3)
       expect(yield* isHealthy).toBe(false)
 
       yield* TestClock.adjust('2 minutes')

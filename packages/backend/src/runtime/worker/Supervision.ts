@@ -14,6 +14,9 @@ import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 const restartBaseDelay = Duration.seconds(1)
 const restartMaxDelay = Duration.minutes(1)
 const settledAfter = Duration.minutes(2)
+const crashLoopFailures = 3
+
+type Streak = { readonly failures: number; readonly lastFailure: DateTime.Utc }
 
 export type Supervise = <A, E, R>(
   name: string,
@@ -27,7 +30,21 @@ export class Supervision extends Context.Service<
   static readonly layer = Layer.effect(
     Supervision,
     Effect.gen(function* () {
-      const lastFailure = yield* Ref.make(DateTime.makeUnsafe(0))
+      const streaks = yield* Ref.make<ReadonlyMap<string, Streak>>(new Map())
+
+      const isRecent = ({ lastFailure }: Streak, now: DateTime.Utc) =>
+        Duration.isLessThan(DateTime.distance(lastFailure, now), settledAfter)
+
+      const recordFailure = (name: string) =>
+        Effect.flatMap(DateTime.now, now =>
+          Ref.update(streaks, current => {
+            const streak = current.get(name)
+
+            const failures = streak !== undefined && isRecent(streak, now) ? streak.failures + 1 : 1
+
+            return new Map([...current, [name, { failures, lastFailure: now }]])
+          }),
+        )
 
       const supervise: Supervise = (name, consumer) =>
         consumer.pipe(
@@ -36,7 +53,7 @@ export class Supervision extends Context.Service<
             cause =>
               Effect.logError('Worker consumer failed and will restart', redactCause(cause)).pipe(
                 Effect.annotateLogs('app.worker.consumer', name),
-                Effect.andThen(Effect.flatMap(DateTime.now, now => Ref.set(lastFailure, now))),
+                Effect.andThen(recordFailure(name)),
                 Effect.andThen(Effect.fail('restart' as const)),
               ),
           ),
@@ -51,10 +68,12 @@ export class Supervision extends Context.Service<
         )
 
       const isHealthy = Effect.gen(function* () {
-        const failedAt = yield* Ref.get(lastFailure)
-        const sinceFailure = DateTime.distance(failedAt, yield* DateTime.now)
+        const current = yield* Ref.get(streaks)
+        const now = yield* DateTime.now
 
-        return Duration.isGreaterThan(sinceFailure, settledAfter)
+        return ![...current.values()].some(
+          streak => streak.failures >= crashLoopFailures && isRecent(streak, now),
+        )
       })
 
       return Supervision.of({ supervise, isHealthy })

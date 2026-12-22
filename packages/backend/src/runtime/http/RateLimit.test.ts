@@ -4,10 +4,8 @@ import {
   AccountReadLimit,
   AccountWriteLimit,
   AdminBootstrapLimit,
-  AppReportLimit,
   PublicReadLimit,
-  QuestionReportLimit,
-  RecalledQuestionSetLimit,
+  SubmissionAttemptLimit,
 } from '@inzpro/api-contracts/middleware/rate-limit/api'
 import { HttpApi } from 'effect/http-api'
 
@@ -17,13 +15,17 @@ const rateLimits: ReadonlySet<string> = new Set(
     AdminBootstrapLimit,
     AccountReadLimit,
     AccountWriteLimit,
-    QuestionReportLimit,
-    RecalledQuestionSetLimit,
-    AppReportLimit,
+    SubmissionAttemptLimit,
   ].map(middleware => middleware.key),
 )
 
 const unlimitedEndpoints = ['HealthCheck.CheckHealth']
+
+const endpointsWithDailyQuota = [
+  'Submissions.ReportQuestion',
+  'Submissions.SubmitRecalledQuestionSet',
+  'Submissions.SubmitAppReport',
+]
 
 describe('rate limits of the API', () => {
   it('declares exactly one limit on every endpoint except the health check', () => {
@@ -42,5 +44,20 @@ describe('rate limits of the API', () => {
     expect(limitCounts.filter(([, count]) => count !== 1)).toStrictEqual(
       unlimitedEndpoints.map(endpoint => [endpoint, 0]),
     )
+  })
+
+  it('limits attempts apart from other writes where the handler counts a daily quota', () => {
+    const attemptLimited: Array<string> = []
+
+    HttpApi.reflect(Api, {
+      onGroup: () => {},
+      onEndpoint: ({ group, endpoint }) => {
+        if ([...endpoint.middlewares].some(({ key }) => key === SubmissionAttemptLimit.key)) {
+          attemptLimited.push(`${group.identifier}.${endpoint.identifier}`)
+        }
+      },
+    })
+
+    expect(attemptLimited).toStrictEqual(endpointsWithDailyQuota)
   })
 })

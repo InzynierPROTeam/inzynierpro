@@ -16,6 +16,7 @@ import { Context, DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { PDFDocument } from 'pdf-lib'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { FileStorage } from './FileStorage.js'
 import type {
@@ -105,6 +106,17 @@ export class FileUploads extends Context.Service<
 
         return body
       })
+
+      const purge = ({ storageKey }: PendingFile) =>
+        fileStorage.remove(storageKey).pipe(
+          Effect.andThen(storedFiles.removePending(storageKey)),
+          Effect.catch(error =>
+            Effect.logWarning(
+              'Could not purge a stale upload, which stays for the next run',
+              redactFailure(error),
+            ).pipe(Effect.annotateLogs('app.file.storage_key', storageKey)),
+          ),
+        )
 
       return FileUploads.of({
         request: Effect.fn('FileUploads.request')(function* ({
@@ -208,24 +220,19 @@ export class FileUploads extends Context.Service<
           yield* storedFiles.add(asset)
         }),
         purgeStale: Effect.gen(function* () {
-          const cutoff = unconfirmedUploadCutoff(yield* DateTime.now)
+          const until = unconfirmedUploadCutoff(yield* DateTime.now)
 
-          let purged = 0
+          let after = { createdAt: DateTime.makeUnsafe(0), storageKey: '' }
+          let found = 0
 
           do {
-            const files = yield* storedFiles.pendingUntil(cutoff, purgeBatchSize)
+            const files = yield* storedFiles.pendingUntil({ until, after, limit: purgeBatchSize })
 
-            yield* Effect.forEach(
-              files,
-              ({ storageKey }) =>
-                fileStorage
-                  .remove(storageKey)
-                  .pipe(Effect.andThen(storedFiles.removePending(storageKey))),
-              { discard: true },
-            )
+            yield* Effect.forEach(files, purge, { discard: true })
 
-            purged = files.length
-          } while (purged === purgeBatchSize)
+            found = files.length
+            after = files.at(-1) ?? after
+          } while (found === purgeBatchSize)
         }).pipe(Effect.withSpan('FileUploads.purgeStale')),
       })
     }),
