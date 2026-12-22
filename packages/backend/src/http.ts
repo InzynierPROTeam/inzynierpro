@@ -16,25 +16,15 @@ export { env, type Env } from '~backend/runtime/config/Environment.js'
 
 export { EmailLocal, EmailResend, EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
-const defaultQueryConnections = 20
-const defaultAuthConnections = 10
-
-export type HttpServerOptions = {
-  readonly maxDatabaseConnections?: number
-}
-
-export const httpServerLayer = (
-  config: Env,
-  { maxDatabaseConnections }: HttpServerOptions = {},
-) => {
+export const httpServerLayer = (config: Env) => {
   const database = {
     url: config.DATABASE_URL,
-    maxConnections: maxDatabaseConnections ?? defaultQueryConnections,
+    maxConnections: config.DATABASE_POOL_SIZE,
   }
 
   const authDatabase = {
     url: config.DATABASE_URL,
-    maxConnections: maxDatabaseConnections ?? defaultAuthConnections,
+    maxConnections: config.AUTH_DATABASE_POOL_SIZE,
   }
 
   return HttpApplication.serve(config, httpRoutes).pipe(

@@ -12,6 +12,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import * as Table from '~backend/database/Table.js'
 import {
   workAssessments,
@@ -210,7 +211,9 @@ export const makeWorkStatements = (sql: SqlClient.SqlClient) => ({
   lockTargetIdentities: SqlSchema.void({
     Request: WorkItemId,
     execute: itemId => sql`
-      SELECT pg_advisory_xact_lock(hashtextextended(${workTargets.targetId}::text, 0))
+      SELECT pg_advisory_xact_lock(
+        hashtextextended(${advisoryLockKey('work-target')} || ${workTargets.targetId}::text, 0)
+      )
       FROM ${workTargets}
       WHERE ${workTargets.itemId} = ${itemId}
       ORDER BY ${workTargets.targetId}

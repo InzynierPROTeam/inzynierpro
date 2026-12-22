@@ -3,6 +3,7 @@ import { adminRole, UserRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import * as Table from '~backend/database/Table.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
@@ -10,8 +11,6 @@ import {
   staffActivity,
   staffPermissions,
 } from '~backend/database/tables/staff.js'
-
-const staffManagementLock = 'staff-management'
 
 const accounts = users.as('u')
 
@@ -74,7 +73,8 @@ export const makeStaffStatements = (sql: SqlClient.SqlClient) => ({
   }),
   lockStaffManagement: SqlSchema.void({
     Request: Schema.Void,
-    execute: () => sql`SELECT pg_advisory_xact_lock(hashtext(${staffManagementLock}))`,
+    execute: () =>
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('staff-management')}, 0))`,
   }),
   addActivity: SqlSchema.void({
     Request: staffActivity.insertSchema(

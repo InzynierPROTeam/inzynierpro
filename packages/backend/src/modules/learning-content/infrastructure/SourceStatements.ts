@@ -9,6 +9,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
@@ -46,7 +47,6 @@ const officialFile = Table.select({
 })
 
 const editionIdentity = Table.select(editions.pick('id'))
-const lockPrefix = 'source-eli:'
 
 const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
 const warningReportBatchSize = 32
@@ -56,7 +56,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
   lockEliIdentifier: SqlSchema.void({
     Request: EliIdentifier,
     execute: identifier =>
-      sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockPrefix + identifier}, 0))`,
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('eli-identifier', identifier)}, 0))`,
   }),
   byEliIdentifier: SqlSchema.findOneOption({
     Request: EliIdentifier,

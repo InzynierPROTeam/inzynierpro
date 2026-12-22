@@ -2,6 +2,7 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import * as Table from '~backend/database/Table.js'
 import { workItems, workSources, workTargets } from '~backend/database/tables/editorial-work.js'
 import { editorialRevisions } from '~backend/database/tables/learning-content.js'
@@ -30,7 +31,8 @@ export const makeIntakeStatements = (sql: SqlClient.SqlClient) => ({
   }),
   lockIdentity: SqlSchema.void({
     Request: Uuid,
-    execute: id => sql`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`,
+    execute: id =>
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('work-target', id)}, 0))`,
   }),
   lockLatestIssue: SqlSchema.findOneOption({
     Request: Schema.Struct({ type: QuestionContentRevisionKind, targetId: Uuid }),

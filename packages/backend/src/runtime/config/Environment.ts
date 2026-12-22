@@ -1,11 +1,19 @@
 import { Config, type Effect, Schema } from 'effect'
 
 const defaultPort = 4000
+const defaultDatabasePoolSize = 20
+const defaultAuthDatabasePoolSize = 10
+
+const poolSize = (name: string, size: number) =>
+  Config.schema(Schema.FiniteFromString.check(Schema.isInt(), Schema.isGreaterThan(0)), name).pipe(
+    Config.withDefault(size),
+  )
 
 const processVariables = {
   NODE_ENV: Config.Literals(['development', 'test', 'production'], 'NODE_ENV'),
   LOG_LEVEL: Config.LogLevel('LOG_LEVEL').pipe(Config.withDefault('Info')),
   DATABASE_URL: Config.Redacted('DATABASE_URL'),
+  DATABASE_POOL_SIZE: poolSize('DATABASE_POOL_SIZE', defaultDatabasePoolSize),
 }
 
 export const processEnv = Config.all(processVariables)
@@ -34,6 +42,7 @@ export type WorkerEnv = Effect.Success<typeof workerEnv>
 
 export const env = Config.all({
   ...processVariables,
+  AUTH_DATABASE_POOL_SIZE: poolSize('AUTH_DATABASE_POOL_SIZE', defaultAuthDatabasePoolSize),
   PORT: Config.Port('PORT').pipe(Config.withDefault(defaultPort)),
   RELEASE_SHA: releaseSha,
   TRUSTED_ORIGINS: Config.Array(
