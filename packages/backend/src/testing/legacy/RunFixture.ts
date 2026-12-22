@@ -1,10 +1,10 @@
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
 import { commands } from '~backend/layers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 
 const fixturesLayer = Layer.merge(commands, LearningContent.storage).pipe(
-  Layer.provide(databaseLayerFromConfig),
+  Layer.provide(testDatabaseLayer),
 )
 
 export const runFixture = <A, E>(

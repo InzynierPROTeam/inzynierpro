@@ -14,7 +14,6 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
-  pathDocuments,
   pathQuestions,
   questionAnswers,
   questionReferences,
@@ -22,6 +21,7 @@ import {
   writtenQuestionPathChanges,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import { pathDocuments } from '~backend/database/tables/sources.js'
 
 const questions = writtenQuestions.as('q')
 

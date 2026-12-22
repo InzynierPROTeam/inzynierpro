@@ -18,7 +18,7 @@ export type JobQueueStoreOptions = {
 export const jobQueueStoreLayer = (options: JobQueueStoreOptions = {}) =>
   PersistedQueue.layer.pipe(
     Layer.provideMerge(
-      PersistedQueue.layerStoreSql({
+      PersistedQueue.layerStorageSql({
         tableName: jobQueueTable,
         pollInterval: options.pollInterval ?? Duration.seconds(1),
         lockExpiration: options.lockExpiration ?? Duration.minutes(2),

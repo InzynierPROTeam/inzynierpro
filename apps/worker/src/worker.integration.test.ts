@@ -1,4 +1,3 @@
-import { NodeServices } from '@effect/platform-node'
 import { describe, expect, it } from '@effect/vitest'
 import { databaseLayerFromConfig, migrate } from '@inzpro/backend/database'
 import { Config, Deferred, Effect, Layer, Logger, Redacted, References } from 'effect'
@@ -7,10 +6,9 @@ import * as EnvProvider from './env.js'
 import * as Worker from './worker.js'
 
 const scheduledOnStartUp = 'content-upload-purges'
+const migrationConnections = 1
 
-const migrateDatabase = migrate.pipe(
-  Effect.provide(Layer.mergeAll(databaseLayerFromConfig, NodeServices.layer)),
-)
+const migrateDatabase = migrate.pipe(Effect.provide(databaseLayerFromConfig(migrationConnections)))
 
 describe('worker', () => {
   it.live('starts, completes a job it schedules and stops', () =>

@@ -6,6 +6,7 @@ import { Effect, Schema } from 'effect'
 const SeedArguments = Schema.Struct({
   admin: Schema.optional(Schema.Trim.pipe(Schema.decodeTo(Email))),
   demo: Schema.optional(Schema.Trim.pipe(Schema.decodeTo(Email))),
+  reset: Schema.optional(Schema.Boolean),
 })
 
 export type SeedArguments = typeof SeedArguments.Type
@@ -15,14 +16,18 @@ export class InvalidSeedArguments extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('InvalidSeedArguments', { message: Schema.String, cause: Schema.Defect() }) {}
 
-const usage = 'Usage: seed [--admin <email>] [--demo <email>]'
+const usage = 'Usage: seed [--reset] [--admin <email>] [--demo <email>]'
 
 export const readSeedArguments = (args: ReadonlyArray<string>) =>
   Effect.try({
     try: () =>
       parseArgs({
         args: args.filter(argument => argument !== '--'),
-        options: { admin: { type: 'string' }, demo: { type: 'string' } },
+        options: {
+          admin: { type: 'string' },
+          demo: { type: 'string' },
+          reset: { type: 'boolean' },
+        },
       }).values,
     catch: cause => new InvalidSeedArguments({ message: usage, cause }),
   }).pipe(

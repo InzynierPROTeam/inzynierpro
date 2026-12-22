@@ -263,7 +263,7 @@ save: Effect.fn('SqlStudySessionRepository.save')(function* (session) {
 
 - Every table has one owner file, and a module imports only its own. A read model that joins another owner's tables is listed in the lint policy with its reason. Writes to another owner's data go through its public operations.
 - A new table with learner data is classified for account deletion and path reset ([ADR-0023](adr/0023-account-deletion-and-retention.md)); a test fails for an unclassified one.
-- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until the refactor is merged a module edits its own migration and local databases are recreated; after that, numbers only grow and merged files do not change.
+- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until the refactor is merged a module edits its own migration and local databases are recreated with `pnpm db:reset`; after that, numbers only grow and merged files do not change.
 - Queue tables belong to Effect ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)).
 
 ## Transactions and concurrency

@@ -1,5 +1,4 @@
 import { UploadedImage } from '@inzpro/api-contracts/modules/learning-content/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
@@ -12,6 +11,7 @@ import * as ContentUploadReaderPostgres from '~backend/modules/learning-content/
 import * as ContentUploadRepositoryPostgres from '~backend/modules/learning-content/infrastructure/SqlContentUploadRepository.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient, signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
 import { runWithFileStorage } from '~backend/testing/legacy/FileStorage.js'
@@ -51,7 +51,7 @@ const purgeAt = (now: string) =>
           ContentUploadRepositoryPostgres.layer,
           LearningContent.storage,
           fixedWallClockLayer(DateTime.makeUnsafe(now)),
-        ).pipe(Layer.provide(databaseLayerFromConfig)),
+        ).pipe(Layer.provide(testDatabaseLayer)),
       ),
       Effect.scoped,
     ),

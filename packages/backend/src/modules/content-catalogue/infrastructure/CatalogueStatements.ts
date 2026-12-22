@@ -20,9 +20,9 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
+import { workItems, workSources, workTargets } from '~backend/database/tables/editorial-work.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
-  documentEditions,
   editorialRevisions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
@@ -30,16 +30,15 @@ import {
   oralRevisions,
   pathOralQuestions,
   questionReferences,
-  referenceDocuments,
 } from '~backend/database/tables/learning-content.js'
 import {
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
   specializations,
-} from '~backend/database/tables/qualification-paths.js'
+} from '~backend/database/tables/qualifications.js'
+import { documentEditions, referenceDocuments } from '~backend/database/tables/sources.js'
 import { questionReports } from '~backend/database/tables/submissions.js'
-import { workItems, workSources, workTargets } from '~backend/database/tables/work-items.js'
 
 import type { QuestionStateCatalogueFilter } from '../application/CatalogueReader.js'
 import { RevisionReference } from '../domain/CatalogueModel.js'

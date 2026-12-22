@@ -10,16 +10,16 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
+  referenceCheckVerifications,
+  referenceChecks,
+} from '~backend/database/tables/editorial-work.js'
+import { questionReferences } from '~backend/database/tables/learning-content.js'
+import {
   documentEditions,
   documentSectionContents,
   pathDocuments,
-  questionReferences,
   referenceDocuments,
-} from '~backend/database/tables/learning-content.js'
-import {
-  referenceChecks,
-  referenceCheckVerifications,
-} from '~backend/database/tables/work-items.js'
+} from '~backend/database/tables/sources.js'
 
 const checkedEdition = documentEditions.as('checked_edition')
 

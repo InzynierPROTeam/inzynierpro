@@ -11,12 +11,12 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
-  contentAssets,
   documentEditions,
   documentSectionContents,
   pathDocuments,
   referenceDocuments,
-} from '~backend/database/tables/learning-content.js'
+} from '~backend/database/tables/sources.js'
+import { contentAssets } from '~backend/database/tables/storage.js'
 
 const assigned = pathDocuments.as('pd')
 

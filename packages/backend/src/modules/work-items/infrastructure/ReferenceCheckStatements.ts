@@ -7,15 +7,15 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
+  fragmentImpactDecisions,
+  referenceCheckVerifications,
+  referenceChecks,
+  workItems,
+} from '~backend/database/tables/editorial-work.js'
+import {
   editorialRevisions,
   questionReferences,
 } from '~backend/database/tables/learning-content.js'
-import {
-  fragmentImpactDecisions,
-  referenceChecks,
-  referenceCheckVerifications,
-  workItems,
-} from '~backend/database/tables/work-items.js'
 
 const EditionPair = Schema.Struct({
   fromEditionId: DocumentEditionId,

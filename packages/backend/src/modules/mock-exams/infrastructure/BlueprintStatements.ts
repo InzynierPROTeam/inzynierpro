@@ -9,20 +9,19 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
-  pathDocuments,
   pathQuestions,
   questionAnswers,
   questionRevisions,
-  referenceDocuments,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   examBlueprintPaths,
-  examBlueprints,
   examBlueprintSectionDocuments,
   examBlueprintSections,
   examBlueprintVersions,
+  examBlueprints,
 } from '~backend/database/tables/mock-exams.js'
+import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
 
 const assignments = examBlueprintPaths.as('p')
 

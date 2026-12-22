@@ -1,6 +1,6 @@
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect } from 'effect'
 import { expect, test } from 'vitest'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { privatePathTables } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const resetTables = [
@@ -34,7 +34,7 @@ const keptTables = [
 
 test('every private per-path table is either reset or deliberately kept', async () => {
   const tables = await Effect.runPromise(
-    privatePathTables.pipe(Effect.provide(databaseLayerFromConfig), Effect.scoped),
+    privatePathTables.pipe(Effect.provide(testDatabaseLayer), Effect.scoped),
   )
 
   expect(tables).toEqual([...resetTables, ...keptTables].sort())

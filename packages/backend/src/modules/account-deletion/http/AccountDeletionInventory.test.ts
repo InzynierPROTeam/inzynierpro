@@ -1,6 +1,6 @@
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect } from 'effect'
 import { expect, test } from 'vitest'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { userReferencingTables } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const deletedTables = [
@@ -60,7 +60,7 @@ const anonymizedTables = [
 
 test('every table referencing a user is either deleted or anonymized with the account', async () => {
   const tables = await Effect.runPromise(
-    userReferencingTables.pipe(Effect.provide(databaseLayerFromConfig), Effect.scoped),
+    userReferencingTables.pipe(Effect.provide(testDatabaseLayer), Effect.scoped),
   )
 
   expect(tables).toEqual([...deletedTables, ...anonymizedTables].sort())

@@ -30,8 +30,8 @@ import {
   mockExamAttemptAnswerOptions,
   mockExamAttemptPauses,
   mockExamAttemptQuestions,
-  mockExamAttempts,
   mockExamAttemptSectionResults,
+  mockExamAttempts,
 } from '~backend/database/tables/mock-exams.js'
 import {
   writtenFavoriteQuestions,

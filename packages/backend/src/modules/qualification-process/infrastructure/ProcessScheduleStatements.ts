@@ -4,7 +4,7 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { processStageDates, processStages } from '~backend/database/tables/qualification-process.js'
+import { processStageDates, processStages } from '~backend/database/tables/qualifications.js'
 
 const stages = processStages.as('s')
 

@@ -6,12 +6,8 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
-import { examSessions } from '~backend/database/tables/exam-calendar.js'
-import {
-  checklistItems,
-  userChecklistMarks,
-  userChecklists,
-} from '~backend/database/tables/qualification-process.js'
+import { userChecklistMarks, userChecklists } from '~backend/database/tables/preparation.js'
+import { checklistItems, examSessions } from '~backend/database/tables/qualifications.js'
 import {
   ChecklistSequence,
   ChecklistTick,

@@ -4,7 +4,6 @@ import {
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
@@ -15,6 +14,7 @@ import { StudyRepository } from '~backend/modules/written-study/application/Stud
 import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
 import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
@@ -35,7 +35,7 @@ beforeAll(async () => {
 
 afterAll(() => api.close())
 
-const commandLayer = commands.pipe(Layer.provideMerge(databaseLayerFromConfig))
+const commandLayer = commands.pipe(Layer.provideMerge(testDatabaseLayer))
 
 const failingReviewStateLayer = Layer.effect(
   StudyRepository,
@@ -56,7 +56,7 @@ const failingReviewStateLayer = Layer.effect(
 
 const failingCommandLayer = applicationServices.pipe(
   Layer.provideMerge(Layer.merge(adapters, failingReviewStateLayer)),
-  Layer.provideMerge(databaseLayerFromConfig),
+  Layer.provideMerge(testDatabaseLayer),
 )
 
 const day1 = '2026-11-13T11:00:00.000Z'

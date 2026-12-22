@@ -9,7 +9,6 @@ import {
   SessionPreview,
   SubmitSessionAnswerResponse,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Exit, Layer, Option, Schedule, Scope } from 'effect'
 import { afterAll, beforeAll, expect, it, onTestFinished } from 'vitest'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
@@ -21,6 +20,7 @@ import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application
 import { AttemptDeadlineNotReached } from '~backend/modules/mock-exams/domain/Errors.js'
 import { processEnv } from '~backend/runtime/config/Environment.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
@@ -294,7 +294,7 @@ it('records the time XP totals are reached when an expired exam is processed aft
   const readTotal = (period: XpPeriod) =>
     Effect.runPromise(
       XpReader.use(xpReader => xpReader.periodTotal(learner.userId, period)).pipe(
-        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(databaseLayerFromConfig))),
+        Effect.provide(XpReaderPostgres.layer.pipe(Layer.provide(testDatabaseLayer))),
         Effect.scoped,
         Effect.map(Option.getOrThrow),
       ),

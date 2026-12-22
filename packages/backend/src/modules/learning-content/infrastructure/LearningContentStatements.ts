@@ -20,9 +20,6 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
-  contentAssets,
-  documentEditions,
-  documentSectionContents,
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
@@ -30,17 +27,22 @@ import {
   oralQuestionRegionalLinks,
   oralQuestions,
   oralRevisions,
-  pathDocuments,
   pathOralCategories,
   pathOralQuestions,
   pathQuestions,
   questionAnswers,
   questionReferences,
   questionRevisions,
-  referenceDocuments,
-  sectionRelocations,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import {
+  documentEditions,
+  documentSectionContents,
+  pathDocuments,
+  referenceDocuments,
+  sectionRelocations,
+} from '~backend/database/tables/sources.js'
+import { contentAssets } from '~backend/database/tables/storage.js'
 
 const written = writtenQuestions.as('q')
 

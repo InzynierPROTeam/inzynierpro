@@ -1,10 +1,5 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
-import {
-  DailyPlanSettingsVersion,
-  DailyQuestionCount,
-  PlanPreferenceMode,
-} from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   OralKnowledgeCheckOptionId,
@@ -15,7 +10,6 @@ import {
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
-import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import {
   SessionQuestionPosition,
@@ -31,7 +25,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 import {
   LearningEventId,
@@ -163,33 +156,6 @@ class OralReviewStatesRow extends Model.Class<OralReviewStatesRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class OralDailyPlanSettingsRow extends Model.Class<OralDailyPlanSettingsRow>(
-  'api/database/OralDailyPlanSettingsRow',
-)({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  version: DailyPlanSettingsVersion,
-  mode: PlanPreferenceMode,
-  targetDate: Model.FieldOption(DateTimeUtc),
-  dailyQuestionCount: Model.FieldOption(DailyQuestionCount),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
-class OralDailyPlansRow extends Model.Class<OralDailyPlansRow>('api/database/OralDailyPlansRow')({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  studyDay: DateTimeUtc,
-  roundNumber: LearningRoundNumber,
-  targetDate: DateTimeUtc,
-  remainingQuestionCount: QuestionCount,
-  targetQuestionCount: QuestionCount,
-  completedQuestionCount: QuestionCount,
-  planSettingsVersion: DailyPlanSettingsVersion,
-  roundCompletedAt: Model.FieldOption(DateTimeUtc),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-  updatedAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
 class OralSessionQuizzesRow extends Model.Class<OralSessionQuizzesRow>(
   'api/database/OralSessionQuizzesRow',
 )({
@@ -286,13 +252,6 @@ export const oralQuestionNotes = Table.make('oral_question_notes', OralQuestionN
 export const oralFavoriteQuestions = Table.make('oral_favorite_questions', OralFavoriteQuestionsRow)
 
 export const oralReviewStates = Table.make('oral_review_states', OralReviewStatesRow)
-
-export const oralDailyPlanSettings = Table.make(
-  'oral_daily_plan_settings',
-  OralDailyPlanSettingsRow,
-)
-
-export const oralDailyPlans = Table.make('oral_daily_plans', OralDailyPlansRow)
 
 export const oralSessionQuizzes = Table.make('oral_session_quizzes', OralSessionQuizzesRow)
 

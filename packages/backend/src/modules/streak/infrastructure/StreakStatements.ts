@@ -8,7 +8,7 @@ import {
   learningStreaks,
   streakBridgeBalances,
   streakBridgeEvents,
-} from '~backend/database/tables/streak.js'
+} from '~backend/database/tables/gamification.js'
 import { missedDayBridge } from '~backend/modules/streak/domain/StreakModel.js'
 
 const streakRecord = Table.select(

@@ -14,18 +14,15 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
-  documentEditions,
-  editorialRevisions,
-  eliBuilds,
-} from '~backend/database/tables/learning-content.js'
-import { recalledQuestions } from '~backend/database/tables/submissions.js'
-import {
   workAssessments,
   workEvents,
   workItems,
   workSources,
   workTargets,
-} from '~backend/database/tables/work-items.js'
+} from '~backend/database/tables/editorial-work.js'
+import { editorialRevisions } from '~backend/database/tables/learning-content.js'
+import { documentEditions, eliBuilds } from '~backend/database/tables/sources.js'
+import { recalledQuestions } from '~backend/database/tables/submissions.js'
 
 const originals = workTargets.as('original')
 

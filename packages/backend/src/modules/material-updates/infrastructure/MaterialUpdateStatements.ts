@@ -16,19 +16,18 @@ import {
   oralQuestionCategories,
   oralQuestions,
   oralRevisions,
-  pathDocuments,
   pathOralCategories,
   pathOralQuestions,
   pathQuestions,
   questionRevisions,
-  referenceDocuments,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   materialUpdateOralQuestions,
-  materialUpdates,
   materialUpdateWrittenQuestions,
+  materialUpdates,
 } from '~backend/database/tables/material-updates.js'
+import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
 import {
   MaterialUpdateRunId,
   QuestionEventKind,

@@ -6,13 +6,13 @@ import {
   OralStudySession,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { commands } from '~backend/layers.js'
 import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureOralCategory,
@@ -35,7 +35,7 @@ const firstSeededCategory = '32000000-0000-7000-8000-000000000001'
 
 const reportedInMyChamber = 'questionScope=reported_in_my_chamber'
 
-const commandLayer = commands.pipe(Layer.provide(databaseLayerFromConfig))
+const commandLayer = commands.pipe(Layer.provide(testDatabaseLayer))
 
 let api: TestApi
 

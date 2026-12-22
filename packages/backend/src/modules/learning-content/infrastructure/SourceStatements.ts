@@ -12,14 +12,15 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
-import { editionOfficialFiles, eliBuilds } from '~backend/database/tables/learning-content.js'
 import {
-  sectionRelocations,
-  documentSectionContents,
   documentEditions as editions,
-  contentAssets,
+  documentSectionContents,
+  editionOfficialFiles,
+  eliBuilds,
   referenceDocuments as documents,
-} from '~backend/database/tables/learning-content.js'
+  sectionRelocations,
+} from '~backend/database/tables/sources.js'
+import { contentAssets } from '~backend/database/tables/storage.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 

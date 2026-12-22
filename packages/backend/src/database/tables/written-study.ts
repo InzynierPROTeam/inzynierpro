@@ -1,16 +1,8 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
-import {
-  DailyPlanSettingsVersion,
-  DailyQuestionCount,
-  PlanPreferenceMode,
-} from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
-import {
-  QuestionCount,
-  ReferenceDocumentId,
-} from '@inzpro/domain/modules/learning-content/reference-document'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
   WrittenQuestionId,
@@ -27,7 +19,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 import {
   LearningEventId,
@@ -176,35 +167,6 @@ class WrittenReviewStatesRow extends Model.Class<WrittenReviewStatesRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class WrittenDailyPlanSettingsRow extends Model.Class<WrittenDailyPlanSettingsRow>(
-  'api/database/WrittenDailyPlanSettingsRow',
-)({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  version: DailyPlanSettingsVersion,
-  mode: PlanPreferenceMode,
-  targetDate: Model.FieldOption(DateTimeUtc),
-  dailyQuestionCount: Model.FieldOption(DailyQuestionCount),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
-class WrittenDailyPlansRow extends Model.Class<WrittenDailyPlansRow>(
-  'api/database/WrittenDailyPlansRow',
-)({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  studyDay: DateTimeUtc,
-  roundNumber: LearningRoundNumber,
-  targetDate: DateTimeUtc,
-  remainingQuestionCount: QuestionCount,
-  targetQuestionCount: QuestionCount,
-  completedQuestionCount: QuestionCount,
-  planSettingsVersion: DailyPlanSettingsVersion,
-  roundCompletedAt: Model.FieldOption(DateTimeUtc),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-  updatedAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
 class WrittenQuestionStatisticsRow extends Model.Class<WrittenQuestionStatisticsRow>(
   'api/database/WrittenQuestionStatisticsRow',
 )({
@@ -262,13 +224,6 @@ export const writtenFavoriteQuestions = Table.make(
 )
 
 export const writtenReviewStates = Table.make('written_review_states', WrittenReviewStatesRow)
-
-export const writtenDailyPlanSettings = Table.make(
-  'written_daily_plan_settings',
-  WrittenDailyPlanSettingsRow,
-)
-
-export const writtenDailyPlans = Table.make('written_daily_plans', WrittenDailyPlansRow)
 
 export const writtenQuestionStatistics = Table.make(
   'written_question_statistics',
