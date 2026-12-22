@@ -43,5 +43,5 @@ A component that renders text or a branch depending on the current time takes it
 - `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features may replace any state.
 - A component renders query data with `SuspenseQueryWrapper`, its skeleton as `fallback`, around `SuspenseQuery` with render-prop children.
 - A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
-- A platform component that reads a query without suspending uses `useHydratedQueryData`. Inside a `SuspenseQuery` for the same query, use `useSuspenseQuery`, so the server renders the data. A streamed query can arrive between the server render and hydration, so its data shows only after hydration.
+- A platform component that reads a query without suspending uses `useHydratedQueryData`. A streamed query can arrive between the server render and hydration, so its data shows only after hydration. Inside a `SuspenseQuery` for the same query, use `useSuspenseQuery`, so the server renders the data.
 - Ordinary catalogue queries cache one page per key; infinite queries use their own keys.

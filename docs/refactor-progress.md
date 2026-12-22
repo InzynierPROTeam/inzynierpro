@@ -47,6 +47,10 @@ Agreed by the owner on 2026-12-22. The step that implements a decision updates t
 
 Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 111 E2E tests pass; the knowledge check test at 1280 px was flaky, because it looked for one dialog while a second was closing.
 
+## Open items
+
+- No test starts the complete worker, because it would process the jobs of every other test. `apps/worker` gets a start-up test on its own database in step 3.
+
 ## Steps
 
 | Step                                                                                    | Status  |
