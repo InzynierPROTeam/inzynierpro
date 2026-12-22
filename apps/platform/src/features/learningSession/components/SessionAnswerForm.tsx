@@ -16,7 +16,6 @@ import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { withAnswerLetters } from '@inzpro/utils/answer'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { Match, Schema } from 'effect'
 import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
@@ -30,6 +29,7 @@ import {
 import { EarnedBricksStatus } from '~platform/features/learningXp/components/EarnedBricksStatus'
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSubmitSessionAnswer } from '../hooks/useSubmitSessionAnswer'
@@ -102,7 +102,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
 
   const submitted = question.answer
 
-  const { data: session } = useQuery(
+  const session = useHydratedQueryData(
     sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
     }),

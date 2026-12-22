@@ -62,7 +62,7 @@ test('the panel is usable on a phone through the menu', async ({ visitor: page }
 
   await page.getByRole('dialog').getByRole('link', { name: 'Start' }).click()
 
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
 })
 

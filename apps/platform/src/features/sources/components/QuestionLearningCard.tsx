@@ -1,4 +1,5 @@
 import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { Card, CardContent, CardHeader } from '@inzpro/ui/components/card'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import {
@@ -11,7 +12,7 @@ import {
 } from '@inzpro/ui/components/item'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
-import { formatDate, getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
+import { formatDate } from '@inzpro/utils/date'
 import { CalendarClock, History } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -89,11 +90,13 @@ export const QuestionLearningMetric = ({ icon, label, children }: QuestionLearni
 type ReviewAvailabilityProps = { availableAt: UtcIsoDateTime | null }
 
 const ReviewAvailability = ({ availableAt }: ReviewAvailabilityProps) => {
+  const now = useCurrentTime()
+
   if (availableAt === null) {
     return 'Brak zaplanowanej powtórki'
   }
 
-  return availableAt <= getCurrentUtcIsoDateTime() ? (
+  return availableAt <= now ? (
     'Gotowe do powtórki'
   ) : (
     <time dateTime={availableAt}>{formatDate(availableAt)}</time>

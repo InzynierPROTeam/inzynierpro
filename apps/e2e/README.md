@@ -12,13 +12,13 @@ pnpm test:e2e
 
 The command starts throwaway PostgreSQL and Redis, migrates them, then Playwright starts:
 
-- the API from `apps/api/src/test/e2e-server.ts` on port 4100: production HTTP composition, the technical catalogue, the catalogue test date, and sent e-mails appended to `.outbox/emails.jsonl`;
-- a production build of the platform served by `vite preview` in the Cloudflare runtime on port 8101;
-- a production build of the admin panel served by `vite preview` on port 8102.
+- the API from `apps/api/src/test/e2e-server.ts`: production HTTP composition, the technical catalogue, the catalogue test date, and sent e-mails appended to `.outbox/emails.jsonl`;
+- a production build of the platform served by `vite preview` in the Cloudflare runtime;
+- a production build of the admin panel served by `vite preview`.
 
-CI runs two workers on one runner; unique accounts and client addresses isolate the tests. A retry records diagnostics but a flaky pass still fails CI.
+CI runs two workers per runner; unique accounts and client addresses isolate the tests. A retry records diagnostics but a flaky pass still fails CI.
 
-The ports differ from local development, so the suite runs beside `pnpm dev`. After a failure, open the trace with `pnpm --filter @inzpro/e2e exec playwright show-trace <trace.zip>`.
+`scripts/with-test-services.sh` picks free ports, so the suite runs beside `pnpm dev` and beside the suites of other worktrees. After a failure, open the trace with `pnpm --filter @inzpro/e2e exec playwright show-trace <trace.zip>`.
 
 ## Writing tests
 
@@ -30,7 +30,7 @@ The ports differ from local development, so the suite runs beside `pnpm dev`. Af
 - Start from the `visitor`, `signedIn` or `onboarded` fixtures. `test.use({ accessScope: 'written' })` changes the exam parts of the `onboarded` path, and `test.use({ pathConfiguration: smallPathConfiguration })` onboards to the small second path, whose learning round takes three answers and which has no mock exam blueprint. The default path has eight written questions per category and the seeded mock exam.
 - Each test is its own client address and its own account, so tests run in parallel.
 - `test.use({ emailDomain: materialUpdateEmailDomain })` gives the `onboarded` account an address on that domain. The E2E API server polls for such learners on the default path and gives each one seeded material update notice, so other tests' notification counts stay unaffected. The domain mirrors `apps/api/src/test/e2e-server.ts`; update both together.
-- Path fixture IDs mirror `apps/api/src/test/preparation.ts`; update both when the technical seed changes. The visitor fixture injects the client address through Playwright routing to avoid adding a browser CORS preflight. It freezes browser time to match the API's catalogue clock; Cloudflare SSR retains its real clock, so displayed business dates must come from the API.
+- Path fixture IDs mirror `apps/api/src/test/preparation.ts`; update both when the technical seed changes. The visitor fixture injects the client address through Playwright routing to avoid adding a browser CORS preflight. It freezes browser time to match the API's catalogue clock; Cloudflare SSR retains its real clock, so every test also proves that a page hydrates when the two clocks differ: an uncaught page error fails the test. After `goto` and `reload` the fixture waits until React handles the buttons and fields of the page, because earlier clicks are lost.
 - Follow the E2E rules in [CODING_STANDARDS.md](../../CODING_STANDARDS.md#testing).
 
 ## Dependencies

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect } from '@playwright/test'
 import { Duration } from 'effect'
 import { PDFDocument } from 'pdf-lib'
+import { apiUrl } from '~e2e/environment'
 import { test } from '~e2e/fixtures/platform/test'
 import { alertsOn, statusesOn } from '~e2e/support/live-regions'
 
@@ -60,7 +61,7 @@ test('cancelling a download stops assembly and allows a fresh attempt with the s
 }) => {
   let downloads = 0
   page.on('download', () => downloads++)
-  const fixtureUrl = 'http://localhost:4100/package-cancel.pdf'
+  const fixtureUrl = `${apiUrl}/package-cancel.pdf`
   await page
     .context()
     .route('**/pdf/download', route => route.fulfill({ json: { url: fixtureUrl } }))
@@ -105,7 +106,7 @@ test('a 1500-page package finishes with CPU throttling while the page keeps rend
   }
 
   const bytes = Buffer.from(await source.save())
-  const fixtureUrl = 'http://localhost:4100/package-performance.pdf'
+  const fixtureUrl = `${apiUrl}/package-performance.pdf`
   await page
     .context()
     .route('**/pdf/download', route => route.fulfill({ json: { url: fixtureUrl } }))
@@ -159,7 +160,7 @@ test('a 1500-page package finishes with CPU throttling while the page keeps rend
 test('an expired signed URL is refreshed through the API once and the package completes', async ({
   onboarded: { page },
 }) => {
-  const expiredUrl = 'http://localhost:4100/package-expired.pdf'
+  const expiredUrl = `${apiUrl}/package-expired.pdf`
   let issuedUrls = 0
   await page
     .context()

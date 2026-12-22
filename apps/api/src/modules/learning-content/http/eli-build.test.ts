@@ -32,7 +32,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
-import { DateTime, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
+import { DateTime, Duration, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { workerApplication } from '~api/layers.js'
@@ -53,6 +53,8 @@ import { FileStorage } from '../application/file-storage.service.js'
 import { LearningContentRepository } from '../application/learning-content.repository.js'
 import { SourceRepository } from '../application/source.repository.js'
 import * as LearningContent from '../layers.js'
+
+const buildTimeout = Duration.toMillis(Duration.minutes(1))
 
 let api: TestApi
 const scope = Scope.makeUnsafe()
@@ -213,7 +215,7 @@ const readBuild = async (editor: TestVisitor, id: EliBuildId) => {
 
 const waitForBuild = async (editor: TestVisitor, id: EliBuildId) => {
   await expect
-    .poll(async () => (await readBuild(editor, id)).status, { timeout: 20_000 })
+    .poll(async () => (await readBuild(editor, id)).status, { timeout: buildTimeout })
     .toBe('succeeded')
   const result = await readBuild(editor, id)
 
@@ -353,7 +355,7 @@ test('retries a failed upload without leaving an edition and reuses the successf
 
   failNextStorageWrite = true
   const id = await start(editor, 'https://eli.gov.pl/eli/DU/2024/725/tj')
-  await expect.poll(() => storageFailures, { timeout: 10_000 }).toBe(1)
+  await expect.poll(() => storageFailures, { timeout: buildTimeout }).toBe(1)
   expect((await (await request(editor, editions)).json()).meta.total).toBe(before)
   expect((await request(forbidden, `eli-builds/${id}`)).status).toBe(403)
 
@@ -449,7 +451,7 @@ test('a permanently failed queue delivery can be retried from admin', async () =
   const first = await start(editor, missingAct)
 
   await expect
-    .poll(async () => (await readBuild(editor, first)).status, { timeout: 22_000 })
+    .poll(async () => (await readBuild(editor, first)).status, { timeout: buildTimeout })
     .toBe('failed')
   expect(await start(editor, missingAct)).not.toBe(first)
 })

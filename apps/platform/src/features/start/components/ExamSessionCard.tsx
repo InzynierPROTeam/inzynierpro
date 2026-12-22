@@ -1,6 +1,7 @@
 import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { myChamberQueryOptions } from '@inzpro/queries/modules/preparation/queries'
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { Button } from '@inzpro/ui/components/button'
 import {
   Card,
@@ -126,15 +127,19 @@ type ExamDateItemProps = {
   action?: React.ReactNode
 }
 
-const ExamDateItem: React.FC<ExamDateItemProps> = ({ label, date, action }) => (
-  <DetailItem
-    icon={<CalendarDays />}
-    label={label}
-    action={action}
-  >
-    <time dateTime={date}>{formatDate(date)}</time> · {formatRelativeDate(date)}
-  </DetailItem>
-)
+const ExamDateItem: React.FC<ExamDateItemProps> = ({ label, date, action }) => {
+  const now = useCurrentTime()
+
+  return (
+    <DetailItem
+      icon={<CalendarDays />}
+      label={label}
+      action={action}
+    >
+      <time dateTime={date}>{formatDate(date)}</time> · {formatRelativeDate(date, now)}
+    </DetailItem>
+  )
+}
 
 const ExamPlaceItem = () => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()

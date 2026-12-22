@@ -1,5 +1,6 @@
 import type { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { test as base, expect, type Page } from '@playwright/test'
+import { Duration } from 'effect'
 import { apiUrl, businessTime, platformUrl } from '~e2e/environment'
 import { signInThroughApi, uniqueEmail } from '~e2e/fixtures/shared/auth'
 import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
@@ -41,10 +42,54 @@ const declineOptionalCookies = (page: Page) =>
     },
   ])
 
-export const prepareLearnerPage = async (page: Page) => {
+const prepareLearnerPage = async (page: Page) => {
   await useOwnClientAddress(page)
   await page.clock.setFixedTime(businessTime)
   await declineOptionalCookies(page)
+}
+
+const hydrationTimeout = Duration.toMillis(Duration.seconds(15))
+
+// EXTERNAL: React stores the props of a DOM node on the node when it hydrates it; earlier clicks are lost.
+const waitForHydration = (page: Page) =>
+  page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('button, input, textarea')].every(element =>
+        Object.keys(element).some(key => key.startsWith('__reactProps$')),
+      ),
+    undefined,
+    { timeout: hydrationTimeout },
+  )
+
+const waitForHydrationAfterLoading = (page: Page) => {
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+
+  page.goto = async (...args) => {
+    const response = await goto(...args)
+
+    await waitForHydration(page)
+
+    return response
+  }
+
+  page.reload = async (...args) => {
+    const response = await reload(...args)
+
+    await waitForHydration(page)
+
+    return response
+  }
+}
+
+export const useLearnerPage = async (page: Page, use: (page: Page) => Promise<void>) => {
+  const pageErrors: Array<string> = []
+
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await prepareLearnerPage(page)
+  waitForHydrationAfterLoading(page)
+  await use(page)
+  expect(pageErrors, 'uncaught page errors, including failed hydration').toEqual([])
 }
 
 export const onboardLearner = async (
@@ -79,10 +124,7 @@ export const test = base.extend<{
   pathConfiguration: [technicalConfiguration, { option: true }],
   accessScope: ['both', { option: true }],
   emailDomain: ['example.com', { option: true }],
-  visitor: async ({ page }, use) => {
-    await prepareLearnerPage(page)
-    await use(page)
-  },
+  visitor: ({ page }, use) => useLearnerPage(page, use),
   signedIn: async ({ visitor }, use) => {
     const email = uniqueEmail('signed-in')
 

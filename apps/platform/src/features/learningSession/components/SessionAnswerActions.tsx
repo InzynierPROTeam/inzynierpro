@@ -2,7 +2,7 @@ import type { SessionQuestion } from '@inzpro/api-contracts/modules/written-stud
 import { nextQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { Button } from '@inzpro/ui/components/button'
-import { useIsMutating, useQuery } from '@tanstack/react-query'
+import { useIsMutating } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
@@ -12,6 +12,7 @@ import {
   summaryStep,
 } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndSession } from '../hooks/useEndSession'
@@ -64,7 +65,7 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const { data: session } = useQuery(
+  const session = useHydratedQueryData(
     sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
     }),

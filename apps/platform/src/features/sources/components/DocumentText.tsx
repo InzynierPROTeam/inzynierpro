@@ -6,9 +6,9 @@ import type {
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { documentQuestionCountsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
 import { type DocumentTree, DocumentUnits } from '@inzpro/ui/components/document-units'
-import { useQuery } from '@tanstack/react-query'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
+import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useScrollToUnit } from '../hooks/useScrollToUnit'
@@ -26,7 +26,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
   const { jednostka, wydanie: editionId } = referenceDocumentRouteApi.useSearch()
   const { code } = referenceDocumentRouteApi.useParams()
 
-  const { data } = useQuery({
+  const questionCounts = useHydratedQueryData({
     ...documentQuestionCountsQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, code },
       query: editionId ? { editionId } : {},
@@ -48,7 +48,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
         tree={tree}
         unitProps={section => ({ 'data-highlighted': section.address === jednostka })}
         gutter={section => {
-          const linkedQuestions = data?.get(section.address)
+          const linkedQuestions = questionCounts?.get(section.address)
 
           return linkedQuestions && <UnitLinkedQuestions unit={linkedQuestions} />
         }}

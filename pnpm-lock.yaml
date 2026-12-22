@@ -550,6 +550,7 @@ snapshots:
 			"name": "@inzpro/react-utils",
 			"dependencies": {
 				"@inzpro/browser-utils": "workspace:*",
+				"@inzpro/utils": "workspace:*",
 				"@tanstack/react-query": "catalog:",
 				"@tanstack/react-start": "catalog:",
 				"effect": "catalog:",
@@ -557,6 +558,7 @@ snapshots:
 			},
 			"devDependencies": {
 				"@tanstack/react-router": "catalog:",
+				"react-dom": "catalog:",
 			},
 		},
 

@@ -22,14 +22,14 @@ const publishOralDraft = async (page: Page, changeKind?: string) => {
   }
 
   await page.getByRole('dialog').getByRole('button', { name: 'Opublikuj', exact: true }).click()
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
 const publishCheck = async (page: Page) => {
   const checks = page.getByRole('region', { name: 'Pytania sprawdzające' })
   await checks.getByRole('button', { name: 'Opublikuj', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Opublikuj', exact: true }).click()
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
 for (const width of [1280, 375]) {

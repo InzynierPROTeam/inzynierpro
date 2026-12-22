@@ -12,7 +12,7 @@ import { Field, FieldDescription, FieldError, FieldTitle } from '@inzpro/ui/comp
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { withAnswerLetters } from '@inzpro/utils/answer'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import type React from 'react'
@@ -45,14 +45,14 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
     attemptId,
   })
 
-  const { data: attempt } = useQuery(
+  const { data: attempt } = useSuspenseQuery(
     mockExamAttemptQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, attemptId },
     }),
   )
 
   const nextPosition =
-    attempt !== undefined && attempt !== null && question.position < attempt.questionCount
+    attempt !== null && question.position < attempt.questionCount
       ? AttemptQuestionPosition.make(question.position + 1)
       : null
 
