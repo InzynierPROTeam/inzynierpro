@@ -104,14 +104,33 @@ integration('starting a mock exam', shared => {
 
     it.effect('draws only published questions that were not withdrawn', () =>
       Effect.gen(function* () {
-        const exam = yield* publishExam({ sections: [{ drawn: 3 }], passThreshold: 1 })
-        const [section] = exam.sections
-        const [withdrawn] = section!.questions
+        const exam = yield* publishExam({
+          sections: [{ drawn: 3, eligible: 4 }],
+          passThreshold: 1,
+        })
 
-        yield* addExamQuestion(exam.pathId, section!.documentId, { published: false })
+        const [section] = exam.sections
+        const [withdrawn, alsoWithdrawn, ...valid] = section!.questions
+
+        const unpublished = yield* addExamQuestion(exam.pathId, section!.documentId, {
+          published: false,
+        })
+
         yield* withdrawExamQuestion(withdrawn!.revisionId)
 
         const learner = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
+        const attempt = yield* learner.start()
+
+        const drawn = (yield* learner.questions(attempt.id, 3)).map(question => question.questionId)
+
+        expect(drawn).toHaveLength(3)
+        expect(drawn).toEqual(
+          expect.arrayContaining([alsoWithdrawn!.id, ...valid.map(question => question.id)]),
+        )
+        expect(drawn).not.toContain(unpublished.id)
+
+        yield* learner.abandon(attempt.id)
+        yield* withdrawExamQuestion(alsoWithdrawn!.revisionId)
 
         expect(yield* learner.preview()).toMatchObject({
           blueprint: { sections: [{ questionCount: 3, availableQuestionCount: 2 }] },

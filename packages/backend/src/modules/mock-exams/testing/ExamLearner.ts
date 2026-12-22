@@ -54,7 +54,8 @@ export const onPath = (learner: Learner, pathId: QualificationPathId) => {
       attemptId: MockExamAttemptId,
       query: Parameters<typeof mockExams.GetAttemptReview>[0]['query'] = {},
     ) => mockExams.GetAttemptReview({ ...attempt(attemptId), query }),
-    history: () => mockExams.GetMockExamHistory({ params: path, query: {} }),
+    history: (query: Parameters<typeof mockExams.GetMockExamHistory>[0]['query'] = {}) =>
+      mockExams.GetMockExamHistory({ params: path, query }),
     question,
     questions: (attemptId: MockExamAttemptId, count: number) =>
       Effect.forEach(

@@ -33,6 +33,8 @@ import {
   type NewQuestionReference,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
+import type { XpPeriod } from '~backend/modules/learning-xp/public.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
@@ -207,6 +209,13 @@ export const reviewStateOf = Effect.fnUntraced(function* (
 
   return Option.fromUndefinedOr(states.get(questionId))
 })
+
+export const xpTotalsOf = (userId: UserId, periods: ReadonlyArray<XpPeriod>) =>
+  XpReader.use(xpReader =>
+    Effect.forEach(periods, period =>
+      Effect.map(xpReader.periodTotal(userId, period), Option.getOrThrow),
+    ),
+  )
 
 export const questionStatisticsOf = (revisionId: QuestionRevisionId) =>
   StudyReader.use(studyReader => studyReader.questionStatistics(revisionId))
