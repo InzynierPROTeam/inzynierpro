@@ -12,7 +12,7 @@ Specifications and tasks live in GitHub Issues. Before starting work, read the c
 
 Shared development dependencies live in the root package. Run `pnpm check` to apply available lint fixes and formatting, then check types, tests, and builds. Use `pnpm check:ci` for read-only verification.
 
-Leave implementation changes uncommitted for review in the editor. Commit, push, or open a pull request only when explicitly requested.
+Commit finished work locally in logical steps, on a branch other than `dev` or `main`; create the branch first when needed. Push or open a pull request only when explicitly requested.
 
 A pre-commit hook lints and formats only the staged files. Pull requests run `pnpm check:pr`: formatting, followed by lint with the architecture and naming rules and type checking in parallel on the same runner. Pushes to `dev` and `main` run `pnpm check:ci` (including tests with coverage against real PostgreSQL and Redis and builds), alongside the separate E2E job. All gates must pass before deployment; a merge can temporarily leave the branch red. Changes confined to `docs/` skip CI and deployment; files outside `docs/`, including README files, run the normal checks. See [deployment.md](docs/deployment.md#ci-work-selection) for filtering and cancellation rules.
 
