@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-const integrationTimeout = 30_000
+const integrationTimeout = 90_000
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },

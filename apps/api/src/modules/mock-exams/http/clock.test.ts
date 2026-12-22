@@ -15,6 +15,7 @@ import { afterAll, beforeAll, expect, it, onTestFinished } from 'vitest'
 import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
 import type { XpPeriod } from '~api/modules/learning-xp/domain/learning-xp.model.js'
 import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
+import { processAttemptDeadlines } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
 import { AttemptDeadlineQueue } from '~api/modules/mock-exams/application/attempt-deadline.queue.js'
 import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
 import { AttemptDeadlineNotReached } from '~api/modules/mock-exams/domain/errors.js'
@@ -158,46 +159,53 @@ it('finishes an attempt nobody returns to when its deadline job runs', async () 
   })
 })
 
-it('processes a persisted deadline job when the worker starts', { timeout: 20_000 }, async () => {
-  const { learner, attempt } = await startedExam()
+it(
+  'processes a persisted deadline job when its processor starts',
+  { timeout: 20_000 },
+  async () => {
+    const { learner, attempt } = await startedExam()
 
-  await Effect.runPromise(
-    AttemptDeadlineQueue.use(queue =>
-      queue.offer({
-        attemptId: attempt.id,
-        userId: learner.userId,
-        qualificationPathId: learner.pathId,
-        deadline: DateTime.makeUnsafe(attempt.deadline),
-      }),
-    ).pipe(Effect.provide(Worker.backgroundJobs), Effect.scoped),
-  )
+    await Effect.runPromise(
+      AttemptDeadlineQueue.use(queue =>
+        queue.offer({
+          attemptId: attempt.id,
+          userId: learner.userId,
+          qualificationPathId: learner.pathId,
+          deadline: DateTime.makeUnsafe(attempt.deadline),
+        }),
+      ).pipe(Effect.provide(Worker.backgroundJobs), Effect.scoped),
+    )
 
-  const scope = Scope.makeUnsafe()
-  onTestFinished(() => Effect.runPromise(Scope.close(scope, Exit.void)))
+    const scope = Scope.makeUnsafe()
+    onTestFinished(() => Effect.runPromise(Scope.close(scope, Exit.void)))
 
-  await Effect.runPromise(
-    Layer.buildWithScope(
-      Worker.layer.pipe(Layer.provide(fixedWallClockLayer(afterDeadline))),
-      scope,
-    ),
-  )
+    await Effect.runPromise(
+      Layer.buildWithScope(
+        Layer.effectDiscard(Effect.forkScoped(processAttemptDeadlines)).pipe(
+          Layer.provide(Worker.backgroundJobs),
+          Layer.provide(fixedWallClockLayer(afterDeadline)),
+        ),
+        scope,
+      ),
+    )
 
-  const finished = await Effect.runPromise(
-    Effect.promise(() => learner.attempt(attempt.id)).pipe(
-      Effect.repeat({
-        schedule: Schedule.spaced('50 millis'),
-        until: current => current?.status === 'finished',
-      }),
-      Effect.timeout('10 seconds'),
-    ),
-  )
+    const finished = await Effect.runPromise(
+      Effect.promise(() => learner.attempt(attempt.id)).pipe(
+        Effect.repeat({
+          schedule: Schedule.spaced('50 millis'),
+          until: current => current?.status === 'finished',
+        }),
+        Effect.timeout('10 seconds'),
+      ),
+    )
 
-  expect(finished).toMatchObject({
-    status: 'finished',
-    endReason: 'time-expired',
-    result: { correct: 1, unanswered: 1 },
-  })
-})
+    expect(finished).toMatchObject({
+      status: 'finished',
+      endReason: 'time-expired',
+      result: { correct: 1, unanswered: 1 },
+    })
+  },
+)
 
 it('retries a deadline job that runs before the deadline and leaves the attempt running', async () => {
   const { learner, attempt } = await startedExam()
