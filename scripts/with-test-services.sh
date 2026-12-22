@@ -19,7 +19,7 @@ free_ports() {
     import { createServer } from "node:net"
     const canListen = (port, host) => new Promise(resolve => {
       const server = createServer()
-        .once("error", error => resolve(error.code === "EADDRNOTAVAIL"))
+        .once("error", error => resolve(error.code !== "EADDRINUSE"))
         .listen(port, host, () => server.close(() => resolve(true)))
     })
     const isFree = async port =>
@@ -43,28 +43,32 @@ if ! mkdir "$lock" 2> /dev/null; then
   exit 1
 fi
 
+run_in_own_group() {
+  local status=0
+  set -m
+  "$@" < /dev/null &
+  group=$!
+  set +m
+  wait "$group" || status=$?
+  while kill -0 "$group" 2> /dev/null; do
+    wait "$group" || status=$?
+  done
+  return "$status"
+}
+
+interrupt() {
+  kill "-$stop_signal" -- "-$group" 2> /dev/null || true
+  stop_signal=TERM
+}
+
 teardown() {
   trap '' INT TERM
   local output status=0
-  output=$(remove_services 2>&1) || {
+  output=$(run_in_own_group remove_services 2>&1) || {
     status=1
     printf '%s\n' "$output" >&2
   }
   rmdir "$lock"
-  return "$status"
-}
-
-run() {
-  local status=0
-  set -m
-  "$@" &
-  child=$!
-  set +m
-  trap 'kill -TERM -- "-$child" 2> /dev/null || true' INT TERM
-  wait "$child" || status=$?
-  while kill -0 "$child" 2> /dev/null; do
-    wait "$child" || status=$?
-  done
   return "$status"
 }
 
@@ -85,4 +89,8 @@ export REDIS_URL="redis://:password@127.0.0.1:$redis_port"
 export FILE_STORAGE_ENDPOINT="http://127.0.0.1:$minio_port"
 
 pnpm --filter @inzpro/api migrate:test
-run "$@"
+
+group=
+stop_signal=INT
+trap interrupt INT TERM
+run_in_own_group "$@"
