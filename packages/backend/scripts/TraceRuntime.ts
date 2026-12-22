@@ -4,27 +4,26 @@ import { dirname, join, relative, resolve } from 'node:path'
 
 import { nodeFileTrace } from '@vercel/nft'
 
-const [root, out] = process.argv.slice(2).map(path => resolve(path))
+const usage = 'Usage: TraceRuntime.ts <workspace root> <output directory> <entry file>...'
+const [rootArgument, outArgument, ...entries] = process.argv.slice(2)
 
-if (root === undefined || out === undefined) {
-  throw new Error('Usage: trace-runtime.ts <workspace root> <output directory>')
+if (rootArgument === undefined || outArgument === undefined || entries.length === 0) {
+  throw new Error(usage)
 }
 
-const dist = join(root, 'apps/api/dist')
+const root = resolve(rootArgument)
+const out = resolve(outArgument)
+const backend = join(root, 'packages/backend')
 
 // EXTERNAL: The migrator discovers migration files at runtime, outside node-file-trace analysis.
-const migrations = (await readdir(join(dist, 'migrations')))
+const migrationFolder = join(backend, 'dist/database/migrations')
+
+const migrations = (await readdir(migrationFolder))
   .filter(file => file.endsWith('.js'))
-  .map(file => join(dist, 'migrations', file))
+  .map(file => join(migrationFolder, file))
 
 const { fileList } = await nodeFileTrace(
-  [
-    join(dist, 'main.js'),
-    join(dist, 'lib/migrate.js'),
-    join(dist, 'worker/main.js'),
-    join(dist, 'worker/status.js'),
-    ...migrations,
-  ],
+  [...entries.map(entry => join(root, entry)), ...migrations],
   { base: root },
 )
 
@@ -58,9 +57,9 @@ await addPackageFile(email, '@inzpro/ui/theme.css')
 
 await addPackageFile(email, '@inzpro/email/theme.css')
 
-await addPackageFile(join(root, 'apps/api'), 'pdfjs-dist/legacy/build/pdf.worker.mjs')
+await addPackageFile(backend, 'pdfjs-dist/legacy/build/pdf.worker.mjs')
 
-const pdfjs = createRequire(join(root, 'apps/api/package.json')).resolve('pdfjs-dist/package.json')
+const pdfjs = createRequire(join(backend, 'package.json')).resolve('pdfjs-dist/package.json')
 const pdfFonts = join(dirname(pdfjs), 'standard_fonts')
 
 for (const name of await readdir(pdfFonts)) {
