@@ -13,7 +13,6 @@ import {
 import { oralSessionQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
 import { Button, type ButtonVariantProps } from '@inzpro/ui/components/button'
 import { Item, ItemContent } from '@inzpro/ui/components/item'
-import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
@@ -22,6 +21,7 @@ import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBr
 import { celebratedBadge } from '~platform/features/learningXp/utils/rewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { oralScaleExplainedStore } from '~platform/features/oralSession/stores'
+import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndOralSession } from '../hooks/useEndOralSession'
@@ -151,7 +151,7 @@ const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }
 
   const ending = useEndOralSession(user.id)
 
-  const { data: session } = useQuery(
+  const session = useHydratedQueryData(
     oralSessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),
