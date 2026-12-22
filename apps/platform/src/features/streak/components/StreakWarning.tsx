@@ -1,7 +1,7 @@
 import type { Streak } from '@inzpro/api-contracts/modules/streak/responses'
 import { streakQueryOptions } from '@inzpro/queries/modules/streak/queries'
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { CardContent } from '@inzpro/ui/components/card'
-import { getCurrentDate } from '@inzpro/utils/date'
 import { Option } from 'effect'
 import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
@@ -32,8 +32,10 @@ export const StreakWarning = () => {
 
 type StreakWarningMessageProps = { streak: Streak }
 
-const StreakWarningMessage: React.FC<StreakWarningMessageProps> = ({ streak }) =>
-  Option.match(getStreakWarningAnswersLeft(streak, getCurrentDate()), {
+const StreakWarningMessage: React.FC<StreakWarningMessageProps> = ({ streak }) => {
+  const now = useCurrentTime()
+
+  return Option.match(getStreakWarningAnswersLeft(streak, now), {
     onNone: () => null,
     onSome: answersLeft => (
       <CardContent>
@@ -43,3 +45,4 @@ const StreakWarningMessage: React.FC<StreakWarningMessageProps> = ({ streak }) =
       </CardContent>
     ),
   })
+}

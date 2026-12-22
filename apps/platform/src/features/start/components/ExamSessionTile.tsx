@@ -1,3 +1,4 @@
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { CardContent, CardDescription } from '@inzpro/ui/components/card'
 import { formatDate, formatRelativeDate } from '@inzpro/utils/date'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
@@ -8,7 +9,8 @@ import { StartLinkTile } from './StartLinkTile'
 
 export const ExamSessionTile = () => {
   const { selectedPath } = onboardedRouteApi.useRouteContext()
-  const [nextExam, ...otherExams] = upcomingExamDatesOf(selectedPath)
+  const now = useCurrentTime()
+  const [nextExam, ...otherExams] = upcomingExamDatesOf(selectedPath, now)
 
   return (
     <StartLinkTile
@@ -25,7 +27,7 @@ export const ExamSessionTile = () => {
           <>
             <p className="text-lg font-semibold">
               {!nextExam.confirmed && '~'}
-              {formatRelativeDate(nextExam.date)}
+              {formatRelativeDate(nextExam.date, now)}
             </p>
             {[nextExam, ...otherExams].map(exam => (
               <CardDescription
@@ -37,7 +39,7 @@ export const ExamSessionTile = () => {
             ))}
           </>
         )}
-        {hasPassedExam(selectedPath) && <ExamFeedbackHint />}
+        {hasPassedExam(selectedPath, now) && <ExamFeedbackHint />}
       </CardContent>
     </StartLinkTile>
   )

@@ -34,6 +34,10 @@ A sub-page links back with the application's `components/BackLink.tsx` and a typ
 
 Only routes with `staticData.backLabel` are back targets, and the label names the link. A translated application passes the message function, so the label follows the locale. When the origin is a back target, the link steps back through history, which keeps filters and scroll; otherwise (direct entry, new tab, sign-in) it follows the fallback or renders nothing.
 
+## Current time
+
+A component that renders text or a branch depending on the current time takes it from `useCurrentTime` in `@inzpro/react-utils/current-time` and passes it to the date helpers. The server render and hydration share the time that the root route's loader recorded, then the component follows the browser clock. Reading the clock while rendering breaks hydration whenever the server and the browser are on two sides of a minute, hour or midnight. Event handlers read `getCurrentDate` directly.
+
 ## Loading data
 
 - `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features may replace any state.

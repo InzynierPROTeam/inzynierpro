@@ -1,6 +1,6 @@
 import { appName } from '@inzpro/config/app'
 import { SocialsLinks } from '@inzpro/config/social'
-import { getCurrentFullYear } from '@inzpro/utils/date'
+import { getCurrentDate, getCurrentFullYear } from '@inzpro/utils/date'
 import { Img, Link, Section, Text } from 'react-email'
 import { links } from '~email/lib/links.js'
 
@@ -40,7 +40,7 @@ export const Footer = () => (
     </Section>
 
     <Text className="text-muted-foreground m-0 text-center text-xs">
-      © {getCurrentFullYear()} {appName}. Wszystkie prawa zastrzeżone.
+      © {getCurrentFullYear(getCurrentDate())} {appName}. Wszystkie prawa zastrzeżone.
     </Text>
   </Section>
 )
