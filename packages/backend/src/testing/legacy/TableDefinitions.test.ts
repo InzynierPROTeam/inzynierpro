@@ -2,42 +2,42 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Match, Predicate, SchemaAST, String } from 'effect'
 import { expect, test } from 'vitest'
 import * as Table from '~backend/database/Table.js'
-import * as examCalendar from '~backend/database/tables/exam-calendar.js'
+import * as editorialWork from '~backend/database/tables/editorial-work.js'
+import * as gamification from '~backend/database/tables/gamification.js'
 import * as identity from '~backend/database/tables/identity.js'
 import * as learningContent from '~backend/database/tables/learning-content.js'
-import * as learningXp from '~backend/database/tables/learning-xp.js'
+import * as learning from '~backend/database/tables/learning.js'
 import * as materialUpdates from '~backend/database/tables/material-updates.js'
 import * as mockExams from '~backend/database/tables/mock-exams.js'
 import * as notifications from '~backend/database/tables/notifications.js'
 import * as oralStudy from '~backend/database/tables/oral-study.js'
 import * as preparation from '~backend/database/tables/preparation.js'
-import * as qualificationPaths from '~backend/database/tables/qualification-paths.js'
-import * as qualificationProcess from '~backend/database/tables/qualification-process.js'
+import * as qualifications from '~backend/database/tables/qualifications.js'
+import * as sources from '~backend/database/tables/sources.js'
 import * as staff from '~backend/database/tables/staff.js'
-import * as streak from '~backend/database/tables/streak.js'
+import * as storage from '~backend/database/tables/storage.js'
 import * as submissions from '~backend/database/tables/submissions.js'
-import * as workItems from '~backend/database/tables/work-items.js'
 import * as writtenStudy from '~backend/database/tables/written-study.js'
 import { jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
 import { columnDefinitions, tableNames } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const definitions = [
-  ...Object.values(examCalendar),
-  ...Object.values(workItems),
-  ...Object.values(staff),
-  ...Object.values(materialUpdates),
-  ...Object.values(notifications),
-  ...Object.values(mockExams),
-  ...Object.values(oralStudy),
-  ...Object.values(writtenStudy),
-  ...Object.values(learningContent),
-  ...Object.values(preparation),
-  ...Object.values(qualificationPaths),
+  ...Object.values(editorialWork),
+  ...Object.values(gamification),
   ...Object.values(identity),
-  ...Object.values(learningXp),
-  ...Object.values(qualificationProcess),
-  ...Object.values(streak),
+  ...Object.values(learning),
+  ...Object.values(learningContent),
+  ...Object.values(materialUpdates),
+  ...Object.values(mockExams),
+  ...Object.values(notifications),
+  ...Object.values(oralStudy),
+  ...Object.values(preparation),
+  ...Object.values(qualifications),
+  ...Object.values(sources),
+  ...Object.values(staff),
+  ...Object.values(storage),
   ...Object.values(submissions),
+  ...Object.values(writtenStudy),
 ].map(Table.definitionOf)
 
 const libraryTables = new Set([

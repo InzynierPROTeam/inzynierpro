@@ -3,8 +3,8 @@ import { rankingSize, RankingPosition } from '@inzpro/domain/modules/rankings/ra
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
+import { userPeriodXp } from '~backend/database/tables/gamification.js'
 import { users } from '~backend/database/tables/identity.js'
-import { userPeriodXp } from '~backend/database/tables/learning-xp.js'
 import { xpPeriodKinds } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 
 const totals = userPeriodXp.as('x')

@@ -3,7 +3,7 @@ import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { contentAssets, contentUploads } from '~backend/database/tables/learning-content.js'
+import { contentAssets, contentUploads } from '~backend/database/tables/storage.js'
 
 const uploads = contentUploads.as('u')
 

@@ -27,14 +27,15 @@ import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
-import { districtChambers, examSessions } from '~backend/database/tables/exam-calendar.js'
 import { userExamGoals, userQualificationPaths } from '~backend/database/tables/preparation.js'
 import {
+  districtChambers,
+  examSessions,
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
   specializations,
-} from '~backend/database/tables/qualification-paths.js'
+} from '~backend/database/tables/qualifications.js'
 
 export const GoalRow = Schema.Struct({
   version: UserExamGoalVersion,

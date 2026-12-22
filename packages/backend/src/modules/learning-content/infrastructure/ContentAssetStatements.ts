@@ -7,7 +7,7 @@ import {
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, SqlResolver } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { contentAssets } from '~backend/database/tables/learning-content.js'
+import { contentAssets } from '~backend/database/tables/storage.js'
 
 const assetLocation = Table.select(contentAssets.pick('id', 'storageKey'))
 

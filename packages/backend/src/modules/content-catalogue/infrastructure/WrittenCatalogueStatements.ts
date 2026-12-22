@@ -16,17 +16,16 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import { offsetQuery } from '~backend/database/OffsetPagination.js'
+import { workItems } from '~backend/database/tables/editorial-work.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
-  pathDocuments,
   pathQuestions,
   questionAnswers,
   questionRevisions,
-  referenceDocuments,
   writtenQuestionPathChanges,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
-import { workItems } from '~backend/database/tables/work-items.js'
+import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
 import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,

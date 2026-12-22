@@ -9,7 +9,6 @@ import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
-  documentSectionContents,
   oralQuestions,
   oralRevisions,
   pathOralQuestions,
@@ -18,6 +17,7 @@ import {
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import { documentSectionContents } from '~backend/database/tables/sources.js'
 import { UnitQuestionCount } from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
 
 const writtenAssignments = pathQuestions.as('pq')

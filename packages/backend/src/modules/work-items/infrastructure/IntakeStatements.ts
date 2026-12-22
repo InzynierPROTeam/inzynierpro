@@ -3,8 +3,8 @@ import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-con
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
+import { workItems, workSources, workTargets } from '~backend/database/tables/editorial-work.js'
 import { editorialRevisions } from '~backend/database/tables/learning-content.js'
-import { workItems, workSources, workTargets } from '~backend/database/tables/work-items.js'
 
 const items = workItems.as('w')
 

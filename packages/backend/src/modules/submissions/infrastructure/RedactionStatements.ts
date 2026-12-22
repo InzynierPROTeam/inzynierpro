@@ -15,11 +15,11 @@ import {
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
+import { workRedactions } from '~backend/database/tables/editorial-work.js'
 import {
   appReports,
   questionReports,
   recalledQuestions,
-  workRedactions,
 } from '~backend/database/tables/submissions.js'
 import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
 

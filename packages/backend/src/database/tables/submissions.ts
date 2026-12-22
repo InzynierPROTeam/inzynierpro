@@ -40,7 +40,6 @@ import {
   EditorReply,
   SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
-import { RedactionField, WorkItemId, WorkSource } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
@@ -124,18 +123,6 @@ class ExamFeedbackRow extends Model.Class<ExamFeedbackRow>('api/database/ExamFee
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class WorkRedactionRow extends Model.Class<WorkRedactionRow>('api/database/WorkRedactionRow')({
-  id: Model.GeneratedByDb(Uuid),
-  itemId: WorkItemId,
-  type: WorkSource,
-  sourceId: Uuid,
-  field: RedactionField,
-  position: Schema.Int,
-  original: Schema.String,
-  actorId: Model.FieldOption(UserId),
-  expiresAt: DateTimeUtc,
-}) {}
-
 export const questionReports = Table.make('question_reports', QuestionReportRow)
 
 export const recalledQuestionSets = Table.make('recalled_question_sets', RecalledQuestionSetRow)
@@ -145,5 +132,3 @@ export const recalledQuestions = Table.make('recalled_questions', RecalledQuesti
 export const appReports = Table.make('app_reports', AppReportRow)
 
 export const examFeedback = Table.make('exam_feedback', ExamFeedbackRow)
-
-export const workRedactions = Table.make('work_redactions', WorkRedactionRow)

@@ -13,19 +13,34 @@ import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-re
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   Assessment,
+  RedactionField,
   WorkEvent,
   WorkItemId,
   WorkKind,
   WorkPriority,
   WorkSource,
   WorkSourceType,
-  WorkTargetType,
   WorkStatus,
+  WorkTargetType,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
+
+class WorkRedactionRow extends Model.Class<WorkRedactionRow>('api/database/WorkRedactionRow')({
+  id: Model.GeneratedByDb(Uuid),
+  itemId: WorkItemId,
+  type: WorkSource,
+  sourceId: Uuid,
+  field: RedactionField,
+  position: Schema.Int,
+  original: Schema.String,
+  actorId: Model.FieldOption(UserId),
+  expiresAt: DateTimeUtc,
+}) {}
+
+export const workRedactions = Table.make('work_redactions', WorkRedactionRow)
 
 class WorkItemsRow extends Model.Class<WorkItemsRow>('api/database/WorkItemsRow')({
   id: Model.GeneratedByDb(WorkItemId),
@@ -90,6 +105,7 @@ const submissionReference = Schema.Union([
 const questionTarget = Schema.Struct({ type: QuestionContentRevisionKind, targetId: Uuid })
 
 const workSourcesTable = Table.make('work_sources', WorkSourcesRow)
+
 const workTargetsTable = Table.make('work_targets', WorkTargetsRow)
 
 export const workSources: typeof workSourcesTable & {

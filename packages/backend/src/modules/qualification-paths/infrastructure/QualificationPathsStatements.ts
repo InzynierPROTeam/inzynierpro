@@ -15,7 +15,7 @@ import {
   qualificationPaths,
   qualificationScopes,
   specializations,
-} from '~backend/database/tables/qualification-paths.js'
+} from '~backend/database/tables/qualifications.js'
 import {
   QualificationKind,
   QualificationScope,
