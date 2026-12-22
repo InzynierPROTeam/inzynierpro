@@ -14,14 +14,9 @@ import {
 } from '~api-contracts/modules/content-catalogue/responses.js'
 import { DocumentPdfResponse } from '~api-contracts/modules/learning-content/responses.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 
 export const catalogueReadErrors = [
-  InternalServerError,
   RateLimitExceeded,
   InvalidRequest,
   StaffPermissionRequired,

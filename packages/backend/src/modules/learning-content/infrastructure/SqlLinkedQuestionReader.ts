@@ -5,8 +5,8 @@ import {
 } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 import { LinkedQuestionReader } from '~backend/modules/learning-content/application/LinkedQuestionReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeLinkedQuestionStatements } from './LinkedQuestionStatements.js'
 
@@ -31,21 +31,21 @@ export const layer = Layer.effect(
           includesWritten,
           includesOral,
         })
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('LinkedQuestionReader')),
       linkedWrittenQuestions: Effect.fn('LinkedQuestionReader.linkedWrittenQuestions')(function* (
         document,
         address,
         req,
       ) {
         return yield* statements.paginateWritten({ ...document, address }, req)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('LinkedQuestionReader')),
       linkedOralQuestions: Effect.fn('LinkedQuestionReader.linkedOralQuestions')(function* (
         document,
         address,
         req,
       ) {
         return yield* statements.paginateOral({ ...document, address }, req)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('LinkedQuestionReader')),
     })
   }),
 )

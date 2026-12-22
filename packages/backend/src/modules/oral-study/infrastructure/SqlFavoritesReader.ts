@@ -1,8 +1,8 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeFavoriteStatements } from './FavoritesStatements.js'
 
@@ -30,7 +30,7 @@ export const oralFavoritesReader = Effect.gen(function* () {
         category: { id: row.categoryId, name: row.categoryName },
         hasNote: row.hasNote,
       }))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     favoriteQuestionCount: Effect.fn('OralStudyReader.favoriteQuestionCount')(function* (
       userId,
       pathId,
@@ -39,11 +39,11 @@ export const oralFavoritesReader = Effect.gen(function* () {
       const { count } = yield* statements.countFavorites({ userId, pathId, categoryId })
 
       return count
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     favoriteCandidates: Effect.fn('OralStudyReader.favoriteCandidates')(
       (userId, pathId, categoryId, limit) =>
         statements.findCandidates({ userId, pathId, categoryId, limit }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
   } satisfies FavoritesReader
 })

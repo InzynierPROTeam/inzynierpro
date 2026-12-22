@@ -3,9 +3,9 @@ import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 import { QuestionReferenceReader } from '~backend/modules/learning-content/application/QuestionReferenceReader.js'
 import type { CitedQuestionReference } from '~backend/modules/learning-content/domain/QuestionReferenceModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeQuestionReferenceStatements } from './QuestionReferenceStatements.js'
 
@@ -45,7 +45,7 @@ export const layer = Layer.effect(
       const excerptSections = yield* statements.findExcerptSections({ pathId, revisionId })
 
       return references.map(reference => toCitedReference(reference, excerptSections))
-    }, toLearningContentReadError)
+    }, InfrastructureError.wrap('QuestionReferenceReader'))
 
     return QuestionReferenceReader.of({
       writtenRevisionReferences: Effect.fn('QuestionReferenceReader.writtenRevisionReferences')(

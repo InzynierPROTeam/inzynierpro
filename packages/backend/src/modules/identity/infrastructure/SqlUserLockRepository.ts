@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toUserLockError } from '../application/Errors.js'
 import { UserLockRepository } from '../application/UserLockRepository.js'
 import { makeUserLockStatements } from './UserLockStatements.js'
 
@@ -14,7 +14,7 @@ export const layer = Layer.effect(
     return UserLockRepository.of({
       lockUser: Effect.fn('UserLockRepository.lockUser')(
         userId => statements.lockUser(userId),
-        toUserLockError,
+        InfrastructureError.wrap('UserLockRepository'),
       ),
     })
   }),

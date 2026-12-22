@@ -1,7 +1,11 @@
 import { Schema } from 'effect'
-import { errorFields, ConflictAnnotations } from '~api-contracts/utils/api-error.js'
+import { contractError, ConflictAnnotations } from '~api-contracts/utils/api-error.js'
 
 export class PathResetConflict extends Schema.TaggedError<
   PathResetConflict,
   { readonly brand: unique symbol }
->()('PathResetConflict', errorFields('path_reset_conflict'), ConflictAnnotations()) {}
+>()(
+  'PathResetConflict',
+  contractError('path_reset_conflict', 'Your path changed elsewhere. Reload before resetting it.'),
+  ConflictAnnotations(),
+) {}

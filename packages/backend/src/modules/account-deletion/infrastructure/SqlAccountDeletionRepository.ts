@@ -1,8 +1,8 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { AccountDeletionRepository } from '../application/AccountDeletionRepository.js'
-import { toAccountDeletionWriteError } from '../application/Errors.js'
 import { makeAccountDeletionStatements } from './AccountDeletionStatements.js'
 
 export const layer = Layer.effect(
@@ -17,20 +17,20 @@ export const layer = Layer.effect(
         requestedAt,
       ) {
         yield* statements.requestDeletion({ userId, requestedAt })
-      }, toAccountDeletionWriteError),
+      }, InfrastructureError.wrap('AccountDeletionRepository')),
       lockAccountPendingDeletion: Effect.fn('AccountDeletionRepository.lockAccountPendingDeletion')(
         function* (userId) {
           const account = yield* statements.lockAccountPendingDeletion(userId)
 
           return Option.isSome(account)
         },
-        toAccountDeletionWriteError,
+        InfrastructureError.wrap('AccountDeletionRepository'),
       ),
       deleteUser: Effect.fn('AccountDeletionRepository.deleteUser')(function* (userId) {
         yield* statements.deleteSessions(userId)
         yield* statements.deleteAccounts(userId)
         yield* statements.deleteUser(userId)
-      }, toAccountDeletionWriteError),
+      }, InfrastructureError.wrap('AccountDeletionRepository')),
     })
   }),
 )

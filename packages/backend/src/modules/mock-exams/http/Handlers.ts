@@ -1,20 +1,14 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
-import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
-import { failStudyRead, failStudyWrite } from '~backend/modules/learning/http/Errors.js'
 import { abandonAttempt } from '~backend/modules/mock-exams/application/AbandonAttemptCommand.js'
 import { getAttemptQuestion } from '~backend/modules/mock-exams/application/AttemptQuestionQuery.js'
 import {
@@ -39,9 +33,6 @@ import {
   attemptQuestionConflict,
   attemptQuestionNotFound,
   attemptQuestionWithdrawn,
-  failMissingMockExamAttempt,
-  failMockExamRead,
-  failMockExamWrite,
   invalidAttemptAnswer,
   mockExamAttemptNotInProgress,
   mockExamAttemptPaused,
@@ -60,19 +51,14 @@ import {
   toNullableMockExamAttemptResponse,
   toMockExamPreviewDto,
 } from '~backend/modules/mock-exams/http/Mappers.js'
-import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
-import {
-  failPreparationRead,
-  failPreparationWrite,
-  pathAccessDenied,
-} from '~backend/modules/preparation/http/Errors.js'
-import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 const signedAttemptReviewPage = withContentAssetAddresses(
   (page: CursorPage<WithQuestionReferences<AttemptReviewQuestion>>) =>
@@ -90,7 +76,7 @@ const attemptReviewPageDto =
       Effect.flatMap(data => signedAttemptReviewPage({ ...page, data })),
     )
 
-export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
   handlers
     .handle('FinishMockExamAttempt', ({ params }) =>
       limitByUser(accountWriteLimit).pipe(
@@ -101,20 +87,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toFinishMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -127,20 +101,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -153,21 +115,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
-          TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -180,21 +129,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
-          TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -213,20 +149,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           }),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
-          TransactionError: failTransaction,
           InvalidCursor: () => invalidCursor,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -249,21 +173,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           }),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          LearningContentReadError: failLearningContentRead,
-          MockExamWriteError: failMockExamWrite,
-          TransactionError: failTransaction,
           InvalidCursor: () => invalidCursor,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -277,21 +188,7 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           ),
         ),
         Effect.map(toMockExamPreviewDto),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('StartMockExamAttempt', ({ params }) =>
@@ -301,21 +198,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamUnavailable: mockExamUnavailable,
-          MockExamAttemptNotFound: failMissingMockExamAttempt,
-          TransactionError: failTransaction,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -328,21 +212,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          UserLockError: failUserLock,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamRetryUnavailable: mockExamRetryUnavailable,
-          MockExamAttemptNotFound: failMissingMockExamAttempt,
-          TransactionError: failTransaction,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -358,21 +229,7 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           ),
         ),
         Effect.flatMap(toNullableMockExamAttemptResponse),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetLatestMockExamAttempt', ({ params }) =>
@@ -385,21 +242,7 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
           ),
         ),
         Effect.flatMap(toNullableMockExamAttemptResponse),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetAttemptQuestion', ({ params }) =>
@@ -421,20 +264,8 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         Effect.map(Option.map(toAttemptQuestionDto)),
         Effect.map(Option.getOrNull),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           MockExamAttemptPaused: () => mockExamAttemptPaused,
-          TransactionError: failTransaction,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -453,26 +284,13 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.map(toAttemptQuestionDto),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           AttemptQuestionNotFound: () => attemptQuestionNotFound,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           MockExamAttemptPaused: () => mockExamAttemptPaused,
           AttemptQuestionWithdrawn: () => attemptQuestionWithdrawn,
           InvalidAttemptAnswer: () => invalidAttemptAnswer,
           AttemptQuestionConflict: attemptQuestionConflict,
-          TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     )
@@ -491,24 +309,11 @@ export const layer = HttpApiBuilder.group(Api, 'MockExams', handlers =>
         ),
         Effect.map(toAttemptQuestionDto),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          MockExamReadError: failMockExamRead,
-          MockExamWriteError: failMockExamWrite,
           AttemptQuestionNotFound: () => attemptQuestionNotFound,
           MockExamAttemptNotInProgress: () => mockExamAttemptNotInProgress,
           MockExamAttemptPaused: () => mockExamAttemptPaused,
           AttemptQuestionConflict: attemptQuestionConflict,
-          TransactionError: failTransaction,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          StudyReadError: failStudyRead,
-          StudyWriteError: failStudyWrite,
-          StreakReadError: failStreakRead,
-          StreakWriteError: failStreakWrite,
-          XpReadError: failXpRead,
-          XpWriteError: failXpWrite,
-          NotificationsWriteError: failNotificationsWrite,
         }),
       ),
     ),

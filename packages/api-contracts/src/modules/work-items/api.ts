@@ -1,10 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -57,7 +53,7 @@ import {
 export const ListWorkItemsEndpoint = HttpApiEndpoint.get('ListWorkItems', '/admin/work-items', {
   query: WorkQuery,
   success: WorkPage,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
 })
 
 export const AssignWorkEndpoint = HttpApiEndpoint.post(
@@ -67,13 +63,7 @@ export const AssignWorkEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: AssignWorkPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -84,13 +74,7 @@ export const PrioritizeWorkEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: PrioritizeWorkPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -98,13 +82,7 @@ export const NoteWorkEndpoint = HttpApiEndpoint.post('NoteWork', '/admin/work-it
   params: WorkParams,
   payload: NoteWorkPayload,
   success: WorkParams,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    WorkConflict,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
 })
 
 export const ChangeWorkStatusEndpoint = HttpApiEndpoint.post(
@@ -114,13 +92,7 @@ export const ChangeWorkStatusEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: ChangeWorkStatusPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -131,7 +103,6 @@ export const GetEditionReviewEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     success: EditionReview,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -150,7 +121,6 @@ export const ListEditionReviewChangesEndpoint = HttpApiEndpoint.get(
     query: OffsetPagination,
     success: EditionReviewChanges,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -167,7 +137,6 @@ export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     success: SavedEdition,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -181,18 +150,12 @@ export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
 export const GetWorkItemEndpoint = HttpApiEndpoint.get('GetWorkItem', '/admin/work-items/:id', {
   params: WorkParams,
   success: WorkItem,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    WorkConflict,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
 })
 
 export const GetWorkCountsEndpoint = HttpApiEndpoint.get('GetWorkCounts', '/admin/work-counts', {
   success: WorkCounts,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
 })
 
 export const ListWorkAssigneesEndpoint = HttpApiEndpoint.get(
@@ -201,14 +164,14 @@ export const ListWorkAssigneesEndpoint = HttpApiEndpoint.get(
   {
     query: WorkAssigneesQuery,
     success: WorkAssigneesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
 export const ListWorkPathsEndpoint = HttpApiEndpoint.get('ListWorkPaths', '/admin/work-paths', {
   query: WorkPathsQuery,
   success: WorkPathsResponse,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
 })
 
 export const ListWorkSourcesEndpoint = HttpApiEndpoint.get(
@@ -218,7 +181,7 @@ export const ListWorkSourcesEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkSourcesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
@@ -229,7 +192,7 @@ export const ListWorkTargetsEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: WorkTargetsQuery,
     success: WorkTargetsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
@@ -240,7 +203,7 @@ export const ListWorkRedactionsEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkRedactionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
@@ -251,7 +214,7 @@ export const ListWorkHistoryEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkHistoryResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
@@ -261,46 +224,28 @@ export const SearchCatalogueEndpoint = HttpApiEndpoint.get(
   {
     query: CatalogueQuery,
     success: Catalogue,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
 export const CreateTaskEndpoint = HttpApiEndpoint.post('CreateTask', '/admin/work-items', {
   payload: CreateTaskPayload,
   success: WorkParams,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    WorkConflict,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
 })
 
 export const MoveSourceEndpoint = HttpApiEndpoint.post('MoveSource', '/admin/work-items/:id/move', {
   params: WorkParams,
   payload: MoveSourcePayload,
   success: WorkParams,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    WorkConflict,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
 })
 
 export const MergeWorkEndpoint = HttpApiEndpoint.post('MergeWork', '/admin/work-items/:id/merge', {
   params: WorkParams,
   payload: MergeWorkPayload,
   success: WorkParams,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    WorkConflict,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
 })
 
 export const DetachSourceEndpoint = HttpApiEndpoint.post(
@@ -310,13 +255,7 @@ export const DetachSourceEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: DetachSourcePayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -327,13 +266,7 @@ export const AssessRecallEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: AssessRecallPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -344,13 +277,7 @@ export const RedactFieldEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: RedactFieldPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -361,13 +288,7 @@ export const RestoreFieldEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: RestoreFieldPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -377,13 +298,7 @@ export const GetOriginalEndpoint = HttpApiEndpoint.get(
   {
     params: OriginalParams,
     success: Original,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -394,7 +309,6 @@ export const GetReferenceCheckEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     success: ReferenceCheckDetails,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -411,13 +325,7 @@ export const DecideNoReferenceImpactEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: NoReferenceImpactPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 
@@ -428,13 +336,7 @@ export const ConfirmReferenceCheckEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: ConfirmReferenceCheckPayload,
     success: WorkParams,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
 )
 

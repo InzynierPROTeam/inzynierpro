@@ -14,8 +14,8 @@ import {
 } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
 import type { LearningRoundProgress } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { StudyWriteError, StudyReadError } from './Errors.js'
 import { StudyReader } from './StudyReader.js'
 import { StudyRepository } from './StudyRepository.js'
 
@@ -28,19 +28,19 @@ export class WrittenDailyPlanService extends Context.Service<
       examAt: DateTime.Utc,
       progress: LearningRoundProgress,
       now: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, StudyWriteError | StudyReadError>
+    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
     readonly recordDailyPlanAnswer: (
       userId: UserId,
       pathId: QualificationPathId,
       now: DateTime.Utc,
       coverage: RoundCoverage,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly currentDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       examAt: DateTime.Utc,
       now: DateTime.Utc,
-    ) => Effect.Effect<DailyPlan, StudyWriteError | StudyReadError>
+    ) => Effect.Effect<DailyPlan, InfrastructureError>
   }
 >()('api/modules/written-study/WrittenDailyPlanService') {
   static readonly layer = Layer.effect(

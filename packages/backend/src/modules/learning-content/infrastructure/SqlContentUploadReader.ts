@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { ContentUploadReader } from '~backend/modules/learning-content/application/ContentUploadReader.js'
-import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeContentUploadStatements } from './ContentUploadStatements.js'
 
@@ -14,13 +14,13 @@ export const layer = Layer.effect(
     return ContentUploadReader.of({
       find: Effect.fn('ContentUploadReader.find')(function* (assetId) {
         return yield* statements.find(assetId)
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ContentUploadReader')),
       findStale: Effect.fn('ContentUploadReader.findStale')(function* (id, cutoff) {
         return yield* statements.findStale({ id, cutoff })
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ContentUploadReader')),
       createdBefore: Effect.fn('ContentUploadReader.createdBefore')(function* (cutoff, limit) {
         return yield* statements.findCreatedBefore({ until: cutoff, limit })
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('ContentUploadReader')),
     })
   }),
 )

@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeStatisticsStatements } from './StatisticsStatements.js'
 
@@ -14,7 +14,7 @@ export const oralStatisticsReader = Effect.gen(function* () {
   return {
     selfAssessmentStatistics: Effect.fn('OralStudyReader.selfAssessmentStatistics')(
       oralRevisionId => statements.findSelfAssessmentStatistics(oralRevisionId),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
   } satisfies StatisticsReader
 })

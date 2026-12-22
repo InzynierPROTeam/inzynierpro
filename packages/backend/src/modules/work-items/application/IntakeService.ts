@@ -11,11 +11,11 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import { SubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
 import type {
   Submission,
   SubmissionReference,
 } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { workKinds } from '../domain/WorkItemRules.js'
 import { IntakeRepository } from './IntakeRepository.js'
@@ -27,7 +27,7 @@ export class WorkItemIntakeService extends Context.Service<
     readonly attach: (
       author: UserId,
       submission: Submission,
-    ) => Effect.Effect<boolean, SubmissionsWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
   }
 >()('api/modules/work-items/WorkItemIntakeService') {
   static readonly layer = Layer.effect(
@@ -49,7 +49,11 @@ export class WorkItemIntakeService extends Context.Service<
             sourceId: source.id,
             value: source.type,
           })
-          .pipe(Effect.mapError(({ cause }) => new SubmissionsWriteError({ cause })))
+          .pipe(
+            Effect.mapError(
+              ({ cause }) => new InfrastructureError({ service: 'WorkItemIntakeService', cause }),
+            ),
+          )
       })
 
       return WorkItemIntakeService.of({

@@ -12,8 +12,8 @@ import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staf
 import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffWriteError } from '~backend/modules/staff/application/Errors.js'
 import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   MismatchedChangeKind,
@@ -30,7 +30,6 @@ import {
 } from '../domain/OralDraftErrors.js'
 import type { NewOralQuestionDraft, OralDraftRef } from '../domain/OralDraftModel.js'
 import { ContentEditingService } from './ContentEditingService.js'
-import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
 import { OralDraftRepository } from './OralDraftRepository.js'
 import { OralEditingService } from './OralEditingService.js'
 
@@ -43,24 +42,22 @@ export class OralDraftService extends Context.Service<
       origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin,
     ) => Effect.Effect<
       OralDraftRef,
-      | LearningContentReadError
-      | LearningContentWriteError
+      | InfrastructureError
       | UnknownContentAsset
       | UnknownReferenceDocument
       | UnavailableQuestionPath
       | UnknownOralCategory
-      | StaffWriteError
     >
     readonly open: (
       userId: UserId,
       questionId: OralQuestionId,
-    ) => Effect.Effect<OralDraftRef, LearningContentWriteError | UnknownOralQuestion>
+    ) => Effect.Effect<OralDraftRef, InfrastructureError | UnknownOralQuestion>
     readonly publish: (
       target: OralDraftRef,
       changeKind: Option.Option<RevisionChangeKind>,
     ) => Effect.Effect<
       void,
-      | LearningContentWriteError
+      | InfrastructureError
       | UnknownOralQuestion
       | StaleOralDraft
       | UnverifiedOralDraft

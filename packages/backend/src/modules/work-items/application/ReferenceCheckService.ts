@@ -13,10 +13,10 @@ import type {
   EditionPair,
   FragmentVersionPair,
 } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { allFragmentsDecided } from '../domain/ReferenceCheckModel.js'
 import { workKinds } from '../domain/WorkItemRules.js'
-import type { WorkError } from './Errors.js'
 import { ReferenceCheckReader } from './ReferenceCheckReader.js'
 import { ReferenceCheckRepository } from './ReferenceCheckRepository.js'
 import { WorkRepository } from './WorkRepository.js'
@@ -30,7 +30,7 @@ export class ReferenceCheckService extends Context.Service<
       pair: EditionPair,
       fragments: ReadonlyArray<FragmentVersionPair>,
       published: boolean,
-    ) => Effect.Effect<void, WorkError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/work-items/ReferenceCheckService') {
   static readonly layer = Layer.effect(

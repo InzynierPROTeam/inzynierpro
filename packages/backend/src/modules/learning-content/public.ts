@@ -30,8 +30,6 @@ export { EliBuildQueue } from './application/EliBuildQueue.js'
 
 export { EliBuildService } from './application/EliBuildService.js'
 
-export { LearningContentReadError } from './application/Errors.js'
-
 export { FileStorage, signedReadLifetime } from './application/FileStorageService.js'
 
 export { OralDraftService } from './application/OralDraftService.js'

@@ -3,8 +3,7 @@ import type {
   ContentAssetMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Context, Duration, type Effect, type Option } from 'effect'
-
-import type { FileStorageError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type StoredFile = {
   readonly key: string
@@ -21,23 +20,25 @@ export type UploadedFile = {
 export class FileStorage extends Context.Service<
   FileStorage,
   {
-    readonly put: (file: StoredFile) => Effect.Effect<void, FileStorageError>
-    readonly storedSize: (key: string) => Effect.Effect<Option.Option<ByteSize>, FileStorageError>
-    readonly read: (key: string) => Effect.Effect<Uint8Array, FileStorageError>
-    readonly remove: (key: string) => Effect.Effect<void, FileStorageError>
+    readonly put: (file: StoredFile) => Effect.Effect<void, InfrastructureError>
+    readonly storedSize: (
+      key: string,
+    ) => Effect.Effect<Option.Option<ByteSize>, InfrastructureError>
+    readonly read: (key: string) => Effect.Effect<Uint8Array, InfrastructureError>
+    readonly remove: (key: string) => Effect.Effect<void, InfrastructureError>
     readonly signedPutUrl: (
       file: UploadedFile,
       lifetime: Duration.Duration,
-    ) => Effect.Effect<string, FileStorageError>
+    ) => Effect.Effect<string, InfrastructureError>
     readonly signedGetUrl: (
       key: string,
       lifetime: Duration.Duration,
-    ) => Effect.Effect<string, FileStorageError>
+    ) => Effect.Effect<string, InfrastructureError>
     readonly signedDownloadUrl: (
       key: string,
       lifetime: Duration.Duration,
       fileName: string,
-    ) => Effect.Effect<string, FileStorageError>
+    ) => Effect.Effect<string, InfrastructureError>
   }
 >()('api/modules/learning-content/FileStorage') {}
 

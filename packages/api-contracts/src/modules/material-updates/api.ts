@@ -1,11 +1,7 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { MaterialUpdateNotFound } from './errors.js'
@@ -19,13 +15,7 @@ export const GetChangedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
     params: MaterialUpdateParams,
     query: CursorPagination,
     success: ChangedWrittenQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      MaterialUpdateNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
   },
 )
 
@@ -36,13 +26,7 @@ export const GetChangedOralQuestionsEndpoint = HttpApiEndpoint.get(
     params: MaterialUpdateParams,
     query: CursorPagination,
     success: ChangedOralQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      MaterialUpdateNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
   },
 )
 

@@ -8,10 +8,10 @@ import type {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
 import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
-import type { SubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
 import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-type Result<A> = Effect.Effect<A, SubmissionsWriteError>
+type Result<A> = Effect.Effect<A, InfrastructureError>
 
 type Target = { type: QuestionContentRevision['kind']; id: Uuid }
 

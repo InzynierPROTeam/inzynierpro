@@ -16,6 +16,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
 import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ImageAsset } from '../domain/ContentUploadModel.js'
 import {
@@ -32,7 +33,6 @@ import type { PdfAsset } from '../domain/LearningContentModel.js'
 import { ContentAssetReader } from './ContentAssetReader.js'
 import { ContentUploadReader } from './ContentUploadReader.js'
 import { ContentUploadRepository } from './ContentUploadRepository.js'
-import type { FileStorageError, LearningContentReadError } from './Errors.js'
 import { FileStorage, signedReadLifetime } from './FileStorageService.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 import { SourceReader } from './SourceReader.js'
@@ -106,10 +106,10 @@ const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <A exte
   userId: UserId,
   assetId: ContentAssetId,
   policy: ReturnType<typeof uploadPolicy>,
-  existingAsset: Effect.Effect<Option.Option<A>, LearningContentReadError>,
+  existingAsset: Effect.Effect<Option.Option<A>, InfrastructureError>,
   read: Effect.Effect<
     { body: Uint8Array; asset: A },
-    ContentUploadRejected | FileStorageError,
+    ContentUploadRejected | InfrastructureError,
     FileStorage
   >,
 ) {

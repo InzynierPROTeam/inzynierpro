@@ -4,9 +4,9 @@ import {
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type { OralSessionQuestion } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeSessionStatements, type SessionQuestionRow } from './SessionStatements.js'
 
@@ -59,23 +59,23 @@ export const oralSessionReader = Effect.gen(function* () {
     unfinishedFavoritesSession: Effect.fn('OralStudyReader.unfinishedFavoritesSession')(
       (userId, pathId, categoryId) =>
         statements.findUnfinishedFavorites({ userId, pathId, categoryId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     unfinishedSession: Effect.fn('OralStudyReader.unfinishedSession')(
       (userId, pathId, categoryId) => statements.findUnfinished({ userId, pathId, categoryId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     latestSession: Effect.fn('OralStudyReader.latestSession')(
       (userId, pathId, categoryId) => statements.findLatest({ userId, pathId, categoryId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     latestUnfinishedSession: Effect.fn('OralStudyReader.latestUnfinishedSession')(
       (userId, pathId) => statements.findLatestUnfinished({ userId, pathId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     session: Effect.fn('OralStudyReader.session')(
       (userId, pathId, sessionId) => statements.findSession({ userId, pathId, sessionId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     sessionQuestion: Effect.fn('OralStudyReader.sessionQuestion')(function* (
       userId,
@@ -93,7 +93,7 @@ export const oralSessionReader = Effect.gen(function* () {
       })
 
       return Option.map(found, toSessionQuestion)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     nextOpenPosition: Effect.fn('OralStudyReader.nextOpenPosition')(function* (
       sessionId,
       position,
@@ -101,10 +101,10 @@ export const oralSessionReader = Effect.gen(function* () {
       const found = yield* statements.findNextOpenPosition({ sessionId, position })
 
       return Option.map(found, ({ position: next }) => next)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     sessionResultCounts: Effect.fn('OralStudyReader.sessionResultCounts')(
       sessionId => statements.findResultCounts(sessionId),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     sessionResults: Effect.fn('OralStudyReader.sessionResults')(function* (
       userId,
@@ -113,6 +113,6 @@ export const oralSessionReader = Effect.gen(function* () {
       req,
     ) {
       return yield* statements.paginateResults({ userId, pathId, sessionId }, req)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
   } satisfies SessionReader
 })

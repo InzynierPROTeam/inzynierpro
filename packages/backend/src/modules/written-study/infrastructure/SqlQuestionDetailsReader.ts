@@ -4,8 +4,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import type { StudyDay } from '~backend/modules/learning/domain/ReviewStateModel.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type answerOption,
@@ -80,6 +80,6 @@ export const writtenQuestionDetailsReader = Effect.gen(function* () {
       const answers = yield* statements.findAnswers(found.value.questionRevisionId)
 
       return Option.some(toQuestionDetails(found.value, answers))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   }
 })

@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toProfileReadError } from '../application/Errors.js'
 import { ProfileReader } from '../application/ProfileReader.js'
 import { makeProfileStatements } from './ProfileStatements.js'
 
@@ -14,7 +14,7 @@ export const layer = Layer.effect(
     return ProfileReader.of({
       profile: Effect.fn('ProfileReader.profile')(function* (userId) {
         return yield* statements.findProfile(userId)
-      }, toProfileReadError),
+      }, InfrastructureError.wrap('ProfileReader')),
     })
   }),
 )

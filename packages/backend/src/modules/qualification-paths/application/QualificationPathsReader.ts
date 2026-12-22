@@ -14,30 +14,29 @@ import type {
   QualificationScope,
   Specialization,
 } from '~backend/modules/qualification-paths/domain/QualificationPathModel.js'
-
-import type { QualificationPathsReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class QualificationPathsReader extends Context.Service<
   QualificationPathsReader,
   {
     readonly specializations: (
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<Specialization>, QualificationPathsReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<Specialization>, InfrastructureError | InvalidCursor>
     readonly kinds: (
       specializationId: SpecializationId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<QualificationKind>, QualificationPathsReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<QualificationKind>, InfrastructureError | InvalidCursor>
     readonly scopes: (
       specializationId: SpecializationId,
       kindId: QualificationKindId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<QualificationScope>, QualificationPathsReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<QualificationScope>, InfrastructureError | InvalidCursor>
     readonly pathIds: (
       after: Option.Option<QualificationPathId>,
       limit: number,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, QualificationPathsReadError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
     readonly resolve: (
       selection: PathSelection,
-    ) => Effect.Effect<Option.Option<QualificationPath>, QualificationPathsReadError>
+    ) => Effect.Effect<Option.Option<QualificationPath>, InfrastructureError>
   }
 >()('api/modules/qualification-paths/QualificationPathsReader') {}

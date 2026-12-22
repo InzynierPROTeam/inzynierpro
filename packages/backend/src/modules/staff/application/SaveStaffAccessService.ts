@@ -2,10 +2,10 @@ import { type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { accessAdded } from '@inzpro/domain/modules/staff/staff-access-change'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { accessAuthor, accessChanges, isPermission } from '../domain/StaffAccessRules.js'
 import type { AccessActor } from '../domain/StaffModel.js'
-import type { StaffReadError, StaffWriteError } from './Errors.js'
 import { StaffReader } from './StaffReader.js'
 import { StaffRepository } from './StaffRepository.js'
 
@@ -16,7 +16,7 @@ export class StaffAccessService extends Context.Service<
       userId: UserId,
       access: UserAccess,
       actor: AccessActor,
-    ) => Effect.Effect<void, StaffReadError | StaffWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/staff/StaffAccessService') {
   static readonly layer = Layer.effect(

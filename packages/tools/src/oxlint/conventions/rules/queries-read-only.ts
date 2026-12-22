@@ -5,7 +5,7 @@ import { parseSync } from 'oxc-parser'
 import { backendUnitSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
-import { storageWrite, writeDependency, writes } from './write-dependencies.ts'
+import { importedNames, storageWrite, writeDependency, writes } from './write-dependencies.ts'
 
 export const queriesReadOnlyRule = defineRule({
   meta: {
@@ -32,7 +32,12 @@ export const queriesReadOnlyRule = defineRule({
       return {}
     }
 
-    const check = (node: ESTree.Node, source: string, typeOnly = false) => {
+    const check = (
+      node: ESTree.Node,
+      source: string,
+      typeOnly = false,
+      names?: ReadonlyArray<string>,
+    ) => {
       if (writes(source)) {
         context.report({ node, messageId: 'write' })
 
@@ -40,7 +45,7 @@ export const queriesReadOnlyRule = defineRule({
       }
 
       if (!typeOnly) {
-        const chain = writeDependency(file, source)
+        const chain = writeDependency(file, source, names)
 
         if (chain) {
           context.report({ node, messageId: 'indirect', data: { chain: chain.join(' -> ') } })
@@ -65,6 +70,7 @@ export const queriesReadOnlyRule = defineRule({
           node.importKind === 'type' ||
             (node.specifiers.length > 0 &&
               node.specifiers.every(s => s.type === 'ImportSpecifier' && s.importKind === 'type')),
+          importedNames(node.specifiers),
         )
       },
       ImportExpression(node) {

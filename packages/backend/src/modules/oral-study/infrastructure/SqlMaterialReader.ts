@@ -1,12 +1,12 @@
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type {
   OralCategoryQuestion,
   OralCategoryQuestionPool,
 } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type CategoryQuestionRow,
@@ -44,10 +44,10 @@ export const oralMaterialReader = Effect.gen(function* () {
       const { present } = yield* statements.findPathPresence({ pathId, questionId })
 
       return present
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     learningRound: Effect.fn('OralStudyReader.learningRound')(
       (userId, pathId) => statements.findLearningRound({ userId, pathId }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     categories: Effect.fn('OralStudyReader.categories')(function* (userId, pathId, round, req) {
       const page = yield* statements.paginateCategories(
@@ -56,7 +56,7 @@ export const oralMaterialReader = Effect.gen(function* () {
       )
 
       return mapCursorPage(page, toCategoryPool)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     categoryQuestions: Effect.fn('OralStudyReader.categoryQuestions')(function* (
       userId,
       pathId,
@@ -66,7 +66,7 @@ export const oralMaterialReader = Effect.gen(function* () {
       const page = yield* statements.paginateCategoryQuestions({ userId, pathId, categoryId }, req)
 
       return mapCursorPage(page, toCategoryQuestion)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     category: Effect.fn('OralStudyReader.category')(function* (
       userId,
       pathId,
@@ -83,7 +83,7 @@ export const oralMaterialReader = Effect.gen(function* () {
       })
 
       return Option.map(found, toCategoryPool)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     nextCategory: Effect.fn('OralStudyReader.nextCategory')(function* (
       userId,
       pathId,
@@ -98,7 +98,7 @@ export const oralMaterialReader = Effect.gen(function* () {
       })
 
       return Option.map(found, toCategoryPool)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
     sessionCandidates: Effect.fn('OralStudyReader.sessionCandidates')(
       (userId, pathId, round, categoryId, limit, reportedIn) =>
         statements.findSessionCandidates({
@@ -109,7 +109,7 @@ export const oralMaterialReader = Effect.gen(function* () {
           limit,
           reportedIn,
         }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
   } satisfies MaterialReader
 })

@@ -1,13 +1,11 @@
-import { defineRule } from '@oxlint/plugins'
+import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
 
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
+const coreLayers: ReadonlyArray<BackendLayer> = ['domain', 'application', 'ports', 'http']
 
-const moduleLayer =
-  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/(?:domain|application|http)\//
-
-export const noModuleDefectsRule = defineRule({
+export const noDefectsInCoreRule = defineRule({
   meta: {
     type: 'suggestion',
     docs: {
@@ -21,11 +19,17 @@ export const noModuleDefectsRule = defineRule({
     },
   },
   create(context) {
-    const filename = normalizedPath(context.filename)
+    const source = backendUnitSource(context.filename)
 
-    if (!moduleLayer.test(filename) || /\.test\.tsx?$/.test(filename)) {
+    if (source?.layer === undefined || source.test !== undefined) {
       return {}
     }
+
+    if (!coreLayers.includes(source.layer)) {
+      return {}
+    }
+
+    const report = (node: ESTree.Node) => context.report({ node, messageId: 'defect' })
 
     return {
       MemberExpression(node) {
@@ -35,7 +39,12 @@ export const noModuleDefectsRule = defineRule({
           node.property.type === 'Identifier' &&
           defectFunctions.has(node.property.name)
         ) {
-          context.report({ node, messageId: 'defect' })
+          report(node)
+        }
+      },
+      ThrowStatement(node) {
+        if (!source.legacy) {
+          report(node)
         }
       },
     }

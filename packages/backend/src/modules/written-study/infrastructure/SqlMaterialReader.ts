@@ -2,10 +2,10 @@ import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/q
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { type DocumentQuestionPool } from '~backend/modules/written-study/domain/StudyDocumentModel.js'
 import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type CandidateRow,
@@ -56,13 +56,13 @@ export const writtenMaterialReader = Effect.gen(function* () {
   return {
     learningRound: Effect.fn('StudyReader.learningRound')(
       (userId, pathId) => statements.findLearningRound({ userId, pathId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     documents: Effect.fn('StudyReader.documents')(function* (userId, pathId, round, req) {
       const page = yield* statements.paginateDocuments({ userId, pathId, round }, req)
 
       return mapCursorPage(page, toDocumentPool)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     documentQuestions: Effect.fn('StudyReader.documentQuestions')(function* (
       userId,
       pathId,
@@ -70,7 +70,7 @@ export const writtenMaterialReader = Effect.gen(function* () {
       req,
     ) {
       return yield* statements.paginateDocumentQuestions({ userId, pathId, documentId }, req)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     nextDocument: Effect.fn('StudyReader.nextDocument')(
       (userId, pathId, { round, fromDocumentId, skipsStartDocument }) =>
         statements.findNextDocument({
@@ -80,22 +80,22 @@ export const writtenMaterialReader = Effect.gen(function* () {
           fromDocumentId,
           skipsStartDocument,
         }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     document: Effect.fn('StudyReader.document')(
       (userId, pathId, round, documentId) =>
         statements.findDocument({ userId, pathId, round, documentId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     pathDocument: Effect.fn('StudyReader.pathDocument')(
       (pathId, documentId) => statements.findPathDocument({ pathId, documentId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     isPathQuestion: Effect.fn('StudyReader.isPathQuestion')(function* (pathId, questionId) {
       const { isOnPath } = yield* statements.findPathPresence({ pathId, questionId })
 
       return isOnPath
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     sessionCandidates: Effect.fn('StudyReader.sessionCandidates')(function* (
       userId,
       pathId,
@@ -114,6 +114,6 @@ export const writtenMaterialReader = Effect.gen(function* () {
           limit,
         }),
       )
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   } satisfies MaterialReader
 })

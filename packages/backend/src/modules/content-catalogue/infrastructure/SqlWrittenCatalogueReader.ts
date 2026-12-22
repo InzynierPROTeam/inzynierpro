@@ -1,7 +1,7 @@
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { WrittenCatalogueReader } from '../application/WrittenCatalogueReader.js'
 import { makeCatalogueStatements } from './CatalogueStatements.js'
@@ -18,7 +18,7 @@ export const layer = Layer.effect(
     return WrittenCatalogueReader.of({
       questions: Effect.fn('WrittenCatalogueReader.questions')(function* (filter) {
         return yield* statements.paginateQuestions(filter, filter)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('WrittenCatalogueReader')),
       question: Effect.fn('WrittenCatalogueReader.question')(function* (questionId) {
         const head = yield* statements.findQuestion(questionId)
 
@@ -34,10 +34,10 @@ export const layer = Layer.effect(
         const paths = assignments.map(row => ({ ...toContentPath(row), assigned: row.assigned }))
 
         return Option.some({ ...head.value, questionId, paths })
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('WrittenCatalogueReader')),
       revisions: Effect.fn('WrittenCatalogueReader.revisions')(function* (questionId, page) {
         return yield* statements.paginateRevisions(questionId, page)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('WrittenCatalogueReader')),
       revision: Effect.fn('WrittenCatalogueReader.revision')(function* (questionId, revisionId) {
         const head = yield* statements.findRevision({ questionId, revisionId })
 
@@ -49,10 +49,10 @@ export const layer = Layer.effect(
         const references = yield* catalogueStatements.findWrittenRevisionReferences(revisionId)
 
         return Option.some({ ...head.value, answers, references })
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('WrittenCatalogueReader')),
       pathChanges: Effect.fn('WrittenCatalogueReader.pathChanges')(function* (questionId, page) {
         return yield* statements.paginatePathChanges(questionId, page)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('WrittenCatalogueReader')),
       workItems: Effect.fn('WrittenCatalogueReader.workItems')((questionId, page) =>
         pageLinkedWorkItems(catalogueStatements, writtenQuestionRevision, questionId, page),
       ),

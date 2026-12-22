@@ -11,6 +11,7 @@ import {
 import { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { EliAmendments } from '../domain/EliBuildModel.js'
 import { EditorialChangeService } from './EditorialChangeService.js'
@@ -18,7 +19,6 @@ import { EliBuildProgressService } from './EliBuildProgressService.js'
 import { EliBuildQueue } from './EliBuildQueue.js'
 import { EliBuildReader } from './EliBuildReader.js'
 import { EliBuildRepository } from './EliBuildRepository.js'
-import { toLearningContentWriteError } from './Errors.js'
 import { SourceReader } from './SourceReader.js'
 import { SourceRepository } from './SourceRepository.js'
 
@@ -93,7 +93,7 @@ export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function
         }
 
         const { id } = yield* eliBuildRepository.create(identifier, amendments)
-        yield* eliBuildQueue.offer({ id }, { id }).pipe(toLearningContentWriteError)
+        yield* eliBuildQueue.offer({ id }, { id }).pipe(InfrastructureError.wrap('LearningContent'))
 
         return { id }
       }),

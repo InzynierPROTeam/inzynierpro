@@ -1,6 +1,6 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import type { LearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { QuestionReport, ReportedQuestionReport } from '../domain/QuestionReportModel.js'
 
@@ -9,7 +9,7 @@ export class ReportedQuestionsService extends Context.Service<
   {
     readonly questionTextLookup: (
       reports: ReadonlyArray<QuestionReport>,
-    ) => Effect.Effect<(report: QuestionReport) => ReportedQuestionReport, LearningContentReadError>
+    ) => Effect.Effect<(report: QuestionReport) => ReportedQuestionReport, InfrastructureError>
   }
 >()('api/modules/submissions/ReportedQuestionsService') {
   static readonly layer = Layer.effect(

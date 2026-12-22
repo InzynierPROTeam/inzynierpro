@@ -1,5 +1,6 @@
 import { Cause, Duration, Effect, Layer, Option, Predicate, Schedule, Schema, Tracer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
+import { SqlClient } from 'effect/sql'
 
 const retryBaseDelay = Duration.seconds(5)
 const retryMaxDelay = Duration.minutes(5)
@@ -50,6 +51,8 @@ export type JobQueueOptions<A> = {
 }
 
 export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOptions<A>) {
+  const sql = yield* SqlClient.SqlClient
+
   const queue: PersistedQueue.PersistedQueue<JobEnvelope<A>> = yield* PersistedQueue.make({
     name: options.name,
     schema: Schema.Struct({ payload: options.schema, trace: Schema.OptionFromNullOr(TraceParent) }),
@@ -81,8 +84,10 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
           { id: offerOptions.id, delay: offerOptions.delay },
         )
 
-        yield* Effect.logInfo('Background job offered').pipe(
-          Effect.annotateLogs({ 'app.job.queue': options.name, 'app.job.id': id }),
+        yield* sql.afterCommit(
+          Effect.logInfo('Background job offered').pipe(
+            Effect.annotateLogs({ 'app.job.queue': options.name, 'app.job.id': id }),
+          ),
         )
 
         return id

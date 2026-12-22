@@ -1,13 +1,13 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { XpWriteError } from './Errors.js'
 import { XpRepository } from './LearningXpRepository.js'
 
 export class XpDataService extends Context.Service<
   XpDataService,
   {
-    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, XpWriteError>
+    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/learning-xp/XpDataService') {
   static readonly layer = Layer.effect(

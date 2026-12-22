@@ -1,8 +1,8 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { OralQuestionAssignment } from '../domain/LearningContentModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 
 export class OralAssignmentService extends Context.Service<
@@ -11,7 +11,7 @@ export class OralAssignmentService extends Context.Service<
     readonly assignToLockedPath: (
       pathId: QualificationPathId,
       question: OralQuestionAssignment,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/learning-content/OralAssignmentService') {
   static readonly layer = Layer.effect(

@@ -5,6 +5,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { applyEliInstruction, type EliParsedInstruction } from '../domain/EliAmendmentRules.js'
 import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
@@ -15,7 +16,6 @@ import { OfficialEliPdfUnavailable } from '../domain/Errors.js'
 import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
 import { EliDocumentParser } from './EliDocumentParserService.js'
 import { Eli } from './EliService.js'
-import type { EliReadError, EliDocumentParseError } from './Errors.js'
 
 type AmendmentPdf = {
   readonly title: string
@@ -59,10 +59,7 @@ export class EliAmendmentsService extends Context.Service<
       base: EliBaseText,
       document: EliMetadata,
       request: EliAmendments,
-    ) => Effect.Effect<
-      AmendedEliText,
-      EliReadError | EliDocumentParseError | OfficialEliPdfUnavailable
-    >
+    ) => Effect.Effect<AmendedEliText, InfrastructureError | OfficialEliPdfUnavailable>
   }
 >()('api/modules/learning-content/EliAmendmentsService') {
   static readonly layer = Layer.effect(

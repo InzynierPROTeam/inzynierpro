@@ -2,11 +2,7 @@ import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { PathParams } from '~api-contracts/modules/preparation/requests.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -42,7 +38,6 @@ export const ReportQuestionEndpoint = HttpApiEndpoint.post(
     payload: ReportQuestionPayload,
     success: QuestionReportSubmission,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       PathAccessDenied,
@@ -60,26 +55,20 @@ export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: SubmitRecalledQuestionSetPayload,
     success: RecalledQuestionSetSubmission,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      RecalledQuestionSetContextInvalid,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, RecalledQuestionSetContextInvalid],
   },
 )
 
 export const SubmitAppReportEndpoint = HttpApiEndpoint.post('SubmitAppReport', '/app-reports', {
   payload: SubmitAppReportPayload,
   success: AppReportSubmission,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+  error: [RateLimitExceeded, InvalidRequest],
 })
 
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
   query: CursorPagination,
   success: MySubmissionsResponse,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+  error: [RateLimitExceeded, InvalidRequest],
 })
 
 export const GetExamFeedbackEndpoint = HttpApiEndpoint.get(
@@ -88,7 +77,7 @@ export const GetExamFeedbackEndpoint = HttpApiEndpoint.get(
   {
     params: PathParams,
     success: PathExamFeedbackResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -99,13 +88,7 @@ export const SaveExamFeedbackEndpoint = HttpApiEndpoint.put(
     params: ExamFeedbackParams,
     payload: SaveExamFeedbackPayload,
     success: SavedExamFeedback,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ExamFeedbackSessionNotCurrent,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, ExamFeedbackSessionNotCurrent],
   },
 )
 
@@ -116,13 +99,7 @@ export const DismissExamFeedbackEndpoint = HttpApiEndpoint.put(
     params: ExamFeedbackParams,
     payload: DismissExamFeedbackPayload,
     success: ExamFeedback,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ExamFeedbackSessionNotCurrent,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, ExamFeedbackSessionNotCurrent],
   },
 )
 

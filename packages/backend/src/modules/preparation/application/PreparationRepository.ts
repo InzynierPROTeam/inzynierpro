@@ -8,8 +8,7 @@ import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/use
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-
-import type { PreparationWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class PreparationRepository extends Context.Service<
   PreparationRepository,
@@ -17,20 +16,20 @@ export class PreparationRepository extends Context.Service<
     readonly lockAssignmentForUpdate: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockAssignmentForShare: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly advanceVersion: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<UserQualificationPathVersion, PreparationWriteError>
+    ) => Effect.Effect<UserQualificationPathVersion, InfrastructureError>
     readonly insert: (
       userId: UserId,
       pathId: QualificationPathId,
       scope: ExamAccessScope,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly appendGoal: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -38,28 +37,28 @@ export class PreparationRepository extends Context.Service<
       sessionId: ExamSessionId,
       scope: ExamAccessScope,
       oralDate: Option.Option<DateTimeUtc>,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly archive: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly restore: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly setDistrictChamber: (
       userId: UserId,
       pathId: QualificationPathId,
       districtChamberId: Option.Option<DistrictChamberId>,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly extend: (
       userId: UserId,
       pathId: QualificationPathId,
       scope: typeof bothExamAccess,
-    ) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockAssignedPaths: (
       userId: UserId,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, PreparationWriteError>
-    readonly deleteAssignments: (userId: UserId) => Effect.Effect<void, PreparationWriteError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
+    readonly deleteAssignments: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/preparation/PreparationRepository') {}

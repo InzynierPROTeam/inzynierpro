@@ -18,8 +18,6 @@ export class MockExamRetryUnavailable extends Data.TaggedError('MockExamRetryUna
   readonly reason: MockExamRetryUnavailableReason
 }> {}
 
-export class MockExamAttemptNotFound extends Data.TaggedError('MockExamAttemptNotFound') {}
-
 export class AttemptQuestionNotFound extends Data.TaggedError('AttemptQuestionNotFound') {}
 
 export class MockExamAttemptNotInProgress extends Data.TaggedError(

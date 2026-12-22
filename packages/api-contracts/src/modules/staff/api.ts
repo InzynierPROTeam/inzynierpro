@@ -1,11 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-  RouteNotFound,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded, RouteNotFound } from '~api-contracts/utils/api-error.js'
 
 import {
   AdminRoleRequired,
@@ -37,26 +32,19 @@ import {
 export const ListTeamEndpoint = HttpApiEndpoint.get('ListTeam', '/admin/team', {
   query: TeamQuery,
   success: TeamResponse,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
 })
 
 export const GetTeamMemberEndpoint = HttpApiEndpoint.get('GetTeamMember', '/admin/team/:userId', {
   params: TeamMemberParams,
   success: TeamMember,
-  error: [
-    InternalServerError,
-    RateLimitExceeded,
-    InvalidRequest,
-    StaffPermissionRequired,
-    TeamMemberNotFound,
-  ],
+  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
 })
 
 export const AddTeamMemberEndpoint = HttpApiEndpoint.post('AddTeamMember', '/admin/team', {
   payload: AddTeamMemberPayload,
   success: TeamMember,
   error: [
-    InternalServerError,
     RateLimitExceeded,
     InvalidRequest,
     StaffPermissionRequired,
@@ -74,7 +62,6 @@ export const ChangeTeamMemberAccessEndpoint = HttpApiEndpoint.put(
     payload: ChangeTeamMemberAccessPayload,
     success: TeamMember,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -91,7 +78,6 @@ export const RemoveTeamMemberEndpoint = HttpApiEndpoint.delete(
   {
     params: TeamMemberParams,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -109,13 +95,7 @@ export const ListAccessHistoryEndpoint = HttpApiEndpoint.get(
     params: TeamMemberParams,
     query: AccessHistoryQuery,
     success: AccessHistoryResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      TeamMemberNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
   },
 )
 
@@ -123,7 +103,6 @@ export const BootstrapStaffEndpoint = HttpApiEndpoint.post('BootstrapStaff', '/a
   payload: BootstrapStaffPayload,
   success: BootstrapStaffResponse,
   error: [
-    InternalServerError,
     RateLimitExceeded,
     InvalidRequest,
     RouteNotFound,
@@ -139,7 +118,7 @@ export const ListStaffActivityEndpoint = HttpApiEndpoint.get(
   {
     query: StaffActivityQuery,
     success: StaffActivityResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 

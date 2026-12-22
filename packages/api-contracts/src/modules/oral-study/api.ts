@@ -75,11 +75,7 @@ import {
   OralQuestionDetailsResponse,
 } from '~api-contracts/modules/oral-study/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetOralMaterialsEndpoint = HttpApiEndpoint.get(
@@ -89,7 +85,7 @@ export const GetOralMaterialsEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: CursorPagination,
     success: OralMaterialsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -99,7 +95,7 @@ export const GetOralCategoryEndpoint = HttpApiEndpoint.get(
   {
     params: OralCategoryParams,
     success: OralCategoryResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, OralCategoryNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, OralCategoryNotFound],
   },
 )
 
@@ -110,7 +106,7 @@ export const GetOralCategoryQuestionsEndpoint = HttpApiEndpoint.get(
     params: OralCategoryParams,
     query: CursorPagination,
     success: OralCategoryQuestionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -121,7 +117,7 @@ export const GetOralSessionPreviewEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralSessionPreviewQuery,
     success: OralSessionPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, DistrictChamberNotChosen],
+    error: [RateLimitExceeded, PathAccessDenied, DistrictChamberNotChosen],
   },
 )
 
@@ -133,7 +129,6 @@ export const StartOralSessionEndpoint = HttpApiEndpoint.post(
     payload: StartOralSessionPayload,
     success: StartOralSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       OralCategoryNotFound,
@@ -151,7 +146,7 @@ export const GetLatestOralSessionEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: LatestOralSessionQuery,
     success: OralStudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -161,7 +156,7 @@ export const GetOralSessionEndpoint = HttpApiEndpoint.get(
   {
     params: OralSessionParams,
     success: OralStudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -172,7 +167,7 @@ export const GetOralSessionNextStepEndpoint = HttpApiEndpoint.get(
   {
     params: OralSessionParams,
     success: OralSessionNextStepResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -182,7 +177,7 @@ export const GetOralSessionSummaryEndpoint = HttpApiEndpoint.get(
   {
     params: OralSessionParams,
     success: OralStudySessionSummaryResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -193,7 +188,7 @@ export const GetOralSessionResultsEndpoint = HttpApiEndpoint.get(
     params: OralSessionParams,
     query: CursorPagination,
     success: OralSessionResultsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -204,7 +199,7 @@ export const EndOralSessionEndpoint = HttpApiEndpoint.post(
   {
     params: OralSessionParams,
     success: EndOralSessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, StudySessionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, StudySessionNotFound],
   },
 )
 
@@ -214,7 +209,7 @@ export const GetOralSessionQuestionEndpoint = HttpApiEndpoint.get(
   {
     params: OralSessionQuestionParams,
     success: OralSessionQuestionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -227,7 +222,6 @@ export const SubmitOralSelfAssessmentEndpoint = HttpApiEndpoint.post(
     payload: SubmitOralSelfAssessmentPayload,
     success: SubmitOralSelfAssessmentResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       SessionQuestionNotFound,
@@ -246,7 +240,7 @@ export const GetOralDailyPlanEndpoint = HttpApiEndpoint.get(
   {
     params: OralPathParams,
     success: DailyPlan,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -258,7 +252,6 @@ export const ChangeOralDailyPlanSettingsEndpoint = HttpApiEndpoint.put(
     payload: ChangeDailyPlanSettingsPayload,
     success: DailyPlan,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       InvalidDailyPlanSettings,
@@ -274,7 +267,7 @@ export const GetOralReviewPreviewEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralReviewPreviewQuery,
     success: OralReviewPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, DistrictChamberNotChosen],
+    error: [RateLimitExceeded, PathAccessDenied, DistrictChamberNotChosen],
   },
 )
 
@@ -285,7 +278,7 @@ export const GetOralReviewSessionEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralReviewScopeQuery,
     success: OralStudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -297,7 +290,6 @@ export const StartOralReviewSessionEndpoint = HttpApiEndpoint.post(
     payload: StartOralReviewSessionPayload,
     success: StartOralSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       OralCategoryNotFound,
@@ -315,7 +307,7 @@ export const GetOralFavoritesPreviewEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralFavoritesScopeQuery,
     success: OralFavoritesPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -326,7 +318,7 @@ export const GetOralFavoritesSessionEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralFavoritesScopeQuery,
     success: OralStudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -338,7 +330,6 @@ export const StartOralFavoritesSessionEndpoint = HttpApiEndpoint.post(
     payload: StartOralFavoritesSessionPayload,
     success: StartOralSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       OralCategoryNotFound,
@@ -354,7 +345,7 @@ export const MarkOralFavoriteQuestionEndpoint = HttpApiEndpoint.put(
   {
     params: OralFavoriteQuestionParams,
     success: OralFavoriteQuestion,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -364,7 +355,7 @@ export const UnmarkOralFavoriteQuestionEndpoint = HttpApiEndpoint.delete(
   {
     params: OralFavoriteQuestionParams,
     success: OralFavoriteQuestion,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -375,7 +366,7 @@ export const SaveOralQuestionNoteEndpoint = HttpApiEndpoint.put(
     params: OralFavoriteQuestionParams,
     payload: SaveQuestionNotePayload,
     success: OralQuestionNoteResult,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -385,7 +376,7 @@ export const ClearOralQuestionNoteEndpoint = HttpApiEndpoint.delete(
   {
     params: OralFavoriteQuestionParams,
     success: OralQuestionNoteResult,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -396,7 +387,7 @@ export const GetOralFavoriteQuestionsEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralPersonalQuestionsQuery,
     success: OralFavoriteQuestionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -407,7 +398,7 @@ export const GetOralQuestionNotesEndpoint = HttpApiEndpoint.get(
     params: OralPathParams,
     query: OralPersonalQuestionsQuery,
     success: OralQuestionNotesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -417,7 +408,7 @@ export const GetOralQuestionDetailsEndpoint = HttpApiEndpoint.get(
   {
     params: OralQuestionDetailsParams,
     success: OralQuestionDetailsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -427,7 +418,7 @@ export const GetOralSessionQuizEndpoint = HttpApiEndpoint.get(
   {
     params: OralSessionParams,
     success: OralSessionQuizStateResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -440,7 +431,6 @@ export const StartOralSessionQuizEndpoint = HttpApiEndpoint.post(
     payload: StartOralSessionQuizPayload,
     success: StartOralSessionQuizResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       StudySessionNotFound,
@@ -458,7 +448,7 @@ export const GetOralQuizChecksEndpoint = HttpApiEndpoint.get(
     params: OralSessionParams,
     query: CursorPagination,
     success: OralQuizChecksResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -471,7 +461,6 @@ export const AnswerOralQuizCheckEndpoint = HttpApiEndpoint.post(
     payload: AnswerOralQuizCheckPayload,
     success: AnswerOralQuizCheckResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       OralQuizCheckNotFound,

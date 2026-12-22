@@ -1,16 +1,9 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { failTransaction } from '~backend/database/Transaction.js'
-import {
-  failExamCalendarRead,
-  failExamCalendarWrite,
-} from '~backend/modules/exam-calendar/http/Errors.js'
 import { toChamberContactsDto } from '~backend/modules/exam-calendar/http/Mappers.js'
 import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { changeGoal } from '~backend/modules/preparation/application/ChangeGoalCommand.js'
 import { completeOnboarding } from '~backend/modules/preparation/application/CompleteOnboardingCommand.js'
@@ -21,16 +14,13 @@ import { getMyChamber } from '~backend/modules/preparation/application/MyChamber
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import { restorePath } from '~backend/modules/preparation/application/RestorePathCommand.js'
 import { setDistrictChamber } from '~backend/modules/preparation/application/SetDistrictChamberCommand.js'
-import {
-  failQualificationPathsRead,
-  failQualificationPathsWrite,
-} from '~backend/modules/qualification-paths/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import {
   districtChamberUnavailable,
@@ -38,8 +28,6 @@ import {
   invalidPathConfiguration,
   pathAccessDenied,
   pathLimitReached,
-  failPreparationRead,
-  failPreparationWrite,
 } from './Errors.js'
 import {
   toGoalChange,
@@ -48,7 +36,7 @@ import {
   toUserQualificationPathDto,
 } from './Mappers.js'
 
-export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
   handlers
     .handle('GetMyChamber', ({ params }) =>
       limitByUser(accountReadLimit).pipe(
@@ -62,11 +50,7 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
             onSome: toChamberContactsDto,
           }),
         })),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          ExamCalendarReadError: failExamCalendarRead,
-          PathPermissionDenied: () => pathAccessDenied,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetPaths', ({ query }) =>
@@ -77,10 +61,7 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
           ),
         ),
         Effect.map(page => mapCursorPage(page, toUserQualificationPathDto)),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          InvalidCursor: () => invalidCursor,
-        }),
+        Effect.catchTags({ InvalidCursor: () => invalidCursor }),
       ),
     )
     .handle('GetPath', ({ params }) =>
@@ -93,7 +74,6 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         Effect.map(path => ({
           path: Option.match(path, { onNone: () => null, onSome: toUserQualificationPathDto }),
         })),
-        Effect.catchTags({ PreparationReadError: failPreparationRead }),
       ),
     )
     .handle('CompleteOnboarding', ({ payload }) =>
@@ -104,16 +84,8 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          QualificationPathsReadError: failQualificationPathsRead,
-          QualificationPathsWriteError: failQualificationPathsWrite,
-          ExamCalendarReadError: failExamCalendarRead,
-          ExamCalendarWriteError: failExamCalendarWrite,
           UserPathLimitReached: () => pathLimitReached,
           StalePathConfiguration: () => invalidPathConfiguration,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -122,13 +94,7 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         Effect.andThen(
           Effect.flatMap(CurrentUser, user => archivePath(user.id, params.qualificationPathId)),
         ),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          PathPermissionDenied: () => pathAccessDenied,
-          TransactionError: failTransaction,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('RestorePath', ({ params }) =>
@@ -136,13 +102,7 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         Effect.andThen(
           Effect.flatMap(CurrentUser, user => restorePath(user.id, params.qualificationPathId)),
         ),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          PathPermissionDenied: () => pathAccessDenied,
-          TransactionError: failTransaction,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('ExtendPath', ({ params }) =>
@@ -150,13 +110,7 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         Effect.andThen(
           Effect.flatMap(CurrentUser, user => extendPath(user.id, params.qualificationPathId)),
         ),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          PathPermissionDenied: () => pathAccessDenied,
-          TransactionError: failTransaction,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('ChangeGoal', ({ payload, params }) =>
@@ -167,16 +121,9 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          ExamCalendarReadError: failExamCalendarRead,
-          ExamCalendarWriteError: failExamCalendarWrite,
-          QualificationPathsWriteError: failQualificationPathsWrite,
           PathPermissionDenied: () => pathAccessDenied,
           StaleExamGoal: () => goalConflict,
           StalePathConfiguration: () => invalidPathConfiguration,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -192,14 +139,8 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PreparationWriteError: failPreparationWrite,
-          UserLockError: failUserLock,
-          ExamCalendarReadError: failExamCalendarRead,
-          ExamCalendarWriteError: failExamCalendarWrite,
           PathPermissionDenied: () => pathAccessDenied,
           DistrictChamberUnavailable: () => districtChamberUnavailable,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -212,7 +153,6 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         ),
         Effect.map(page => mapCursorPage(page, toUserExamGoalDto)),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
         }),
@@ -227,8 +167,6 @@ export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
         ),
         Effect.map(page => mapCursorPage(page, toExamSessionOptionDto)),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          ExamCalendarReadError: failExamCalendarRead,
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
         }),

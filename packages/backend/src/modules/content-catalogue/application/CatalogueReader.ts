@@ -5,8 +5,7 @@ import type {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { Effect } from 'effect'
 import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
-
-import type { ContentCatalogueReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type QuestionStateCatalogueFilter = {
   readonly search?: string | undefined
@@ -22,4 +21,4 @@ export type NamedChoiceFilter<Id> = OffsetPageRequest<never> & {
 
 export type CataloguePageRequest = OffsetPageRequest<never>
 
-export type CatalogueRead<A> = Effect.Effect<A, ContentCatalogueReadError>
+export type CatalogueRead<A> = Effect.Effect<A, InfrastructureError>

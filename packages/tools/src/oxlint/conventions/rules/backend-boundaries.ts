@@ -7,7 +7,10 @@ import { normalizedPath } from './path.ts'
 const sqlTestFolder = /\/packages\/backend\/src\/testing\/legacy\/sql\/([^/]+)$/
 const sqlFolder = /\/packages\/backend\/src\/(?:database\/migrations|seed)\//
 const offsetPagination = /\/packages\/backend\/src\/database\/OffsetPagination\.ts$/
-const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
+
+const sqlClientFile =
+  /\/packages\/backend\/src\/(?:database\/Transaction|runtime\/jobs\/JobQueue)\.ts$/
+
 const moduleFolder = /\/src\/(?:modules|workflows)\//
 
 const handlersFile =
@@ -73,7 +76,7 @@ export const backendBoundariesRule = defineRule({
 
         if (
           !sqlAllowed &&
-          !transactionFile.test(filename) &&
+          !sqlClientFile.test(filename) &&
           (node.source.value === 'effect/sql/SqlClient' ||
             (node.source.value === 'effect/sql' &&
               node.specifiers.some(

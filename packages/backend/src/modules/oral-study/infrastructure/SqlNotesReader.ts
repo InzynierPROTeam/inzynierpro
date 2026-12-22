@@ -1,8 +1,8 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeNoteStatements } from './NotesStatements.js'
 
@@ -33,6 +33,6 @@ export const oralNotesReader = Effect.gen(function* () {
           refersToEarlierWording: row.noteRefersToEarlierWording,
         },
       }))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
   } satisfies NotesReader
 })

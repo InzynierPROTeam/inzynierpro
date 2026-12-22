@@ -1,12 +1,12 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toPreparationReadError } from '~backend/modules/preparation/application/Errors.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type {
   UserExamGoal,
   UserQualificationPath,
 } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type AssignmentRow,
@@ -76,31 +76,31 @@ export const layer = Layer.effect(
         const { assignmentCount } = yield* statements.countAssignments(userId)
 
         return assignmentCount
-      }, toPreparationReadError),
+      }, InfrastructureError.wrap('PreparationReader')),
       paths: Effect.fn('PreparationReader.paths')(function* (userId, req) {
         const page = yield* statements.paginatePaths({ userId }, req)
 
         return mapCursorPage(page, assignmentFromRow)
-      }, toPreparationReadError),
+      }, InfrastructureError.wrap('PreparationReader')),
       activePaths: Effect.fn('PreparationReader.activePaths')(function* (userId) {
         const rows = yield* statements.findActivePaths(userId)
 
         return rows.map(assignmentFromRow)
-      }, toPreparationReadError),
+      }, InfrastructureError.wrap('PreparationReader')),
       path: Effect.fn('PreparationReader.path')(function* (userId, pathId) {
         const found = yield* statements.findPath({ userId, pathId })
 
         return Option.map(found, assignmentFromRow)
-      }, toPreparationReadError),
+      }, InfrastructureError.wrap('PreparationReader')),
       activeLearners: Effect.fn('PreparationReader.activeLearners')(
         (pathId, after, limit) => statements.findActiveLearners({ pathId, after, limit }),
-        toPreparationReadError,
+        InfrastructureError.wrap('PreparationReader'),
       ),
       goals: Effect.fn('PreparationReader.goals')(function* (userId, pathId, req) {
         const page = yield* statements.paginateGoals({ userId, pathId }, req)
 
         return mapCursorPage(page, goalFromRow)
-      }, toPreparationReadError),
+      }, InfrastructureError.wrap('PreparationReader')),
     })
   }),
 )

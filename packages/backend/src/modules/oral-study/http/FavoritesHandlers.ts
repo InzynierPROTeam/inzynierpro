@@ -1,16 +1,8 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import { withPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
-import {
-  questionNotFound,
-  failStudyRead,
-  failStudyWrite,
-  staleSessionPreview,
-} from '~backend/modules/learning/http/Errors.js'
+import { questionNotFound, staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import { markOralFavorite } from '~backend/modules/oral-study/application/MarkOralFavoriteCommand.js'
 import { getOralFavoriteQuestions } from '~backend/modules/oral-study/application/OralFavoriteQuestionsQuery.js'
 import {
@@ -28,13 +20,14 @@ import {
   toOralFavoritesPreviewDto,
   toOralStudySessionDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>
@@ -53,9 +46,7 @@ export const favoritesHandlers = {
         withPageContentAssetAddresses(question => [question.body], toOralFavoriteQuestionItemDto),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -66,11 +57,7 @@ export const favoritesHandlers = {
           unmarkOralFavorite(user.id, params.qualificationPathId, params.questionId),
         ),
       ),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyWriteError: failStudyWrite,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   MarkOralFavoriteQuestion: ({ params }) =>
     limitByUser(accountWriteLimit).pipe(
@@ -80,10 +67,7 @@ export const favoritesHandlers = {
         ),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        StudyWriteError: failStudyWrite,
         QuestionNotOnPath: () => questionNotFound,
       }),
     ),
@@ -100,11 +84,7 @@ export const favoritesHandlers = {
       ),
       Effect.map(Option.map(toOralFavoritesPreviewDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralFavoritesSession: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
@@ -119,11 +99,7 @@ export const favoritesHandlers = {
       ),
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartOralFavoritesSession: ({ params, payload }) =>
     limitByUser(accountWriteLimit).pipe(
@@ -139,49 +115,52 @@ export const favoritesHandlers = {
       ),
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        UserLockError: failUserLock,
-        StudyWriteError: failStudyWrite,
         StaleSessionScope: () => staleSessionPreview,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
-        TransactionError: failTransaction,
       }),
     ),
 } satisfies {
   GetOralFavoriteQuestions: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralFavoriteQuestions,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralFavoriteQuestions>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoriteQuestions,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoriteQuestions
+    >,
     unknown
   >
   UnmarkOralFavoriteQuestion: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.UnmarkOralFavoriteQuestion,
+    typeof ServerApi.groups.OralStudy.endpoints.UnmarkOralFavoriteQuestion,
     HttpApiEndpoint.MiddlewareError<
-      typeof Api.groups.OralStudy.endpoints.UnmarkOralFavoriteQuestion
+      typeof ServerApi.groups.OralStudy.endpoints.UnmarkOralFavoriteQuestion
     >,
     unknown
   >
   MarkOralFavoriteQuestion: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.MarkOralFavoriteQuestion,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.MarkOralFavoriteQuestion>,
+    typeof ServerApi.groups.OralStudy.endpoints.MarkOralFavoriteQuestion,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.MarkOralFavoriteQuestion
+    >,
     unknown
   >
   GetOralFavoritesPreview: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralFavoritesPreview,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralFavoritesPreview>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoritesPreview,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoritesPreview
+    >,
     unknown
   >
   GetOralFavoritesSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralFavoritesSession,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralFavoritesSession>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoritesSession,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.GetOralFavoritesSession
+    >,
     unknown
   >
   StartOralFavoritesSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.StartOralFavoritesSession,
+    typeof ServerApi.groups.OralStudy.endpoints.StartOralFavoritesSession,
     HttpApiEndpoint.MiddlewareError<
-      typeof Api.groups.OralStudy.endpoints.StartOralFavoritesSession
+      typeof ServerApi.groups.OralStudy.endpoints.StartOralFavoritesSession
     >,
     unknown
   >

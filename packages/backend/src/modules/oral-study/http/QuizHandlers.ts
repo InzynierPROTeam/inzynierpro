@@ -1,21 +1,12 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import {
   withContentAssetAddresses,
   withPageContentAssetAddresses,
 } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
-import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
-import {
-  failStudyRead,
-  failStudyWrite,
-  studySessionNotFound,
-} from '~backend/modules/learning/http/Errors.js'
-import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
+import { studySessionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { answerOralQuizCheck } from '~backend/modules/oral-study/application/AnswerOralQuizCheckCommand.js'
 import {
   getOralQuizChecks,
@@ -35,14 +26,14 @@ import {
   toOralQuizCheckDto,
   toOralSessionQuizDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
-import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 const signedOralQuizCheckDto = withContentAssetAddresses(
   check => revealedQuizCheckContents([check]),
@@ -66,11 +57,7 @@ export const quizHandlers = {
           }),
         }),
       ),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralQuizChecks: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
@@ -86,9 +73,7 @@ export const quizHandlers = {
         ),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -106,15 +91,10 @@ export const quizHandlers = {
       ),
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        StudyWriteError: failStudyWrite,
         StudySessionMissing: () => studySessionNotFound,
         OralQuizNotOffered: () => oralQuizUnavailable,
         OralQuizFormatNotSupported: () => oralQuizFormatUnsupported,
-        TransactionError: failTransaction,
       }),
     ),
   AnswerOralQuizCheck: ({ params, payload }) =>
@@ -139,42 +119,36 @@ export const quizHandlers = {
         })),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        StudyWriteError: failStudyWrite,
         OralQuizCheckMissing: () => oralQuizCheckNotFound,
         OralQuizCheckAlreadyChecked: () => oralQuizCheckAlreadyAnswered,
         OralQuizCheckRevoked: () => oralQuizCheckWithdrawn,
         OralQuizSelectionNotAllowed: () => invalidOralQuizSelection,
-        StreakReadError: failStreakRead,
-        StreakWriteError: failStreakWrite,
-        XpReadError: failXpRead,
-        XpWriteError: failXpWrite,
-        NotificationsWriteError: failNotificationsWrite,
-        TransactionError: failTransaction,
       }),
     ),
 } satisfies {
   GetOralSessionQuiz: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralSessionQuiz,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralSessionQuiz>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralSessionQuiz,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.OralStudy.endpoints.GetOralSessionQuiz>,
     unknown
   >
   GetOralQuizChecks: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralQuizChecks,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralQuizChecks>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralQuizChecks,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.OralStudy.endpoints.GetOralQuizChecks>,
     unknown
   >
   StartOralSessionQuiz: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.StartOralSessionQuiz,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.StartOralSessionQuiz>,
+    typeof ServerApi.groups.OralStudy.endpoints.StartOralSessionQuiz,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.StartOralSessionQuiz
+    >,
     unknown
   >
   AnswerOralQuizCheck: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.AnswerOralQuizCheck,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.AnswerOralQuizCheck>,
+    typeof ServerApi.groups.OralStudy.endpoints.AnswerOralQuizCheck,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.AnswerOralQuizCheck
+    >,
     unknown
   >
 }

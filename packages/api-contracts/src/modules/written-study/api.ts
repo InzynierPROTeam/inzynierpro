@@ -66,11 +66,7 @@ import {
   SubmitSessionAnswerResponse,
   QuestionDetailsResponse,
 } from '~api-contracts/modules/written-study/responses.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetDocumentsEndpoint = HttpApiEndpoint.get(
@@ -80,13 +76,7 @@ export const GetDocumentsEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: CursorPagination,
     success: DocumentsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      DocumentNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, DocumentNotFound],
   },
 )
 
@@ -96,7 +86,7 @@ export const GetDocumentEndpoint = HttpApiEndpoint.get(
   {
     params: GetDocumentParams,
     success: DocumentResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, DocumentNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, DocumentNotFound],
   },
 )
 
@@ -107,7 +97,7 @@ export const GetDocumentQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetDocumentParams,
     query: CursorPagination,
     success: DocumentQuestionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -118,7 +108,7 @@ export const GetSessionPreviewEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: SessionPreviewQuery,
     success: SessionPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -130,7 +120,6 @@ export const StartSessionEndpoint = HttpApiEndpoint.post(
     payload: StartSessionPayload,
     success: StartSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       DocumentNotFound,
@@ -146,7 +135,7 @@ export const GetDailyPlanEndpoint = HttpApiEndpoint.get(
   {
     params: GetDocumentsParams,
     success: DailyPlan,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -158,7 +147,6 @@ export const ChangeDailyPlanSettingsEndpoint = HttpApiEndpoint.put(
     payload: ChangeDailyPlanSettingsPayload,
     success: DailyPlan,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       InvalidDailyPlanSettings,
@@ -174,7 +162,7 @@ export const GetReviewPreviewEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: ReviewScopeQuery,
     success: ReviewPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -185,7 +173,7 @@ export const GetReviewSessionEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: ReviewScopeQuery,
     success: StudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -197,7 +185,6 @@ export const StartReviewSessionEndpoint = HttpApiEndpoint.post(
     payload: StartReviewSessionPayload,
     success: StartReviewSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       DocumentNotFound,
@@ -213,7 +200,7 @@ export const MarkFavoriteQuestionEndpoint = HttpApiEndpoint.put(
   {
     params: FavoriteQuestionParams,
     success: FavoriteQuestionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -223,7 +210,7 @@ export const UnmarkFavoriteQuestionEndpoint = HttpApiEndpoint.delete(
   {
     params: FavoriteQuestionParams,
     success: FavoriteQuestionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -234,7 +221,7 @@ export const SaveQuestionNoteEndpoint = HttpApiEndpoint.put(
     params: QuestionNoteParams,
     payload: SaveQuestionNotePayload,
     success: QuestionNoteResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -244,7 +231,7 @@ export const ClearQuestionNoteEndpoint = HttpApiEndpoint.delete(
   {
     params: QuestionNoteParams,
     success: QuestionNoteResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -255,7 +242,7 @@ export const GetFavoriteQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: PersonalQuestionsQuery,
     success: FavoriteQuestionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -266,7 +253,7 @@ export const GetQuestionNotesEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: PersonalQuestionsQuery,
     success: QuestionNotesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -276,7 +263,7 @@ export const GetQuestionDetailsEndpoint = HttpApiEndpoint.get(
   {
     params: QuestionDetailsParams,
     success: QuestionDetailsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, QuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, QuestionNotFound],
   },
 )
 
@@ -287,7 +274,7 @@ export const GetFavoritesPreviewEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: FavoritesScopeQuery,
     success: FavoritesPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -298,7 +285,7 @@ export const GetFavoritesSessionEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: FavoritesScopeQuery,
     success: StudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -310,7 +297,6 @@ export const StartFavoritesSessionEndpoint = HttpApiEndpoint.post(
     payload: StartFavoritesSessionPayload,
     success: StartFavoritesSessionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       DocumentNotFound,
@@ -327,7 +313,7 @@ export const GetLatestSessionEndpoint = HttpApiEndpoint.get(
     params: GetDocumentsParams,
     query: LatestSessionQuery,
     success: LatestStudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -337,7 +323,7 @@ export const GetSessionEndpoint = HttpApiEndpoint.get(
   {
     params: SessionParams,
     success: StudySessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -348,7 +334,7 @@ export const GetSessionNextStepEndpoint = HttpApiEndpoint.get(
   {
     params: SessionParams,
     success: SessionNextStepResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -359,7 +345,7 @@ export const GetSessionSummaryEndpoint = HttpApiEndpoint.get(
   {
     params: SessionParams,
     success: StudySessionSummaryResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -370,7 +356,7 @@ export const GetSessionResultsEndpoint = HttpApiEndpoint.get(
     params: SessionParams,
     query: CursorPagination,
     success: SessionResultsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -381,7 +367,7 @@ export const EndSessionEndpoint = HttpApiEndpoint.post(
   {
     params: SessionParams,
     success: EndSessionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, StudySessionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, StudySessionNotFound],
   },
 )
 
@@ -391,7 +377,7 @@ export const GetSessionQuestionEndpoint = HttpApiEndpoint.get(
   {
     params: SessionQuestionParams,
     success: SessionQuestionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -402,7 +388,7 @@ export const RecordSessionAssistanceEndpoint = HttpApiEndpoint.post(
     params: SessionQuestionParams,
     payload: RecordSessionAssistancePayload,
     success: RecordSessionAssistanceResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, SessionQuestionNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, SessionQuestionNotFound],
   },
 )
 
@@ -415,7 +401,6 @@ export const SubmitSessionAnswerEndpoint = HttpApiEndpoint.post(
     payload: SubmitSessionAnswerPayload,
     success: SubmitSessionAnswerResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       SessionQuestionNotFound,

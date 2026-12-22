@@ -3,20 +3,27 @@ import {
   ConflictAnnotations,
   NotFoundAnnotations,
   UnprocessableEntityAnnotations,
-  errorFields,
+  contractError,
 } from '~api-contracts/utils/api-error.js'
 
 export class KnowledgeCheckNotFound extends Schema.TaggedError<
   KnowledgeCheckNotFound,
   { readonly brand: unique symbol }
->()('KnowledgeCheckNotFound', errorFields('knowledge_check_not_found'), NotFoundAnnotations()) {}
+>()(
+  'KnowledgeCheckNotFound',
+  contractError('knowledge_check_not_found', 'This knowledge check does not exist.'),
+  NotFoundAnnotations(),
+) {}
 
 export class KnowledgeCheckDraftConflict extends Schema.TaggedError<
   KnowledgeCheckDraftConflict,
   { readonly brand: unique symbol }
 >()(
   'KnowledgeCheckDraftConflict',
-  errorFields('knowledge_check_draft_conflict'),
+  contractError(
+    'knowledge_check_draft_conflict',
+    'This draft was changed or removed in the meantime.',
+  ),
   ConflictAnnotations(),
 ) {}
 
@@ -25,7 +32,10 @@ export class KnowledgeCheckBasisUnavailable extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'KnowledgeCheckBasisUnavailable',
-  errorFields('knowledge_check_basis_unavailable'),
+  contractError(
+    'knowledge_check_basis_unavailable',
+    'The oral answer is not published, was withdrawn or changed in the meantime.',
+  ),
   ConflictAnnotations(),
 ) {}
 
@@ -34,7 +44,7 @@ export class KnowledgeCheckNotReapprovable extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'KnowledgeCheckNotReapprovable',
-  errorFields('knowledge_check_not_reapprovable'),
+  contractError('knowledge_check_not_reapprovable', 'This check does not wait for re-approval.'),
   ConflictAnnotations(),
 ) {}
 
@@ -43,7 +53,10 @@ export class KnowledgeCheckNotWithdrawable extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'KnowledgeCheckNotWithdrawable',
-  errorFields('knowledge_check_not_withdrawable'),
+  contractError(
+    'knowledge_check_not_withdrawable',
+    'Only the offered revision of a check can be withdrawn.',
+  ),
   ConflictAnnotations(),
 ) {}
 
@@ -52,6 +65,9 @@ export class KnowledgeCheckContentInvalid extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'KnowledgeCheckContentInvalid',
-  errorFields('knowledge_check_content_invalid'),
+  contractError(
+    'knowledge_check_content_invalid',
+    'The options and explanation must match the format of the check.',
+  ),
   UnprocessableEntityAnnotations(),
 ) {}

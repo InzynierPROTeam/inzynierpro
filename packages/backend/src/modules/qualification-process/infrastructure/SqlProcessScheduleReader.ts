@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationProcessReadError } from '~backend/modules/qualification-process/application/Errors.js'
 import { ProcessScheduleReader } from '~backend/modules/qualification-process/application/ProcessScheduleReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeProcessScheduleStatements } from './ProcessScheduleStatements.js'
 
@@ -26,7 +26,7 @@ export const layer = Layer.effect(
         })
 
         return { stages, dates }
-      }, toQualificationProcessReadError),
+      }, InfrastructureError.wrap('ProcessScheduleReader')),
     })
   }),
 )

@@ -6,11 +6,11 @@ import type {
   EditionPair,
   FragmentVersionPair,
 } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ReferenceCheck } from '../domain/ReferenceCheckModel.js'
-import type { WorkError } from './Errors.js'
 
-type Write<A = void> = Effect.Effect<A, WorkError>
+type Write<A = void> = Effect.Effect<A, InfrastructureError>
 
 export class ReferenceCheckRepository extends Context.Service<
   ReferenceCheckRepository,

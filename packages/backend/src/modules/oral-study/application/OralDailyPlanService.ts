@@ -14,8 +14,8 @@ import {
 } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
 import type { LearningRoundProgress } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { StudyWriteError, StudyReadError } from './Errors.js'
 import { OralStudyReader } from './OralStudyReader.js'
 import { OralStudyRepository } from './OralStudyRepository.js'
 
@@ -28,19 +28,19 @@ export class OralDailyPlanService extends Context.Service<
       examAt: DateTime.Utc,
       progress: LearningRoundProgress,
       now: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, StudyWriteError | StudyReadError>
+    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
     readonly recordOralDailyPlanAnswer: (
       userId: UserId,
       pathId: QualificationPathId,
       now: DateTime.Utc,
       coverage: RoundCoverage,
-    ) => Effect.Effect<boolean, StudyWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly currentOralDailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       examAt: DateTime.Utc,
       now: DateTime.Utc,
-    ) => Effect.Effect<DailyPlan, StudyWriteError | StudyReadError>
+    ) => Effect.Effect<DailyPlan, InfrastructureError>
   }
 >()('api/modules/oral-study/OralDailyPlanService') {
   static readonly layer = Layer.effect(

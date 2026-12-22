@@ -1,16 +1,8 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
-import {
-  failStudyRead,
-  failStudyWrite,
-  questionNotFound,
-  staleSessionPreview,
-} from '~backend/modules/learning/http/Errors.js'
-import { pathAccessDenied, failPreparationRead } from '~backend/modules/preparation/http/Errors.js'
+import { questionNotFound, staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getFavoriteQuestions } from '~backend/modules/written-study/application/FavoriteQuestionsQuery.js'
 import { getFavoritesPreview } from '~backend/modules/written-study/application/FavoritesPreviewQuery.js'
 import { getFavoritesSession } from '~backend/modules/written-study/application/FavoritesSessionQuery.js'
@@ -31,6 +23,7 @@ import {
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const favoritesHandlers = {
   MarkFavoriteQuestion: ({ params }) =>
@@ -41,10 +34,7 @@ export const favoritesHandlers = {
         ),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        StudyWriteError: failStudyWrite,
         QuestionNotOnPath: () => questionNotFound,
       }),
     ),
@@ -55,11 +45,7 @@ export const favoritesHandlers = {
           unmarkFavorite(user.id, params.qualificationPathId, params.questionId),
         ),
       ),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyWriteError: failStudyWrite,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetFavoriteQuestions: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
@@ -74,9 +60,7 @@ export const favoritesHandlers = {
         ),
       ),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -93,11 +77,7 @@ export const favoritesHandlers = {
       ),
       Effect.map(Option.map(toFavoritesPreviewDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetFavoritesSession: ({ params, query }) =>
     limitByUser(accountReadLimit).pipe(
@@ -112,11 +92,7 @@ export const favoritesHandlers = {
       ),
       Effect.map(Option.map(toStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartFavoritesSession: ({ params, payload }) =>
     limitByUser(accountWriteLimit).pipe(
@@ -132,46 +108,41 @@ export const favoritesHandlers = {
       ),
       Effect.map(toStudySessionDto),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-        StudyWriteError: failStudyWrite,
         StudyDocumentNotFound: () => documentNotFound,
         StaleSessionScope: () => staleSessionPreview,
         UnfinishedSessionExists: studySessionAlreadyStarted,
-        TransactionError: failTransaction,
       }),
     ),
 } satisfies {
   MarkFavoriteQuestion: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.MarkFavoriteQuestion,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.MarkFavoriteQuestion>,
+    typeof ServerApi.groups.Study.endpoints.MarkFavoriteQuestion,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.MarkFavoriteQuestion>,
     unknown
   >
   UnmarkFavoriteQuestion: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.UnmarkFavoriteQuestion,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.UnmarkFavoriteQuestion>,
+    typeof ServerApi.groups.Study.endpoints.UnmarkFavoriteQuestion,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.UnmarkFavoriteQuestion>,
     unknown
   >
   GetFavoriteQuestions: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.GetFavoriteQuestions,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetFavoriteQuestions>,
+    typeof ServerApi.groups.Study.endpoints.GetFavoriteQuestions,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.GetFavoriteQuestions>,
     unknown
   >
   GetFavoritesPreview: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.GetFavoritesPreview,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetFavoritesPreview>,
+    typeof ServerApi.groups.Study.endpoints.GetFavoritesPreview,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.GetFavoritesPreview>,
     unknown
   >
   GetFavoritesSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.GetFavoritesSession,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.GetFavoritesSession>,
+    typeof ServerApi.groups.Study.endpoints.GetFavoritesSession,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.GetFavoritesSession>,
     unknown
   >
   StartFavoritesSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.Study.endpoints.StartFavoritesSession,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.Study.endpoints.StartFavoritesSession>,
+    typeof ServerApi.groups.Study.endpoints.StartFavoritesSession,
+    HttpApiEndpoint.MiddlewareError<typeof ServerApi.groups.Study.endpoints.StartFavoritesSession>,
     unknown
   >
 }

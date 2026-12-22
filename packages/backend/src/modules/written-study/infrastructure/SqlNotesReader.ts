@@ -4,7 +4,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, type Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeNoteStatements } from './NotesStatements.js'
 
@@ -37,6 +37,6 @@ export const writtenNotesReader = Effect.gen(function* () {
           refersToEarlierWording: row.noteRefersToEarlierWording,
         },
       }))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   }
 })

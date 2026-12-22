@@ -2,16 +2,25 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 import { ConfigProvider, Effect, Layer } from 'effect'
+import { HttpServer } from 'effect/http'
+import {
+  HttpApi,
+  HttpApiBuilder,
+  HttpApiEndpoint,
+  HttpApiGroup,
+  HttpApiTest,
+} from 'effect/http-api'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
+import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import {
   isSensitiveAttribute,
   observabilityLayer,
 } from '~backend/runtime/observability/Observability.js'
 
-class TestReadError {
-  readonly _tag = 'TestReadError'
-}
+const ProbeApi = HttpApi.make('probe')
+  .add(HttpApiGroup.make('Probe').add(HttpApiEndpoint.get('Read', '/probe')))
+  .middleware(InfrastructureBoundary.InfrastructureBoundary)
 
 const received: Array<{ readonly path: string; readonly body: string }> = []
 
@@ -48,12 +57,34 @@ test('sensitive attribute names are recognised without catching ordinary ones', 
 })
 
 test('an infrastructure failure exports a failed span and an error log without sensitive data', async () => {
-  const program = Effect.fail(new TestReadError()).pipe(
-    Effect.withSpan('Test.read', {
-      attributes: { 'user.id': 'user-1', 'user.email': 'person@example.com' },
-    }),
-    Effect.catchTag('TestReadError', logAndFailInternalServerError('Could not read test data.')),
+  const failingProbe = HttpApiBuilder.group(ProbeApi, 'Probe', handlers =>
+    handlers.handle('Read', () =>
+      Effect.fail(
+        new InfrastructureError({
+          service: 'TestReader',
+          cause: new Error('Could not read test data.'),
+        }),
+      ).pipe(
+        Effect.withSpan('Test.read', {
+          attributes: { 'user.id': 'user-1', 'user.email': 'person@example.com' },
+        }),
+      ),
+    ),
+  )
+
+  const program = Effect.gen(function* () {
+    const client = yield* HttpApiTest.groups(ProbeApi, ['Probe'])
+
+    return yield* client.Probe.Read()
+  }).pipe(
+    Effect.scoped,
     Effect.withSpan('Test.handler', { attributes: { 'client.address': '203.0.113.7' } }),
+    Effect.provide(
+      Layer.mergeAll(
+        failingProbe.pipe(Layer.provideMerge(InfrastructureBoundary.layer)),
+        HttpServer.layerServices,
+      ),
+    ),
     Effect.exit,
   )
 
@@ -84,7 +115,7 @@ test('an infrastructure failure exports a failed span and an error log without s
   expect(traces).toContain('"Test.handler"')
   expect(traces).toContain('inzpro-api')
   expect(traces).toContain('deployment.environment.name')
-  expect(traces).toContain('TestReadError')
+  expect(traces).toContain('TestReader')
   expect(traces).toContain('user-1')
   expect(traces).not.toContain('person@example.com')
   expect(traces).not.toContain('203.0.113.7')

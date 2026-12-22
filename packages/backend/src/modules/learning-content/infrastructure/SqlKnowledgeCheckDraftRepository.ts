@@ -1,8 +1,8 @@
 import type { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toLearningContentWriteError } from '../application/Errors.js'
 import { KnowledgeCheckDraftRepository } from '../application/KnowledgeCheckDraftRepository.js'
 import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
 import { makeKnowledgeCheckDraftStatements } from './KnowledgeCheckDraftStatements.js'
@@ -49,7 +49,7 @@ export const layer = Layer.effect(
             version: Option.fromNullOr(row.draftVersion),
           }),
         }))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       createCheck: Effect.fn('KnowledgeCheckDraftRepository.createCheck')(function* ({
         questionId,
         oralRevisionId,
@@ -77,7 +77,7 @@ export const layer = Layer.effect(
         })
 
         return { questionId, checkId, ...draft }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       publishableContent: Effect.fn('KnowledgeCheckDraftRepository.publishableContent')(function* (
         revisionId,
       ) {
@@ -90,7 +90,7 @@ export const layer = Layer.effect(
         const options = yield* statements.findOptions(revisionId)
 
         return Option.some({ ...revision.value, options })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       copyRevision: Effect.fn('KnowledgeCheckDraftRepository.copyRevision')(function* (copy) {
         const draft = yield* statements.copyRevision(copy)
 
@@ -100,7 +100,7 @@ export const layer = Layer.effect(
         })
 
         return draft
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       saveDraft: Effect.fn('KnowledgeCheckDraftRepository.saveDraft')(function* ({
         revisionId,
         oralRevisionId,
@@ -118,23 +118,23 @@ export const layer = Layer.effect(
         yield* insertOptions(revisionId, content.options)
 
         return version
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       discardDraft: Effect.fn('KnowledgeCheckDraftRepository.discardDraft')(function* (revisionId) {
         yield* statements.deleteDraft(revisionId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       removeUnpublishedCheck: Effect.fn('KnowledgeCheckDraftRepository.removeUnpublishedCheck')(
         function* (checkId) {
           yield* statements.clearCurrentRevision(checkId)
           yield* statements.deleteRevisions(checkId)
           yield* statements.deleteCheck(checkId)
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('KnowledgeCheckDraftRepository'),
       ),
       withdrawRevision: Effect.fn('KnowledgeCheckDraftRepository.withdrawRevision')(function* (
         withdrawal,
       ) {
         yield* statements.withdrawRevision(withdrawal)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
       publishDraft: Effect.fn('KnowledgeCheckDraftRepository.publishDraft')(function* ({
         checkId,
         revisionId,
@@ -145,7 +145,7 @@ export const layer = Layer.effect(
           id: checkId,
           currentRevisionId: Option.some(revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('KnowledgeCheckDraftRepository')),
     })
   }),
 )

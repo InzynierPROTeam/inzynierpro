@@ -1,7 +1,5 @@
 export { dismissExamFeedback } from './application/DismissExamFeedbackCommand.js'
 
-export { SubmissionsWriteError, toSubmissionsWriteError } from './application/Errors.js'
-
 export { getExamFeedback } from './application/ExamFeedbackQuery.js'
 
 export { SubmissionsDataService } from './application/LearnerDataService.js'

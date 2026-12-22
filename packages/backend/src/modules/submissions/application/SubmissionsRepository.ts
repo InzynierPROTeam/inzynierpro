@@ -23,8 +23,7 @@ import type {
   SubmissionReceipt,
   SubmissionReference,
 } from '~backend/modules/submissions/domain/SubmissionModel.js'
-
-import type { SubmissionsWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class SubmissionsRepository extends Context.Service<
   SubmissionsRepository,
@@ -34,18 +33,18 @@ export class SubmissionsRepository extends Context.Service<
       pathId: QualificationPathId,
       report: NewQuestionReport,
       receipt: SubmissionReceipt,
-    ) => Effect.Effect<Option.Option<QuestionReport>, SubmissionsWriteError>
+    ) => Effect.Effect<Option.Option<QuestionReport>, InfrastructureError>
     readonly addRecalledQuestionSet: (
       userId: UserId,
       pathId: QualificationPathId,
       recalledSet: NewRecalledQuestionSet,
       receipt: SubmissionReceipt,
-    ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
+    ) => Effect.Effect<RecalledQuestionSet, InfrastructureError>
     readonly addAppReport: (
       userId: UserId,
       report: NewAppReport,
       receipt: SubmissionReceipt,
-    ) => Effect.Effect<AppReport, SubmissionsWriteError>
+    ) => Effect.Effect<AppReport, InfrastructureError>
     readonly saveExamFeedbackAnswers: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -53,23 +52,23 @@ export class SubmissionsRepository extends Context.Service<
       examPart: ExamPart,
       answers: ExamFeedbackAnswers,
       progress: ExamFeedbackProgress,
-    ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
+    ) => Effect.Effect<ExamFeedbackRecord, InfrastructureError>
     readonly dismissExamFeedback: (
       userId: UserId,
       pathId: QualificationPathId,
       examSessionId: ExamSessionId,
       examPart: ExamPart,
       dismissedAt: DateTime.Utc,
-    ) => Effect.Effect<ExamFeedbackRecord, SubmissionsWriteError>
+    ) => Effect.Effect<ExamFeedbackRecord, InfrastructureError>
     readonly lock: (
       submission: SubmissionReference,
-    ) => Effect.Effect<Option.Option<LockedSubmission>, SubmissionsWriteError>
+    ) => Effect.Effect<Option.Option<LockedSubmission>, InfrastructureError>
     readonly changeStatus: (
       submission: SubmissionReference,
       status: SubmissionStatus,
       editorReply: Option.Option<EditorReply>,
-    ) => Effect.Effect<void, SubmissionsWriteError>
-    readonly deleteExamFeedback: (userId: UserId) => Effect.Effect<void, SubmissionsWriteError>
-    readonly anonymizeAuthor: (userId: UserId) => Effect.Effect<void, SubmissionsWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly deleteExamFeedback: (userId: UserId) => Effect.Effect<void, InfrastructureError>
+    readonly anonymizeAuthor: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/submissions/SubmissionsRepository') {}

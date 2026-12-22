@@ -2,7 +2,7 @@ import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
 import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
-import type { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   type GrantedBadge,
@@ -18,7 +18,6 @@ import {
 } from '../domain/LearningRewardRules.js'
 import { allTimeXpPeriod, type DailyXpAwardLimit, type XpAward } from '../domain/LearningXpModel.js'
 import { xpPeriodsOf, xpStudyDate } from '../domain/LearningXpRules.js'
-import type { XpWriteError, XpReadError } from './Errors.js'
 import { XpReader } from './LearningXpReader.js'
 import { XpRepository } from './LearningXpRepository.js'
 
@@ -28,12 +27,12 @@ export class LearningRewardsService extends Context.Service<
     readonly awardXp: (
       award: XpAward,
       dailyLimit?: DailyXpAwardLimit,
-    ) => Effect.Effect<LearningXp, XpWriteError>
+    ) => Effect.Effect<LearningXp, InfrastructureError>
     readonly grantLearningRewards: (
       trigger: RewardTrigger,
       achievements: ReadonlyArray<LearningAchievement>,
       badgeCodes?: ReadonlyArray<BadgeCode>,
-    ) => Effect.Effect<LearningRewards, NotificationsWriteError | XpWriteError | XpReadError>
+    ) => Effect.Effect<LearningRewards, InfrastructureError>
   }
 >()('api/modules/learning-xp/LearningRewardsService') {
   static readonly layer = Layer.effect(

@@ -15,8 +15,7 @@ import type {
   ExamSessionOption,
   ExamSessionSummary,
 } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
-
-import type { ExamCalendarReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class ExamCalendarReader extends Context.Service<
   ExamCalendarReader,
@@ -25,34 +24,34 @@ export class ExamCalendarReader extends Context.Service<
       specializationId: SpecializationId,
       accessScope: ExamAccessScope,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<ExamSessionOption>, ExamCalendarReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<ExamSessionOption>, InfrastructureError | InvalidCursor>
     readonly sessionsForPath: (
       pathId: QualificationPathId,
       accessScope: ExamAccessScope,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<ExamSessionOption>, ExamCalendarReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<ExamSessionOption>, InfrastructureError | InvalidCursor>
     readonly isEligible: (
       pathId: QualificationPathId,
       sessionId: ExamSessionId,
       accessScope: ExamAccessScope,
-    ) => Effect.Effect<boolean, ExamCalendarReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly isPublishedPathSession: (
       pathId: QualificationPathId,
       sessionId: ExamSessionId,
-    ) => Effect.Effect<boolean, ExamCalendarReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly session: (
       sessionId: ExamSessionId,
-    ) => Effect.Effect<Option.Option<ExamSessionSummary>, ExamCalendarReadError>
+    ) => Effect.Effect<Option.Option<ExamSessionSummary>, InfrastructureError>
     readonly districtChamber: (
       districtChamberId: DistrictChamberId,
-    ) => Effect.Effect<Option.Option<DistrictChamber>, ExamCalendarReadError>
+    ) => Effect.Effect<Option.Option<DistrictChamber>, InfrastructureError>
     readonly districtChambers: (
       generalChamberId: GeneralChamberId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<DistrictChamber>, ExamCalendarReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<DistrictChamber>, InfrastructureError | InvalidCursor>
     readonly isDistrictChamberEligible: (
       pathId: QualificationPathId,
       districtChamberId: DistrictChamberId,
-    ) => Effect.Effect<boolean, ExamCalendarReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
   }
 >()('api/modules/exam-calendar/ExamCalendarReader') {}

@@ -1,30 +1,21 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { failTransaction } from '~backend/database/Transaction.js'
 import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
-  failLearningContentRead,
-  failSourceWrite,
   sourceConflict,
   eliBuildNotFound,
   referenceDocumentNotFound,
 } from '~backend/modules/learning-content/http/Errors.js'
-import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
-import {
-  failStaffRead,
-  staffPermissionRequired,
-  failStaffWrite,
-} from '~backend/modules/staff/http/Errors.js'
-import { failSubmissionsWrite } from '~backend/modules/submissions/http/Errors.js'
+import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import {
   limitByUser,
   accountReadLimit,
   accountWriteLimit,
 } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import {
   getWorkEditionReview,
@@ -62,7 +53,7 @@ import {
   redactField,
   restoreField,
 } from '../application/WorkCommand.js'
-import { workConflict, failWork } from './Errors.js'
+import { workConflict } from './Errors.js'
 import {
   toTransition,
   referenceCheckContents,
@@ -80,51 +71,35 @@ import {
   toWorkItemDto,
 } from './Mappers.js'
 
-export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
   handlers
     .handle('ListWorkItems', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWork(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetWorkCounts', () =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => getWorkCounts(user.id)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkAssignees', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkAssignees(user.id, query)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkPaths', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkPaths(user.id, query)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkSources', ({ params, query }) =>
@@ -132,12 +107,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkSources(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkSourceDto)),
-        Effect.catchTags({
-          LearningContentReadError: failLearningContentRead,
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkTargets', ({ params, query }) =>
@@ -145,12 +115,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkTargets(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkTargetDto)),
-        Effect.catchTags({
-          LearningContentReadError: failLearningContentRead,
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkRedactions', ({ params, query }) =>
@@ -158,11 +123,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkRedactions(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkRedactionDto)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkHistory', ({ params, query }) =>
@@ -170,22 +131,14 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listWorkHistory(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toHistoryEntryDto)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('SearchCatalogue', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => searchCatalogue(user.id, query)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetReferenceCheck', ({ params }) =>
@@ -195,11 +148,8 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.flatMap(withContentAssetAddresses(referenceCheckContents, toReferenceCheckDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          WorkError: failWork,
           SourceConflict: () => workConflict,
           InvalidWorkChange: () => workConflict,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -217,11 +167,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          WorkError: failWork,
-          LearningContentReadError: failLearningContentRead,
           SourceConflict: () => workConflict,
           UnknownReferenceDocument: () => workConflict,
           InvalidWorkChange: () => workConflict,
@@ -234,11 +179,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.flatMap(user => confirmReferenceCheck(user.id, params.id, payload.reasoning)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          WorkError: failWork,
-          LearningContentReadError: failLearningContentRead,
           SourceConflict: () => workConflict,
           UnknownReferenceDocument: () => workConflict,
           InvalidWorkChange: () => workConflict,
@@ -252,12 +192,9 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.map(toEditionReviewDto),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
           InvalidWorkChange: () => workConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           UnknownEliBuild: () => eliBuildNotFound,
-          LearningContentReadError: failLearningContentRead,
-          WorkError: failWork,
         }),
       ),
     )
@@ -270,11 +207,8 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
           InvalidWorkChange: () => workConflict,
           UnknownEliBuild: () => eliBuildNotFound,
-          LearningContentReadError: failLearningContentRead,
-          WorkError: failWork,
         }),
       ),
     )
@@ -284,15 +218,9 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.flatMap(user => publishEditionReview(user.id, params.id)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
           InvalidWorkChange: () => workConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
-          LearningContentReadError: failLearningContentRead,
-          LearningContentWriteError: failSourceWrite,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          WorkError: failWork,
         }),
       ),
     )
@@ -303,10 +231,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.map(toWorkItemDto),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-
           InvalidWorkChange: () => workConflict,
-          WorkError: failWork,
         }),
       ),
     )
@@ -316,9 +241,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.flatMap(user => getOriginal(user.id, params.id, params.redactionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
           InvalidWorkChange: () => workConflict,
-          WorkError: failWork,
         }),
       ),
     )
@@ -331,10 +254,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -345,10 +264,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -359,10 +274,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -373,13 +284,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
           SubmissionNotFound: () => workConflict,
-          NotificationsWriteError: failNotificationsWrite,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     )
@@ -390,10 +295,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -404,13 +305,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
           SubmissionNotFound: () => workConflict,
-          NotificationsWriteError: failNotificationsWrite,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     )
@@ -421,13 +316,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
           SubmissionNotFound: () => workConflict,
-          NotificationsWriteError: failNotificationsWrite,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     )
@@ -438,13 +327,7 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
           SubmissionNotFound: () => workConflict,
-          NotificationsWriteError: failNotificationsWrite,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     )
@@ -455,10 +338,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -469,11 +348,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     )
@@ -484,11 +358,6 @@ export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
           InvalidWorkChange: () => workConflict,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          WorkError: failWork,
-          TransactionError: failTransaction,
-          SubmissionsWriteError: failSubmissionsWrite,
         }),
       ),
     ),

@@ -1,7 +1,7 @@
 import { Duration, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
-import { toBackgroundJobsReadError } from '~backend/modules/background-jobs/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeBackgroundJobsStatements } from './BackgroundJobsStatements.js'
 
@@ -14,7 +14,7 @@ export const layer = Layer.effect(
     return BackgroundJobsReader.of({
       isPending: Effect.fn('BackgroundJobsReader.isPending')(function* (job) {
         return Option.isSome(yield* statements.findPending(job))
-      }, toBackgroundJobsReadError),
+      }, InfrastructureError.wrap('BackgroundJobsReader')),
       backlog: statements.findBacklog().pipe(
         Effect.map(rows =>
           rows.map(row => ({
@@ -28,7 +28,7 @@ export const layer = Layer.effect(
             ),
           })),
         ),
-        toBackgroundJobsReadError,
+        InfrastructureError.wrap('BackgroundJobsReader'),
         Effect.withSpan('BackgroundJobsReader.backlog'),
       ),
       failedJobs: statements.findFailedJobs().pipe(
@@ -40,7 +40,7 @@ export const layer = Layer.effect(
             lastFailure: row.lastFailure,
           })),
         ),
-        toBackgroundJobsReadError,
+        InfrastructureError.wrap('BackgroundJobsReader'),
         Effect.withSpan('BackgroundJobsReader.failedJobs'),
       ),
     })

@@ -2,12 +2,12 @@ import { regularStudySession } from '@inzpro/domain/modules/learning/study-sessi
 import { Array as Arr, Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import {
   type SessionQuestion,
   type SessionQuestionResult,
 } from '~backend/modules/written-study/domain/StudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   makeSessionStatements,
@@ -89,21 +89,21 @@ export const writtenSessionReader = Effect.gen(function* () {
     unfinishedSession: Effect.fn('StudyReader.unfinishedSession')(
       (userId, pathId, kind, documentId) =>
         statements.findUnfinished({ userId, pathId, kind, documentId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     latestSession: Effect.fn('StudyReader.latestSession')(
       (userId, pathId, documentId) =>
         statements.findLatest({ userId, pathId, kind: regularStudySession, documentId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     latestUnfinishedSession: Effect.fn('StudyReader.latestUnfinishedSession')(
       (userId, pathId) =>
         statements.findLatestUnfinished({ userId, pathId, kind: regularStudySession }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     session: Effect.fn('StudyReader.session')(
       (userId, pathId, sessionId) => statements.findSession({ userId, pathId, sessionId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     sessionQuestion: Effect.fn('StudyReader.sessionQuestion')(function* (
       userId,
@@ -114,15 +114,15 @@ export const writtenSessionReader = Effect.gen(function* () {
       return toSessionQuestion(
         yield* statements.findQuestion({ userId, pathId, sessionId, position }),
       )
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     nextOpenPosition: Effect.fn('StudyReader.nextOpenPosition')(function* (sessionId, position) {
       const found = yield* statements.findNextOpenPosition({ sessionId, position })
 
       return Option.map(found, ({ position: next }) => next)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     sessionResultCounts: Effect.fn('StudyReader.sessionResultCounts')(
       sessionId => statements.findResultCounts(sessionId),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     sessionResults: Effect.fn('StudyReader.sessionResults')(function* (
       userId,
@@ -133,6 +133,6 @@ export const writtenSessionReader = Effect.gen(function* () {
       const page = yield* statements.paginateResults({ userId, pathId, sessionId }, req)
 
       return mapCursorPage(page, toSessionQuestionResult)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   } satisfies SessionReader
 })

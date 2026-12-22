@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Layer, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { TeamMemberMissing } from '../domain/Errors.js'
 import type { TeamMember } from '../domain/StaffModel.js'
-import type { StaffReadError } from './Errors.js'
 import { TeamReader } from './TeamReader.js'
 
 export class TeamMemberService extends Context.Service<
@@ -11,7 +11,7 @@ export class TeamMemberService extends Context.Service<
   {
     readonly requireTeamMember: (
       userId: UserId,
-    ) => Effect.Effect<TeamMember, StaffReadError | TeamMemberMissing>
+    ) => Effect.Effect<TeamMember, InfrastructureError | TeamMemberMissing>
   }
 >()('api/modules/staff/TeamMemberService') {
   static readonly layer = Layer.effect(

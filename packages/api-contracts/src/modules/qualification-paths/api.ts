@@ -1,9 +1,5 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { QualificationKindsQuery, QualificationScopesQuery, ResolvePathQuery } from './requests.js'
@@ -20,7 +16,7 @@ export const ListSpecializationsEndpoint = HttpApiEndpoint.get(
   {
     query: CursorPagination,
     success: SpecializationsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 
@@ -30,7 +26,7 @@ export const ListQualificationKindsEndpoint = HttpApiEndpoint.get(
   {
     query: QualificationKindsQuery,
     success: QualificationKindsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 
@@ -40,7 +36,7 @@ export const ListQualificationScopesEndpoint = HttpApiEndpoint.get(
   {
     query: QualificationScopesQuery,
     success: QualificationScopesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 
@@ -50,7 +46,7 @@ export const ResolveQualificationPathEndpoint = HttpApiEndpoint.get(
   {
     query: ResolvePathQuery,
     success: ResolvedPathResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 

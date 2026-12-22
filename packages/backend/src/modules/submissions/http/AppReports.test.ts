@@ -24,11 +24,11 @@ import { submitAppReport } from '~backend/modules/submission-processing/applicat
 import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
 import { NewAppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
-import { WorkError } from '~backend/modules/work-items/application/Errors.js'
 import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
 import { purgeOriginal } from '~backend/modules/work-items/application/PurgeOriginalCommand.js'
 import { WorkReader } from '~backend/modules/work-items/application/WorkReader.js'
 import { WorkRepository } from '~backend/modules/work-items/application/WorkRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
@@ -88,7 +88,8 @@ describe('app problem or idea reports', () => {
     const learner = await loginForPreparation(api)
     const report = Schema.decodeSync(NewAppReport)(bugReport())
 
-    const failure = new WorkError({
+    const failure = new InfrastructureError({
+      service: 'AppReports.test',
       cause: new SqlError.SqlError({
         reason: new SqlError.ConnectionError({ cause: new Error('History unavailable') }),
       }),

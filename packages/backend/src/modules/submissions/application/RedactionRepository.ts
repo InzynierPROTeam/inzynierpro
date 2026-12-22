@@ -5,10 +5,9 @@ import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
 import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
 import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { SubmissionsWriteError } from './Errors.js'
-
-type Result<A> = Effect.Effect<A, SubmissionsWriteError>
+type Result<A> = Effect.Effect<A, InfrastructureError>
 
 export class RedactionRepository extends Context.Service<
   RedactionRepository,

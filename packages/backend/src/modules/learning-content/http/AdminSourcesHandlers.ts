@@ -1,21 +1,15 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failBackgroundJobsRead } from '~backend/modules/background-jobs/http/Errors.js'
-import {
-  failStaffRead,
-  failStaffWrite,
-  staffPermissionRequired,
-} from '~backend/modules/staff/http/Errors.js'
+import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import {
   accountWriteLimit,
   accountReadLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { confirmSourcePdf } from '../application/ConfirmContentUploadCommand.js'
 import { withContentAssetAddresses } from '../application/ContentAssetAddressesProjection.js'
@@ -39,21 +33,8 @@ import {
   listRelocations,
 } from '../application/SourceEditionQuery.js'
 import { startEliBuild } from '../application/StartEliBuildCommand.js'
-import {
-  contentUploadNotFound,
-  contentUploadRejected,
-  failContentUploadRead,
-  failContentUploadStorage,
-  failContentUploadWrite,
-} from './ContentAssetsErrors.js'
-import { failDocumentPdfSigning } from './Errors.js'
-import {
-  sourceConflict,
-  eliBuildNotFound,
-  failSourceWrite,
-  failLearningContentRead,
-  referenceDocumentNotFound,
-} from './Errors.js'
+import { contentUploadNotFound, contentUploadRejected } from './ContentAssetsErrors.js'
+import { sourceConflict, eliBuildNotFound, referenceDocumentNotFound } from './Errors.js'
 import { toEliBuildDto, toContentUploadDto } from './Mappers.js'
 import {
   toUnitEdit,
@@ -64,21 +45,13 @@ import {
 } from './Mappers.js'
 import { toDocumentDetails, toSourceDocumentDto } from './Mappers.js'
 
-export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
   handlers
     .handle('StartEliBuild', ({ payload }) =>
       limitByUser(accountWriteLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => startEliBuild(user.id, payload.identifier, payload.amendments)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          BackgroundJobsReadError: failBackgroundJobsRead,
-          StaffWriteError: failStaffWrite,
-          LearningContentReadError: failLearningContentRead,
-          LearningContentWriteError: failSourceWrite,
-          TransactionError: failTransaction,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetEliBuild', ({ params }) =>
@@ -88,9 +61,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.map(toEliBuildDto),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          BackgroundJobsReadError: failBackgroundJobsRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownEliBuild: () => eliBuildNotFound,
         }),
       ),
@@ -102,14 +72,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
           requestContentUpload(user.id, { ...payload, mediaType: pdfMediaType }),
         ),
         Effect.map(toContentUploadDto),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failContentUploadWrite,
-          FileStorageError: failContentUploadStorage,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ConfirmSourcePdf', ({ params }) =>
@@ -118,14 +81,8 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => confirmSourcePdf(user.id, params.assetId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
           ContentUploadMissing: () => contentUploadNotFound,
           ContentUploadRejected: ({ reason }) => contentUploadRejected(reason),
-          LearningContentReadError: failContentUploadRead,
-          LearningContentWriteError: failContentUploadWrite,
-          FileStorageError: failContentUploadStorage,
-          TransactionError: failTransaction,
         }),
       ),
     )
@@ -136,8 +93,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
 
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -149,8 +104,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.map(page => mapOffsetPage(page, toEditionSummary)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -162,10 +115,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.map(toEditionDto),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          FileStorageError: failDocumentPdfSigning,
         }),
       ),
     )
@@ -183,8 +133,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
 
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -197,12 +145,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -213,12 +156,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => editEdition(user.id, params.editionId, toEditionDetails(payload))),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -229,12 +167,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => saveUnit(user.id, params.editionId, toUnitEdit(payload))),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -245,12 +178,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => removeUnit(user.id, params.editionId, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -261,12 +189,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => recordRelocation(user.id, params.editionId, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -277,12 +200,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => publishEdition(user.id, params.editionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -293,12 +211,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => changeEditionSharing(user.id, params.editionId, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -308,11 +221,7 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listDocuments(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toSourceDocumentDto)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetDocument', ({ params }) =>
@@ -322,8 +231,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.map(toSourceDocumentDto),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -334,11 +241,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         Effect.flatMap(user => createDocument(user.id, toDocumentDetails(payload))),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentReadError: failLearningContentRead,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -351,11 +253,6 @@ export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          StaffWriteError: failStaffWrite,
-          TransactionError: failTransaction,
-          LearningContentReadError: failLearningContentRead,
-          LearningContentWriteError: failSourceWrite,
           SourceConflict: () => sourceConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),

@@ -1,10 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 
 import { NotificationNotFound } from './errors.js'
 import { NotificationParams, NotificationsQuery } from './requests.js'
@@ -13,7 +9,7 @@ import { NotificationsResponse, UnreadNotificationCountResponse } from './respon
 export const GetNotificationsEndpoint = HttpApiEndpoint.get('GetNotifications', '/notifications', {
   query: NotificationsQuery,
   success: NotificationsResponse,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+  error: [RateLimitExceeded, InvalidRequest],
 })
 
 export const GetUnreadNotificationCountEndpoint = HttpApiEndpoint.get(
@@ -21,7 +17,7 @@ export const GetUnreadNotificationCountEndpoint = HttpApiEndpoint.get(
   '/notifications/unread-count',
   {
     success: UnreadNotificationCountResponse,
-    error: [InternalServerError, RateLimitExceeded],
+    error: RateLimitExceeded,
   },
 )
 
@@ -31,7 +27,7 @@ export const MarkNotificationReadEndpoint = HttpApiEndpoint.put(
   {
     params: NotificationParams,
     success: UnreadNotificationCountResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, NotificationNotFound],
+    error: [RateLimitExceeded, InvalidRequest, NotificationNotFound],
   },
 )
 
@@ -40,7 +36,7 @@ export const MarkAllNotificationsReadEndpoint = HttpApiEndpoint.put(
   '/notifications/read',
   {
     success: UnreadNotificationCountResponse,
-    error: [InternalServerError, RateLimitExceeded],
+    error: RateLimitExceeded,
   },
 )
 

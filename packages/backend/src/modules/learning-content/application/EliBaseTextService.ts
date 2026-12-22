@@ -1,21 +1,18 @@
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { EliBaseText } from '../domain/EliDocumentModel.js'
 import { OfficialEliPdfUnavailable } from '../domain/Errors.js'
 import { EliDocumentParser } from './EliDocumentParserService.js'
 import { Eli } from './EliService.js'
-import type { EliDocumentParseError, EliReadError } from './Errors.js'
 
 export class EliBaseTextService extends Context.Service<
   EliBaseTextService,
   {
     readonly load: (
       identifier: EliIdentifier,
-    ) => Effect.Effect<
-      EliBaseText,
-      EliReadError | EliDocumentParseError | OfficialEliPdfUnavailable
-    >
+    ) => Effect.Effect<EliBaseText, InfrastructureError | OfficialEliPdfUnavailable>
   }
 >()('api/modules/learning-content/EliBaseTextService') {
   static readonly layer = Layer.effect(

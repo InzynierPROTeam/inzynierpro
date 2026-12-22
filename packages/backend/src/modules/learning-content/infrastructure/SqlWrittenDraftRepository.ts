@@ -1,9 +1,9 @@
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
 import { WrittenDraftRepository } from '~backend/modules/learning-content/application/WrittenDraftRepository.js'
 import type { WrittenDraftContent } from '~backend/modules/learning-content/domain/WrittenDraftModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { questionDraftReferences } from './SqlQuestionDraftReferencesRepository.js'
 import { makeWrittenDraftStatements } from './WrittenDraftStatements.js'
@@ -54,19 +54,19 @@ export const layer = Layer.effect(
             draft => ({ ...draft, verified: row.draftVerified }),
           ),
         }))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       pathIdsWithDocument: Effect.fn('WrittenDraftRepository.pathIdsWithDocument')(function* (
         documentId,
       ) {
         const rows = yield* statements.findDocumentPaths(documentId)
 
         return rows.map(row => row.pathId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       assignedPathIds: Effect.fn('WrittenDraftRepository.assignedPathIds')(function* (questionId) {
         const rows = yield* statements.findAssignedPaths(questionId)
 
         return rows.map(row => row.pathId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       createQuestion: Effect.fn('WrittenDraftRepository.createQuestion')(function* ({
         documentId,
         authorId,
@@ -93,7 +93,7 @@ export const layer = Layer.effect(
         })
 
         return { questionId, ...draft }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       copyRevisionToDraft: Effect.fn('WrittenDraftRepository.copyRevisionToDraft')(function* ({
         questionId,
         sourceRevisionId,
@@ -106,7 +106,7 @@ export const layer = Layer.effect(
         yield* statements.copyReferences({ revisionId: draft.revisionId, sourceRevisionId })
 
         return { questionId, ...draft }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       saveDraft: Effect.fn('WrittenDraftRepository.saveDraft')(function* (revisionId, content) {
         const { version } = yield* statements.saveDraft({
           revisionId,
@@ -120,15 +120,17 @@ export const layer = Layer.effect(
         yield* references.insertReferences(revisionId, content.references)
 
         return version
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       essentialReferences: Effect.fn('WrittenDraftRepository.essentialReferences')(revisionId =>
-        references.essentialReferences(revisionId).pipe(toLearningContentWriteError),
+        references
+          .essentialReferences(revisionId)
+          .pipe(InfrastructureError.wrap('WrittenDraftRepository')),
       ),
       recordReferenceVerification: Effect.fn('WrittenDraftRepository.recordReferenceVerification')(
         (revisionId, verification) =>
           references
             .recordReferenceVerification(revisionId, verification)
-            .pipe(toLearningContentWriteError),
+            .pipe(InfrastructureError.wrap('WrittenDraftRepository')),
       ),
       recordVerification: Effect.fn('WrittenDraftRepository.recordVerification')(function* (
         revisionId,
@@ -140,7 +142,7 @@ export const layer = Layer.effect(
           verifiedBy: Option.some(verifierId),
           verificationReasoning: expertReasoning,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       publishDraft: Effect.fn('WrittenDraftRepository.publishDraft')(function* ({
         questionId,
         revisionId,
@@ -151,10 +153,10 @@ export const layer = Layer.effect(
           id: questionId,
           currentRevisionId: Option.some(revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       discardDraft: Effect.fn('WrittenDraftRepository.discardDraft')(function* (revisionId) {
         yield* deleteRevision(revisionId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       removeUnpublishedQuestion: Effect.fn('WrittenDraftRepository.removeUnpublishedQuestion')(
         function* (questionId) {
           const draft = yield* statements.findUnpublishedDraft(questionId)
@@ -164,7 +166,7 @@ export const layer = Layer.effect(
           yield* deleteRevision(draft.revisionId)
           yield* statements.deleteQuestion(questionId)
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('WrittenDraftRepository'),
       ),
       assignPaths: Effect.fn('WrittenDraftRepository.assignPaths')(function* (
         questionId,
@@ -174,7 +176,7 @@ export const layer = Layer.effect(
         for (const pathId of pathIds) {
           yield* statements.assignPath({ qualificationPathId: pathId, documentId, questionId })
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       unassignPaths: Effect.fn('WrittenDraftRepository.unassignPaths')(function* (
         questionId,
         pathIds,
@@ -182,7 +184,7 @@ export const layer = Layer.effect(
         for (const pathId of pathIds) {
           yield* statements.unassignPath({ questionId, pathId })
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
       recordPathChanges: Effect.fn('WrittenDraftRepository.recordPathChanges')(function* ({
         questionId,
         actorId,
@@ -198,7 +200,7 @@ export const layer = Layer.effect(
             changedAt,
           })
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('WrittenDraftRepository')),
     })
   }),
 )

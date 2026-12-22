@@ -6,11 +6,7 @@ import {
   InvalidPathConfiguration,
   GoalConflict,
 } from '~api-contracts/modules/preparation/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -31,13 +27,13 @@ import {
 export const GetPathsEndpoint = HttpApiEndpoint.get('GetPaths', '/paths', {
   query: CursorPagination,
   success: QualificationPathsResponse,
-  error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+  error: [RateLimitExceeded, InvalidRequest],
 })
 
 export const GetPathEndpoint = HttpApiEndpoint.get('GetPath', '/paths/:qualificationPathId', {
   params: PathParams,
   success: PathResponse,
-  error: [InternalServerError, RateLimitExceeded],
+  error: RateLimitExceeded,
 })
 
 export const CompleteOnboardingEndpoint = HttpApiEndpoint.post(
@@ -46,7 +42,7 @@ export const CompleteOnboardingEndpoint = HttpApiEndpoint.post(
   {
     payload: CompleteOnboardingPayload,
     success: PathMutationResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidPathConfiguration, PathLimitReached],
+    error: [RateLimitExceeded, InvalidPathConfiguration, PathLimitReached],
   },
 )
 
@@ -56,7 +52,7 @@ export const ArchivePathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -66,7 +62,7 @@ export const RestorePathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -76,7 +72,7 @@ export const ExtendPathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -87,13 +83,7 @@ export const ChangeGoalEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: ChangeGoalPayload,
     success: PathMutationResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      PathAccessDenied,
-      InvalidPathConfiguration,
-      GoalConflict,
-    ],
+    error: [RateLimitExceeded, PathAccessDenied, InvalidPathConfiguration, GoalConflict],
   },
 )
 
@@ -104,7 +94,7 @@ export const SetDistrictChamberEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: SetDistrictChamberPayload,
     success: PathMutationResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, InvalidPathConfiguration],
+    error: [RateLimitExceeded, PathAccessDenied, InvalidPathConfiguration],
   },
 )
 
@@ -115,7 +105,7 @@ export const GetGoalHistoryEndpoint = HttpApiEndpoint.get(
     params: PathParams,
     query: CursorPagination,
     success: GoalHistoryResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -126,7 +116,7 @@ export const GetGoalOptionsEndpoint = HttpApiEndpoint.get(
     params: PathParams,
     query: CursorPagination,
     success: GoalOptionsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -136,7 +126,7 @@ export const GetMyChamberEndpoint = HttpApiEndpoint.get(
   {
     params: PathParams,
     success: MyChamberResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 

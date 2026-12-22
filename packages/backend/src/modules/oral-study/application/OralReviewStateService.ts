@@ -1,6 +1,7 @@
 import { Context, Layer, Effect, Option } from 'effect'
 import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   oralReviewRulesVersion,
@@ -8,7 +9,6 @@ import {
   type NewOralEvidence,
 } from '../domain/OralReviewStateModel.js'
 import { oralReviewRating } from '../domain/ReviewStateRules.js'
-import type { StudyWriteError, StudyReadError } from './Errors.js'
 import { OralStudyReader } from './OralStudyReader.js'
 import { OralStudyRepository } from './OralStudyRepository.js'
 
@@ -17,7 +17,7 @@ export class OralReviewService extends Context.Service<
   {
     readonly recordOralEvidence: (
       evidence: NewOralEvidence,
-    ) => Effect.Effect<void, StudyWriteError | StudyReadError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/oral-study/OralReviewService') {
   static readonly layer = Layer.effect(

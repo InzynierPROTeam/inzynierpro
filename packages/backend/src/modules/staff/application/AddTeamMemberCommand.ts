@@ -5,6 +5,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { addTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { StaffAccountMissing, TeamMemberPresent } from '../domain/Errors.js'
 import { AccessActor } from '../domain/StaffModel.js'
@@ -60,7 +61,13 @@ export const addTeamMember = Effect.fn('Staff.addTeamMember')(function* (
         targetId: account.value,
       })
 
-      return yield* teamMemberService.requireTeamMember(account.value)
+      return yield* teamMemberService
+        .requireTeamMember(account.value)
+        .pipe(
+          Effect.catchTag('TeamMemberMissing', cause =>
+            Effect.fail(new InfrastructureError({ service: 'Staff', cause })),
+          ),
+        )
     }),
   )
 })

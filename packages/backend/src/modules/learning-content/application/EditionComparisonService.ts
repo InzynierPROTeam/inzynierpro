@@ -1,10 +1,10 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { EditionPair, FragmentVersionPair } from '../domain/EditionImpactModel.js'
 import { compareEditionFragments } from '../domain/EditionImpactRules.js'
 import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
-import type { LearningContentReadError } from './Errors.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
 
@@ -17,7 +17,7 @@ export class EditionComparisonService extends Context.Service<
         readonly published: boolean
         readonly fragments: ReadonlyArray<FragmentVersionPair>
       },
-      LearningContentReadError | SourceConflict | UnknownReferenceDocument
+      InfrastructureError | SourceConflict | UnknownReferenceDocument
     >
   }
 >()('api/modules/learning-content/EditionComparisonService') {

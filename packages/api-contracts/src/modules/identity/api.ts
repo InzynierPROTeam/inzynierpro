@@ -5,22 +5,18 @@ import {
   CurrentSessionResponse,
   LoginSessionsResponse,
 } from '~api-contracts/modules/identity/responses.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetCurrentSessionEndpoint = HttpApiEndpoint.get('GetCurrentSession', '/session', {
   success: Schema.NullOr(CurrentSessionResponse),
-  error: [InternalServerError, RateLimitExceeded],
+  error: RateLimitExceeded,
 })
 
 export const GetLoginSessionsEndpoint = HttpApiEndpoint.get('GetLoginSessions', '/sessions', {
   query: CursorPagination,
   success: LoginSessionsResponse,
-  error: [InternalServerError, InvalidRequest, RateLimitExceeded],
+  error: [InvalidRequest, RateLimitExceeded],
 }).middleware(Authentication)
 
 export const IdentityApi = HttpApiGroup.make('Identity')

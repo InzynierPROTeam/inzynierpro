@@ -8,12 +8,11 @@ import {
   workEventFix,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffReadError } from '~backend/modules/staff/application/Errors.js'
 import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import type { RecallSource } from '../domain/WorkDraftModel.js'
-import type { WorkError } from './Errors.js'
 import { WorkDraftRepository } from './WorkDraftRepository.js'
 
 export class WorkDraftService extends Context.Service<
@@ -24,17 +23,17 @@ export class WorkDraftService extends Context.Service<
       source: RecallSource,
       type: QuestionContentRevisionKind,
       questionId: Uuid,
-    ) => Effect.Effect<void, WorkError | InvalidWorkChange>
+    ) => Effect.Effect<void, InfrastructureError | InvalidWorkChange>
     readonly linkFix: (
       actor: UserId,
       itemId: WorkItemId,
       type: QuestionContentRevisionKind,
       draft: { questionId: Uuid; revisionId: Uuid },
-    ) => Effect.Effect<void, WorkError | InvalidWorkChange>
+    ) => Effect.Effect<void, InfrastructureError | InvalidWorkChange>
     readonly resolve: (
       actor: UserId,
       revisionId: Uuid,
-    ) => Effect.Effect<Option.Option<WorkItemId>, WorkError | StaffReadError>
+    ) => Effect.Effect<Option.Option<WorkItemId>, InfrastructureError>
   }
 >()('api/modules/work-items/WorkDraftService') {
   static readonly layer = Layer.effect(
