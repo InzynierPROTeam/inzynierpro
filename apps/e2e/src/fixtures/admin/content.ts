@@ -17,8 +17,11 @@ export const test = base.extend<{ learner: Page }>({
   learner: async ({ browser }, use) => {
     const context = await browser.newContext({ baseURL: platformUrl })
 
-    await useLearnerPage(await context.newPage(), use)
-    await context.close()
+    try {
+      await useLearnerPage(await context.newPage(), use)
+    } finally {
+      await context.close()
+    }
   },
 })
 

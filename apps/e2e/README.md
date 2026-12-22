@@ -16,7 +16,7 @@ The command starts throwaway PostgreSQL and Redis, migrates them, then Playwrigh
 - a production build of the platform served by `vite preview` in the Cloudflare runtime;
 - a production build of the admin panel served by `vite preview`.
 
-CI runs two workers on one runner; unique accounts and client addresses isolate the tests. A retry records diagnostics but a flaky pass still fails CI.
+CI runs two workers per runner; unique accounts and client addresses isolate the tests. A retry records diagnostics but a flaky pass still fails CI.
 
 `scripts/with-test-services.sh` picks free ports, so the suite runs beside `pnpm dev` and beside the suites of other worktrees. After a failure, open the trace with `pnpm --filter @inzpro/e2e exec playwright show-trace <trace.zip>`.
 

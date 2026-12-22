@@ -26,7 +26,7 @@ Not verified until an operator has configured the environments: Dokploy, the Doc
 
 ## CI work selection
 
-PRs into the architecture refactor branches run every check, including E2E, in `vnext.yml`, which has no secrets and deploys nothing ([refactor-progress.md](refactor-progress.md)). PRs to any other branch run `pnpm check:pr`: formatting, then concurrent lint and types on one runner. PRs skip the deployment preflight and need no environment configuration. Feature branch pushes without an open PR do not trigger CI. Code pushes to `dev` and `main` run all tests with coverage, builds and E2E before the existing release gates. Integration tests remain uncached. E2E uses two workers on the same runner; independent jobs still run in parallel.
+PRs into the architecture refactor branches run every check, including E2E, in `vnext.yml`, which splits E2E into three shards, has no secrets and deploys nothing ([refactor-progress.md](refactor-progress.md)). PRs to any other branch run `pnpm check:pr`: formatting, then concurrent lint and types on one runner. PRs skip the deployment preflight and need no environment configuration. Feature branch pushes without an open PR do not trigger CI. Code pushes to `dev` and `main` run all tests with coverage, builds and E2E before the existing release gates. Integration tests remain uncached. E2E uses two workers on the same runner; independent jobs still run in parallel.
 
 The workflow uses GitHub Actions `paths-ignore: ['docs/**']` for PRs and pushes. Changes confined to `docs/` skip the whole workflow. Any changed file outside `docs/`, including a root or workspace README, triggers the normal checks. There is no separate classification script or job.
 
