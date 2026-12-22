@@ -70,7 +70,7 @@
     "wrangler": "catalog:"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs}": "effect-tsgo oxlint --type-aware --fix --quiet",
+    "*.{ts,tsx,js,mjs,cjs}": "effect-tsgo oxlint --type-aware --fix --quiet --no-error-on-unmatched-pattern",
     "*": "oxfmt --no-error-on-unmatched-pattern"
   },
   "engines": {
