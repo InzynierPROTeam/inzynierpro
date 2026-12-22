@@ -30,15 +30,20 @@ import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
 import { namespaceImportsRule } from './rules/namespace-imports.ts'
+import { noDefectsInCoreRule } from './rules/no-defects-in-core.ts'
 import { noFeaturePrefixRule } from './rules/no-feature-prefix.ts'
 import { noFocusedTestsRule } from './rules/no-focused-tests.ts'
+import { noForksOutsideBoundariesRule } from './rules/no-forks-outside-boundaries.ts'
 import { noGlobalCleanupRule } from './rules/no-global-cleanup.ts'
 import { noMagicNumbersRule } from './rules/no-magic-numbers.ts'
 import { noMagicStringsRule } from './rules/no-magic-strings.ts'
-import { noModuleDefectsRule } from './rules/no-module-defects.ts'
+import { noPromisesInCoreRule } from './rules/no-promises-in-core.ts'
+import { noRuntimeOutsideBoundariesRule } from './rules/no-runtime-outside-boundaries.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
+import { noSwallowedErrorsRule } from './rules/no-swallowed-errors.ts'
 import { noTestDelaysRule } from './rules/no-test-delays.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
+import { noUncheckedValuesRule } from './rules/no-unchecked-values.ts'
 import { noUuidV4Rule } from './rules/no-uuid-v4.ts'
 import { operationNamesRule } from './rules/operation-names.ts'
 import { pageSectionsRule } from './rules/page-sections.ts'
@@ -96,7 +101,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'prefer-duration': preferDurationRule,
     'hooks-in-hooks-folder': hooksInHooksFolderRule,
     'no-feature-prefix': noFeaturePrefixRule,
-    'no-module-defects': noModuleDefectsRule,
+    'no-defects-in-core': noDefectsInCoreRule,
     'no-spread-route-hooks': noSpreadRouteHooksRule,
     'no-try-catch': noTryCatchRule,
     'no-uuid-v4': noUuidV4Rule,
@@ -138,6 +143,11 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-global-cleanup': noGlobalCleanupRule,
     'unit-test-boundaries': unitTestBoundariesRule,
     'test-placement': testPlacementRule,
+    'no-runtime-outside-boundaries': noRuntimeOutsideBoundariesRule,
+    'no-promises-in-core': noPromisesInCoreRule,
+    'no-swallowed-errors': noSwallowedErrorsRule,
+    'no-unchecked-values': noUncheckedValuesRule,
+    'no-forks-outside-boundaries': noForksOutsideBoundariesRule,
   },
 })
 

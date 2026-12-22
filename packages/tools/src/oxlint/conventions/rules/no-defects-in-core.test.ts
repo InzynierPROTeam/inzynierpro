@@ -1,12 +1,13 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { noModuleDefectsRule } from './no-module-defects.ts'
+import { noDefectsInCoreRule } from './no-defects-in-core.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'defect' }
 const file = (path: string) => `/repo/packages/backend/src/modules/study/${path}`
+const legacy = (path: string) => `/repo/packages/backend/src/modules/preparation/${path}`
 
-tester.run('conventions/no-module-defects', noModuleDefectsRule, {
+tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
   valid: [
     {
       filename: file('application/EndSessionCommand.ts'),
@@ -25,8 +26,31 @@ tester.run('conventions/no-module-defects', noModuleDefectsRule, {
       filename: file('application/PathAccessPolicy.test.ts'),
       code: "const unused = () => Effect.die('not used by this test')",
     },
+    {
+      filename: legacy('domain/PathRules.ts'),
+      code: "const check = () => { throw new Error('legacy code keeps its throw') }",
+    },
+    {
+      filename: file('infrastructure/SqlStudyReader.ts'),
+      code: "const fail = () => { throw new Error('foreign call') }",
+    },
   ],
   invalid: [
+    {
+      filename: file('domain/StudySessionDecider.ts'),
+      code: "const check = () => { throw new Error('finished') }",
+      errors: [error],
+    },
+    {
+      filename: file('application/ports/StudySessionReader.ts'),
+      code: 'const failed = Effect.die(error)',
+      errors: [error],
+    },
+    {
+      filename: legacy('application/EndSessionCommand.ts'),
+      code: 'const stored = record.pipe(Effect.orDie)',
+      errors: [error],
+    },
     {
       filename: file('application/EndSessionCommand.ts'),
       code: "const missing = Effect.die('Session not found')",

@@ -160,7 +160,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - A dependency is a `Context.Service` provided by a `Layer`. A plain function that needs neither injection nor hidden dependencies stays a plain function.
 - `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge. Domain and application code has no `async`, `await` or `new Promise`.
 - Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in domain and application code, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
-- Fibers are forked only in `runtime/` and `jobs/`.
+- Fibers are forked only in `runtime/`, `jobs/` and the root `layers.ts`, which starts the worker's consumers.
 - Configuration is read with `Config`, secrets as `Redacted`. Only the applications load environment files; the backend never reads `process.env`.
 
 ## Domain
