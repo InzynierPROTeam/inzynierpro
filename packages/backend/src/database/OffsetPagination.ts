@@ -37,6 +37,21 @@ export const offsetWindow = (request: OffsetPageRequest<string>) => {
   return { page, limit, offset: (page - 1) * limit }
 }
 
+type PageExtent = {
+  readonly counted: number
+  readonly offset: number
+  readonly limit: number
+  readonly rows: number
+}
+
+export const totalMatching = ({ counted, offset, limit, rows }: PageExtent) => {
+  if (rows === 0) {
+    return Math.min(counted, offset)
+  }
+
+  return rows < limit ? offset + rows : Math.max(counted, offset + rows)
+}
+
 const TotalRows = Schema.Tuple([Schema.Struct({ total: Schema.Int })])
 
 export type OffsetSortDeclaration<Column extends string> = {
@@ -93,8 +108,10 @@ export const offsetQuery = <
         { concurrency: 'unbounded' },
       )
 
-      const [{ total }] = yield* decodeTotal(counted)
+      const [{ total: countedRows }] = yield* decodeTotal(counted)
+      const data = yield* decodeRows(found)
+      const total = totalMatching({ counted: countedRows, offset, limit, rows: data.length })
 
-      return { data: yield* decodeRows(found), meta: { total, page, limit, offset } }
+      return { data, meta: { total, page, limit, offset } }
     })
 }
