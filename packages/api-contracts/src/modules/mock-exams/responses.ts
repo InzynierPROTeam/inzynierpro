@@ -33,7 +33,7 @@ import {
   QuestionReference,
   ResolvedRichContent,
 } from '~api-contracts/modules/learning-content/responses.js'
-import { LearningRewards } from '~api-contracts/modules/learning-xp/responses.js'
+import { GrantedBadge, LearningRewards } from '~api-contracts/modules/learning-xp/responses.js'
 import { QuestionNote } from '~api-contracts/modules/learning/responses.js'
 import { CursorPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
@@ -94,6 +94,8 @@ export const MockExamAttemptSummary = Schema.Struct({
   pauseCount: ExamPauseCount,
   pauseSeconds: ExamActiveSeconds,
   result: Schema.NullOr(MockExamResult),
+  // CONTRACT: Badges granted when the attempt finished; empty until then.
+  badges: Schema.Array(GrantedBadge),
 })
 
 export type MockExamAttemptSummary = typeof MockExamAttemptSummary.Type
@@ -168,10 +170,10 @@ export const MockExamAttemptResponse = Schema.NullOr(MockExamAttempt)
 // CONTRACT: null when the learner has no attempt on this path yet.
 export const LatestMockExamAttemptResponse = Schema.NullOr(MockExamAttempt)
 
-// CONTRACT: null when the attempt does not exist on this path or belongs to another account.
-export const FinishMockExamAttemptResponse = Schema.NullOr(
-  Schema.Struct({ attempt: MockExamAttempt, rewards: LearningRewards }),
-)
+export const FinishMockExamAttemptResponse = Schema.Struct({
+  attempt: MockExamAttempt,
+  rewards: LearningRewards,
+})
 
 export type FinishMockExamAttemptResponse = typeof FinishMockExamAttemptResponse.Type
 

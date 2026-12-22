@@ -6,7 +6,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
+import { Array as Arr, DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { commands, adapters, applicationServices } from '~backend/layers.js'
@@ -48,8 +48,10 @@ const failingReviewStateLayer = Layer.effect(
 
     return StudyRepository.of({
       ...studyRepository,
-      storeReviewState: state =>
-        studyRepository.storeReviewState({ ...state, questionRevisionId: missingRevision }),
+      storeReviewStates: states =>
+        studyRepository.storeReviewStates(
+          Arr.map(states, state => ({ ...state, substantiveRevisionId: missingRevision })),
+        ),
     })
   }),
 ).pipe(Layer.provide(StudyRepositoryPostgres.layer))

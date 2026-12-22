@@ -36,6 +36,15 @@ export class MockExamRetryUnavailable extends Schema.TaggedError<
   ConflictAnnotations(),
 ) {}
 
+export class MockExamAttemptNotFound extends Schema.TaggedError<
+  MockExamAttemptNotFound,
+  { readonly brand: unique symbol }
+>()(
+  'MockExamAttemptNotFound',
+  contractError('mock_exam_attempt_not_found', 'This mock exam attempt does not exist.'),
+  NotFoundAnnotations(),
+) {}
+
 export class AttemptQuestionNotFound extends Schema.TaggedError<
   AttemptQuestionNotFound,
   { readonly brand: unique symbol }

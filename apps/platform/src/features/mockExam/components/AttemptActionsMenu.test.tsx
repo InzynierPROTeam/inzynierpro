@@ -39,6 +39,7 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
   id: '10000000-0000-7000-8000-000000000003',
   status: 'paused',
   earnedXp: 0,
+  badges: [],
   startedAt: '2026-11-17T12:00:00.000Z',
   finishedAt: null,
   deadline: '2026-11-17T12:10:00.000Z',

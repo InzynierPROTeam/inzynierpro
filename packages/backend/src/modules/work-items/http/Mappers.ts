@@ -12,11 +12,11 @@ import type {
 } from '~backend/modules/learning-content/application/EditionReviewQuery.js'
 import type { EditorialPreview } from '~backend/modules/learning-content/application/EditorialReader.js'
 import {
-  toDocumentSectionDto,
   toEliAmendmentChangeDto,
   toEditionWarningDto,
 } from '~backend/modules/learning-content/http/Mappers.js'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
+import { toDocumentSectionDto } from '~backend/modules/learning-content/public.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/public.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'

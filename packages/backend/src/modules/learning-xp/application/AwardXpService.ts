@@ -18,7 +18,7 @@ import {
   totalXpBadges,
 } from '../domain/LearningRewardRules.js'
 import { allTimeXpPeriod, type DailyXpAwardLimit, type XpAward } from '../domain/LearningXpModel.js'
-import { xpPeriodsOf, xpStudyDate } from '../domain/LearningXpRules.js'
+import { xpPeriodTotalsOf, xpStudyDate } from '../domain/LearningXpRules.js'
 import { XpReader } from './LearningXpReader.js'
 import { XpRepository } from './LearningXpRepository.js'
 
@@ -28,6 +28,9 @@ export class LearningRewardsService extends Context.Service<
     readonly awardXp: (
       award: XpAward,
       dailyLimit?: DailyXpAwardLimit,
+    ) => Effect.Effect<LearningXp, InfrastructureError>
+    readonly awardXpBatch: (
+      awards: ReadonlyArray<XpAward>,
     ) => Effect.Effect<LearningXp, InfrastructureError>
     readonly grantLearningRewards: (
       trigger: RewardTrigger,
@@ -44,12 +47,13 @@ export class LearningRewardsService extends Context.Service<
       const xpReader = yield* XpReader
 
       const addToPeriodTotals = Effect.fn('LearningRewardsService.addToPeriodTotals')(function* (
-        award: XpAward,
+        userId: XpAward['userId'],
+        awards: ReadonlyArray<XpAward>,
       ) {
-        const reachedAt = yield* DateTime.now
+        const totals = xpPeriodTotalsOf(awards)
 
-        for (const period of xpPeriodsOf(award)) {
-          yield* xpRepository.addPeriodXp(award, period, reachedAt)
+        if (Arr.isReadonlyArrayNonEmpty(totals)) {
+          yield* xpRepository.addPeriodXp(userId, totals, yield* DateTime.now)
         }
       })
 
@@ -61,9 +65,23 @@ export class LearningRewardsService extends Context.Service<
           return LearningXp.make(0)
         }
 
-        yield* addToPeriodTotals(award)
+        yield* addToPeriodTotals(award.userId, [award])
 
         return award.amount
+      })
+
+      const awardXpBatch = Effect.fn('LearningRewardsService.awardXpBatch')(function* (
+        awards: ReadonlyArray<XpAward>,
+      ) {
+        if (!Arr.isReadonlyArrayNonEmpty(awards)) {
+          return LearningXp.make(0)
+        }
+
+        const recorded = yield* xpRepository.recordAwards(awards)
+
+        yield* addToPeriodTotals(awards[0].userId, recorded)
+
+        return LearningXp.make(recorded.reduce((total, { amount }) => total + amount, 0))
       })
 
       const grantBadges = Effect.fn('LearningRewardsService.grantBadges')(function* (
@@ -76,7 +94,7 @@ export class LearningRewardsService extends Context.Service<
           const award = badgeAwardOf(trigger, code)
 
           if (yield* xpRepository.recordBadge(award)) {
-            yield* addToPeriodTotals(award)
+            yield* addToPeriodTotals(award.userId, [award])
             yield* notificationDelivery.deliver(
               [trigger.userId],
               { kind: badgeEarnedNotification, badgeCode: code },
@@ -146,7 +164,7 @@ export class LearningRewardsService extends Context.Service<
         },
       )
 
-      return LearningRewardsService.of({ awardXp, grantLearningRewards })
+      return LearningRewardsService.of({ awardXp, awardXpBatch, grantLearningRewards })
     }),
   )
 }

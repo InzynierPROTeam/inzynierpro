@@ -6,6 +6,7 @@ import {
   AttemptQuestionNotFound,
   AttemptQuestionWithdrawn,
   InvalidAttemptAnswer,
+  MockExamAttemptNotFound,
   MockExamAttemptNotInProgress,
   MockExamAttemptPaused,
   MockExamRetryUnavailable,
@@ -27,6 +28,7 @@ import {
   FlagAttemptQuestionResponse,
   FinishMockExamAttemptResponse,
   LatestMockExamAttemptResponse,
+  MockExamAttempt,
   MockExamAttemptResponse,
   MockExamPreviewResponse,
   SaveAttemptAnswerResponse,
@@ -116,7 +118,7 @@ export const SaveAttemptAnswerEndpoint = HttpApiEndpoint.put(
   },
 ).middleware(AccountWriteLimit)
 
-// CONTRACT: An otherwise valid write matching the current value ignores expectedVersion and returns the current version.
+// CONTRACT: The flag has no version of its own: the last write wins and never makes a draft answer stale.
 export const FlagAttemptQuestionEndpoint = HttpApiEndpoint.put(
   'FlagAttemptQuestion',
   '/paths/:qualificationPathId/attempts/:attemptId/questions/:position/flag',
@@ -129,7 +131,6 @@ export const FlagAttemptQuestionEndpoint = HttpApiEndpoint.put(
       AttemptQuestionNotFound,
       MockExamAttemptNotInProgress,
       MockExamAttemptPaused,
-      AttemptQuestionConflict,
     ],
   },
 ).middleware(AccountWriteLimit)
@@ -139,8 +140,8 @@ export const PauseMockExamAttemptEndpoint = HttpApiEndpoint.post(
   '/paths/:qualificationPathId/attempts/:attemptId/pause',
   {
     params: MockExamAttemptParams,
-    success: MockExamAttemptResponse,
-    error: [PathAccessDenied, MockExamAttemptNotInProgress],
+    success: MockExamAttempt,
+    error: [PathAccessDenied, MockExamAttemptNotFound, MockExamAttemptNotInProgress],
   },
 ).middleware(AccountWriteLimit)
 
@@ -149,8 +150,8 @@ export const ResumeMockExamAttemptEndpoint = HttpApiEndpoint.post(
   '/paths/:qualificationPathId/attempts/:attemptId/resume',
   {
     params: MockExamAttemptParams,
-    success: MockExamAttemptResponse,
-    error: [PathAccessDenied, MockExamAttemptNotInProgress],
+    success: MockExamAttempt,
+    error: [PathAccessDenied, MockExamAttemptNotFound, MockExamAttemptNotInProgress],
   },
 ).middleware(AccountWriteLimit)
 
@@ -160,7 +161,7 @@ export const FinishMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: FinishMockExamAttemptResponse,
-    error: [PathAccessDenied, MockExamAttemptNotInProgress],
+    error: [PathAccessDenied, MockExamAttemptNotFound, MockExamAttemptNotInProgress],
   },
 ).middleware(AccountWriteLimit)
 
@@ -169,8 +170,8 @@ export const AbandonMockExamAttemptEndpoint = HttpApiEndpoint.post(
   '/paths/:qualificationPathId/attempts/:attemptId/abandon',
   {
     params: MockExamAttemptParams,
-    success: MockExamAttemptResponse,
-    error: [PathAccessDenied, MockExamAttemptNotInProgress],
+    success: MockExamAttempt,
+    error: [PathAccessDenied, MockExamAttemptNotFound, MockExamAttemptNotInProgress],
   },
 ).middleware(AccountWriteLimit)
 

@@ -17,10 +17,6 @@ const flagErrorMessage = (error: FlagAttemptQuestionError | Error) => {
     return 'Egzamin jest wstrzymany. Wznów go, aby zmieniać odpowiedzi.'
   }
 
-  if (Predicate.isTagged(error, 'AttemptQuestionConflict')) {
-    return 'To pytanie zmieniono na innym urządzeniu. Sprawdź je i spróbuj ponownie.'
-  }
-
   if (Predicate.isTagged(error, 'MockExamAttemptNotInProgress')) {
     return 'To podejście nie jest już w toku.'
   }

@@ -10,7 +10,7 @@ import type {
   StudySessionId,
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Context, type DateTime, type Effect } from 'effect'
+import { type Array as Arr, Context, type DateTime, type Effect } from 'effect'
 import type {
   DailyPlanSettings,
   NewDailyPlan,
@@ -19,9 +19,9 @@ import type { LearningRoundNumber } from '~backend/modules/learning/domain/Learn
 import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 import type { LearningEventId } from '~backend/modules/learning/domain/ReviewStateModel.js'
 import type {
-  LearningEventContext,
   NewReviewState,
-  NewWrittenEvidence,
+  WrittenEvidence,
+  WrittenLearner,
 } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import type {
   NewSessionAnswer,
@@ -49,13 +49,15 @@ export class StudyRepository extends Context.Service<
     readonly recordAnswer: (
       answer: NewSessionAnswer,
     ) => Effect.Effect<SessionAnswer, InfrastructureError>
-    readonly recordLearningEvent: (
-      evidence: NewWrittenEvidence,
-      context: LearningEventContext,
-    ) => Effect.Effect<LearningEventId, InfrastructureError>
-    readonly storeReviewState: (state: NewReviewState) => Effect.Effect<void, InfrastructureError>
-    readonly recordAnswerStatistic: (
-      statistic: WrittenStatisticAnswer,
+    readonly recordLearningEvents: (
+      learner: WrittenLearner,
+      evidence: Arr.NonEmptyReadonlyArray<WrittenEvidence>,
+    ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, LearningEventId>, InfrastructureError>
+    readonly storeReviewStates: (
+      states: Arr.NonEmptyReadonlyArray<NewReviewState>,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly recordAnswerStatistics: (
+      statistics: Arr.NonEmptyReadonlyArray<WrittenStatisticAnswer>,
     ) => Effect.Effect<void, InfrastructureError>
     readonly markFavorite: (
       userId: UserId,

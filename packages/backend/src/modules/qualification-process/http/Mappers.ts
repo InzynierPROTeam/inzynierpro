@@ -6,7 +6,7 @@ import type {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/public.js'
 import type { QualificationChecklist } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 import type {
   ProcessGuide,

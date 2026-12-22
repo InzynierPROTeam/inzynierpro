@@ -1,11 +1,11 @@
-import { Context, Layer, Effect, Option } from 'effect'
+import { Array as Arr, Context, DateTime, Effect, Layer, Option } from 'effect'
 import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
-  type LearningEventContext,
-  type NewWrittenEvidence,
+  type WrittenEvidence,
+  type WrittenLearner,
   writtenReviewRulesVersion,
 } from '../domain/ReviewStateModel.js'
 import { writtenReviewRating } from '../domain/ReviewStateRules.js'
@@ -16,8 +16,8 @@ export class WrittenReviewService extends Context.Service<
   WrittenReviewService,
   {
     readonly recordWrittenEvidence: (
-      evidence: NewWrittenEvidence,
-      context: LearningEventContext,
+      learner: WrittenLearner,
+      evidence: ReadonlyArray<WrittenEvidence>,
     ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/written-study/WrittenReviewService') {
@@ -28,52 +28,103 @@ export class WrittenReviewService extends Context.Service<
       const studyRepository = yield* StudyRepository
       const reviewScheduler = yield* ReviewScheduler
 
-      const recordWrittenEvidence = Effect.fn('WrittenReviewService.recordWrittenEvidence')(
-        function* (evidence: NewWrittenEvidence, context: LearningEventContext) {
-          const { userId, qualificationPathId: pathId, questionId } = evidence
+      const contentAnsweredOnAnswerDay = Effect.fnUntraced(function* (
+        { userId, qualificationPathId }: WrittenLearner,
+        evidence: ReadonlyArray<WrittenEvidence>,
+      ) {
+        const answersByDay = Arr.groupBy(evidence, answer =>
+          String(studyDayOf(answer.answeredAt).start.epochMilliseconds),
+        )
 
-          const answersCurrentContent = yield* studyReader.carriesCurrentContent(
-            evidence.questionRevisionId,
-          )
-
-          const answeredToday = yield* studyReader.answeredContentOnStudyDay(
+        const answered = yield* Effect.forEach(Object.values(answersByDay), answers =>
+          studyReader.answeredContentOnStudyDay(
             userId,
-            pathId,
-            evidence.questionRevisionId,
-            studyDayOf(context.answeredAt),
+            qualificationPathId,
+            Arr.map(answers, answer => answer.questionRevisionId),
+            studyDayOf(answers[0].answeredAt),
+          ),
+        )
+
+        return new Set(answered.flat())
+      })
+
+      const recordWrittenEvidence = Effect.fn('WrittenReviewService.recordWrittenEvidence')(
+        function* (learner: WrittenLearner, evidence: ReadonlyArray<WrittenEvidence>) {
+          if (!Arr.isReadonlyArrayNonEmpty(evidence)) {
+            return
+          }
+
+          const { userId, qualificationPathId } = learner
+
+          const contents = yield* studyReader.revisionContents(
+            Arr.map(evidence, answer => answer.questionRevisionId),
           )
 
-          const learningEventId = yield* studyRepository.recordLearningEvent(evidence, context)
+          const answeredOnDay = yield* contentAnsweredOnAnswerDay(learner, evidence)
 
-          yield* studyRepository.recordAnswerStatistic({
-            questionRevisionId: evidence.questionRevisionId,
-            answerId: evidence.answerId,
-            isCorrect: evidence.isCorrect,
-            mode: context.mode,
-            assistance: context.assistance,
-            studyDay: studyDayOf(context.answeredAt).start,
-          })
-          const card = yield* studyReader.reviewState(userId, pathId, questionId)
+          const cards = yield* studyReader.reviewStates(
+            userId,
+            qualificationPathId,
+            Arr.map(evidence, answer => answer.questionId),
+          )
 
-          const rating = writtenReviewRating({
-            isCorrect: evidence.isCorrect,
-            assistance: context.assistance,
-            isNewCard: Option.isNone(card),
-            isFirstAnswerOfStudyDay: !answeredToday,
-            answersCurrentContent,
-          })
+          const eventIds = yield* studyRepository.recordLearningEvents(learner, evidence)
 
-          if (Option.isSome(rating)) {
-            yield* studyRepository.storeReviewState({
+          const states = evidence.flatMap(answer => {
+            const { questionId, questionRevisionId, answeredAt } = answer
+            const content = contents.get(questionRevisionId)
+            const learningEventId = eventIds.get(questionId)
+
+            if (content === undefined || learningEventId === undefined) {
+              return []
+            }
+
+            const card = Option.fromUndefinedOr(cards.get(questionId))
+
+            const newerReviewAt = card.pipe(
+              Option.flatMap(({ lastReviewAt }) => lastReviewAt),
+              Option.filter(DateTime.isGreaterThan(answeredAt)),
+            )
+
+            const rating = writtenReviewRating({
+              isCorrect: answer.isCorrect,
+              assistance: answer.assistance,
+              isNewCard: Option.isNone(card),
+              isFirstAnswerOfStudyDay: !answeredOnDay.has(questionRevisionId),
+              isOlderThanReview: Option.isSome(newerReviewAt),
+              answersCurrentContent: content.isCurrent,
+            })
+
+            return Option.toArray(rating).map(value => ({
               userId,
-              qualificationPathId: pathId,
+              qualificationPathId,
               questionId,
-              questionRevisionId: evidence.questionRevisionId,
+              substantiveRevisionId: content.substantiveRevisionId,
               learningEventId,
               rulesVersion: writtenReviewRulesVersion,
-              card: reviewScheduler.review(questionId, card, rating.value, context.answeredAt),
-            })
+              card: reviewScheduler.review(
+                questionId,
+                card,
+                value,
+                Option.getOrElse(newerReviewAt, () => answeredAt),
+              ),
+            }))
+          })
+
+          if (Arr.isReadonlyArrayNonEmpty(states)) {
+            yield* studyRepository.storeReviewStates(states)
           }
+
+          yield* studyRepository.recordAnswerStatistics(
+            Arr.map(evidence, answer => ({
+              questionRevisionId: answer.questionRevisionId,
+              answerId: answer.answerId,
+              isCorrect: answer.isCorrect,
+              mode: answer.mode,
+              assistance: answer.assistance,
+              studyDay: studyDayOf(answer.answeredAt).start,
+            })),
+          )
         },
       )
 

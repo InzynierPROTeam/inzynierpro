@@ -29,7 +29,6 @@ import {
   noLearningRewards,
 } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
-import { xpStudyDate } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
@@ -58,7 +57,10 @@ import {
   WrittenEvidenceSource,
 } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import { answerAssistance } from '~backend/modules/written-study/domain/ReviewStateRules.js'
-import { writtenAnswerXp } from '~backend/modules/written-study/domain/WrittenXpRules.js'
+import {
+  writtenAnswerXp,
+  writtenAnswerXpKey,
+} from '~backend/modules/written-study/domain/WrittenXpRules.js'
 
 const syncLearningRound = Effect.fn('Study.syncLearningRound')(function* (
   userId: UserId,
@@ -160,7 +162,11 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         isAssisted: assistance !== noAssistance,
       }
 
-      const reviewCard = yield* studyReader.reviewState(userId, pathId, question.questionId)
+      const reviewCard = Option.fromUndefinedOr(
+        (yield* studyReader.reviewStates(userId, pathId, [question.questionId])).get(
+          question.questionId,
+        ),
+      )
 
       const isDueReview =
         session.kind === reviewStudySession &&
@@ -173,7 +179,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         pathId,
         examSessionId: goal.examSessionId,
         amount: writtenAnswerXp({ isCorrect: option.isCorrect, assistance, isDueReview }),
-        awardKey: `written:${question.questionId}:${xpStudyDate(answeredAt)}`,
+        awardKey: writtenAnswerXpKey(question.questionId, answeredAt),
         awardedAt: answeredAt,
       })
 
@@ -183,21 +189,19 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       const badges: Array<BadgeCode> = []
 
       yield* writtenReviewService.recordWrittenEvidence(
-        {
-          userId,
-          qualificationPathId: pathId,
-          goalVersion: session.goalVersion,
-          questionId: question.questionId,
-          questionRevisionId,
-          answerId,
-          isCorrect: option.isCorrect,
-          source: WrittenEvidenceSource.StudySessionAnswer({ sessionId, position }),
-        },
-        {
-          mode: sessionLearningModes[session.kind],
-          assistance,
-          answeredAt,
-        },
+        { userId, qualificationPathId: pathId, goalVersion: session.goalVersion },
+        [
+          {
+            questionId: question.questionId,
+            questionRevisionId,
+            answerId,
+            isCorrect: option.isCorrect,
+            source: WrittenEvidenceSource.StudySessionAnswer({ sessionId, position }),
+            mode: sessionLearningModes[session.kind],
+            assistance,
+            answeredAt,
+          },
+        ],
       )
 
       if (isRegularStudy) {

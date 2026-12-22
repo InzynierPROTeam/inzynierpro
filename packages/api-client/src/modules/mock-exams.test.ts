@@ -57,7 +57,7 @@ const flag = Schema.decodeSync(FlagAttemptQuestionPayload)
 const questionPath =
   '/api/v1/mock-exams/paths/10000000-0000-7000-8000-000000000001/attempts/b0000000-0000-7000-8000-000000000001/questions/1' as const
 
-test('draft answer and flag writes send the expected version and decode the saved question', () =>
+test('a draft answer sends the expected version, a flag only its value', () =>
   withHttpServer(
     [
       HttpRouter.route(
@@ -80,10 +80,9 @@ test('draft answer and flag writes send the expected version and decode the save
           const request = yield* HttpServerRequest.HttpServerRequest
           expect(yield* request.json.pipe(Effect.orDie)).toEqual({
             isFlagged: true,
-            expectedVersion: 2,
           })
 
-          return HttpServerResponse.jsonUnsafe({ ...question, isFlagged: true, version: 3 })
+          return HttpServerResponse.jsonUnsafe({ ...question, isFlagged: true })
         }),
       ),
     ],
@@ -101,11 +100,11 @@ test('draft answer and flag writes send the expected version and decode the save
         await runApi(
           flagAttemptQuestion({
             params,
-            payload: flag({ isFlagged: true, expectedVersion: 2 }),
+            payload: flag({ isFlagged: true }),
           }),
           httpClient,
         ),
-      ).toEqual({ ...question, isFlagged: true, version: 3 })
+      ).toEqual({ ...question, isFlagged: true })
     },
   ))
 

@@ -16,14 +16,13 @@ import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import type { NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { assignBlueprint } from '~backend/modules/mock-exams/application/AssignBlueprintCommand.js'
-import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
-import { publishBlueprintVersion } from '~backend/modules/mock-exams/application/PublishBlueprintVersionCommand.js'
-import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprint.js'
+import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import { technicalConfiguration } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import * as MockExamStatistics from '~backend/testing/legacy/sql/MockExamStatistics.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 const combinedKind = '70000000-0000-7000-8000-000000000003'
@@ -135,14 +134,9 @@ export const createMockExamFixture = async (
 }
 
 export const mockExamStatistics = (blueprintId: ExamBlueprintId, version: ExamBlueprintVersion) =>
-  runFixture(
-    MockExamReader.use(mockExamReader => mockExamReader.attemptStatistics(blueprintId, version)),
-  )
+  runFixture(MockExamStatistics.dailyStatistics({ blueprintId, version }))
 
 export const mockExamScoreStatistics = (
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
-) =>
-  runFixture(
-    MockExamReader.use(mockExamReader => mockExamReader.scoreStatistics(blueprintId, version)),
-  )
+) => runFixture(MockExamStatistics.scoreStatistics({ blueprintId, version }))

@@ -8,35 +8,26 @@ import type { SourceEdition as SourceEditionDto } from '@inzpro/api-contracts/mo
 import type {
   ContentUpload as ContentUploadDto,
   DocumentPackageCandidate as DocumentPackageCandidateDto,
-  DocumentSection as DocumentSectionDto,
   LinkedOralQuestion as LinkedOralQuestionDto,
-  QuestionReference as QuestionReferenceDto,
-  ReferenceExcerpt as ReferenceExcerptDto,
   ReferenceDocument as ReferenceDocumentDto,
-  ResolvedRichContent,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import {
   utcIsoDateTimeToDateTimeUtc,
   dateTimeUtcToUtcIsoDateTime,
 } from '@inzpro/domain/common/date-time'
 import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
-import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
-import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import type { Effect } from 'effect'
 import { Array as Arr, Option } from 'effect'
 import type { DocumentPackageCandidate } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
 import type { LinkedOralQuestion } from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
-import type {
-  QuestionReference,
-  ReferenceExcerpt,
-} from '~backend/modules/learning-content/domain/QuestionReferenceModel.js'
-import type {
-  DocumentSection,
-  PublishedReferenceDocument,
-} from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import type { PublishedReferenceDocument } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 import type { IssuedContentUpload } from '~backend/runtime/storage/StoredFileModel.js'
 
+import {
+  toResolvedRichContentDto,
+  toDocumentSectionDtos,
+} from '../application/ContentDtoProjection.js'
 import type { getEditionSections } from '../application/SourceEditionQuery.js'
 import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
 import type { EliBuildWarning } from '../domain/EliBuildModel.js'
@@ -51,14 +42,6 @@ export const toContentUploadDto = ({
   assetId,
   uploadUrl,
   expiresAt: dateTimeUtcToUtcIsoDateTime(expiresAt),
-})
-
-export const toResolvedRichContentDto = (
-  content: AnyRichContent,
-  addresses: ContentAssetAddresses,
-): ResolvedRichContent => ({
-  content,
-  assets: imageAssetIds(content).map(id => ({ id, url: addresses.get(id) ?? null })),
 })
 
 export const toReferenceDocumentDto = (
@@ -85,76 +68,6 @@ export const toReferenceDocumentDto = (
   }
 
   return Arr.isReadonlyArrayNonEmpty(document.files) ? { ...dto, files: document.files } : dto
-}
-
-export const toDocumentSectionDtos = (
-  sections: ReadonlyArray<DocumentSection>,
-  addresses: ContentAssetAddresses,
-): ReadonlyArray<DocumentSectionDto> =>
-  sections.map(section => toDocumentSectionDto(section, addresses))
-
-export const toDocumentSectionDto = (
-  section: DocumentSection,
-  addresses: ContentAssetAddresses,
-): DocumentSectionDto => ({
-  address: section.address,
-  parentAddress: Option.getOrNull(section.parentAddress),
-  title: Option.getOrNull(section.title),
-  marker: Option.getOrNull(section.marker),
-  status: section.status,
-  content: Option.match(section.content, {
-    onNone: () => null,
-    onSome: content => toResolvedRichContentDto(content, addresses),
-  }),
-})
-
-export const questionReferenceContents = (references: ReadonlyArray<QuestionReference>) =>
-  references.flatMap(reference =>
-    Option.match(reference.excerpt, {
-      onNone: () => [],
-      onSome: ({ items }) =>
-        items.flatMap(item =>
-          item.kind === excerptUnit ? Option.toArray(item.section.content) : [],
-        ),
-    }),
-  )
-
-const toReferenceExcerptDto = (
-  excerpt: ReferenceExcerpt,
-  addresses: ContentAssetAddresses,
-): ReferenceExcerptDto => ({
-  items: excerpt.items.map(item =>
-    item.kind === excerptUnit
-      ? { ...item, section: toDocumentSectionDto(item.section, addresses) }
-      : item,
-  ),
-  includesSiblings: excerpt.includesSiblings,
-})
-
-export const toQuestionReferenceDto = (
-  reference: QuestionReference,
-  addresses: ContentAssetAddresses,
-): QuestionReferenceDto => {
-  const dto: QuestionReferenceDto = {
-    document: {
-      code: reference.documentCode,
-      abbreviation: reference.documentAbbreviation,
-      title: reference.documentTitle,
-    },
-    address: Option.getOrNull(reference.address),
-    page: Option.getOrNull(reference.page),
-    kind: reference.kind,
-    isCritical: reference.isCritical,
-    isLinked: reference.isLinked,
-    excerpt: Option.match(reference.excerpt, {
-      onNone: () => null,
-      onSome: excerpt => toReferenceExcerptDto(excerpt, addresses),
-    }),
-  }
-
-  return Option.isSome(reference.historicalEditionId)
-    ? { ...dto, historicalEditionId: reference.historicalEditionId.value }
-    : dto
 }
 
 export const toLinkedOralQuestionDto = (

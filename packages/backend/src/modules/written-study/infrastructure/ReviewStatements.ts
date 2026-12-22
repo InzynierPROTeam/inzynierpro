@@ -50,8 +50,9 @@ const dueQuestion = Table.select({
   dueAt: states.dueAt,
 })
 
-const reviewCard = Table.select(
+const questionCard = Table.select(
   states.pick(
+    'questionId',
     'dueAt',
     'lastReviewAt',
     'stability',
@@ -66,15 +67,17 @@ const reviewCard = Table.select(
   ),
 )
 
-const currentContent = Table.select({
+const revisionContent = Table.select({
+  questionRevisionId: revisions.id,
+  substantiveRevisionId: Table.expression(QuestionRevisionId)`${revisions.substantiveRevisionId}`,
   isCurrent: Table.expression(
     Schema.Boolean,
   )`${revisions.substantiveRevisionId} = ${currentRevisions.substantiveRevisionId}`,
 })
 
-const recordedEvent = Table.select(writtenLearningEvents.pick('id'))
+const answeredContent = Table.select({ questionRevisionId: answeredRevisions.id })
 
-const storedState = Table.select({})
+const recordedEvent = Table.select(writtenLearningEvents.pick('id', 'questionId'))
 
 export const StudyDayBounds = Schema.Struct({ start: DateTimeUtc, end: DateTimeUtc })
 
@@ -158,69 +161,75 @@ export const makeReviewStatements = (sql: SqlClient.SqlClient) => {
         ORDER BY candidate.due_at, candidate.question_id, ${answers.createdAt}, ${answers.id}
       `,
     }),
-    findCard: SqlSchema.findOneOption({
-      Request: Schema.Struct({ ...PathLearner.fields, questionId: WrittenQuestionId }),
-      Result: reviewCard.Result,
-      execute: ({ userId, pathId, questionId }) => sql`
-        SELECT ${reviewCard.columns}
+    findCards: SqlSchema.findAll({
+      Request: Schema.Struct({
+        ...PathLearner.fields,
+        questionIds: Schema.NonEmptyArray(WrittenQuestionId),
+      }),
+      Result: questionCard.Result,
+      execute: ({ userId, pathId, questionIds }) => sql`
+        SELECT ${questionCard.columns}
         FROM ${states}
         JOIN ${questions} ON ${questions.id} = ${states.questionId}
         JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
         WHERE ${states.userId} = ${userId}
           AND ${states.qualificationPathId} = ${pathId}
-          AND ${states.questionId} = ${questionId}
+          AND ${states.questionId} IN ${sql.in(questionIds)}
           AND ${states.substantiveRevisionId} = ${revisions.substantiveRevisionId}
-        LIMIT 1
       `,
     }),
-    findCurrentContent: SqlSchema.findOne({
-      Request: QuestionRevisionId,
-      Result: currentContent.Result,
-      execute: questionRevisionId => sql`
-        SELECT ${currentContent.columns}
+    findRevisionContents: SqlSchema.findAll({
+      Request: Schema.NonEmptyArray(QuestionRevisionId),
+      Result: revisionContent.Result,
+      execute: questionRevisionIds => sql`
+        SELECT ${revisionContent.columns}
         FROM ${revisions}
         JOIN ${questions} ON ${questions.id} = ${revisions.questionId}
         JOIN ${currentRevisions} ON ${currentRevisions.id} = ${questions.currentRevisionId}
-        WHERE ${revisions.id} = ${questionRevisionId}
+        WHERE ${revisions.id} IN ${sql.in(questionRevisionIds)}
       `,
     }),
-    findAnsweredContent: SqlSchema.findOne({
+    findAnsweredContent: SqlSchema.findAll({
       Request: Schema.Struct({
         ...PathLearner.fields,
-        questionRevisionId: QuestionRevisionId,
+        questionRevisionIds: Schema.NonEmptyArray(QuestionRevisionId),
         day: StudyDayBounds,
       }),
-      Result: Schema.Struct({ answered: Schema.Boolean }),
-      execute: ({ userId, pathId, questionRevisionId, day }) => sql`
-        SELECT EXISTS (
-          SELECT 1
-          FROM ${answeredRevisions}
-          JOIN ${events} ON ${events.userId} = ${userId}
-            AND ${events.qualificationPathId} = ${pathId}
-            AND ${events.questionId} = ${answeredRevisions.questionId}
-            AND ${events.answeredAt} >= ${day.start}
-            AND ${events.answeredAt} < ${day.end}
-          JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.questionRevisionId}
-            AND ${eventRevisions.substantiveRevisionId} = ${answeredRevisions.substantiveRevisionId}
-          WHERE ${answeredRevisions.id} = ${questionRevisionId}
-        ) AS answered
+      Result: answeredContent.Result,
+      execute: ({ userId, pathId, questionRevisionIds, day }) => sql`
+        SELECT ${answeredContent.columns}
+        FROM ${answeredRevisions}
+        WHERE ${answeredRevisions.id} IN ${sql.in(questionRevisionIds)}
+          AND EXISTS (
+            SELECT 1
+            FROM ${events}
+            JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.questionRevisionId}
+              AND ${eventRevisions.substantiveRevisionId} = ${answeredRevisions.substantiveRevisionId}
+            WHERE ${events.userId} = ${userId}
+              AND ${events.qualificationPathId} = ${pathId}
+              AND ${events.questionId} = ${answeredRevisions.questionId}
+              AND ${events.answeredAt} >= ${day.start}
+              AND ${events.answeredAt} < ${day.end}
+          )
       `,
     }),
-    addLearningEvent: SqlSchema.findOne({
-      Request: writtenLearningEvents.insertSchema(
-        'userId',
-        'qualificationPathId',
-        'userExamGoalVersion',
-        'questionId',
-        'questionRevisionId',
-        'mode',
-        'isCorrect',
-        'assistance',
-        'answeredAt',
-        'studySessionId',
-        'position',
-        'mockExamAttemptId',
-        'attemptPosition',
+    addLearningEvent: SqlSchema.findAll({
+      Request: Schema.NonEmptyArray(
+        writtenLearningEvents.insertSchema(
+          'userId',
+          'qualificationPathId',
+          'userExamGoalVersion',
+          'questionId',
+          'questionRevisionId',
+          'mode',
+          'isCorrect',
+          'assistance',
+          'answeredAt',
+          'studySessionId',
+          'position',
+          'mockExamAttemptId',
+          'attemptPosition',
+        ),
       ),
       Result: recordedEvent.Result,
       execute: values => sql`
@@ -228,12 +237,13 @@ export const makeReviewStatements = (sql: SqlClient.SqlClient) => {
         RETURNING ${recordedEvent.columns}
       `,
     }),
-    storeState: SqlSchema.findOne({
-      Request: Schema.Struct({
-        ...writtenReviewStates.insertSchema(
+    storeStates: SqlSchema.void({
+      Request: Schema.NonEmptyArray(
+        writtenReviewStates.insertSchema(
           'userId',
           'qualificationPathId',
           'questionId',
+          'substantiveRevisionId',
           'learningEventId',
           'rulesVersion',
           'dueAt',
@@ -247,34 +257,10 @@ export const makeReviewStatements = (sql: SqlClient.SqlClient) => {
           'lapses',
           'scheduledDays',
           'learningStep',
-        ).fields,
-        questionRevisionId: QuestionRevisionId,
-      }),
-      Result: storedState.Result,
-      execute: state => sql`
-        INSERT INTO ${writtenReviewStates} (${Table.names(
-          writtenReviewStates.userId,
-          writtenReviewStates.qualificationPathId,
-          writtenReviewStates.questionId,
-          writtenReviewStates.substantiveRevisionId,
-          writtenReviewStates.learningEventId,
-          writtenReviewStates.rulesVersion,
-          writtenReviewStates.dueAt,
-          writtenReviewStates.lastReviewAt,
-          writtenReviewStates.stability,
-          writtenReviewStates.stabilityFast,
-          writtenReviewStates.difficulty,
-          writtenReviewStates.state,
-          writtenReviewStates.scheduleStatus,
-          writtenReviewStates.reps,
-          writtenReviewStates.lapses,
-          writtenReviewStates.scheduledDays,
-          writtenReviewStates.learningStep,
-        )})
-        SELECT ${state.userId}, ${state.qualificationPathId}, ${state.questionId}, ${revisions.substantiveRevisionId}, ${state.learningEventId}, ${state.rulesVersion}, ${state.dueAt}, ${state.lastReviewAt}, ${state.stability}, ${state.stabilityFast}, ${state.difficulty}, ${state.state}, ${state.scheduleStatus}, ${state.reps}, ${state.lapses}, ${state.scheduledDays}, ${state.learningStep}
-        FROM ${revisions}
-        WHERE ${revisions.id} = ${state.questionRevisionId}
-          AND ${revisions.questionId} = ${state.questionId}
+        ),
+      ),
+      execute: values => sql`
+        INSERT INTO ${writtenReviewStates} ${sql.insert(values)}
         ON CONFLICT (${Table.names(
           writtenReviewStates.userId,
           writtenReviewStates.qualificationPathId,
@@ -296,7 +282,6 @@ export const makeReviewStatements = (sql: SqlClient.SqlClient) => {
           writtenReviewStates.scheduledDays,
           writtenReviewStates.learningStep,
         )}
-        RETURNING 1
       `,
     }),
     deletePathStates: SqlSchema.void({

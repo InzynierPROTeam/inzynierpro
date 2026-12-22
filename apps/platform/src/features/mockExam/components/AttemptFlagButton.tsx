@@ -26,7 +26,7 @@ export const AttemptFlagButton: React.FC<AttemptFlagButtonProps> = ({ question }
   const toggleFlag = () =>
     mutation.mutate({
       params: { qualificationPathId: selectedPath.id, attemptId, position: question.position },
-      payload: { isFlagged: !question.isFlagged, expectedVersion: question.version },
+      payload: { isFlagged: !question.isFlagged },
     })
 
   return (

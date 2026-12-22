@@ -6,7 +6,7 @@ import {
   type WithQuestionReferences,
   withOralQuestionReferences,
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { questionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { getOralQuestionDetails } from '~backend/modules/oral-study/application/OralQuestionDetailsQuery.js'
 import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'

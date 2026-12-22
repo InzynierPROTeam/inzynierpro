@@ -69,3 +69,13 @@ export { QuestionContentRevision } from './domain/QuestionContentRevisionModel.j
 export { DocumentSection } from './domain/ReferenceDocumentModel.js'
 
 export type { NewWrittenQuestionDraft, WrittenDraftRef } from './domain/WrittenDraftModel.js'
+
+export {
+  questionReferenceContents,
+  toDocumentSectionDto,
+  toDocumentSectionDtos,
+  toQuestionReferenceDto,
+  toResolvedRichContentDto,
+} from './application/ContentDtoProjection.js'
+
+export { QuestionReferencesService } from './application/QuestionReferencesService.js'

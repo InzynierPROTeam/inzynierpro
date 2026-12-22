@@ -435,8 +435,8 @@ test('the first passed mock exam earns its badge on the finishing request only',
     ['first_passed_mock_exam', 'perfect_mock_exam', 'unpaused_mock_exam_pass', 'xp_500'],
     [],
     [],
-    ['xp_1000'],
-    ['five_passed_mock_exams'],
+    [],
+    ['five_passed_mock_exams', 'xp_1000'],
   ])
   expect(await badgeCodesOf(learner.visitor)).toEqual([
     'first_passed_mock_exam',

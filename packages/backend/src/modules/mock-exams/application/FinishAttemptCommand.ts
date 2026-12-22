@@ -1,57 +1,40 @@
-import type { UserId } from '@inzpro/domain/modules/identity/user'
-import {
-  abandonedAttempt,
-  finishedAttempt,
-  type MockExamAttemptId,
-} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
-import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { AttemptEndingService } from '~backend/modules/mock-exams/application/AttemptEndingService.js'
-import { MockExamAttemptNotInProgress } from '~backend/modules/mock-exams/domain/Errors.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { UserLockService } from '~backend/modules/identity/public.js'
 
-import { CurrentAttemptService } from './CurrentAttemptService.js'
+import type { AttemptKey } from '../domain/MockExamAttempt.js'
+import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
+import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
+import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
+import { finishAttempt } from './AttemptFinalization.js'
+import { requireLockedExamAccess } from './LockedExamAccess.js'
+import { MockExamAttemptNotFound } from './MockExamApplicationErrors.js'
+import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const finishAttempt = Effect.fn('MockExams.finishAttempt')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  attemptId: MockExamAttemptId,
-) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key: AttemptKey) {
   const transaction = yield* Transaction
-  const currentAttemptService = yield* CurrentAttemptService
+  const userLockService = yield* UserLockService
+  const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const attemptEndingService = yield* AttemptEndingService
+      yield* userLockService.lockUser(key.userId)
+      yield* requireLockedExamAccess(key.userId, key.pathId)
 
-      const clock = yield* attemptEndingService.lockAttemptForEnding(userId, pathId, attemptId)
+      const locked = yield* mockExamAttemptRepository.lock(key)
 
-      if (Option.isNone(clock)) {
-        return Option.none()
+      if (Option.isNone(locked)) {
+        return yield* new MockExamAttemptNotFound()
       }
 
-      if (clock.value.status === abandonedAttempt) {
-        return yield* new MockExamAttemptNotInProgress()
-      }
+      const events = yield* MockExamAttemptDecider.decide(
+        locked.value,
+        AttemptCommand.cases.Submit.make({ at: yield* DateTime.now }),
+      ).pipe(
+        Effect.catchTag('AttemptExpired', () => Effect.fail(new MockExamAttemptNotInProgress())),
+      )
 
-      const rewards =
-        clock.value.status === finishedAttempt
-          ? noLearningRewards
-          : yield* attemptEndingService.endLockedAttempt(
-              userId,
-              pathId,
-              attemptId,
-              clock.value,
-              yield* DateTime.now,
-            )
-
-      const attempt = yield* currentAttemptService.find(userId, pathId, attemptId)
-
-      return Option.map(attempt, finished => ({ attempt: finished, rewards }))
+      return yield* finishAttempt(locked.value, events)
     }),
   )
 })

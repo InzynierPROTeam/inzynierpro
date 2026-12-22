@@ -12,8 +12,8 @@ type ReviewReader = Pick<
   StudyReader['Service'],
   | 'reviewQueue'
   | 'reviewCandidates'
-  | 'reviewState'
-  | 'carriesCurrentContent'
+  | 'reviewStates'
+  | 'revisionContents'
   | 'answeredContentOnStudyDay'
 >
 
@@ -64,31 +64,32 @@ export const writtenReviewReader = Effect.gen(function* () {
         }),
       )
     }, InfrastructureError.wrap('StudyReader')),
-    reviewState: Effect.fn('StudyReader.reviewState')(
-      (userId, pathId, questionId) => statements.findCard({ userId, pathId, questionId }),
-      InfrastructureError.wrap('StudyReader'),
-    ),
-    carriesCurrentContent: Effect.fn('StudyReader.carriesCurrentContent')(function* (
-      questionRevisionId,
-    ) {
-      const { isCurrent } = yield* statements.findCurrentContent(questionRevisionId)
+    reviewStates: Effect.fn('StudyReader.reviewStates')(function* (userId, pathId, questionIds) {
+      const cards = yield* statements.findCards({ userId, pathId, questionIds })
 
-      return isCurrent
+      return new Map(cards.map(({ questionId, ...card }) => [questionId, card]))
+    }, InfrastructureError.wrap('StudyReader')),
+    revisionContents: Effect.fn('StudyReader.revisionContents')(function* (questionRevisionIds) {
+      const contents = yield* statements.findRevisionContents(questionRevisionIds)
+
+      return new Map(
+        contents.map(({ questionRevisionId, ...content }) => [questionRevisionId, content]),
+      )
     }, InfrastructureError.wrap('StudyReader')),
     answeredContentOnStudyDay: Effect.fn('StudyReader.answeredContentOnStudyDay')(function* (
       userId,
       pathId,
-      questionRevisionId,
+      questionRevisionIds,
       day,
     ) {
-      const { answered } = yield* statements.findAnsweredContent({
+      const answered = yield* statements.findAnsweredContent({
         userId,
         pathId,
-        questionRevisionId,
+        questionRevisionIds,
         day,
       })
 
-      return answered
+      return answered.map(({ questionRevisionId }) => questionRevisionId)
     }, InfrastructureError.wrap('StudyReader')),
   } satisfies ReviewReader
 })

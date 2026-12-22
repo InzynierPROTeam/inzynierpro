@@ -1,0 +1,44 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Effect, Option } from 'effect'
+
+import * as ExamBlueprintPolicy from '../domain/ExamBlueprintPolicy.js'
+import { requireExamAccess } from './ExamAccess.js'
+import { ExamBlueprintReader } from './ports/ExamBlueprintReader.js'
+import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
+
+export const execute = Effect.fn('GetMockExamPreviewQuery.execute')(function* (
+  userId: UserId,
+  pathId: QualificationPathId,
+) {
+  const examBlueprintReader = yield* ExamBlueprintReader
+  const mockExamAttemptReader = yield* MockExamAttemptReader
+
+  yield* requireExamAccess(userId, pathId)
+
+  const blueprint = yield* examBlueprintReader.assignedTo(pathId)
+
+  const availability = Option.isSome(blueprint)
+    ? yield* examBlueprintReader.availability({
+        pathId,
+        blueprintId: blueprint.value.id,
+        version: blueprint.value.version,
+      })
+    : []
+
+  return {
+    qualificationPathId: pathId,
+    blueprint: Option.map(blueprint, current => ({
+      ...current,
+      sections: current.sections.map(section => ({
+        ...section,
+        availableQuestionCount: ExamBlueprintPolicy.availableQuestionCountOf(
+          availability,
+          section.position,
+        ),
+      })),
+    })),
+    unavailableReason: ExamBlueprintPolicy.unavailableReasonOf(blueprint, availability),
+    unfinishedAttempt: yield* mockExamAttemptReader.unfinished(userId, pathId),
+  }
+})

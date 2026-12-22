@@ -4,8 +4,9 @@ import {
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
-import { Array as Arr, Effect, Layer, Option, Predicate } from 'effect'
+import { Array as Arr, Effect, Layer, Option, Order, Predicate } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { WrittenEvidenceSource } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -120,68 +121,68 @@ export const layer = Layer.effect(
           }),
         InfrastructureError.wrap('StudyRepository'),
       ),
-      recordLearningEvent: Effect.fn('StudyRepository.recordLearningEvent')(function* (
+      recordLearningEvents: Effect.fn('StudyRepository.recordLearningEvents')(function* (
+        learner,
         evidence,
-        context,
       ) {
-        const source = WrittenEvidenceSource.$match(evidence.source, {
-          StudySessionAnswer: ({ sessionId, position }) => ({
-            studySessionId: Option.some(sessionId),
-            position: Option.some(position),
-            mockExamAttemptId: Option.none(),
-            attemptPosition: Option.none(),
-          }),
-          MockExamAnswer: ({ attemptId, position }) => ({
-            studySessionId: Option.none(),
-            position: Option.none(),
-            mockExamAttemptId: Option.some(attemptId),
-            attemptPosition: Option.some(position),
-          }),
-        })
+        const events = yield* reviews.addLearningEvent(
+          Arr.map(evidence, answer => ({
+            userId: learner.userId,
+            qualificationPathId: learner.qualificationPathId,
+            userExamGoalVersion: learner.goalVersion,
+            questionId: answer.questionId,
+            questionRevisionId: answer.questionRevisionId,
+            mode: answer.mode,
+            isCorrect: answer.isCorrect,
+            assistance: answer.assistance,
+            answeredAt: answer.answeredAt,
+            ...WrittenEvidenceSource.$match(answer.source, {
+              StudySessionAnswer: ({ sessionId, position }) => ({
+                studySessionId: Option.some(sessionId),
+                position: Option.some(position),
+                mockExamAttemptId: Option.none(),
+                attemptPosition: Option.none(),
+              }),
+              MockExamAnswer: ({ attemptId, position }) => ({
+                studySessionId: Option.none(),
+                position: Option.none(),
+                mockExamAttemptId: Option.some(attemptId),
+                attemptPosition: Option.some(position),
+              }),
+            }),
+          })),
+        )
 
-        const event = yield* reviews.addLearningEvent({
-          userId: evidence.userId,
-          qualificationPathId: evidence.qualificationPathId,
-          userExamGoalVersion: evidence.goalVersion,
-          questionId: evidence.questionId,
-          questionRevisionId: evidence.questionRevisionId,
-          mode: context.mode,
-          isCorrect: evidence.isCorrect,
-          assistance: context.assistance,
-          answeredAt: context.answeredAt,
-          ...source,
-        })
+        return new Map(events.map(event => [event.questionId, event.id]))
+      }, InfrastructureError.wrap('StudyRepository')),
+      recordAnswerStatistics: Effect.fn('StudyRepository.recordAnswerStatistics')(function* (
+        answers,
+      ) {
+        const byRevision = Arr.sortWith(answers, answer => answer.questionRevisionId, Order.String)
 
-        return event.id
+        yield* statistics.addQuestionAnswers(
+          Arr.map(byRevision, answer => ({
+            questionRevisionId: answer.questionRevisionId,
+            mode: answer.mode,
+            assistance: answer.assistance,
+            studyDay: answer.studyDay,
+            answerCount: StatisticCount.make(1),
+            correctCount: StatisticCount.make(answer.isCorrect ? 1 : 0),
+          })),
+        )
+        yield* statistics.addOptionSelections(
+          Arr.map(byRevision, answer => ({
+            questionRevisionId: answer.questionRevisionId,
+            questionAnswerId: answer.answerId,
+            mode: answer.mode,
+            assistance: answer.assistance,
+            studyDay: answer.studyDay,
+            selectionCount: StatisticCount.make(1),
+          })),
+        )
       }, InfrastructureError.wrap('StudyRepository')),
-      recordAnswerStatistic: Effect.fn('StudyRepository.recordAnswerStatistic')(function* ({
-        questionRevisionId,
-        answerId,
-        isCorrect,
-        mode,
-        assistance,
-        studyDay,
-      }) {
-        yield* statistics.addQuestionAnswer({
-          questionRevisionId,
-          mode,
-          assistance,
-          studyDay,
-          correctCount: isCorrect ? 1 : 0,
-        })
-        yield* statistics.addOptionSelection({
-          questionRevisionId,
-          answerId,
-          mode,
-          assistance,
-          studyDay,
-        })
-      }, InfrastructureError.wrap('StudyRepository')),
-      storeReviewState: Effect.fn('StudyRepository.storeReviewState')(function* ({
-        card,
-        ...state
-      }) {
-        yield* reviews.storeState({ ...card, ...state })
+      storeReviewStates: Effect.fn('StudyRepository.storeReviewStates')(function* (states) {
+        yield* reviews.storeStates(Arr.map(states, ({ card, ...state }) => ({ ...card, ...state })))
       }, InfrastructureError.wrap('StudyRepository')),
       moveSession: Effect.fn('StudyRepository.moveSession')(
         (sessionId, currentPosition) => sessions.moveSession({ sessionId, currentPosition }),

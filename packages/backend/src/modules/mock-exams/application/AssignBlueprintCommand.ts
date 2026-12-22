@@ -2,26 +2,24 @@ import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blu
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
-import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
-import {
-  ExamBlueprintNotFound,
-  InvalidExamBlueprint,
-} from '~backend/modules/mock-exams/domain/Errors.js'
-import { examBlueprintViolation } from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
 
-export const assignBlueprint = Effect.fn('MockExams.assignBlueprint')(function* (
+import * as ExamBlueprintPolicy from '../domain/ExamBlueprintPolicy.js'
+import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
+import { ExamBlueprintNotFound } from './MockExamApplicationErrors.js'
+import { ExamBlueprintRepository } from './ports/ExamBlueprintRepository.js'
+
+export const execute = Effect.fn('AssignBlueprintCommand.execute')(function* (
   blueprintId: ExamBlueprintId,
   pathId: QualificationPathId,
 ) {
-  const mockExamReader = yield* MockExamReader
-  const mockExamRepository = yield* MockExamRepository
   const transaction = yield* Transaction
+  const examBlueprintRepository = yield* ExamBlueprintRepository
 
-  return yield* transaction.run(
+  yield* transaction.run(
     Effect.gen(function* () {
-      yield* mockExamRepository.lockBlueprint(blueprintId)
-      const latest = yield* mockExamReader.blueprint(blueprintId)
+      yield* examBlueprintRepository.lock(blueprintId)
+
+      const latest = yield* examBlueprintRepository.latest(blueprintId)
 
       if (Option.isNone(latest)) {
         return yield* new ExamBlueprintNotFound()
@@ -35,15 +33,15 @@ export const assignBlueprint = Effect.fn('MockExams.assignBlueprint')(function* 
         })),
       }
 
-      const violation = examBlueprintViolation(draft, [
-        yield* mockExamReader.pathDocumentIds(pathId),
+      const violation = ExamBlueprintPolicy.violationOf(draft, [
+        yield* examBlueprintRepository.pathDocumentIds(pathId),
       ])
 
       if (Option.isSome(violation)) {
         return yield* new InvalidExamBlueprint({ reason: violation.value })
       }
 
-      yield* mockExamRepository.assignBlueprint(pathId, blueprintId)
+      yield* examBlueprintRepository.assign(pathId, blueprintId)
     }),
   )
 })

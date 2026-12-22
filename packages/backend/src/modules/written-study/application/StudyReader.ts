@@ -15,7 +15,7 @@ import type {
   StudySessionKind,
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Context, type DateTime, type Effect, type Option } from 'effect'
+import { type Array as Arr, Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
   CursorPage,
   CursorPageRequest,
@@ -39,7 +39,9 @@ import type {
   FavoriteQuestionItem,
   QuestionNoteItem,
 } from '~backend/modules/written-study/domain/PersonalQuestionModel.js'
+import type { QuestionAnnotation } from '~backend/modules/written-study/domain/PersonalQuestionModel.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
+import type { RevisionContent } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import type {
   DocumentQuestion,
   DocumentQuestionPool,
@@ -198,20 +200,24 @@ export class StudyReader extends Context.Service<
     readonly sessionResultCounts: (
       sessionId: StudySessionId,
     ) => Effect.Effect<StudySessionResultCounts, InfrastructureError>
-    readonly reviewState: (
+    readonly reviewStates: (
       userId: UserId,
       pathId: QualificationPathId,
-      questionId: WrittenQuestionId,
-    ) => Effect.Effect<Option.Option<ReviewCard>, InfrastructureError>
-    readonly carriesCurrentContent: (
-      questionRevisionId: QuestionRevisionId,
-    ) => Effect.Effect<boolean, InfrastructureError>
+      questionIds: Arr.NonEmptyReadonlyArray<WrittenQuestionId>,
+    ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, ReviewCard>, InfrastructureError>
+    readonly revisionContents: (
+      questionRevisionIds: Arr.NonEmptyReadonlyArray<QuestionRevisionId>,
+    ) => Effect.Effect<ReadonlyMap<QuestionRevisionId, RevisionContent>, InfrastructureError>
     readonly answeredContentOnStudyDay: (
       userId: UserId,
       pathId: QualificationPathId,
-      questionRevisionId: QuestionRevisionId,
+      questionRevisionIds: Arr.NonEmptyReadonlyArray<QuestionRevisionId>,
       day: StudyDay,
-    ) => Effect.Effect<boolean, InfrastructureError>
+    ) => Effect.Effect<ReadonlyArray<QuestionRevisionId>, InfrastructureError>
+    readonly questionAnnotations: (
+      userId: UserId,
+      questionIds: Arr.NonEmptyReadonlyArray<WrittenQuestionId>,
+    ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, QuestionAnnotation>, InfrastructureError>
     readonly questionStatistics: (
       questionRevisionId: QuestionRevisionId,
     ) => Effect.Effect<ReadonlyArray<WrittenQuestionStatistics>, InfrastructureError>

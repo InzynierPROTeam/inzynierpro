@@ -1,5 +1,3 @@
-import { DateTimeUtc } from '@inzpro/domain/common/date-time'
-import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -8,8 +6,6 @@ import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
 } from '~backend/database/tables/written-study.js'
-import { LearningMode } from '~backend/modules/learning/domain/ReviewStateModel.js'
-import { AssistanceLevel } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
 const questionStatistic = Table.select(
   writtenQuestionStatistics.pick('mode', 'assistance', 'studyDay', 'answerCount', 'correctCount'),
@@ -21,13 +17,6 @@ const answerOptionStatistic = Table.select({
 })
 
 const excludedStatistics = writtenQuestionStatistics.as('excluded')
-
-const StatisticDay = Schema.Struct({
-  questionRevisionId: QuestionRevisionId,
-  mode: LearningMode,
-  assistance: AssistanceLevel,
-  studyDay: DateTimeUtc,
-})
 
 export const makeStatisticsStatements = (sql: SqlClient.SqlClient) => ({
   findQuestionStatistics: SqlSchema.findAll({
@@ -50,40 +39,42 @@ export const makeStatisticsStatements = (sql: SqlClient.SqlClient) => ({
       ORDER BY ${writtenAnswerOptionStatistics.studyDay}, ${writtenAnswerOptionStatistics.mode}, ${writtenAnswerOptionStatistics.assistance}, ${writtenAnswerOptionStatistics.questionAnswerId}
     `,
   }),
-  addQuestionAnswer: SqlSchema.void({
-    Request: Schema.Struct({ ...StatisticDay.fields, correctCount: Schema.Int }),
-    execute: ({ questionRevisionId, mode, assistance, studyDay, correctCount }) => sql`
-      INSERT INTO ${writtenQuestionStatistics} (${Table.names(
-        writtenQuestionStatistics.questionRevisionId,
-        writtenQuestionStatistics.mode,
-        writtenQuestionStatistics.assistance,
-        writtenQuestionStatistics.studyDay,
-        writtenQuestionStatistics.answerCount,
-        writtenQuestionStatistics.correctCount,
-      )})
-      VALUES (${questionRevisionId}, ${mode}, ${assistance}, ${studyDay}, 1, ${correctCount})
+  addQuestionAnswers: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      writtenQuestionStatistics.insertSchema(
+        'questionRevisionId',
+        'mode',
+        'assistance',
+        'studyDay',
+        'answerCount',
+        'correctCount',
+      ),
+    ),
+    execute: values => sql`
+      INSERT INTO ${writtenQuestionStatistics} ${sql.insert(values)}
       ON CONFLICT (${Table.names(
         writtenQuestionStatistics.questionRevisionId,
         writtenQuestionStatistics.mode,
         writtenQuestionStatistics.assistance,
         writtenQuestionStatistics.studyDay,
       )}) DO UPDATE
-      SET ${Table.names(writtenQuestionStatistics.answerCount)} = ${writtenQuestionStatistics.answerCount} + 1,
+      SET ${Table.names(writtenQuestionStatistics.answerCount)} = ${writtenQuestionStatistics.answerCount} + ${excludedStatistics.answerCount},
         ${Table.names(writtenQuestionStatistics.correctCount)} = ${writtenQuestionStatistics.correctCount} + ${excludedStatistics.correctCount}
     `,
   }),
-  addOptionSelection: SqlSchema.void({
-    Request: Schema.Struct({ ...StatisticDay.fields, answerId: QuestionAnswerId }),
-    execute: ({ questionRevisionId, answerId, mode, assistance, studyDay }) => sql`
-      INSERT INTO ${writtenAnswerOptionStatistics} (${Table.names(
-        writtenAnswerOptionStatistics.questionRevisionId,
-        writtenAnswerOptionStatistics.questionAnswerId,
-        writtenAnswerOptionStatistics.mode,
-        writtenAnswerOptionStatistics.assistance,
-        writtenAnswerOptionStatistics.studyDay,
-        writtenAnswerOptionStatistics.selectionCount,
-      )})
-      VALUES (${questionRevisionId}, ${answerId}, ${mode}, ${assistance}, ${studyDay}, 1)
+  addOptionSelections: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      writtenAnswerOptionStatistics.insertSchema(
+        'questionRevisionId',
+        'questionAnswerId',
+        'mode',
+        'assistance',
+        'studyDay',
+        'selectionCount',
+      ),
+    ),
+    execute: values => sql`
+      INSERT INTO ${writtenAnswerOptionStatistics} ${sql.insert(values)}
       ON CONFLICT (${Table.names(
         writtenAnswerOptionStatistics.questionRevisionId,
         writtenAnswerOptionStatistics.mode,

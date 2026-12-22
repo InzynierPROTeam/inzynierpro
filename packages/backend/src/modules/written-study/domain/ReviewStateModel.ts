@@ -55,10 +55,13 @@ export type WrittenEvidenceSource = Data.TaggedEnum<{
 
 export const WrittenEvidenceSource = Data.taggedEnum<WrittenEvidenceSource>()
 
-export type NewWrittenEvidence = {
+export type WrittenLearner = {
   readonly userId: UserId
   readonly qualificationPathId: QualificationPathId
   readonly goalVersion: UserExamGoalVersion
+}
+
+export type WrittenEvidence = LearningEventContext & {
   readonly questionId: WrittenQuestionId
   readonly questionRevisionId: QuestionRevisionId
   readonly answerId: QuestionAnswerId
@@ -66,11 +69,16 @@ export type NewWrittenEvidence = {
   readonly source: WrittenEvidenceSource
 }
 
+export type RevisionContent = {
+  readonly substantiveRevisionId: QuestionRevisionId
+  readonly isCurrent: boolean
+}
+
 export type NewReviewState = {
   readonly userId: UserId
   readonly qualificationPathId: QualificationPathId
   readonly questionId: WrittenQuestionId
-  readonly questionRevisionId: QuestionRevisionId
+  readonly substantiveRevisionId: QuestionRevisionId
   readonly learningEventId: LearningEventId
   readonly rulesVersion: string
   readonly card: ReviewCard

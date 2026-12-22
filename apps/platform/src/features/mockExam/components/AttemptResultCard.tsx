@@ -25,6 +25,7 @@ import {
 } from '~platform/features/learningSession/components/SessionResultRing'
 import { SessionResultRow } from '~platform/features/learningSession/components/SessionResultRow'
 import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
+import { EarnedBadges } from '~platform/features/learningXp/components/EarnedBadges'
 import { ExamResultShareButton } from '~platform/features/sharePoster/components/ExamResultShareButton'
 
 import { AttemptSectionResults, AttemptSectionResultsSkeleton } from './AttemptSectionResults'
@@ -63,6 +64,9 @@ export const AttemptResultCard: React.FC<AttemptResultCardProps> = ({ attempt, r
         <p className="text-center font-medium">
           Zdobyte cegiełki: <BricksAmount amount={attempt.earnedXp} />
         </p>
+        {attempt.endReason === timeExpiredAttempt && attempt.badges.length > 0 && (
+          <EarnedBadges badges={attempt.badges} />
+        )}
         <div className="grid gap-8 @2xl/attempt-result:grid-cols-[1fr_2fr] @2xl/attempt-result:items-center">
           <div className="flex justify-center">
             <SessionResultRing

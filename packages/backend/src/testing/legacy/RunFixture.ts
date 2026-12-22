@@ -4,7 +4,7 @@ import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 
 const fixturesLayer = Layer.merge(commands, S3FileStorage.layer).pipe(
-  Layer.provide(testDatabaseLayer),
+  Layer.provideMerge(testDatabaseLayer),
 )
 
 export const runFixture = <A, E>(
