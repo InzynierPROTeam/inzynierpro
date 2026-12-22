@@ -1,0 +1,68 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+
+import { pureDomainRule } from './pure-domain.ts'
+
+const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
+const error = { messageId: 'impure' }
+const file = (path: string) => `/repo/packages/backend/src/modules/study/${path}`
+
+tester.run('conventions/pure-domain', pureDomainRule, {
+  valid: [
+    {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: "import { DateTime, Effect } from 'effect'; const later = DateTime.add(at, { minutes: 1 })",
+    },
+    {
+      filename: file('domain/StudySessionDecider.ts'),
+      code: "import { Effect } from 'effect'; const decided = Effect.fail(new SessionEnded())",
+    },
+    {
+      filename: file('application/StartSessionCommand.ts'),
+      code: 'const run = Effect.gen(function* () { return yield* DateTime.now })',
+    },
+    {
+      filename: file('domain/StudyClockPolicy.test.ts'),
+      code: "import { Random } from 'effect'; const now = DateTime.now",
+    },
+    {
+      filename: file('domain/StudySession.ts'),
+      code: "import type { Random } from 'effect'",
+    },
+    {
+      filename: '/repo/packages/backend/src/modules/preparation/domain/PathRules.ts',
+      code: 'const now = DateTime.now',
+    },
+  ],
+  invalid: [
+    {
+      filename: file('domain/StudySessionDecider.ts'),
+      code: 'const now = DateTime.now',
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyDrawPolicy.ts'),
+      code: "import { Random } from 'effect'",
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyDrawPolicy.ts'),
+      code: 'const order = Math.random()',
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: "import { currentTimeMillis } from 'effect/Clock'",
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyRepository.ts'),
+      code: "class Store extends Context.Service<Store, object>()('Store') {}",
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyContentPolicy.ts'),
+      code: 'const loaded = Effect.promise(load)',
+      errors: [error],
+    },
+  ],
+})

@@ -14,6 +14,7 @@ import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
 import { effectLayersRule } from './rules/effect-layers.ts'
 import { englishIdentifiersRule } from './rules/english-identifiers.ts'
+import { errorDeclarationsRule } from './rules/error-declarations.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
 import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
@@ -25,6 +26,8 @@ import { joinedLabelsRule } from './rules/joined-labels.ts'
 import { justifiedTestIdsRule } from './rules/justified-test-ids.ts'
 import { layerRegistrationRule } from './rules/layer-registration.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
+import { lockingStatementsRule } from './rules/locking-statements.ts'
+import { loggedValuesRule } from './rules/logged-values.ts'
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
@@ -53,6 +56,7 @@ import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
 import { publicExportsRule } from './rules/public-exports.ts'
+import { pureDomainRule } from './rules/pure-domain.ts'
 import { queriesReadOnlyRule } from './rules/queries-read-only.ts'
 import { queriesWrapActionsRule } from './rules/queries-wrap-actions.ts'
 import { queryKeysRule } from './rules/query-keys.ts'
@@ -61,6 +65,7 @@ import { routeHeadRule } from './rules/route-head.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { skippedTestIssueRule } from './rules/skipped-test-issue.ts'
+import { sqlTextRule } from './rules/sql-text.ts'
 import { statementWritesRule } from './rules/statement-writes.ts'
 import { tableOwnershipRule } from './rules/table-ownership.ts'
 import { testAssertionsRule } from './rules/test-assertions.ts'
@@ -146,6 +151,11 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-swallowed-errors': noSwallowedErrorsRule,
     'no-unchecked-values': noUncheckedValuesRule,
     'no-forks-outside-boundaries': noForksOutsideBoundariesRule,
+    'error-declarations': errorDeclarationsRule,
+    'locking-statements': lockingStatementsRule,
+    'logged-values': loggedValuesRule,
+    'pure-domain': pureDomainRule,
+    'sql-text': sqlTextRule,
   },
 })
 
