@@ -1,0 +1,26 @@
+# Build context of apps/worker/Dockerfile. Everything is excluded except what the worker build reads.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!turbo.json
+!apps/worker
+!packages
+
+# Installed and generated files are rebuilt inside the image.
+**/node_modules
+**/dist
+**/.turbo
+**/*.tsbuildinfo
+
+# Secrets and local configuration.
+**/.env*
+
+# Tests, test helpers and docs are not part of the runtime build.
+**/*.test.ts
+**/*.test.tsx
+**/test.env
+packages/backend/src/testing
+**/vitest.config.*
+**/*.md
+

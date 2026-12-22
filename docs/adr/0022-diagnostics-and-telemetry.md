@@ -14,7 +14,7 @@ An unexpected read or write failure is handled once, in the handler, before it b
 
 The backend exports traces and logs over OTLP through the built-in `effect/observability` modules, without `@opentelemetry/*` packages. Code stays vendor-neutral: endpoint, headers and resource attributes come from the standard `OTEL_*` variables. We start with Grafana Cloud in the EU region; changing vendor is a configuration change. Without an endpoint, spans stay in memory and logs go only to stdout. In production stdout keeps JSON logs as a fallback when export fails.
 
-The observability layer lives in `apps/api`, because HTTP and worker are entry points of one application; each has its own `service.name`, and the version is the commit SHA. Shared packages only use `Effect.log` and spans; the process decides about export.
+The observability layer lives in `packages/backend`, because the API and the worker run one backend; each has its own `service.name`, and the version is the commit SHA. Shared packages only use `Effect.log` and spans; the process decides about export.
 
 ## Spans
 

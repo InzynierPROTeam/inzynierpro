@@ -1,9 +1,11 @@
 import { defineRule } from '@oxlint/plugins'
 
+import { backendSource, backendUnitSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
-const transactionModule = /\/transaction(?:\.[cm]?[jt]s)?$/
+const transactionModule = /\/Transaction(?:\.[cm]?[jt]s)?$/
+const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
 
 export const transactionBoundariesRule = defineRule({
   meta: {
@@ -16,16 +18,16 @@ export const transactionBoundariesRule = defineRule({
       command:
         'Extract shared work into an application service. Commands cannot call other commands.',
       rawTransaction:
-        'Use Transaction.run. The SQL transaction belongs in ~api/lib/transaction.js.',
-      transaction: 'Only commands can open transactions inside API modules.',
+        'Use Transaction.run. The SQL transaction belongs in ~backend/database/Transaction.js.',
+      transaction: 'Only commands can open transactions inside modules.',
     },
   },
   create(context) {
     const file = normalizedPath(context.filename)
 
     if (
-      !file.includes('/apps/api/src/') ||
-      file.endsWith('/apps/api/src/lib/transaction.ts') ||
+      backendSource(file) === undefined ||
+      transactionFile.test(file) ||
       /\.(test|spec)\.ts$/.test(file)
     ) {
       return {}
@@ -33,7 +35,8 @@ export const transactionBoundariesRule = defineRule({
 
     const { role } = apiFileRole(file)
     const command = role === 'command'
-    const inModule = file.includes('/apps/api/src/modules/')
+    const unitSource = backendUnitSource(file)
+    const inModule = unitSource !== undefined && !unitSource.testing
 
     return {
       MemberExpression(node) {

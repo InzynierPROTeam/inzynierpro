@@ -3,8 +3,8 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { effectLayersRule } from './effect-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => '/repo/apps/api/src/modules/staff/' + name
-const filename = file('application/access.service.ts')
+const file = (name: string) => '/repo/packages/backend/src/modules/staff/' + name
+const filename = file('application/AccessService.ts')
 
 const service =
   "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/staff/Access') {static readonly layer = Layer.effect(Access, Effect.gen(function*(){return Access.of({check: Effect.fn('Access.check')(() => Effect.void)})}))}"
@@ -30,7 +30,7 @@ tester.run('conventions/effect-layers', effectLayersRule, {
   ],
   invalid: [
     {
-      filename: '/repo/apps/api/src/http.ts',
+      filename: '/repo/packages/backend/src/http.ts',
       code: 'export const HttpLive = Layer.empty',
       errors: [{ messageId: 'live' }],
     },
@@ -45,27 +45,27 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       errors: [{ messageId: 'service' }],
     },
     {
-      filename: file('application/staff.job.ts'),
+      filename: file('application/StaffJob.ts'),
       code: 'const queue = makeJobQueue(options)',
       errors: [{ messageId: 'placement' }],
     },
     {
-      filename: file('application/staff.job.ts'),
+      filename: file('application/StaffJob.ts'),
       code: "export class Staff extends Context.Service<Staff,{}>()('api/modules/staff/Staff') {}",
       errors: [{ messageId: 'placement' }],
     },
     {
-      filename: file('application/access.reader.ts'),
+      filename: file('application/AccessReader.ts'),
       code: service,
       errors: [{ messageId: 'adapter' }],
     },
     {
-      filename: file('application/access.queue.ts'),
+      filename: file('application/AccessQueue.ts'),
       code: service.replace('static readonly', 'static'),
       errors: [{ messageId: 'service' }],
     },
     {
-      filename: file('http/handlers.ts'),
+      filename: file('http/Handlers.ts'),
       code: "export const handlersLayer = HttpApiBuilder.group(Api, 'Foo', handlers)",
       errors: [{ messageId: 'adapter' }],
     },
@@ -87,17 +87,17 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       errors: [{ messageId: 'service' }],
     },
     {
-      filename: file('infrastructure/access.reader.postgres.ts'),
+      filename: file('infrastructure/SqlAccessReader.ts'),
       code: 'export const accessLayer = Layer.effect(Access, make)',
       errors: [{ messageId: 'adapter' }],
     },
     {
-      filename: file('http/handlers.ts'),
+      filename: file('http/Handlers.ts'),
       code: 'export const StaffRequestServices = Access.layer',
       errors: [{ messageId: 'composition' }],
     },
     {
-      filename: file('application/save.job.ts'),
+      filename: file('application/SaveJob.ts'),
       code: 'Layer.provide(repo)',
       errors: [{ messageId: 'composition' }],
     },

@@ -3,52 +3,64 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { transactionBoundariesRule } from './transaction-boundaries.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (role: string) => '/repo/apps/api/src/modules/staff/application/save.' + role + '.ts'
-const filename = file('command')
+
+const file = (role: string) =>
+  '/repo/packages/backend/src/modules/staff/application/Save' + role + '.ts'
+
+const filename = file('Command')
 const command = "export const save = Effect.fn('Staff.save')(fn)"
-const transaction = "import {Transaction as Tx} from '~api/lib/transaction.js'"
-const imported = "import {save} from './save.command.js'"
+const transaction = "import {Transaction as Tx} from '~backend/database/Transaction.js'"
+const imported = "import {save} from './SaveCommand.js'"
 
 tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
   valid: [
-    { filename: file('service'), code: "import type {Transaction} from '~api/lib/transaction.js'" },
-    { filename: file('query'), code: "import {failTransaction} from '~api/lib/transaction.js'" },
-    { filename: '/repo/apps/api/src/lib/transaction.ts', code: 'sql.withTransaction(effect)' },
+    {
+      filename: file('Service'),
+      code: "import type {Transaction} from '~backend/database/Transaction.js'",
+    },
+    {
+      filename: file('Query'),
+      code: "import {failTransaction} from '~backend/database/Transaction.js'",
+    },
+    {
+      filename: '/repo/packages/backend/src/database/Transaction.ts',
+      code: 'sql.withTransaction(effect)',
+    },
     { filename, code: transaction },
-    { filename: '/repo/apps/api/src/seed/accounts.ts', code: transaction },
-    { filename: file('job'), code: imported },
+    { filename: '/repo/packages/backend/src/seed/accounts.ts', code: transaction },
+    { filename: file('Job'), code: imported },
     { filename, code: command + '; export const edit = (save) => save()' },
   ],
   invalid: [
     {
-      filename: '/repo/apps/api/src/modules/staff/infrastructure/staff.repository.postgres.ts',
+      filename: '/repo/packages/backend/src/modules/staff/infrastructure/SqlStaffRepository.ts',
       code: 'sql.withTransaction(statements.add(id))',
       errors: [{ messageId: 'rawTransaction' }],
     },
     { filename, code: 'sql.withTransaction(operation)', errors: [{ messageId: 'rawTransaction' }] },
     {
-      filename: file('service'),
+      filename: file('Service'),
       code: "const run = db['withTransaction']",
       errors: [{ messageId: 'rawTransaction' }],
     },
     {
-      filename: '/repo/apps/api/src/seed/accounts.ts',
+      filename: '/repo/packages/backend/src/seed/accounts.ts',
       code: 'const {withTransaction: run} = sql',
       errors: [{ messageId: 'rawTransaction' }],
     },
     {
-      filename: file('policy'),
-      code: "import {Transaction} from '~api/lib/transaction.ts'",
+      filename: file('Policy'),
+      code: "import {Transaction} from '~backend/database/Transaction.ts'",
       errors: [{ messageId: 'transaction' }],
     },
     {
-      filename: file('query'),
-      code: "import {Transaction} from '~api/lib/transaction'",
+      filename: file('Query'),
+      code: "import {Transaction} from '~backend/database/Transaction'",
       errors: [{ messageId: 'transaction' }],
     },
     {
-      filename: file('service'),
-      code: "export {Transaction as Tx} from '~api/lib/transaction.js'",
+      filename: file('Service'),
+      code: "export {Transaction as Tx} from '~backend/database/Transaction.js'",
       errors: [{ messageId: 'transaction' }],
     },
     {
@@ -57,10 +69,10 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       errors: [{ messageId: 'command' }],
     },
     { filename, code: imported, errors: [{ messageId: 'command' }] },
-    { filename: file('service'), code: transaction, errors: [{ messageId: 'transaction' }] },
+    { filename: file('Service'), code: transaction, errors: [{ messageId: 'transaction' }] },
     {
-      filename: file('service'),
-      code: "import * as Tx from '~api/lib/transaction.js'",
+      filename: file('Service'),
+      code: "import * as Tx from '~backend/database/Transaction.js'",
       errors: [{ messageId: 'transaction' }],
     },
   ],

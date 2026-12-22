@@ -1,9 +1,10 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { legacyModuleSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 
-const adapterFile = /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?!.*\.test\.ts$)/
+const adapterFile = /\/packages\/backend\/src\/modules\/[^/]+\/infrastructure\/(?!.*\.test\.ts$)/
 
 const wrapsCauseOnly = (node: ESTree.Node | undefined) =>
   node?.type === 'ArrowFunctionExpression' &&
@@ -30,7 +31,10 @@ export const errorMappersRule = defineRule({
     },
   },
   create(context) {
-    if (!adapterFile.test(normalizedPath(context.filename))) {
+    if (
+      legacyModuleSource(context.filename) === undefined ||
+      !adapterFile.test(normalizedPath(context.filename))
+    ) {
       return {}
     }
 

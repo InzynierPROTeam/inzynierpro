@@ -11,7 +11,7 @@ const infrastructureLibrary =
   /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|node:http$)/
 
 const infrastructurePath =
-  /^(?:database\/(?!(?:Transaction|CursorPagination|OffsetPagination)\.ts$)|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication)\.ts$|(?:http|worker|database)\.ts$)/
+  /^(?:database\/(?!(?:Transaction|CursorPagination|OffsetPagination|JsonColumn)\.ts$)|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication)\.ts$|(?:http|worker|database)\.ts$)/
 
 const adapterName = /^Sql[A-Z]|Statements$/
 

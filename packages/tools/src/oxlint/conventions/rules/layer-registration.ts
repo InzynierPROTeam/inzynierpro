@@ -9,7 +9,7 @@ export const layerRegistrationRule = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: 'Verify API module registration, port implementations and unique service keys.',
+      description: 'Verify module registration, port implementations and unique service keys.',
     },
     schema: [],
     messages: { registration: '{{problem}}' },
@@ -17,7 +17,7 @@ export const layerRegistrationRule = defineRule({
   create(context) {
     const file = normalizedPath(context.filename)
 
-    if (!file.endsWith('/apps/api/src/layers.ts')) {
+    if (!file.endsWith('/packages/backend/src/layers.ts')) {
       return {}
     }
 

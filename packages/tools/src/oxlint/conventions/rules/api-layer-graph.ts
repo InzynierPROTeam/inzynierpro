@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { Predicate } from 'effect'
 import { parseSync, Visitor } from 'oxc-parser'
 
+import { classifyBackendPath } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 
 export const layerFacts = (file: string, source: string) => {
@@ -113,7 +114,7 @@ export const layerProblems = (root: string) => {
   const read = (file: string) => layerFacts(file, readFileSync(join(root, file), 'utf8'))
 
   const files = globSync('modules/**/*.ts', { cwd: root }).filter(
-    file => !/\.(test|spec)\.ts$/.test(file),
+    file => !/\.(test|spec)\.ts$/.test(file) && classifyBackendPath(file).legacy,
   )
 
   return checkLayerGraph(files, read)
@@ -123,7 +124,7 @@ export const checkLayerGraph = (
   files: readonly string[],
   read: (file: string) => ReturnType<typeof layerFacts>,
 ) => {
-  const roots = ['layers.ts', 'worker/worker.ts', 'http.ts'].flatMap(file => read(file).uses)
+  const roots = ['layers.ts', 'worker.ts', 'http.ts'].flatMap(file => read(file).uses)
 
   const problems: string[] = []
   const identifiers = new Map<string, string>()
@@ -150,7 +151,7 @@ export const checkLayerGraph = (
       registries.set(file, facts.uses)
 
       for (const group of facts.groups) {
-        const path = '~api/' + file.replace(/\.ts$/, '.js')
+        const path = '~backend/' + file.replace(/\.ts$/, '.js')
 
         if (!roots.includes(path + '#' + group)) {
           problems.push(file + ' exports unused group ' + group)

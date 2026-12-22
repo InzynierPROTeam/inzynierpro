@@ -8,7 +8,7 @@ import {
   layerProblems,
 } from '../oxlint/conventions/rules/api-layer-graph.ts'
 
-const root = fileURLToPath(new URL('../../../../apps/api/src/', import.meta.url))
+const root = fileURLToPath(new URL('../../../backend/src/', import.meta.url))
 
 describe('API dependency graph', () => {
   it('registers each implementation once, connects module groups and pairs ports with adapters', () => {
@@ -17,13 +17,13 @@ describe('API dependency graph', () => {
 
   it('reports duplicate registrations, unused groups, duplicate service keys and missing adapters', () => {
     const registry = 'modules/staff/layers.ts'
-    const service = 'modules/staff/application/access.service.ts'
-    const port = 'modules/staff/application/staff.repository.ts'
+    const service = 'modules/staff/application/AccessService.ts'
+    const port = 'modules/staff/application/StaffRepository.ts'
 
     const sources = new Map([
       [
         registry,
-        "import {Access} from './application/access.service.js'; export const services = Layer.merge(Access.layer, Access.layer)",
+        "import {Access} from './application/AccessService.js'; export const services = Layer.merge(Access.layer, Access.layer)",
       ],
       [
         service,
@@ -51,14 +51,14 @@ describe('API dependency graph', () => {
     const facts = layerFacts(
       'layers.ts',
       [
-        'import { Access as Staff } from "./application/access.service.js"',
+        'import { Access as Staff } from "./application/AccessService.js"',
         '// Staff.layer',
         "const label = 'Staff.layer'",
         'export const services = Staff.layer',
       ].join('\n'),
     )
 
-    expect(facts.uses).toEqual(['./application/access.service.js#layer'])
+    expect(facts.uses).toEqual(['./application/AccessService.js#layer'])
     expect([...facts.groups]).toEqual(['services'])
   })
 })

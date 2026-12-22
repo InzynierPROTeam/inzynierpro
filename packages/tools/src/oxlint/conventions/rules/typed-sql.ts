@@ -7,11 +7,9 @@ import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
 const adapterFile =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*[^/]+\.(reader|repository|statements)\.postgres\.ts$/
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?:Sql[A-Z][A-Za-z0-9]*(?:Reader|Repository)|([A-Z][A-Za-z0-9]*Statements))\.ts$/
 
-const statementsRole = 'statements'
-
-const migrations = new URL('../../../../../../apps/api/src/migrations/', import.meta.url)
+const migrations = new URL('../../../../../backend/src/database/migrations/', import.meta.url)
 
 const createdRelations = /CREATE (?:OR REPLACE )?(?:TABLE|VIEW) (?:IF NOT EXISTS )?([a-z_]+)/g
 
@@ -99,12 +97,11 @@ export const typedSqlRule = defineRule({
     messages: {
       sharedById:
         'Use SqlResolver.findById in make<Topic>Lookups for shared reference data. Preserve any media type filter.',
-      outsideStatements:
-        'Declare this query in a <topic>.statements.postgres.ts file and compose it here.',
+      outsideStatements: 'Declare this query in a <Topic>Statements.ts file and compose it here.',
       composedOutside:
         'A reader or repository only passes the SqlClient on. Build the query in a statements file.',
       literalRelation:
-        'Interpolate the table or view definition from ~api/database/tables instead of writing its name.',
+        'Interpolate the table or view definition from ~backend/database/tables instead of writing its name.',
       uncheckedType:
         'sql<Type> asserts the rows without checking them. Declare the Result schema of an SqlSchema query.',
       manualDecoding: 'Let SqlSchema or SqlResolver decode the rows.',
@@ -112,11 +109,13 @@ export const typedSqlRule = defineRule({
     },
   },
   create(context) {
-    const role = normalizedPath(context.filename).match(adapterFile)?.[1]
+    const match = normalizedPath(context.filename).match(adapterFile)
 
-    if (role === undefined) {
+    if (match === null) {
       return {}
     }
+
+    const inStatements = match[1] !== undefined
 
     const tables = new Set(sharedTables)
 
@@ -140,7 +139,7 @@ export const typedSqlRule = defineRule({
         }
       },
       VariableDeclarator(node) {
-        if (role === statementsRole || !isSqlClient(node.init)) {
+        if (inStatements || !isSqlClient(node.init)) {
           return
         }
 
@@ -157,7 +156,7 @@ export const typedSqlRule = defineRule({
           return
         }
 
-        if (role !== statementsRole) {
+        if (!inStatements) {
           context.report({ node, messageId: 'outsideStatements' })
 
           return

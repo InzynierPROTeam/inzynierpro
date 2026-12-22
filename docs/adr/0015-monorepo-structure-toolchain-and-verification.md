@@ -2,7 +2,7 @@
 
 ## Applications and packages
 
-The target applications are `apps/api`, `apps/platform` (the study app), `apps/admin`, `apps/web` (the public website) and `apps/mobile`. HTTP and worker are entry points of the same backend in `apps/api`. We start with the API and the platform; other applications and shared packages are created when actually needed. Contracts and the HTTP client have their own shared packages.
+The target applications are `apps/api`, `apps/platform` (the study app), `apps/admin`, `apps/web` (the public website) and `apps/mobile`. The backend is one package, `packages/backend`, run by two thin applications: `apps/api` for HTTP and `apps/worker` for background jobs ([ADR-0037](0037-target-backend-architecture.md)). We start with the API and the platform; other applications and shared packages are created when actually needed. Contracts and the HTTP client have their own shared packages.
 
 Clients share what they actually use: API contracts, the API client, shared validation and calculations, formatting and brand elements. Web and admin may share web components; mobile shares rules and data with native components. Packages appear with real sharing; no single UI implementation is forced on every platform.
 
@@ -22,8 +22,8 @@ Local `pnpm check` applies safe lint fixes and formatting first, then checks typ
 
 Local PostgreSQL and Redis share one Docker Compose configuration with repository commands for starting services and running migrations. Local, test and production settings are separate. Every checkout gets test services of its own on free ports, so agents can test in several worktrees at once.
 
-API tests reuse module imports within a Vitest worker. Each file owns and closes its API and scoped connections; each test still owns unique accounts and queue names. Shared catalogue seeding runs once before the suite. Test helpers supply time and dependencies through layers rather than mutating process globals.
+Backend tests reuse module imports within a Vitest worker. Each file owns and closes its API and scoped connections; each test still owns unique accounts and queue names. Shared catalogue seeding runs once before the suite. Test helpers supply time and dependencies through layers rather than mutating process globals.
 
 We test behaviour through explicit module interfaces. Pure rules have fast unit tests. Transactions, SQL adapters, auth and the job queue have integration tests against real PostgreSQL and Redis. Critical user flows have E2E tests. External providers are replaced by controlled adapters where repeatability requires it.
 
-E2E tests use Playwright in Chromium against the production platform build served by the Cloudflare runtime and the real API, PostgreSQL and Redis. The API's E2E entry point writes sent e-mails to an outbox file instead of exposing test endpoints, and tests that do not exercise sign-in start from a session created through the API. The suite runs as a separate job blocking deployment on code pushes to `dev` and `main`; a test that passes only on retry fails it. Unit and integration coverage is published per workspace as information, without a blocking threshold.
+E2E tests use Playwright in Chromium against the production platform build served by the Cloudflare runtime and the real API, PostgreSQL and Redis. The backend's E2E entry point writes sent e-mails to an outbox file instead of exposing test endpoints, and tests that do not exercise sign-in start from a session created through the API. The suite runs as a separate job blocking deployment on code pushes to `dev` and `main`; a test that passes only on retry fails it. Unit and integration coverage is published per workspace as information, without a blocking threshold.

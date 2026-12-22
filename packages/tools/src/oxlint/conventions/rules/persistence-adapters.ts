@@ -6,7 +6,8 @@ import { normalizedPath } from './path.ts'
 
 const repositoryRole = 'repository'
 
-const domainBehaviour = /\/domain\/(?:[^/]+\/)*(?:[^/]*\.)?(?:rules|errors)\.js$/
+const domainBehaviour = /\/domain\/(?:[^/]+\/)*[A-Za-z0-9]*(?:Rules|Errors)\.js$/
+const adapterFolder = /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/infrastructure\//
 const domainPackage = /^@inzpro\/domain\//
 const domainValue = /^[a-z]/
 const statementsFactory = /^make[A-Z]\w*Statements$/
@@ -68,7 +69,7 @@ export const persistenceAdaptersRule = defineRule({
     const { role, driver } = apiFileRole(path)
 
     if (
-      !/\/apps\/api\/src\/modules\/[^/]+\/infrastructure\//.test(path) ||
+      !adapterFolder.test(path) ||
       !driver ||
       (role !== 'repository' && role !== 'reader' && role !== 'statements')
     ) {

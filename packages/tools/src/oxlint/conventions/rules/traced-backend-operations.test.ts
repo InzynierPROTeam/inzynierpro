@@ -4,9 +4,9 @@ import { tracedBackendOperationsRule } from './traced-backend-operations.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 
-const command = '/repo/apps/api/src/modules/preparation/application/select-path.command.ts'
-const query = '/repo/apps/api/src/modules/exam-calendar/application/goal-options.query.ts'
-const reader = '/repo/apps/api/src/modules/study/infrastructure/study.reader.postgres.ts'
+const command = '/repo/packages/backend/src/modules/preparation/application/SelectPathCommand.ts'
+const query = '/repo/packages/backend/src/modules/exam-calendar/application/GoalOptionsQuery.ts'
+const reader = '/repo/packages/backend/src/modules/written-study/infrastructure/SqlStudyReader.ts'
 
 tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule, {
   valid: [
@@ -22,15 +22,18 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       code: "StudyReader.of({ documents: Effect.fn('StudyReader.documents')(function* () {}) })",
       filename: reader,
     },
-    { code: 'export const policy = () => Effect.void', filename: '/repo/apps/api/src/lib/x.ts' },
+    {
+      code: 'export const policy = () => Effect.void',
+      filename: '/repo/packages/backend/src/lib/x.ts',
+    },
     {
       code: 'export const requirePathAccess = () => Effect.void',
-      filename: '/repo/apps/api/src/modules/preparation/application/path-access.policy.ts',
+      filename: '/repo/packages/backend/src/modules/preparation/application/PathAccessPolicy.ts',
     },
   ],
   invalid: [
     {
-      filename: command.replace('command', 'service'),
+      filename: command.replace('Command.ts', 'Service.ts'),
       code: "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/preparation/Access') {static readonly layer = Layer.succeed(Access, Access.of({check: () => Effect.void}))}",
       errors: [{ messageId: 'untraced' }],
     },
@@ -39,28 +42,25 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       code: 'export const save = Effect.gen(fn)',
       errors: [{ messageId: 'untraced' }],
     },
-    ...[
-      'account.service.auth',
-      'storage.service.s3',
-      'access.service.http',
-      'profile.repository.auth',
-    ].map(adapter => ({
-      filename: reader.replace('study.reader.postgres', adapter),
-      code: 'Access.of({ run: () => Effect.void })',
-      errors: [{ messageId: 'untraced' as const }],
-    })),
+    ...['AuthAccountService', 'S3StorageService', 'HttpAccessService', 'AuthProfileRepository'].map(
+      adapter => ({
+        filename: reader.replace('SqlStudyReader', adapter),
+        code: 'Access.of({ run: () => Effect.void })',
+        errors: [{ messageId: 'untraced' as const }],
+      }),
+    ),
     {
-      filename: command.replace('command', 'service'),
+      filename: command.replace('Command.ts', 'Service.ts'),
       code: "export class Access extends Context.Service<Access, {readonly one: () => Effect.Effect<void>, readonly two: () => Effect.Effect<void>}>()('api/modules/preparation/Access') {static readonly layer = Layer.succeed(Access, Access.of({one: Effect.fn('Access.two')(fn), two: Effect.fn('Access.one')(fn)}))}",
       errors: [{ messageId: 'misnamed' }, { messageId: 'misnamed' }],
     },
     {
-      filename: '/repo/apps/api/src/modules/preparation/application/reminders/send.job.ts',
+      filename: '/repo/packages/backend/src/modules/preparation/application/reminders/SendJob.ts',
       code: 'export const sendReminder = () => Effect.gen(function* () {})',
       errors: [{ messageId: 'untraced' }],
     },
     {
-      filename: '/repo/apps/api/src/modules/preparation/application/goals/change.command.ts',
+      filename: '/repo/packages/backend/src/modules/preparation/application/goals/ChangeCommand.ts',
       code: 'export const changeGoal = () => Effect.gen(function* () {})',
       errors: [{ messageId: 'untraced' }],
     },

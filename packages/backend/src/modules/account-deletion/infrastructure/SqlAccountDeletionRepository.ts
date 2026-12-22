@@ -1,0 +1,36 @@
+import { Effect, Layer, Option } from 'effect'
+import { SqlClient } from 'effect/sql'
+
+import { AccountDeletionRepository } from '../application/AccountDeletionRepository.js'
+import { toAccountDeletionWriteError } from '../application/Errors.js'
+import { makeAccountDeletionStatements } from './AccountDeletionStatements.js'
+
+export const layer = Layer.effect(
+  AccountDeletionRepository,
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+    const statements = makeAccountDeletionStatements(sql)
+
+    return AccountDeletionRepository.of({
+      requestDeletion: Effect.fn('AccountDeletionRepository.requestDeletion')(function* (
+        userId,
+        requestedAt,
+      ) {
+        yield* statements.requestDeletion({ userId, requestedAt })
+      }, toAccountDeletionWriteError),
+      lockAccountPendingDeletion: Effect.fn('AccountDeletionRepository.lockAccountPendingDeletion')(
+        function* (userId) {
+          const account = yield* statements.lockAccountPendingDeletion(userId)
+
+          return Option.isSome(account)
+        },
+        toAccountDeletionWriteError,
+      ),
+      deleteUser: Effect.fn('AccountDeletionRepository.deleteUser')(function* (userId) {
+        yield* statements.deleteSessions(userId)
+        yield* statements.deleteAccounts(userId)
+        yield* statements.deleteUser(userId)
+      }, toAccountDeletionWriteError),
+    })
+  }),
+)

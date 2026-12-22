@@ -4,9 +4,9 @@ How the backend runs durable background jobs, and how an operator starts the wor
 
 ## How it works
 
-The HTTP API and the worker are two entry points of one backend in `apps/api`: `src/main.ts` and `src/worker/main.ts`. They share modules, configuration (`src/lib/env.ts`) and telemetry (`src/lib/observability.ts`), and each exports under its own `service.name` (`inzpro-api`, `inzpro-worker`).
+The HTTP API (`apps/api`) and the worker (`apps/worker`) are two applications that run one backend, `packages/backend`. They share modules, configuration (`src/runtime/config/Environment.ts`) and telemetry (`src/runtime/observability/Observability.ts`), and each exports under its own `service.name` (`inzpro-api`, `inzpro-worker`).
 
-Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/lib/job-queue.ts`. There is no broker and no extra service:
+Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/runtime/jobs/JobQueue.ts`. There is no broker and no extra service:
 
 - A job is a row in `background_jobs`, so it survives restarts of every process.
 - A worker claims a job with `FOR UPDATE SKIP LOCKED` and keeps a lock on it while the handler runs. Several workers can run side by side.
@@ -15,7 +15,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/li
 - Delivery is at least once. A handler must make its effect idempotent, keyed by the job ID, which stays the same on every delivery, for example with a unique key and `ON CONFLICT DO NOTHING`. Offering a job with an explicit `id` that already exists is ignored while that job is still in the table, that is, for 30 days after it completed.
 - A job keeps the trace of the operation that offered it: the worker's `JobQueue.process` span continues that trace, so an API request ID (the trace ID) leads to the jobs it created. This correlation needs the OTLP exporter: logs exported over OTLP carry the trace ID, while the production stdout JSON logs do not.
 
-The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with test-only handlers: retries, a restart after a graceful stop, a worker process killed while it holds a job, idempotent effects and trace correlation.
+The tests in `src/testing/legacy/JobQueue.test.ts` run the real queue on PostgreSQL with test-only handlers: retries, a restart after a graceful stop, a worker process killed while it holds a job, idempotent effects and trace correlation.
 
 ### The job table belongs to Effect
 
@@ -36,30 +36,30 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 
 These steps describe modules not yet rewritten; [backend.md](backend.md#jobs-and-the-worker) places the files of a rewritten one.
 
-1. Declare the payload schema in `domain/`. Define the queue in `application/<concept>.queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.
-2. Register the queue once in the module’s `layers.ts`. In `apps/api/src/layers.ts`, add the module’s queue group to `requestQueues` when HTTP can enqueue jobs. The worker already receives that group. Add worker-only queues directly to `workerApplication`.
-3. Offer the job from a command, optionally with a `delay` measured by the database clock. In `application/<concept>.job.ts`, connect the queue’s `process` loop to the application operation. A handler receives the payload and `{ id, attempts }`. Make the effect idempotent by job ID.
-4. Fork the process loop in `layer` in `apps/api/src/worker/worker.ts`. Its `backgroundJobs` layer already receives `workerApplication`.
+1. Declare the payload schema in `domain/`. Define the queue in `application/<Concept>Queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.
+2. Register the queue once in the module’s `layers.ts`. In `packages/backend/src/layers.ts`, add the module’s queue group to `requestQueues` when HTTP can enqueue jobs. The worker already receives that group. Add worker-only queues directly to `workerApplication`.
+3. Offer the job from a command, optionally with a `delay` measured by the database clock. In `application/<Concept>Job.ts`, connect the queue’s `process` loop to the application operation. A handler receives the payload and `{ id, attempts }`. Make the effect idempotent by job ID.
+4. Fork the process loop in `jobConsumers` in `packages/backend/src/layers.ts`. The worker's `backgroundJobs` layer already receives `workerApplication`.
 
 Backlog reports, the gauge and `worker:status` cover every queue in the table, so they need no change. Payloads and failures are stored in the table and failures are logged, so they must not contain secrets or private content: pass IDs and load the data in the handler. A payload that no longer matches its schema, for example after a schema change, fails at once with the decoding error as its last failure, and that error can quote the stored values; with ID-only payloads it quotes only IDs.
 
 ## Running locally
 
-With development services up and migrations applied (the worker also needs the `FILE_STORAGE_*` variables, to purge uploads):
+With development services up and migrations applied, and `apps/worker/.env` present (`pnpm setup:worktree` creates it from its example):
 
 ```sh
-pnpm --filter @inzpro/api dev:worker
+pnpm dev:worker
 ```
 
 The worker checks that it can read the queue table before starting cleanup and job processing. A failed check stops startup instead of repeatedly polling an unavailable schema. The worker logs `Worker started`; with `LOG_LEVEL=Debug` it also logs the backlog of each queue every minute. Check the queues from another terminal:
 
 ```sh
-pnpm --filter @inzpro/api worker:status
+pnpm --filter @inzpro/worker worker:status
 ```
 
 ## Deployment
 
-The image builds both processes from `apps/api/Dockerfile`: the default target runs migrations and the API, and `--target worker` runs `node dist/worker/main.js` without an HTTP health check. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `FILE_STORAGE_*` variables of the API and the optional `OTEL_*` variables. `worker:status` runs in the worker image as `node dist/worker/status.js`.
+`apps/worker/Dockerfile` builds the worker image, which runs `node dist/main.js` without an HTTP health check and applies no migrations. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `FILE_STORAGE_*` variables of the API and the optional `OTEL_*` variables. `worker:status` runs in the worker image as `node dist/status.js`.
 
 ## Diagnosis
 

@@ -14,7 +14,7 @@ import { classifyBackendPath } from '../oxlint/backend-source.ts'
 import { backendFileRole } from '../oxlint/source-role-policy.ts'
 
 const root = new URL('../../../../', import.meta.url)
-const moduleFolders = ['apps/api/src/modules', 'packages/backend/src/modules']
+const moduleFolder = 'packages/backend/src/modules'
 const readModel = /\/infrastructure\/persistence\/(?:Sql\w*Reader|\w*Statements)\.ts$/
 
 const exists = (path: string) => existsSync(new URL(path, root))
@@ -63,13 +63,14 @@ describe('backend layout', () => {
   })
 
   it.each(backendRoots)('gives every file in %s a role', backendRoot => {
-    expect(withoutRole(backendRoot, sourceFiles(backendRoot))).toEqual([])
+    const files = sourceFiles(backendRoot)
+
+    expect(files).not.toEqual([])
+    expect(withoutRole(backendRoot, files)).toEqual([])
   })
 
   it('lists only legacy modules that still exist', () => {
-    expect(
-      legacyModules.filter(name => !moduleFolders.some(folder => exists(`${folder}/${name}`))),
-    ).toEqual([])
+    expect(legacyModules.filter(name => !exists(`${moduleFolder}/${name}`))).toEqual([])
   })
 
   it('names every table file after its owner', () => {

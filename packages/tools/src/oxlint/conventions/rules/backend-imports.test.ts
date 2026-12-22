@@ -28,7 +28,6 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     from(`${module}/application/ports/StreakRepository.ts`, '../../domain/Streak.js'),
     from(`${module}/application/AwardCommand.ts`, './ports/StreakRepository.js'),
     from(`${module}/application/AwardCommand.ts`, '~backend/database/Transaction.js'),
-    from(`${module}/application/AwardCommand.ts`, '~backend/runtime/jobs/JobQueue.js'),
     from(
       `${module}/infrastructure/persistence/StreakStatements.ts`,
       '~backend/database/tables/gamification.js',
@@ -39,6 +38,16 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     from(`${module}/http/RankingHandlers.ts`, 'effect/http-api'),
     from(`${module}/jobs/RankingHandler.ts`, '../application/AwardCommand.js'),
     from(`${module}/jobs/RankingHandler.ts`, 'effect/persistence'),
+    from(`${module}/jobs/RankingHandler.ts`, '~backend/runtime/jobs/JobQueue.js'),
+    from(`${module}/http/RankingHandlers.ts`, '~backend/runtime/http/RateLimit.js'),
+    from(`${module}/application/ports/StreakReader.ts`, '~backend/database/CursorPagination.js'),
+    from(`${module}/application/ports/StreakReader.ts`, '~backend/runtime/InfrastructureError.js'),
+    from(`${module}/application/StreakQuery.ts`, '~backend/database/OffsetPagination.js'),
+    from(
+      `${module}/infrastructure/persistence/SqlStreakReader.ts`,
+      '~backend/database/CursorPagination.js',
+    ),
+    from(`${module}/infrastructure/jobs/RankingQueue.ts`, '~backend/runtime/jobs/JobQueue.js'),
     from(`${module}/layers.ts`, './infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
@@ -54,6 +63,27 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     failing(`${module}/domain/Streak.ts`, '~backend/database/Transaction.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/runtime/InfrastructureError.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, '~backend/runtime/jobs/JobQueue.js', 'layer'),
+    failing(`${module}/application/AwardCommand.ts`, '~backend/database/Migrator.js', 'layer'),
+    failing(`${module}/application/AwardCommand.ts`, '~backend/database/Table.js', 'layer'),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/runtime/storage/S3Storage.js',
+      'layer',
+    ),
+    failing(
+      `${module}/application/ports/StreakRepository.ts`,
+      '~backend/database/Transaction.js',
+      'layer',
+    ),
+    failing(`${module}/http/RankingHandlers.ts`, '~backend/database/Transaction.js', 'layer'),
+    failing(`${module}/http/RankingHandlers.ts`, '~backend/runtime/jobs/JobQueue.js', 'layer'),
+    failing(`${module}/jobs/RankingHandler.ts`, '~backend/runtime/http/RateLimit.js', 'layer'),
+    failing(
+      `${module}/infrastructure/jobs/RankingQueue.ts`,
+      '~backend/database/Transaction.js',
+      'layer',
+    ),
     failing(`${module}/domain/Streak.ts`, '@inzpro/api-contracts', 'library'),
     failing(`${module}/domain/Streak.ts`, 'node:path', 'library'),
     failing(`${module}/application/ports/StreakRepository.ts`, '../AwardCommand.js', 'layer'),
@@ -151,6 +181,12 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       `${source}/modules/${legacy}/application/a.command.ts`,
       '~backend/modules/gamification/public.js',
     ),
+    from(`${source}/database/tables/identity.ts`, '../../modules/identity/domain/User.js'),
+    from(`${source}/layers.ts`, './modules/identity/infrastructure/SqlUserReader.js'),
+    from(
+      `${source}/seed/Catalogue.ts`,
+      '~backend/modules/identity/infrastructure/SqlUserReader.js',
+    ),
   ],
   invalid: [
     failing(
@@ -197,9 +233,16 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     failing(`${source}/runtime/jobs/JobQueue.ts`, '~backend/modules/identity/public.js', 'shared'),
     failing(
       `${source}/database/tables/gamification.ts`,
-      '../../modules/identity/domain/User.js',
+      '../../modules/sources/domain/Source.js',
       'shared',
     ),
+    failing(
+      `${source}/database/tables/identity.ts`,
+      '../../modules/identity/application/UserReader.js',
+      'shared',
+    ),
+    failing(`${source}/database/Table.ts`, '../modules/identity/domain/User.js', 'shared'),
+    failing(`${source}/http.ts`, './modules/identity/layers.js', 'composition'),
     failing(`${source}/http.ts`, './modules/gamification/public.js', 'composition'),
     failing(
       `${source}/layers.ts`,

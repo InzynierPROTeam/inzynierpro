@@ -4,9 +4,9 @@ import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
-const apiSource = /\/apps\/api\/src\/(?!.*\.test\.ts$)/
-const moduleSource = /\/apps\/api\/src\/modules\//
-const statementsFile = /\/infrastructure\/(?:[^/]+\/)*[^/]+\.statements\.postgres\.ts$/
+const backendFile = /\/packages\/backend\/src\/(?!.*\.test\.ts$)/
+const moduleSource = /\/packages\/backend\/src\/(?:modules|workflows)\//
+const statementsFile = /\/infrastructure\/(?:[^/]+\/)*[A-Z][A-Za-z0-9]*Statements\.ts$/
 
 const paginationHelpers = new Set(['cursorQuery', 'offsetQuery'])
 const paginatedName = /^paginate(?:[A-Z]|$)/
@@ -44,7 +44,7 @@ export const paginatedQueriesRule = defineRule({
   create(context) {
     const filename = normalizedPath(context.filename)
 
-    if (!apiSource.test(filename)) {
+    if (!backendFile.test(filename)) {
       return {}
     }
 

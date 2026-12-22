@@ -83,6 +83,12 @@ describe('API modules', () => {
   test('depend only on declared modules', () => {
     expect(undeclaredTargets(apiModuleDependencies, Object.keys(apiModuleDependencies))).toEqual([])
   })
+
+  test('declare the dependencies of every module not rewritten yet', () => {
+    const declared = Object.keys(apiModuleDependencies)
+
+    expect(legacyModules.filter(name => !declared.includes(name))).toEqual([])
+  })
 })
 
 describe('backend modules and workflows', () => {

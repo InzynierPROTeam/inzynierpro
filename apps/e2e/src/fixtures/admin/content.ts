@@ -32,7 +32,7 @@ const PreparedDocument = Schema.fromJsonString(
 export const prepareContentDocument = async (specialization: number) => {
   const specializationId = `60000000-0000-7000-8000-00000000000${specialization}`
   const title = `Test-only source ${SecureRandom.uuidV7Unsafe()}`
-  const output = await runApiScript('prepare-content-document', specializationId, title)
+  const output = await runApiScript('PrepareContentDocument', specializationId, title)
 
   return {
     ...Schema.decodeSync(PreparedDocument)(output),
@@ -51,7 +51,7 @@ export const prepareContentDocument = async (specialization: number) => {
 export type PreparedContentDocument = Awaited<ReturnType<typeof prepareContentDocument>>
 
 export const collectMaterialUpdate = (pathId: string) =>
-  runApiScript('collect-material-update', pathId)
+  runApiScript('CollectMaterialUpdate', pathId)
 
 const sendJson = async (jar: CookieJar, method: string, path: string, body: string) => {
   const response = await jar.fetch(`${apiUrl}/api/v1/admin/written-questions${path}`, {

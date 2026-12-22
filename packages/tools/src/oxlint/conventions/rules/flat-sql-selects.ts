@@ -4,7 +4,7 @@ import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
 const adapterFile =
-  /\/apps\/api\/src\/(?:modules\/[^/]+\/infrastructure\/.*\.postgres|lib\/transaction)\.ts$/
+  /\/packages\/backend\/src\/(?:(?:modules|workflows)\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?:Sql[A-Z][A-Za-z0-9]*|[A-Z][A-Za-z0-9]*Statements)|database\/Transaction)\.ts$/
 
 const jsonConstruction =
   /\b(?:jsonb?_build_(?:object|array)|jsonb?_agg|jsonb?_object_agg|array_agg|row_to_json|to_jsonb?)\s*\(/i

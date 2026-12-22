@@ -3,8 +3,8 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { persistenceAdaptersRule } from './persistence-adapters.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const repository = '/repo/apps/api/src/modules/work/infrastructure/work.repository.postgres.ts'
-const reader = '/repo/apps/api/src/modules/work/infrastructure/work.reader.postgres.ts'
+const repository = '/repo/packages/backend/src/modules/work/infrastructure/SqlWorkRepository.ts'
+const reader = '/repo/packages/backend/src/modules/work/infrastructure/SqlWorkReader.ts'
 
 const inMethod = (body: string) => `
   const statements = makeWorkStatements(sql)
@@ -48,18 +48,18 @@ tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
       filename: repository,
       code: inMethod('yield* statements.copyTargets(id)\nyield* statements.markMerged(id)'),
     },
-    { filename: reader, code: "import type { WorkSummary } from '../domain/work.model.js'" },
-    { filename: reader, code: "import type { WorkRule } from '../domain/work.rules.js'" },
+    { filename: reader, code: "import type { WorkSummary } from '../domain/WorkModel.js'" },
+    { filename: reader, code: "import type { WorkRule } from '../domain/WorkRules.js'" },
   ],
   invalid: [
     {
       filename: reader,
-      code: "import { workDeadline } from '../domain/work.rules.js'",
+      code: "import { workDeadline } from '../domain/WorkRules.js'",
       errors: [{ messageId: 'behaviour' }],
     },
     {
-      filename: '/repo/apps/api/src/modules/work/infrastructure/work.statements.postgres.ts',
-      code: "import { WorkNotFound } from '~api/modules/work/domain/errors.js'",
+      filename: '/repo/packages/backend/src/modules/work/infrastructure/WorkStatements.ts',
+      code: "import { WorkNotFound } from '~backend/modules/work/domain/Errors.js'",
       errors: [{ messageId: 'behaviour' }],
     },
     {
@@ -77,12 +77,12 @@ tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
     },
     {
       filename: repository,
-      code: "import { studyDate } from '../domain/work.rules.js'",
+      code: "import { studyDate } from '../domain/WorkRules.js'",
       errors: [{ messageId: 'behaviour' }],
     },
     {
       filename: repository,
-      code: "import { UnknownWork } from '~api/modules/work/domain/errors.js'",
+      code: "import { UnknownWork } from '~backend/modules/work/domain/Errors.js'",
       errors: [{ messageId: 'behaviour' }],
     },
   ],

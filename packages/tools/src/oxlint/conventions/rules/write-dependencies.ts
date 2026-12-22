@@ -21,7 +21,7 @@ export const storageWrite = (program: Program) => {
 
   const visitor = new Visitor({
     ImportDeclaration(node) {
-      if (!node.source.value.endsWith('/file-storage.service.js') || node.importKind === 'type') {
+      if (!node.source.value.endsWith('/FileStorageService.js') || node.importKind === 'type') {
         return
       }
 
@@ -123,14 +123,14 @@ export const writeDependency = (
     return [source]
   }
 
-  if (!source.startsWith('.') && !source.startsWith('~api/modules/')) {
+  if (!source.startsWith('.') && !source.startsWith('~backend/modules/')) {
     return
   }
 
   const root = filename.split('/modules/')[0] ?? ''
 
-  const target = source.startsWith('~api/')
-    ? resolve(root, source.slice('~api/'.length))
+  const target = source.startsWith('~backend/')
+    ? resolve(root, source.slice('~backend/'.length))
     : resolve(dirname(filename), source)
 
   const file = target.replace(/\.js$/, '.ts')
@@ -148,7 +148,7 @@ export const writeDependency = (
 
   const { paths, storage, externalService } = dependencies(file)
 
-  if (externalService && !file.endsWith('/file-storage.service.ts')) {
+  if (externalService && !file.endsWith('/application/FileStorageService.ts')) {
     return [source]
   }
 

@@ -26,7 +26,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 COPY --from=pruner /repo/out/full/ .
 RUN --mount=type=cache,id=inzpro-api-turbo,target=/repo/.turbo \
   turbo build --filter=@inzpro/api \
-  && node apps/api/scripts/trace-runtime.ts /repo /app
+  && node packages/backend/scripts/TraceRuntime.ts /repo /app \
+  apps/api/dist/main.js apps/api/dist/migrate.js
 
 FROM node:${NODE_VERSION}-alpine AS runtime
 ARG RELEASE_SHA=development
@@ -38,11 +39,6 @@ COPY --from=builder /app /app
 WORKDIR /app/apps/api
 USER node
 
-# The worker process of the same backend: docker build --target worker -f apps/api/Dockerfile .
-# SIGTERM releases the job it holds.
-FROM runtime AS worker
-CMD ["node", "dist/worker/main.js"]
-
 FROM runtime AS runner
 ENV PORT=4000
 EXPOSE 4000
@@ -50,4 +46,4 @@ EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --start-interval=2s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/api/v1/health-check" || exit 1
 # Migrations run once before the server starts; a failed migration stops the deployment (ADR-0017).
-CMD ["sh", "-c", "node dist/lib/migrate.js && exec node dist/main.js"]
+CMD ["sh", "-c", "node dist/migrate.js && exec node dist/main.js"]

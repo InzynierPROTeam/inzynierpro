@@ -20,6 +20,12 @@
       "outputs": ["dist/**", "*.tsbuildinfo", ".next/**", "build/**", ".output/**", ".vinxi/**"],
       "cache": true
     },
+    "dev:worker": {
+      "dependsOn": ["^build"],
+      "inputs": [".env*"],
+      "cache": false,
+      "persistent": true
+    },
     "start": {
       "dependsOn": ["build"],
       "cache": false
@@ -47,7 +53,12 @@
       "cache": false,
       "outputs": ["coverage/**"]
     },
-    "@inzpro/api#test": {
+    "@inzpro/backend#test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": ["coverage/**"]
+    },
+    "@inzpro/worker#test": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": ["coverage/**"]

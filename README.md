@@ -26,13 +26,13 @@ Requires Node 26, pnpm 12.16.1, and Docker with Compose. From a fresh checkout:
 pnpm install --frozen-lockfile
 pnpm setup:worktree
 pnpm --filter @inzpro/api services:up
-pnpm --filter @inzpro/api migrate:latest
+pnpm db:migrate
 pnpm dev
 ```
 
 Open <http://localhost:8001>; the API runs on port 4000 and the staff panel on <http://localhost:8002>. To enter the panel, run `pnpm seed --admin <your-email>` and keep `http://localhost:8002` in the API's `TRUSTED_ORIGINS`. Migrations run explicitly, not on server restarts. `services:up` also starts MinIO, the local S3-compatible file storage, and creates its private bucket; its console runs on <http://localhost:9001> with the `FILE_STORAGE_*` credentials from `apps/api/.env`.
 
-Sign in at <http://localhost:8001/login>. Request a code and run `pnpm otp` from the repository root to display the latest sign-in code and recipient. With `NODE_ENV=development` all mail goes to the Git-ignored `apps/api/.outbox/emails.jsonl`, even if a Resend key is set. This file contains plain-text messages and can be deleted to clear the inbox. Staging and production use `NODE_ENV=production` and require `RESEND_API_KEY`. Preview email templates with `pnpm --filter @inzpro/email email:dev` (<http://localhost:3030>). There is no test login shortcut: tests sign in through the same code flow with an in-memory email adapter.
+Sign in at <http://localhost:8001/login>. Request a code and run `pnpm otp` from the repository root to display the latest sign-in code and recipient. With `NODE_ENV=development` all mail goes to the Git-ignored `packages/backend/.outbox/emails.jsonl`, even if a Resend key is set. This file contains plain-text messages and can be deleted to clear the inbox. Staging and production use `NODE_ENV=production` and require `RESEND_API_KEY`. Preview email templates with `pnpm --filter @inzpro/email email:dev` (<http://localhost:3030>). There is no test login shortcut: tests sign in through the same code flow with an in-memory email adapter.
 
 ### Google sign-in
 
@@ -48,32 +48,32 @@ Automated Google checks cover our authorization URL configuration and callback a
 
 ## Tests
 
-Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. The other test settings are in the tracked `apps/api/test.env`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
+Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. The other test settings are in the tracked `packages/backend/test.env` and `apps/worker/test.env`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
 
 `pnpm test` (and so `pnpm check`) starts fresh test PostgreSQL, Redis and MinIO, applies migrations, runs the tests and removes the services, even when a test fails. Test data lives only in memory, so every run starts from an empty database. To run a single file, wrap the command the same way:
 
 ```sh
-scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- src/modules/study/http.test.ts
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/http/Sessions.test.ts
 ```
 
 Stop applications with Ctrl+C. Stop development services with `pnpm --filter @inzpro/api services:down`; it preserves volumes.
 
 ## Background jobs
 
-The worker is a separate process of the same backend: `pnpm --filter @inzpro/api dev:worker`. Jobs are durable in PostgreSQL. [docs/background-jobs.md](docs/background-jobs.md) describes how to add a queue, deployment and diagnosis.
+The worker is a separate application running the same backend: `pnpm dev:worker`, with its settings in `apps/worker/.env`. Jobs are durable in PostgreSQL. [docs/background-jobs.md](docs/background-jobs.md) describes how to add a queue, deployment and diagnosis.
 
 ## Deployment and images
 
 Cloudflare build/preview and state bootstrap are documented in [infra/cloudflare/README.md](infra/cloudflare/README.md). The coordinated API, worker, platform and admin release and readiness gate are in [docs/deployment.md](docs/deployment.md).
 
-`apps/api/Dockerfile` builds the production API image from the repository root; `--target worker` builds the worker from the same sources:
+`apps/api/Dockerfile` and `apps/worker/Dockerfile` build the production images from the repository root:
 
 ```sh
 docker build -f apps/api/Dockerfile -t inzpro-api .
-docker build -f apps/api/Dockerfile --target worker -t inzpro-worker .
+docker build -f apps/worker/Dockerfile -t inzpro-worker .
 ```
 
-`turbo prune` keeps only the API and its workspace packages, and `apps/api/Dockerfile.dockerignore` limits the build context. After the build, `apps/api/scripts/trace-runtime.ts` traces the files node can load from `dist/main.js`, the worker entry points and the migrations, so the image ships those files instead of every production dependency. Files read at runtime through package exports, such as the email theme CSS, are listed in that script; add new ones there. The image runs as the `node` user without npm, applies migrations before the server starts and reports health from `/api/v1/health-check`. Configure it with the variables from `apps/api/.env.example`.
+`turbo prune` keeps only the application and its workspace packages, and the `Dockerfile.dockerignore` beside each Dockerfile limits the build context. After the build, `packages/backend/scripts/TraceRuntime.ts` traces the files node can load from the application's entry points and the migrations, so an image ships those files instead of every production dependency. Files read at runtime through package exports, such as the email theme CSS, are listed in that script; add new ones there. Both images run as the `node` user without npm. The API applies migrations before the server starts and reports health from `/api/v1/health-check`; the worker has no HTTP port. Configure them with the variables from `apps/api/.env.example` and `apps/worker/.env.example`.
 
 A merge to `dev` deploys staging and a merge to `main` production through Docker Hub and Dokploy; [docs/deployment.md](docs/deployment.md) describes the flow, the operator setup, rollback and the backup plan.
 
@@ -82,8 +82,8 @@ A merge to `dev` deploys staging and a merge to `main` production through Docker
 After applying migrations, seed the small development dataset explicitly:
 
 ```sh
-pnpm --filter @inzpro/api migrate:latest
-pnpm seed
+pnpm db:migrate
+pnpm db:seed
 ```
 
 Sign in and open `/onboarding`. Choose specialization, qualification kind, scope, exam access and a mandatory target session. The URL restores the draft; no assignment exists until confirmation. The backend validates the entire configuration and commits the assignment and initial goal in one transaction; the client saves its selection locally. Repeated confirmation returns the existing assignment without overwriting it.
@@ -94,14 +94,14 @@ Sign in and open `/onboarding`. Choose specialization, qualification kind, scope
 
 The development dataset uses Polish chamber names, construction and architectural qualifications (63 paths), two reference documents and ten authored questions with answers and explanations based on the cited legal sources. Exam session dates come from the chambers' published schedules, with later estimates flagged as unconfirmed. Each question has a stable identity and immutable published revisions: one question has a later cosmetic revision and one a substantive revision, to check how each affects learning-round coverage. Paths share questions and revisions; the second path has three Building Law questions, so its learning round can be finished by hand in a few minutes. The dataset is demonstrative: each new feature extends it with its own data until the V1 import (stage 5 of #1). Repeated seeding updates catalogue labels and upgrades the previous technical question revisions without rewriting published content. No V1 production data is imported. With `pnpm seed --demo <email>`, the seed also gives that account demo learning data, creating the account when it does not exist yet and naming it Jan Kowalski while its name is empty: written access to the first technical path and oral access to the second, each with five earlier days of daily plan history, the matching covered questions and the streak activity those answers add up to, plus learning XP and a badge. It also seeds five ranked learners with XP across the current week and month and the month before, on two seeded exam sessions, earned badges and one private profile, so the ranking and public profiles can be checked by hand. Sign in with that e-mail as usual. `pnpm seed --admin <email>` gives an account the admin role, creating it when missing, so you can open the admin panel with it. It also creates a sample editorial queue with grouped reports, recalled questions, an app issue and manual tasks. Both arguments are optional, work together, also for the same e-mail, and repeated runs add nothing twice. Without them the seed creates the catalogue only. Test databases get the catalogue only.
 
-The backend uses CQRS in one PostgreSQL database. Query/command operations depend on reader/repository ports; application policies check active membership and exam part using PostgreSQL on each material request. Each module has one `http.ts`. Personal category/document data is combined in one response and cached only by TanStack Query under account/path/request keys. Authenticated HTTP responses are private and not stored by browser/shared HTTP caches. No server-side learning-data Redis cache is introduced.
+The backend uses CQRS in one PostgreSQL database. Query/command operations depend on reader/repository ports; application policies check active membership and exam part using PostgreSQL on each material request. Each module keeps its transport in `http/`. Personal category/document data is combined in one response and cached only by TanStack Query under account/path/request keys. Authenticated HTTP responses are private and not stored by browser/shared HTTP caches. No server-side learning-data Redis cache is introduced.
 
 `written_question_coverage` is the persisted private read projection for the combined catalogue/progress response. This slice verifies it with isolated SQL fixtures; the subsequent answer ticket must update it atomically with real learning evidence. Creating or answering StudySessions, full daily plans, XP/rankings and reset execution remain separate tasks. No UI suggests those functions are already available.
 
 Run this slice in the separate test environment:
 
 ```sh
-scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- src/modules/study/http.test.ts src/modules/preparation/onboarding.http.test.ts
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/http/Handlers.test.ts src/modules/preparation/http/Onboarding.test.ts
 pnpm exec turbo test --filter=@inzpro/platform -- src/features/learning src/features/onboarding
 pnpm check
 ```

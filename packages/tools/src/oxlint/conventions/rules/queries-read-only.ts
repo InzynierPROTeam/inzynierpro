@@ -2,6 +2,7 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 import { parseSync } from 'oxc-parser'
 
+import { backendUnitSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 import { storageWrite, writeDependency, writes } from './write-dependencies.ts'
@@ -25,7 +26,7 @@ export const queriesReadOnlyRule = defineRule({
     const { role } = apiFileRole(file)
 
     if (
-      !file.includes('/apps/api/src/modules/') ||
+      backendUnitSource(file) === undefined ||
       (role !== 'query' && role !== 'policy' && role !== 'projection')
     ) {
       return {}
@@ -50,7 +51,7 @@ export const queriesReadOnlyRule = defineRule({
     return {
       ImportDeclaration(node) {
         if (
-          node.source.value.endsWith('/file-storage.service.js') &&
+          node.source.value.endsWith('/FileStorageService.js') &&
           storageWrite(parseSync(file, context.sourceCode.getText()).program)
         ) {
           context.report({ node, messageId: 'write' })

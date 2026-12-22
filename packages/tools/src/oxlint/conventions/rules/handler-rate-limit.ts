@@ -10,7 +10,8 @@ export const unlimitedEndpoints = [
   },
 ] as const satisfies ReadonlyArray<{ readonly endpoint: string; readonly reason: string }>
 
-const handlersFile = /\/apps\/api\/src\/modules\/[^/]+\/http\/(?:[^/]+\/)*(?:[^/]+\.)?handlers\.ts$/
+const handlersFile =
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/http\/(?:[^/]+\/)*[A-Za-z0-9]*Handlers\.ts$/
 
 const limitCall = /\blimitBy(?:User|Client)\(/
 

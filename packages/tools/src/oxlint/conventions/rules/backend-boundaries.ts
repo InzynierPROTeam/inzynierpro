@@ -1,11 +1,21 @@
 import { defineRule } from '@oxlint/plugins'
 
+import { backendSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
+const sqlTestFolder = /\/packages\/backend\/src\/testing\/legacy\/sql\/([^/]+)$/
+const sqlFolder = /\/packages\/backend\/src\/(?:database\/migrations|seed)\//
+const offsetPagination = /\/packages\/backend\/src\/database\/OffsetPagination\.ts$/
+const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
+const moduleFolder = /\/src\/(?:modules|workflows)\//
+
+const handlersFile =
+  /\/src\/(?:modules|workflows)\/[^/]+\/http\/(?:[^/]+\/)*[A-Za-z0-9]*Handlers\.ts$/
+
 export const testSqlFiles = [
   {
-    file: 'database-catalogue.ts',
+    file: 'DatabaseCatalogue.ts',
     reason:
       'Reads the PostgreSQL catalogue for the path reset and account deletion inventories and the timestamp, updated_at trigger and table definition schema tests; repositories cannot describe the schema or count rows across every table that references a user.',
   },
@@ -14,36 +24,38 @@ export const testSqlFiles = [
 export const backendBoundariesRule = defineRule({
   meta: {
     type: 'problem',
-    docs: { description: 'Keep API SQL in PostgreSQL adapters, migrations and explicit seeds.' },
+    docs: {
+      description: 'Keep backend SQL in PostgreSQL adapters, migrations and explicit seeds.',
+    },
     schema: [],
     messages: {
-      sql: 'Keep SQL in a *.statements.postgres.ts, *.reader.postgres.ts or *.repository.postgres.ts file, migration or seed. Tests prepare data through repositories.',
+      sql: 'Keep SQL in a *Statements.ts, Sql*Reader.ts or Sql*Repository.ts file, migration or seed. Tests prepare data through repositories.',
       testSql:
-        'SQL in apps/api/src/test/sql/ is allowed only in files listed in testSqlFiles with a reason. Tests prepare data through repositories.',
+        'SQL in packages/backend/src/testing/legacy/sql/ is allowed only in files listed in testSqlFiles with a reason. Tests prepare data through repositories.',
       filename:
-        'Name backend operations <concept>.<role>.ts; transport belongs in the module http/handlers.ts.',
+        'Name backend operations <Concept><Role>.ts; transport belongs in the module http/*Handlers.ts.',
     },
   },
   create(context) {
     const filename = normalizedPath(context.filename)
 
-    if (!filename.includes('/apps/api/src/')) {
+    if (backendSource(filename) === undefined) {
       return {}
     }
 
-    const testSqlFile = /\/apps\/api\/src\/test\/sql\/([^/]+)$/.exec(filename)?.[1]
+    const testSqlFile = sqlTestFolder.exec(filename)?.[1]
     const sqlMessage = testSqlFile === undefined ? 'sql' : 'testSql'
 
     const { role, driver } = apiFileRole(filename)
 
     const sqlAllowed =
-      filename.endsWith('/apps/api/src/lib/offset-pagination.ts') ||
-      /\/src\/(migrations|seed)\//.test(filename) ||
+      offsetPagination.test(filename) ||
+      sqlFolder.test(filename) ||
       (driver === 'postgres' &&
         (role === 'reader' || role === 'repository' || role === 'statements')) ||
       testSqlFiles.some(({ file }) => file === testSqlFile)
 
-    const inModule = filename.includes('/src/modules/')
+    const inModule = moduleFolder.test(filename)
     const httpBuilders = new Set<string>()
 
     return {
@@ -61,7 +73,7 @@ export const backendBoundariesRule = defineRule({
 
         if (
           !sqlAllowed &&
-          !filename.endsWith('/apps/api/src/lib/transaction.ts') &&
+          !transactionFile.test(filename) &&
           (node.source.value === 'effect/sql/SqlClient' ||
             (node.source.value === 'effect/sql' &&
               node.specifiers.some(
@@ -83,7 +95,7 @@ export const backendBoundariesRule = defineRule({
           httpBuilders.has(node.callee.object.name) &&
           node.callee.property.type === 'Identifier' &&
           node.callee.property.name === 'group' &&
-          !/\/src\/modules\/[^/]+\/http\/(?:[^/]+\/)*(?:[a-z0-9-]+\.)?handlers\.ts$/.test(filename)
+          !handlersFile.test(filename)
         ) {
           context.report({ node, messageId: 'filename' })
         }

@@ -122,7 +122,11 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        const { name: file, layer } = classifyBackendPath(path)
+        const { name: file, layer, legacy } = classifyBackendPath(path)
+
+        if (legacy) {
+          return
+        }
 
         if (layer === 'ports' || errorFile.test(file)) {
           const namespace = node.specifiers.find(
