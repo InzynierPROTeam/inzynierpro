@@ -41,6 +41,7 @@ const recordBacklog = recordJobBacklog().pipe(
 )
 
 // EXTERNAL: Effect cleanup retains completed jobs for 30 days by default; their IDs remain deduplicated during that period. Failed jobs remain stored.
+// TODO: Decide how long failed jobs are kept; their stored failures can hold more than IDs.
 const cleanup = PersistedQueue.layerCleanup()
 
 const recoverReviews = recoverEditionReviews().pipe(
