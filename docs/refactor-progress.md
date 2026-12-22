@@ -27,6 +27,7 @@ One merge of `refactor/architecture-vnext` to `dev` that leaves the backend in `
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
 - An agent other than the author reviews each step. It is merged when the review has no open findings and the tests pass.
 - At most three agents write code at once, each in its own worktree with its own test services.
+- Agents working in parallel run focused tests with `VITEST_MAX_WORKERS=4`. The E2E suite runs alone: next to another full suite its slowest tests exceed their time limits.
 - A module is audited before it is rewritten.
 - The owner reviews twice: after the pilots, and before the final pull request to `dev`, which the owner merges.
 
