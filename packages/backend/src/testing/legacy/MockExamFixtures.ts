@@ -54,7 +54,7 @@ export const resolveFixturePath = (configuration: typeof CompleteOnboardingPaylo
     }),
   )
 
-export const addFixtureDocument = (pathId: QualificationPathId) =>
+const addFixtureDocument = (pathId: QualificationPathId) =>
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
@@ -72,7 +72,7 @@ export const addFixtureDocument = (pathId: QualificationPathId) =>
     }),
   )
 
-export const fixtureBlueprintDraft = (
+const fixtureBlueprintDraft = (
   sections: ReadonlyArray<{
     readonly documentIds: ReadonlyArray<ReferenceDocumentId>
     readonly questionCount: number
@@ -89,10 +89,10 @@ export const fixtureBlueprintDraft = (
   })),
 })
 
-export const publishFixtureBlueprint = (blueprintId: ExamBlueprintId, draft: ExamBlueprintDraft) =>
+const publishFixtureBlueprint = (blueprintId: ExamBlueprintId, draft: ExamBlueprintDraft) =>
   runFixture(publishBlueprintVersion(blueprintId, draft))
 
-export const assignFixtureBlueprint = (blueprintId: ExamBlueprintId, pathId: QualificationPathId) =>
+const assignFixtureBlueprint = (blueprintId: ExamBlueprintId, pathId: QualificationPathId) =>
   runFixture(assignBlueprint(blueprintId, pathId))
 
 export const createMockExamFixture = async (

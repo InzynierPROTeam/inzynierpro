@@ -48,9 +48,7 @@ export const attemptColumns = {
 
 const attemptRecord = Table.select(attemptColumns)
 
-export const pauseRecord = Table.select(
-  mockExamAttemptPauses.pick('attemptId', 'pausedAt', 'endedAt'),
-)
+const pauseRecord = Table.select(mockExamAttemptPauses.pick('attemptId', 'pausedAt', 'endedAt'))
 
 const questionRecord = Table.select({
   ...questions.pick('position'),
