@@ -90,6 +90,9 @@ export FILE_STORAGE_ENDPOINT="http://127.0.0.1:$minio_port"
 
 pnpm --filter @inzpro/api migrate:test
 
+compose exec -T postgres-test createdb -U inzpro_test inzpro_test_worker_app
+export WORKER_TEST_DATABASE_URL="${DATABASE_URL}_worker_app"
+
 group=
 stop_signal=INT
 trap interrupt INT TERM
