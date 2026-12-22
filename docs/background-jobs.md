@@ -46,9 +46,16 @@ Backlog reports, the gauge and `worker:status` cover every queue in the table, s
 
 ## Supervision and health
 
-The worker supervises every consumer started by `startJobConsumers`. One that fails or dies is logged as `Worker consumer failed and will restart` with `app.worker.consumer`, and restarts after a delay that doubles from one second to one minute; the others keep running.
+The worker supervises the backlog reading and every consumer started by `startJobConsumers`. One that fails or dies is logged as `Worker consumer failed and will restart` with `app.worker.consumer`, and restarts after a delay that doubles from one second to one minute; the others keep running.
 
-While no consumer has failed in the last two minutes, the worker writes a heartbeat every 15 seconds to `WORKER_HEARTBEAT_FILE` (default `/tmp/inzpro-worker-heartbeat.json`). The health check of the worker image fails when that file is older than one minute, and `worker:status` reports its age. A consumer that hangs without failing does not stop the heartbeat; the backlog shows it.
+The worker writes a heartbeat every 15 seconds to `WORKER_HEARTBEAT_FILE` (default `/tmp/inzpro-worker-heartbeat.json`) while both hold:
+
+- The backlog was read successfully in the last three minutes. It is read every minute, so consumers that loop against an unreachable database stop the heartbeat.
+- No consumer keeps failing, that is, failed three times with less than two minutes between failures.
+
+A single failure leaves the worker healthy: the consumer has already restarted, and replacing the container would interrupt the jobs of all the other consumers without repairing anything. A consumer that keeps failing does not recover by itself, so the container reports it.
+
+The health check of the worker image fails when the heartbeat file is older than one minute, and `worker:status` reports its age. A consumer that hangs without failing does not stop the heartbeat; the backlog shows it.
 
 ## Running locally
 
