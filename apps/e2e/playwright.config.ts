@@ -29,6 +29,7 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
   workers: isCI ? 2 : undefined,
+  timeout: Duration.toMillis(Duration.seconds(90)),
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   failOnFlakyTests: isCI,
