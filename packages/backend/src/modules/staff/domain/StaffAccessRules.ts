@@ -18,7 +18,7 @@ import {
   type AccessChange,
   type StaffActivity,
   type StaffActivityRecord,
-} from './staff.model.js'
+} from './StaffModel.js'
 
 export const isPermission = Schema.is(Permission)
 

@@ -4,9 +4,9 @@ import { Context, type Effect } from 'effect'
 import type {
   GeneralChamberContacts,
   DistrictChamberContacts,
-} from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
+} from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
 
-import type { ExamCalendarReadError } from './errors.js'
+import type { ExamCalendarReadError } from './Errors.js'
 
 export class ChamberContactsReader extends Context.Service<
   ChamberContactsReader,

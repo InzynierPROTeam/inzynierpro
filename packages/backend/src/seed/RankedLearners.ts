@@ -13,11 +13,11 @@ import { SqlClient } from 'effect/sql'
 import {
   badgeAwardOf,
   totalXpBadges,
-} from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import type { BadgeXpAward, XpAward } from '~api/modules/learning-xp/domain/learning-xp.model.js'
-import { xpPeriodsOf } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
+import type { BadgeXpAward, XpAward } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
+import { xpPeriodsOf } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 const rankedPath = Schema.decodeSync(QualificationPathId)(catalogueId('10', 1))
 

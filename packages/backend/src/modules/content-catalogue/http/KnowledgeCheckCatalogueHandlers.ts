@@ -2,21 +2,21 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withOffsetPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { failStaffRead, staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 
 import {
   listKnowledgeChecks,
   listOralKnowledgeChecks,
-} from '../application/knowledge-check-catalogue.query.js'
-import { failContentCatalogueRead } from './errors.js'
+} from '../application/KnowledgeCheckCatalogueQuery.js'
+import { failContentCatalogueRead } from './Errors.js'
 import {
   knowledgeCheckContents,
   toKnowledgeCheckDto,
   toKnowledgeCheckSummaryDto,
-} from './knowledge-check-catalogue.mappers.js'
+} from './KnowledgeCheckCatalogueMappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'KnowledgeCheckCatalogue', handlers =>
   handlers

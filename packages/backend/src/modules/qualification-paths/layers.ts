@@ -1,8 +1,8 @@
 import { Layer } from 'effect'
 
-import { PathLockService } from './application/path-lock.service.js'
-import * as QualificationPathsReaderPostgres from './infrastructure/qualification-paths.reader.postgres.js'
-import * as QualificationPathsRepositoryPostgres from './infrastructure/qualification-paths.repository.postgres.js'
+import { PathLockService } from './application/PathLockService.js'
+import * as QualificationPathsReaderPostgres from './infrastructure/SqlQualificationPathsReader.js'
+import * as QualificationPathsRepositoryPostgres from './infrastructure/SqlQualificationPathsRepository.js'
 
 export const adapters = Layer.mergeAll(
   QualificationPathsReaderPostgres.layer,

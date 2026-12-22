@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
 
-import type { NotificationsWriteError } from './errors.js'
-import { NotificationsRepository } from './notifications.repository.js'
+import type { NotificationsWriteError } from './Errors.js'
+import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class NotificationsDataService extends Context.Service<
   NotificationsDataService,

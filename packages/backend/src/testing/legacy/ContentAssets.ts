@@ -5,8 +5,8 @@ import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 
-import type { TestApi, TestVisitor } from './api-server.js'
-import { setFixtureStaffAccess } from './staff-fixtures.js'
+import type { TestApi, TestVisitor } from './ApiServer.js'
+import { setFixtureStaffAccess } from './StaffFixtures.js'
 
 export const signedInAccount = async (api: TestApi, access: UserAccess) => {
   const visitor = api.visitor()

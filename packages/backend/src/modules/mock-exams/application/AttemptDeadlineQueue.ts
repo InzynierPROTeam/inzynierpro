@@ -1,6 +1,6 @@
 import { Context, Effect, Layer } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
-import { AttemptDeadlineJob } from '~api/modules/mock-exams/domain/attempt-deadline.model.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
+import { AttemptDeadlineJob } from '~backend/modules/mock-exams/domain/AttemptDeadlineModel.js'
 
 const makeAttemptDeadlineQueue = makeJobQueue({
   name: 'mock-exam-attempt-deadlines',

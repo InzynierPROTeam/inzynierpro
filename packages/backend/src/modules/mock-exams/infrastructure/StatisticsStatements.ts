@@ -10,12 +10,12 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   mockExamAttempts,
   mockExamScoreStatistics,
   mockExamStatistics,
-} from '~api/database/tables/mock-exams.js'
+} from '~backend/database/tables/mock-exams.js'
 
 const dailyStatistic = Table.select(
   mockExamStatistics.pick('studyDay', 'finishedCount', 'passedCount', 'activeSeconds'),

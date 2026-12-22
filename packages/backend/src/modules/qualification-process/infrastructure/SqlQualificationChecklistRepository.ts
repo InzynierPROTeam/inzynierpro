@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationProcessWriteError } from '~api/modules/qualification-process/application/errors.js'
-import { QualificationChecklistRepository } from '~api/modules/qualification-process/application/qualification-checklist.repository.js'
+import { toQualificationProcessWriteError } from '~backend/modules/qualification-process/application/Errors.js'
+import { QualificationChecklistRepository } from '~backend/modules/qualification-process/application/QualificationChecklistRepository.js'
 
-import { makeQualificationChecklistStatements } from './qualification-checklist.statements.postgres.js'
+import { makeQualificationChecklistStatements } from './QualificationChecklistStatements.js'
 
 export const layer = Layer.effect(
   QualificationChecklistRepository,

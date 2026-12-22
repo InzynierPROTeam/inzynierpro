@@ -37,7 +37,7 @@ import {
   engineersGeneralChamberCode,
 } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 export const catalogueGeneralChambers = [
   {

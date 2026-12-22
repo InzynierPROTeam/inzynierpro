@@ -9,11 +9,11 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Exit, Layer, Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { PathPermissionDenied } from '~api/modules/preparation/domain/errors.js'
-import { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
+import { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
+import { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import { requirePathAccess } from './path-access.policy.js'
-import { PreparationReader } from './preparation.reader.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
+import { PreparationReader } from './PreparationReader.js'
 
 const userId = Schema.decodeSync(UserId)('01997d80-0000-7000-8000-0000000000a1')
 const pathId = Schema.decodeSync(QualificationPathId)('10000000-0000-7000-8000-000000000001')

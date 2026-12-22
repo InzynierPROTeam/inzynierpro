@@ -3,40 +3,40 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import type { CursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import type { CursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { failStudyRead, failStudyWrite } from '~api/modules/learning/http/errors.js'
-import { abandonAttempt } from '~api/modules/mock-exams/application/abandon-attempt.command.js'
-import { getAttemptQuestion } from '~api/modules/mock-exams/application/attempt-question.query.js'
+} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
+import { failStudyRead, failStudyWrite } from '~backend/modules/learning/http/Errors.js'
+import { abandonAttempt } from '~backend/modules/mock-exams/application/AbandonAttemptCommand.js'
+import { getAttemptQuestion } from '~backend/modules/mock-exams/application/AttemptQuestionQuery.js'
 import {
   expireAttemptBeforeRead,
   expireUnfinishedAttemptBeforeRead,
-} from '~api/modules/mock-exams/application/expire-attempt.command.js'
-import { finishAttempt } from '~api/modules/mock-exams/application/finish-attempt.command.js'
-import { flagAttemptQuestion } from '~api/modules/mock-exams/application/flag-attempt-question.command.js'
-import { getLatestMockExamAttempt } from '~api/modules/mock-exams/application/latest-mock-exam-attempt.query.js'
-import { getMockExamAttempt } from '~api/modules/mock-exams/application/mock-exam-attempt.query.js'
-import { getMockExamPreview } from '~api/modules/mock-exams/application/mock-exam-preview.query.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { pauseAttempt } from '~api/modules/mock-exams/application/pause-attempt.command.js'
-import { resumeAttempt } from '~api/modules/mock-exams/application/resume-attempt.command.js'
-import { saveAttemptAnswer } from '~api/modules/mock-exams/application/save-attempt-answer.command.js'
+} from '~backend/modules/mock-exams/application/ExpireAttemptCommand.js'
+import { finishAttempt } from '~backend/modules/mock-exams/application/FinishAttemptCommand.js'
+import { flagAttemptQuestion } from '~backend/modules/mock-exams/application/FlagAttemptQuestionCommand.js'
+import { getLatestMockExamAttempt } from '~backend/modules/mock-exams/application/LatestMockExamAttemptQuery.js'
+import { getMockExamAttempt } from '~backend/modules/mock-exams/application/MockExamAttemptQuery.js'
+import { getMockExamPreview } from '~backend/modules/mock-exams/application/MockExamPreviewQuery.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { pauseAttempt } from '~backend/modules/mock-exams/application/PauseAttemptCommand.js'
+import { resumeAttempt } from '~backend/modules/mock-exams/application/ResumeAttemptCommand.js'
+import { saveAttemptAnswer } from '~backend/modules/mock-exams/application/SaveAttemptAnswerCommand.js'
 import {
   startAttempt,
   startRetry,
-} from '~api/modules/mock-exams/application/start-attempt.command.js'
-import type { AttemptReviewQuestion } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/application/StartAttemptCommand.js'
+import type { AttemptReviewQuestion } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import {
   attemptQuestionConflict,
   attemptQuestionNotFound,
@@ -49,26 +49,26 @@ import {
   mockExamAttemptPaused,
   mockExamRetryUnavailable,
   mockExamUnavailable,
-} from '~api/modules/mock-exams/http/errors.js'
+} from '~backend/modules/mock-exams/http/Errors.js'
 import {
   toMockExamPageDto,
   toAttemptSummaryDto,
   toAttemptReviewQuestionDto,
-} from '~api/modules/mock-exams/http/mappers.js'
+} from '~backend/modules/mock-exams/http/Mappers.js'
 import {
   toAttemptQuestionDto,
   toMockExamAttemptResponse,
   toFinishMockExamAttemptResponse,
   toNullableMockExamAttemptResponse,
   toMockExamPreviewDto,
-} from '~api/modules/mock-exams/http/mappers.js'
-import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
+} from '~backend/modules/mock-exams/http/Mappers.js'
+import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
 import {
   failPreparationRead,
   failPreparationWrite,
   pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
-import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
+} from '~backend/modules/preparation/http/Errors.js'
+import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
 
 const signedAttemptReviewPage = withContentAssetAddresses(
   (page: CursorPage<WithQuestionReferences<AttemptReviewQuestion>>) =>

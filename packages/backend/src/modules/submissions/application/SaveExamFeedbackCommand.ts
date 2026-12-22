@@ -8,19 +8,19 @@ import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/prepara
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
-import { noLearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import type { ExamFeedbackAnswers } from '~api/modules/submissions/domain/exam-feedback.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
+import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import {
   examFeedbackStepAfter,
   isLastExamFeedbackStep,
-} from '~api/modules/submissions/domain/exam-feedback.rules.js'
+} from '~backend/modules/submissions/domain/ExamFeedbackRules.js'
 
-import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback-lookup.query.js'
-import { SubmissionsRepository } from './submissions.repository.js'
+import { examFeedbackLookup, requireCurrentExamSession } from './ExamFeedbackLookupQuery.js'
+import { SubmissionsRepository } from './SubmissionsRepository.js'
 
 export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(function* (
   userId: UserId,

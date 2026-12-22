@@ -8,8 +8,8 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { professionalSelfGovernmentAct } from './reference-documents.js'
-import { buildingLaw, technicalConditions } from './written-content.js'
+import { professionalSelfGovernmentAct } from './ReferenceDocuments.js'
+import { buildingLaw, technicalConditions } from './WrittenContent.js'
 
 type SeedReference = {
   readonly documentId: ReferenceDocumentId

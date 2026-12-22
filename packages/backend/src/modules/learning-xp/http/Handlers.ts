@@ -2,14 +2,14 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 
-import { accountLearningXp } from '../application/learning-xp.query.js'
-import { XpReader } from '../application/learning-xp.reader.js'
-import { failXpRead } from './errors.js'
-import { toEarnedBadgeDto, toXpHistoryEntryDto } from './mappers.js'
+import { accountLearningXp } from '../application/LearningXpQuery.js'
+import { XpReader } from '../application/LearningXpReader.js'
+import { failXpRead } from './Errors.js'
+import { toEarnedBadgeDto, toXpHistoryEntryDto } from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'LearningXp', handlers =>
   handlers

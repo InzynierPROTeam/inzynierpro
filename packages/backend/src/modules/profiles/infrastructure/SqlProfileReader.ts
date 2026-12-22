@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toProfileReadError } from '../application/errors.js'
-import { ProfileReader } from '../application/profile.reader.js'
-import { makeProfileStatements } from './profile.statements.postgres.js'
+import { toProfileReadError } from '../application/Errors.js'
+import { ProfileReader } from '../application/ProfileReader.js'
+import { makeProfileStatements } from './ProfileStatements.js'
 
 export const layer = Layer.effect(
   ProfileReader,

@@ -11,39 +11,39 @@ import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/st
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   DailyPlanRecord,
   DailyPlanSettings,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import type {
   LearningRoundNumber,
   LearningRoundProgress,
-} from '~api/modules/learning/domain/learning-round.model.js'
-import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
+} from '~backend/modules/learning/domain/LearningRoundModel.js'
+import type { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
 import type {
   ReviewCard,
   StudyDay,
   StudyMoment,
-} from '~api/modules/learning/domain/review-state.model.js'
-import type { StudyReadError } from '~api/modules/oral-study/application/errors.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { StudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   OralCategoryQuestion,
   OralCategoryQuestionPool,
-} from '~api/modules/oral-study/domain/oral-category.model.js'
+} from '~backend/modules/oral-study/domain/OralCategoryModel.js'
 import type {
   OralFavoriteQuestionItem,
   OralQuestionNoteItem,
-} from '~api/modules/oral-study/domain/oral-personal-question.model.js'
-import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
-import type { OralSelfAssessmentStatistics } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+} from '~backend/modules/oral-study/domain/OralPersonalQuestionModel.js'
+import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
+import type { OralSelfAssessmentStatistics } from '~backend/modules/oral-study/domain/OralStatisticsModel.js'
 import type {
   OralSessionCandidate,
   OralSessionQuestion,
   OralSessionQuestionResult,
   OralSessionResultCounts,
   OralStudySession,
-} from '~api/modules/oral-study/domain/oral-study-session.model.js'
+} from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 
 export class OralStudyReader extends Context.Service<
   OralStudyReader,

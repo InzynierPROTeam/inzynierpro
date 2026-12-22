@@ -4,9 +4,9 @@ import { examPartValues } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { examFeedback } from '~api/database/tables/submissions.js'
-import type { ExamFeedbackRecord } from '~api/modules/submissions/domain/exam-feedback.model.js'
+import * as Table from '~backend/database/Table.js'
+import { examFeedback } from '~backend/database/tables/submissions.js'
+import type { ExamFeedbackRecord } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 
 const examFeedbackRecord = Table.select({
   ...examFeedback.pick(

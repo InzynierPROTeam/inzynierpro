@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { explanationAssistance, noAssistance, noteAssistance } from './review-state.model.js'
-import { writtenAnswerXp } from './written-xp.rules.js'
+import { explanationAssistance, noAssistance, noteAssistance } from './ReviewStateModel.js'
+import { writtenAnswerXp } from './WrittenXpRules.js'
 
 test.each([
   { isCorrect: true, assistance: noAssistance, isDueReview: false, expected: 3 },

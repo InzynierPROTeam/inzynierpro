@@ -16,37 +16,37 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
-import { noLearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
-import { OralSessionQuizRepository } from '~api/modules/oral-study/application/oral-session-quiz.repository.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
+import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
+import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
+import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import {
   OralQuizCheckAlreadyChecked,
   OralQuizCheckMissing,
   OralQuizCheckRevoked,
   OralQuizSelectionNotAllowed,
-} from '~api/modules/oral-study/domain/errors.js'
+} from '~backend/modules/oral-study/domain/Errors.js'
 import {
   OralReviewEvidence,
   oralReviewRulesVersion,
-} from '~api/modules/oral-study/domain/oral-review-state.model.js'
-import type { OralQuizCheck } from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
+} from '~backend/modules/oral-study/domain/OralReviewStateModel.js'
+import type { OralQuizCheck } from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
 import {
   isAllowedSelection,
   isCorrectSelection,
   knowledgeCheckReviewRating,
-} from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 
-import { quizCheckXp } from '../domain/oral-xp.rules.js'
+import { quizCheckXp } from '../domain/OralXpRules.js'
 
 const sameSelection = (
   stored: ReadonlyArray<OralKnowledgeCheckOptionId>,

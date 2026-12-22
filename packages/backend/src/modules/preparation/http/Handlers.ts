@@ -2,31 +2,31 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 import {
   failExamCalendarRead,
   failExamCalendarWrite,
-} from '~api/modules/exam-calendar/http/errors.js'
-import { toChamberContactsDto } from '~api/modules/exam-calendar/http/mappers.js'
-import { toExamSessionOptionDto } from '~api/modules/exam-calendar/http/mappers.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { archivePath } from '~api/modules/preparation/application/archive-path.command.js'
-import { changeGoal } from '~api/modules/preparation/application/change-goal.command.js'
-import { completeOnboarding } from '~api/modules/preparation/application/complete-onboarding.command.js'
-import { extendPath } from '~api/modules/preparation/application/extend-path.command.js'
-import { getGoalHistory } from '~api/modules/preparation/application/goal-history.query.js'
-import { getGoalOptions } from '~api/modules/preparation/application/goal-options.query.js'
-import { getMyChamber } from '~api/modules/preparation/application/my-chamber.query.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
-import { restorePath } from '~api/modules/preparation/application/restore-path.command.js'
-import { setDistrictChamber } from '~api/modules/preparation/application/set-district-chamber.command.js'
+} from '~backend/modules/exam-calendar/http/Errors.js'
+import { toChamberContactsDto } from '~backend/modules/exam-calendar/http/Mappers.js'
+import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
+import { changeGoal } from '~backend/modules/preparation/application/ChangeGoalCommand.js'
+import { completeOnboarding } from '~backend/modules/preparation/application/CompleteOnboardingCommand.js'
+import { extendPath } from '~backend/modules/preparation/application/ExtendPathCommand.js'
+import { getGoalHistory } from '~backend/modules/preparation/application/GoalHistoryQuery.js'
+import { getGoalOptions } from '~backend/modules/preparation/application/GoalOptionsQuery.js'
+import { getMyChamber } from '~backend/modules/preparation/application/MyChamberQuery.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import { restorePath } from '~backend/modules/preparation/application/RestorePathCommand.js'
+import { setDistrictChamber } from '~backend/modules/preparation/application/SetDistrictChamberCommand.js'
 import {
   failQualificationPathsRead,
   failQualificationPathsWrite,
-} from '~api/modules/qualification-paths/http/errors.js'
+} from '~backend/modules/qualification-paths/http/Errors.js'
 
 import {
   districtChamberUnavailable,
@@ -36,13 +36,13 @@ import {
   pathLimitReached,
   failPreparationRead,
   failPreparationWrite,
-} from './errors.js'
+} from './Errors.js'
 import {
   toGoalChange,
   toPathConfiguration,
   toUserExamGoalDto,
   toUserQualificationPathDto,
-} from './mappers.js'
+} from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'Preparation', handlers =>
   handlers

@@ -4,7 +4,7 @@ import type {
 } from '@inzpro/api-contracts/modules/rankings/responses'
 import { Option } from 'effect'
 
-import type { Ranking, RankingEntry } from '../domain/ranking.model.js'
+import type { Ranking, RankingEntry } from '../domain/RankingModel.js'
 
 const toRankingEntryDto = (entry: RankingEntry): RankingEntryDto => ({
   position: entry.position,

@@ -2,10 +2,10 @@ import { reportResolvedNotification } from '@inzpro/domain/modules/notifications
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toNotificationsWriteError } from '../application/errors.js'
-import { NotificationsRepository } from '../application/notifications.repository.js'
-import type { NewNotification } from '../domain/notification.model.js'
-import { makeNotificationStatements } from './notifications.statements.postgres.js'
+import { toNotificationsWriteError } from '../application/Errors.js'
+import { NotificationsRepository } from '../application/NotificationsRepository.js'
+import type { NewNotification } from '../domain/NotificationModel.js'
+import { makeNotificationStatements } from './NotificationsStatements.js'
 
 const storedPayload = (notification: NewNotification) => {
   if (notification.kind === reportResolvedNotification) {

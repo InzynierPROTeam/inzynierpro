@@ -2,13 +2,13 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { OralDraftContent, OralDraftRef } from '../domain/oral-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+import type { OralDraftContent, OralDraftRef } from '../domain/OralDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const saveOralDraft = Effect.fn('LearningContent.saveOralDraft')(function* (
   userId: UserId,

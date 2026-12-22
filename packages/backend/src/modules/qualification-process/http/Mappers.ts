@@ -5,14 +5,14 @@ import type {
 } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toExamSessionOptionDto } from '~api/modules/exam-calendar/http/mappers.js'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
-import type { QualificationChecklist } from '~api/modules/qualification-process/domain/checklist.model.js'
+import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
+import type { QualificationChecklist } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 import type {
   ProcessGuide,
   ProcessGuideStage,
-} from '~api/modules/qualification-process/domain/process-stage.model.js'
+} from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
 
 const toProcessGuideStageDto = (
   stage: ProcessGuideStage,

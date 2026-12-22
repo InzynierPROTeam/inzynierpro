@@ -8,32 +8,32 @@ import { firstExamBlueprintVersion } from '@inzpro/domain/modules/mock-exams/exa
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   addFixtureAsset,
   addFixtureReferenceDocument,
   contentWithImage,
   expectStoredImageAddress,
-} from '~api/test/content-fixtures.js'
+} from '~backend/testing/legacy/ContentFixtures.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   mockExamScoreStatistics,
   mockExamStatistics,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   decodeResponse,
   mockExamLearner,
   decodeFinishedAttempt,
-} from '~api/test/mock-exam-learner.js'
-import { learningRequest } from '~api/test/preparation.js'
+} from '~backend/testing/legacy/MockExamLearner.js'
+import { learningRequest } from '~backend/testing/legacy/Preparation.js'
 import {
   withdrawFixtureRevision,
   writtenQuestionStatistics,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

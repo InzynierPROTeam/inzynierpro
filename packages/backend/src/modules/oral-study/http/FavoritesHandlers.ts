@@ -2,35 +2,35 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { withPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   questionNotFound,
   failStudyRead,
   failStudyWrite,
   staleSessionPreview,
-} from '~api/modules/learning/http/errors.js'
-import { markOralFavorite } from '~api/modules/oral-study/application/mark-oral-favorite.command.js'
-import { getOralFavoriteQuestions } from '~api/modules/oral-study/application/oral-favorite-questions.query.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { markOralFavorite } from '~backend/modules/oral-study/application/MarkOralFavoriteCommand.js'
+import { getOralFavoriteQuestions } from '~backend/modules/oral-study/application/OralFavoriteQuestionsQuery.js'
 import {
   getOralFavoritesPreview,
   getOralFavoritesSession,
-} from '~api/modules/oral-study/application/oral-favorites-preview.query.js'
-import { startOralFavoritesSession } from '~api/modules/oral-study/application/start-oral-favorites-session.command.js'
-import { unmarkOralFavorite } from '~api/modules/oral-study/application/unmark-oral-favorite.command.js'
+} from '~backend/modules/oral-study/application/OralFavoritesPreviewQuery.js'
+import { startOralFavoritesSession } from '~backend/modules/oral-study/application/StartOralFavoritesSessionCommand.js'
+import { unmarkOralFavorite } from '~backend/modules/oral-study/application/UnmarkOralFavoriteCommand.js'
 import {
   oralCategoryNotFound,
   oralSessionAlreadyStarted,
-} from '~api/modules/oral-study/http/errors.js'
+} from '~backend/modules/oral-study/http/Errors.js'
 import {
   toOralFavoriteQuestionItemDto,
   toOralFavoritesPreviewDto,
   toOralStudySessionDto,
-} from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>

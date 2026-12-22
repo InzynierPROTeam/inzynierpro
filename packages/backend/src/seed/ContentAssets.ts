@@ -8,9 +8,9 @@ import {
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { PDFDocument } from 'pdf-lib'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
+import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 export const stairRiserHeightAssetId = ContentAssetId.make(catalogueId('28', 1))
 

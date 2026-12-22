@@ -3,13 +3,13 @@ import { isTeamRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Layer, Effect } from 'effect'
 
-import { type AdminRoleMissing, LastAdmin, TeamMemberMissing } from '../domain/errors.js'
-import { endsAdministration, touchesAdmin } from '../domain/staff-access.rules.js'
-import { AccessActor } from '../domain/staff.model.js'
-import type { StaffReadError, StaffWriteError } from './errors.js'
-import { StaffAccessService } from './save-staff-access.service.js'
-import { checkAdmin } from './staff-access.policy.js'
-import { StaffReader } from './staff.reader.js'
+import { type AdminRoleMissing, LastAdmin, TeamMemberMissing } from '../domain/Errors.js'
+import { endsAdministration, touchesAdmin } from '../domain/StaffAccessRules.js'
+import { AccessActor } from '../domain/StaffModel.js'
+import type { StaffReadError, StaffWriteError } from './Errors.js'
+import { StaffAccessService } from './SaveStaffAccessService.js'
+import { checkAdmin } from './StaffAccessPolicy.js'
+import { StaffReader } from './StaffReader.js'
 
 export class TeamAccessService extends Context.Service<
   TeamAccessService,

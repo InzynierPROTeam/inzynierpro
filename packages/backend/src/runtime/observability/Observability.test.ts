@@ -3,8 +3,8 @@ import type { AddressInfo } from 'node:net'
 
 import { ConfigProvider, Effect, Layer } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
-import { isSensitiveAttribute, observabilityLayer } from '~api/lib/observability.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
+import { isSensitiveAttribute, observabilityLayer } from '~backend/runtime/observability/Observability.js'
 
 class TestReadError {
   readonly _tag = 'TestReadError'

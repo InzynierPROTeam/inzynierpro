@@ -11,7 +11,7 @@ import {
   type DailyPlanSettings,
   defaultDailyPlanSettings,
   type PlanPreference,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   acceptsPlanPreference,
   changedDailyPlanSettings,
@@ -20,12 +20,12 @@ import {
   draftDailyPlan,
   isCountedPlanAnswer,
   replanDailyPlan,
-} from '~api/modules/daily-plan/domain/daily-plan.rules.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
 import {
   InvalidPlanPreference,
   StaleDailyPlanSettings,
-} from '~api/modules/daily-plan/domain/errors.js'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+} from '~backend/modules/daily-plan/domain/Errors.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

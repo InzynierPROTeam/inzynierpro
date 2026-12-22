@@ -2,9 +2,9 @@ import { Auth } from '@inzpro/auth'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer, Schema } from 'effect'
 
-import { toProfileWriteError } from '../application/errors.js'
-import { ProfileRepository } from '../application/profile.repository.js'
-import { ProfileSettings } from '../domain/profile.model.js'
+import { toProfileWriteError } from '../application/Errors.js'
+import { ProfileRepository } from '../application/ProfileRepository.js'
+import { ProfileSettings } from '../domain/ProfileModel.js'
 
 export const layer = Layer.effect(
   ProfileRepository,

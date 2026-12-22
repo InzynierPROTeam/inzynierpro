@@ -8,8 +8,8 @@ import { isAdmin } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
-import { AdminRoleMissing, StaffPermissionMissing } from '../domain/errors.js'
-import { StaffReader } from './staff.reader.js'
+import { AdminRoleMissing, StaffPermissionMissing } from '../domain/Errors.js'
+import { StaffReader } from './StaffReader.js'
 
 export const checkPermission = Effect.fn('Staff.checkPermission')(function* (
   staffReader: typeof StaffReader.Service,

@@ -4,14 +4,14 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   LinkedOralQuestion,
   LinkedWrittenQuestion,
   UnitQuestionCount,
-} from '~api/modules/learning-content/domain/linked-question.model.js'
+} from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export type PathDocument = {
   readonly pathId: QualificationPathId

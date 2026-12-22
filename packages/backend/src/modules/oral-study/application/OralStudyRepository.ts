@@ -15,22 +15,22 @@ import { Context, type DateTime, type Effect } from 'effect'
 import type {
   DailyPlanSettings,
   NewDailyPlan,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
-import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
-import type { LearningEventId } from '~api/modules/learning/domain/review-state.model.js'
-import type { QuestionNoteWriteError } from '~api/modules/oral-study/application/errors.js'
-import type { StudyWriteError } from '~api/modules/oral-study/application/errors.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import type { LearningEventId } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { QuestionNoteWriteError } from '~backend/modules/oral-study/application/Errors.js'
+import type { StudyWriteError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   NewOralEvidence,
   NewOralReviewState,
-} from '~api/modules/oral-study/domain/oral-review-state.model.js'
-import type { OralStatisticSelfAssessment } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+} from '~backend/modules/oral-study/domain/OralReviewStateModel.js'
+import type { OralStatisticSelfAssessment } from '~backend/modules/oral-study/domain/OralStatisticsModel.js'
 import type {
   NewOralStudySession,
   OralStudySession,
   StoredOralSelfAssessment,
-} from '~api/modules/oral-study/domain/oral-study-session.model.js'
+} from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 
 export class OralStudyRepository extends Context.Service<
   OralStudyRepository,

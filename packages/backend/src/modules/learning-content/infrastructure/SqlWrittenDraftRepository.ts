@@ -1,12 +1,12 @@
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
-import { WrittenDraftRepository } from '~api/modules/learning-content/application/written-draft.repository.js'
-import type { WrittenDraftContent } from '~api/modules/learning-content/domain/written-draft.model.js'
+import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
+import { WrittenDraftRepository } from '~backend/modules/learning-content/application/WrittenDraftRepository.js'
+import type { WrittenDraftContent } from '~backend/modules/learning-content/domain/WrittenDraftModel.js'
 
-import { questionDraftReferences } from './question-draft-references.repository.postgres.js'
-import { makeWrittenDraftStatements } from './written-draft.statements.postgres.js'
+import { questionDraftReferences } from './SqlQuestionDraftReferencesRepository.js'
+import { makeWrittenDraftStatements } from './WrittenDraftStatements.js'
 
 export const layer = Layer.effect(
   WrittenDraftRepository,

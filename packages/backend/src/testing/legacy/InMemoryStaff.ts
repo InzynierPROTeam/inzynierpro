@@ -3,16 +3,16 @@ import { noTeamAccess, type UserAccess } from '@inzpro/domain/common/permission'
 import { isAdmin } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { TeamAccessService } from '~api/modules/staff/application/replace-team-member-access.service.js'
-import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
-import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { TeamAccessService } from '~backend/modules/staff/application/ReplaceTeamMemberAccessService.js'
+import { StaffAccessService } from '~backend/modules/staff/application/SaveStaffAccessService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { StaffRepository } from '~backend/modules/staff/application/StaffRepository.js'
 import type {
   AccessChangeRecord,
   StaffActivityRecord,
-} from '~api/modules/staff/domain/staff.model.js'
+} from '~backend/modules/staff/domain/StaffModel.js'
 
 type InMemoryAccount = {
   readonly userId: UserId

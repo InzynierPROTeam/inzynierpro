@@ -5,15 +5,15 @@ import { joinWithDivider } from '@inzpro/utils/string'
 import { DateTime, Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { catalogueDistrictChambers, catalogueGeneralChambers } from './chamber-catalogue.js'
-import { catalogueSessions } from './exam-session-catalogue.js'
+import { catalogueId } from './CatalogueId.js'
+import { catalogueDistrictChambers, catalogueGeneralChambers } from './ChamberCatalogue.js'
+import { catalogueSessions } from './ExamSessionCatalogue.js'
 import {
   catalogueSpecializations,
   catalogueKinds,
   catalogueScopes,
-} from './qualification-catalogue.js'
-import { seedRecentArchitectsExamSession } from './recent-exam-session.js'
+} from './QualificationCatalogue.js'
+import { seedRecentArchitectsExamSession } from './RecentExamSession.js'
 
 export const seedQualificationCatalogue = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient

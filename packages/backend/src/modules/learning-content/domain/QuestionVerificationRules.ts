@@ -4,7 +4,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { Option } from 'effect'
 
-import type { DraftVerification, EssentialReference } from './question-draft.model.js'
+import type { DraftVerification, EssentialReference } from './QuestionDraftModel.js'
 
 export const coversEssentialReferences = (
   verification: DraftVerification,

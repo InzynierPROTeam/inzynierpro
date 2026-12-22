@@ -1,21 +1,21 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { QuestionContentRevisionReader } from '~api/modules/learning-content/application/question-content-revision.reader.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { ReportedQuestionsService } from '~api/modules/submissions/application/reported-questions.service.js'
-import { SubmissionReceiptService } from '~api/modules/submissions/application/submission-receipt.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { ReportedQuestionsService } from '~backend/modules/submissions/application/ReportedQuestionsService.js'
+import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
 import {
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
-} from '~api/modules/submissions/domain/errors.js'
-import type { NewQuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
+} from '~backend/modules/submissions/domain/Errors.js'
+import type { NewQuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import {
   examPartOfTarget,
   lacksRequiredComment,
-} from '~api/modules/submissions/domain/question-report.rules.js'
-import { WorkItemIntakeService } from '~api/modules/work-items/application/intake.service.js'
+} from '~backend/modules/submissions/domain/QuestionReportRules.js'
+import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
 
 export const reportQuestion = Effect.fn('SubmissionProcessing.reportQuestion')(function* (
   userId: UserId,

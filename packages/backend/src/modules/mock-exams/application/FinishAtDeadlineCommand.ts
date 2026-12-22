@@ -1,13 +1,13 @@
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { AttemptEndingService } from '~backend/modules/mock-exams/application/AttemptEndingService.js'
 import {
   AttemptDeadlineJob,
   finishAtDeadline,
   retryBeforeDeadline,
-} from '~api/modules/mock-exams/domain/attempt-deadline.model.js'
-import { AttemptDeadlineNotReached } from '~api/modules/mock-exams/domain/errors.js'
-import { deadlineJobAction } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
+} from '~backend/modules/mock-exams/domain/AttemptDeadlineModel.js'
+import { AttemptDeadlineNotReached } from '~backend/modules/mock-exams/domain/Errors.js'
+import { deadlineJobAction } from '~backend/modules/mock-exams/domain/MockExamClockRules.js'
 
 export const finishAttemptAtDeadline = Effect.fn('MockExams.finishAttemptAtDeadline')(function* (
   job: AttemptDeadlineJob,

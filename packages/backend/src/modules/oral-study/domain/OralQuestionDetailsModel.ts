@@ -8,7 +8,7 @@ import type { RegionalSourceKind } from '@inzpro/domain/modules/learning-content
 import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import type { Option } from 'effect'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 
 export type OralQuestionDetails = {
   readonly questionId: OralQuestionId

@@ -14,14 +14,14 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   appReports,
   questionReports,
   recalledQuestions,
   workRedactions,
-} from '~api/database/tables/submissions.js'
-import type { SubmissionField } from '~api/modules/submissions/domain/redaction.model.js'
+} from '~backend/database/tables/submissions.js'
+import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
 
 type RedactionTarget = {
   readonly table: Statement.Fragment

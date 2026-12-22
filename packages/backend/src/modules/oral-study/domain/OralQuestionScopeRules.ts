@@ -4,7 +4,7 @@ import {
   pathOralQuestionScope,
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
-import { DistrictChamberNotChosen } from '~api/modules/oral-study/domain/errors.js'
+import { DistrictChamberNotChosen } from '~backend/modules/oral-study/domain/Errors.js'
 
 export type OralQuestionFilter = {
   readonly questionScope: OralQuestionScope

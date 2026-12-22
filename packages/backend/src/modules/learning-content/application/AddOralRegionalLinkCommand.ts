@@ -2,13 +2,13 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { addOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { InvalidOralStructure } from '../domain/oral-draft.errors.js'
-import type { NewOralRegionalLink } from '../domain/oral-draft.model.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+import { InvalidOralStructure } from '../domain/OralDraftErrors.js'
+import type { NewOralRegionalLink } from '../domain/OralDraftModel.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const addOralRegionalLink = Effect.fn('LearningContent.addOralRegionalLink')(function* (
   userId: UserId,

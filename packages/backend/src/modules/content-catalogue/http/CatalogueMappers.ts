@@ -10,7 +10,7 @@ import {
   type RevisionReference,
   revisionSummaryFields,
   revisionVerificationFields,
-} from '../domain/catalogue.model.js'
+} from '../domain/CatalogueModel.js'
 
 const RevisionVerificationFields = Schema.Struct(revisionVerificationFields)
 

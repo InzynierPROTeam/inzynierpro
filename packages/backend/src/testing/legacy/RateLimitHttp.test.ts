@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, uniqueAddress, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, uniqueAddress, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 
 let api: TestApi
 

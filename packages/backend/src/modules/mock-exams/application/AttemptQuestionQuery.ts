@@ -7,9 +7,9 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { MockExamAttemptPaused } from '~api/modules/mock-exams/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { MockExamAttemptPaused } from '~backend/modules/mock-exams/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getAttemptQuestion = Effect.fn('MockExams.getAttemptQuestion')(function* (
   userId: UserId,

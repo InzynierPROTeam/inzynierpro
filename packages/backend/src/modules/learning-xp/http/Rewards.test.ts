@@ -19,36 +19,36 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { Transaction } from '~api/lib/transaction.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
-import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
-import { LearningAchievement } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import * as XpRepositoryPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.repository.postgres.js'
-import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
-import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
+import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
+import { LearningAchievement } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
+import * as XpRepositoryPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpRepository.js'
+import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   constructionKind,
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
-import { mockExamLearner } from '~api/test/mock-exam-learner.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
+import { mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
 import {
   createStudyFixture,
   seededFixturePath,
   setFixtureDailyPlanTarget,
   studySessionSpecialization,
-} from '~api/test/preparation-fixtures.js'
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   smallPathConfiguration,
-} from '~api/test/preparation.js'
-import { qualifyFixtureDay } from '~api/test/streak-fixtures.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { qualifyFixtureDay } from '~backend/testing/legacy/StreakFixtures.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

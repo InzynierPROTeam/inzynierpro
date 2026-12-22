@@ -68,6 +68,7 @@ yarn-error.log*
 apps/video/build
 
 apps/api/.outbox/
+packages/backend/.outbox/
 apps/e2e/.outbox/
 apps/e2e/test-results/
 apps/e2e/playwright-report/

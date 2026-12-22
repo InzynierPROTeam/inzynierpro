@@ -10,16 +10,16 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralQuestions,
   oralRevisions,
   pathOralQuestions,
-} from '~api/database/tables/learning-content.js'
-import { oralLearningEvents, oralReviewStates } from '~api/database/tables/oral-study.js'
-import { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
+} from '~backend/database/tables/learning-content.js'
+import { oralLearningEvents, oralReviewStates } from '~backend/database/tables/oral-study.js'
+import { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
 
-import { reportedInChamber } from './material.statements.postgres.js'
+import { reportedInChamber } from './MaterialStatements.js'
 
 const states = oralReviewStates.as('s')
 

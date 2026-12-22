@@ -2,15 +2,15 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import type { OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import {
   readEditionReview,
   listEditionReviewChanges,
-} from '~api/modules/learning-content/application/edition-review.query.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+} from '~backend/modules/learning-content/application/EditionReviewQuery.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
-import { WorkReader } from './work.reader.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
+import { WorkReader } from './WorkReader.js'
 
 export const getEditionReviewLinks = Effect.fn('WorkItems.getEditionReviewLinks')(function* (
   userId: UserId,

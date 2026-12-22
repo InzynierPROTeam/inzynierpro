@@ -3,9 +3,9 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 
 export const clearQuestionNote = Effect.fn('Study.clearQuestionNote')(function* (
   userId: UserId,

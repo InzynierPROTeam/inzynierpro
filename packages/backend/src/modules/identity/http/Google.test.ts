@@ -1,6 +1,6 @@
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 
 let api: TestApi
 

@@ -4,8 +4,8 @@ import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learnin
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { RecallSource } from '../domain/work-draft.model.js'
-import type { WorkError } from './errors.js'
+import type { RecallSource } from '../domain/WorkDraftModel.js'
+import type { WorkError } from './Errors.js'
 
 type Write<A = void> = Effect.Effect<A, WorkError>
 

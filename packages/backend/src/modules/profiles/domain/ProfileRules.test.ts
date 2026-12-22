@@ -2,8 +2,8 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import type { UserProfile } from './profile.model.js'
-import { canViewProfile } from './profile.rules.js'
+import type { UserProfile } from './ProfileModel.js'
+import { canViewProfile } from './ProfileRules.js'
 
 const ownerId = Schema.decodeSync(UserId)('019a7ca1-8c00-7000-8000-000000000001')
 const viewerId = Schema.decodeSync(UserId)('019a7ca1-8c00-7000-8000-000000000002')

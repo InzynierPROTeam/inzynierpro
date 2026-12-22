@@ -14,26 +14,26 @@ import { Context, type DateTime, type Effect } from 'effect'
 import type {
   DailyPlanSettings,
   NewDailyPlan,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
-import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
-import type { LearningEventId } from '~api/modules/learning/domain/review-state.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import type { LearningEventId } from '~backend/modules/learning/domain/ReviewStateModel.js'
 import type {
   QuestionNoteWriteError,
   StudyWriteError,
-} from '~api/modules/written-study/application/errors.js'
+} from '~backend/modules/written-study/application/Errors.js'
 import type {
   LearningEventContext,
   NewReviewState,
   NewWrittenEvidence,
-} from '~api/modules/written-study/domain/review-state.model.js'
+} from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import type {
   NewSessionAnswer,
   NewStudySession,
   SessionAnswer,
   StudySession,
-} from '~api/modules/written-study/domain/study-session.model.js'
-import type { WrittenStatisticAnswer } from '~api/modules/written-study/domain/written-statistics.model.js'
+} from '~backend/modules/written-study/domain/StudySessionModel.js'
+import type { WrittenStatisticAnswer } from '~backend/modules/written-study/domain/WrittenStatisticsModel.js'
 
 export class StudyRepository extends Context.Service<
   StudyRepository,

@@ -11,14 +11,14 @@ import {
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
-} from '~api/test/preparation.js'
-import { createExamFeedbackSessionFixture } from '~api/test/submissions-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { createExamFeedbackSessionFixture } from '~backend/testing/legacy/SubmissionsFixtures.js'
 
 let api: TestApi
 let dayBeforeWrittenExam: TestApi

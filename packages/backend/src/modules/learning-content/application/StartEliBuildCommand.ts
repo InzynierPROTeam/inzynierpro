@@ -10,17 +10,17 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { EliAmendments } from '../domain/eli-build.model.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { EliBuildProgressService } from './eli-build-progress.service.js'
-import { EliBuildQueue } from './eli-build.queue.js'
-import { EliBuildReader } from './eli-build.reader.js'
-import { EliBuildRepository } from './eli-build.repository.js'
-import { toLearningContentWriteError } from './errors.js'
-import { SourceReader } from './source.reader.js'
-import { SourceRepository } from './source.repository.js'
+import type { EliAmendments } from '../domain/EliBuildModel.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { EliBuildProgressService } from './EliBuildProgressService.js'
+import { EliBuildQueue } from './EliBuildQueue.js'
+import { EliBuildReader } from './EliBuildReader.js'
+import { EliBuildRepository } from './EliBuildRepository.js'
+import { toLearningContentWriteError } from './Errors.js'
+import { SourceReader } from './SourceReader.js'
+import { SourceRepository } from './SourceRepository.js'
 
 export const startEliBuild = Effect.fn('LearningContent.startEliBuild')(function* (
   userId: UserId,

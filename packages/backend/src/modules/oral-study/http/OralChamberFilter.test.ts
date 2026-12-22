@@ -10,17 +10,17 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { commands } from '~api/layers.js'
-import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { fixedWallClockLayer } from '~api/test/clock.js'
+import { commands } from '~backend/layers.js'
+import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   linkFixtureOralQuestionToChamber,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 
 const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
 

@@ -4,15 +4,15 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { type EliBuildId, EliWarningIndex } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option, Stream } from 'effect'
-import type { OffsetPageRequest } from '~api/lib/offset-pagination.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { inDocumentOrder } from '../domain/document-section.rules.js'
-import { warningIdentity } from '../domain/eli-build.rules.js'
-import { UnknownReferenceDocument } from '../domain/errors.js'
-import { FileStorage, signedReadLifetime } from './file-storage.service.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { SourceReader } from './source.reader.js'
+import { inDocumentOrder } from '../domain/DocumentSectionRules.js'
+import { warningIdentity } from '../domain/EliBuildRules.js'
+import { UnknownReferenceDocument } from '../domain/Errors.js'
+import { FileStorage, signedReadLifetime } from './FileStorageService.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { SourceReader } from './SourceReader.js'
 
 export const requireEdition = Effect.fn('LearningContent.requireEdition')(function* (
   id: DocumentEditionId,

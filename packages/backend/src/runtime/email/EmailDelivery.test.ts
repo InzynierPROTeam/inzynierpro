@@ -8,8 +8,8 @@ import { getSender } from '@inzpro/email/lib/address'
 import { SignInCode, signInCodeSubject } from '@inzpro/email/templates/sign-in-code'
 import { ConfigProvider, Effect, Layer, Option } from 'effect'
 import { expect, test } from 'vitest'
-import { latestSignInCode, outboxAdapter } from '~api/lib/email-outbox.js'
-import { EmailLocal, EmailResend, EmailTest } from '~api/lib/email.js'
+import { latestSignInCode, outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
+import { EmailLocal, EmailResend, EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
 test('the local inbox reports the latest sign-in code and ignores unrelated mail', async ({
   onTestFinished,

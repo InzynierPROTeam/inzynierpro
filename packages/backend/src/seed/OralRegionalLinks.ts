@@ -13,8 +13,8 @@ import {
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { catalogueDistrictChambers } from './chamber-catalogue.js'
+import { catalogueId } from './CatalogueId.js'
+import { catalogueDistrictChambers } from './ChamberCatalogue.js'
 
 const regionalLinks: ReadonlyArray<{
   readonly chamber: DistrictChamberCode

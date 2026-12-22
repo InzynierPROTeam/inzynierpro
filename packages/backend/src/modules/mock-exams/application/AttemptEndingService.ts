@@ -18,47 +18,47 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option, Order } from 'effect'
-import type { UserLockError } from '~api/modules/identity/application/errors.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
-import type { XpWriteError, XpReadError } from '~api/modules/learning-xp/application/errors.js'
+import type { UserLockError } from '~backend/modules/identity/application/Errors.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
+import type { XpWriteError, XpReadError } from '~backend/modules/learning-xp/application/Errors.js'
 import {
   LearningAchievement,
   noLearningRewards,
   type LearningRewards,
-} from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { examMode } from '~api/modules/learning/domain/review-state.model.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import type { NotificationsWriteError } from '~api/modules/notifications/application/errors.js'
-import type { PreparationReadError } from '~api/modules/preparation/application/errors.js'
-import { checkPathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
-import type { PathPermissionDenied } from '~api/modules/preparation/domain/errors.js'
-import type { StreakReadError, StreakWriteError } from '~api/modules/streak/application/errors.js'
-import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
-import { passedMockExamBridgeOf } from '~api/modules/streak/domain/streak.rules.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
+import { examMode } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import type { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
+import type { PreparationReadError } from '~backend/modules/preparation/application/Errors.js'
+import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
+import type { StreakReadError, StreakWriteError } from '~backend/modules/streak/application/Errors.js'
+import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
+import { passedMockExamBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
 import type {
   StudyWriteError,
   StudyReadError,
-} from '~api/modules/written-study/application/errors.js'
-import { WrittenReviewService } from '~api/modules/written-study/application/review-state.service.js'
+} from '~backend/modules/written-study/application/Errors.js'
+import { WrittenReviewService } from '~backend/modules/written-study/application/ReviewStateService.js'
 import {
   noAssistance,
   WrittenEvidenceSource,
-} from '~api/modules/written-study/domain/review-state.model.js'
+} from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
-import type { AttemptClock } from '../domain/mock-exam-attempt.model.js'
-import { attemptScoreCounts, scoreAttempt } from '../domain/mock-exam-attempt.rules.js'
-import { attemptEnding, isDueToExpire } from '../domain/mock-exam-clock.rules.js'
+import type { AttemptClock } from '../domain/MockExamAttemptModel.js'
+import { attemptScoreCounts, scoreAttempt } from '../domain/MockExamAttemptRules.js'
+import { attemptEnding, isDueToExpire } from '../domain/MockExamClockRules.js'
 import {
   finalExamAnswerXp,
   finishedExamXp,
   finishedExamDailyLimit,
-} from '../domain/mock-exam-xp.rules.js'
-import type { MockExamWriteError, MockExamReadError } from './errors.js'
-import { MockExamReader } from './mock-exam.reader.js'
-import { MockExamRepository } from './mock-exam.repository.js'
+} from '../domain/MockExamXpRules.js'
+import type { MockExamWriteError, MockExamReadError } from './Errors.js'
+import { MockExamReader } from './MockExamReader.js'
+import { MockExamRepository } from './MockExamRepository.js'
 
 type AttemptEndingError =
   | MockExamWriteError

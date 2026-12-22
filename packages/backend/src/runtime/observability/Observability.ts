@@ -1,7 +1,7 @@
 import { Effect, Layer, Logger, References, Tracer } from 'effect'
 import { FetchHttpClient, HttpMiddleware, type HttpServerRequest } from 'effect/http'
 import { OtlpLogger, OtlpMetrics, OtlpSerialization, OtlpTracer } from 'effect/observability'
-import type { ProcessEnv } from '~api/lib/env.js'
+import type { ProcessEnv } from '~backend/runtime/config/Environment.js'
 
 export const healthCheckPath = '/api/v1/health-check'
 const preflightMethod = 'OPTIONS'

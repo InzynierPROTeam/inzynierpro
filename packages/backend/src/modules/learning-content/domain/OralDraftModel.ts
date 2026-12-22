@@ -12,7 +12,7 @@ import type { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/r
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import type { Option } from 'effect'
 
-import type { DraftReference } from './question-draft.model.js'
+import type { DraftReference } from './QuestionDraftModel.js'
 
 export type OralDraftContent = {
   readonly body: RichContent

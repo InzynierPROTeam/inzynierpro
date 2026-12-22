@@ -8,17 +8,17 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { Effect, Exit, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { adapters, applicationServices } from '~api/layers.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
-import { submitAnswer } from '~api/modules/written-study/application/submit-answer.command.js'
-import * as StudyRepositoryPostgres from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+import { adapters, applicationServices } from '~backend/layers.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
+import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   writtenQuestionStatistics,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

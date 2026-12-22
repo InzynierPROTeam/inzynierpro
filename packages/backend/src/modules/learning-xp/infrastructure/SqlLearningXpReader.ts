@@ -1,10 +1,10 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
 
-import { toXpReadError } from '../application/errors.js'
-import { XpReader } from '../application/learning-xp.reader.js'
-import { makeXpStatements } from './learning-xp.statements.postgres.js'
+import { toXpReadError } from '../application/Errors.js'
+import { XpReader } from '../application/LearningXpReader.js'
+import { makeXpStatements } from './LearningXpStatements.js'
 
 export const layer = Layer.effect(
   XpReader,

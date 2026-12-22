@@ -11,14 +11,14 @@ import { ProcessGuideResponse } from '@inzpro/api-contracts/modules/qualificatio
 import { maximumPageLimit } from '@inzpro/domain/common/pagination'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { seededFixturePath } from '~api/test/preparation-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
-} from '~api/test/preparation.js'
-import { lubelskaEngineers } from '~api/test/qualification-process-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { lubelskaEngineers } from '~backend/testing/legacy/QualificationProcessFixtures.js'
 
 let api: TestApi
 

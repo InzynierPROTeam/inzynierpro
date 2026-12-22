@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { MockExamWriteError } from './errors.js'
-import { MockExamRepository } from './mock-exam.repository.js'
+import type { MockExamWriteError } from './Errors.js'
+import { MockExamRepository } from './MockExamRepository.js'
 
 export class MockExamDataService extends Context.Service<
   MockExamDataService,

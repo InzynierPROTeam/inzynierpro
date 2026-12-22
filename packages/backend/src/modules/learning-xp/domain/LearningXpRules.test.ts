@@ -2,7 +2,7 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { DateTime, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import { xpPeriodsOf, xpStudyDate } from './learning-xp.rules.js'
+import { xpPeriodsOf, xpStudyDate } from './LearningXpRules.js'
 
 const examSessionId = Schema.decodeSync(ExamSessionId)('90000000-0000-7000-8000-000000000002')
 

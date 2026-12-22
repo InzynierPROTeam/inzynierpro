@@ -1,17 +1,17 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { XpDataService } from '~api/modules/learning-xp/application/learner-data.service.js'
-import { NotificationsDataService } from '~api/modules/notifications/application/learner-data.service.js'
-import { OralStudyDataService } from '~api/modules/oral-study/application/learner-data.service.js'
-import { PathLearningStateService } from '~api/modules/path-reset/application/path-learning-state.service.js'
-import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StreakDataService } from '~api/modules/streak/application/learner-data.service.js'
-import { SubmissionsDataService } from '~api/modules/submissions/application/learner-data.service.js'
-import { WrittenStudyDataService } from '~api/modules/written-study/application/learner-data.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { XpDataService } from '~backend/modules/learning-xp/application/LearnerDataService.js'
+import { NotificationsDataService } from '~backend/modules/notifications/application/LearnerDataService.js'
+import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
+import { PathLearningStateService } from '~backend/modules/path-reset/application/PathLearningStateService.js'
+import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StreakDataService } from '~backend/modules/streak/application/LearnerDataService.js'
+import { SubmissionsDataService } from '~backend/modules/submissions/application/LearnerDataService.js'
+import { WrittenStudyDataService } from '~backend/modules/written-study/application/LearnerDataService.js'
 
-import { AccountDeletionRepository } from './account-deletion.repository.js'
+import { AccountDeletionRepository } from './AccountDeletionRepository.js'
 
 export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(function* (
   userId: UserId,

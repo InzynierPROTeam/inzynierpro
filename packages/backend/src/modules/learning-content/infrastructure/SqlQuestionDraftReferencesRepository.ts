@@ -4,8 +4,8 @@ import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content
 import { Effect, Option } from 'effect'
 import type { SqlClient } from 'effect/sql'
 
-import type { DraftReference, ReferenceVerification } from '../domain/question-draft.model.js'
-import { makeQuestionDraftReferenceStatements } from './question-draft-references.statements.postgres.js'
+import type { DraftReference, ReferenceVerification } from '../domain/QuestionDraftModel.js'
+import { makeQuestionDraftReferenceStatements } from './QuestionDraftReferencesStatements.js'
 
 export const questionDraftReferences = (
   sql: SqlClient.SqlClient,

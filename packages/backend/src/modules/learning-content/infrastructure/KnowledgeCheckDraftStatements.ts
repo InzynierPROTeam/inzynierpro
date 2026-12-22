@@ -11,14 +11,14 @@ import { WithdrawalReason } from '@inzpro/domain/modules/learning-content/questi
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
   oralQuestions,
   oralRevisions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 
 const checks = oralKnowledgeChecks.as('k')
 

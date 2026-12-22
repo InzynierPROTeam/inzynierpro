@@ -1,12 +1,12 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer } from 'effect'
-import { commands } from '~api/layers.js'
-import { processAccountCleanups } from '~api/modules/account-deletion/application/account-cleanup.job.js'
-import { AccountCleanupQueue } from '~api/modules/account-deletion/application/account-cleanup.queue.js'
-import { cleanUpAccount } from '~api/modules/account-deletion/application/clean-up-account.command.js'
-import { makeTestStoreLayer } from '~api/test/job-queue.js'
-import { userReferencingRowCounts } from '~api/test/sql/database-catalogue.js'
+import { commands } from '~backend/layers.js'
+import { processAccountCleanups } from '~backend/modules/account-deletion/application/AccountCleanupJob.js'
+import { AccountCleanupQueue } from '~backend/modules/account-deletion/application/AccountCleanupQueue.js'
+import { cleanUpAccount } from '~backend/modules/account-deletion/application/CleanUpAccountCommand.js'
+import { makeTestStoreLayer } from '~backend/testing/legacy/JobQueue.js'
+import { userReferencingRowCounts } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const cleanupServices = commands
 

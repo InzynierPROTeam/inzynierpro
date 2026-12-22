@@ -1,11 +1,11 @@
 import { Layer } from 'effect'
 
-import { AttemptDeadlineQueue } from './application/attempt-deadline.queue.js'
-import { AttemptEndingService } from './application/attempt-ending.service.js'
-import { CurrentAttemptService } from './application/current-attempt.service.js'
-import { MockExamDataService } from './application/learner-data.service.js'
-import * as MockExamReaderPostgres from './infrastructure/mock-exam.reader.postgres.js'
-import * as MockExamRepositoryPostgres from './infrastructure/mock-exam.repository.postgres.js'
+import { AttemptDeadlineQueue } from './application/AttemptDeadlineQueue.js'
+import { AttemptEndingService } from './application/AttemptEndingService.js'
+import { CurrentAttemptService } from './application/CurrentAttemptService.js'
+import { MockExamDataService } from './application/LearnerDataService.js'
+import * as MockExamReaderPostgres from './infrastructure/SqlMockExamReader.js'
+import * as MockExamRepositoryPostgres from './infrastructure/SqlMockExamRepository.js'
 
 export const adapters = Layer.mergeAll(
   MockExamReaderPostgres.layer,

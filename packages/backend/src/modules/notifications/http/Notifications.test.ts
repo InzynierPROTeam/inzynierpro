@@ -5,9 +5,9 @@ import {
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { addFixtureBadgeNotification } from '~api/test/notifications-fixtures.js'
-import { loginForPreparation } from '~api/test/preparation.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureBadgeNotification } from '~backend/testing/legacy/NotificationsFixtures.js'
+import { loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 
 let api: TestApi
 

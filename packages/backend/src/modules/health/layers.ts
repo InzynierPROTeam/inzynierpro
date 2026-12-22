@@ -1,3 +1,3 @@
-import { HealthCheckService } from './application/health-check.service.js'
+import { HealthCheckService } from './application/HealthCheckService.js'
 
 export const services = HealthCheckService.layer

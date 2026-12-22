@@ -3,10 +3,10 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { QuestionNotOnPath } from '~api/modules/learning/domain/errors.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import { QuestionNotOnPath } from '~backend/modules/learning/domain/Errors.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
 export const getQuestionDetails = Effect.fn('Study.getQuestionDetails')(function* (
   userId: UserId,

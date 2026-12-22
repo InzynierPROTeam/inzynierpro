@@ -3,10 +3,10 @@ import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Context, Layer } from 'effect'
 
-import type { QuestionReference } from '../domain/question-reference.model.js'
-import { withExcerpt } from '../domain/reference-excerpt.rules.js'
-import type { LearningContentReadError } from './errors.js'
-import { QuestionReferenceReader } from './question-reference.reader.js'
+import type { QuestionReference } from '../domain/QuestionReferenceModel.js'
+import { withExcerpt } from '../domain/ReferenceExcerptRules.js'
+import type { LearningContentReadError } from './Errors.js'
+import { QuestionReferenceReader } from './QuestionReferenceReader.js'
 
 export class QuestionReferencesService extends Context.Service<
   QuestionReferencesService,

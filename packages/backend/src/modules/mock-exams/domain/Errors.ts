@@ -1,8 +1,8 @@
 import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { MockExamRetryUnavailableReason } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Data } from 'effect'
-import type { InvalidExamBlueprintReason } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
-import type { AttemptQuestion } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+import type { InvalidExamBlueprintReason } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import type { AttemptQuestion } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
 export class InvalidExamBlueprint extends Data.TaggedError('InvalidExamBlueprint')<{
   readonly reason: InvalidExamBlueprintReason

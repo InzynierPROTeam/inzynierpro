@@ -7,8 +7,8 @@ import {
 } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
 import {
   type OralQuestionDetails,
@@ -16,12 +16,12 @@ import {
   type OralRegionalLink,
   type OralRevision,
   type OralStructureChange,
-} from '../domain/oral-catalogue.model.js'
+} from '../domain/OralCatalogueModel.js'
 import {
   toRevisionReferenceDto,
   toRevisionSummaryDto,
   toVerificationDto,
-} from './catalogue.mappers.js'
+} from './CatalogueMappers.js'
 
 export const toOralQuestionSummaryDto = (
   question: OralQuestionSummary,

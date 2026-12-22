@@ -2,18 +2,18 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import type { DailyPlanSettingsChange } from '~api/modules/daily-plan/domain/daily-plan.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import type { DailyPlanSettingsChange } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   changedDailyPlanSettings,
   replanDailyPlan,
-} from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { WrittenDailyPlanService } from '~api/modules/written-study/application/daily-plan.service.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { WrittenDailyPlanService } from '~backend/modules/written-study/application/DailyPlanService.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 
 export const changeDailyPlanSettings = Effect.fn('Study.changeDailyPlanSettings')(function* (
   userId: UserId,

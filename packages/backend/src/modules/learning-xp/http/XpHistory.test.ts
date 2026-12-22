@@ -3,9 +3,9 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { quizCheckXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { awardFixtureXp, createFixtureExamSession } from '~api/test/learning-xp-fixtures.js'
-import { loginForPreparation } from '~api/test/preparation.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { awardFixtureXp, createFixtureExamSession } from '~backend/testing/legacy/LearningXpFixtures.js'
+import { loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 
 let api: TestApi
 

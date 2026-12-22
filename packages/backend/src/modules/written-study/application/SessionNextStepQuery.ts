@@ -10,12 +10,12 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { getSessionPreview } from '~api/modules/written-study/application/session-preview.query.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import type { SessionNextStep } from '~api/modules/written-study/domain/session-next-step.model.js'
-import { suggestedReview } from '~api/modules/written-study/domain/session-next-step.rules.js'
+import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { getSessionPreview } from '~backend/modules/written-study/application/SessionPreviewQuery.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import type { SessionNextStep } from '~backend/modules/written-study/domain/SessionNextStepModel.js'
+import { suggestedReview } from '~backend/modules/written-study/domain/SessionNextStepRules.js'
 
 export const getSessionNextStep = Effect.fn('Study.getSessionNextStep')(function* (
   userId: UserId,

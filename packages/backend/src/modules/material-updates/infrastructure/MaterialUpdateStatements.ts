@@ -10,7 +10,7 @@ import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/materi
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionCategories,
   oralQuestions,
@@ -22,18 +22,18 @@ import {
   questionRevisions,
   referenceDocuments,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   materialUpdateOralQuestions,
   materialUpdates,
   materialUpdateWrittenQuestions,
-} from '~api/database/tables/material-updates.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+} from '~backend/database/tables/material-updates.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import {
   MaterialUpdateRunId,
   QuestionEventKind,
   revisionWithdrawal,
-} from '~api/modules/material-updates/domain/material-update.model.js'
+} from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
 
 const previousUpdates = materialUpdates.as('pu')
 

@@ -6,8 +6,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, SqlResolver } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { contentAssets } from '~api/database/tables/learning-content.js'
+import * as Table from '~backend/database/Table.js'
+import { contentAssets } from '~backend/database/tables/learning-content.js'
 
 const assetLocation = Table.select(contentAssets.pick('id', 'storageKey'))
 

@@ -10,23 +10,23 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { StaleSessionScope } from '~api/modules/learning/domain/errors.js'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { StaleSessionScope } from '~backend/modules/learning/domain/Errors.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { isAllowedQuestionCount } from '~backend/modules/learning/domain/SessionCountRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import {
   StudyDocumentNotFound,
   UnfinishedSessionExists,
-} from '~api/modules/written-study/domain/errors.js'
+} from '~backend/modules/written-study/domain/Errors.js'
 import {
   sessionQuestionPool,
   writtenStudySettings,
-} from '~api/modules/written-study/domain/session-preview.rules.js'
-import { shuffleAnswerOrders } from '~api/modules/written-study/domain/study-session.rules.js'
+} from '~backend/modules/written-study/domain/SessionPreviewRules.js'
+import { shuffleAnswerOrders } from '~backend/modules/written-study/domain/StudySessionRules.js'
 
 export const startSession = Effect.fn('Study.startSession')(function* (
   userId: UserId,

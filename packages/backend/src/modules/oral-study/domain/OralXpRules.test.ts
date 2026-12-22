@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { oralSelfAssessmentXp, quizCheckXp } from './oral-xp.rules.js'
+import { oralSelfAssessmentXp, quizCheckXp } from './OralXpRules.js'
 
 test('an oral self-assessment earns two XP without a correctness bonus', () => {
   expect(oralSelfAssessmentXp).toBe(2)

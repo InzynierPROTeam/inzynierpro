@@ -1,7 +1,7 @@
 import {
   LearningRoundNumber,
   type LearningRoundProgress,
-} from '~api/modules/learning/domain/learning-round.model.js'
+} from '~backend/modules/learning/domain/LearningRoundModel.js'
 
 const isRoundComplete = (progress: LearningRoundProgress) =>
   progress.questionCount > 0 && progress.coveredQuestionCount >= progress.questionCount

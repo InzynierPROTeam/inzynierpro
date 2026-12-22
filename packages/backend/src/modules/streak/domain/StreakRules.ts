@@ -2,8 +2,8 @@ import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, DateTime, Option, Order } from 'effect'
-import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 import {
   completedRoundBridge,
   missedDayBridge,
@@ -13,7 +13,7 @@ import {
   type StreakBridgeGrant,
   streakMilestoneBridge,
   type StreakRecord,
-} from '~api/modules/streak/domain/streak.model.js'
+} from '~backend/modules/streak/domain/StreakModel.js'
 
 const dailyAnswerThreshold = DailyAnswerCount.make(5)
 

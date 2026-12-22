@@ -9,8 +9,8 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Option } from 'effect'
 import { describe, expect, it } from 'vitest'
-import type { AttemptScoreCounts } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import { scoreAttempt } from '~api/modules/mock-exams/domain/mock-exam-attempt.rules.js'
+import type { AttemptScoreCounts } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import { scoreAttempt } from '~backend/modules/mock-exams/domain/MockExamAttemptRules.js'
 
 const counts = (
   correct: number,

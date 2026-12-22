@@ -7,13 +7,13 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { EditorialChangeService } from '~api/modules/learning-content/application/editorial-change.service.js'
-import { WrittenDraftService } from '~api/modules/learning-content/application/written-draft.service.js'
-import type { NewWrittenQuestionDraft } from '~api/modules/learning-content/domain/written-draft.model.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { WorkDraftService } from '~api/modules/work-items/application/work-draft.service.js'
-import type { RecallSource } from '~api/modules/work-items/domain/work-draft.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
+import { WrittenDraftService } from '~backend/modules/learning-content/application/WrittenDraftService.js'
+import type { NewWrittenQuestionDraft } from '~backend/modules/learning-content/domain/WrittenDraftModel.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
+import type { RecallSource } from '~backend/modules/work-items/domain/WorkDraftModel.js'
 
 export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion')(function* (
   userId: UserId,

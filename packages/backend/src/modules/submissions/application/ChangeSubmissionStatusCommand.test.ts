@@ -20,26 +20,26 @@ import { Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { Transaction } from '~api/lib/transaction.js'
-import { NotificationsWriteError } from '~api/modules/notifications/application/errors.js'
-import { NotificationsRepository } from '~api/modules/notifications/application/notifications.repository.js'
-import { ReportResolvedNotificationsService } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
-import { SubmissionNotFound } from '~api/modules/submissions/domain/errors.js'
-import * as SubmissionsRepositoryPostgres from '~api/modules/submissions/infrastructure/submissions.repository.postgres.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
+import { NotificationsRepository } from '~backend/modules/notifications/application/NotificationsRepository.js'
+import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
+import { SubmissionNotFound } from '~backend/modules/submissions/domain/Errors.js'
+import * as SubmissionsRepositoryPostgres from '~backend/modules/submissions/infrastructure/SqlSubmissionsRepository.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
-import { changeFixtureQuestionReportStatus } from '~api/test/submissions-fixtures.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { changeFixtureQuestionReportStatus } from '~backend/testing/legacy/SubmissionsFixtures.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
-import { changeSubmissionStatus } from './change-submission-status.command.js'
-import { SubmissionStatusService } from './submission-status.service.js'
+import { changeSubmissionStatus } from './ChangeSubmissionStatusCommand.js'
+import { SubmissionStatusService } from './SubmissionStatusService.js'
 
 let api: TestApi
 

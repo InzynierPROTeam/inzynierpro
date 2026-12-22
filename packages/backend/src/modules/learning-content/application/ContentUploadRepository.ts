@@ -1,8 +1,8 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Context, type Effect } from 'effect'
-import type { ContentUpload } from '~api/modules/learning-content/domain/content-upload.model.js'
+import type { ContentUpload } from '~backend/modules/learning-content/domain/ContentUploadModel.js'
 
-import type { LearningContentWriteError } from './errors.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class ContentUploadRepository extends Context.Service<
   ContentUploadRepository,

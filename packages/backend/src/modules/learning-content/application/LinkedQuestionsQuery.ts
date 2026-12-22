@@ -5,11 +5,11 @@ import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-cont
 import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { requireFullContentDocument } from './document-sections.query.js'
-import { LinkedQuestionReader } from './linked-question.reader.js'
+import { requireFullContentDocument } from './DocumentSectionsQuery.js'
+import { LinkedQuestionReader } from './LinkedQuestionReader.js'
 
 export const getDocumentQuestionCounts = Effect.fn('LearningContent.getDocumentQuestionCounts')(
   function* (

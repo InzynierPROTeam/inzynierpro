@@ -3,14 +3,14 @@ import { SectionPosition } from '@inzpro/domain/modules/learning-content/documen
 import { EliUnitCount, type EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { readEliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Option } from 'effect'
-import { offsetWindow, type OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import { offsetWindow, type OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import { commonSiblingPositions, compareEliSections } from '../domain/eli-build.rules.js'
-import { UnknownEliBuild } from '../domain/errors.js'
-import { EliBuildReader } from './eli-build.reader.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { requireEdition, unresolvedEditionWarnings } from './source-edition.query.js'
-import { SourceReader } from './source.reader.js'
+import { commonSiblingPositions, compareEliSections } from '../domain/EliBuildRules.js'
+import { UnknownEliBuild } from '../domain/Errors.js'
+import { EliBuildReader } from './EliBuildReader.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { requireEdition, unresolvedEditionWarnings } from './SourceEditionQuery.js'
+import { SourceReader } from './SourceReader.js'
 
 const compareEditionReview = Effect.fn('LearningContent.compareEditionReview')(function* (
   editionId: DocumentEditionId,

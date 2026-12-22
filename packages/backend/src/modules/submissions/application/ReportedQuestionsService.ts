@@ -1,8 +1,8 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import type { LearningContentReadError } from '~api/modules/learning-content/application/errors.js'
-import { QuestionContentRevisionReader } from '~api/modules/learning-content/application/question-content-revision.reader.js'
+import type { LearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
 
-import type { QuestionReport, ReportedQuestionReport } from '../domain/question-report.model.js'
+import type { QuestionReport, ReportedQuestionReport } from '../domain/QuestionReportModel.js'
 
 export class ReportedQuestionsService extends Context.Service<
   ReportedQuestionsService,

@@ -2,8 +2,8 @@ import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
-import { requirePermission } from './staff-access.policy.js'
-import { TeamReader, type TeamPageRequest } from './team.reader.js'
+import { requirePermission } from './StaffAccessPolicy.js'
+import { TeamReader, type TeamPageRequest } from './TeamReader.js'
 
 export const listTeam = Effect.fn('Staff.listTeam')(function* (
   actorId: UserId,

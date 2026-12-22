@@ -1,12 +1,12 @@
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toContentCatalogueReadError } from '~api/modules/content-catalogue/application/errors.js'
+import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
-import { WrittenCatalogueReader } from '../application/written-catalogue.reader.js'
-import { pageLinkedWorkItems, toContentPath } from './catalogue-shared.reader.postgres.js'
-import { makeCatalogueStatements } from './catalogue.statements.postgres.js'
-import { makeWrittenCatalogueStatements } from './written-catalogue.statements.postgres.js'
+import { WrittenCatalogueReader } from '../application/WrittenCatalogueReader.js'
+import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
+import { makeCatalogueStatements } from './CatalogueStatements.js'
+import { makeWrittenCatalogueStatements } from './WrittenCatalogueStatements.js'
 
 export const layer = Layer.effect(
   WrittenCatalogueReader,

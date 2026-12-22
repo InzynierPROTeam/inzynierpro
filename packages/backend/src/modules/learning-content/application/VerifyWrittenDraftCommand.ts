@@ -2,13 +2,13 @@ import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { verifyWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { DraftVerification } from '../domain/question-draft.model.js'
-import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { DraftVerificationService } from './draft-verification.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { WrittenEditingService } from './written-editing.service.js'
+import type { DraftVerification } from '../domain/QuestionDraftModel.js'
+import type { WrittenDraftRef } from '../domain/WrittenDraftModel.js'
+import { DraftVerificationService } from './DraftVerificationService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export const verifyWrittenDraft = Effect.fn('LearningContent.verifyWrittenDraft')(function* (
   userId: UserId,

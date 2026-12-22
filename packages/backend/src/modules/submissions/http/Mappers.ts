@@ -20,20 +20,20 @@ import {
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Match, Option } from 'effect'
-import type { AppReport } from '~api/modules/submissions/domain/app-report.model.js'
+import type { AppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
 import type {
   ExamFeedback,
   ExamFeedbackAnswers,
-} from '~api/modules/submissions/domain/exam-feedback.model.js'
+} from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import type {
   NewQuestionReport,
   ReportedQuestionReport,
-} from '~api/modules/submissions/domain/question-report.model.js'
+} from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type {
   NewRecalledQuestionSet,
   ReportedRecalledQuestionSet,
-} from '~api/modules/submissions/domain/recalled-question-set.model.js'
-import type { ReportedSubmission } from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
+import type { ReportedSubmission } from '~backend/modules/submissions/domain/SubmissionModel.js'
 
 export const fromReportQuestionPayload = (payload: ReportQuestionPayload): NewQuestionReport => ({
   target: payload.target,

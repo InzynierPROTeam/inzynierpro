@@ -1,9 +1,9 @@
 import { Duration, Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
-import { fixtureAssetBytes } from '~api/test/content-fixtures.js'
-import { runWithFileStorage } from '~api/test/file-storage.js'
+import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
+import { fixtureAssetBytes } from '~backend/testing/legacy/ContentFixtures.js'
+import { runWithFileStorage } from '~backend/testing/legacy/FileStorage.js'
 
 const storeFile = (key: string) =>
   runWithFileStorage(

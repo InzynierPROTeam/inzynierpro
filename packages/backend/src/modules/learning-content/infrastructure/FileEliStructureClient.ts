@@ -21,8 +21,8 @@ import {
 import { DateTime, Option, Schema } from 'effect'
 import { JSDOM } from 'jsdom'
 
-import type { DocumentSection } from '../domain/reference-document.model.js'
-import { contentBlocks, printedText } from './eli-content.client.file.js'
+import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
+import { contentBlocks, printedText } from './FileEliContentClient.js'
 
 const structuralKinds = new Map([
   ['part', 'cz'],

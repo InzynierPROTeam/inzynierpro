@@ -3,22 +3,22 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { accountWriteLimit, accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failBackgroundJobsRead } from '~api/modules/background-jobs/http/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { accountWriteLimit, accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failBackgroundJobsRead } from '~backend/modules/background-jobs/http/Errors.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
 
-import { confirmSourcePdf } from '../application/confirm-content-upload.command.js'
-import { withContentAssetAddresses } from '../application/content-asset-addresses.projection.js'
-import { getEliBuild } from '../application/eli-build.query.js'
-import { requestContentUpload } from '../application/request-content-upload.command.js'
-import { createDocument, editDocument } from '../application/source-document.command.js'
-import { listDocuments, getDocument } from '../application/source-document.query.js'
+import { confirmSourcePdf } from '../application/ConfirmContentUploadCommand.js'
+import { withContentAssetAddresses } from '../application/ContentAssetAddressesProjection.js'
+import { getEliBuild } from '../application/EliBuildQuery.js'
+import { requestContentUpload } from '../application/RequestContentUploadCommand.js'
+import { createDocument, editDocument } from '../application/SourceDocumentCommand.js'
+import { listDocuments, getDocument } from '../application/SourceDocumentQuery.js'
 import {
   createEdition,
   editEdition,
@@ -27,38 +27,38 @@ import {
   recordRelocation,
   publishEdition,
   changeEditionSharing,
-} from '../application/source-edition.command.js'
+} from '../application/SourceEditionCommand.js'
 import {
   getEdition,
   getEditionSections,
   listEditions,
   listRelocations,
-} from '../application/source-edition.query.js'
-import { startEliBuild } from '../application/start-eli-build.command.js'
+} from '../application/SourceEditionQuery.js'
+import { startEliBuild } from '../application/StartEliBuildCommand.js'
 import {
   contentUploadNotFound,
   contentUploadRejected,
   failContentUploadRead,
   failContentUploadStorage,
   failContentUploadWrite,
-} from './content-assets.errors.js'
-import { failDocumentPdfSigning } from './errors.js'
+} from './ContentAssetsErrors.js'
+import { failDocumentPdfSigning } from './Errors.js'
 import {
   sourceConflict,
   eliBuildNotFound,
   failSourceWrite,
   failLearningContentRead,
   referenceDocumentNotFound,
-} from './errors.js'
-import { toEliBuildDto, toContentUploadDto } from './mappers.js'
+} from './Errors.js'
+import { toEliBuildDto, toContentUploadDto } from './Mappers.js'
 import {
   toUnitEdit,
   toEditionTreeDto,
   toEditionDetails,
   toEditionDto,
   toEditionSummary,
-} from './mappers.js'
-import { toDocumentDetails, toSourceDocumentDto } from './mappers.js'
+} from './Mappers.js'
+import { toDocumentDetails, toSourceDocumentDto } from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'AdminSources', handlers =>
   handlers

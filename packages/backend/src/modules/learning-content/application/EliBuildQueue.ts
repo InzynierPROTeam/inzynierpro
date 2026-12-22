@@ -1,11 +1,11 @@
 import { Context, Effect, Layer } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 
 import {
   EliBuildPayload,
   eliBuildMaxAttempts,
   eliBuildQueueName,
-} from '../domain/eli-build.model.js'
+} from '../domain/EliBuildModel.js'
 
 const queue = makeJobQueue({
   name: eliBuildQueueName,

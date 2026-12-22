@@ -1,9 +1,9 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toWorkError } from '../application/errors.js'
-import { ReferenceCheckRepository } from '../application/reference-check.repository.js'
-import { makeReferenceCheckStatements } from './reference-check.statements.postgres.js'
+import { toWorkError } from '../application/Errors.js'
+import { ReferenceCheckRepository } from '../application/ReferenceCheckRepository.js'
+import { makeReferenceCheckStatements } from './ReferenceCheckStatements.js'
 
 export const layer = Layer.effect(
   ReferenceCheckRepository,

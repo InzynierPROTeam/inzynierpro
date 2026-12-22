@@ -4,10 +4,10 @@ import type { QuestionNoteText } from '@inzpro/domain/modules/learning/question-
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { QuestionNotOnPath } from '~api/modules/learning/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+import { QuestionNotOnPath } from '~backend/modules/learning/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 
 export const saveQuestionNote = Effect.fn('Study.saveQuestionNote')(function* (
   userId: UserId,

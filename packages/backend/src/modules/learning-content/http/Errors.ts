@@ -7,7 +7,7 @@ import {
   ReferenceDocumentNotFound,
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const referenceDocumentNotFound = Effect.fail(
   new ReferenceDocumentNotFound({

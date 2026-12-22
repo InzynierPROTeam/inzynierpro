@@ -9,13 +9,13 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Schema, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { describe, expect, test } from 'vitest'
-import { inMemoryStaff } from '~api/test/in-memory-staff.js'
+import { inMemoryStaff } from '~backend/testing/legacy/InMemoryStaff.js'
 
-import { LastAdmin } from '../domain/errors.js'
-import { changeTeamMemberAccess } from './change-team-member-access.command.js'
-import { removeTeamMember } from './remove-team-member.command.js'
-import { TeamMemberService } from './require-team-member.service.js'
-import { TeamReader } from './team.reader.js'
+import { LastAdmin } from '../domain/Errors.js'
+import { changeTeamMemberAccess } from './ChangeTeamMemberAccessCommand.js'
+import { removeTeamMember } from './RemoveTeamMemberCommand.js'
+import { TeamMemberService } from './RequireTeamMemberService.js'
+import { TeamReader } from './TeamReader.js'
 
 const admin: UserAccess = { role: adminRole, permissions: [] }
 const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }

@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toStaffWriteError } from '../application/errors.js'
-import { StaffRepository } from '../application/staff.repository.js'
-import { makeStaffStatements } from './staff.statements.postgres.js'
+import { toStaffWriteError } from '../application/Errors.js'
+import { StaffRepository } from '../application/StaffRepository.js'
+import { makeStaffStatements } from './StaffStatements.js'
 
 export const layer = Layer.effect(
   StaffRepository,

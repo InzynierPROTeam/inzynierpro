@@ -1,12 +1,12 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import type { ExamCalendarReadError } from '~api/modules/exam-calendar/application/errors.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
+import type { ExamCalendarReadError } from '~backend/modules/exam-calendar/application/Errors.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 
-import { RecalledQuestionSetSessionMissing } from '../domain/errors.js'
+import { RecalledQuestionSetSessionMissing } from '../domain/Errors.js'
 import type {
   RecalledQuestionSet,
   ReportedRecalledQuestionSet,
-} from '../domain/recalled-question-set.model.js'
+} from '../domain/RecalledQuestionSetModel.js'
 
 export class ReportedRecalledSetsService extends Context.Service<
   ReportedRecalledSetsService,

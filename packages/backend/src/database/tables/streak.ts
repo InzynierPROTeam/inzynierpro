@@ -3,8 +3,8 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
-import { StreakBridgeReason } from '~api/modules/streak/domain/streak.model.js'
+import * as Table from '~backend/database/Table.js'
+import { StreakBridgeReason } from '~backend/modules/streak/domain/StreakModel.js'
 
 const timestamps = {
   createdAt: Model.GeneratedByDb(DateTimeUtc),

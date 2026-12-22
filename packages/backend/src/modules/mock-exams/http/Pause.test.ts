@@ -7,21 +7,21 @@ import {
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DateTime, Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   constructionKind,
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   decodeResponse,
   mockExamLearner,
   decodeFinishedAttempt,
-} from '~api/test/mock-exam-learner.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/MockExamLearner.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001', constructionKind)
 

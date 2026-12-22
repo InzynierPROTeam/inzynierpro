@@ -1,13 +1,13 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Option } from 'effect'
-import { accountLearningXp } from '~api/modules/learning-xp/application/learning-xp.query.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
-import { currentStreak } from '~api/modules/streak/application/streak.query.js'
+import { accountLearningXp } from '~backend/modules/learning-xp/application/LearningXpQuery.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import { currentStreak } from '~backend/modules/streak/application/StreakQuery.js'
 
-import { ProfileNotFound } from '../domain/errors.js'
-import type { PublicProfile } from '../domain/profile.model.js'
-import { canViewProfile } from '../domain/profile.rules.js'
-import { ProfileReader } from './profile.reader.js'
+import { ProfileNotFound } from '../domain/Errors.js'
+import type { PublicProfile } from '../domain/ProfileModel.js'
+import { canViewProfile } from '../domain/ProfileRules.js'
+import { ProfileReader } from './ProfileReader.js'
 
 export const publicProfile = Effect.fn('Profiles.publicProfile')(function* (
   viewerId: UserId,

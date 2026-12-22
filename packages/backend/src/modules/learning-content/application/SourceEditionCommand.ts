@@ -19,28 +19,28 @@ import {
   changeEditionSharingOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option, Stream } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
 import {
   inDocumentOrder,
   documentTree,
   placeUnit,
   withSiblingPositions,
-} from '../domain/document-section.rules.js'
-import { warningIdentity } from '../domain/eli-build.rules.js'
-import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
-import type { DocumentSection } from '../domain/reference-document.model.js'
-import type { EditionRelocation } from '../domain/source.model.js'
-import type { EditionDetails, EditionSharing } from '../domain/source.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import { EditionWriteService } from './edition-write.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { warningReports } from './source-edition.query.js'
-import { requireEdition } from './source-edition.query.js'
-import { SourceReader } from './source.reader.js'
-import { SourceRepository } from './source.repository.js'
+} from '../domain/DocumentSectionRules.js'
+import { warningIdentity } from '../domain/EliBuildRules.js'
+import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
+import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
+import type { EditionRelocation } from '../domain/SourceModel.js'
+import type { EditionDetails, EditionSharing } from '../domain/SourceModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { EditionWriteService } from './EditionWriteService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { warningReports } from './SourceEditionQuery.js'
+import { requireEdition } from './SourceEditionQuery.js'
+import { SourceReader } from './SourceReader.js'
+import { SourceRepository } from './SourceRepository.js'
 
 export const createEdition = Effect.fn('LearningContent.createEdition')(function* (
   userId: UserId,

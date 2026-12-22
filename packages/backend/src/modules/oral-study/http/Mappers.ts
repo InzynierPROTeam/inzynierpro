@@ -23,37 +23,37 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.projection.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~api/modules/learning-content/http/mappers.js'
+} from '~backend/modules/learning-content/http/Mappers.js'
 import {
   answeredPercent,
   studySessionStatus,
-} from '~api/modules/learning/domain/session-progress.rules.js'
-import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
-import type { OralCategoryQuestion } from '~api/modules/oral-study/domain/oral-category.model.js'
-import type { OralFavoritesPreview } from '~api/modules/oral-study/domain/oral-favorites-session.model.js'
+} from '~backend/modules/learning/domain/SessionProgressRules.js'
+import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import type { OralCategoryQuestion } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
+import type { OralFavoritesPreview } from '~backend/modules/oral-study/domain/OralFavoritesSessionModel.js'
 import type {
   OralFavoriteQuestionItem,
   OralQuestionNoteItem,
-} from '~api/modules/oral-study/domain/oral-personal-question.model.js'
-import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
-import type { OralReviewPreview } from '~api/modules/oral-study/domain/oral-review-session.model.js'
-import type { OralSessionNextStep } from '~api/modules/oral-study/domain/oral-session-next-step.model.js'
-import type { OralSessionPreview } from '~api/modules/oral-study/domain/oral-session-preview.rules.js'
+} from '~backend/modules/oral-study/domain/OralPersonalQuestionModel.js'
+import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
+import type { OralReviewPreview } from '~backend/modules/oral-study/domain/OralReviewSessionModel.js'
+import type { OralSessionNextStep } from '~backend/modules/oral-study/domain/OralSessionNextStepModel.js'
+import type { OralSessionPreview } from '~backend/modules/oral-study/domain/OralSessionPreviewRules.js'
 import type {
   OralQuizCheck,
   OralSessionQuiz,
-} from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
 import type {
   OralSessionQuestion,
   OralSessionQuestionResult,
   OralSessionResultCounts,
   OralStudySession,
-} from '~api/modules/oral-study/domain/oral-study-session.model.js'
+} from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 
 export const toOralStudySessionDto = (session: OralStudySession): OralStudySessionDto => ({
   id: session.id,

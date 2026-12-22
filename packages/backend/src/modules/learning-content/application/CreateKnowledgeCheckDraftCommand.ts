@@ -4,14 +4,14 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
-import { OralEditingService } from './oral-editing.service.js'
+import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
+import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const createKnowledgeCheckDraft = Effect.fn('LearningContent.createKnowledgeCheckDraft')(
   function* (userId: UserId, questionId: OralQuestionId, content: KnowledgeCheckDraftContent) {

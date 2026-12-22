@@ -3,14 +3,14 @@ import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/prepara
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
-import type { TestApi, TestVisitor } from '~api/test/api-server.js'
-import { fixtureReferenceDocument } from '~api/test/content-fixtures.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import type { TestApi, TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
-import { technicalConfiguration } from './preparation.js'
+import { technicalConfiguration } from './Preparation.js'
 
 export const studySessionSpecialization = '60000000-0000-7000-8000-000000000011'
 

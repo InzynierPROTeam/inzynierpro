@@ -3,8 +3,8 @@ import { RichContent, richContentVersion } from '@inzpro/rich-content/rich-conte
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { paragraph, plain } from './rich-text.js'
+import { catalogueId } from './CatalogueId.js'
+import { paragraph, plain } from './RichText.js'
 
 type SeedKnowledgeCheck = {
   readonly questionNumber: number

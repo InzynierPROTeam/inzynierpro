@@ -1,9 +1,9 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStreakWriteError } from '~api/modules/streak/application/errors.js'
-import { StreakRepository } from '~api/modules/streak/application/streak.repository.js'
+import { toStreakWriteError } from '~backend/modules/streak/application/Errors.js'
+import { StreakRepository } from '~backend/modules/streak/application/StreakRepository.js'
 
-import { makeStreakStatements } from './streak.statements.postgres.js'
+import { makeStreakStatements } from './StreakStatements.js'
 
 export const layer = Layer.effect(
   StreakRepository,

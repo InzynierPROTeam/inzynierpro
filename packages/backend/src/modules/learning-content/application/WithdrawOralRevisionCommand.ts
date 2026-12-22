@@ -6,13 +6,13 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { withdrawOralRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { UnwithdrawableRevision } from '../domain/errors.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+import { UnwithdrawableRevision } from '../domain/Errors.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const withdrawOralRevision = Effect.fn('LearningContent.withdrawOralRevision')(function* (
   userId: UserId,

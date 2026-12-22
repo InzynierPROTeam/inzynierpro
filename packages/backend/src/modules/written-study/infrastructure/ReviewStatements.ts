@@ -11,17 +11,17 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
   questionRevisions,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
-import { writtenLearningEvents, writtenReviewStates } from '~api/database/tables/written-study.js'
-import { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
+} from '~backend/database/tables/learning-content.js'
+import { writtenLearningEvents, writtenReviewStates } from '~backend/database/tables/written-study.js'
+import { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
 
-import { CandidateRow } from './material.statements.postgres.js'
+import { CandidateRow } from './MaterialStatements.js'
 
 const states = writtenReviewStates.as('s')
 

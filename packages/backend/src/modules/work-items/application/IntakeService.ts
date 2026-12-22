@@ -11,15 +11,15 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import { SubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
+import { SubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
 import type {
   Submission,
   SubmissionReference,
-} from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import { workKinds } from '../domain/work-item.rules.js'
-import { IntakeRepository } from './intake.repository.js'
-import { WorkRepository } from './work.repository.js'
+import { workKinds } from '../domain/WorkItemRules.js'
+import { IntakeRepository } from './IntakeRepository.js'
+import { WorkRepository } from './WorkRepository.js'
 
 export class WorkItemIntakeService extends Context.Service<
   WorkItemIntakeService,

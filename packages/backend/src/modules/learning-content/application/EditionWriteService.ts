@@ -12,16 +12,16 @@ import {
   publishReviewedEditionOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffReadError, StaffWriteError } from '~api/modules/staff/application/errors.js'
-import type { StaffPermissionMissing } from '~api/modules/staff/domain/errors.js'
+import type { StaffReadError, StaffWriteError } from '~backend/modules/staff/application/Errors.js'
+import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
 
-import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
-import type { EditionDetails, EditionSharing, SourceEdition } from '../domain/source.model.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import type { LearningContentReadError, LearningContentWriteError } from './errors.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { SourceReader } from './source.reader.js'
-import { SourceRepository } from './source.repository.js'
+import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
+import type { EditionDetails, EditionSharing, SourceEdition } from '../domain/SourceModel.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { SourceReader } from './SourceReader.js'
+import { SourceRepository } from './SourceRepository.js'
 
 type FileSettings = Pick<EditionDetails, 'availability' | 'pdfAssetId' | 'downloadable'>
 

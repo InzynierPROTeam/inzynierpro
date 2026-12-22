@@ -1,6 +1,6 @@
 import { Duration, Option } from 'effect'
 
-import type { JobBacklog } from './job-backlog.model.js'
+import type { JobBacklog } from './JobBacklogModel.js'
 
 export const jobBacklogAnnotations = (backlog: JobBacklog) => ({
   'app.job.queue': backlog.queue,

@@ -16,9 +16,9 @@ import type { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/pr
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { expect } from 'vitest'
-import type { TestApi, TestVisitor } from '~api/test/api-server.js'
-import { resolveFixturePath } from '~api/test/mock-exam-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+import type { TestApi, TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { resolveFixturePath } from '~backend/testing/legacy/MockExamFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 
 export const decodeResponse =
   <T, E>(schema: Schema.Codec<T, E>) =>

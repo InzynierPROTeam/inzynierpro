@@ -1,12 +1,12 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { EditionWriteService } from '~api/modules/learning-content/application/edition-write.service.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { EditionWriteService } from '~backend/modules/learning-content/application/EditionWriteService.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
 
-import { getEditionReviewLinks } from './edition-review.query.js'
-import { EditionReviewService } from './edition-review.service.js'
+import { getEditionReviewLinks } from './EditionReviewQuery.js'
+import { EditionReviewService } from './EditionReviewService.js'
 
 export const publishEditionReview = Effect.fn('WorkItems.publishEditionReview')(function* (
   userId: UserId,

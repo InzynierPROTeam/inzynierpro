@@ -5,10 +5,10 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Schema, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { describe, expect, test } from 'vitest'
-import { inMemoryStaff } from '~api/test/in-memory-staff.js'
+import { inMemoryStaff } from '~backend/testing/legacy/InMemoryStaff.js'
 
-import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/errors.js'
-import { bootstrapStaff } from './bootstrap-staff.command.js'
+import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/Errors.js'
+import { bootstrapStaff } from './BootstrapStaffCommand.js'
 
 const account = (name: string) => ({
   userId: Schema.decodeSync(UserId)(SecureRandom.uuidV7Unsafe()),

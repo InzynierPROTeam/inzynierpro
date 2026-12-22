@@ -3,11 +3,11 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
-import { type NewQuestionReference } from '~api/modules/learning-content/domain/learning-content.model.js'
+import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { type NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 
-import { makeLearningContentStatements } from './learning-content.statements.postgres.js'
+import { makeLearningContentStatements } from './LearningContentStatements.js'
 
 type ReferenceRevision =
   | { readonly writtenRevisionId: QuestionRevisionId }

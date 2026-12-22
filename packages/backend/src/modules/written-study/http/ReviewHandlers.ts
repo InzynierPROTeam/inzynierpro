@@ -2,23 +2,23 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import {
   failStudyRead,
   failStudyWrite,
   staleSessionPreview,
-} from '~api/modules/learning/http/errors.js'
-import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
-import { getReviewPreview } from '~api/modules/written-study/application/review-preview.query.js'
-import { getReviewSession } from '~api/modules/written-study/application/review-session.query.js'
-import { startReviewSession } from '~api/modules/written-study/application/start-review-session.command.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { pathAccessDenied, failPreparationRead } from '~backend/modules/preparation/http/Errors.js'
+import { getReviewPreview } from '~backend/modules/written-study/application/ReviewPreviewQuery.js'
+import { getReviewSession } from '~backend/modules/written-study/application/ReviewSessionQuery.js'
+import { startReviewSession } from '~backend/modules/written-study/application/StartReviewSessionCommand.js'
 import {
   documentNotFound,
   studySessionAlreadyStarted,
-} from '~api/modules/written-study/http/errors.js'
-import { toReviewPreviewDto, toStudySessionDto } from '~api/modules/written-study/http/mappers.js'
+} from '~backend/modules/written-study/http/Errors.js'
+import { toReviewPreviewDto, toStudySessionDto } from '~backend/modules/written-study/http/Mappers.js'
 
 export const reviewHandlers = {
   GetReviewPreview: ({ params, query }) =>

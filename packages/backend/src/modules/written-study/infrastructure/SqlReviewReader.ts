@@ -1,12 +1,12 @@
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { type SessionCandidate } from '~api/modules/written-study/domain/study-session.model.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
 
-import { type CandidateRow } from './material.statements.postgres.js'
-import { makeReviewStatements } from './review.statements.postgres.js'
+import { type CandidateRow } from './MaterialStatements.js'
+import { makeReviewStatements } from './ReviewStatements.js'
 
 type ReviewReader = Pick<
   StudyReader['Service'],

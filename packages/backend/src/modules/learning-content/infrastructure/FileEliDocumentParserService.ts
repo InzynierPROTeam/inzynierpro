@@ -1,11 +1,11 @@
 import { officialConsolidatedText } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Cause, Effect, Layer } from 'effect'
 
-import { EliDocumentParser } from '../application/eli-document-parser.service.js'
-import { toEliDocumentParseError } from '../application/errors.js'
-import { readEliAmendingArticles } from './eli-amendment.client.file.js'
-import { inspectPdf } from './eli-pdf.client.file.js'
-import { importEliStructure } from './eli-structure.client.file.js'
+import { EliDocumentParser } from '../application/EliDocumentParserService.js'
+import { toEliDocumentParseError } from '../application/Errors.js'
+import { readEliAmendingArticles } from './FileEliAmendmentClient.js'
+import { inspectPdf } from './FileEliPdfClient.js'
+import { importEliStructure } from './FileEliStructureClient.js'
 
 export const layer = Layer.succeed(
   EliDocumentParser,

@@ -9,7 +9,7 @@ import { type UserAccess } from '@inzpro/domain/common/permission'
 import { adminRole } from '@inzpro/domain/common/role'
 import { Option } from 'effect'
 
-import type { AccessHistoryEntry, StaffActivityEntry, TeamMember } from '../domain/staff.model.js'
+import type { AccessHistoryEntry, StaffActivityEntry, TeamMember } from '../domain/StaffModel.js'
 
 export const toStaffAccess = (access: TeamAccess): UserAccess =>
   access.role === adminRole ? { role: access.role, permissions: [] } : access

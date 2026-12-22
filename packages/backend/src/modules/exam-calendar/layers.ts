@@ -1,10 +1,10 @@
 import { Layer } from 'effect'
 
-import { CalendarLockService } from './application/calendar-lock.service.js'
-import * as ChamberContactsReaderPostgres from './infrastructure/chamber-contacts.reader.postgres.js'
-import * as ChamberContactsRepositoryPostgres from './infrastructure/chamber-contacts.repository.postgres.js'
-import * as ExamCalendarReaderPostgres from './infrastructure/exam-calendar.reader.postgres.js'
-import * as ExamCalendarRepositoryPostgres from './infrastructure/exam-calendar.repository.postgres.js'
+import { CalendarLockService } from './application/CalendarLockService.js'
+import * as ChamberContactsReaderPostgres from './infrastructure/SqlChamberContactsReader.js'
+import * as ChamberContactsRepositoryPostgres from './infrastructure/SqlChamberContactsRepository.js'
+import * as ExamCalendarReaderPostgres from './infrastructure/SqlExamCalendarReader.js'
+import * as ExamCalendarRepositoryPostgres from './infrastructure/SqlExamCalendarRepository.js'
 
 export const adapters = Layer.mergeAll(
   ChamberContactsReaderPostgres.layer,

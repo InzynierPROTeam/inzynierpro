@@ -1,11 +1,11 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { isAllowedQuestionCount } from '~api/modules/learning/domain/session-count.rules.js'
+import { isAllowedQuestionCount } from '~backend/modules/learning/domain/SessionCountRules.js'
 import {
   sessionQuestionPool,
   writtenStudySettings,
-} from '~api/modules/written-study/domain/session-preview.rules.js'
+} from '~backend/modules/written-study/domain/SessionPreviewRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

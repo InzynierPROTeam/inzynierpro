@@ -1,14 +1,14 @@
 import { Effect, Layer } from 'effect'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
-import { writtenDailyPlanReader } from './daily-plan.reader.postgres.js'
-import { writtenFavoritesReader } from './favorites.reader.postgres.js'
-import { writtenMaterialReader } from './material.reader.postgres.js'
-import { writtenNotesReader } from './notes.reader.postgres.js'
-import { writtenQuestionDetailsReader } from './question-details.reader.postgres.js'
-import { writtenReviewReader } from './review.reader.postgres.js'
-import { writtenSessionReader } from './session.reader.postgres.js'
-import { writtenStatisticsReader } from './statistics.reader.postgres.js'
+import { writtenDailyPlanReader } from './SqlDailyPlanReader.js'
+import { writtenFavoritesReader } from './SqlFavoritesReader.js'
+import { writtenMaterialReader } from './SqlMaterialReader.js'
+import { writtenNotesReader } from './SqlNotesReader.js'
+import { writtenQuestionDetailsReader } from './SqlQuestionDetailsReader.js'
+import { writtenReviewReader } from './SqlReviewReader.js'
+import { writtenSessionReader } from './SqlSessionReader.js'
+import { writtenStatisticsReader } from './SqlStatisticsReader.js'
 
 export const layer = Layer.effect(
   StudyReader,

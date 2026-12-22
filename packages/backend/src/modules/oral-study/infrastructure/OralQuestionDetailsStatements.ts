@@ -17,21 +17,21 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionRegionalLinks,
   oralQuestions,
   oralRevisions,
   pathOralQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   oralFavoriteQuestions,
   oralLearningEvents,
   oralQuestionNotes,
   oralReviewStates,
-} from '~api/database/tables/oral-study.js'
+} from '~backend/database/tables/oral-study.js'
 
-import { oralReviewAvailableAt, StudyDayBounds } from './review.statements.postgres.js'
+import { oralReviewAvailableAt, StudyDayBounds } from './ReviewStatements.js'
 
 const paths = pathOralQuestions.as('pq')
 

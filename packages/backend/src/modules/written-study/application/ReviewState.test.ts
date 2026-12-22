@@ -10,19 +10,19 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { commands, adapters, applicationServices } from '~api/layers.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
-import { submitAnswer } from '~api/modules/written-study/application/submit-answer.command.js'
-import * as StudyRepositoryPostgres from '~api/modules/written-study/infrastructure/study.repository.postgres.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { fixedWallClockLayer } from '~api/test/clock.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+import { commands, adapters, applicationServices } from '~backend/layers.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
+import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   currentReviewState,
   publishFixtureRevision,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

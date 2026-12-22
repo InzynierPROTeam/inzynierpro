@@ -14,20 +14,20 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { type DateTime, Effect, Schema, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~api/lib/transaction.js'
-import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import {
   NewQuestion,
   NewQuestionReference,
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const addFixtureQuestion = (
   pathId: QualificationPathId,

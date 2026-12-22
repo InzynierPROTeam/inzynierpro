@@ -6,12 +6,12 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { UnwithdrawableRevision } from '../domain/errors.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { WrittenEditingService } from './written-editing.service.js'
+import { UnwithdrawableRevision } from '../domain/Errors.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWrittenRevision')(
   function* (

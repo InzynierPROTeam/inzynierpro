@@ -5,11 +5,11 @@ import type {
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { ChecklistItemService } from './checklist-item.service.js'
-import { CurrentChecklistService } from './current-checklist.service.js'
-import { QualificationChecklistRepository } from './qualification-checklist.repository.js'
+import { ChecklistItemService } from './ChecklistItemService.js'
+import { CurrentChecklistService } from './CurrentChecklistService.js'
+import { QualificationChecklistRepository } from './QualificationChecklistRepository.js'
 
 export const untickChecklistItem = Effect.fn('QualificationProcess.untickChecklistItem')(function* (
   userId: UserId,

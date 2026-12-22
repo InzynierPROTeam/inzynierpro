@@ -1,10 +1,10 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { expect, test } from 'vitest'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
-import { LearningAchievement } from './learning-reward.model.js'
-import { achievementBadges, totalXpBadges } from './learning-reward.rules.js'
+import { LearningAchievement } from './LearningRewardModel.js'
+import { achievementBadges, totalXpBadges } from './LearningRewardRules.js'
 
 test.each([
   { length: 6, expected: [] },

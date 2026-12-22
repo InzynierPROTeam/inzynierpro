@@ -3,9 +3,9 @@ import { Api } from '@inzpro/api-contracts/api'
 import { Config, Duration, Effect } from 'effect'
 import { HttpApiClient } from 'effect/http-api'
 
-import { integration } from './shared-api.js'
-import { TestDatabase } from './test-database.js'
-import { testDatabaseStatements } from './test-database.statements.postgres.js'
+import { integration } from './SharedApi.js'
+import { TestDatabase } from './TestDatabase.js'
+import { testDatabaseStatements } from './TestDatabaseStatements.js'
 
 integration('the shared API of a test worker', it => {
   it.effect('serves the seeded catalogue from the database of the worker', () =>

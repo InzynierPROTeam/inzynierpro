@@ -1,7 +1,7 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option } from 'effect'
 import { expect, test } from 'vitest'
-import { oralReviewSettings } from '~api/modules/oral-study/domain/oral-review-session.rules.js'
+import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
 
 test('no oral review is offered without due questions', () => {
   expect(oralReviewSettings(QuestionCount.make(0))).toEqual(Option.none())

@@ -6,7 +6,7 @@ import {
   RecalledQuestionSetContextInvalid,
 } from '@inzpro/api-contracts/modules/submissions/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failSubmissionsRead = logAndFailInternalServerError('Could not read the submissions.')
 

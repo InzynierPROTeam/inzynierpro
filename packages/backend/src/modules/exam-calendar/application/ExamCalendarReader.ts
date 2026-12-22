@@ -5,14 +5,14 @@ import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-ac
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
-import type { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type { DistrictChamber } from '~backend/modules/exam-calendar/domain/DistrictChamberModel.js'
 import type {
   ExamSessionOption,
   ExamSessionSummary,
-} from '~api/modules/exam-calendar/domain/exam-session.model.js'
+} from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
-import type { ExamCalendarReadError } from './errors.js'
+import type { ExamCalendarReadError } from './Errors.js'
 
 export class ExamCalendarReader extends Context.Service<
   ExamCalendarReader,

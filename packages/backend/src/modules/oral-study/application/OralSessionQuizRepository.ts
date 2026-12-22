@@ -1,12 +1,12 @@
 import type { OralSessionQuizId } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import { Context, type Effect } from 'effect'
-import type { StudyWriteError } from '~api/modules/oral-study/application/errors.js'
+import type { StudyWriteError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   NewOralSessionQuiz,
   OralQuizAnswer,
-} from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
-import type { KnowledgeCheckStatisticAnswer } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
+import type { KnowledgeCheckStatisticAnswer } from '~backend/modules/oral-study/domain/OralStatisticsModel.js'
 
 export class OralSessionQuizRepository extends Context.Service<
   OralSessionQuizRepository,

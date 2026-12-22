@@ -2,17 +2,17 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveKnowledgeCheckDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
 import type {
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
-} from '../domain/knowledge-check-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
-import { OralEditingService } from './oral-editing.service.js'
+} from '../domain/KnowledgeCheckDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
+import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const saveKnowledgeCheckDraft = Effect.fn('LearningContent.saveKnowledgeCheckDraft')(
   function* (userId: UserId, target: KnowledgeCheckDraftRef, content: KnowledgeCheckDraftContent) {

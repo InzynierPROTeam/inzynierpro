@@ -2,9 +2,9 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, type DateTime, Effect } from 'effect'
 
-import type { ResolvedSubmission } from '../domain/notification.model.js'
-import type { NotificationsWriteError } from './errors.js'
-import { NotificationsRepository } from './notifications.repository.js'
+import type { ResolvedSubmission } from '../domain/NotificationModel.js'
+import type { NotificationsWriteError } from './Errors.js'
+import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class ReportResolvedNotificationsService extends Context.Service<
   ReportResolvedNotificationsService,

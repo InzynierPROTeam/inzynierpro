@@ -2,17 +2,17 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 
-import { addTeamMember } from '../application/add-team-member.command.js'
-import { changeTeamMemberAccess } from '../application/change-team-member-access.command.js'
-import { getTeamMember } from '../application/get-team-member.query.js'
-import { listAccessHistory } from '../application/list-access-history.query.js'
-import { listStaffActivity } from '../application/list-staff-activity.query.js'
-import { listTeam } from '../application/list-team.query.js'
-import { removeTeamMember } from '../application/remove-team-member.command.js'
+import { addTeamMember } from '../application/AddTeamMemberCommand.js'
+import { changeTeamMemberAccess } from '../application/ChangeTeamMemberAccessCommand.js'
+import { getTeamMember } from '../application/GetTeamMemberQuery.js'
+import { listAccessHistory } from '../application/ListAccessHistoryQuery.js'
+import { listStaffActivity } from '../application/ListStaffActivityQuery.js'
+import { listTeam } from '../application/ListTeamQuery.js'
+import { removeTeamMember } from '../application/RemoveTeamMemberCommand.js'
 import {
   adminRoleRequired,
   failStaffRead,
@@ -22,13 +22,13 @@ import {
   staffPermissionRequired,
   teamMemberExists,
   teamMemberNotFound,
-} from './errors.js'
+} from './Errors.js'
 import {
   toAccessHistoryEntryDto,
   toStaffActivityEntryDto,
   toStaffAccess,
   toTeamMemberDto,
-} from './mappers.js'
+} from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'Staff', handlers =>
   handlers

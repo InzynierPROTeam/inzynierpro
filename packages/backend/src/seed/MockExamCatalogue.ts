@@ -6,15 +6,15 @@ import {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { assignBlueprint } from '~api/modules/mock-exams/application/assign-blueprint.command.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { publishBlueprintVersion } from '~api/modules/mock-exams/application/publish-blueprint-version.command.js'
-import * as MockExamReaderPostgres from '~api/modules/mock-exams/infrastructure/mock-exam.reader.postgres.js'
-import * as MockExamRepositoryPostgres from '~api/modules/mock-exams/infrastructure/mock-exam.repository.postgres.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { assignBlueprint } from '~backend/modules/mock-exams/application/AssignBlueprintCommand.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { publishBlueprintVersion } from '~backend/modules/mock-exams/application/PublishBlueprintVersionCommand.js'
+import * as MockExamReaderPostgres from '~backend/modules/mock-exams/infrastructure/SqlMockExamReader.js'
+import * as MockExamRepositoryPostgres from '~backend/modules/mock-exams/infrastructure/SqlMockExamRepository.js'
 
-import { catalogueId } from './catalogue-id.js'
-import { buildingLaw, technicalConditions } from './written-content.js'
+import { catalogueId } from './CatalogueId.js'
+import { buildingLaw, technicalConditions } from './WrittenContent.js'
 
 const demonstrativeBlueprint = ExamBlueprintId.make(catalogueId('47', 1))
 

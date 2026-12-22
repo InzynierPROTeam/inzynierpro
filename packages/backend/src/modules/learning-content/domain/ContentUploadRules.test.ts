@@ -7,10 +7,10 @@ import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-
 import { DateTime, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { jpegBytes, pngBytes } from '~api/test/image-fixtures.js'
+import { jpegBytes, pngBytes } from '~backend/testing/legacy/ImageFixtures.js'
 
-import { uploadPolicy } from './content-upload.rules.js'
-import { isConfirmable, readImageDetails, unconfirmedUploadCutoff } from './content-upload.rules.js'
+import { uploadPolicy } from './ContentUploadRules.js'
+import { isConfirmable, readImageDetails, unconfirmedUploadCutoff } from './ContentUploadRules.js'
 
 const uploadedAt = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
 const upload = { id: ContentAssetId.make(SecureRandom.uuidV7Unsafe()), createdAt: uploadedAt }

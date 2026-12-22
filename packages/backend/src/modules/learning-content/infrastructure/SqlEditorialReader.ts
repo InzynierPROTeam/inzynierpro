@@ -1,11 +1,11 @@
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { EditorialReader } from '../application/editorial.reader.js'
-import { toLearningContentReadError } from '../application/errors.js'
-import { makeEditorialStatements } from './editorial.statements.postgres.js'
+import { EditorialReader } from '../application/EditorialReader.js'
+import { toLearningContentReadError } from '../application/Errors.js'
+import { makeEditorialStatements } from './EditorialStatements.js'
 
 type EditorialStatements = ReturnType<typeof makeEditorialStatements>
 

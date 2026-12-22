@@ -9,7 +9,7 @@ import {
   weeklyXp,
   type XpAward,
   type XpPeriod,
-} from './learning-xp.model.js'
+} from './LearningXpModel.js'
 
 export const xpStudyDate = (at: DateTime.Utc) => formatWarsawIsoDate(at)
 

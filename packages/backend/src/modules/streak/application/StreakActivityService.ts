@@ -5,9 +5,9 @@ import {
   type StreakLength,
 } from '@inzpro/domain/modules/streak/streak'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 
-import type { StreakBridgeGrant } from '../domain/streak.model.js'
+import type { StreakBridgeGrant } from '../domain/StreakModel.js'
 import {
   coveredMissedDays,
   grantedBridges,
@@ -16,10 +16,10 @@ import {
   reachesStreakMilestone,
   streakMilestoneBridgeOf,
   streakRecordOf,
-} from '../domain/streak.rules.js'
-import type { StreakReadError, StreakWriteError } from './errors.js'
-import { StreakReader } from './streak.reader.js'
-import { StreakRepository } from './streak.repository.js'
+} from '../domain/StreakRules.js'
+import type { StreakReadError, StreakWriteError } from './Errors.js'
+import { StreakReader } from './StreakReader.js'
+import { StreakRepository } from './StreakRepository.js'
 
 export class StreakActivityService extends Context.Service<
   StreakActivityService,

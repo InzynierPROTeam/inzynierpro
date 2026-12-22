@@ -17,14 +17,14 @@ import {
 } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 
-import { documentTree } from './document-section.rules.js'
+import { documentTree } from './DocumentSectionRules.js'
 import type {
   CitedQuestionReference,
   QuestionReference,
   ReferenceExcerpt,
   ReferenceExcerptItem,
-} from './question-reference.model.js'
-import type { DocumentSection } from './reference-document.model.js'
+} from './QuestionReferenceModel.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 const shortEnumerationLength = 600
 

@@ -1,3 +1,3 @@
-import * as BackgroundJobsReaderPostgres from './infrastructure/background-jobs.reader.postgres.js'
+import * as BackgroundJobsReaderPostgres from './infrastructure/SqlBackgroundJobsReader.js'
 
 export const adapters = BackgroundJobsReaderPostgres.layer

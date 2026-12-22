@@ -11,13 +11,13 @@ import {
   type ChecklistItem,
   ChecklistSequence,
   type ChecklistTick,
-} from './checklist.model.js'
+} from './ChecklistModel.js'
 import {
   carriedOverTicks,
   checklistEntries,
   currentChecklist,
   nextChecklistSequence,
-} from './checklist.rules.js'
+} from './ChecklistRules.js'
 
 const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
 const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000002')

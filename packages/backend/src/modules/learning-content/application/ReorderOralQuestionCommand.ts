@@ -6,14 +6,14 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 
-import { InvalidOralStructure, UnknownOralQuestion } from '../domain/oral-draft.errors.js'
-import { oralQuestionMove } from '../domain/oral-question-order.rules.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+import { InvalidOralStructure, UnknownOralQuestion } from '../domain/OralDraftErrors.js'
+import { oralQuestionMove } from '../domain/OralQuestionOrderRules.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestion')(function* (
   userId: UserId,

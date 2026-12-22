@@ -4,12 +4,12 @@ import {
   nextExamBlueprintVersion,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
-import { InvalidExamBlueprint } from '~api/modules/mock-exams/domain/errors.js'
-import type { ExamBlueprintDraft } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
-import { examBlueprintViolation } from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
+import { InvalidExamBlueprint } from '~backend/modules/mock-exams/domain/Errors.js'
+import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import { examBlueprintViolation } from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
 
 export const publishBlueprintVersion = Effect.fn('MockExams.publishBlueprintVersion')(function* (
   blueprintId: ExamBlueprintId,

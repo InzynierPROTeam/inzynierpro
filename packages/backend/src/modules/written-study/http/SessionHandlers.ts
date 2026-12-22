@@ -8,20 +8,20 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
+} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
+import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import {
   failStudyRead,
   failStudyWrite,
@@ -30,30 +30,30 @@ import {
   staleSessionPreview,
   studySessionEnded,
   studySessionNotFound,
-} from '~api/modules/learning/http/errors.js'
-import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
-import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
-import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
-import { endSession } from '~api/modules/written-study/application/end-session.command.js'
-import { getLatestSession } from '~api/modules/written-study/application/latest-session.query.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
+import { pathAccessDenied, failPreparationRead } from '~backend/modules/preparation/http/Errors.js'
+import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
+import { endSession } from '~backend/modules/written-study/application/EndSessionCommand.js'
+import { getLatestSession } from '~backend/modules/written-study/application/LatestSessionQuery.js'
 import {
   recordExplanationOpening,
   recordNoteOpening,
-} from '~api/modules/written-study/application/record-assistance.command.js'
-import { getSessionNextStep } from '~api/modules/written-study/application/session-next-step.query.js'
-import { getSessionQuestion } from '~api/modules/written-study/application/session-question.query.js'
-import { getSessionResults } from '~api/modules/written-study/application/session-results.query.js'
-import { getSessionSummary } from '~api/modules/written-study/application/session-summary.query.js'
-import { getSession } from '~api/modules/written-study/application/session.query.js'
-import { startSession } from '~api/modules/written-study/application/start-session.command.js'
-import { submitAnswer } from '~api/modules/written-study/application/submit-answer.command.js'
-import type { SessionQuestion } from '~api/modules/written-study/domain/study-session.model.js'
+} from '~backend/modules/written-study/application/RecordAssistanceCommand.js'
+import { getSessionNextStep } from '~backend/modules/written-study/application/SessionNextStepQuery.js'
+import { getSessionQuestion } from '~backend/modules/written-study/application/SessionQuestionQuery.js'
+import { getSessionResults } from '~backend/modules/written-study/application/SessionResultsQuery.js'
+import { getSessionSummary } from '~backend/modules/written-study/application/SessionSummaryQuery.js'
+import { getSession } from '~backend/modules/written-study/application/SessionQuery.js'
+import { startSession } from '~backend/modules/written-study/application/StartSessionCommand.js'
+import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
+import type { SessionQuestion } from '~backend/modules/written-study/domain/StudySessionModel.js'
 import {
   documentNotFound,
   invalidSessionAnswer,
   sessionAnswerAlreadySubmitted,
   studySessionAlreadyStarted,
-} from '~api/modules/written-study/http/errors.js'
+} from '~backend/modules/written-study/http/Errors.js'
 import {
   toLatestStudySessionDto,
   toSessionQuestionDto,
@@ -61,7 +61,7 @@ import {
   toStudySessionDto,
   toStudySessionSummaryDto,
   toSessionNextStepDto,
-} from '~api/modules/written-study/http/mappers.js'
+} from '~backend/modules/written-study/http/Mappers.js'
 
 const signedSessionQuestionDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<SessionQuestion>) => [

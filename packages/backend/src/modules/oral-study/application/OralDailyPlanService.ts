@@ -1,20 +1,20 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, type DateTime, Effect, Option } from 'effect'
-import type { DailyPlanRecord, DailyPlan } from '~api/modules/daily-plan/domain/daily-plan.model.js'
+import type { DailyPlanRecord, DailyPlan } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   closesPlannedRound,
   dailyPlanOf,
   draftDailyPlan,
   isCountedPlanAnswer,
   type RoundCoverage,
-} from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import type { LearningRoundProgress } from '~api/modules/learning/domain/learning-round.model.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
+import type { LearningRoundProgress } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 
-import type { StudyWriteError, StudyReadError } from './errors.js'
-import { OralStudyReader } from './oral-study.reader.js'
-import { OralStudyRepository } from './oral-study.repository.js'
+import type { StudyWriteError, StudyReadError } from './Errors.js'
+import { OralStudyReader } from './OralStudyReader.js'
+import { OralStudyRepository } from './OralStudyRepository.js'
 
 export class OralDailyPlanService extends Context.Service<
   OralDailyPlanService,

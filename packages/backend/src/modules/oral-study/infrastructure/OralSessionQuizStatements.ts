@@ -21,14 +21,14 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
   oralQuestions,
   oralRevisions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   oralKnowledgeCheckStatistics,
   oralSessionQuizAnswerOptions,
@@ -38,9 +38,9 @@ import {
   oralSessionQuizzes,
   oralStudySessionQuestions,
   oralStudySessions,
-} from '~api/database/tables/oral-study.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
-import { KnowledgeCheckStatistics } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+} from '~backend/database/tables/oral-study.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
+import { KnowledgeCheckStatistics } from '~backend/modules/oral-study/domain/OralStatisticsModel.js'
 
 const sessions = oralStudySessions.as('s')
 

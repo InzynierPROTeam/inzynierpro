@@ -6,15 +6,15 @@ import {
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~api/lib/transaction.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 
-import type { IssuedContentUpload } from '../domain/content-upload.model.js'
-import { uploadPolicy, stagedUploadKey, uploadUrlLifetime } from '../domain/content-upload.rules.js'
-import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.service.js'
+import type { IssuedContentUpload } from '../domain/ContentUploadModel.js'
+import { uploadPolicy, stagedUploadKey, uploadUrlLifetime } from '../domain/ContentUploadRules.js'
+import { ContentUploadRepository } from './ContentUploadRepository.js'
+import { FileStorage } from './FileStorageService.js'
 
 export type ContentUploadRequest = {
   readonly mediaType: ContentAssetMediaType

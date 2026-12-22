@@ -32,9 +32,9 @@ import type {
   ReferenceDocument,
   RegionalQuestionLink,
   SectionRelocation,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
+} from '~backend/modules/learning-content/domain/LearningContentModel.js'
 
-import type { LearningContentWriteError } from './errors.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class LearningContentRepository extends Context.Service<
   LearningContentRepository,

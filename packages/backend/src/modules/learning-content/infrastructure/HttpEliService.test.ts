@@ -6,14 +6,14 @@ import { plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { HttpClient } from 'effect/http'
 import { describe, expect, it, test } from 'vitest'
-import { recordedEli } from '~api/test/eli-fixtures.js'
+import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
 
-import { EliBaseTextService } from '../application/eli-base-text.service.js'
-import { EliDocumentParser } from '../application/eli-document-parser.service.js'
-import { applyEliInstruction } from '../domain/eli-amendment.rules.js'
-import { readEliAmendingArticles } from './eli-amendment.client.file.js'
-import * as EliDocumentParserFile from './eli-document-parser.service.file.js'
-import { layer } from './eli.service.http.js'
+import { EliBaseTextService } from '../application/EliBaseTextService.js'
+import { EliDocumentParser } from '../application/EliDocumentParserService.js'
+import { applyEliInstruction } from '../domain/EliAmendmentRules.js'
+import { readEliAmendingArticles } from './FileEliAmendmentClient.js'
+import * as EliDocumentParserFile from './FileEliDocumentParserService.js'
+import { layer } from './HttpEliService.js'
 
 const importAct = (input: string) =>
   Effect.runPromise(
@@ -130,7 +130,7 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
   const html = await Promise.all(
     ['1080', '1535'].map(position =>
       readFile(
-        new URL(`../../../test/fixtures/eli/piib-2026-1-${position}-excerpt.html`, import.meta.url),
+        new URL(`../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`, import.meta.url),
         'utf8',
       ),
     ),
@@ -171,7 +171,7 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
 
 test('warns about ambiguous target articles and rejects compound replacements', async () => {
   const html = await readFile(
-    new URL('../../../test/fixtures/eli/fixture-amendment.html', import.meta.url),
+    new URL('../../../testing/fixtures/eli/fixture-amendment.html', import.meta.url),
     'utf8',
   )
 

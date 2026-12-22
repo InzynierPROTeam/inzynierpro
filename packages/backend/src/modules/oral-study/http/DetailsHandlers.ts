@@ -3,19 +3,19 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { failStudyRead, questionNotFound } from '~api/modules/learning/http/errors.js'
-import { getOralQuestionDetails } from '~api/modules/oral-study/application/oral-question-details.query.js'
-import type { OralQuestionDetails } from '~api/modules/oral-study/domain/oral-question-details.model.js'
-import { toOralQuestionDetailsDto } from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { failStudyRead, questionNotFound } from '~backend/modules/learning/http/Errors.js'
+import { getOralQuestionDetails } from '~backend/modules/oral-study/application/OralQuestionDetailsQuery.js'
+import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
+import { toOralQuestionDetailsDto } from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 const signedQuestionDetailsDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<OralQuestionDetails>) => [

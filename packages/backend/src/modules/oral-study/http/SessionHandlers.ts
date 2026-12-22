@@ -4,20 +4,20 @@ import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-st
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
+} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
+import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import {
   failStudyRead,
   failStudyWrite,
@@ -26,36 +26,36 @@ import {
   staleSessionPreview,
   studySessionEnded,
   studySessionNotFound,
-} from '~api/modules/learning/http/errors.js'
-import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
-import { endOralSession } from '~api/modules/oral-study/application/end-oral-session.command.js'
-import { getOralSessionNextStep } from '~api/modules/oral-study/application/oral-session-next-step.query.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
+import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
+import { getOralSessionNextStep } from '~backend/modules/oral-study/application/OralSessionNextStepQuery.js'
 import {
   getLatestOralSession,
   getOralSession,
   getOralSessionQuestion,
   getOralSessionResults,
   getOralSessionSummary,
-} from '~api/modules/oral-study/application/oral-session.query.js'
-import { startOralSession } from '~api/modules/oral-study/application/start-oral-session.command.js'
-import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
-import type { OralSessionQuestion } from '~api/modules/oral-study/domain/oral-study-session.model.js'
+} from '~backend/modules/oral-study/application/OralSessionQuery.js'
+import { startOralSession } from '~backend/modules/oral-study/application/StartOralSessionCommand.js'
+import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
+import type { OralSessionQuestion } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 import {
   districtChamberNotChosen,
   invalidOralSelfAssessment,
   oralCategoryNotFound,
   oralSelfAssessmentAlreadySubmitted,
   oralSessionAlreadyStarted,
-} from '~api/modules/oral-study/http/errors.js'
+} from '~backend/modules/oral-study/http/Errors.js'
 import {
   toOralSessionNextStepDto,
   toOralSessionQuestionDto,
   toOralSessionQuestionResultDto,
   toOralStudySessionDto,
   toOralStudySessionSummaryDto,
-} from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
+} from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
 
 const signedOralSessionQuestionDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<OralSessionQuestion>) => [

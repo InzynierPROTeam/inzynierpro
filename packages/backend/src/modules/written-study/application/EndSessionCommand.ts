@@ -7,17 +7,17 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
   LearningAchievement,
   noLearningRewards,
-} from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { StudySessionMissing } from '~api/modules/learning/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 
 const perfectSessionMinimumQuestions = 10
 

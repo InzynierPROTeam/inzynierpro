@@ -1,18 +1,18 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toPreparationReadError } from '~api/modules/preparation/application/errors.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toPreparationReadError } from '~backend/modules/preparation/application/Errors.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type {
   UserExamGoal,
   UserQualificationPath,
-} from '~api/modules/preparation/domain/preparation.model.js'
+} from '~backend/modules/preparation/domain/PreparationModel.js'
 
 import {
   type AssignmentRow,
   type GoalRow,
   makePreparationStatements,
-} from './preparation.statements.postgres.js'
+} from './PreparationStatements.js'
 
 const goalFromRow = (row: typeof GoalRow.Type): UserExamGoal => ({
   version: row.version,

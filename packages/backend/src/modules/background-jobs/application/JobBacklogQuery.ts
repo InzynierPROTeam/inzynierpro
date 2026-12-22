@@ -1,7 +1,7 @@
 import { Effect, Metric } from 'effect'
 
-import { jobBacklogAnnotations } from '../domain/job-backlog.rules.js'
-import { BackgroundJobsReader } from './background-jobs.reader.js'
+import { jobBacklogAnnotations } from '../domain/JobBacklogRules.js'
+import { BackgroundJobsReader } from './BackgroundJobsReader.js'
 
 const backgroundJobs = Metric.gauge('app.background_jobs', {
   description: 'Background jobs of a queue in each state.',

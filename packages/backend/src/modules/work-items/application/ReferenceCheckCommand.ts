@@ -17,20 +17,20 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { EditionComparisonService } from '~api/modules/learning-content/application/edition-comparison.service.js'
-import type { FragmentVersionPair } from '~api/modules/learning-content/domain/edition-impact.model.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
+import type { FragmentVersionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
-import { allFragmentsDecided, sameFragmentVersions } from '../domain/reference-check.model.js'
-import { isActiveWork } from '../domain/work-item.rules.js'
-import { canResolveReferenceCheck } from './reference-check.query.js'
-import { ReferenceCheckReader } from './reference-check.reader.js'
-import { ReferenceCheckRepository } from './reference-check.repository.js'
-import { WorkRepository } from './work.repository.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
+import { allFragmentsDecided, sameFragmentVersions } from '../domain/ReferenceCheckModel.js'
+import { isActiveWork } from '../domain/WorkItemRules.js'
+import { canResolveReferenceCheck } from './ReferenceCheckQuery.js'
+import { ReferenceCheckReader } from './ReferenceCheckReader.js'
+import { ReferenceCheckRepository } from './ReferenceCheckRepository.js'
+import { WorkRepository } from './WorkRepository.js'
 
 export const decideNoReferenceImpact = Effect.fn('WorkItems.decideNoReferenceImpact')(function* (
   actor: UserId,

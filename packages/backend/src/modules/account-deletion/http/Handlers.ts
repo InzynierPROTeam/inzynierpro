@@ -2,11 +2,11 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 
-import { deleteAccount } from '../application/delete-account.command.js'
-import { failAccountDeletionWrite, failAccountSessionsRevocation } from './errors.js'
+import { deleteAccount } from '../application/DeleteAccountCommand.js'
+import { failAccountDeletionWrite, failAccountSessionsRevocation } from './Errors.js'
 
 export const layer = HttpApiBuilder.group(Api, 'AccountDeletion', handlers =>
   handlers.handle('DeleteAccount', () =>

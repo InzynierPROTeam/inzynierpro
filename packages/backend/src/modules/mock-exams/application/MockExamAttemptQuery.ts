@@ -3,9 +3,9 @@ import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-e
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { CurrentAttemptService } from './current-attempt.service.js'
+import { CurrentAttemptService } from './CurrentAttemptService.js'
 
 export const getMockExamAttempt = Effect.fn('MockExams.getMockExamAttempt')(function* (
   userId: UserId,

@@ -3,15 +3,15 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import type { StudyDay } from '~api/modules/learning/domain/review-state.model.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
+import type { StudyDay } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
 
 import {
   type answerOption,
   makeQuestionDetailsStatements,
   type QuestionDetailsRow,
-} from './question-details.statements.postgres.js'
+} from './QuestionDetailsStatements.js'
 
 const toQuestionDetails = (
   {

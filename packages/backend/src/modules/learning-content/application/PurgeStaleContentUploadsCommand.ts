@@ -1,15 +1,15 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
 import {
   contentAssetKey,
   stagedUploadKey,
   unconfirmedUploadCutoff,
-} from '../domain/content-upload.rules.js'
-import { ContentUploadReader } from './content-upload.reader.js'
-import { ContentUploadRepository } from './content-upload.repository.js'
-import { FileStorage } from './file-storage.service.js'
+} from '../domain/ContentUploadRules.js'
+import { ContentUploadReader } from './ContentUploadReader.js'
+import { ContentUploadRepository } from './ContentUploadRepository.js'
+import { FileStorage } from './FileStorageService.js'
 
 const uploadBatchSize = 100
 

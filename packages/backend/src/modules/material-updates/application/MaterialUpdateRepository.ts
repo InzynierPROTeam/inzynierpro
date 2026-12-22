@@ -6,8 +6,8 @@ import type {
   MaterialChanges,
   MaterialUpdateRunId,
   StartedMaterialUpdate,
-} from '../domain/material-update.model.js'
-import type { MaterialUpdatesWriteError } from './errors.js'
+} from '../domain/MaterialUpdateModel.js'
+import type { MaterialUpdatesWriteError } from './Errors.js'
 
 export class MaterialUpdateRepository extends Context.Service<
   MaterialUpdateRepository,

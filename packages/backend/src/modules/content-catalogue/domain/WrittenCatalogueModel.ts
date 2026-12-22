@@ -23,7 +23,7 @@ import {
   RevisionReference,
   revisionSummaryFields,
   revisionVerificationFields,
-} from './catalogue.model.js'
+} from './CatalogueModel.js'
 
 export const WrittenQuestionSummary = Schema.Struct({
   questionId: WrittenQuestionId,

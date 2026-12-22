@@ -8,7 +8,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-package'
 import { Option, Struct } from 'effect'
 
-import type { DocumentPackageCandidate, PackageDocument } from './document-package.model.js'
+import type { DocumentPackageCandidate, PackageDocument } from './DocumentPackageModel.js'
 
 export const packageAvailability = (
   edition: Pick<PackageDocument, 'contentAvailability' | 'downloadable' | 'pdf'>,

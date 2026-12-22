@@ -29,27 +29,27 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { districtChambers, examSessions } from '~api/database/tables/exam-calendar.js'
-import { users } from '~api/database/tables/identity.js'
-import { editorialRevisions } from '~api/database/tables/learning-content.js'
-import { qualificationPaths } from '~api/database/tables/qualification-paths.js'
-import { staffPermissions } from '~api/database/tables/staff.js'
+import * as Table from '~backend/database/Table.js'
+import { districtChambers, examSessions } from '~backend/database/tables/exam-calendar.js'
+import { users } from '~backend/database/tables/identity.js'
+import { editorialRevisions } from '~backend/database/tables/learning-content.js'
+import { qualificationPaths } from '~backend/database/tables/qualification-paths.js'
+import { staffPermissions } from '~backend/database/tables/staff.js'
 import {
   appReports,
   questionReports,
   recalledQuestions,
   recalledQuestionSets,
   workRedactions,
-} from '~api/database/tables/submissions.js'
+} from '~backend/database/tables/submissions.js'
 import {
   workAssessments,
   workEvents,
   workItems,
   workSources,
   workTargets,
-} from '~api/database/tables/work-items.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/work-items.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 const items = workItems.as('w')
 

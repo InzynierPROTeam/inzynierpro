@@ -1,11 +1,11 @@
 import { Layer } from 'effect'
 
-import { BadgeNotificationsService } from './application/badge-notifications.service.js'
-import { NotificationsDataService } from './application/learner-data.service.js'
-import { MaterialUpdateNotificationsService } from './application/material-update-notifications.service.js'
-import { ReportResolvedNotificationsService } from './application/report-resolved-notifications.service.js'
-import * as NotificationsReaderPostgres from './infrastructure/notifications.reader.postgres.js'
-import * as NotificationsRepositoryPostgres from './infrastructure/notifications.repository.postgres.js'
+import { BadgeNotificationsService } from './application/BadgeNotificationsService.js'
+import { NotificationsDataService } from './application/LearnerDataService.js'
+import { MaterialUpdateNotificationsService } from './application/MaterialUpdateNotificationsService.js'
+import { ReportResolvedNotificationsService } from './application/ReportResolvedNotificationsService.js'
+import * as NotificationsReaderPostgres from './infrastructure/SqlNotificationsReader.js'
+import * as NotificationsRepositoryPostgres from './infrastructure/SqlNotificationsRepository.js'
 
 export const adapters = Layer.mergeAll(
   NotificationsReaderPostgres.layer,

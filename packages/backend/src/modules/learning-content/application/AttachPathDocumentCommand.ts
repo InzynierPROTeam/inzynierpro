@@ -1,10 +1,10 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
 
-import { LearningContentRepository } from './learning-content.repository.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
 
 export const attachPathDocument = Effect.fn('LearningContent.attachPathDocument')(function* (
   pathId: QualificationPathId,

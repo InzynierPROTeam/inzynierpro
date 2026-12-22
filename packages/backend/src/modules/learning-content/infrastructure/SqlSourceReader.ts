@@ -2,9 +2,9 @@ import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-as
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toLearningContentReadError } from '../application/errors.js'
-import { SourceReader } from '../application/source.reader.js'
-import { makeSourceLookups, makeSourceStatements } from './source.statements.postgres.js'
+import { toLearningContentReadError } from '../application/Errors.js'
+import { SourceReader } from '../application/SourceReader.js'
+import { makeSourceLookups, makeSourceStatements } from './SourceStatements.js'
 
 export const layer = Layer.effect(
   SourceReader,

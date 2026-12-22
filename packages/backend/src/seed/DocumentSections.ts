@@ -10,7 +10,7 @@ import {
 import type { AnyRichContentNode } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 
-import { bold, italic, p, sup, tableOf, td, th } from './rich-text.js'
+import { bold, italic, p, sup, tableOf, td, th } from './RichText.js'
 
 export type SeedSection = {
   readonly address: string

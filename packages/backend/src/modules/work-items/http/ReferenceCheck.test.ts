@@ -13,21 +13,21 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureReferenceDocument,
   recordFixtureSectionRelocation,
   saveFixtureSectionContent,
-} from '~api/test/content-fixtures.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/ContentFixtures.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import {
   decodeBody,
   draftContent,
   editorialAccess,
   staffAccount,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 

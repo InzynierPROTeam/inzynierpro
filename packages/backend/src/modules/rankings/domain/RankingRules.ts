@@ -10,13 +10,13 @@ import type { DateTime } from 'effect'
 import {
   allTimeXpPeriod,
   type XpPeriod,
-} from '~api/modules/learning-xp/domain/learning-xp.model.js'
+} from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 import {
   monthlyXpPeriodOf,
   previousMonthlyXpPeriodOf,
   previousWeeklyXpPeriodOf,
   weeklyXpPeriodOf,
-} from '~api/modules/learning-xp/domain/learning-xp.rules.js'
+} from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 
 export const rankingXpPeriod = (period: RankingPeriod, now: DateTime.Utc): XpPeriod => {
   switch (period) {

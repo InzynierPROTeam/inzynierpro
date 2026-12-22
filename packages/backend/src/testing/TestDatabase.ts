@@ -1,9 +1,9 @@
 import { databaseLayer } from '@inzpro/db'
 import { Config, Context, Effect, Layer, type Redacted } from 'effect'
-import { processEnv } from '~api/lib/env.js'
+import { processEnv } from '~backend/runtime/config/Environment.js'
 
-import { templateNameOf, withDatabaseName, workerDatabaseNameOf } from './database-url.js'
-import { testDatabaseStatements } from './test-database.statements.postgres.js'
+import { templateNameOf, withDatabaseName, workerDatabaseNameOf } from './DatabaseUrl.js'
+import { testDatabaseStatements } from './TestDatabaseStatements.js'
 
 export const recreateDatabase = (server: Redacted.Redacted, name: string, template: string) =>
   Effect.gen(function* () {

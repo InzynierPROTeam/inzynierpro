@@ -6,7 +6,7 @@ import {
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { describe, expect, test } from 'vitest'
 
-import { accessChanges, endsAdministration, touchesAdmin } from './staff-access.rules.js'
+import { accessChanges, endsAdministration, touchesAdmin } from './StaffAccessRules.js'
 
 const admin: UserAccess = { role: adminRole, permissions: [] }
 const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tsconfig/*": "./tsconfig/*"
+    "./tsconfig/*": "./tsconfig/*",
+    "./architecture-policy": "./src/oxlint/architecture-policy.ts"
   },
   "scripts": {
     "type-check": "effect-tsgo tsc --noEmit",

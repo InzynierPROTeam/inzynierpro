@@ -1,11 +1,11 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { toContentCatalogueReadError } from '~api/modules/content-catalogue/application/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
-import { ReferenceCatalogueReader } from '../application/reference-catalogue.reader.js'
-import { toContentPath } from './catalogue-shared.reader.postgres.js'
-import { makeReferenceCatalogueStatements } from './reference-catalogue.statements.postgres.js'
+import { ReferenceCatalogueReader } from '../application/ReferenceCatalogueReader.js'
+import { toContentPath } from './SqlCatalogueSharedReader.js'
+import { makeReferenceCatalogueStatements } from './ReferenceCatalogueStatements.js'
 
 export const layer = Layer.effect(
   ReferenceCatalogueReader,

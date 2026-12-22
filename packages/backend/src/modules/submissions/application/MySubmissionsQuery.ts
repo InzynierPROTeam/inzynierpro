@@ -5,15 +5,15 @@ import {
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Match } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import type {
   ReportedSubmission,
   Submission,
-} from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import { ReportedQuestionsService } from './reported-questions.service.js'
-import { ReportedRecalledSetsService } from './reported-recalled-question-sets.service.js'
-import { SubmissionsReader } from './submissions.reader.js'
+import { ReportedQuestionsService } from './ReportedQuestionsService.js'
+import { ReportedRecalledSetsService } from './ReportedRecalledQuestionSetsService.js'
+import { SubmissionsReader } from './SubmissionsReader.js'
 
 export const getMySubmissions = Effect.fn('Submissions.getMySubmissions')(function* (
   userId: UserId,

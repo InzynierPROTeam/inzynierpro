@@ -4,7 +4,7 @@ import { Cursor } from '@inzpro/domain/common/pagination'
 import { Effect, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 
-import { decodeCursor, encodeCursor, makeCursorPage, mapCursorPage } from './cursor-pagination.js'
+import { decodeCursor, encodeCursor, makeCursorPage, mapCursorPage } from './CursorPagination.js'
 
 const Key = Schema.Struct({ at: DateTimeUtc, id: Uuid })
 

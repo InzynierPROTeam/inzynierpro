@@ -1,7 +1,6 @@
 import { NodeRuntime, NodeServices } from '@effect/platform-node'
-import { databaseLayerFromConfig } from '@inzpro/db'
+import { databaseLayerFromConfig, migrate } from '@inzpro/backend/database'
 import { Effect, Layer } from 'effect'
-import { migrate } from '~api/lib/migrator.js'
 
 migrate.pipe(
   Effect.provide(Layer.mergeAll(databaseLayerFromConfig, NodeServices.layer)),

@@ -3,11 +3,11 @@ import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/prepara
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi
 

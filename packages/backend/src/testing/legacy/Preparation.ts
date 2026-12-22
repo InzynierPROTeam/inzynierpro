@@ -2,7 +2,7 @@ import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/r
 import type { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import type { TestApi, TestVisitor } from '~api/test/api-server.js'
+import type { TestApi, TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 
 export const technicalPathA = '10000000-0000-7000-8000-000000000001'
 export const technicalPathB = '10000000-0000-7000-8000-000000000002'

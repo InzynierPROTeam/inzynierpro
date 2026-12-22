@@ -14,17 +14,17 @@ import {
 } from '@inzpro/api-contracts/modules/work-items/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
   addFixtureOralQuestion,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
-import { changeFixtureQuestionReportStatus } from '~api/test/submissions-fixtures.js'
-import { addFixtureQuestion, publishFixtureRevision } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
+import { changeFixtureQuestionReportStatus } from '~backend/testing/legacy/SubmissionsFixtures.js'
+import { addFixtureQuestion, publishFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

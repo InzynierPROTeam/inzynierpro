@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { ChamberContactsReader } from '~api/modules/exam-calendar/application/chamber-contacts.reader.js'
+import { ChamberContactsReader } from '~backend/modules/exam-calendar/application/ChamberContactsReader.js'
 
-import { requirePathAccess } from './path-access.policy.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
 
 export const getMyChamber = Effect.fn('Preparation.getMyChamber')(function* (
   userId: UserId,

@@ -2,30 +2,30 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { limitByUser, accountReadLimit, accountWriteLimit } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { withOffsetPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { limitByUser, accountReadLimit, accountWriteLimit } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { withOffsetPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   failLearningContentRead,
   failSourceWrite,
   sourceConflict,
   eliBuildNotFound,
   referenceDocumentNotFound,
-} from '~api/modules/learning-content/http/errors.js'
-import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
+} from '~backend/modules/learning-content/http/Errors.js'
+import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
 import {
   failStaffRead,
   staffPermissionRequired,
   failStaffWrite,
-} from '~api/modules/staff/http/errors.js'
-import { failSubmissionsWrite } from '~api/modules/submissions/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
+import { failSubmissionsWrite } from '~backend/modules/submissions/http/Errors.js'
 
 import {
   getWorkEditionReview,
   listWorkEditionReviewChanges,
-} from '../application/edition-review.query.js'
+} from '../application/EditionReviewQuery.js'
 import {
   listWork,
   getWorkCounts,
@@ -38,13 +38,13 @@ import {
   getWorkItem,
   searchCatalogue,
   getOriginal,
-} from '../application/list-work.query.js'
-import { publishEditionReview } from '../application/publish-edition-review.command.js'
+} from '../application/ListWorkQuery.js'
+import { publishEditionReview } from '../application/PublishEditionReviewCommand.js'
 import {
   confirmReferenceCheck,
   decideNoReferenceImpact,
-} from '../application/reference-check.command.js'
-import { getReferenceCheck } from '../application/reference-check.query.js'
+} from '../application/ReferenceCheckCommand.js'
+import { getReferenceCheck } from '../application/ReferenceCheckQuery.js'
 import {
   assignWork,
   prioritizeWork,
@@ -57,8 +57,8 @@ import {
   assessRecall,
   redactField,
   restoreField,
-} from '../application/work.command.js'
-import { workConflict, failWork } from './errors.js'
+} from '../application/WorkCommand.js'
+import { workConflict, failWork } from './Errors.js'
 import {
   toTransition,
   referenceCheckContents,
@@ -74,7 +74,7 @@ import {
   toWorkSourceDto,
   toHistoryEntryDto,
   toWorkItemDto,
-} from './mappers.js'
+} from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'WorkItems', handlers =>
   handlers

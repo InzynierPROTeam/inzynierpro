@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { DateTime } from 'effect'
-import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const addFixtureBadgeNotification = (
   userId: UserId,

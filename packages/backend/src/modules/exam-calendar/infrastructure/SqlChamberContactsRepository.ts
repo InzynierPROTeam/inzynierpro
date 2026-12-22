@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { ChamberContactsRepository } from '~api/modules/exam-calendar/application/chamber-contacts.repository.js'
-import { toExamCalendarWriteError } from '~api/modules/exam-calendar/application/errors.js'
+import { ChamberContactsRepository } from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
+import { toExamCalendarWriteError } from '~backend/modules/exam-calendar/application/Errors.js'
 
-import { makeChamberContactStatements } from './chamber-contacts.statements.postgres.js'
+import { makeChamberContactStatements } from './ChamberContactsStatements.js'
 
 export const layer = Layer.effect(
   ChamberContactsRepository,

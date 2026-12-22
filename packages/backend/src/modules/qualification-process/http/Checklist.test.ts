@@ -9,15 +9,15 @@ import {
 import { pathResetConfirmation } from '@inzpro/domain/modules/path-reset/path-reset'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
   technicalPathB,
-} from '~api/test/preparation.js'
-import { createProcessGuideFixture } from '~api/test/qualification-process-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { createProcessGuideFixture } from '~backend/testing/legacy/QualificationProcessFixtures.js'
 
 const tickedOn = '2027-01-20T10:00:00.000Z'
 const reviewedOn = '2027-02-02T10:00:00.000Z'

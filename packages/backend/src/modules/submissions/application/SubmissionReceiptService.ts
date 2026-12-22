@@ -3,16 +3,16 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
 import { Context, DateTime, Effect, Option, Layer } from 'effect'
 
-import type { AppReport, NewAppReport } from '../domain/app-report.model.js'
-import { QuestionAlreadyReported } from '../domain/errors.js'
-import type { NewQuestionReport, QuestionReport } from '../domain/question-report.model.js'
+import type { AppReport, NewAppReport } from '../domain/AppReportModel.js'
+import { QuestionAlreadyReported } from '../domain/Errors.js'
+import type { NewQuestionReport, QuestionReport } from '../domain/QuestionReportModel.js'
 import type {
   NewRecalledQuestionSet,
   RecalledQuestionSet,
-} from '../domain/recalled-question-set.model.js'
-import type { SubmissionReceipt } from '../domain/submission.model.js'
-import type { SubmissionsWriteError } from './errors.js'
-import { SubmissionsRepository } from './submissions.repository.js'
+} from '../domain/RecalledQuestionSetModel.js'
+import type { SubmissionReceipt } from '../domain/SubmissionModel.js'
+import type { SubmissionsWriteError } from './Errors.js'
+import { SubmissionsRepository } from './SubmissionsRepository.js'
 
 export class SubmissionReceiptService extends Context.Service<
   SubmissionReceiptService,

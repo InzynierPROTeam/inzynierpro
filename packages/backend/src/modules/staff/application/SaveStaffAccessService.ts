@@ -3,11 +3,11 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { accessAdded } from '@inzpro/domain/modules/staff/staff-access-change'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
 
-import { accessAuthor, accessChanges, isPermission } from '../domain/staff-access.rules.js'
-import type { AccessActor } from '../domain/staff.model.js'
-import type { StaffReadError, StaffWriteError } from './errors.js'
-import { StaffReader } from './staff.reader.js'
-import { StaffRepository } from './staff.repository.js'
+import { accessAuthor, accessChanges, isPermission } from '../domain/StaffAccessRules.js'
+import type { AccessActor } from '../domain/StaffModel.js'
+import type { StaffReadError, StaffWriteError } from './Errors.js'
+import { StaffReader } from './StaffReader.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export class StaffAccessService extends Context.Service<
   StaffAccessService,

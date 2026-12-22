@@ -1,4 +1,4 @@
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 // EXTERNAL: Verified 2026-11-13 against the official national chamber publications: PIIB: https://www.piib.org.pl/organy/krajowa-komisja-kwalifikacyjna/terminarz-posiedzen-kkk IARP: https://www.izbaarchitektow.pl/kategoria/uprawnienia_egzamin-na-uprawnienia-budowlane-w-specjalnosci-architektonicznej,287 PIIB 2029–2030 are planning estimates, not published exam dates.
 export const catalogueSessions = [

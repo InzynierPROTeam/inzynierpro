@@ -5,16 +5,16 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 let lastMinuteOfDay: TestApi

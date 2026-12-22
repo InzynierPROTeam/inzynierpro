@@ -3,10 +3,10 @@ import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-e
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 
-import type { MockExamAttempt } from '../domain/mock-exam-attempt.model.js'
-import { currentAttempt } from '../domain/mock-exam-attempt.rules.js'
-import type { MockExamReadError } from './errors.js'
-import { MockExamReader } from './mock-exam.reader.js'
+import type { MockExamAttempt } from '../domain/MockExamAttemptModel.js'
+import { currentAttempt } from '../domain/MockExamAttemptRules.js'
+import type { MockExamReadError } from './Errors.js'
+import { MockExamReader } from './MockExamReader.js'
 
 export class CurrentAttemptService extends Context.Service<
   CurrentAttemptService,

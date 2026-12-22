@@ -1,12 +1,12 @@
 import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import type { NewOralQuestion } from '~api/modules/learning-content/domain/learning-content.model.js'
-import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import type { NewOralQuestion } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
 
-import { ContentEditingService } from './content-editing.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { OralAssignmentService } from './oral-assignment.service.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { OralAssignmentService } from './OralAssignmentService.js'
 
 export const createOralQuestion = Effect.fn('LearningContent.createOralQuestion')(function* (
   question: NewOralQuestion,

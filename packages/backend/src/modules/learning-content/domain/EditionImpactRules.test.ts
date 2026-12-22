@@ -3,8 +3,8 @@ import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/
 import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import { compareEditionFragments } from './edition-impact.rules.js'
-import { DocumentSection } from './reference-document.model.js'
+import { compareEditionFragments } from './EditionImpactRules.js'
+import { DocumentSection } from './ReferenceDocumentModel.js'
 
 const editionId = DocumentEditionId.make('21000000-0000-7000-8000-000000000001')
 

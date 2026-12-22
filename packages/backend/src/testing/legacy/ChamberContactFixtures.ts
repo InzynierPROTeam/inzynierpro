@@ -2,14 +2,14 @@ import { websiteKind } from '@inzpro/domain/modules/exam-calendar/chamber-contac
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 import {
   ChamberContactsRepository,
   type ChamberContactPublication,
-} from '~api/modules/exam-calendar/application/chamber-contacts.repository.js'
-import type { ChamberWebsite } from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
+} from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
+import type { ChamberWebsite } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
 
-import { runFixture } from './run-fixture.js'
+import { runFixture } from './RunFixture.js'
 
 export const fixtureContactsDistrict = DistrictChamberId.make(
   '51000000-0000-7000-8000-000000000011',

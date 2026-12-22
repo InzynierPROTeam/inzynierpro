@@ -7,7 +7,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 
 class UserQualificationPathsRow extends Model.Class<UserQualificationPathsRow>(
   'api/database/UserQualificationPathsRow',

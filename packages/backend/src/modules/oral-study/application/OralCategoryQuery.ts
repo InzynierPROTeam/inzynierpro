@@ -3,10 +3,10 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralCategoryNotOnPath } from '~api/modules/oral-study/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralCategoryNotOnPath } from '~backend/modules/oral-study/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getOralCategory = Effect.fn('Study.getOralCategory')(function* (
   userId: UserId,

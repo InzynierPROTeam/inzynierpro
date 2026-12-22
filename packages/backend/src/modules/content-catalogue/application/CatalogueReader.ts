@@ -4,9 +4,9 @@ import type {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { Effect } from 'effect'
-import type { OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { ContentCatalogueReadError } from './errors.js'
+import type { ContentCatalogueReadError } from './Errors.js'
 
 export type QuestionStateCatalogueFilter = {
   readonly search?: string | undefined

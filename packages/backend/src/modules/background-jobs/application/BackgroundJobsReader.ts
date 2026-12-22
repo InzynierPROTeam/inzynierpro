@@ -2,9 +2,9 @@ import { Context, type Effect } from 'effect'
 import type {
   FailedJob,
   JobBacklog,
-} from '~api/modules/background-jobs/domain/job-backlog.model.js'
+} from '~backend/modules/background-jobs/domain/JobBacklogModel.js'
 
-import type { BackgroundJobsReadError } from './errors.js'
+import type { BackgroundJobsReadError } from './Errors.js'
 
 export class BackgroundJobsReader extends Context.Service<
   BackgroundJobsReader,

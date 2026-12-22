@@ -3,10 +3,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { redactedSubmissionText } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
-import type { SubmissionField } from '~api/modules/submissions/domain/redaction.model.js'
-import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
+import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
+import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import type { SubmissionsWriteError } from './errors.js'
+import type { SubmissionsWriteError } from './Errors.js'
 
 type Result<A> = Effect.Effect<A, SubmissionsWriteError>
 

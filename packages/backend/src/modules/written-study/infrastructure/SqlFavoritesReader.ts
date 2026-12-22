@@ -4,13 +4,13 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { type CursorPageRequest, mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { type SessionCandidate } from '~api/modules/written-study/domain/study-session.model.js'
+import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
 
-import { makeFavoriteStatements } from './favorites.statements.postgres.js'
-import { type CandidateRow } from './material.statements.postgres.js'
+import { makeFavoriteStatements } from './FavoritesStatements.js'
+import { type CandidateRow } from './MaterialStatements.js'
 
 type FavoritesReader = Pick<
   StudyReader['Service'],

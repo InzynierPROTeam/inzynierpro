@@ -14,21 +14,21 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, onTestFinished, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   publishFixtureOralRevision,
   storedOralLearningRound,
   withdrawFixtureOralRevision,
-} from '~api/test/oral-learning-fixtures.js'
-import { seededFixturePath } from '~api/test/preparation-fixtures.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
-} from '~api/test/preparation.js'
+} from '~backend/testing/legacy/Preparation.js'
 
 let api: TestApi
 

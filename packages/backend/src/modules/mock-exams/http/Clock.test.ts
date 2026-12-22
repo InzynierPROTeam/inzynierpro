@@ -12,28 +12,29 @@ import {
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Exit, Layer, Option, Schedule, Scope } from 'effect'
 import { afterAll, beforeAll, expect, it, onTestFinished } from 'vitest'
-import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
-import type { XpPeriod } from '~api/modules/learning-xp/domain/learning-xp.model.js'
-import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { processAttemptDeadlines } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { AttemptDeadlineQueue } from '~api/modules/mock-exams/application/attempt-deadline.queue.js'
-import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
-import { AttemptDeadlineNotReached } from '~api/modules/mock-exams/domain/errors.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
+import type { XpPeriod } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
+import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
+import { processAttemptDeadlines } from '~backend/modules/mock-exams/application/AttemptDeadlineJob.js'
+import { AttemptDeadlineQueue } from '~backend/modules/mock-exams/application/AttemptDeadlineQueue.js'
+import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
+import { AttemptDeadlineNotReached } from '~backend/modules/mock-exams/domain/Errors.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   decodeResponse,
   mockExamLearner,
   decodeFinishedAttempt,
-} from '~api/test/mock-exam-learner.js'
-import { learningRequest } from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
-import * as Worker from '~api/worker/worker.js'
+} from '~backend/testing/legacy/MockExamLearner.js'
+import { learningRequest } from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { processEnv } from '~backend/runtime/config/Environment.js'
+import { backgroundJobs } from '~backend/worker.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001')
 const afterDeadline = DateTime.add(catalogueTestTime, { minutes: 10, seconds: 1 })
@@ -159,6 +160,8 @@ it('finishes an attempt nobody returns to when its deadline job runs', async () 
   })
 })
 
+const workerJobs = Layer.unwrap(Effect.map(processEnv, backgroundJobs))
+
 it(
   'processes a persisted deadline job when its processor starts',
   { timeout: 20_000 },
@@ -173,7 +176,7 @@ it(
           qualificationPathId: learner.pathId,
           deadline: DateTime.makeUnsafe(attempt.deadline),
         }),
-      ).pipe(Effect.provide(Worker.backgroundJobs), Effect.scoped),
+      ).pipe(Effect.provide(workerJobs), Effect.scoped),
     )
 
     const scope = Scope.makeUnsafe()
@@ -182,7 +185,7 @@ it(
     await Effect.runPromise(
       Layer.buildWithScope(
         Layer.effectDiscard(Effect.forkScoped(processAttemptDeadlines)).pipe(
-          Layer.provide(Worker.backgroundJobs),
+          Layer.provide(workerJobs),
           Layer.provide(fixedWallClockLayer(afterDeadline)),
         ),
         scope,

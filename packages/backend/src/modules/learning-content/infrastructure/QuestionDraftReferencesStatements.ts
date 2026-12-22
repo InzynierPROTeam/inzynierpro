@@ -2,14 +2,14 @@ import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   contentAssets,
   documentEditions,
   documentSectionContents,
   questionReferences,
   referenceDocuments,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 
 const references = questionReferences.as('r')
 

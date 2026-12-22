@@ -6,14 +6,14 @@ import {
 } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
   addFixtureOralQuestion,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { decodeBody, staffAccount } from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { decodeBody, staffAccount } from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 let editor: Awaited<ReturnType<typeof staffAccount>>

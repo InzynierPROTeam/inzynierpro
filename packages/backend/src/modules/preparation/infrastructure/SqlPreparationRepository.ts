@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toPreparationWriteError } from '~api/modules/preparation/application/errors.js'
-import { PreparationRepository } from '~api/modules/preparation/application/preparation.repository.js'
+import { toPreparationWriteError } from '~backend/modules/preparation/application/Errors.js'
+import { PreparationRepository } from '~backend/modules/preparation/application/PreparationRepository.js'
 
-import { makePreparationStatements } from './preparation.statements.postgres.js'
+import { makePreparationStatements } from './PreparationStatements.js'
 
 export const layer = Layer.effect(
   PreparationRepository,

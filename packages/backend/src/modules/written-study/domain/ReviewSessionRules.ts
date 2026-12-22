@@ -1,6 +1,6 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option } from 'effect'
-import type { SessionCountSettings } from '~api/modules/learning/domain/session-count.rules.js'
+import type { SessionCountSettings } from '~backend/modules/learning/domain/SessionCountRules.js'
 
 export const defaultReviewQuestionCount = 25
 

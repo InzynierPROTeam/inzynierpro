@@ -4,9 +4,9 @@ import { staffRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { loginForPreparation } from '~api/test/preparation.js'
-import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 
 let api: TestApi
 

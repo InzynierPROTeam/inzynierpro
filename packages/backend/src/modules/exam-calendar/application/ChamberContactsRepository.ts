@@ -8,9 +8,9 @@ import { Context, type Effect, type Option } from 'effect'
 import type {
   ChamberOffice,
   ChamberWebsite,
-} from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
+} from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
 
-import type { ExamCalendarWriteError } from './errors.js'
+import type { ExamCalendarWriteError } from './Errors.js'
 
 export type ChamberContactPublication = {
   readonly generalChamberId: Option.Option<GeneralChamberId>

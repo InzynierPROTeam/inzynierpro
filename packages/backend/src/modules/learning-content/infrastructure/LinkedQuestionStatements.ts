@@ -6,7 +6,7 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   documentSectionContents,
   oralQuestions,
@@ -16,9 +16,9 @@ import {
   questionReferences,
   questionRevisions,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
-import { UnitQuestionCount } from '~api/modules/learning-content/domain/linked-question.model.js'
+} from '~backend/database/tables/learning-content.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
+import { UnitQuestionCount } from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
 
 const writtenAssignments = pathQuestions.as('pq')
 

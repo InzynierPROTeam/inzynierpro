@@ -3,13 +3,13 @@ import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/questi
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
-} from '~api/database/tables/written-study.js'
-import { LearningMode } from '~api/modules/learning/domain/review-state.model.js'
-import { AssistanceLevel } from '~api/modules/written-study/domain/review-state.model.js'
+} from '~backend/database/tables/written-study.js'
+import { LearningMode } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import { AssistanceLevel } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
 const questionStatistic = Table.select(
   writtenQuestionStatistics.pick('mode', 'assistance', 'studyDay', 'answerCount', 'correctCount'),

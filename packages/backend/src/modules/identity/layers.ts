@@ -1,8 +1,8 @@
 import { Layer } from 'effect'
 
-import { UserLockService } from './application/user-lock.service.js'
-import * as LoginSessionsReaderPostgres from './infrastructure/login-sessions.reader.postgres.js'
-import * as UserLockRepositoryPostgres from './infrastructure/user-lock.repository.postgres.js'
+import { UserLockService } from './application/UserLockService.js'
+import * as LoginSessionsReaderPostgres from './infrastructure/SqlLoginSessionsReader.js'
+import * as UserLockRepositoryPostgres from './infrastructure/SqlUserLockRepository.js'
 
 export const adapters = Layer.mergeAll(
   LoginSessionsReaderPostgres.layer,

@@ -12,7 +12,7 @@ import {
 } from '@inzpro/rich-content/rich-content'
 import { type DateTime, Option, Schema } from 'effect'
 
-import type { DocumentSection } from './reference-document.model.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 export const addUnit = 'add'
 export const repealUnit = 'repeal'

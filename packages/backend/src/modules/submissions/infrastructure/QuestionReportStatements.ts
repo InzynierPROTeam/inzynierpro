@@ -7,8 +7,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { questionReports } from '~api/database/tables/submissions.js'
+import * as Table from '~backend/database/Table.js'
+import { questionReports } from '~backend/database/tables/submissions.js'
 
 export const questionReportRecord = Table.select({
   ...questionReports.pick(

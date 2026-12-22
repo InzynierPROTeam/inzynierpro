@@ -1,7 +1,7 @@
 import { Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import { ContentAsset } from './learning-content.model.js'
+import { ContentAsset } from './LearningContentModel.js'
 
 const storedFile = { id: '28000000-0000-7000-8000-000000000099', size: 2048 }
 

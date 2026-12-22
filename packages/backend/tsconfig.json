@@ -2,7 +2,9 @@
   "extends": "@inzpro/tools/tsconfig/library.json",
   "compilerOptions": {
     "paths": {
-      "~api/*": ["./src/*"]
+      "~backend/*": [
+        "./src/*"
+      ]
     }
   }
 }

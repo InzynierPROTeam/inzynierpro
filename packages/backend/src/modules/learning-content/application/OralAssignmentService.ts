@@ -1,9 +1,9 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Effect } from 'effect'
 
-import type { OralQuestionAssignment } from '../domain/learning-content.model.js'
-import type { LearningContentWriteError } from './errors.js'
-import { LearningContentRepository } from './learning-content.repository.js'
+import type { OralQuestionAssignment } from '../domain/LearningContentModel.js'
+import type { LearningContentWriteError } from './Errors.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
 
 export class OralAssignmentService extends Context.Service<
   OralAssignmentService,

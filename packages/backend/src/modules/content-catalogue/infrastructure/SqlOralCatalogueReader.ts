@@ -1,13 +1,13 @@
 import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { toContentCatalogueReadError } from '~api/modules/content-catalogue/application/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
-import { OralCatalogueReader } from '../application/oral-catalogue.reader.js'
-import { pageLinkedWorkItems, toContentPath } from './catalogue-shared.reader.postgres.js'
-import { makeCatalogueStatements } from './catalogue.statements.postgres.js'
-import { makeOralCatalogueStatements } from './oral-catalogue.statements.postgres.js'
+import { OralCatalogueReader } from '../application/OralCatalogueReader.js'
+import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
+import { makeCatalogueStatements } from './CatalogueStatements.js'
+import { makeOralCatalogueStatements } from './OralCatalogueStatements.js'
 
 export const layer = Layer.effect(
   OralCatalogueReader,

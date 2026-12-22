@@ -2,10 +2,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { WrittenDailyPlanService } from '~api/modules/written-study/application/daily-plan.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { WrittenDailyPlanService } from '~backend/modules/written-study/application/DailyPlanService.js'
 
 export const openDailyPlan = Effect.fn('Study.openDailyPlan')(function* (
   userId: UserId,

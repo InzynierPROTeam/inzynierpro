@@ -20,7 +20,7 @@ import type {
   LearningEventId,
   LearningMode,
   ReviewCard,
-} from '~api/modules/learning/domain/review-state.model.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 export const oralReviewRulesVersion = 'oral-1/fsrs-7'
 

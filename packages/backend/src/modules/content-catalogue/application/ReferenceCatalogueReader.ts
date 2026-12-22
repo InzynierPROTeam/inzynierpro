@@ -2,15 +2,15 @@ import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-con
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Option } from 'effect'
-import type { OffsetPage } from '~api/lib/offset-pagination.js'
+import type { OffsetPage } from '~backend/database/OffsetPagination.js'
 
-import type { ContentPath } from '../domain/catalogue.model.js'
+import type { ContentPath } from '../domain/CatalogueModel.js'
 import type {
   ContentDocument,
   DocumentFragment,
   DocumentFragmentSource,
-} from '../domain/reference-catalogue.model.js'
-import type { CatalogueRead, NamedChoiceFilter } from './catalogue.reader.js'
+} from '../domain/ReferenceCatalogueModel.js'
+import type { CatalogueRead, NamedChoiceFilter } from './CatalogueReader.js'
 
 export type DocumentFilter = NamedChoiceFilter<ReferenceDocumentId>
 

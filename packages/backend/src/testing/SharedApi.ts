@@ -1,8 +1,8 @@
 import { layer } from '@effect/vitest'
 import { Layer, Scope } from 'effect'
 
-import * as TestApi from './test-api.js'
-import { TestDatabase } from './test-database.js'
+import * as TestApi from './TestApi.js'
+import { TestDatabase } from './TestDatabase.js'
 
 const sharedApi = TestApi.layer.pipe(Layer.provideMerge(TestDatabase.layer))
 

@@ -11,9 +11,9 @@ import {
 } from '@inzpro/domain/modules/preparation/exam-access'
 import { requiresQuestionReportComment } from '@inzpro/domain/modules/submissions/question-report'
 import { Option } from 'effect'
-import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
+import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
 
-import type { NewQuestionReport } from './question-report.model.js'
+import type { NewQuestionReport } from './QuestionReportModel.js'
 
 const examPartByTargetKind = {
   [writtenQuestionRevision]: writtenExamAccess,

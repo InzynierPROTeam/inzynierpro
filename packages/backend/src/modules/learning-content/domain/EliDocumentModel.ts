@@ -7,7 +7,7 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import type { ReferenceDocumentKind } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { DateTime, Option } from 'effect'
 
-import type { DocumentSection } from './reference-document.model.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 export type EliRelation = {
   readonly id: EliIdentifier

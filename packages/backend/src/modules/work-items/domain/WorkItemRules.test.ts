@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { allowsManualTransition, allowsWorkTransfer, workKinds } from './work-item.rules.js'
+import { allowsManualTransition, allowsWorkTransfer, workKinds } from './WorkItemRules.js'
 
 test('only incorrect answers and outdated laws start high and ideas start low', () => {
   expect(workKinds.question_issue.priority('wrong_answer')).toBe('high')

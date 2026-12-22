@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toExamCalendarWriteError } from '~api/modules/exam-calendar/application/errors.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
+import { toExamCalendarWriteError } from '~backend/modules/exam-calendar/application/Errors.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
 
-import { makeExamSessionStatements } from './exam-calendar.statements.postgres.js'
+import { makeExamSessionStatements } from './ExamCalendarStatements.js'
 
 export const layer = Layer.effect(
   ExamCalendarRepository,

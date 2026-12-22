@@ -2,20 +2,20 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { CalendarLockService } from '~api/modules/exam-calendar/application/calendar-lock.service.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import {
   StalePathConfiguration,
   UserPathLimitReached,
-} from '~api/modules/preparation/domain/errors.js'
-import type { PathConfiguration } from '~api/modules/preparation/domain/preparation.model.js'
-import { PathLockService } from '~api/modules/qualification-paths/application/path-lock.service.js'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
+} from '~backend/modules/preparation/domain/Errors.js'
+import type { PathConfiguration } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 
-import { PreparationReader } from './preparation.reader.js'
-import { PreparationRepository } from './preparation.repository.js'
+import { PreparationReader } from './PreparationReader.js'
+import { PreparationRepository } from './PreparationRepository.js'
 
 export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(function* (
   userId: UserId,

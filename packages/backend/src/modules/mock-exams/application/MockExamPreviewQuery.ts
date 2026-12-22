@@ -3,10 +3,10 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import type { ExamBlueprintPreview } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
-import { examUnavailableReason } from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import type { ExamBlueprintPreview } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import { examUnavailableReason } from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getMockExamPreview = Effect.fn('MockExams.getMockExamPreview')(function* (
   userId: UserId,

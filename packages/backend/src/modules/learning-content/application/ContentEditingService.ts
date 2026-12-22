@@ -1,11 +1,11 @@
 import { type RichContent, imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Context, Layer, Array as Arr, Effect } from 'effect'
 
-import { UnknownContentAsset, UnknownReferenceDocument } from '../domain/errors.js'
-import { type DraftReference } from '../domain/question-draft.model.js'
-import { ContentAssetReader } from './content-asset.reader.js'
-import type { LearningContentReadError } from './errors.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
+import { UnknownContentAsset, UnknownReferenceDocument } from '../domain/Errors.js'
+import { type DraftReference } from '../domain/QuestionDraftModel.js'
+import { ContentAssetReader } from './ContentAssetReader.js'
+import type { LearningContentReadError } from './Errors.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 
 export class ContentEditingService extends Context.Service<
   ContentEditingService,

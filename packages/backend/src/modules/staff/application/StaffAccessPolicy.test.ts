@@ -8,10 +8,10 @@ import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, type Layer, Schema } from 'effect'
 import { describe, expect, test } from 'vitest'
-import { inMemoryStaff } from '~api/test/in-memory-staff.js'
+import { inMemoryStaff } from '~backend/testing/legacy/InMemoryStaff.js'
 
-import { AdminRoleMissing, StaffPermissionMissing } from '../domain/errors.js'
-import { requireAdmin, requirePermission } from './staff-access.policy.js'
+import { AdminRoleMissing, StaffPermissionMissing } from '../domain/Errors.js'
+import { requireAdmin, requirePermission } from './StaffAccessPolicy.js'
 
 const admin: UserAccess = { role: adminRole, permissions: [] }
 const manager: UserAccess = { role: staffRole, permissions: [teamManagePermission] }

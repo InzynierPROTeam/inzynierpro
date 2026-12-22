@@ -1,6 +1,6 @@
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { jobQueueTable } from '~api/lib/job-queue.js'
+import { jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
 
 const BacklogRow = Schema.Struct({
   queueName: Schema.String,

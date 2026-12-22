@@ -1,13 +1,13 @@
 import { Effect, Layer } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
-import * as StaffReaderPostgres from '~api/modules/staff/infrastructure/staff.reader.postgres.js'
-import * as StaffRepositoryPostgres from '~api/modules/staff/infrastructure/staff.repository.postgres.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { StaffAccessService } from '~backend/modules/staff/application/SaveStaffAccessService.js'
+import * as StaffReaderPostgres from '~backend/modules/staff/infrastructure/SqlStaffReader.js'
+import * as StaffRepositoryPostgres from '~backend/modules/staff/infrastructure/SqlStaffRepository.js'
 
-import { seedAdmin } from './admin.js'
-import type { SeedArguments } from './arguments.js'
-import { seedDemoLearner } from './demo-learner.js'
-import { seedRankedLearners } from './ranked-learners.js'
+import { seedAdmin } from './Admin.js'
+import type { SeedArguments } from './Arguments.js'
+import { seedDemoLearner } from './DemoLearner.js'
+import { seedRankedLearners } from './RankedLearners.js'
 
 export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
   admin,

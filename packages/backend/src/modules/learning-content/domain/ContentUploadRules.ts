@@ -17,7 +17,7 @@ import {
 import { DateTime, Duration, Option, Schema } from 'effect'
 import { disableTypes, imageSize, types } from 'image-size'
 
-import type { ContentUpload, ImageDetails } from './content-upload.model.js'
+import type { ContentUpload, ImageDetails } from './ContentUploadModel.js'
 
 export const uploadUrlLifetime = Duration.minutes(15)
 export const uploadConfirmationWindow = Duration.hours(1)

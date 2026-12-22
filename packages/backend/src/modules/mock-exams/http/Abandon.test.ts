@@ -4,18 +4,18 @@ import {
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { DateTime } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   decodeResponse,
   mockExamLearner,
   decodeFinishedAttempt,
-} from '~api/test/mock-exam-learner.js'
+} from '~backend/testing/legacy/MockExamLearner.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000010')
 let api: TestApi

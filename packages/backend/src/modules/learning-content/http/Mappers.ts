@@ -24,24 +24,24 @@ import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-re
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import type { Effect } from 'effect'
 import { Array as Arr, Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import type { IssuedContentUpload } from '~api/modules/learning-content/domain/content-upload.model.js'
-import type { DocumentPackageCandidate } from '~api/modules/learning-content/domain/document-package.model.js'
-import type { LinkedOralQuestion } from '~api/modules/learning-content/domain/linked-question.model.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import type { IssuedContentUpload } from '~backend/modules/learning-content/domain/ContentUploadModel.js'
+import type { DocumentPackageCandidate } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
+import type { LinkedOralQuestion } from '~backend/modules/learning-content/domain/LinkedQuestionModel.js'
 import type {
   QuestionReference,
   ReferenceExcerpt,
-} from '~api/modules/learning-content/domain/question-reference.model.js'
+} from '~backend/modules/learning-content/domain/QuestionReferenceModel.js'
 import type {
   DocumentSection,
   PublishedReferenceDocument,
-} from '~api/modules/learning-content/domain/reference-document.model.js'
+} from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
-import type { getEditionSections } from '../application/source-edition.query.js'
-import type { EliAmendmentChange } from '../domain/eli-build.model.js'
-import type { EliBuildWarning } from '../domain/eli-build.model.js'
-import type { EliBuildProgress } from '../domain/eli-build.model.js'
-import type { SourceEdition, SourceDocument } from '../domain/source.model.js'
+import type { getEditionSections } from '../application/SourceEditionQuery.js'
+import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
+import type { EliBuildWarning } from '../domain/EliBuildModel.js'
+import type { EliBuildProgress } from '../domain/EliBuildModel.js'
+import type { SourceEdition, SourceDocument } from '../domain/SourceModel.js'
 
 export const toContentUploadDto = ({
   assetId,

@@ -13,7 +13,7 @@ import {
 import { StaffActivityId, StaffOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 
 class StaffPermissionsRow extends Model.Class<StaffPermissionsRow>(
   'api/database/StaffPermissionsRow',

@@ -10,10 +10,10 @@ import {
 } from '@inzpro/domain/modules/staff/team'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
-import { staffAccessChanges, staffActivity, staffPermissions } from '~api/database/tables/staff.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
+import { staffAccessChanges, staffActivity, staffPermissions } from '~backend/database/tables/staff.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 const members = users.as('u')
 

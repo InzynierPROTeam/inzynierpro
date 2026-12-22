@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Schema } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 
 const makeContentUploadPurgeQueue = makeJobQueue({
   name: 'content-upload-purges',

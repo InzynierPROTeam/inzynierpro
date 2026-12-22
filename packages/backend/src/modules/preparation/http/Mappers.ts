@@ -17,8 +17,8 @@ import type {
   PathConfiguration,
   UserExamGoal,
   UserQualificationPath,
-} from '~api/modules/preparation/domain/preparation.model.js'
-import { toSpecializationDto } from '~api/modules/qualification-paths/http/mappers.js'
+} from '~backend/modules/preparation/domain/PreparationModel.js'
+import { toSpecializationDto } from '~backend/modules/qualification-paths/http/Mappers.js'
 
 const toOptionalDate = (value: UtcIsoDateTime | null): Option.Option<DateTime.Utc> =>
   Option.map(Option.fromNullishOr(value), utcIsoDateTimeToDateTimeUtc)

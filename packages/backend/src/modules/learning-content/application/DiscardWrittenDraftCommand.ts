@@ -2,12 +2,12 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { discardWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { WrittenDraftRef } from '../domain/written-draft.model.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { WrittenDraftRepository } from './written-draft.repository.js'
-import { WrittenEditingService } from './written-editing.service.js'
+import type { WrittenDraftRef } from '../domain/WrittenDraftModel.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { WrittenDraftRepository } from './WrittenDraftRepository.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(function* (
   userId: UserId,

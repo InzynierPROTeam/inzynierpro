@@ -2,12 +2,12 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect } from 'effect'
 
-import { readContent } from './catalogue-read.query.js'
-import type { CataloguePageRequest } from './catalogue.reader.js'
+import { readContent } from './CatalogueReadQuery.js'
+import type { CataloguePageRequest } from './CatalogueReader.js'
 import {
   type KnowledgeCheckCatalogueFilter,
   KnowledgeCheckCatalogueReader,
-} from './knowledge-check-catalogue.reader.js'
+} from './KnowledgeCheckCatalogueReader.js'
 
 export const listKnowledgeChecks = Effect.fn('ContentCatalogue.listKnowledgeChecks')(
   (userId: UserId, filter: KnowledgeCheckCatalogueFilter) =>

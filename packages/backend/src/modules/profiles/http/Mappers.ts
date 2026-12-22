@@ -5,9 +5,9 @@ import type {
 } from '@inzpro/api-contracts/modules/profiles/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import type { PublicProfile, UserProfile } from '../domain/profile.model.js'
+import type { PublicProfile, UserProfile } from '../domain/ProfileModel.js'
 
 export const toProfileSettingsDto = (profile: UserProfile): ProfileSettingsDto => ({
   name: profile.name,

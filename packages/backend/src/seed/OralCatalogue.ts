@@ -10,17 +10,17 @@ import {
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { questions, substantiveRevision } from './oral-content.js'
-import { seedOralKnowledgeChecks } from './oral-knowledge-checks.js'
-import { seedOralRegionalLinks } from './oral-regional-links.js'
+import { catalogueId } from './CatalogueId.js'
+import { questions, substantiveRevision } from './OralContent.js'
+import { seedOralKnowledgeChecks } from './OralKnowledgeChecks.js'
+import { seedOralRegionalLinks } from './OralRegionalLinks.js'
 import {
   oralQuestionReferences,
   oralSubstantiveRevisionReferences,
   seedQuestionReferences,
-} from './question-references.js'
-import { plain } from './rich-text.js'
-import { paragraph } from './rich-text.js'
+} from './QuestionReferences.js'
+import { plain } from './RichText.js'
+import { paragraph } from './RichText.js'
 
 const contentJson = (blocks: ReadonlyArray<AnyRichContentNode>) =>
   Schema.decodeEffect(RichContent)({

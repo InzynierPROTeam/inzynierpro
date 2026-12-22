@@ -24,11 +24,11 @@ import type {
   NewOralRegionalLink,
   OralDraftContent,
   OralDraftRef,
-} from '~api/modules/learning-content/domain/oral-draft.model.js'
-import type { oralQuestionMove } from '~api/modules/learning-content/domain/oral-question-order.rules.js'
+} from '~backend/modules/learning-content/domain/OralDraftModel.js'
+import type { oralQuestionMove } from '~backend/modules/learning-content/domain/OralQuestionOrderRules.js'
 
-import type { EssentialReference, ReferenceVerification } from '../domain/question-draft.model.js'
-import type { LearningContentWriteError } from './errors.js'
+import type { EssentialReference, ReferenceVerification } from '../domain/QuestionDraftModel.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class OralDraftRepository extends Context.Service<
   OralDraftRepository,

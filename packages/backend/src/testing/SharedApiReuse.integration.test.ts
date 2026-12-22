@@ -1,8 +1,8 @@
 import { expect } from '@effect/vitest'
 import { Effect } from 'effect'
 
-import { integration } from './shared-api.js'
-import { TestDatabase } from './test-database.js'
+import { integration } from './SharedApi.js'
+import { TestDatabase } from './TestDatabase.js'
 
 integration('another test file', it => {
   it.effect('reuses the layer the worker has built', () =>

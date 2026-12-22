@@ -10,7 +10,7 @@ import {
 } from '@inzpro/api-contracts/modules/staff/errors'
 import { RouteNotFound } from '@inzpro/api-contracts/utils/api-error'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failStaffRead = logAndFailInternalServerError('Could not read the staff data.')
 

@@ -1,8 +1,8 @@
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { EliMetadata } from '../domain/eli-document.model.js'
-import type { EliReadError } from './errors.js'
+import type { EliMetadata } from '../domain/EliDocumentModel.js'
+import type { EliReadError } from './Errors.js'
 
 export type EliPdfReference = { readonly name: string; readonly category: string }
 

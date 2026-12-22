@@ -11,13 +11,13 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { findOralReviewPreview } from '~api/modules/oral-study/application/oral-review-preview.query.js'
-import { findOralSessionPreview } from '~api/modules/oral-study/application/oral-session-preview.query.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { wholePathFilter } from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
-import { defaultOralReviewQuestionCount } from '~api/modules/oral-study/domain/oral-review-session.rules.js'
-import type { OralSessionNextStep } from '~api/modules/oral-study/domain/oral-session-next-step.model.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { findOralReviewPreview } from '~backend/modules/oral-study/application/OralReviewPreviewQuery.js'
+import { findOralSessionPreview } from '~backend/modules/oral-study/application/OralSessionPreviewQuery.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { wholePathFilter } from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
+import { defaultOralReviewQuestionCount } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
+import type { OralSessionNextStep } from '~backend/modules/oral-study/domain/OralSessionNextStepModel.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getOralSessionNextStep = Effect.fn('Study.getOralSessionNextStep')(function* (
   userId: UserId,

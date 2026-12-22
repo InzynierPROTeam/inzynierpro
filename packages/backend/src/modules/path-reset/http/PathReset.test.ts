@@ -19,28 +19,28 @@ import { firstExamBlueprintVersion } from '@inzpro/domain/modules/mock-exams/exa
 import { pathResetConfirmation } from '@inzpro/domain/modules/path-reset/path-reset'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   mockExamScoreStatistics,
   mockExamStatistics,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
   addFixtureOralQuestion,
   oralKnowledgeCheckStatistics,
   oralSelfAssessmentStatistics,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { loginForPreparation, smallPathConfiguration } from '~api/test/preparation.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { loginForPreparation, smallPathConfiguration } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

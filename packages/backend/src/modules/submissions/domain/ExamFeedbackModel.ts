@@ -10,7 +10,7 @@ import {
   PlatformUsefulness,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { type DateTime, Option, Schema } from 'effect'
-import type { ExamSessionSummary } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import type { ExamSessionSummary } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
 export const ExamFeedbackAnswers = Schema.Struct({
   declaredResult: Schema.Option(DeclaredExamResult),

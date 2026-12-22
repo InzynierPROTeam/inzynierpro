@@ -2,9 +2,9 @@ import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
-import { TeamMemberService } from './require-team-member.service.js'
-import { requirePermission } from './staff-access.policy.js'
-import { type AccessHistoryPageRequest, TeamReader } from './team.reader.js'
+import { TeamMemberService } from './RequireTeamMemberService.js'
+import { requirePermission } from './StaffAccessPolicy.js'
+import { type AccessHistoryPageRequest, TeamReader } from './TeamReader.js'
 
 export const listAccessHistory = Effect.fn('Staff.listAccessHistory')(function* (
   actorId: UserId,

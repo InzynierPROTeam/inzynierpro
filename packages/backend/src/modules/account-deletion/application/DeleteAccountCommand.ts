@@ -1,10 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { scheduleAccountCleanup } from './account-cleanup.job.js'
-import { AccountDeletionRepository } from './account-deletion.repository.js'
-import { AccountSessions } from './account-sessions.service.js'
+import { scheduleAccountCleanup } from './AccountCleanupJob.js'
+import { AccountDeletionRepository } from './AccountDeletionRepository.js'
+import { AccountSessions } from './AccountSessionsService.js'
 
 export const deleteAccount = Effect.fn('AccountDeletion.deleteAccount')(function* (userId: UserId) {
   const transaction = yield* Transaction

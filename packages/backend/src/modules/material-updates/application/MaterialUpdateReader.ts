@@ -3,14 +3,14 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 
 import type {
   ChangedOralQuestion,
   ChangedWrittenQuestion,
-} from '../domain/changed-question.model.js'
-import type { MaterialUpdateWindow, QuestionEvent } from '../domain/material-update.model.js'
-import type { MaterialUpdatesReadError } from './errors.js'
+} from '../domain/ChangedQuestionModel.js'
+import type { MaterialUpdateWindow, QuestionEvent } from '../domain/MaterialUpdateModel.js'
+import type { MaterialUpdatesReadError } from './Errors.js'
 
 export type PathMaterialUpdate = {
   readonly pathId: QualificationPathId

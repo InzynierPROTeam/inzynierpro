@@ -2,14 +2,14 @@ import { AttemptQuestionConflict } from '@inzpro/api-contracts/modules/mock-exam
 import { AttemptQuestion } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
-import { decodeResponse, mockExamLearner } from '~api/test/mock-exam-learner.js'
-import { withdrawFixtureRevision } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
+import { decodeResponse, mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
+import { withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

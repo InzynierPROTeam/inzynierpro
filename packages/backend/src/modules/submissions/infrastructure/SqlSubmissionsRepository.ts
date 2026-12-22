@@ -14,19 +14,19 @@ import {
   appReports,
   questionReports,
   recalledQuestionSets,
-} from '~api/database/tables/submissions.js'
-import { toSubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
-import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
-import type { AppReport } from '~api/modules/submissions/domain/app-report.model.js'
-import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
-import type { RecalledQuestionSet } from '~api/modules/submissions/domain/recalled-question-set.model.js'
-import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/database/tables/submissions.js'
+import { toSubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
+import { SubmissionsRepository } from '~backend/modules/submissions/application/SubmissionsRepository.js'
+import type { AppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
+import type { QuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
+import type { RecalledQuestionSet } from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
+import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import { makeAppReportStatements } from './app-report.statements.postgres.js'
-import { makeExamFeedbackStatements, toExamFeedback } from './exam-feedback.statements.postgres.js'
-import { makeQuestionReportStatements } from './question-report.statements.postgres.js'
-import { makeRecalledQuestionSetStatements } from './recalled-question-set.statements.postgres.js'
-import { makeSubmissionStatements } from './submissions.statements.postgres.js'
+import { makeAppReportStatements } from './AppReportStatements.js'
+import { makeExamFeedbackStatements, toExamFeedback } from './ExamFeedbackStatements.js'
+import { makeQuestionReportStatements } from './QuestionReportStatements.js'
+import { makeRecalledQuestionSetStatements } from './RecalledQuestionSetStatements.js'
+import { makeSubmissionStatements } from './SubmissionsStatements.js'
 
 export const layer = Layer.effect(
   SubmissionsRepository,

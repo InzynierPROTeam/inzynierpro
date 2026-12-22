@@ -13,11 +13,11 @@ import { Layer } from 'effect'
 import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlClient } from 'effect/sql'
-import type { ChangedQuestion } from '~api/modules/material-updates/domain/material-update.model.js'
-import { noticeCounts } from '~api/modules/material-updates/domain/material-update.rules.js'
-import { MaterialUpdateNotificationsService } from '~api/modules/notifications/application/material-update-notifications.service.js'
-import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
-import * as Notifications from '~api/modules/notifications/layers.js'
+import type { ChangedQuestion } from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
+import { noticeCounts } from '~backend/modules/material-updates/domain/MaterialUpdateRules.js'
+import { MaterialUpdateNotificationsService } from '~backend/modules/notifications/application/MaterialUpdateNotificationsService.js'
+import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
+import * as Notifications from '~backend/modules/notifications/layers.js'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 

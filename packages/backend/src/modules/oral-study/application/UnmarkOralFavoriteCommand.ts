@@ -3,8 +3,8 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const unmarkOralFavorite = Effect.fn('Study.unmarkOralFavorite')(function* (
   userId: UserId,

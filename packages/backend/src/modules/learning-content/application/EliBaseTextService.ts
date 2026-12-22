@@ -1,11 +1,11 @@
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, Effect, Layer, Option } from 'effect'
 
-import type { EliBaseText } from '../domain/eli-document.model.js'
-import { OfficialEliPdfUnavailable } from '../domain/errors.js'
-import { EliDocumentParser } from './eli-document-parser.service.js'
-import { Eli } from './eli.service.js'
-import type { EliDocumentParseError, EliReadError } from './errors.js'
+import type { EliBaseText } from '../domain/EliDocumentModel.js'
+import { OfficialEliPdfUnavailable } from '../domain/Errors.js'
+import { EliDocumentParser } from './EliDocumentParserService.js'
+import { Eli } from './EliService.js'
+import type { EliDocumentParseError, EliReadError } from './Errors.js'
 
 export class EliBaseTextService extends Context.Service<
   EliBaseTextService,

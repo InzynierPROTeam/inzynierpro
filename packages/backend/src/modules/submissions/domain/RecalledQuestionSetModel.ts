@@ -11,8 +11,8 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { type Option, Schema } from 'effect'
-import type { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
-import type { ExamSessionSummary } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import type { DistrictChamber } from '~backend/modules/exam-calendar/domain/DistrictChamberModel.js'
+import type { ExamSessionSummary } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
 export const RecalledQuestion = Schema.Struct({
   text: RecalledQuestionText,

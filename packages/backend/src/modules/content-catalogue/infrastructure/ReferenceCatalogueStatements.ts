@@ -14,16 +14,16 @@ import {
   documentSectionContents,
   pathDocuments,
   referenceDocuments,
-} from '~api/database/tables/learning-content.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
-import { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
+} from '~backend/database/tables/learning-content.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
+import { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
 import {
   catalogueFragments,
   contentPaths,
   PathRow,
   pathRowFields,
-} from './catalogue.statements.postgres.js'
+} from './CatalogueStatements.js'
 
 const documents = referenceDocuments.as('d')
 

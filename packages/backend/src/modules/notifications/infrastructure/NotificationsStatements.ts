@@ -23,10 +23,10 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
-import { notifications } from '~api/database/tables/notifications.js'
-import { cursorQuery, type KeysetWindow } from '~api/lib/cursor-pagination.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
+import { notifications } from '~backend/database/tables/notifications.js'
+import { cursorQuery, type KeysetWindow } from '~backend/database/CursorPagination.js'
 
 const notificationColumns = {
   id: NotificationId,

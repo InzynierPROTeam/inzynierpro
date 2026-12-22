@@ -4,11 +4,11 @@ import {
   tooFewExamQuestions,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Effect, Random } from 'effect'
-import { MockExamUnavailable } from '~api/modules/mock-exams/domain/errors.js'
+import { MockExamUnavailable } from '~backend/modules/mock-exams/domain/Errors.js'
 import type {
   DrawnQuestion,
   ExamCandidate,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
 export const drawExamQuestions = Effect.fnUntraced(function* (
   sections: ReadonlyArray<{

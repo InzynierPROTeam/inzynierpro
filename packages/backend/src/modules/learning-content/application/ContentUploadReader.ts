@@ -3,9 +3,9 @@ import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
   ContentUpload,
   StaleContentUpload,
-} from '~api/modules/learning-content/domain/content-upload.model.js'
+} from '~backend/modules/learning-content/domain/ContentUploadModel.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export class ContentUploadReader extends Context.Service<
   ContentUploadReader,

@@ -1,7 +1,7 @@
 import { Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import { resolutionOfStatusChange } from './submission.rules.js'
+import { resolutionOfStatusChange } from './SubmissionRules.js'
 
 describe('resolution of a status change', () => {
   test('a change to resolved or rejected is a resolution', () => {

@@ -12,8 +12,8 @@ import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import type { NewQuestionReport } from './question-report.model.js'
-import { examPartOfTarget, lacksRequiredComment } from './question-report.rules.js'
+import type { NewQuestionReport } from './QuestionReportModel.js'
+import { examPartOfTarget, lacksRequiredComment } from './QuestionReportRules.js'
 
 const revisionId = '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a'
 

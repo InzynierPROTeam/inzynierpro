@@ -8,7 +8,7 @@ import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Data, type DateTime, Option, Schema } from 'effect'
-import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
 export type RewardTrigger = {
   readonly userId: UserId

@@ -18,8 +18,8 @@ import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recall
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { districtChambers } from '~api/database/tables/exam-calendar.js'
+import * as Table from '~backend/database/Table.js'
+import { districtChambers } from '~backend/database/tables/exam-calendar.js'
 import {
   oralQuestionCategories,
   oralQuestionRegionalLinks,
@@ -29,9 +29,9 @@ import {
   pathOralCategories,
   pathOralQuestions,
   questionReferences,
-} from '~api/database/tables/learning-content.js'
-import { qualificationPaths } from '~api/database/tables/qualification-paths.js'
-import { recalledQuestionSets } from '~api/database/tables/submissions.js'
+} from '~backend/database/tables/learning-content.js'
+import { qualificationPaths } from '~backend/database/tables/qualification-paths.js'
+import { recalledQuestionSets } from '~backend/database/tables/submissions.js'
 
 const questions = oralQuestions.as('q')
 

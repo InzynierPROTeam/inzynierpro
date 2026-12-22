@@ -1,9 +1,9 @@
 import { type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Effect } from 'effect'
-import { type CursorPage, mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { type OffsetPage, mapOffsetPage } from '~api/lib/offset-pagination.js'
+import { type CursorPage, mapCursorPage } from '~backend/database/CursorPagination.js'
+import { type OffsetPage, mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { ContentAssetService, type ContentAssetAddresses } from './content-asset.service.js'
+import { ContentAssetService, type ContentAssetAddresses } from './ContentAssetService.js'
 
 export const withContentAssetAddresses =
   <A, B>(

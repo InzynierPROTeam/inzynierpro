@@ -5,7 +5,7 @@ import {
   StudySessionAlreadyStarted,
 } from '@inzpro/api-contracts/modules/written-study/errors'
 import { Effect } from 'effect'
-import type { UnfinishedSessionExists } from '~api/modules/written-study/domain/errors.js'
+import type { UnfinishedSessionExists } from '~backend/modules/written-study/domain/Errors.js'
 
 export const documentNotFound = Effect.fail(
   new DocumentNotFound({

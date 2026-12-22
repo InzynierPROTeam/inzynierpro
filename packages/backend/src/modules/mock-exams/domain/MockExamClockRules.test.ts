@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type {
   AttemptClock,
   AttemptPause,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import {
   acceptsDraftWrites,
   acceptsPause,
@@ -13,7 +13,7 @@ import {
   attemptEnding,
   deadlineJobAction,
   isDueToExpire,
-} from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
+} from '~backend/modules/mock-exams/domain/MockExamClockRules.js'
 
 const at = (iso: string) => DateTime.makeUnsafe(iso)
 

@@ -1,13 +1,13 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { limitByClient, publicReadLimit } from '~api/lib/rate-limit.js'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { limitByClient, publicReadLimit } from '~backend/runtime/http/RateLimit.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 
-import { failQualificationPathsRead } from './errors.js'
-import { toSpecializationDto } from './mappers.js'
+import { failQualificationPathsRead } from './Errors.js'
+import { toSpecializationDto } from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'QualificationPaths', handlers =>
   handlers

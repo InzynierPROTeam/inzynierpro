@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
 
-import type { StaffWriteError } from './errors.js'
-import { StaffRepository } from './staff.repository.js'
+import type { StaffWriteError } from './Errors.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export class StaffAccountService extends Context.Service<
   StaffAccountService,

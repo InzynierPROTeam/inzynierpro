@@ -1,10 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 
-import { requirePathAccess } from './path-access.policy.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
 
 export const getGoalOptions = Effect.fn('Preparation.getGoalOptions')(function* (
   userId: UserId,

@@ -4,27 +4,27 @@ import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { AppReport, NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
+import type { AppReport, NewAppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
 import type {
   ExamFeedbackAnswers,
   ExamFeedbackProgress,
   ExamFeedbackRecord,
-} from '~api/modules/submissions/domain/exam-feedback.model.js'
+} from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import type {
   NewQuestionReport,
   QuestionReport,
-} from '~api/modules/submissions/domain/question-report.model.js'
+} from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type {
   NewRecalledQuestionSet,
   RecalledQuestionSet,
-} from '~api/modules/submissions/domain/recalled-question-set.model.js'
+} from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
 import type {
   LockedSubmission,
   SubmissionReceipt,
   SubmissionReference,
-} from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import type { SubmissionsWriteError } from './errors.js'
+import type { SubmissionsWriteError } from './Errors.js'
 
 export class SubmissionsRepository extends Context.Service<
   SubmissionsRepository,

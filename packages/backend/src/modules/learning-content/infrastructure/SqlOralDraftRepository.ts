@@ -1,11 +1,11 @@
 import { type OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
-import { OralDraftRepository } from '~api/modules/learning-content/application/oral-draft.repository.js'
+import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
+import { OralDraftRepository } from '~backend/modules/learning-content/application/OralDraftRepository.js'
 
-import { makeOralDraftStatements } from './oral-draft.statements.postgres.js'
-import { questionDraftReferences } from './question-draft-references.repository.postgres.js'
+import { makeOralDraftStatements } from './OralDraftStatements.js'
+import { questionDraftReferences } from './SqlQuestionDraftReferencesRepository.js'
 
 export const layer = Layer.effect(
   OralDraftRepository,

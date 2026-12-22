@@ -13,9 +13,9 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
 
-import { workKinds } from '../domain/work-item.rules.js'
-import type { WorkError } from './errors.js'
-import { WorkRepository } from './work.repository.js'
+import { workKinds } from '../domain/WorkItemRules.js'
+import type { WorkError } from './Errors.js'
+import { WorkRepository } from './WorkRepository.js'
 
 export class EditionReviewService extends Context.Service<
   EditionReviewService,

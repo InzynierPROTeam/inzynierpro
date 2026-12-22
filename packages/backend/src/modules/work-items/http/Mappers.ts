@@ -6,27 +6,27 @@ import type {
 import type { WorkItem as WorkItemDto } from '@inzpro/api-contracts/modules/work-items/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, type Effect } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import type {
   readEditionReview,
   listEditionReviewChanges,
-} from '~api/modules/learning-content/application/edition-review.query.js'
-import type { EditorialPreview } from '~api/modules/learning-content/application/editorial.reader.js'
+} from '~backend/modules/learning-content/application/EditionReviewQuery.js'
+import type { EditorialPreview } from '~backend/modules/learning-content/application/EditorialReader.js'
 import {
   toDocumentSectionDto,
   toEliAmendmentChangeDto,
   toEditionWarningDto,
-} from '~api/modules/learning-content/http/mappers.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+} from '~backend/modules/learning-content/http/Mappers.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
-import type { getReferenceCheck } from '../application/reference-check.query.js'
+import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'
 import type {
   WorkRedaction,
   WorkTarget,
   WorkHistoryEntry,
   WorkSourceDetails,
-} from '../application/work.reader.js'
-import type { Item } from '../domain/work-item.model.js'
+} from '../application/WorkReader.js'
+import type { Item } from '../domain/WorkItemModel.js'
 
 export const toWorkItemDto = (item: Item): WorkItemDto => ({
   ...item,

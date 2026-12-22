@@ -4,11 +4,11 @@ import {
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
-import type { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import type { OralSessionQuestion } from '~api/modules/oral-study/domain/oral-study-session.model.js'
+import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
+import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import type { OralSessionQuestion } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 
-import { makeSessionStatements, type SessionQuestionRow } from './session.statements.postgres.js'
+import { makeSessionStatements, type SessionQuestionRow } from './SessionStatements.js'
 
 type SessionReader = Pick<
   OralStudyReader['Service'],

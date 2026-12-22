@@ -20,45 +20,45 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { closesPlannedRound } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { closesPlannedRound } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
   LearningAchievement,
   noLearningRewards,
-} from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { xpStudyDate } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
+import { xpStudyDate } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
   SessionQuestionMissing,
-} from '~api/modules/learning/domain/errors.js'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
+} from '~backend/modules/learning/domain/Errors.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
 import {
   favoritesMode,
   type LearningMode,
   reviewMode,
   studyMode,
-} from '~api/modules/learning/domain/review-state.model.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
-import { completedRoundBridgeOf } from '~api/modules/streak/domain/streak.rules.js'
-import { WrittenDailyPlanService } from '~api/modules/written-study/application/daily-plan.service.js'
-import { WrittenReviewService } from '~api/modules/written-study/application/review-state.service.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
+import { completedRoundBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
+import { WrittenDailyPlanService } from '~backend/modules/written-study/application/DailyPlanService.js'
+import { WrittenReviewService } from '~backend/modules/written-study/application/ReviewStateService.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import {
   AnswerNotInQuestion,
   QuestionAlreadyAnswered,
-} from '~api/modules/written-study/domain/errors.js'
+} from '~backend/modules/written-study/domain/Errors.js'
 import {
   noAssistance,
   WrittenEvidenceSource,
-} from '~api/modules/written-study/domain/review-state.model.js'
-import { answerAssistance } from '~api/modules/written-study/domain/review-state.rules.js'
-import { writtenAnswerXp } from '~api/modules/written-study/domain/written-xp.rules.js'
+} from '~backend/modules/written-study/domain/ReviewStateModel.js'
+import { answerAssistance } from '~backend/modules/written-study/domain/ReviewStateRules.js'
+import { writtenAnswerXp } from '~backend/modules/written-study/domain/WrittenXpRules.js'
 
 const syncLearningRound = Effect.fn('Study.syncLearningRound')(function* (
   userId: UserId,

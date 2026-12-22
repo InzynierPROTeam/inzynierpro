@@ -1,10 +1,10 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
-import type { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
+import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 
-import { makeNoteStatements } from './notes.statements.postgres.js'
+import { makeNoteStatements } from './NotesStatements.js'
 
 type NotesReader = Pick<OralStudyReader['Service'], 'questionNotes'>
 

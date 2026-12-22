@@ -7,18 +7,18 @@ import { noTeamAccess, contentVerifyPermission } from '@inzpro/domain/common/per
 import { staffRole } from '@inzpro/domain/common/role'
 import { pdfOnlyAvailability } from '@inzpro/domain/modules/learning-content/document-edition'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixturePdfAsset,
   addFixtureReferenceDocument,
   fixturePdfBytes,
-} from '~api/test/content-fixtures.js'
+} from '~backend/testing/legacy/ContentFixtures.js'
 import {
   decodeBody,
   expectRefusal,
   staffAccount,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 let client: ReturnType<typeof writtenQuestionsClient>

@@ -1,14 +1,14 @@
 import { Effect, Layer } from 'effect'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 
-import { oralDailyPlanReader } from './daily-plan.reader.postgres.js'
-import { oralFavoritesReader } from './favorites.reader.postgres.js'
-import { oralMaterialReader } from './material.reader.postgres.js'
-import { oralNotesReader } from './notes.reader.postgres.js'
-import { oralQuestionDetailsReader } from './oral-question-details.reader.postgres.js'
-import { oralReviewReader } from './review.reader.postgres.js'
-import { oralSessionReader } from './session.reader.postgres.js'
-import { oralStatisticsReader } from './statistics.reader.postgres.js'
+import { oralDailyPlanReader } from './SqlDailyPlanReader.js'
+import { oralFavoritesReader } from './SqlFavoritesReader.js'
+import { oralMaterialReader } from './SqlMaterialReader.js'
+import { oralNotesReader } from './SqlNotesReader.js'
+import { oralQuestionDetailsReader } from './SqlOralQuestionDetailsReader.js'
+import { oralReviewReader } from './SqlReviewReader.js'
+import { oralSessionReader } from './SqlSessionReader.js'
+import { oralStatisticsReader } from './SqlStatisticsReader.js'
 
 export const layer = Layer.effect(
   OralStudyReader,

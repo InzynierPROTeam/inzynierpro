@@ -1,10 +1,10 @@
 import { Layer } from 'effect'
 
-import { WrittenDailyPlanService } from './application/daily-plan.service.js'
-import { WrittenStudyDataService } from './application/learner-data.service.js'
-import { WrittenReviewService } from './application/review-state.service.js'
-import * as StudyReaderPostgres from './infrastructure/study.reader.postgres.js'
-import * as StudyRepositoryPostgres from './infrastructure/study.repository.postgres.js'
+import { WrittenDailyPlanService } from './application/DailyPlanService.js'
+import { WrittenStudyDataService } from './application/LearnerDataService.js'
+import { WrittenReviewService } from './application/ReviewStateService.js'
+import * as StudyReaderPostgres from './infrastructure/SqlStudyReader.js'
+import * as StudyRepositoryPostgres from './infrastructure/SqlStudyRepository.js'
 
 export const adapters = Layer.mergeAll(StudyReaderPostgres.layer, StudyRepositoryPostgres.layer)
 export const services = Layer.mergeAll(WrittenDailyPlanService.layer, WrittenStudyDataService.layer)

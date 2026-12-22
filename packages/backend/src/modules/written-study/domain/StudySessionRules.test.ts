@@ -5,7 +5,7 @@ import {
   answeredPercent,
   correctPercent,
   studySessionStatus,
-} from '~api/modules/learning/domain/session-progress.rules.js'
+} from '~backend/modules/learning/domain/SessionProgressRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

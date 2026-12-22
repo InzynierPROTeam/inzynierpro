@@ -3,29 +3,29 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import {
   failStudyRead,
   failStudyWrite,
   staleSessionPreview,
-} from '~api/modules/learning/http/errors.js'
+} from '~backend/modules/learning/http/Errors.js'
 import {
   getOralReviewPreview,
   getOralReviewSession,
-} from '~api/modules/oral-study/application/oral-review-preview.query.js'
-import { startOralReviewSession } from '~api/modules/oral-study/application/start-oral-review-session.command.js'
+} from '~backend/modules/oral-study/application/OralReviewPreviewQuery.js'
+import { startOralReviewSession } from '~backend/modules/oral-study/application/StartOralReviewSessionCommand.js'
 import {
   districtChamberNotChosen,
   oralCategoryNotFound,
   oralSessionAlreadyStarted,
-} from '~api/modules/oral-study/http/errors.js'
+} from '~backend/modules/oral-study/http/Errors.js'
 import {
   toOralReviewPreviewDto,
   toOralStudySessionDto,
-} from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 export const reviewHandlers = {
   GetOralReviewPreview: ({ params, query }) =>

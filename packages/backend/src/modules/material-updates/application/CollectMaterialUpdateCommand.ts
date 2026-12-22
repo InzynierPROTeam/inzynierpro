@@ -3,18 +3,18 @@ import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/m
 import { examAccessScopeValues } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { MaterialUpdateNotificationsService } from '~api/modules/notifications/application/material-update-notifications.service.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { MaterialUpdateNotificationsService } from '~backend/modules/notifications/application/MaterialUpdateNotificationsService.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 
 import {
   firstMaterialUpdateLookback,
   type MaterialChanges,
   type MaterialUpdateRunId,
-} from '../domain/material-update.model.js'
-import { changedQuestions, noticeCounts } from '../domain/material-update.rules.js'
-import { MaterialUpdateReader } from './material-update.reader.js'
-import { MaterialUpdateRepository } from './material-update.repository.js'
+} from '../domain/MaterialUpdateModel.js'
+import { changedQuestions, noticeCounts } from '../domain/MaterialUpdateRules.js'
+import { MaterialUpdateReader } from './MaterialUpdateReader.js'
+import { MaterialUpdateRepository } from './MaterialUpdateRepository.js'
 
 const learnerBatchSize = 500
 

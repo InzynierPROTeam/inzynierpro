@@ -24,8 +24,8 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~api/database/json-column.js'
-import * as Table from '~api/database/table.js'
+import { jsonColumn } from '~backend/database/JsonColumn.js'
+import * as Table from '~backend/database/Table.js'
 
 class WorkItemsRow extends Model.Class<WorkItemsRow>('api/database/WorkItemsRow')({
   id: Model.GeneratedByDb(WorkItemId),

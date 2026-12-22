@@ -1,5 +1,5 @@
 import { type DateTime, Option } from 'effect'
-import type { UserExamGoal } from '~api/modules/preparation/domain/preparation.model.js'
+import type { UserExamGoal } from '~backend/modules/preparation/domain/PreparationModel.js'
 
 export const oralExamAt = (
   goal: Pick<UserExamGoal, 'oralExamDate' | 'oralPlanningAt'>,

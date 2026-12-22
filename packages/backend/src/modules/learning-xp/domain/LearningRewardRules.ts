@@ -20,10 +20,10 @@ import {
 import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Option, Record } from 'effect'
-import type { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
-import { LearningAchievement, type RewardTrigger } from './learning-reward.model.js'
-import type { BadgeXpAward, XpAward } from './learning-xp.model.js'
+import { LearningAchievement, type RewardTrigger } from './LearningRewardModel.js'
+import type { BadgeXpAward, XpAward } from './LearningXpModel.js'
 
 const completedRoundXp = LearningXp.make(1000)
 

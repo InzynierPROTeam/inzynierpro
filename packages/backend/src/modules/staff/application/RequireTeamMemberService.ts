@@ -1,10 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Layer, Effect, Option } from 'effect'
 
-import { TeamMemberMissing } from '../domain/errors.js'
-import type { TeamMember } from '../domain/staff.model.js'
-import type { StaffReadError } from './errors.js'
-import { TeamReader } from './team.reader.js'
+import { TeamMemberMissing } from '../domain/Errors.js'
+import type { TeamMember } from '../domain/StaffModel.js'
+import type { StaffReadError } from './Errors.js'
+import { TeamReader } from './TeamReader.js'
 
 export class TeamMemberService extends Context.Service<
   TeamMemberService,

@@ -2,28 +2,28 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
   type RateLimitPolicy,
-} from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failExamCalendarRead } from '~api/modules/exam-calendar/http/errors.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { reportQuestion } from '~api/modules/submission-processing/application/report-question.command.js'
-import { submitAppReport } from '~api/modules/submission-processing/application/submit-app-report.command.js'
-import { submitRecalledQuestionSet } from '~api/modules/submission-processing/application/submit-recalled-question-set.command.js'
-import { dismissExamFeedback } from '~api/modules/submissions/application/dismiss-exam-feedback.command.js'
-import { getExamFeedback } from '~api/modules/submissions/application/exam-feedback.query.js'
-import { getMySubmissions } from '~api/modules/submissions/application/my-submissions.query.js'
-import { saveExamFeedback } from '~api/modules/submissions/application/save-exam-feedback.command.js'
+} from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failExamCalendarRead } from '~backend/modules/exam-calendar/http/Errors.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
+import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { reportQuestion } from '~backend/modules/submission-processing/application/ReportQuestionCommand.js'
+import { submitAppReport } from '~backend/modules/submission-processing/application/SubmitAppReportCommand.js'
+import { submitRecalledQuestionSet } from '~backend/modules/submission-processing/application/SubmitRecalledQuestionSetCommand.js'
+import { dismissExamFeedback } from '~backend/modules/submissions/application/DismissExamFeedbackCommand.js'
+import { getExamFeedback } from '~backend/modules/submissions/application/ExamFeedbackQuery.js'
+import { getMySubmissions } from '~backend/modules/submissions/application/MySubmissionsQuery.js'
+import { saveExamFeedback } from '~backend/modules/submissions/application/SaveExamFeedbackCommand.js'
 import {
   examFeedbackSessionNotCurrent,
   failSubmissionsRead,
@@ -32,7 +32,7 @@ import {
   questionReportCommentRequired,
   questionReportTargetNotFound,
   recalledQuestionSetContextInvalid,
-} from '~api/modules/submissions/http/errors.js'
+} from '~backend/modules/submissions/http/Errors.js'
 import {
   fromExamFeedbackAnswersDto,
   fromReportQuestionPayload,
@@ -42,7 +42,7 @@ import {
   toMySubmissionDto,
   toQuestionReportSubmissionDto,
   toRecalledQuestionSetSubmissionDto,
-} from '~api/modules/submissions/http/mappers.js'
+} from '~backend/modules/submissions/http/Mappers.js'
 
 const questionReportLimit: RateLimitPolicy = {
   name: 'question-report',

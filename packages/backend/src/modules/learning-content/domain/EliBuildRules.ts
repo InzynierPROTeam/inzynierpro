@@ -15,9 +15,9 @@ import {
 import { hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 
-import { withSiblingPositions } from './document-section.rules.js'
-import type { EliBuildWarning } from './eli-build.model.js'
-import type { DocumentSection } from './reference-document.model.js'
+import { withSiblingPositions } from './DocumentSectionRules.js'
+import type { EliBuildWarning } from './EliBuildModel.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 const firstLetter = 'a'
 const letter = 'lit'

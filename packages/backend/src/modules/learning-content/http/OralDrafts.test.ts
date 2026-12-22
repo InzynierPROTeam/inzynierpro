@@ -22,23 +22,23 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
-import { collectFixtureMaterialUpdate } from '~api/test/material-updates-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
+import { collectFixtureMaterialUpdate } from '~backend/testing/legacy/MaterialUpdatesFixtures.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
   addFixtureOralQuestion,
   assignFixtureOralQuestion,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   decodeBody,
   editorialAccess,
   expectRefusal,
   onboardedLearner,
   staffAccount,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 

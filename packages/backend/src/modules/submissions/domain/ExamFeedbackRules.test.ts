@@ -1,7 +1,7 @@
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import { type ExamFeedbackDates, examPartsAfterExam } from './exam-feedback.rules.js'
+import { type ExamFeedbackDates, examPartsAfterExam } from './ExamFeedbackRules.js'
 
 const at = (iso: string) => DateTime.makeUnsafe(iso)
 

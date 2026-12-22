@@ -15,7 +15,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import { users } from '~api/database/tables/identity.js'
+import { users } from '~backend/database/tables/identity.js'
 import {
   pathDocuments,
   pathQuestions,
@@ -24,13 +24,13 @@ import {
   referenceDocuments,
   writtenQuestionPathChanges,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
-import { workItems } from '~api/database/tables/work-items.js'
+} from '~backend/database/tables/learning-content.js'
+import { workItems } from '~backend/database/tables/work-items.js'
 import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
-} from '~api/database/tables/written-study.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/written-study.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 import {
   WrittenPathChangeEntry,
@@ -39,13 +39,13 @@ import {
   WrittenRevisionAnswer,
   WrittenRevisionHead,
   WrittenRevisionSummary,
-} from '../domain/written-catalogue.model.js'
+} from '../domain/WrittenCatalogueModel.js'
 import {
   AssignmentRow,
   catalogueFragments,
   contentPaths,
   revisionAuthors,
-} from './catalogue.statements.postgres.js'
+} from './CatalogueStatements.js'
 
 const questions = writtenQuestions.as('q')
 

@@ -17,22 +17,22 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { commands } from '~api/layers.js'
-import { submitAnswer } from '~api/modules/written-study/application/submit-answer.command.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { commands } from '~backend/layers.js'
+import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   createStudyFixture,
   seededFixturePath,
   studySessionSpecialization,
-} from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+} from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   currentReviewState,
   publishFixtureRevision,
   withdrawFixtureRevision,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

@@ -1,7 +1,7 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
-import { commands } from '~api/layers.js'
-import * as LearningContent from '~api/modules/learning-content/layers.js'
+import { commands } from '~backend/layers.js'
+import * as LearningContent from '~backend/modules/learning-content/layers.js'
 
 const fixturesLayer = Layer.merge(commands, LearningContent.storage).pipe(
   Layer.provide(databaseLayerFromConfig),

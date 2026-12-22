@@ -1,14 +1,14 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toQualificationProcessReadError } from '~api/modules/qualification-process/application/errors.js'
-import { QualificationChecklistReader } from '~api/modules/qualification-process/application/qualification-checklist.reader.js'
-import type { ArchivedChecklistHeader } from '~api/modules/qualification-process/domain/checklist.model.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toQualificationProcessReadError } from '~backend/modules/qualification-process/application/Errors.js'
+import { QualificationChecklistReader } from '~backend/modules/qualification-process/application/QualificationChecklistReader.js'
+import type { ArchivedChecklistHeader } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
 import {
   type archivedChecklist,
   makeQualificationChecklistStatements,
-} from './qualification-checklist.statements.postgres.js'
+} from './QualificationChecklistStatements.js'
 
 const archivedChecklistFromRow = (
   row: typeof archivedChecklist.Result.Type,

@@ -8,12 +8,12 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
-import { fixedWallClockLayer } from '~api/test/clock.js'
-import { technicalPathA } from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
+import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { technicalPathA } from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const createFixtureExamSession = () =>
   runFixture(

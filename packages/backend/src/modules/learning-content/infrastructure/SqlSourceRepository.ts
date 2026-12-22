@@ -2,9 +2,9 @@ import { Option } from 'effect'
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toLearningContentWriteError } from '../application/errors.js'
-import { SourceRepository } from '../application/source.repository.js'
-import { makeSourceStatements } from './source.statements.postgres.js'
+import { toLearningContentWriteError } from '../application/Errors.js'
+import { SourceRepository } from '../application/SourceRepository.js'
+import { makeSourceStatements } from './SourceStatements.js'
 
 export const layer = Layer.effect(
   SourceRepository,

@@ -15,19 +15,19 @@ import {
   type UnknownContentAsset,
   type UnknownReferenceDocument,
   type UnavailableQuestionPath,
-} from '../domain/errors.js'
+} from '../domain/Errors.js'
 import {
   UnknownQuestionDocument,
   type UnknownWrittenQuestion,
   type StaleWrittenDraft,
   UnverifiedWrittenDraft,
-} from '../domain/written-draft.errors.js'
-import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../domain/written-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import type { LearningContentReadError, LearningContentWriteError } from './errors.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { WrittenDraftRepository } from './written-draft.repository.js'
-import { WrittenEditingService } from './written-editing.service.js'
+} from '../domain/WrittenDraftErrors.js'
+import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../domain/WrittenDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { WrittenDraftRepository } from './WrittenDraftRepository.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export class WrittenDraftService extends Context.Service<
   WrittenDraftService,

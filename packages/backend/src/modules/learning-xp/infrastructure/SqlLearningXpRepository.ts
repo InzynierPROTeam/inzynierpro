@@ -1,9 +1,9 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toXpWriteError } from '../application/errors.js'
-import { XpRepository } from '../application/learning-xp.repository.js'
-import { makeXpStatements } from './learning-xp.statements.postgres.js'
+import { toXpWriteError } from '../application/Errors.js'
+import { XpRepository } from '../application/LearningXpRepository.js'
+import { makeXpStatements } from './LearningXpStatements.js'
 
 export const layer = Layer.effect(
   XpRepository,

@@ -16,43 +16,43 @@ import type {
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   DailyPlanRecord,
   DailyPlanSettings,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import type {
   LearningRoundNumber,
   LearningRoundProgress,
-} from '~api/modules/learning/domain/learning-round.model.js'
-import type { ReviewQueue } from '~api/modules/learning/domain/review-queue.model.js'
+} from '~backend/modules/learning/domain/LearningRoundModel.js'
+import type { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
 import type {
   ReviewCard,
   StudyDay,
   StudyMoment,
-} from '~api/modules/learning/domain/review-state.model.js'
-import type { StudyReadError } from '~api/modules/written-study/application/errors.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { StudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type {
   FavoriteQuestionItem,
   QuestionNoteItem,
-} from '~api/modules/written-study/domain/personal-question.model.js'
-import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
+} from '~backend/modules/written-study/domain/PersonalQuestionModel.js'
+import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
 import type {
   DocumentQuestion,
   DocumentQuestionPool,
   SessionDocument,
-} from '~api/modules/written-study/domain/study-document.model.js'
+} from '~backend/modules/written-study/domain/StudyDocumentModel.js'
 import type {
   SessionCandidate,
   SessionQuestion,
   SessionQuestionResult,
   StudySession,
   StudySessionResultCounts,
-} from '~api/modules/written-study/domain/study-session.model.js'
+} from '~backend/modules/written-study/domain/StudySessionModel.js'
 import type {
   WrittenAnswerOptionStatistics,
   WrittenQuestionStatistics,
-} from '~api/modules/written-study/domain/written-statistics.model.js'
+} from '~backend/modules/written-study/domain/WrittenStatisticsModel.js'
 
 export class StudyReader extends Context.Service<
   StudyReader,

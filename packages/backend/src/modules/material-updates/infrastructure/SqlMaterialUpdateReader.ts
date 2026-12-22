@@ -1,10 +1,10 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
 
-import { toMaterialUpdatesReadError } from '../application/errors.js'
-import { MaterialUpdateReader } from '../application/material-update.reader.js'
-import { makeMaterialUpdateStatements } from './material-update.statements.postgres.js'
+import { toMaterialUpdatesReadError } from '../application/Errors.js'
+import { MaterialUpdateReader } from '../application/MaterialUpdateReader.js'
+import { makeMaterialUpdateStatements } from './MaterialUpdateStatements.js'
 
 export const layer = Layer.effect(
   MaterialUpdateReader,

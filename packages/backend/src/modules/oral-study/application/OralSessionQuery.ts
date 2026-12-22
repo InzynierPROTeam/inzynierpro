@@ -5,9 +5,9 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getLatestOralSession = Effect.fn('Study.getLatestOralSession')(function* (
   userId: UserId,

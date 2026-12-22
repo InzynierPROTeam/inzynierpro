@@ -2,10 +2,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { CurrentAttemptService } from './current-attempt.service.js'
+import { CurrentAttemptService } from './CurrentAttemptService.js'
 
 export const getLatestMockExamAttempt = Effect.fn('MockExams.getLatestMockExamAttempt')(function* (
   userId: UserId,

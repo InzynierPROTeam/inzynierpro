@@ -18,7 +18,7 @@ import {
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, type Option, Schema } from 'effect'
 
-import { DocumentSection } from './reference-document.model.js'
+import { DocumentSection } from './ReferenceDocumentModel.js'
 
 export const EliAmendments = Schema.Union([
   Schema.Struct({

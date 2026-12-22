@@ -1,8 +1,8 @@
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { Effect, Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { DistrictChamberNotChosen } from '~api/modules/oral-study/domain/errors.js'
-import { oralQuestionFilter } from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
+import { DistrictChamberNotChosen } from '~backend/modules/oral-study/domain/Errors.js'
+import { oralQuestionFilter } from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
 
 const mazowiecka = Schema.decodeSync(DistrictChamberId)('51000000-0000-7000-8000-000000000007')
 

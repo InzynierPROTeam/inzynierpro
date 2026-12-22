@@ -20,9 +20,9 @@ import type {
   workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
-import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
+import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import type { WorkError } from './errors.js'
+import type { WorkError } from './Errors.js'
 
 type Write<A = void> = Effect.Effect<A, WorkError>
 

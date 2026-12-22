@@ -6,20 +6,20 @@ import {
 } from '@inzpro/api-contracts/modules/written-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
 import {
   type WrittenPathChangeEntry,
   type WrittenQuestionDetails,
   type WrittenQuestionSummary,
   type WrittenRevision,
-} from '../domain/written-catalogue.model.js'
+} from '../domain/WrittenCatalogueModel.js'
 import {
   toRevisionReferenceDto,
   toRevisionSummaryDto,
   toVerificationDto,
-} from './catalogue.mappers.js'
+} from './CatalogueMappers.js'
 
 export const toWrittenQuestionSummaryDto = (
   question: WrittenQuestionSummary,

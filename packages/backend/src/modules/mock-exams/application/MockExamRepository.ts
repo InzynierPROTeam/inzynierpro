@@ -15,15 +15,15 @@ import type {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { MockExamWriteError } from '~api/modules/mock-exams/application/errors.js'
-import type { NewExamBlueprintVersion } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
+import type { MockExamWriteError } from '~backend/modules/mock-exams/application/Errors.js'
+import type { NewExamBlueprintVersion } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 import type {
   AttemptClock,
   AttemptEnding,
   MockExamResult,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import type { NewMockExamAttempt } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import type { FinishedAttemptStatistic } from '~api/modules/mock-exams/domain/mock-exam-statistics.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import type { NewMockExamAttempt } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import type { FinishedAttemptStatistic } from '~backend/modules/mock-exams/domain/MockExamStatisticsModel.js'
 
 export class MockExamRepository extends Context.Service<
   MockExamRepository,

@@ -1,3 +1,3 @@
-import * as RankingReaderPostgres from './infrastructure/ranking.reader.postgres.js'
+import * as RankingReaderPostgres from './infrastructure/SqlRankingReader.js'
 
 export const adapters = RankingReaderPostgres.layer

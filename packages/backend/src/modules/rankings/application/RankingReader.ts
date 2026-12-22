@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect, type Option } from 'effect'
-import type { XpPeriod } from '~api/modules/learning-xp/domain/learning-xp.model.js'
+import type { XpPeriod } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 
-import type { RankedUser } from '../domain/ranking.model.js'
-import type { RankingReadError } from './errors.js'
+import type { RankedUser } from '../domain/RankingModel.js'
+import type { RankingReadError } from './Errors.js'
 
 export class RankingReader extends Context.Service<
   RankingReader,

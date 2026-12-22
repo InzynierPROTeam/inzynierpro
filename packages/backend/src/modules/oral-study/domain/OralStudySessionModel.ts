@@ -20,7 +20,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { type Option, Schema } from 'effect'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 
 export const OralStudySession = Schema.Struct({
   id: OralStudySessionId,

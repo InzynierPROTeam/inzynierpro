@@ -5,14 +5,14 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { WorkItemId, WorkStatus } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { editorialRevisions, questionReferences } from '~api/database/tables/learning-content.js'
+import * as Table from '~backend/database/Table.js'
+import { editorialRevisions, questionReferences } from '~backend/database/tables/learning-content.js'
 import {
   fragmentImpactDecisions,
   referenceChecks,
   referenceCheckVerifications,
   workItems,
-} from '~api/database/tables/work-items.js'
+} from '~backend/database/tables/work-items.js'
 
 const EditionPair = Schema.Struct({
   fromEditionId: DocumentEditionId,

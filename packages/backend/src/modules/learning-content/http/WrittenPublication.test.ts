@@ -10,10 +10,10 @@ import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { collectFixtureMaterialUpdate } from '~api/test/material-updates-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { collectFixtureMaterialUpdate } from '~backend/testing/legacy/MaterialUpdatesFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
   decodeBody,
   documentOnTwoPaths,
@@ -24,7 +24,7 @@ import {
   onboardedLearner,
   staffAccount,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 let client: ReturnType<typeof writtenQuestionsClient>

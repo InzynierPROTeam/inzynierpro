@@ -3,17 +3,17 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
   LearningAchievement,
   noLearningRewards,
-} from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { StudySessionMissing } from '~api/modules/learning/domain/errors.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const endOralSession = Effect.fn('Study.endOralSession')(function* (
   userId: UserId,

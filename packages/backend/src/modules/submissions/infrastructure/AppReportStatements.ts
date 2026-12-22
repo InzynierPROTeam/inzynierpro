@@ -1,8 +1,8 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { appReports } from '~api/database/tables/submissions.js'
+import * as Table from '~backend/database/Table.js'
+import { appReports } from '~backend/database/tables/submissions.js'
 
 export const appReportRecord = Table.select(
   appReports.pick('id', 'category', 'text', 'pageUrl', 'status', 'editorReply', 'createdAt'),

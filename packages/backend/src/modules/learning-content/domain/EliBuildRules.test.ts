@@ -2,9 +2,9 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import { EliBuildWarning } from './eli-build.model.js'
-import { warningIdentity, compareEliSections, validateEliSections } from './eli-build.rules.js'
-import { DocumentSection } from './reference-document.model.js'
+import { EliBuildWarning } from './EliBuildModel.js'
+import { warningIdentity, compareEliSections, validateEliSections } from './EliBuildRules.js'
+import { DocumentSection } from './ReferenceDocumentModel.js'
 
 const section = (address: string, marker: string | null = null) =>
   Schema.decodeSync(DocumentSection)({

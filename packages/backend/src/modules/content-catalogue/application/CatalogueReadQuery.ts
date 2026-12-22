@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Option } from 'effect'
-import { requireContentAccess } from '~api/modules/staff/application/staff-access.policy.js'
+import { requireContentAccess } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { UnknownCatalogueQuestion } from '../domain/errors.js'
+import { UnknownCatalogueQuestion } from '../domain/Errors.js'
 
 export const readContent = Effect.fn('ContentCatalogue.readContent')(
   <A, E, R>(userId: UserId, read: Effect.Effect<A, E, R>) =>

@@ -2,31 +2,31 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import {
   failStudyRead,
   failStudyWrite,
   questionNotFound,
   staleSessionPreview,
-} from '~api/modules/learning/http/errors.js'
-import { pathAccessDenied, failPreparationRead } from '~api/modules/preparation/http/errors.js'
-import { getFavoriteQuestions } from '~api/modules/written-study/application/favorite-questions.query.js'
-import { getFavoritesPreview } from '~api/modules/written-study/application/favorites-preview.query.js'
-import { getFavoritesSession } from '~api/modules/written-study/application/favorites-session.query.js'
-import { markFavorite } from '~api/modules/written-study/application/mark-favorite.command.js'
-import { startFavoritesSession } from '~api/modules/written-study/application/start-favorites-session.command.js'
-import { unmarkFavorite } from '~api/modules/written-study/application/unmark-favorite.command.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { pathAccessDenied, failPreparationRead } from '~backend/modules/preparation/http/Errors.js'
+import { getFavoriteQuestions } from '~backend/modules/written-study/application/FavoriteQuestionsQuery.js'
+import { getFavoritesPreview } from '~backend/modules/written-study/application/FavoritesPreviewQuery.js'
+import { getFavoritesSession } from '~backend/modules/written-study/application/FavoritesSessionQuery.js'
+import { markFavorite } from '~backend/modules/written-study/application/MarkFavoriteCommand.js'
+import { startFavoritesSession } from '~backend/modules/written-study/application/StartFavoritesSessionCommand.js'
+import { unmarkFavorite } from '~backend/modules/written-study/application/UnmarkFavoriteCommand.js'
 import {
   documentNotFound,
   studySessionAlreadyStarted,
-} from '~api/modules/written-study/http/errors.js'
+} from '~backend/modules/written-study/http/Errors.js'
 import {
   toFavoritesPreviewDto,
   toStudySessionDto,
-} from '~api/modules/written-study/http/mappers.js'
+} from '~backend/modules/written-study/http/Mappers.js'
 
 export const favoritesHandlers = {
   MarkFavoriteQuestion: ({ params }) =>

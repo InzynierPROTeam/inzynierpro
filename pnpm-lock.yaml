@@ -368,31 +368,9 @@ snapshots:
 		"apps/api": {
 			"dependencies": {
 				"@effect/platform-node": "catalog:",
-				"@inzpro/api-contracts": "workspace:*",
-				"@inzpro/auth": "workspace:*",
-				"@inzpro/config": "workspace:*",
-				"@inzpro/db": "workspace:*",
-				"@inzpro/domain": "workspace:*",
-				"@inzpro/email": "workspace:*",
-				"@inzpro/redis": "workspace:*",
-				"@inzpro/rich-content": "workspace:*",
-				"@inzpro/utils": "workspace:*",
-				"aws4fetch": "catalog:",
+				"@inzpro/backend": "workspace:*",
 				"dotenv": "catalog:",
 				"effect": "catalog:",
-				"image-size": "catalog:",
-				"jsdom": "catalog:",
-				"pdf-lib": "catalog:",
-				"pdfjs-dist": "catalog:",
-				"ts-fsrs": "catalog:",
-			},
-			"devDependencies": {
-				"@effect/vitest": "catalog:",
-				"@inzpro/auth-client": "workspace:*",
-				"@inzpro/testing": "workspace:*",
-				"@opencoredev/email-sdk": "catalog:",
-				"@vercel/nft": "catalog:",
-				"redis": "catalog:",
 			},
 		},
 
@@ -441,6 +419,18 @@ snapshots:
 			},
 		},
 
+		"apps/worker": {
+			"dependencies": {
+				"@effect/platform-node": "catalog:",
+				"@inzpro/backend": "workspace:*",
+				"dotenv": "catalog:",
+				"effect": "catalog:",
+			},
+			"devDependencies": {
+				"@effect/vitest": "catalog:",
+			},
+		},
+
 		"packages/api-client": {
 			"name": "@inzpro/api-client",
 			"dependencies": {
@@ -481,6 +471,39 @@ snapshots:
 			"dependencies": {
 				"better-auth": "catalog:",
 				"effect": "catalog:",
+			},
+		},
+
+		"packages/backend": {
+			"name": "@inzpro/backend",
+			"dependencies": {
+				"@effect/platform-node": "catalog:",
+				"@effect/sql-pg": "catalog:",
+				"@inzpro/api-contracts": "workspace:*",
+				"@inzpro/auth": "workspace:*",
+				"@inzpro/config": "workspace:*",
+				"@inzpro/db": "workspace:*",
+				"@inzpro/domain": "workspace:*",
+				"@inzpro/email": "workspace:*",
+				"@inzpro/redis": "workspace:*",
+				"@inzpro/rich-content": "workspace:*",
+				"@inzpro/utils": "workspace:*",
+				"aws4fetch": "catalog:",
+				"effect": "catalog:",
+				"image-size": "catalog:",
+				"jsdom": "catalog:",
+				"pdf-lib": "catalog:",
+				"pdfjs-dist": "catalog:",
+				"ts-fsrs": "catalog:",
+			},
+			"devDependencies": {
+				"@effect/vitest": "catalog:",
+				"@inzpro/auth-client": "workspace:*",
+				"@inzpro/testing": "workspace:*",
+				"@inzpro/tools": "workspace:*",
+				"@opencoredev/email-sdk": "catalog:",
+				"@vercel/nft": "catalog:",
+				"redis": "catalog:",
 			},
 		},
 

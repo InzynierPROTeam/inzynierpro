@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toUserLockError } from '../application/errors.js'
-import { UserLockRepository } from '../application/user-lock.repository.js'
-import { makeUserLockStatements } from './user-lock.statements.postgres.js'
+import { toUserLockError } from '../application/Errors.js'
+import { UserLockRepository } from '../application/UserLockRepository.js'
+import { makeUserLockStatements } from './UserLockStatements.js'
 
 export const layer = Layer.effect(
   UserLockRepository,

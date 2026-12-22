@@ -6,10 +6,10 @@ import {
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
-import { QuestionContentRevisionReader } from '~api/modules/learning-content/application/question-content-revision.reader.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
 
-import { makeQuestionContentRevisionStatements } from './question-content-revision.statements.postgres.js'
+import { makeQuestionContentRevisionStatements } from './QuestionContentRevisionStatements.js'
 
 export const layer = Layer.effect(
   QuestionContentRevisionReader,

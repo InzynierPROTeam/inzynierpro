@@ -1,7 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type DateTime, type Effect } from 'effect'
 
-import type { AccountDeletionWriteError } from './errors.js'
+import type { AccountDeletionWriteError } from './Errors.js'
 
 export class AccountDeletionRepository extends Context.Service<
   AccountDeletionRepository,

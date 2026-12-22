@@ -6,8 +6,8 @@ import type {
   AccessChangeRecord,
   PermissionGrant,
   StaffActivityRecord,
-} from '../domain/staff.model.js'
-import type { StaffWriteError } from './errors.js'
+} from '../domain/StaffModel.js'
+import type { StaffWriteError } from './Errors.js'
 
 export class StaffRepository extends Context.Service<
   StaffRepository,

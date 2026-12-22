@@ -3,8 +3,8 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 
 export const unmarkFavorite = Effect.fn('Study.unmarkFavorite')(function* (
   userId: UserId,

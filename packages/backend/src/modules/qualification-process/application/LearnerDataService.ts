@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { QualificationProcessWriteError } from './errors.js'
-import { QualificationChecklistRepository } from './qualification-checklist.repository.js'
+import type { QualificationProcessWriteError } from './Errors.js'
+import { QualificationChecklistRepository } from './QualificationChecklistRepository.js'
 
 export class ChecklistDataService extends Context.Service<
   ChecklistDataService,

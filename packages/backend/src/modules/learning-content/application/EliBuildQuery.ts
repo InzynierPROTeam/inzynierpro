@@ -2,11 +2,11 @@ import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Effect, Option } from 'effect'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { UnknownEliBuild } from '../domain/errors.js'
-import { EliBuildProgressService } from './eli-build-progress.service.js'
-import { EliBuildReader } from './eli-build.reader.js'
+import { UnknownEliBuild } from '../domain/Errors.js'
+import { EliBuildProgressService } from './EliBuildProgressService.js'
+import { EliBuildReader } from './EliBuildReader.js'
 
 export const getEliBuild = Effect.fn('LearningContent.getEliBuild')(function* (
   userId: UserId,

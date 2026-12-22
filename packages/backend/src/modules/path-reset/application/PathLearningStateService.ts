@@ -1,13 +1,13 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Effect } from 'effect'
-import type { MockExamWriteError } from '~api/modules/mock-exams/application/errors.js'
-import { MockExamDataService } from '~api/modules/mock-exams/application/learner-data.service.js'
-import { OralStudyDataService } from '~api/modules/oral-study/application/learner-data.service.js'
-import type { QualificationProcessWriteError } from '~api/modules/qualification-process/application/errors.js'
-import { ChecklistDataService } from '~api/modules/qualification-process/application/learner-data.service.js'
-import type { StudyWriteError } from '~api/modules/written-study/application/errors.js'
-import { WrittenStudyDataService } from '~api/modules/written-study/application/learner-data.service.js'
+import type { MockExamWriteError } from '~backend/modules/mock-exams/application/Errors.js'
+import { MockExamDataService } from '~backend/modules/mock-exams/application/LearnerDataService.js'
+import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
+import type { QualificationProcessWriteError } from '~backend/modules/qualification-process/application/Errors.js'
+import { ChecklistDataService } from '~backend/modules/qualification-process/application/LearnerDataService.js'
+import type { StudyWriteError } from '~backend/modules/written-study/application/Errors.js'
+import { WrittenStudyDataService } from '~backend/modules/written-study/application/LearnerDataService.js'
 
 export class PathLearningStateService extends Context.Service<
   PathLearningStateService,

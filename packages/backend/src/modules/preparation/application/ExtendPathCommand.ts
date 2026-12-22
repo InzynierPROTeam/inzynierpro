@@ -3,11 +3,11 @@ import { bothExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 
-import { requirePathAccess } from './path-access.policy.js'
-import { PreparationRepository } from './preparation.repository.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
+import { PreparationRepository } from './PreparationRepository.js'
 
 export const extendPath = Effect.fn('Preparation.extendPath')(function* (
   userId: UserId,

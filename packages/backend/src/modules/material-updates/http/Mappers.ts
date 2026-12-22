@@ -3,13 +3,13 @@ import type {
   ChangedWrittenQuestion as ChangedWrittenQuestionDto,
 } from '@inzpro/api-contracts/modules/material-updates/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
 import type {
   ChangedOralQuestion,
   ChangedWrittenQuestion,
-} from '../domain/changed-question.model.js'
+} from '../domain/ChangedQuestionModel.js'
 
 export const toChangedWrittenQuestionDto = (
   question: ChangedWrittenQuestion,

@@ -1,4 +1,4 @@
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failAccountDeletionWrite = logAndFailInternalServerError(
   'Could not delete the account.',

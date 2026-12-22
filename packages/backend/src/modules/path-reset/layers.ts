@@ -1,3 +1,3 @@
-import { PathLearningStateService } from './application/path-learning-state.service.js'
+import { PathLearningStateService } from './application/PathLearningStateService.js'
 
 export const workflows = PathLearningStateService.layer

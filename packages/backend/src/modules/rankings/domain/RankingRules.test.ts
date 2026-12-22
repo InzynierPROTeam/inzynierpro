@@ -1,7 +1,7 @@
 import { DateTime } from 'effect'
 import { expect, test } from 'vitest'
 
-import { rankingXpPeriod } from './ranking.rules.js'
+import { rankingXpPeriod } from './RankingRules.js'
 
 test.each([
   {

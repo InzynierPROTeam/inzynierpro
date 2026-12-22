@@ -2,14 +2,14 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { resultExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
-import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
-import { ExamFeedbackSessionNotCurrent } from '~api/modules/submissions/domain/errors.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { ExamFeedbackSessionNotCurrent } from '~backend/modules/submissions/domain/Errors.js'
 import {
   type ExamFeedback,
   type ExamFeedbackRecord,
   unansweredExamFeedback,
-} from '~api/modules/submissions/domain/exam-feedback.model.js'
-import { examPartsAfterExam } from '~api/modules/submissions/domain/exam-feedback.rules.js'
+} from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
+import { examPartsAfterExam } from '~backend/modules/submissions/domain/ExamFeedbackRules.js'
 
 export const examFeedbackLookup = Effect.fn('Submissions.examFeedbackLookup')(function* (
   assignment: UserQualificationPath,

@@ -3,12 +3,12 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import { Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import type { DraftVerification, EssentialReference } from './question-draft.model.js'
+import type { DraftVerification, EssentialReference } from './QuestionDraftModel.js'
 import {
   checksCurrentEditions,
   coversEssentialReferences,
   locatesEssentialReferences,
-} from './question-verification.rules.js'
+} from './QuestionVerificationRules.js'
 
 const position = (value: number) => QuestionReferencePosition.make(value)
 

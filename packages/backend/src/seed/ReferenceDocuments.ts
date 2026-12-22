@@ -15,20 +15,20 @@ import {
 import { RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { withSiblingPositions } from '~api/modules/learning-content/domain/document-section.rules.js'
+import { withSiblingPositions } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 import {
   buildingLawPdfAssetId,
   professionalSelfGovernmentPdfAssetId,
   technicalConditionsPdfAssetId,
-} from './content-assets.js'
+} from './ContentAssets.js'
 import {
   buildingLawSections,
   type SeedSection,
   technicalConditionsSections,
-} from './document-sections.js'
-import { buildingLaw, technicalConditions } from './written-content.js'
+} from './DocumentSections.js'
+import { buildingLaw, technicalConditions } from './WrittenContent.js'
 
 const structuralDesignBasisStandard = ReferenceDocumentId.make(catalogueId('20', 3))
 

@@ -2,16 +2,16 @@ import type { QualificationKindId } from '@inzpro/domain/modules/qualification-p
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   PathSelection,
   QualificationKind,
   QualificationPath,
   QualificationScope,
   Specialization,
-} from '~api/modules/qualification-paths/domain/qualification-path.model.js'
+} from '~backend/modules/qualification-paths/domain/QualificationPathModel.js'
 
-import type { QualificationPathsReadError } from './errors.js'
+import type { QualificationPathsReadError } from './Errors.js'
 
 export class QualificationPathsReader extends Context.Service<
   QualificationPathsReader,

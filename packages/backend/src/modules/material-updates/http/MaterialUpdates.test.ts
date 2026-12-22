@@ -11,23 +11,23 @@ import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-ac
 import { DateTime, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   collectFixtureMaterialUpdate,
   newMaterialUpdateRunId,
-} from '~api/test/material-updates-fixtures.js'
+} from '~backend/testing/legacy/MaterialUpdatesFixtures.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   publishFixtureOralRevision,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   publishFixtureRevision,
   withdrawFixtureRevision,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

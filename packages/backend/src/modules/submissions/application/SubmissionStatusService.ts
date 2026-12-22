@@ -1,13 +1,13 @@
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
-import type { NotificationsWriteError } from '~api/modules/notifications/application/errors.js'
-import { ReportResolvedNotificationsService } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
+import type { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
+import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
 
-import { SubmissionNotFound } from '../domain/errors.js'
-import type { SubmissionReference } from '../domain/submission.model.js'
-import { resolutionOfStatusChange } from '../domain/submission.rules.js'
-import type { SubmissionsWriteError } from './errors.js'
-import { SubmissionsRepository } from './submissions.repository.js'
+import { SubmissionNotFound } from '../domain/Errors.js'
+import type { SubmissionReference } from '../domain/SubmissionModel.js'
+import { resolutionOfStatusChange } from '../domain/SubmissionRules.js'
+import type { SubmissionsWriteError } from './Errors.js'
+import { SubmissionsRepository } from './SubmissionsRepository.js'
 
 export class SubmissionStatusService extends Context.Service<
   SubmissionStatusService,

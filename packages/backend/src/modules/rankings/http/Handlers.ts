@@ -2,11 +2,11 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 
-import { examSessionRanking, periodRanking } from '../application/ranking.query.js'
-import { failRankingRead } from './errors.js'
-import { toRankingDto } from './mappers.js'
+import { examSessionRanking, periodRanking } from '../application/RankingQuery.js'
+import { failRankingRead } from './Errors.js'
+import { toRankingDto } from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'Rankings', handlers =>
   handlers

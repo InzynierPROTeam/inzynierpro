@@ -9,17 +9,17 @@ import { SqlClient } from 'effect/sql'
 import {
   QuestionNoteWriteError,
   toStudyWriteError,
-} from '~api/modules/oral-study/application/errors.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { OralReviewEvidence } from '~api/modules/oral-study/domain/oral-review-state.model.js'
+} from '~backend/modules/oral-study/application/Errors.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { OralReviewEvidence } from '~backend/modules/oral-study/domain/OralReviewStateModel.js'
 
-import { makeDailyPlanStatements } from './daily-plan.statements.postgres.js'
-import { makeFavoriteStatements } from './favorites.statements.postgres.js'
-import { makeMaterialStatements } from './material.statements.postgres.js'
-import { makeNoteStatements } from './notes.statements.postgres.js'
-import { makeReviewStatements } from './review.statements.postgres.js'
-import { makeSessionStatements } from './session.statements.postgres.js'
-import { makeStatisticsStatements } from './statistics.statements.postgres.js'
+import { makeDailyPlanStatements } from './DailyPlanStatements.js'
+import { makeFavoriteStatements } from './FavoritesStatements.js'
+import { makeMaterialStatements } from './MaterialStatements.js'
+import { makeNoteStatements } from './NotesStatements.js'
+import { makeReviewStatements } from './ReviewStatements.js'
+import { makeSessionStatements } from './SessionStatements.js'
+import { makeStatisticsStatements } from './StatisticsStatements.js'
 
 export const layer = Layer.effect(
   OralStudyRepository,

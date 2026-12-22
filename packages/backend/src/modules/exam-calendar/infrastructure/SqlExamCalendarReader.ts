@@ -6,16 +6,16 @@ import {
 import { warsawStartOfDay } from '@inzpro/utils/date'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toExamCalendarReadError } from '~api/modules/exam-calendar/application/errors.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import type { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toExamCalendarReadError } from '~backend/modules/exam-calendar/application/Errors.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
+import type { DistrictChamber } from '~backend/modules/exam-calendar/domain/DistrictChamberModel.js'
 
 import {
   type districtChamberPage,
   makeExamCalendarLookups,
   makeExamCalendarStatements,
-} from './exam-calendar.statements.postgres.js'
+} from './ExamCalendarStatements.js'
 
 const toDistrictChamber = (row: typeof districtChamberPage.Result.Type): DistrictChamber => ({
   id: row.id,

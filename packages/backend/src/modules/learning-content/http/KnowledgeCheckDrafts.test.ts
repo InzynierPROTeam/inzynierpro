@@ -14,16 +14,16 @@ import { contentPublishPermission, type UserAccess } from '@inzpro/domain/common
 import { staffRole } from '@inzpro/domain/common/role'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { addFixtureOralCategory, addFixtureOralQuestion } from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureOralCategory, addFixtureOralQuestion } from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   decodeBody,
   editorialAccess,
   expectRefusal,
   onboardedLearner,
   staffAccount,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 

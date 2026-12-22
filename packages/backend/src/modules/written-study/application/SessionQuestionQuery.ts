@@ -6,8 +6,8 @@ import type {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
 export const getSessionQuestion = Effect.fn('Study.getSessionQuestion')(function* (
   userId: UserId,

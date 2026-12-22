@@ -6,8 +6,8 @@ import type {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 
-import type { EarnedBadge, LearningRewards } from '../domain/learning-reward.model.js'
-import type { XpHistoryEntry } from '../domain/learning-xp.model.js'
+import type { EarnedBadge, LearningRewards } from '../domain/LearningRewardModel.js'
+import type { XpHistoryEntry } from '../domain/LearningXpModel.js'
 
 export const toLearningRewardsDto = (rewards: LearningRewards): LearningRewardsDto => ({
   roundReward: Option.getOrNull(rewards.roundReward),

@@ -7,12 +7,12 @@ import {
 import { ExamSectionPosition } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Effect, Exit, Random } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { MockExamUnavailable } from '~api/modules/mock-exams/domain/errors.js'
-import type { ExamCandidate } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+import { MockExamUnavailable } from '~backend/modules/mock-exams/domain/Errors.js'
+import type { ExamCandidate } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import {
   drawExamQuestions,
   shuffleAnswerOptions,
-} from '~api/modules/mock-exams/domain/mock-exam-draw.rules.js'
+} from '~backend/modules/mock-exams/domain/MockExamDrawRules.js'
 
 const uuid = (prefix: string, index: number) =>
   `${prefix}000000-0000-7000-8000-${String(index).padStart(12, '0')}`

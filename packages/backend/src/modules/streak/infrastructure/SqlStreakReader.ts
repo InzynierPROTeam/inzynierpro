@@ -1,10 +1,10 @@
 import { BridgeCount, DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStreakReadError } from '~api/modules/streak/application/errors.js'
-import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
+import { toStreakReadError } from '~backend/modules/streak/application/Errors.js'
+import { StreakReader } from '~backend/modules/streak/application/StreakReader.js'
 
-import { makeStreakStatements } from './streak.statements.postgres.js'
+import { makeStreakStatements } from './StreakStatements.js'
 
 export const layer = Layer.effect(
   StreakReader,

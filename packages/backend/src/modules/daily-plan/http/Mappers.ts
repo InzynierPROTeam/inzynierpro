@@ -16,7 +16,7 @@ import type {
   DailyPlan,
   DailyPlanSettings,
   PlanPreference,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 
 export const toPlanPreference = (preference: PlanPreferenceDto): PlanPreference =>
   preference.mode === targetDatePlanPreference

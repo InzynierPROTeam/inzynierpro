@@ -1,7 +1,7 @@
 import { DistrictChambersResponse } from '@inzpro/api-contracts/modules/exam-calendar/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 
 const engineersChamber = '50000000-0000-7000-8000-000000000001'
 const architectsChamber = '50000000-0000-7000-8000-000000000002'

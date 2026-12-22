@@ -3,19 +3,19 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
-} from '~api/modules/learning-content/application/question-references.projection.js'
-import { failLearningContentRead } from '~api/modules/learning-content/http/errors.js'
-import { questionReferenceContents } from '~api/modules/learning-content/http/mappers.js'
-import { failStudyRead, questionNotFound } from '~api/modules/learning/http/errors.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { getQuestionDetails } from '~api/modules/written-study/application/question-details.query.js'
-import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
-import { toQuestionDetailsDto } from '~api/modules/written-study/http/mappers.js'
+} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+import { failLearningContentRead } from '~backend/modules/learning-content/http/Errors.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { failStudyRead, questionNotFound } from '~backend/modules/learning/http/Errors.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { getQuestionDetails } from '~backend/modules/written-study/application/QuestionDetailsQuery.js'
+import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
+import { toQuestionDetailsDto } from '~backend/modules/written-study/http/Mappers.js'
 
 const signedQuestionDetailsDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<QuestionDetails>) => [

@@ -1,7 +1,7 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect } from 'effect'
 import { expect, test } from 'vitest'
-import { privatePathTables } from '~api/test/sql/database-catalogue.js'
+import { privatePathTables } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const resetTables = [
   'mock_exam_attempts',

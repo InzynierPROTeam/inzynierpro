@@ -5,9 +5,9 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { Context, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { LinkedWorkItem } from '../domain/catalogue.model.js'
+import type { LinkedWorkItem } from '../domain/CatalogueModel.js'
 import type {
   OralCategory,
   OralChamber,
@@ -17,13 +17,13 @@ import type {
   OralRevision,
   OralRevisionSummary,
   OralStructureChange,
-} from '../domain/oral-catalogue.model.js'
+} from '../domain/OralCatalogueModel.js'
 import type {
   CataloguePageRequest,
   CatalogueRead,
   NamedChoiceFilter,
   QuestionStateCatalogueFilter,
-} from './catalogue.reader.js'
+} from './CatalogueReader.js'
 
 export type OralCatalogueFilter = OffsetPageRequest<never> &
   QuestionStateCatalogueFilter & {

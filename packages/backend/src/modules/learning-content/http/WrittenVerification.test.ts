@@ -3,8 +3,8 @@ import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import {
   decodeBody,
   documentOnTwoPaths,
@@ -13,7 +13,7 @@ import {
   expectRefusal,
   staffAccount,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 let client: ReturnType<typeof writtenQuestionsClient>

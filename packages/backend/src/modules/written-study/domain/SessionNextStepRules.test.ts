@@ -9,7 +9,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { suggestedReview } from '~api/modules/written-study/domain/session-next-step.rules.js'
+import { suggestedReview } from '~backend/modules/written-study/domain/SessionNextStepRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

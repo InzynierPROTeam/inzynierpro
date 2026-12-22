@@ -2,12 +2,12 @@ import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permis
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { removeTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { TeamAccessService } from './replace-team-member-access.service.js'
-import { requirePermission } from './staff-access.policy.js'
-import { StaffActivityService } from './staff-activity.service.js'
-import { StaffRepository } from './staff.repository.js'
+import { TeamAccessService } from './ReplaceTeamMemberAccessService.js'
+import { requirePermission } from './StaffAccessPolicy.js'
+import { StaffActivityService } from './StaffActivityService.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export const removeTeamMember = Effect.fn('Staff.removeTeamMember')(function* (
   actorId: UserId,

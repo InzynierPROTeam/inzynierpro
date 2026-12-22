@@ -3,10 +3,10 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { type CursorPageRequest, mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
+import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 
-import { makeNoteStatements } from './notes.statements.postgres.js'
+import { makeNoteStatements } from './NotesStatements.js'
 
 export const writtenNotesReader = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient

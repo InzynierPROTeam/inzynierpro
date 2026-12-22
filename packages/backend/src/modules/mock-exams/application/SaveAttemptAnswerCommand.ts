@@ -10,10 +10,10 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { AttemptEndingService } from '~backend/modules/mock-exams/application/AttemptEndingService.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
 import {
   AttemptQuestionConflict,
   AttemptQuestionNotFound,
@@ -21,11 +21,11 @@ import {
   MockExamAttemptPaused,
   AttemptQuestionWithdrawn,
   InvalidAttemptAnswer,
-} from '~api/modules/mock-exams/domain/errors.js'
-import type { AttemptQuestion } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import { acceptsDraftWrites } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
-import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/mock-exams/domain/Errors.js'
+import type { AttemptQuestion } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import { acceptsDraftWrites } from '~backend/modules/mock-exams/domain/MockExamClockRules.js'
+import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const saveAttemptAnswer = Effect.fn('MockExams.saveAttemptAnswer')(function* (
   userId: UserId,

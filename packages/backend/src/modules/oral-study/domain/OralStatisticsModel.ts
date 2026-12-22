@@ -3,7 +3,7 @@ import type { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learni
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Schema } from 'effect'
-import { StatisticCount } from '~api/modules/learning/domain/learning-statistics.model.js'
+import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 
 export type OralStatisticSelfAssessment = {
   readonly oralRevisionId: OralRevisionId

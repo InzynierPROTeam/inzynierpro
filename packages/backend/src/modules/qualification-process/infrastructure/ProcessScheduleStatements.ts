@@ -3,8 +3,8 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { processStageDates, processStages } from '~api/database/tables/qualification-process.js'
+import * as Table from '~backend/database/Table.js'
+import { processStageDates, processStages } from '~backend/database/tables/qualification-process.js'
 
 const stages = processStages.as('s')
 

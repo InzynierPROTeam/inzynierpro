@@ -1,8 +1,8 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { QualificationPathsWriteError } from './errors.js'
-import { QualificationPathsRepository } from './qualification-paths.repository.js'
+import type { QualificationPathsWriteError } from './Errors.js'
+import { QualificationPathsRepository } from './QualificationPathsRepository.js'
 
 export class PathLockService extends Context.Service<
   PathLockService,

@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
 
-import type { XpWriteError } from './errors.js'
-import { XpRepository } from './learning-xp.repository.js'
+import type { XpWriteError } from './Errors.js'
+import { XpRepository } from './LearningXpRepository.js'
 
 export class XpDataService extends Context.Service<
   XpDataService,

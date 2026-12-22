@@ -2,9 +2,9 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Option } from 'effect'
 
-import { compareEliSections } from './eli-build.rules.js'
-import type { DocumentSection } from './reference-document.model.js'
-import type { EditionRelocation } from './source.model.js'
+import { compareEliSections } from './EliBuildRules.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
+import type { EditionRelocation } from './SourceModel.js'
 
 export const compareEditionFragments = (
   fromEditionId: DocumentEditionId,

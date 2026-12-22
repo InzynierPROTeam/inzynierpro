@@ -4,9 +4,9 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { type Option } from 'effect'
-import { type DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
+import { type DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
-import { ContentPath } from './catalogue.model.js'
+import { ContentPath } from './CatalogueModel.js'
 
 export type ContentDocumentEdition = {
   readonly id: DocumentEditionId

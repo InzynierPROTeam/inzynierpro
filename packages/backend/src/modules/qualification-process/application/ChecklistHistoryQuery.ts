@@ -1,15 +1,15 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { type CursorPageRequest, mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import type { QualificationChecklist } from '~api/modules/qualification-process/domain/checklist.model.js'
+import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import type { QualificationChecklist } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 import {
   checklistEntries,
   currentChecklist,
-} from '~api/modules/qualification-process/domain/checklist.rules.js'
+} from '~backend/modules/qualification-process/domain/ChecklistRules.js'
 
-import { QualificationChecklistReader } from './qualification-checklist.reader.js'
+import { QualificationChecklistReader } from './QualificationChecklistReader.js'
 
 export const getChecklistHistory = Effect.fn('QualificationProcess.getChecklistHistory')(function* (
   userId: UserId,

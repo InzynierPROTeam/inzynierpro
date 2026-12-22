@@ -21,37 +21,37 @@ import { joinWithDivider } from '@inzpro/utils/string'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 
-import { contentAssetKey } from '../domain/content-upload.rules.js'
-import { withSiblingPositions } from '../domain/document-section.rules.js'
-import type { EliAmendmentChange, EliBuildReport } from '../domain/eli-build.model.js'
+import { contentAssetKey } from '../domain/ContentUploadRules.js'
+import { withSiblingPositions } from '../domain/DocumentSectionRules.js'
+import type { EliAmendmentChange, EliBuildReport } from '../domain/EliBuildModel.js'
 import {
   compareEliSections,
   validateEliSections,
   warningIdentity,
-} from '../domain/eli-build.rules.js'
+} from '../domain/EliBuildRules.js'
 import {
   DuplicateEliSection,
   SourceConflict,
   type OfficialEliPdfUnavailable,
-} from '../domain/errors.js'
-import { ContentUploadRepository } from './content-upload.repository.js'
-import { EliAmendmentsService } from './eli-amendments.service.js'
-import { EliBaseTextService } from './eli-base-text.service.js'
-import { EliBuildReader } from './eli-build.reader.js'
-import { EliBuildRepository } from './eli-build.repository.js'
-import { Eli } from './eli.service.js'
+} from '../domain/Errors.js'
+import { ContentUploadRepository } from './ContentUploadRepository.js'
+import { EliAmendmentsService } from './EliAmendmentsService.js'
+import { EliBaseTextService } from './EliBaseTextService.js'
+import { EliBuildReader } from './EliBuildReader.js'
+import { EliBuildRepository } from './EliBuildRepository.js'
+import { Eli } from './EliService.js'
 import type {
   EliReadError,
   EliDocumentParseError,
   FileStorageError,
   LearningContentReadError,
   LearningContentWriteError,
-} from './errors.js'
-import { FileStorage } from './file-storage.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { SourceReader } from './source.reader.js'
-import { SourceRepository } from './source.repository.js'
+} from './Errors.js'
+import { FileStorage } from './FileStorageService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { SourceReader } from './SourceReader.js'
+import { SourceRepository } from './SourceRepository.js'
 
 type CommittedBuild = { readonly editionId: DocumentEditionId; readonly published: boolean }
 

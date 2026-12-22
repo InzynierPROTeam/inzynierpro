@@ -2,20 +2,20 @@ import { GoalHistoryResponse } from '@inzpro/api-contracts/modules/preparation/r
 import { ProcessGuideResponse } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
   technicalPathB,
-} from '~api/test/preparation.js'
+} from '~backend/testing/legacy/Preparation.js'
 import {
   createProcessGuideFixture,
   dolnoslaskaEngineers,
   fixtureSessionWrittenAt,
   lubelskaEngineers,
-} from '~api/test/qualification-process-fixtures.js'
+} from '~backend/testing/legacy/QualificationProcessFixtures.js'
 
 let api: TestApi
 let laterApi: TestApi

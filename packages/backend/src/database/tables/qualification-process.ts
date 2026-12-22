@@ -17,9 +17,9 @@ import {
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~api/database/json-column.js'
-import * as Table from '~api/database/table.js'
-import { ChecklistSequence } from '~api/modules/qualification-process/domain/checklist.model.js'
+import { jsonColumn } from '~backend/database/JsonColumn.js'
+import * as Table from '~backend/database/Table.js'
+import { ChecklistSequence } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
 class ProcessStageRow extends Model.Class<ProcessStageRow>('api/database/ProcessStageRow')({
   id: Model.GeneratedByDb(ProcessStageId),

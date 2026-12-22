@@ -1,13 +1,13 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { limitByClient, publicReadLimit } from '~api/lib/rate-limit.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { limitByClient, publicReadLimit } from '~backend/runtime/http/RateLimit.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 
-import { failExamCalendarRead } from './errors.js'
-import { toExamSessionOptionDto } from './mappers.js'
+import { failExamCalendarRead } from './Errors.js'
+import { toExamSessionOptionDto } from './Mappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'ExamCalendar', handlers =>
   handlers

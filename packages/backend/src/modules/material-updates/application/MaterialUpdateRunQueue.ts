@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 
-import { MaterialUpdateRunJob } from '../domain/material-update.model.js'
+import { MaterialUpdateRunJob } from '../domain/MaterialUpdateModel.js'
 
 const makeMaterialUpdateRunQueue = makeJobQueue({
   name: 'material-update-runs',

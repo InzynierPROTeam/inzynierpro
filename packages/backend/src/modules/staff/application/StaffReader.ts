@@ -3,7 +3,7 @@ import { type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { StaffReadError } from './errors.js'
+import type { StaffReadError } from './Errors.js'
 
 export class StaffReader extends Context.Service<
   StaffReader,

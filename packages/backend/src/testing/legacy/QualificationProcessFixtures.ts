@@ -9,17 +9,17 @@ import {
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option, Random, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~api/lib/transaction.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 import {
   type ProcessStageDateEntry,
   type ProcessStagePublication,
   ProcessScheduleRepository,
-} from '~api/modules/qualification-process/application/process-schedule.repository.js'
-import type { ProcessStage } from '~api/modules/qualification-process/domain/process-stage.model.js'
+} from '~backend/modules/qualification-process/application/ProcessScheduleRepository.js'
+import type { ProcessStage } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
 
-import { runFixture } from './run-fixture.js'
+import { runFixture } from './RunFixture.js'
 
 export const engineersGeneralChamber = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')
 

@@ -2,21 +2,21 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   failQuestionNoteWrite,
   questionNotFound,
   failStudyRead,
   failStudyWrite,
-} from '~api/modules/learning/http/errors.js'
-import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
-import { clearOralQuestionNote } from '~api/modules/oral-study/application/clear-oral-question-note.command.js'
-import { getOralQuestionNotes } from '~api/modules/oral-study/application/oral-question-notes.query.js'
-import { saveOralQuestionNote } from '~api/modules/oral-study/application/save-oral-question-note.command.js'
-import { toOralQuestionNoteItemDto } from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import { clearOralQuestionNote } from '~backend/modules/oral-study/application/ClearOralQuestionNoteCommand.js'
+import { getOralQuestionNotes } from '~backend/modules/oral-study/application/OralQuestionNotesQuery.js'
+import { saveOralQuestionNote } from '~backend/modules/oral-study/application/SaveOralQuestionNoteCommand.js'
+import { toOralQuestionNoteItemDto } from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 export const notesHandlers = {
   GetOralQuestionNotes: ({ params, query }) =>

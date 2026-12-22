@@ -1,9 +1,9 @@
 import { DateTime, Effect } from 'effect'
-import { MockExamWriteError } from '~api/modules/mock-exams/application/errors.js'
-import { AttemptDeadlineJob } from '~api/modules/mock-exams/domain/attempt-deadline.model.js'
+import { MockExamWriteError } from '~backend/modules/mock-exams/application/Errors.js'
+import { AttemptDeadlineJob } from '~backend/modules/mock-exams/domain/AttemptDeadlineModel.js'
 
-import { AttemptDeadlineQueue } from './attempt-deadline.queue.js'
-import { finishAttemptAtDeadline } from './finish-at-deadline.command.js'
+import { AttemptDeadlineQueue } from './AttemptDeadlineQueue.js'
+import { finishAttemptAtDeadline } from './FinishAtDeadlineCommand.js'
 
 export const scheduleAttemptDeadline = Effect.fn('MockExams.scheduleAttemptDeadline')(function* (
   job: AttemptDeadlineJob,

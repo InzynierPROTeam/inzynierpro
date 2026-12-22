@@ -1,7 +1,7 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { reviewSessionSettings } from '~api/modules/written-study/domain/review-session.rules.js'
+import { reviewSessionSettings } from '~backend/modules/written-study/domain/ReviewSessionRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

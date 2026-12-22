@@ -1,11 +1,11 @@
 import { type AnyRichContentNode } from '@inzpro/rich-content/rich-content'
 
-import { bold, italic, plain } from './rich-text.js'
-import { paragraph } from './rich-text.js'
-import { heading } from './rich-text.js'
-import { bulletList } from './rich-text.js'
-import { orderedList } from './rich-text.js'
-import { table } from './rich-text.js'
+import { bold, italic, plain } from './RichText.js'
+import { paragraph } from './RichText.js'
+import { heading } from './RichText.js'
+import { bulletList } from './RichText.js'
+import { orderedList } from './RichText.js'
+import { table } from './RichText.js'
 // EXTERNAL: Sources: Prawo budowlane https://eli.gov.pl/api/acts/DU/2024/725/text.html (art. 17, 20, 22, 24, 28, 29–30, 34, 35, 37, 54) and warunki techniczne https://eli.gov.pl/api/acts/DU/2022/1225/text.pdf (§ 12, 62, 68, 72, 298).
 
 export const questions: ReadonlyArray<{

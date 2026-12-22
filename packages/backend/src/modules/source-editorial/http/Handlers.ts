@@ -2,22 +2,22 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 import {
   failLearningContentRead,
   failSourceWrite,
   referenceDocumentNotFound,
   sourceConflict,
-} from '~api/modules/learning-content/http/errors.js'
+} from '~backend/modules/learning-content/http/Errors.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
-import { failWork } from '~api/modules/work-items/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
+import { failWork } from '~backend/modules/work-items/http/Errors.js'
 
-import { analyzeEditionImpact, setCurrentEdition } from '../application/edition-impact.command.js'
+import { analyzeEditionImpact, setCurrentEdition } from '../application/EditionImpactCommand.js'
 
 export const layer = HttpApiBuilder.group(Api, 'SourceEditorial', handlers =>
   handlers

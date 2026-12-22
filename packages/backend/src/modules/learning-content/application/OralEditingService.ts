@@ -3,11 +3,11 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
 
-import { UnavailableQuestionPath } from '../domain/errors.js'
-import { StaleOralDraft, UnknownOralQuestion } from '../domain/oral-draft.errors.js'
-import type { EditableOralQuestion, OralDraft } from '../domain/oral-draft.model.js'
-import type { LearningContentWriteError } from './errors.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
+import { UnavailableQuestionPath } from '../domain/Errors.js'
+import { StaleOralDraft, UnknownOralQuestion } from '../domain/OralDraftErrors.js'
+import type { EditableOralQuestion, OralDraft } from '../domain/OralDraftModel.js'
+import type { LearningContentWriteError } from './Errors.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
 
 export class OralEditingService extends Context.Service<
   OralEditingService,

@@ -24,11 +24,11 @@ import {
 } from 'effect'
 import { HttpServer } from 'effect/http'
 import { createClient, type RedisClientType } from 'redis'
-import { httpServerLayer } from '~api/http.js'
-import { env } from '~api/lib/env.js'
-import { redactingTracer } from '~api/lib/observability.js'
+import { httpServerLayer } from '~backend/http.js'
+import { env } from '~backend/runtime/config/Environment.js'
+import { redactingTracer } from '~backend/runtime/observability/Observability.js'
 
-import { catalogueTestTime, fixedWallClockLayer } from './clock.js'
+import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
 
 export const platformOrigin = 'http://localhost:8001'
 

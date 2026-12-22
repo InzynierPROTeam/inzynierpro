@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { NotificationId } from '@inzpro/domain/modules/notifications/notification'
 import { Context, type DateTime, type Effect } from 'effect'
 
-import type { NewNotification } from '../domain/notification.model.js'
-import type { NotificationsWriteError } from './errors.js'
+import type { NewNotification } from '../domain/NotificationModel.js'
+import type { NotificationsWriteError } from './Errors.js'
 
 export class NotificationsRepository extends Context.Service<
   NotificationsRepository,

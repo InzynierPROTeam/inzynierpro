@@ -6,12 +6,12 @@ import {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Option } from 'effect'
 import { describe, expect, it } from 'vitest'
-import type { ExamBlueprintDraft } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
+import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 import {
   blueprintQuestionCount,
   examBlueprintViolation,
   examUnavailableReason,
-} from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
+} from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
 
 const buildingLaw = ReferenceDocumentId.make('20000000-0000-7000-8000-000000000001')
 const technicalConditions = ReferenceDocumentId.make('20000000-0000-7000-8000-000000000002')

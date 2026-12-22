@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toRankingReadError } from '../application/errors.js'
-import { RankingReader } from '../application/ranking.reader.js'
-import { makeRankingStatements } from './ranking.statements.postgres.js'
+import { toRankingReadError } from '../application/Errors.js'
+import { RankingReader } from '../application/RankingReader.js'
+import { makeRankingStatements } from './RankingStatements.js'
 
 export const layer = Layer.effect(
   RankingReader,

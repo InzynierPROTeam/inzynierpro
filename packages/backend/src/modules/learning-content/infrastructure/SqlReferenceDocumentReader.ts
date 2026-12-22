@@ -1,15 +1,15 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
-import { ReferenceDocumentReader } from '~api/modules/learning-content/application/reference-document.reader.js'
-import type { PackageDocument } from '~api/modules/learning-content/domain/document-package.model.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { ReferenceDocumentReader } from '~backend/modules/learning-content/application/ReferenceDocumentReader.js'
+import type { PackageDocument } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
 import type {
   PublishedReferenceDocument,
   ReferenceDocumentSummary,
-} from '~api/modules/learning-content/domain/reference-document.model.js'
+} from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
-import { makeReferenceDocumentStatements } from './reference-document.statements.postgres.js'
+import { makeReferenceDocumentStatements } from './ReferenceDocumentStatements.js'
 
 type ReferenceDocumentStatements = ReturnType<typeof makeReferenceDocumentStatements>
 

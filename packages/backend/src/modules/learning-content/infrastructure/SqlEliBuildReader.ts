@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { EliBuildReader } from '../application/eli-build.reader.js'
-import { toLearningContentReadError } from '../application/errors.js'
-import { makeEliBuildStatements } from './eli-build.statements.postgres.js'
+import { EliBuildReader } from '../application/EliBuildReader.js'
+import { toLearningContentReadError } from '../application/Errors.js'
+import { makeEliBuildStatements } from './EliBuildStatements.js'
 
 export const layer = Layer.effect(
   EliBuildReader,

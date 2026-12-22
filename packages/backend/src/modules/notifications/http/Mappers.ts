@@ -7,7 +7,7 @@ import {
 } from '@inzpro/domain/modules/notifications/notification'
 import { Option } from 'effect'
 
-import type { Notification } from '../domain/notification.model.js'
+import type { Notification } from '../domain/NotificationModel.js'
 
 export const toNotificationDto = (notification: Notification): NotificationDto => {
   const common = {

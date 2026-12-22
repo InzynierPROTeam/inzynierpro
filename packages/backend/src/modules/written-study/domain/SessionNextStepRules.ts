@@ -7,8 +7,8 @@ import {
   reviewStudySession,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Option } from 'effect'
-import { defaultReviewQuestionCount } from '~api/modules/written-study/domain/review-session.rules.js'
-import type { StudySession } from '~api/modules/written-study/domain/study-session.model.js'
+import { defaultReviewQuestionCount } from '~backend/modules/written-study/domain/ReviewSessionRules.js'
+import type { StudySession } from '~backend/modules/written-study/domain/StudySessionModel.js'
 
 export type ReviewScope = { readonly documentId: Option.Option<ReferenceDocumentId> }
 

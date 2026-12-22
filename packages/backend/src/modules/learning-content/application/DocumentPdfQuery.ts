@@ -11,13 +11,13 @@ import {
   DocumentDownloadNotAllowed,
   ReferenceDocumentPdfUnavailable,
   UnknownReferenceDocument,
-} from '~api/modules/learning-content/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/learning-content/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { ContentAssetReader } from './content-asset.reader.js'
-import { FileStorage, signedReadLifetime } from './file-storage.service.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { SourceReader } from './source.reader.js'
+import { ContentAssetReader } from './ContentAssetReader.js'
+import { FileStorage, signedReadLifetime } from './FileStorageService.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { SourceReader } from './SourceReader.js'
 
 const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   userId: UserId,

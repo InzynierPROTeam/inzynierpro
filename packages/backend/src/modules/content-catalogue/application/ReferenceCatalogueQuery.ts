@@ -5,19 +5,19 @@ import { Effect, type Option } from 'effect'
 import {
   FileStorage,
   signedReadLifetime,
-} from '~api/modules/learning-content/application/file-storage.service.js'
+} from '~backend/modules/learning-content/application/FileStorageService.js'
 import {
   documentTree,
   inDocumentOrder,
-} from '~api/modules/learning-content/domain/document-section.rules.js'
+} from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
 
-import { UnknownDocumentMaterial } from '../domain/errors.js'
-import { readContent } from './catalogue-read.query.js'
+import { UnknownDocumentMaterial } from '../domain/Errors.js'
+import { readContent } from './CatalogueReadQuery.js'
 import {
   type DocumentFilter,
   type PathFilter,
   ReferenceCatalogueReader,
-} from './reference-catalogue.reader.js'
+} from './ReferenceCatalogueReader.js'
 
 const requireMaterial = <A>(found: Option.Option<A>) =>
   Effect.fromOption(found).pipe(Effect.mapError(() => new UnknownDocumentMaterial()))

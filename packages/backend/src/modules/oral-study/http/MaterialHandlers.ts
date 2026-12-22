@@ -3,23 +3,23 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withPageContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { failStudyRead } from '~api/modules/learning/http/errors.js'
-import { getOralCategoryQuestions } from '~api/modules/oral-study/application/oral-category-questions.query.js'
-import { getOralCategory } from '~api/modules/oral-study/application/oral-category.query.js'
-import { getOralMaterials } from '~api/modules/oral-study/application/oral-materials.query.js'
-import { getOralSessionPreview } from '~api/modules/oral-study/application/oral-session-preview.query.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { failStudyRead } from '~backend/modules/learning/http/Errors.js'
+import { getOralCategoryQuestions } from '~backend/modules/oral-study/application/OralCategoryQuestionsQuery.js'
+import { getOralCategory } from '~backend/modules/oral-study/application/OralCategoryQuery.js'
+import { getOralMaterials } from '~backend/modules/oral-study/application/OralMaterialsQuery.js'
+import { getOralSessionPreview } from '~backend/modules/oral-study/application/OralSessionPreviewQuery.js'
 import {
   districtChamberNotChosen,
   oralCategoryNotFound,
-} from '~api/modules/oral-study/http/errors.js'
+} from '~backend/modules/oral-study/http/Errors.js'
 import {
   toOralCategoryQuestionItemDto,
   toOralSessionPreviewDto,
-} from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 export const materialHandlers = {
   GetOralMaterials: ({ query, params }) =>

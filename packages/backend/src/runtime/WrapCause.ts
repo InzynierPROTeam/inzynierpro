@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { InvalidCursor } from '~api/lib/cursor-pagination.js'
+import { InvalidCursor } from '~backend/database/CursorPagination.js'
 
 export const wrapCause =
   <Cause, Wrapped>(Wrapper: new (args: { readonly cause: Cause }) => Wrapped) =>

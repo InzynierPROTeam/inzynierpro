@@ -21,7 +21,7 @@ import {
   type QuestionEvent,
   revisionWithdrawal,
   substantivePublication,
-} from './material-update.model.js'
+} from './MaterialUpdateModel.js'
 
 const byTime = Order.mapInput(DateTime.Order, (event: QuestionEvent<unknown>) => event.at)
 

@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { StudyWriteError } from './errors.js'
-import { OralStudyRepository } from './oral-study.repository.js'
+import type { StudyWriteError } from './Errors.js'
+import { OralStudyRepository } from './OralStudyRepository.js'
 
 export class OralStudyDataService extends Context.Service<
   OralStudyDataService,

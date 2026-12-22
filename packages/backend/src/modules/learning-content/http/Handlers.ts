@@ -2,40 +2,40 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import {
   withContentAssetAddresses,
   withPageContentAssetAddresses,
-} from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { getDocumentPackageCandidates } from '~api/modules/learning-content/application/document-package.query.js'
+} from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { getDocumentPackageCandidates } from '~backend/modules/learning-content/application/DocumentPackageQuery.js'
 import {
   getDocumentPdfDownloads,
   getDocumentPdfUrl,
-} from '~api/modules/learning-content/application/document-pdf.query.js'
-import { getDocumentSections } from '~api/modules/learning-content/application/document-sections.query.js'
+} from '~backend/modules/learning-content/application/DocumentPdfQuery.js'
+import { getDocumentSections } from '~backend/modules/learning-content/application/DocumentSectionsQuery.js'
 import {
   getDocumentQuestionCounts,
   getLinkedOralQuestions,
   getLinkedWrittenQuestions,
-} from '~api/modules/learning-content/application/linked-questions.query.js'
-import { getReferenceDocument } from '~api/modules/learning-content/application/reference-document.query.js'
-import { getReferenceDocuments } from '~api/modules/learning-content/application/reference-documents.query.js'
-import type { DocumentSection } from '~api/modules/learning-content/domain/reference-document.model.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
+} from '~backend/modules/learning-content/application/LinkedQuestionsQuery.js'
+import { getReferenceDocument } from '~backend/modules/learning-content/application/ReferenceDocumentQuery.js'
+import { getReferenceDocuments } from '~backend/modules/learning-content/application/ReferenceDocumentsQuery.js'
+import type { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 
 import {
   documentDownloadNotAllowed,
   failDocumentPdfSigning,
   failLearningContentRead,
   referenceDocumentNotFound,
-} from './errors.js'
+} from './Errors.js'
 import {
   toDocumentPackageCandidateDto,
   toDocumentSectionDtos,
   toLinkedOralQuestionDto,
   toReferenceDocumentDto,
-} from './mappers.js'
+} from './Mappers.js'
 
 const signedDocumentSectionDtos = withContentAssetAddresses(
   (sections: ReadonlyArray<DocumentSection>) =>

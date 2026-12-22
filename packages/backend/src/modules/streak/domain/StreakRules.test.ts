@@ -1,7 +1,7 @@
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Option } from 'effect'
 import { describe, expect, it } from 'vitest'
-import type { StreakRecord } from '~api/modules/streak/domain/streak.model.js'
+import type { StreakRecord } from '~backend/modules/streak/domain/StreakModel.js'
 import {
   coveredMissedDays,
   grantedBridges,
@@ -9,7 +9,7 @@ import {
   reachesStreakMilestone,
   streakOf,
   streakRecordOf,
-} from '~api/modules/streak/domain/streak.rules.js'
+} from '~backend/modules/streak/domain/StreakRules.js'
 
 const at = DateTime.makeUnsafe
 

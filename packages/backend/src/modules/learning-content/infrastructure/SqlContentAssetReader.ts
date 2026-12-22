@@ -1,12 +1,12 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { ContentAssetReader } from '~api/modules/learning-content/application/content-asset.reader.js'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
+import { ContentAssetReader } from '~backend/modules/learning-content/application/ContentAssetReader.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 
 import {
   makeContentAssetStatements,
   makeContentAssetLookups,
-} from './content-asset.statements.postgres.js'
+} from './ContentAssetStatements.js'
 
 export const layer = Layer.effect(
   ContentAssetReader,

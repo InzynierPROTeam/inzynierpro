@@ -4,28 +4,28 @@ import { type AnyRichContentNode, paragraphs } from '@inzpro/rich-content/rich-c
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { LearningContentWriteError } from '~api/modules/learning-content/application/errors.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
-import { UnknownContentAsset } from '~api/modules/learning-content/domain/errors.js'
-import { ContentAsset } from '~api/modules/learning-content/domain/learning-content.model.js'
+import { LearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { UnknownContentAsset } from '~backend/modules/learning-content/domain/Errors.js'
+import { ContentAsset } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import {
   addFixtureAsset,
   addFixtureReferenceDocument,
   recordFixtureSectionRelocation,
   saveFixtureSectionContent,
-} from '~api/test/content-fixtures.js'
+} from '~backend/testing/legacy/ContentFixtures.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   editFixtureOralDraft,
   withdrawFixtureOralRevision,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import {
   addFixtureQuestion,
   addFixtureWrittenReference,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 test('a question with an explanation of every node, including an image of a stored asset, is saved', async () => {
   const { pathId, documentId } = await createStudyFixture()

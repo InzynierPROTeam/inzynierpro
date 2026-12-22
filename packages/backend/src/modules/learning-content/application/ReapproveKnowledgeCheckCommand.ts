@@ -3,15 +3,15 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reapproveKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { KnowledgeCheckRevisionRef } from '../domain/knowledge-check-draft.model.js'
-import { UnreapprovableKnowledgeCheck } from '../domain/knowledge-check.errors.js'
-import { awaitsReapproval } from '../domain/knowledge-check.rules.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
-import { KnowledgeCheckEditingService } from './knowledge-check-editing.service.js'
-import { OralEditingService } from './oral-editing.service.js'
+import type { KnowledgeCheckRevisionRef } from '../domain/KnowledgeCheckDraftModel.js'
+import { UnreapprovableKnowledgeCheck } from '../domain/KnowledgeCheckErrors.js'
+import { awaitsReapproval } from '../domain/KnowledgeCheckRules.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
+import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const reapproveKnowledgeCheck = Effect.fn('LearningContent.reapproveKnowledgeCheck')(
   function* (userId: UserId, target: KnowledgeCheckRevisionRef, oralRevisionId: OralRevisionId) {

@@ -14,10 +14,10 @@ import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { PDFDocument } from 'pdf-lib'
 import { beforeAll, afterAll, test, expect } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { signedInAccount } from '~api/test/content-assets.js'
-import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
+import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 
 let api: TestApi
 

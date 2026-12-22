@@ -3,10 +3,10 @@ import { adminRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
-import { AccessActor } from '~api/modules/staff/domain/staff.model.js'
+import { StaffAccessService } from '~backend/modules/staff/application/SaveStaffAccessService.js'
+import { AccessActor } from '~backend/modules/staff/domain/StaffModel.js'
 
-import { seedWorkItems } from './work-items.js'
+import { seedWorkItems } from './WorkItems.js'
 
 const adminName = 'Anna Nowak'
 

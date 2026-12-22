@@ -1,7 +1,7 @@
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 
 type ListedOralQuestion = {
   readonly questionId: OralQuestionId

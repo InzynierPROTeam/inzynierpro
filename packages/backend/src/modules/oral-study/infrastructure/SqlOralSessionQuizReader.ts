@@ -1,19 +1,19 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~api/modules/oral-study/application/errors.js'
-import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
+import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
+import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import type {
   KnowledgeCheckCandidate,
   OralQuizCheck,
-} from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
 
 import {
   type CandidateRow,
   type CheckRow,
   makeSessionQuizStatements,
   type OptionRow,
-} from './oral-session-quiz.statements.postgres.js'
+} from './OralSessionQuizStatements.js'
 
 const toCandidates = (
   rows: ReadonlyArray<typeof CandidateRow.Type>,

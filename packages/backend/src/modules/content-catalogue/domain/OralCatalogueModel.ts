@@ -28,7 +28,7 @@ import {
   RevisionReference,
   revisionSummaryFields,
   revisionVerificationFields,
-} from './catalogue.model.js'
+} from './CatalogueModel.js'
 
 export const OralCatalogueCategory = Schema.Struct({
   id: OralQuestionCategoryId,

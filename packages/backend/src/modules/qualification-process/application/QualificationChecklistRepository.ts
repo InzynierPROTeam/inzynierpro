@@ -9,9 +9,9 @@ import { Context, type DateTime, type Effect } from 'effect'
 import type {
   ChecklistHeader,
   ChecklistSequence,
-} from '~api/modules/qualification-process/domain/checklist.model.js'
+} from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
-import type { QualificationProcessWriteError } from './errors.js'
+import type { QualificationProcessWriteError } from './Errors.js'
 
 export type ChecklistMark = {
   readonly checklistId: UserQualificationChecklistId

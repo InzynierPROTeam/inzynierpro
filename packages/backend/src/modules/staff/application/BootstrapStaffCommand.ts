@@ -2,14 +2,14 @@ import type { Email } from '@inzpro/domain/common/email'
 import { adminRole } from '@inzpro/domain/common/role'
 import { bootstrapStaffOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/errors.js'
-import { AccessActor } from '../domain/staff.model.js'
-import { StaffAccessService } from './save-staff-access.service.js'
-import { StaffActivityService } from './staff-activity.service.js'
-import { StaffReader } from './staff.reader.js'
-import { StaffRepository } from './staff.repository.js'
+import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/Errors.js'
+import { AccessActor } from '../domain/StaffModel.js'
+import { StaffAccessService } from './SaveStaffAccessService.js'
+import { StaffActivityService } from './StaffActivityService.js'
+import { StaffReader } from './StaffReader.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email: Email) {
   const transaction = yield* Transaction

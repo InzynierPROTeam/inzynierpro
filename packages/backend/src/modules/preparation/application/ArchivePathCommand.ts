@@ -1,11 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 
-import { requirePathAccess } from './path-access.policy.js'
-import { PreparationRepository } from './preparation.repository.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
+import { PreparationRepository } from './PreparationRepository.js'
 
 export const archivePath = Effect.fn('Preparation.archivePath')(function* (
   userId: UserId,

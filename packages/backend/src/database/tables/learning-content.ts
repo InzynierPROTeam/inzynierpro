@@ -70,10 +70,10 @@ import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recall
 import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn, nullableJsonColumn } from '~api/database/json-column.js'
-import * as Table from '~api/database/table.js'
-import { EliAmendments } from '~api/modules/learning-content/domain/eli-build.model.js'
-import { EliBuildReport } from '~api/modules/learning-content/domain/eli-build.model.js'
+import { jsonColumn, nullableJsonColumn } from '~backend/database/JsonColumn.js'
+import * as Table from '~backend/database/Table.js'
+import { EliAmendments } from '~backend/modules/learning-content/domain/EliBuildModel.js'
+import { EliBuildReport } from '~backend/modules/learning-content/domain/EliBuildModel.js'
 
 class ContentAssetsRow extends Model.Class<ContentAssetsRow>('api/database/ContentAssetsRow')({
   id: ContentAssetId,

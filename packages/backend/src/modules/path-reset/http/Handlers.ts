@@ -2,20 +2,20 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { failStudyWrite } from '~api/modules/learning/http/errors.js'
-import { failMockExamWrite } from '~api/modules/mock-exams/http/errors.js'
-import { resetPath } from '~api/modules/path-reset/application/reset-path.command.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { failStudyWrite } from '~backend/modules/learning/http/Errors.js'
+import { failMockExamWrite } from '~backend/modules/mock-exams/http/Errors.js'
+import { resetPath } from '~backend/modules/path-reset/application/ResetPathCommand.js'
 import {
   failPreparationRead,
   failPreparationWrite,
   pathAccessDenied,
-} from '~api/modules/preparation/http/errors.js'
-import { failQualificationProcessWrite } from '~api/modules/qualification-process/http/errors.js'
+} from '~backend/modules/preparation/http/Errors.js'
+import { failQualificationProcessWrite } from '~backend/modules/qualification-process/http/Errors.js'
 
-import { staleUserQualificationPath } from './errors.js'
+import { staleUserQualificationPath } from './Errors.js'
 
 export const layer = HttpApiBuilder.group(Api, 'PathReset', handlers =>
   handlers.handle('ResetPath', ({ params, payload }) =>

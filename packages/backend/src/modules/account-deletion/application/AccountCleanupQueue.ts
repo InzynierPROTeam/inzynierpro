@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 
-import { AccountCleanupJob } from '../domain/account-cleanup.model.js'
+import { AccountCleanupJob } from '../domain/AccountCleanupModel.js'
 
 const makeAccountCleanupQueue = makeJobQueue({
   name: 'account-cleanups',

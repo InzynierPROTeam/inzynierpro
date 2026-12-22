@@ -7,9 +7,9 @@ import { paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { expect, test } from 'vitest'
 
-import type { ReferenceExcerpt } from './question-reference.model.js'
-import type { DocumentSection } from './reference-document.model.js'
-import { referenceExcerpt } from './reference-excerpt.rules.js'
+import type { ReferenceExcerpt } from './QuestionReferenceModel.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
+import { referenceExcerpt } from './ReferenceExcerptRules.js'
 
 const unit = (
   address: string,

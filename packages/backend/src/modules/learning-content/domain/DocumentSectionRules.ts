@@ -7,7 +7,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Option, Schema } from 'effect'
 
-import type { DocumentSection } from './reference-document.model.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 export const documentTree = (siblingOrderedSections: ReadonlyArray<DocumentSection>) => {
   const children = new Map<DocumentSectionAddress | null, Array<DocumentSection>>()

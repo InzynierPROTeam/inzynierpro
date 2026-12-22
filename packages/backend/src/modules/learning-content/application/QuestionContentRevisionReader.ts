@@ -3,9 +3,9 @@ import { Context, type Effect } from 'effect'
 import type {
   QuestionContentRevision,
   QuestionContentRevisionText,
-} from '~api/modules/learning-content/domain/question-content-revision.model.js'
+} from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export class QuestionContentRevisionReader extends Context.Service<
   QuestionContentRevisionReader,

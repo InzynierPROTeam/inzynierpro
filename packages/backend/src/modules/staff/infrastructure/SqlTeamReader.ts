@@ -6,16 +6,16 @@ import {
 } from '@inzpro/domain/modules/staff/staff-access-change'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { toStaffReadError } from '../application/errors.js'
-import { TeamReader } from '../application/team.reader.js'
-import type { AccessHistoryEntry, StaffActivityActor, TeamMember } from '../domain/staff.model.js'
+import { toStaffReadError } from '../application/Errors.js'
+import { TeamReader } from '../application/TeamReader.js'
+import type { AccessHistoryEntry, StaffActivityActor, TeamMember } from '../domain/StaffModel.js'
 import {
   type activityRecord,
   makeTeamStatements,
   type memberAccount,
-} from './team.statements.postgres.js'
+} from './TeamStatements.js'
 
 type ActorRecord = Pick<
   typeof activityRecord.Result.Type,

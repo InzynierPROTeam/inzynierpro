@@ -13,7 +13,7 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 
 class GeneralChamberRow extends Model.Class<GeneralChamberRow>('api/database/GeneralChamberRow')({
   id: Model.GeneratedByDb(GeneralChamberId),

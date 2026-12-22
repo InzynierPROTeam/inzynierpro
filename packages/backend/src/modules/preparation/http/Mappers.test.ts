@@ -2,9 +2,9 @@ import { UserExamGoal as GoalDto } from '@inzpro/api-contracts/modules/preparati
 import { bothExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Option, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { UserExamGoal } from '~api/modules/preparation/domain/preparation.model.js'
+import { UserExamGoal } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import { toUserExamGoalDto } from './mappers.js'
+import { toUserExamGoalDto } from './Mappers.js'
 
 const input = {
   version: 1,

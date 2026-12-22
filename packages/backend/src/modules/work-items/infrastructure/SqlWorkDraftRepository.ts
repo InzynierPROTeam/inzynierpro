@@ -2,10 +2,10 @@ import { workEventDeveloped } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toWorkError } from '../application/errors.js'
-import { WorkDraftRepository } from '../application/work-draft.repository.js'
-import { makeWorkDraftStatements } from './work-draft.statements.postgres.js'
-import { makeWorkStatements } from './work.statements.postgres.js'
+import { toWorkError } from '../application/Errors.js'
+import { WorkDraftRepository } from '../application/WorkDraftRepository.js'
+import { makeWorkDraftStatements } from './WorkDraftStatements.js'
+import { makeWorkStatements } from './WorkStatements.js'
 
 export const layer = Layer.effect(
   WorkDraftRepository,

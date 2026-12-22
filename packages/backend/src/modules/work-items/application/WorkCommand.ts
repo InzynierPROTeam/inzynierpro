@@ -35,16 +35,16 @@ import {
   workKindReferenceCheck,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
-import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
-import { RedactionService } from '~api/modules/submissions/application/redaction.service.js'
-import { SubmissionStatusService } from '~api/modules/submissions/application/submission-status.service.js'
-import type { SubmissionField } from '~api/modules/submissions/domain/redaction.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
+import { SubmissionStatusService } from '~backend/modules/submissions/application/SubmissionStatusService.js'
+import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
 import {
   allowsManualTransition,
   allowsWorkTransfer,
@@ -52,10 +52,10 @@ import {
   replyClosing,
   replyIfAttachedClosing,
   workKinds,
-} from '../domain/work-item.rules.js'
-import { WorkError } from './errors.js'
-import { PurgeQueue } from './redaction.queue.js'
-import { WorkRepository, type LockedItem, type Task, type Evaluation } from './work.repository.js'
+} from '../domain/WorkItemRules.js'
+import { WorkError } from './Errors.js'
+import { PurgeQueue } from './RedactionQueue.js'
+import { WorkRepository, type LockedItem, type Task, type Evaluation } from './WorkRepository.js'
 
 const authorize = Effect.fn('WorkItems.authorize')(function* (actor: UserId) {
   const staffAccountService = yield* StaffAccountService

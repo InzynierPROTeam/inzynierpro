@@ -16,14 +16,14 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   workAssessments,
   workEvents,
   workItems,
   workSources,
   workTargets,
-} from '~api/database/tables/work-items.js'
+} from '~backend/database/tables/work-items.js'
 
 const linkedItems = workItems.as('linked')
 const resolvedItem = Table.select(workItems.pick('id'))

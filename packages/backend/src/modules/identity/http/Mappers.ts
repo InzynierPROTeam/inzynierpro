@@ -2,7 +2,7 @@ import type { LoginSession as LoginSessionDto } from '@inzpro/api-contracts/modu
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 
-import type { LoginSession } from '../domain/login-session.model.js'
+import type { LoginSession } from '../domain/LoginSessionModel.js'
 
 export const toLoginSessionDto = (session: LoginSession): LoginSessionDto => ({
   ...session,

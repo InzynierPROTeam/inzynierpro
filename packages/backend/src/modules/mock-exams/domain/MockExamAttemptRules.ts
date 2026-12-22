@@ -9,8 +9,8 @@ import type {
   MockExamResult,
   StoredAttemptScore,
   StoredMockExamAttempt,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
-import { attemptDeadline } from '~api/modules/mock-exams/domain/mock-exam-clock.rules.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import { attemptDeadline } from '~backend/modules/mock-exams/domain/MockExamClockRules.js'
 
 const attemptPassThreshold = (
   isRetry: boolean,

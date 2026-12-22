@@ -6,18 +6,18 @@ import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionRevisions,
   referenceDocuments,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   writtenFavoriteQuestions,
   writtenQuestionNotes,
-} from '~api/database/tables/written-study.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+} from '~backend/database/tables/written-study.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const notes = writtenQuestionNotes.as('n')
 

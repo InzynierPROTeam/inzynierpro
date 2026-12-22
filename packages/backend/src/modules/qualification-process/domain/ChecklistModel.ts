@@ -6,7 +6,7 @@ import {
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { ProcessStageId } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { type DateTime, type Option, Schema } from 'effect'
-import { ExamSessionOption } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import { ExamSessionOption } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
 export const ChecklistSequence = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
   Schema.brand('ChecklistSequence'),

@@ -8,15 +8,15 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   contentAssets,
   documentEditions,
   documentSectionContents,
   pathDocuments,
   referenceDocuments,
-} from '~api/database/tables/learning-content.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+} from '~backend/database/tables/learning-content.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const assigned = pathDocuments.as('pd')
 

@@ -9,7 +9,7 @@ import {
   hardRating,
   type ReviewCard,
   type ReviewRating,
-} from '../domain/review-state.model.js'
+} from '../domain/ReviewStateModel.js'
 
 const desiredRetention = 0.9
 

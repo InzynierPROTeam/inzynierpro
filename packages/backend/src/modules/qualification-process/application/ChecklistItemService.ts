@@ -5,19 +5,19 @@ import type {
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Context, Layer, Effect } from 'effect'
-import type { UserLockError } from '~api/modules/identity/application/errors.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import type { PreparationReadError } from '~api/modules/preparation/application/errors.js'
-import { checkPathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { PreparationReader } from '~api/modules/preparation/application/preparation.reader.js'
-import type { PathPermissionDenied } from '~api/modules/preparation/domain/errors.js'
-import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
+import type { UserLockError } from '~backend/modules/identity/application/Errors.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import type { PreparationReadError } from '~backend/modules/preparation/application/Errors.js'
+import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import type { ChecklistHeader } from '../domain/checklist.model.js'
-import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/errors.js'
-import { CurrentChecklistService } from './current-checklist.service.js'
-import type { QualificationProcessWriteError, QualificationProcessReadError } from './errors.js'
-import { QualificationChecklistReader } from './qualification-checklist.reader.js'
+import type { ChecklistHeader } from '../domain/ChecklistModel.js'
+import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/Errors.js'
+import { CurrentChecklistService } from './CurrentChecklistService.js'
+import type { QualificationProcessWriteError, QualificationProcessReadError } from './Errors.js'
+import { QualificationChecklistReader } from './QualificationChecklistReader.js'
 
 export class ChecklistItemService extends Context.Service<
   ChecklistItemService,

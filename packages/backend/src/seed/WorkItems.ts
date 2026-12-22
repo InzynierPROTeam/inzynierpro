@@ -8,8 +8,8 @@ import {
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { publishedQuestionFix } from './written-content.js'
+import { catalogueId } from './CatalogueId.js'
+import { publishedQuestionFix } from './WrittenContent.js'
 
 const question = 'e2030000-0000-7000-8000-000000000001'
 

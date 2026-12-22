@@ -9,24 +9,24 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toMockExamReadError } from '~api/modules/mock-exams/application/errors.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import type { ExamBlueprint } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toMockExamReadError } from '~backend/modules/mock-exams/application/Errors.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import type { ExamBlueprint } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 import type {
   AttemptQuestion,
   AttemptReviewQuestion,
   MockExamAttemptSummary,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
 import {
   type attemptSummary,
   makeAttemptStatements,
   type questionRecord,
   type storedSection,
-} from './attempt.statements.postgres.js'
-import { makeBlueprintStatements } from './blueprint.statements.postgres.js'
-import { makeStatisticsStatements } from './statistics.statements.postgres.js'
+} from './AttemptStatements.js'
+import { makeBlueprintStatements } from './BlueprintStatements.js'
+import { makeStatisticsStatements } from './StatisticsStatements.js'
 
 const groupByPosition = <Row extends { readonly position: number }>(rows: ReadonlyArray<Row>) =>
   Arr.isReadonlyArrayNonEmpty(rows)

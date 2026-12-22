@@ -20,18 +20,18 @@ import {
 import { demolitionSpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   loginForPreparation,
   learningRequest,
   technicalConfiguration,
   technicalPathA,
   technicalPathB,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi
 

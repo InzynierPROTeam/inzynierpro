@@ -18,7 +18,7 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   contentAssets,
   documentEditions,
@@ -40,7 +40,7 @@ import {
   referenceDocuments,
   sectionRelocations,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 
 const written = writtenQuestions.as('q')
 

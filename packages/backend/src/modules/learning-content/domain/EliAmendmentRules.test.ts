@@ -3,8 +3,8 @@ import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import { expect, test } from 'vitest'
 
-import { applyEliInstruction } from './eli-amendment.rules.js'
-import type { DocumentSection } from './reference-document.model.js'
+import { applyEliInstruction } from './EliAmendmentRules.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 const address = DocumentSectionAddress.make('art:5')
 

@@ -11,7 +11,7 @@ const privateFileMode = 0o600
 const missingFileCode = 'ENOENT'
 
 export const developmentOutbox = fileURLToPath(
-  new URL('../../.outbox/emails.jsonl', import.meta.url),
+  new URL('../../../.outbox/emails.jsonl', import.meta.url),
 )
 
 export const outboxAdapter = (path: string): EmailAdapter => ({

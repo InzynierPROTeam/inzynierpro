@@ -2,19 +2,19 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import type { DailyPlanSettingsChange } from '~api/modules/daily-plan/domain/daily-plan.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import type { DailyPlanSettingsChange } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   changedDailyPlanSettings,
   replanDailyPlan,
-} from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { OralDailyPlanService } from '~api/modules/oral-study/application/oral-daily-plan.service.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { oralExamAt } from '~api/modules/oral-study/domain/oral-exam-day.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { OralDailyPlanService } from '~backend/modules/oral-study/application/OralDailyPlanService.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanSettings')(
   function* (userId: UserId, pathId: QualificationPathId, change: DailyPlanSettingsChange) {

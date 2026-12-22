@@ -6,13 +6,13 @@ import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-s
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
-import { commands } from '~api/layers.js'
-import { endOralSession } from '~api/modules/oral-study/application/end-oral-session.command.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { startOralSession } from '~api/modules/oral-study/application/start-oral-session.command.js'
-import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
+import { commands } from '~backend/layers.js'
+import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { startOralSession } from '~backend/modules/oral-study/application/StartOralSessionCommand.js'
+import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
 
-import { catalogueTestTime, fixedWallClockLayer } from './clock.js'
+import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
 
 const [userId, pathId, categoryId] = Schema.decodeUnknownSync(
   Schema.Tuple([UserId, QualificationPathId, OralQuestionCategoryId]),

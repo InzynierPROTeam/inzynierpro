@@ -3,10 +3,10 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import type { FavoritesPreview } from '~api/modules/written-study/domain/favorites-session.model.js'
-import { favoritesSessionSettings } from '~api/modules/written-study/domain/favorites-session.rules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import type { FavoritesPreview } from '~backend/modules/written-study/domain/FavoritesSessionModel.js'
+import { favoritesSessionSettings } from '~backend/modules/written-study/domain/FavoritesSessionRules.js'
 
 export const getFavoritesPreview = Effect.fn('Study.getFavoritesPreview')(function* (
   userId: UserId,

@@ -2,10 +2,10 @@ import type { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learni
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toLearningContentWriteError } from '../application/errors.js'
-import { KnowledgeCheckDraftRepository } from '../application/knowledge-check-draft.repository.js'
-import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check-draft.model.js'
-import { makeKnowledgeCheckDraftStatements } from './knowledge-check-draft.statements.postgres.js'
+import { toLearningContentWriteError } from '../application/Errors.js'
+import { KnowledgeCheckDraftRepository } from '../application/KnowledgeCheckDraftRepository.js'
+import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
+import { makeKnowledgeCheckDraftStatements } from './KnowledgeCheckDraftStatements.js'
 
 export const layer = Layer.effect(
   KnowledgeCheckDraftRepository,

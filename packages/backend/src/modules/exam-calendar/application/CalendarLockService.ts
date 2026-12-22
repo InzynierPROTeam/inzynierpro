@@ -2,8 +2,8 @@ import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/dis
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { Context, Effect, Layer } from 'effect'
 
-import type { ExamCalendarWriteError } from './errors.js'
-import { ExamCalendarRepository } from './exam-calendar.repository.js'
+import type { ExamCalendarWriteError } from './Errors.js'
+import { ExamCalendarRepository } from './ExamCalendarRepository.js'
 
 export class CalendarLockService extends Context.Service<
   CalendarLockService,

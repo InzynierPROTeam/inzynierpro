@@ -2,13 +2,13 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { discardWrittenDraft } from '~api/modules/learning-content/application/discard-written-draft.command.js'
-import { saveWrittenDraft } from '~api/modules/learning-content/application/save-written-draft.command.js'
-import { setWrittenQuestionPaths } from '~api/modules/learning-content/application/set-written-question-paths.command.js'
-import { verifyWrittenDraft } from '~api/modules/learning-content/application/verify-written-draft.command.js'
-import { withdrawWrittenRevision } from '~api/modules/learning-content/application/withdraw-written-revision.command.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { discardWrittenDraft } from '~backend/modules/learning-content/application/DiscardWrittenDraftCommand.js'
+import { saveWrittenDraft } from '~backend/modules/learning-content/application/SaveWrittenDraftCommand.js'
+import { setWrittenQuestionPaths } from '~backend/modules/learning-content/application/SetWrittenQuestionPathsCommand.js'
+import { verifyWrittenDraft } from '~backend/modules/learning-content/application/VerifyWrittenDraftCommand.js'
+import { withdrawWrittenRevision } from '~backend/modules/learning-content/application/WithdrawWrittenRevisionCommand.js'
 import {
   changeKindMismatch,
   failQuestionDraftWrite,
@@ -16,7 +16,7 @@ import {
   questionReferenceDocumentUnknown,
   questionReferenceUnavailable,
   questionReferenceUnlocated,
-} from '~api/modules/learning-content/http/question-drafts.errors.js'
+} from '~backend/modules/learning-content/http/QuestionDraftsErrors.js'
 import {
   questionDocumentNotFound,
   questionPathUnavailable,
@@ -25,17 +25,17 @@ import {
   writtenDraftVerificationMismatch,
   writtenQuestionNotFound,
   writtenRevisionNotWithdrawable,
-} from '~api/modules/learning-content/http/written-drafts.errors.js'
-import { toDraftContent } from '~api/modules/learning-content/http/written-drafts.mappers.js'
+} from '~backend/modules/learning-content/http/WrittenDraftsErrors.js'
+import { toDraftContent } from '~backend/modules/learning-content/http/WrittenDraftsMappers.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
-import { createWrittenQuestion } from '~api/modules/work-drafts/application/create-written-question.command.js'
-import { openWrittenDraft } from '~api/modules/work-drafts/application/open-written-draft.command.js'
-import { publishWrittenDraft } from '~api/modules/work-drafts/application/publish-written-draft.command.js'
-import { failWork, workConflict } from '~api/modules/work-items/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
+import { createWrittenQuestion } from '~backend/modules/work-drafts/application/CreateWrittenQuestionCommand.js'
+import { openWrittenDraft } from '~backend/modules/work-drafts/application/OpenWrittenDraftCommand.js'
+import { publishWrittenDraft } from '~backend/modules/work-drafts/application/PublishWrittenDraftCommand.js'
+import { failWork, workConflict } from '~backend/modules/work-items/http/Errors.js'
 
 export const layer = HttpApiBuilder.group(Api, 'WrittenDrafts', handlers =>
   handlers

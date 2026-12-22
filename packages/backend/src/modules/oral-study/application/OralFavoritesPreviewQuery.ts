@@ -3,11 +3,11 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import type { OralFavoritesPreview } from '~api/modules/oral-study/domain/oral-favorites-session.model.js'
-import { oralReviewSettings } from '~api/modules/oral-study/domain/oral-review-session.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import type { OralFavoritesPreview } from '~backend/modules/oral-study/domain/OralFavoritesSessionModel.js'
+import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getOralFavoritesPreview = Effect.fn('Study.getOralFavoritesPreview')(function* (
   userId: UserId,

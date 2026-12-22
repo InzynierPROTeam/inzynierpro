@@ -1,17 +1,17 @@
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
-import { type DocumentQuestionPool } from '~api/modules/written-study/domain/study-document.model.js'
-import { type SessionCandidate } from '~api/modules/written-study/domain/study-session.model.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { type DocumentQuestionPool } from '~backend/modules/written-study/domain/StudyDocumentModel.js'
+import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
 
 import {
   type CandidateRow,
   makeMaterialStatements,
   type PagedDocumentPool,
-} from './material.statements.postgres.js'
+} from './MaterialStatements.js'
 
 type MaterialReader = Pick<
   StudyReader['Service'],

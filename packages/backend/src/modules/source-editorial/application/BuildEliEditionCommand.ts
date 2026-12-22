@@ -1,8 +1,8 @@
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { EliBuildService } from '~api/modules/learning-content/application/eli-build.service.js'
-import { EditionReviewService } from '~api/modules/work-items/application/edition-review.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { EliBuildService } from '~backend/modules/learning-content/application/EliBuildService.js'
+import { EditionReviewService } from '~backend/modules/work-items/application/EditionReviewService.js'
 
 export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(function* (
   id: EliBuildId,

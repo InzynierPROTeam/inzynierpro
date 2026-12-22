@@ -5,10 +5,10 @@ import {
 } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
-import { LinkedQuestionReader } from '~api/modules/learning-content/application/linked-question.reader.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { LinkedQuestionReader } from '~backend/modules/learning-content/application/LinkedQuestionReader.js'
 
-import { makeLinkedQuestionStatements } from './linked-question.statements.postgres.js'
+import { makeLinkedQuestionStatements } from './LinkedQuestionStatements.js'
 
 export const layer = Layer.effect(
   LinkedQuestionReader,

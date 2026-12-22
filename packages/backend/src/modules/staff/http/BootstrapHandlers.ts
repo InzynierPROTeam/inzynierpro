@@ -3,10 +3,10 @@ import { Context, Effect, Option, Redacted } from 'effect'
 import { Mac } from 'effect/crypto'
 import { HttpServerRequest } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
-import { adminBootstrapLimit, limitByClient } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { adminBootstrapLimit, limitByClient } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 
-import { bootstrapStaff } from '../application/bootstrap-staff.command.js'
+import { bootstrapStaff } from '../application/BootstrapStaffCommand.js'
 import {
   failStaffRead,
   failStaffWrite,
@@ -14,7 +14,7 @@ import {
   staffBootstrapClosed,
   staffBootstrapTokenInvalid,
   staffBootstrapUnavailable,
-} from './errors.js'
+} from './Errors.js'
 
 export const AdminBootstrapToken = Context.Reference<Option.Option<Redacted.Redacted>>(
   'api/modules/staff/AdminBootstrapToken',

@@ -51,7 +51,7 @@ export const recordedEli = HttpClient.make(request =>
       throw new Error(`No recorded ELI request for ${url.href}`)
     }
 
-    const bytes = await readFile(new URL(`./fixtures/eli/${fixture}`, import.meta.url))
+    const bytes = await readFile(new URL(`../fixtures/eli/${fixture}`, import.meta.url))
     const body = fixture.endsWith('.gz') ? gunzipSync(bytes) : bytes
 
     return HttpClientResponse.fromWeb(request, new Response(new Uint8Array(body)))

@@ -1,7 +1,7 @@
 import type { WrittenDraftContent as WrittenDraftContentDto } from '@inzpro/api-contracts/modules/written-content/requests'
 
-import type { WrittenDraftContent } from '../domain/written-draft.model.js'
-import { toDraftReferences } from './question-drafts.mappers.js'
+import type { WrittenDraftContent } from '../domain/WrittenDraftModel.js'
+import { toDraftReferences } from './QuestionDraftsMappers.js'
 
 export const toDraftContent = ({
   body,

@@ -2,11 +2,11 @@ import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option } from 'effect'
-import type { OffsetPageRequest } from '~api/lib/offset-pagination.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { UnknownReferenceDocument } from '../domain/errors.js'
-import { SourceReader } from './source.reader.js'
+import { UnknownReferenceDocument } from '../domain/Errors.js'
+import { SourceReader } from './SourceReader.js'
 
 export const listDocuments = Effect.fn('LearningContent.listDocuments')(function* (
   userId: UserId,

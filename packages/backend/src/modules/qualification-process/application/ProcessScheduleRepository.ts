@@ -9,9 +9,9 @@ import { Context, type Effect, type Option } from 'effect'
 import type {
   ProcessStage,
   PublishedStageDate,
-} from '~api/modules/qualification-process/domain/process-stage.model.js'
+} from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
 
-import type { QualificationProcessWriteError } from './errors.js'
+import type { QualificationProcessWriteError } from './Errors.js'
 
 export type ProcessStagePublication = {
   readonly generalChamberId: GeneralChamberId

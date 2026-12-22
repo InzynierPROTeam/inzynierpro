@@ -9,7 +9,7 @@ import type { UserQualificationPathVersion } from '@inzpro/domain/modules/prepar
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { PreparationWriteError } from './errors.js'
+import type { PreparationWriteError } from './Errors.js'
 
 export class PreparationRepository extends Context.Service<
   PreparationRepository,

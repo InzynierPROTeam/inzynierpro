@@ -8,8 +8,8 @@ import type {
 import type { DateTime } from 'effect'
 import type { Option } from 'effect'
 
-import type { SectionRelocation } from './learning-content.model.js'
-import type { DocumentEdition } from './learning-content.model.js'
+import type { SectionRelocation } from './LearningContentModel.js'
+import type { DocumentEdition } from './LearningContentModel.js'
 
 export type DocumentDetails = {
   readonly kind: ReferenceDocumentKind

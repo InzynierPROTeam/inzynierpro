@@ -1,9 +1,9 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option } from 'effect'
 import { expect, test } from 'vitest'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 const everyPath = 100_000
 

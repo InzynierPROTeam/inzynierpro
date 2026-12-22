@@ -7,22 +7,22 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
 
-import { createKnowledgeCheckDraft } from '../application/create-knowledge-check-draft.command.js'
-import { discardKnowledgeCheckDraft } from '../application/discard-knowledge-check-draft.command.js'
-import { openKnowledgeCheckDraft } from '../application/open-knowledge-check-draft.command.js'
-import { publishKnowledgeCheckDraft } from '../application/publish-knowledge-check-draft.command.js'
-import { reapproveKnowledgeCheck } from '../application/reapprove-knowledge-check.command.js'
-import { saveKnowledgeCheckDraft } from '../application/save-knowledge-check-draft.command.js'
-import { withdrawKnowledgeCheckRevision } from '../application/withdraw-knowledge-check-revision.command.js'
-import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check-draft.model.js'
+import { createKnowledgeCheckDraft } from '../application/CreateKnowledgeCheckDraftCommand.js'
+import { discardKnowledgeCheckDraft } from '../application/DiscardKnowledgeCheckDraftCommand.js'
+import { openKnowledgeCheckDraft } from '../application/OpenKnowledgeCheckDraftCommand.js'
+import { publishKnowledgeCheckDraft } from '../application/PublishKnowledgeCheckDraftCommand.js'
+import { reapproveKnowledgeCheck } from '../application/ReapproveKnowledgeCheckCommand.js'
+import { saveKnowledgeCheckDraft } from '../application/SaveKnowledgeCheckDraftCommand.js'
+import { withdrawKnowledgeCheckRevision } from '../application/WithdrawKnowledgeCheckRevisionCommand.js'
+import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
 import {
   failKnowledgeCheckWrite,
   knowledgeCheckBasisUnavailable,
@@ -31,9 +31,9 @@ import {
   knowledgeCheckNotFound,
   knowledgeCheckNotReapprovable,
   knowledgeCheckNotWithdrawable,
-} from './knowledge-check-drafts.errors.js'
-import { oralQuestionNotFound } from './oral-drafts.errors.js'
-import { questionImageUnknown } from './question-drafts.errors.js'
+} from './KnowledgeCheckDraftsErrors.js'
+import { oralQuestionNotFound } from './OralDraftsErrors.js'
+import { questionImageUnknown } from './QuestionDraftsErrors.js'
 
 const toDraftContent = (content: KnowledgeCheckContent): KnowledgeCheckDraftContent => ({
   format: content.format,

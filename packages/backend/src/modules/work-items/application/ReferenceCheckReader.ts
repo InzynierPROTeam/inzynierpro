@@ -3,14 +3,14 @@ import type { VerificationReasoning } from '@inzpro/domain/modules/learning-cont
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
-import type { EditionPair } from '~api/modules/learning-content/domain/edition-impact.model.js'
+import type { EditionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
 
 import type {
   AffectedQuestion,
   CheckedFragment,
   ReferenceCheck,
-} from '../domain/reference-check.model.js'
-import type { WorkError } from './errors.js'
+} from '../domain/ReferenceCheckModel.js'
+import type { WorkError } from './Errors.js'
 
 export class ReferenceCheckReader extends Context.Service<
   ReferenceCheckReader,

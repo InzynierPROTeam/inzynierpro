@@ -6,7 +6,7 @@ import { Option } from 'effect'
 import type {
   EditionPair,
   FragmentVersionPair,
-} from '~api/modules/learning-content/domain/edition-impact.model.js'
+} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
 
 export type AffectedQuestion = {
   readonly questionKind: QuestionContentRevisionKind

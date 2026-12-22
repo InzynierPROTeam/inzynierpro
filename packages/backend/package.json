@@ -1,0 +1,66 @@
+{
+  "name": "@inzpro/backend",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./database": {
+      "inzpro-source": "./src/database.ts",
+      "default": "./dist/database.js"
+    },
+    "./http": {
+      "inzpro-source": "./src/http.ts",
+      "default": "./dist/http.js"
+    },
+    "./telemetry": {
+      "inzpro-source": "./src/telemetry.ts",
+      "default": "./dist/telemetry.js"
+    },
+    "./worker": {
+      "inzpro-source": "./src/worker.ts",
+      "default": "./dist/worker.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "type-check": "effect-tsgo tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "db:seed": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=../../apps/api/.env src/seed/main.ts",
+    "e2e:serve": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --env-file-if-exists=test.env src/testing/e2e/server.ts",
+    "otp": "tsx src/runtime/email/PrintSignInCode.ts"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "@inzpro/api-contracts": "workspace:*",
+    "@inzpro/auth": "workspace:*",
+    "@inzpro/config": "workspace:*",
+    "@inzpro/db": "workspace:*",
+    "@inzpro/domain": "workspace:*",
+    "@inzpro/email": "workspace:*",
+    "@inzpro/redis": "workspace:*",
+    "@inzpro/rich-content": "workspace:*",
+    "@inzpro/utils": "workspace:*",
+    "aws4fetch": "catalog:",
+    "effect": "catalog:",
+    "image-size": "catalog:",
+    "jsdom": "catalog:",
+    "pdf-lib": "catalog:",
+    "pdfjs-dist": "catalog:",
+    "ts-fsrs": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@inzpro/auth-client": "workspace:*",
+    "@inzpro/testing": "workspace:*",
+    "@inzpro/tools": "workspace:*",
+    "@opencoredev/email-sdk": "catalog:",
+    "@vercel/nft": "catalog:",
+    "redis": "catalog:"
+  }
+}

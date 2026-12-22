@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { EditionReviewService } from './edition-review.service.js'
+import { EditionReviewService } from './EditionReviewService.js'
 
 export const recoverEditionReviews = Effect.fn('WorkItems.recoverEditionReviews')(function* () {
   const transaction = yield* Transaction

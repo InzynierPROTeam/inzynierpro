@@ -7,8 +7,8 @@ import { XpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
-import { xpPeriodKinds } from '~api/modules/learning-xp/domain/learning-xp.model.js'
+import * as Table from '~backend/database/Table.js'
+import { xpPeriodKinds } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 
 class XpEventRow extends Model.Class<XpEventRow>('api/database/XpEventRow')({
   userId: UserId,

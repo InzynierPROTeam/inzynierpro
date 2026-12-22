@@ -5,7 +5,7 @@ import {
   type MockExamAttemptId,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Schema } from 'effect'
-import { StatisticCount } from '~api/modules/learning/domain/learning-statistics.model.js'
+import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 
 export type FinishedAttemptStatistic = {
   readonly attemptId: MockExamAttemptId

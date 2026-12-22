@@ -12,16 +12,16 @@ import {
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { seedContentAssets } from './content-assets.js'
+import { catalogueId } from './CatalogueId.js'
+import { seedContentAssets } from './ContentAssets.js'
 import {
   seedQuestionReferences,
   verifiedDraftReferences,
   writtenLaterRevisionReferences,
   writtenQuestionReferences,
-} from './question-references.js'
-import { seededReferenceDocumentIds, seedReferenceDocuments } from './reference-documents.js'
-import { paragraph } from './rich-text.js'
+} from './QuestionReferences.js'
+import { seededReferenceDocumentIds, seedReferenceDocuments } from './ReferenceDocuments.js'
+import { paragraph } from './RichText.js'
 import {
   buildingLaw,
   draftQuestion,
@@ -29,7 +29,7 @@ import {
   publishedQuestionFix,
   questions,
   verifiedDraftQuestion,
-} from './written-content.js'
+} from './WrittenContent.js'
 
 const explanationJson = (text: ReadonlyArray<Text>, figure?: Image['attrs']) => {
   const blocks: ReadonlyArray<AnyRichContentNode> = [

@@ -1,14 +1,14 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   PathLearner,
   UserExamGoal,
   UserQualificationPath,
-} from '~api/modules/preparation/domain/preparation.model.js'
+} from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import type { PreparationReadError } from './errors.js'
+import type { PreparationReadError } from './Errors.js'
 
 export class PreparationReader extends Context.Service<
   PreparationReader,

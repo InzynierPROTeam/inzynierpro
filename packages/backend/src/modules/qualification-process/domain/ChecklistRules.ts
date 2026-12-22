@@ -7,7 +7,7 @@ import {
   type ChecklistItem,
   ChecklistSequence,
   type ChecklistTick,
-} from './checklist.model.js'
+} from './ChecklistModel.js'
 
 export const currentChecklist = (
   latest: Option.Option<ChecklistHeader>,

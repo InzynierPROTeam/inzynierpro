@@ -2,9 +2,9 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export type CatalogueFilter = OffsetPageRequest<never> & { search: string }
 

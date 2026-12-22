@@ -1,9 +1,9 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { AccountDeletionRepository } from '../application/account-deletion.repository.js'
-import { toAccountDeletionWriteError } from '../application/errors.js'
-import { makeAccountDeletionStatements } from './account-deletion.statements.postgres.js'
+import { AccountDeletionRepository } from '../application/AccountDeletionRepository.js'
+import { toAccountDeletionWriteError } from '../application/Errors.js'
+import { makeAccountDeletionStatements } from './AccountDeletionStatements.js'
 
 export const layer = Layer.effect(
   AccountDeletionRepository,

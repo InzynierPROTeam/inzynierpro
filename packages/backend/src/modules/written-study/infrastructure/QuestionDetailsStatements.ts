@@ -8,21 +8,21 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
   questionRevisions,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   writtenFavoriteQuestions,
   writtenLearningEvents,
   writtenQuestionNotes,
   writtenReviewStates,
-} from '~api/database/tables/written-study.js'
+} from '~backend/database/tables/written-study.js'
 
-import { StudyDayBounds, writtenReviewAvailableAt } from './review.statements.postgres.js'
+import { StudyDayBounds, writtenReviewAvailableAt } from './ReviewStatements.js'
 
 const paths = pathQuestions.as('pq')
 

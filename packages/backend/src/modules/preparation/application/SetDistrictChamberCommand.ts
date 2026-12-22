@@ -2,14 +2,14 @@ import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/dis
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { CalendarLockService } from '~api/modules/exam-calendar/application/calendar-lock.service.js'
-import { ExamCalendarReader } from '~api/modules/exam-calendar/application/exam-calendar.reader.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { DistrictChamberUnavailable } from '~api/modules/preparation/domain/errors.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
+import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { DistrictChamberUnavailable } from '~backend/modules/preparation/domain/Errors.js'
 
-import { requirePathAccess } from './path-access.policy.js'
-import { PreparationRepository } from './preparation.repository.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
+import { PreparationRepository } from './PreparationRepository.js'
 
 export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(function* (
   userId: UserId,

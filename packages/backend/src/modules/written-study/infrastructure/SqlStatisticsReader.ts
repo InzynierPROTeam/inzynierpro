@@ -1,9 +1,9 @@
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 
-import { makeStatisticsStatements } from './statistics.statements.postgres.js'
+import { makeStatisticsStatements } from './StatisticsStatements.js'
 
 export const writtenStatisticsReader = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient

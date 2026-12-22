@@ -14,8 +14,8 @@ import {
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
-import { paragraph, plain } from './rich-text.js'
+import { catalogueId } from './CatalogueId.js'
+import { paragraph, plain } from './RichText.js'
 
 const checkedAt = '2026-11-26T12:00:00.000Z'
 const oralWindowsCheckedAt = '2026-12-02T12:00:00.000Z'

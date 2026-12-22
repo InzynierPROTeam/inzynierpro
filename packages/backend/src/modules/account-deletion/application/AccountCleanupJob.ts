@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
-import { AccountCleanupQueue } from './account-cleanup.queue.js'
-import { cleanUpAccount } from './clean-up-account.command.js'
-import { AccountDeletionWriteError } from './errors.js'
+import { AccountCleanupQueue } from './AccountCleanupQueue.js'
+import { cleanUpAccount } from './CleanUpAccountCommand.js'
+import { AccountDeletionWriteError } from './Errors.js'
 
 export const scheduleAccountCleanup = Effect.fn('AccountDeletion.scheduleAccountCleanup')(
   function* (userId: UserId) {

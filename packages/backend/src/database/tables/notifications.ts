@@ -3,8 +3,8 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { NotificationId } from '@inzpro/domain/modules/notifications/notification'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~api/database/json-column.js'
-import * as Table from '~api/database/table.js'
+import { jsonColumn } from '~backend/database/JsonColumn.js'
+import * as Table from '~backend/database/Table.js'
 
 class NotificationsRow extends Model.Class<NotificationsRow>('api/database/NotificationsRow')({
   id: Model.GeneratedByDb(NotificationId),

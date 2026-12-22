@@ -14,28 +14,28 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Array as Arr, Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import type { QuestionContentRevision } from '~api/modules/learning-content/domain/question-content-revision.model.js'
-import { toSubmissionsReadError } from '~api/modules/submissions/application/errors.js'
-import { SubmissionsReader } from '~api/modules/submissions/application/submissions.reader.js'
-import type { QuestionReport } from '~api/modules/submissions/domain/question-report.model.js'
+import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
+import { toSubmissionsReadError } from '~backend/modules/submissions/application/Errors.js'
+import { SubmissionsReader } from '~backend/modules/submissions/application/SubmissionsReader.js'
+import type { QuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type {
   RecalledQuestion,
   RecalledQuestionSet,
-} from '~api/modules/submissions/domain/recalled-question-set.model.js'
-import type { Submission } from '~api/modules/submissions/domain/submission.model.js'
+} from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
+import type { Submission } from '~backend/modules/submissions/domain/SubmissionModel.js'
 
-import { appReportRecord, makeAppReportStatements } from './app-report.statements.postgres.js'
-import { makeExamFeedbackStatements, toExamFeedback } from './exam-feedback.statements.postgres.js'
+import { appReportRecord, makeAppReportStatements } from './AppReportStatements.js'
+import { makeExamFeedbackStatements, toExamFeedback } from './ExamFeedbackStatements.js'
 import {
   makeQuestionReportStatements,
   questionReportRecord,
-} from './question-report.statements.postgres.js'
+} from './QuestionReportStatements.js'
 import {
   makeRecalledQuestionSetStatements,
   recalledQuestionRecord,
   recalledQuestionSetRecord,
-} from './recalled-question-set.statements.postgres.js'
-import { makeSubmissionPageStatements } from './submissions.statements.postgres.js'
+} from './RecalledQuestionSetStatements.js'
+import { makeSubmissionPageStatements } from './SubmissionsStatements.js'
 
 type QuestionReportRecord = typeof questionReportRecord.Result.Type
 

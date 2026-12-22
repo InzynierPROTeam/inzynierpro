@@ -7,13 +7,13 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import type { OpenWorkItemFilter } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context } from 'effect'
-import type { OffsetPage } from '~api/lib/offset-pagination.js'
+import type { OffsetPage } from '~backend/database/OffsetPagination.js'
 
 import type {
   KnowledgeCheck,
   KnowledgeCheckSummary,
-} from '../domain/knowledge-check-catalogue.model.js'
-import type { CataloguePageRequest, CatalogueRead } from './catalogue.reader.js'
+} from '../domain/KnowledgeCheckCatalogueModel.js'
+import type { CataloguePageRequest, CatalogueRead } from './CatalogueReader.js'
 
 export type KnowledgeCheckCatalogueFilter = CataloguePageRequest & {
   readonly search?: string | undefined

@@ -2,9 +2,9 @@ import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { Context, type Effect } from 'effect'
-import type { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import type { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
-import type { ExamCalendarWriteError } from './errors.js'
+import type { ExamCalendarWriteError } from './Errors.js'
 
 export class ExamCalendarRepository extends Context.Service<
   ExamCalendarRepository,

@@ -1,13 +1,13 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   editorialRevisions,
   oralKnowledgeCheckOptions,
   questionAnswers,
-} from '~api/database/tables/learning-content.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/learning-content.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 const catalogueEntry = Table.select(
   editorialRevisions.pick('questionId', 'type', 'questionText', 'oralBody'),

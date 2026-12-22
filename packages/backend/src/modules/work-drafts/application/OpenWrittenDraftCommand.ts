@@ -5,11 +5,11 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { EditorialChangeService } from '~api/modules/learning-content/application/editorial-change.service.js'
-import { WrittenDraftService } from '~api/modules/learning-content/application/written-draft.service.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { WorkDraftService } from '~api/modules/work-items/application/work-draft.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
+import { WrittenDraftService } from '~backend/modules/learning-content/application/WrittenDraftService.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(function* (
   userId: UserId,

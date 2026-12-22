@@ -8,13 +8,13 @@ import {
   workEventFix,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffReadError } from '~api/modules/staff/application/errors.js'
-import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
+import type { StaffReadError } from '~backend/modules/staff/application/Errors.js'
+import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
-import type { RecallSource } from '../domain/work-draft.model.js'
-import type { WorkError } from './errors.js'
-import { WorkDraftRepository } from './work-draft.repository.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
+import type { RecallSource } from '../domain/WorkDraftModel.js'
+import type { WorkError } from './Errors.js'
+import { WorkDraftRepository } from './WorkDraftRepository.js'
 
 export class WorkDraftService extends Context.Service<
   WorkDraftService,

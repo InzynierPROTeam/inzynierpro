@@ -6,11 +6,11 @@ import {
 import { richContentNodeFixtures } from '@inzpro/rich-content/fixtures'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { addFixtureAsset, fixtureAssetBytes } from '~api/test/content-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureAsset, fixtureAssetBytes } from '~backend/testing/legacy/ContentFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

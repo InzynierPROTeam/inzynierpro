@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { StudyWriteError } from './errors.js'
-import { StudyRepository } from './study.repository.js'
+import type { StudyWriteError } from './Errors.js'
+import { StudyRepository } from './StudyRepository.js'
 
 export class WrittenStudyDataService extends Context.Service<
   WrittenStudyDataService,

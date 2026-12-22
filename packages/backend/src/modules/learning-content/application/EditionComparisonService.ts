@@ -1,12 +1,12 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, Effect, Layer, Option } from 'effect'
 
-import type { EditionPair, FragmentVersionPair } from '../domain/edition-impact.model.js'
-import { compareEditionFragments } from '../domain/edition-impact.rules.js'
-import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
-import type { LearningContentReadError } from './errors.js'
-import { ReferenceDocumentReader } from './reference-document.reader.js'
-import { SourceReader } from './source.reader.js'
+import type { EditionPair, FragmentVersionPair } from '../domain/EditionImpactModel.js'
+import { compareEditionFragments } from '../domain/EditionImpactRules.js'
+import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
+import type { LearningContentReadError } from './Errors.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
+import { SourceReader } from './SourceReader.js'
 
 export class EditionComparisonService extends Context.Service<
   EditionComparisonService,

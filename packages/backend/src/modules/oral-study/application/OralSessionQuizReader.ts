@@ -7,14 +7,14 @@ import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/or
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
-import type { StudyReadError } from '~api/modules/oral-study/application/errors.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type { StudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   KnowledgeCheckCandidate,
   OralQuizCheck,
   OralSessionQuiz,
-} from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
-import type { KnowledgeCheckStatistics } from '~api/modules/oral-study/domain/oral-statistics.model.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
+import type { KnowledgeCheckStatistics } from '~backend/modules/oral-study/domain/OralStatisticsModel.js'
 
 export class OralSessionQuizReader extends Context.Service<
   OralSessionQuizReader,

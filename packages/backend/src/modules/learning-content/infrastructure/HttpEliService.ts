@@ -13,8 +13,8 @@ import {
 import { Cause, DateTime, Duration, Effect, Layer, Option, Schema } from 'effect'
 import { HttpClient, HttpClientRequest, type HttpClientResponse } from 'effect/http'
 
-import { Eli, type EliPublication } from '../application/eli.service.js'
-import { toEliReadError } from '../application/errors.js'
+import { Eli, type EliPublication } from '../application/EliService.js'
+import { toEliReadError } from '../application/Errors.js'
 
 const origin = 'https://api.sejm.gov.pl/eli/acts'
 const requestTimeout = Duration.seconds(45)

@@ -4,10 +4,10 @@ import type { redactedSubmissionText } from '@inzpro/domain/modules/submissions/
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { type DateTime, type Option, Context, Effect, Layer } from 'effect'
 
-import type { SubmissionField } from '../domain/redaction.model.js'
-import type { SubmissionReference } from '../domain/submission.model.js'
-import type { SubmissionsWriteError } from './errors.js'
-import { RedactionRepository } from './redaction.repository.js'
+import type { SubmissionField } from '../domain/RedactionModel.js'
+import type { SubmissionReference } from '../domain/SubmissionModel.js'
+import type { SubmissionsWriteError } from './Errors.js'
+import { RedactionRepository } from './RedactionRepository.js'
 
 export class RedactionService extends Context.Service<
   RedactionService,

@@ -3,11 +3,11 @@ import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/m
 import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { MaterialUpdateNotFound } from '../domain/errors.js'
-import { MaterialUpdateReader, type PathMaterialUpdate } from './material-update.reader.js'
+import { MaterialUpdateNotFound } from '../domain/Errors.js'
+import { MaterialUpdateReader, type PathMaterialUpdate } from './MaterialUpdateReader.js'
 
 const requireMaterialUpdate = Effect.fn('MaterialUpdates.requireMaterialUpdate')(function* (
   materialUpdate: PathMaterialUpdate,

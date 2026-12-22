@@ -3,16 +3,16 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { OralDraftContent } from '@inzpro/api-contracts/modules/oral-content/requests'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { addOralRegionalLink } from '~api/modules/learning-content/application/add-oral-regional-link.command.js'
-import { discardOralDraft } from '~api/modules/learning-content/application/discard-oral-draft.command.js'
-import { removeOralRegionalLink } from '~api/modules/learning-content/application/remove-oral-regional-link.command.js'
-import { reorderOralQuestion } from '~api/modules/learning-content/application/reorder-oral-question.command.js'
-import { saveOralDraft } from '~api/modules/learning-content/application/save-oral-draft.command.js'
-import { setOralQuestionPaths } from '~api/modules/learning-content/application/set-oral-question-paths.command.js'
-import { verifyOralDraft } from '~api/modules/learning-content/application/verify-oral-draft.command.js'
-import { withdrawOralRevision } from '~api/modules/learning-content/application/withdraw-oral-revision.command.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { addOralRegionalLink } from '~backend/modules/learning-content/application/AddOralRegionalLinkCommand.js'
+import { discardOralDraft } from '~backend/modules/learning-content/application/DiscardOralDraftCommand.js'
+import { removeOralRegionalLink } from '~backend/modules/learning-content/application/RemoveOralRegionalLinkCommand.js'
+import { reorderOralQuestion } from '~backend/modules/learning-content/application/ReorderOralQuestionCommand.js'
+import { saveOralDraft } from '~backend/modules/learning-content/application/SaveOralDraftCommand.js'
+import { setOralQuestionPaths } from '~backend/modules/learning-content/application/SetOralQuestionPathsCommand.js'
+import { verifyOralDraft } from '~backend/modules/learning-content/application/VerifyOralDraftCommand.js'
+import { withdrawOralRevision } from '~backend/modules/learning-content/application/WithdrawOralRevisionCommand.js'
 import {
   oralCategoryNotFound,
   oralStructureInvalid,
@@ -23,7 +23,7 @@ import {
   oralDraftNotVerified,
   oralQuestionNotFound,
   oralRevisionNotWithdrawable,
-} from '~api/modules/learning-content/http/oral-drafts.errors.js'
+} from '~backend/modules/learning-content/http/OralDraftsErrors.js'
 import {
   changeKindMismatch,
   failQuestionDraftWrite,
@@ -31,17 +31,17 @@ import {
   questionReferenceDocumentUnknown,
   questionReferenceUnavailable,
   questionReferenceUnlocated,
-} from '~api/modules/learning-content/http/question-drafts.errors.js'
-import { toDraftReferences } from '~api/modules/learning-content/http/question-drafts.mappers.js'
+} from '~backend/modules/learning-content/http/QuestionDraftsErrors.js'
+import { toDraftReferences } from '~backend/modules/learning-content/http/QuestionDraftsMappers.js'
 import {
   failStaffRead,
   failStaffWrite,
   staffPermissionRequired,
-} from '~api/modules/staff/http/errors.js'
-import { createOralQuestionDraft } from '~api/modules/work-drafts/application/create-oral-question-draft.command.js'
-import { openOralDraft } from '~api/modules/work-drafts/application/open-oral-draft.command.js'
-import { publishOralDraft } from '~api/modules/work-drafts/application/publish-oral-draft.command.js'
-import { failWork, workConflict } from '~api/modules/work-items/http/errors.js'
+} from '~backend/modules/staff/http/Errors.js'
+import { createOralQuestionDraft } from '~backend/modules/work-drafts/application/CreateOralQuestionDraftCommand.js'
+import { openOralDraft } from '~backend/modules/work-drafts/application/OpenOralDraftCommand.js'
+import { publishOralDraft } from '~backend/modules/work-drafts/application/PublishOralDraftCommand.js'
+import { failWork, workConflict } from '~backend/modules/work-items/http/Errors.js'
 
 const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => ({
   body,

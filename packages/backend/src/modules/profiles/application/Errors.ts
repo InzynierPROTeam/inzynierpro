@@ -1,6 +1,6 @@
 import { Data } from 'effect'
-import type { StorageFailure } from '~api/lib/storage-failure.js'
-import { wrapCause } from '~api/lib/wrap-cause.js'
+import type { StorageFailure } from '~backend/runtime/StorageFailure.js'
+import { wrapCause } from '~backend/runtime/WrapCause.js'
 
 export class ProfileReadError extends Data.TaggedError('ProfileReadError')<{
   readonly cause: StorageFailure

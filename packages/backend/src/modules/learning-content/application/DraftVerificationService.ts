@@ -11,20 +11,20 @@ import {
   DraftVerificationMismatch,
   UnavailableQuestionReference,
   UnlocatedQuestionReference,
-} from '../domain/errors.js'
+} from '../domain/Errors.js'
 import type {
   DraftVerification,
   EssentialReference,
   ReferenceVerification,
-} from '../domain/question-draft.model.js'
+} from '../domain/QuestionDraftModel.js'
 import {
   checksCurrentEditions,
   coversEssentialReferences,
   locatesEssentialReferences,
-} from '../domain/question-verification.rules.js'
-import type { LearningContentWriteError } from './errors.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { WrittenDraftRepository } from './written-draft.repository.js'
+} from '../domain/QuestionVerificationRules.js'
+import type { LearningContentWriteError } from './Errors.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { WrittenDraftRepository } from './WrittenDraftRepository.js'
 
 type VerificationPersistence<RevisionId> = {
   readonly essentialReferences: (

@@ -14,7 +14,7 @@ import {
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { DateTime } from 'effect'
 import { Schema } from 'effect'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
 export const DailyPlanRecord = Schema.Struct({
   studyDay: DateTimeUtc,

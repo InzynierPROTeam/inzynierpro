@@ -1,11 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { buildProcessGuide } from '~api/modules/qualification-process/domain/process-guide.rules.js'
-import type { ProcessGuide } from '~api/modules/qualification-process/domain/process-stage.model.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { buildProcessGuide } from '~backend/modules/qualification-process/domain/ProcessGuideRules.js'
+import type { ProcessGuide } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
 
-import { ProcessScheduleReader } from './process-schedule.reader.js'
+import { ProcessScheduleReader } from './ProcessScheduleReader.js'
 
 export const getProcessGuide = Effect.fn('QualificationProcess.getProcessGuide')(function* (
   userId: UserId,

@@ -1,9 +1,9 @@
 import { Duration, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
-import { toBackgroundJobsReadError } from '~api/modules/background-jobs/application/errors.js'
+import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
+import { toBackgroundJobsReadError } from '~backend/modules/background-jobs/application/Errors.js'
 
-import { makeBackgroundJobsStatements } from './background-jobs.statements.postgres.js'
+import { makeBackgroundJobsStatements } from './BackgroundJobsStatements.js'
 
 export const layer = Layer.effect(
   BackgroundJobsReader,

@@ -2,15 +2,15 @@ import { PathResponse } from '@inzpro/api-contracts/modules/preparation/response
 import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { fixtureGeneralChamberId } from '~api/test/chamber-contact-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { fixtureGeneralChamberId } from '~backend/testing/legacy/ChamberContactFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
   technicalPathB,
-} from '~api/test/preparation.js'
+} from '~backend/testing/legacy/Preparation.js'
 
 const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
 const pomorskaEngineers = '51000000-0000-7000-8000-000000000011'

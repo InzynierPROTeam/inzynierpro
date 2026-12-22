@@ -1,9 +1,9 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { EliBuildRepository } from '../application/eli-build.repository.js'
-import { toLearningContentWriteError } from '../application/errors.js'
-import { makeEliBuildStatements } from './eli-build.statements.postgres.js'
+import { EliBuildRepository } from '../application/EliBuildRepository.js'
+import { toLearningContentWriteError } from '../application/Errors.js'
+import { makeEliBuildStatements } from './EliBuildStatements.js'
 
 export const layer = Layer.effect(
   EliBuildRepository,

@@ -8,19 +8,19 @@ import {
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
   specializations,
-} from '~api/database/tables/qualification-paths.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+} from '~backend/database/tables/qualification-paths.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import {
   QualificationKind,
   QualificationScope,
   Specialization,
-} from '~api/modules/qualification-paths/domain/qualification-path.model.js'
+} from '~backend/modules/qualification-paths/domain/QualificationPathModel.js'
 
 const paths = qualificationPaths.as('p')
 

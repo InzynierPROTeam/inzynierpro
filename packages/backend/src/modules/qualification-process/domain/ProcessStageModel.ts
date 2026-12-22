@@ -10,8 +10,8 @@ import {
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { type DateTime, type Option, Schema } from 'effect'
-import type { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
-import type { ExamSessionOption } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import type { DistrictChamber } from '~backend/modules/exam-calendar/domain/DistrictChamberModel.js'
+import type { ExamSessionOption } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
 export const ProcessStage = Schema.Struct({
   id: ProcessStageId,

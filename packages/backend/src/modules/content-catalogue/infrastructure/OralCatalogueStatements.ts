@@ -13,9 +13,9 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { districtChambers } from '~api/database/tables/exam-calendar.js'
-import { users } from '~api/database/tables/identity.js'
+import * as Table from '~backend/database/Table.js'
+import { districtChambers } from '~backend/database/tables/exam-calendar.js'
+import { users } from '~backend/database/tables/identity.js'
 import {
   oralQuestionCategories,
   oralQuestionRegionalLinks,
@@ -24,10 +24,10 @@ import {
   oralRevisions,
   pathOralCategories,
   pathOralQuestions,
-} from '~api/database/tables/learning-content.js'
-import { oralSelfAssessmentStatistics } from '~api/database/tables/oral-study.js'
-import { workItems } from '~api/database/tables/work-items.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/learning-content.js'
+import { oralSelfAssessmentStatistics } from '~backend/database/tables/oral-study.js'
+import { workItems } from '~backend/database/tables/work-items.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 import {
   OralCatalogueCategory,
@@ -36,7 +36,7 @@ import {
   OralRevisionHead,
   OralRevisionSummary,
   OralStructureChange,
-} from '../domain/oral-catalogue.model.js'
+} from '../domain/OralCatalogueModel.js'
 import {
   AssignmentRow,
   catalogueFragments,
@@ -44,7 +44,7 @@ import {
   pathRowFields,
   reapprovalChecks,
   revisionAuthors,
-} from './catalogue.statements.postgres.js'
+} from './CatalogueStatements.js'
 
 const questions = oralQuestions.as('q')
 

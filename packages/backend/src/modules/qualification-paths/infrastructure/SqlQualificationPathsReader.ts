@@ -1,10 +1,10 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toQualificationPathsReadError } from '~api/modules/qualification-paths/application/errors.js'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toQualificationPathsReadError } from '~backend/modules/qualification-paths/application/Errors.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 
-import { makeQualificationPathStatements } from './qualification-paths.statements.postgres.js'
+import { makeQualificationPathStatements } from './QualificationPathsStatements.js'
 
 export const layer = Layer.effect(
   QualificationPathsReader,

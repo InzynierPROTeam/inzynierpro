@@ -1,14 +1,14 @@
 import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
 import {
   ExamBlueprintNotFound,
   InvalidExamBlueprint,
-} from '~api/modules/mock-exams/domain/errors.js'
-import { examBlueprintViolation } from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
+} from '~backend/modules/mock-exams/domain/Errors.js'
+import { examBlueprintViolation } from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
 
 export const assignBlueprint = Effect.fn('MockExams.assignBlueprint')(function* (
   blueprintId: ExamBlueprintId,

@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toLoginSessionsReadError } from '../application/errors.js'
-import { LoginSessionsReader } from '../application/login-sessions.reader.js'
-import { makeLoginSessionStatements } from './login-sessions.statements.postgres.js'
+import { toLoginSessionsReadError } from '../application/Errors.js'
+import { LoginSessionsReader } from '../application/LoginSessionsReader.js'
+import { makeLoginSessionStatements } from './LoginSessionsStatements.js'
 
 export const layer = Layer.effect(
   LoginSessionsReader,

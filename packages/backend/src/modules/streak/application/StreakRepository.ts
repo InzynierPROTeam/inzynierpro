@@ -1,12 +1,12 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { BridgeCount, DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Context, type DateTime, type Effect } from 'effect'
-import type { StreakWriteError } from '~api/modules/streak/application/errors.js'
+import type { StreakWriteError } from '~backend/modules/streak/application/Errors.js'
 import type {
   DailyActivity,
   StreakBridgeEvent,
   StreakRecord,
-} from '~api/modules/streak/domain/streak.model.js'
+} from '~backend/modules/streak/domain/StreakModel.js'
 
 export class StreakRepository extends Context.Service<
   StreakRepository,

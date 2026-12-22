@@ -3,7 +3,7 @@ import {
   ChecklistNotCurrent,
 } from '@inzpro/api-contracts/modules/qualification-process/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failQualificationProcessRead = logAndFailInternalServerError(
   'Could not read the qualification process.',

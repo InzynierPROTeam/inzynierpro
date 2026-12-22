@@ -1,11 +1,11 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import {
   currentLearningRound,
   isNewLearningRound,
-} from '~api/modules/learning/domain/learning-round.rules.js'
+} from '~backend/modules/learning/domain/LearningRoundRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

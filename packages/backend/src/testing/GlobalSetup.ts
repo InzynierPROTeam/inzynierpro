@@ -1,12 +1,12 @@
 import { NodeServices } from '@effect/platform-node'
 import { databaseLayer } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
-import { processEnv } from '~api/lib/env.js'
-import { migrate } from '~api/lib/migrator.js'
+import { processEnv } from '~backend/runtime/config/Environment.js'
+import { migrate } from '~backend/database/Migrator.js'
 
-import { templateNameOf, withDatabaseName } from './database-url.js'
-import { seedCatalogue } from './seeded-catalogue.js'
-import { recreateDatabase } from './test-database.js'
+import { templateNameOf, withDatabaseName } from './DatabaseUrl.js'
+import { seedCatalogue } from './SeededCatalogue.js'
+import { recreateDatabase } from './TestDatabase.js'
 
 const emptyDatabase = 'template1'
 

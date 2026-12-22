@@ -3,9 +3,9 @@ import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-bui
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { EliAmendments } from '../domain/eli-build.model.js'
-import type { EliBuildReport } from '../domain/eli-build.model.js'
-import type { LearningContentWriteError } from './errors.js'
+import type { EliAmendments } from '../domain/EliBuildModel.js'
+import type { EliBuildReport } from '../domain/EliBuildModel.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class EliBuildRepository extends Context.Service<
   EliBuildRepository,

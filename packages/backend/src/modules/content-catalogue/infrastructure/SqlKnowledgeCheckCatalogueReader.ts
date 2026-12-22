@@ -1,12 +1,12 @@
 import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { toContentCatalogueReadError } from '~api/modules/content-catalogue/application/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
-import { KnowledgeCheckCatalogueReader } from '../application/knowledge-check-catalogue.reader.js'
-import type { KnowledgeCheckRevision } from '../domain/knowledge-check-catalogue.model.js'
-import { makeKnowledgeCheckCatalogueStatements } from './knowledge-check-catalogue.statements.postgres.js'
+import { KnowledgeCheckCatalogueReader } from '../application/KnowledgeCheckCatalogueReader.js'
+import type { KnowledgeCheckRevision } from '../domain/KnowledgeCheckCatalogueModel.js'
+import { makeKnowledgeCheckCatalogueStatements } from './KnowledgeCheckCatalogueStatements.js'
 
 export const layer = Layer.effect(
   KnowledgeCheckCatalogueReader,

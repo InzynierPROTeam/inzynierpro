@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { StreakReader } from '~api/modules/streak/application/streak.reader.js'
-import { streakOf } from '~api/modules/streak/domain/streak.rules.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { StreakReader } from '~backend/modules/streak/application/StreakReader.js'
+import { streakOf } from '~backend/modules/streak/domain/StreakRules.js'
 
 export const currentStreak = Effect.fn('Streak.currentStreak')(function* (userId: UserId) {
   const streakReader = yield* StreakReader

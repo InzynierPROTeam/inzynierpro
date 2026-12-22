@@ -5,16 +5,16 @@ import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-s
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { studyMomentAt } from '~api/modules/learning/domain/study-day.rules.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import {
   type OralQuestionFilter,
   oralQuestionFilter,
-} from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
-import type { OralReviewPreview } from '~api/modules/oral-study/domain/oral-review-session.model.js'
-import { oralReviewSettings } from '~api/modules/oral-study/domain/oral-review-session.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
+import type { OralReviewPreview } from '~backend/modules/oral-study/domain/OralReviewSessionModel.js'
+import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const findOralReviewPreview = Effect.fn('Study.findOralReviewPreview')(function* (
   userId: UserId,

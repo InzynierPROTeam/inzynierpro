@@ -1,13 +1,13 @@
 import { sourcesManagePermission, type Permission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
-import type { StaffReadError, StaffWriteError } from '~api/modules/staff/application/errors.js'
-import { checkPermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
-import { StaffReader } from '~api/modules/staff/application/staff.reader.js'
-import type { StaffPermissionMissing } from '~api/modules/staff/domain/errors.js'
-import type { QuestionActivity, SourceActivity } from '~api/modules/staff/domain/staff.model.js'
+import type { StaffReadError, StaffWriteError } from '~backend/modules/staff/application/Errors.js'
+import { checkPermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
+import type { QuestionActivity, SourceActivity } from '~backend/modules/staff/domain/StaffModel.js'
 
 type EditorialChangeError = StaffReadError | StaffWriteError | StaffPermissionMissing
 

@@ -1,7 +1,7 @@
 import { DateTime, Duration, Effect, Schedule } from 'effect'
 
-import { ContentUploadPurgeQueue } from './content-upload-purge.queue.js'
-import { purgeStaleContentUploads } from './purge-stale-content-uploads.command.js'
+import { ContentUploadPurgeQueue } from './ContentUploadPurgeQueue.js'
+import { purgeStaleContentUploads } from './PurgeStaleContentUploadsCommand.js'
 
 const offerHourlyPurge = Effect.gen(function* () {
   const contentUploadPurgeQueue = yield* ContentUploadPurgeQueue

@@ -1,5 +1,5 @@
 import { Option } from 'effect'
-import { developmentOutbox, latestSignInCode } from '~api/lib/email-outbox.js'
+import { developmentOutbox, latestSignInCode } from '~backend/runtime/email/DevelopmentOutbox.js'
 
 const latest = await latestSignInCode(developmentOutbox)
 

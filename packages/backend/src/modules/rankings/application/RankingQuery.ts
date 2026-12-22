@@ -2,13 +2,13 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { RankingPeriod } from '@inzpro/domain/modules/rankings/ranking'
 import { DateTime, Effect, Option } from 'effect'
-import type { XpPeriod } from '~api/modules/learning-xp/domain/learning-xp.model.js'
-import { examSessionXpPeriodOf } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
-import { canViewProfile } from '~api/modules/profiles/domain/profile.rules.js'
+import type { XpPeriod } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
+import { examSessionXpPeriodOf } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
+import { canViewProfile } from '~backend/modules/profiles/domain/ProfileRules.js'
 
-import type { RankedUser, Ranking } from '../domain/ranking.model.js'
-import { rankingXpPeriod } from '../domain/ranking.rules.js'
-import { RankingReader } from './ranking.reader.js'
+import type { RankedUser, Ranking } from '../domain/RankingModel.js'
+import { rankingXpPeriod } from '../domain/RankingRules.js'
+import { RankingReader } from './RankingReader.js'
 
 const rankingOf = Effect.fn('Rankings.rankingOf')(function* (viewerId: UserId, period: XpPeriod) {
   const rankingReader = yield* RankingReader

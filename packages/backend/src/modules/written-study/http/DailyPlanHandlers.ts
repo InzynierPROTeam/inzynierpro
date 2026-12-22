@@ -2,18 +2,18 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
 import {
   dailyPlanSettingsConflict,
   invalidDailyPlanSettings,
-} from '~api/modules/daily-plan/http/errors.js'
-import { toDailyPlanDto, toPlanPreference } from '~api/modules/daily-plan/http/mappers.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
-import { failStudyRead, failStudyWrite } from '~api/modules/learning/http/errors.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { changeDailyPlanSettings } from '~api/modules/written-study/application/change-daily-plan-settings.command.js'
-import { openDailyPlan } from '~api/modules/written-study/application/open-daily-plan.command.js'
+} from '~backend/modules/daily-plan/http/Errors.js'
+import { toDailyPlanDto, toPlanPreference } from '~backend/modules/daily-plan/http/Mappers.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
+import { failStudyRead, failStudyWrite } from '~backend/modules/learning/http/Errors.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { changeDailyPlanSettings } from '~backend/modules/written-study/application/ChangeDailyPlanSettingsCommand.js'
+import { openDailyPlan } from '~backend/modules/written-study/application/OpenDailyPlanCommand.js'
 
 export const dailyPlanHandlers = {
   GetDailyPlan: ({ params }) =>

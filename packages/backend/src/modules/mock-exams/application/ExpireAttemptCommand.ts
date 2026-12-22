@@ -3,11 +3,11 @@ import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-e
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { AttemptEndingService } from './attempt-ending.service.js'
+import { AttemptEndingService } from './AttemptEndingService.js'
 
 export const expireAttemptBeforeRead = Effect.fn('MockExams.expireAttemptBeforeRead')(function* (
   userId: UserId,

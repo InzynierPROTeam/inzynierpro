@@ -1,0 +1,8 @@
+{
+  "extends": "@inzpro/tools/tsconfig/library.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false
+  }
+}

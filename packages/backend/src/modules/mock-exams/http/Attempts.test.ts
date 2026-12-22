@@ -7,10 +7,10 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { publishBlueprintVersion } from '~api/modules/mock-exams/application/publish-blueprint-version.command.js'
-import { InvalidExamBlueprint } from '~api/modules/mock-exams/domain/errors.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { addFixtureReferenceDocument } from '~api/test/content-fixtures.js'
+import { publishBlueprintVersion } from '~backend/modules/mock-exams/application/PublishBlueprintVersionCommand.js'
+import { InvalidExamBlueprint } from '~backend/modules/mock-exams/domain/Errors.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import {
   addFixtureDocument,
   assignFixtureBlueprint,
@@ -20,11 +20,11 @@ import {
   mockExamPathConfiguration,
   publishFixtureBlueprint,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
-import { mockExamLearner } from '~api/test/mock-exam-learner.js'
-import { smallPathConfiguration } from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
+import { mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
+import { smallPathConfiguration } from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

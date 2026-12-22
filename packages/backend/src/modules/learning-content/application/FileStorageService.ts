@@ -4,7 +4,7 @@ import type {
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Context, Duration, type Effect, type Option } from 'effect'
 
-import type { FileStorageError } from './errors.js'
+import type { FileStorageError } from './Errors.js'
 
 export type StoredFile = {
   readonly key: string

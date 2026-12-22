@@ -1,6 +1,6 @@
 import { Context, Data, Effect, Layer } from 'effect'
 import { SqlClient, type SqlError } from 'effect/sql'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export class TransactionError extends Data.TaggedError('TransactionError')<{
   readonly cause: SqlError.SqlError

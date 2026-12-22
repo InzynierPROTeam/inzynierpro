@@ -20,10 +20,10 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~api/lib/transaction.js'
-import { assignOralQuestion } from '~api/modules/learning-content/application/assign-oral-question.command.js'
-import { createOralQuestion } from '~api/modules/learning-content/application/create-oral-question.command.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { assignOralQuestion } from '~backend/modules/learning-content/application/AssignOralQuestionCommand.js'
+import { createOralQuestion } from '~backend/modules/learning-content/application/CreateOralQuestionCommand.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import {
   NewOralKnowledgeCheck,
   NewOralQuestion,
@@ -34,12 +34,12 @@ import {
   OralQuestionCategory,
   OralRevisionWithdrawal,
   RegionalQuestionLink,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const storedOralLearningRound = (userId: UserId, pathId: QualificationPathId) =>
   runFixture(

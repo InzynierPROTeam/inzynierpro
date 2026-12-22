@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 const checkedAt = '2026-11-26T11:00:00.000Z'
 

@@ -6,7 +6,7 @@ import {
   templateNameOf,
   withDatabaseName,
   workerDatabaseNameOf,
-} from './database-url.js'
+} from './DatabaseUrl.js'
 
 const url = Redacted.make('postgresql://someone:secret@127.0.0.1:5433/inzpro_test')
 

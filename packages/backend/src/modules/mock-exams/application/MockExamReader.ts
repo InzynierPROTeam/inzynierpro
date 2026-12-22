@@ -12,16 +12,16 @@ import type {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
-import type { MockExamReadError } from '~api/modules/mock-exams/application/errors.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type { MockExamReadError } from '~backend/modules/mock-exams/application/Errors.js'
 import type {
   ExamBlueprint,
   ExamSectionEligibility,
-} from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
+} from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 import type {
   AttemptReviewQuestion,
   FinalAttemptAnswer,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import type {
   AttemptQuestion,
   CandidateAnswer,
@@ -29,11 +29,11 @@ import type {
   MockExamAttemptSummary,
   StoredAttemptScore,
   StoredMockExamAttempt,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import type {
   MockExamScoreStatistics,
   MockExamStatistics,
-} from '~api/modules/mock-exams/domain/mock-exam-statistics.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamStatisticsModel.js'
 
 export class MockExamReader extends Context.Service<
   MockExamReader,

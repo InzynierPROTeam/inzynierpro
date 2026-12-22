@@ -1,9 +1,9 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Context, type Effect, type Option } from 'effect'
-import type { ImageAsset } from '~api/modules/learning-content/domain/content-upload.model.js'
-import type { ContentAssetLocation } from '~api/modules/learning-content/domain/learning-content.model.js'
+import type { ImageAsset } from '~backend/modules/learning-content/domain/ContentUploadModel.js'
+import type { ContentAssetLocation } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export class ContentAssetReader extends Context.Service<
   ContentAssetReader,

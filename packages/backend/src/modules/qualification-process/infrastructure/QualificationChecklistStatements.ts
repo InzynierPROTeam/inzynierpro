@@ -4,18 +4,18 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { UserQualificationChecklistId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { examSessions } from '~api/database/tables/exam-calendar.js'
+import * as Table from '~backend/database/Table.js'
+import { examSessions } from '~backend/database/tables/exam-calendar.js'
 import {
   checklistItems,
   userChecklistMarks,
   userChecklists,
-} from '~api/database/tables/qualification-process.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+} from '~backend/database/tables/qualification-process.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import {
   ChecklistSequence,
   ChecklistTick,
-} from '~api/modules/qualification-process/domain/checklist.model.js'
+} from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
 const checklists = userChecklists.as('c')
 

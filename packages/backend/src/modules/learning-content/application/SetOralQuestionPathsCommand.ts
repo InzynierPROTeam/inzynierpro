@@ -4,10 +4,10 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralEditingService } from './oral-editing.service.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPaths')(function* (
   userId: UserId,

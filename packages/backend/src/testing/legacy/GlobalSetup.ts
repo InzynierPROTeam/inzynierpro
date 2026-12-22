@@ -1,7 +1,7 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect } from 'effect'
 
-import { seedCatalogue } from './harness/seeded-catalogue.js'
+import { seedCatalogue } from '../SeededCatalogue.js'
 
 export default async function setup() {
   await Effect.runPromise(

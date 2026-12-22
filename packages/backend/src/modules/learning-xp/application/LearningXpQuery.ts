@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Option } from 'effect'
 
-import { allTimeXpPeriod } from '../domain/learning-xp.model.js'
-import { XpReader } from './learning-xp.reader.js'
+import { allTimeXpPeriod } from '../domain/LearningXpModel.js'
+import { XpReader } from './LearningXpReader.js'
 
 export const accountLearningXp = Effect.fn('LearningXp.accountLearningXp')(function* (
   userId: UserId,

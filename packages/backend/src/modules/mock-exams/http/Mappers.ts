@@ -9,24 +9,24 @@ import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import type { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import type { CursorPage } from '~api/lib/cursor-pagination.js'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.projection.js'
+import type { CursorPage } from '~backend/database/CursorPagination.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~api/modules/learning-content/http/mappers.js'
-import type { LearningRewards } from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
-import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
-import type { ExamBlueprintPreview } from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
-import { blueprintQuestionCount } from '~api/modules/mock-exams/domain/exam-blueprint.rules.js'
+} from '~backend/modules/learning-content/http/Mappers.js'
+import type { LearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
+import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import type { ExamBlueprintPreview } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import { blueprintQuestionCount } from '~backend/modules/mock-exams/domain/ExamBlueprintRules.js'
 import type {
   AttemptReviewQuestion,
   AttemptQuestion,
   MockExamAttempt,
   MockExamAttemptSummary,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
 export const toAttemptSummaryDto = (
   attempt: MockExamAttemptSummary,

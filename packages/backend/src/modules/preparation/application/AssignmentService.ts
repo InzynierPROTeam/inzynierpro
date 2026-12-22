@@ -3,8 +3,8 @@ import type { UserQualificationPathVersion } from '@inzpro/domain/modules/prepar
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
 
-import type { PreparationWriteError } from './errors.js'
-import { PreparationRepository } from './preparation.repository.js'
+import type { PreparationWriteError } from './Errors.js'
+import { PreparationRepository } from './PreparationRepository.js'
 
 export class AssignmentService extends Context.Service<
   AssignmentService,

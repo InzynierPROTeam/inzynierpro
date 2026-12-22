@@ -6,14 +6,14 @@ import { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import { type DateTime, type Option, Schema } from 'effect'
-import { DistrictChamber } from '~api/modules/exam-calendar/domain/district-chamber.model.js'
+import { DistrictChamber } from '~backend/modules/exam-calendar/domain/DistrictChamberModel.js'
 import {
   type PathSelection,
   QualificationKind,
   QualificationPath,
   QualificationScope,
   Specialization,
-} from '~api/modules/qualification-paths/domain/qualification-path.model.js'
+} from '~backend/modules/qualification-paths/domain/QualificationPathModel.js'
 
 export const UserExamGoal = Schema.Struct({
   version: UserExamGoalVersion,

@@ -1,10 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 
-import { requirePathAccess } from './path-access.policy.js'
-import { PreparationReader } from './preparation.reader.js'
+import { requirePathAccess } from './PathAccessPolicy.js'
+import { PreparationReader } from './PreparationReader.js'
 
 export const getGoalHistory = Effect.fn('Preparation.getGoalHistory')(function* (
   userId: UserId,

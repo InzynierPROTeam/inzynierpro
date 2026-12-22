@@ -19,14 +19,14 @@ import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
   EssentialReference,
   ReferenceVerification,
-} from '~api/modules/learning-content/domain/question-draft.model.js'
+} from '~backend/modules/learning-content/domain/QuestionDraftModel.js'
 import type {
   EditableWrittenQuestion,
   WrittenDraftContent,
   WrittenDraftRef,
-} from '~api/modules/learning-content/domain/written-draft.model.js'
+} from '~backend/modules/learning-content/domain/WrittenDraftModel.js'
 
-import type { LearningContentWriteError } from './errors.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export type RecordedPathChange = {
   readonly pathId: QualificationPathId

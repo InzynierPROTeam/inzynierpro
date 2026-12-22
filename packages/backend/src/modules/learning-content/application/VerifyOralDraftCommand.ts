@@ -2,13 +2,13 @@ import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { verifyOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { OralDraftRef } from '../domain/oral-draft.model.js'
-import type { DraftVerification } from '../domain/question-draft.model.js'
-import { DraftVerificationService } from './draft-verification.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralEditingService } from './oral-editing.service.js'
+import type { OralDraftRef } from '../domain/OralDraftModel.js'
+import type { DraftVerification } from '../domain/QuestionDraftModel.js'
+import { DraftVerificationService } from './DraftVerificationService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const verifyOralDraft = Effect.fn('LearningContent.verifyOralDraft')(function* (
   userId: UserId,

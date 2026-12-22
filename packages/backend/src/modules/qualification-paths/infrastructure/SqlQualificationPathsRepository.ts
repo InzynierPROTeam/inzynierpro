@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationPathsWriteError } from '~api/modules/qualification-paths/application/errors.js'
-import { QualificationPathsRepository } from '~api/modules/qualification-paths/application/qualification-paths.repository.js'
+import { toQualificationPathsWriteError } from '~backend/modules/qualification-paths/application/Errors.js'
+import { QualificationPathsRepository } from '~backend/modules/qualification-paths/application/QualificationPathsRepository.js'
 
-import { makeQualificationPathStatements } from './qualification-paths.statements.postgres.js'
+import { makeQualificationPathStatements } from './QualificationPathsStatements.js'
 
 export const layer = Layer.effect(
   QualificationPathsRepository,

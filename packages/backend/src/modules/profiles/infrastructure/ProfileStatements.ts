@@ -1,7 +1,7 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
 
 const userProfile = Table.select({
   userId: users.id,

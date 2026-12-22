@@ -6,7 +6,7 @@ import {
 import { Option } from 'effect'
 import { expect, test } from 'vitest'
 
-import { packageAvailability } from './document-package.rules.js'
+import { packageAvailability } from './DocumentPackageRules.js'
 
 const pdf = Option.some({ pageCount: DocumentPageCount.make(12), size: ByteSize.make(4096) })
 

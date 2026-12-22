@@ -1,17 +1,17 @@
 import { DateTime, Option } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
-import { oralReviewRating } from '~api/modules/oral-study/domain/review-state.rules.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { oralReviewRating } from '~backend/modules/oral-study/domain/ReviewStateRules.js'
 import {
   explanationAssistance,
   noAssistance,
   noteAssistance,
   type AssistanceLevel,
-} from '~api/modules/written-study/domain/review-state.model.js'
+} from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import {
   answerAssistance,
   writtenReviewRating,
-} from '~api/modules/written-study/domain/review-state.rules.js'
+} from '~backend/modules/written-study/domain/ReviewStateRules.js'
 
 const rating = (
   isCorrect: boolean,

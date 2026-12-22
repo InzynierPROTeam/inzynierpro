@@ -13,36 +13,36 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { closesPlannedRound } from '~api/modules/daily-plan/domain/daily-plan.rules.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { LearningRewardsService } from '~api/modules/learning-xp/application/award-xp.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { closesPlannedRound } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
   LearningAchievement,
   noLearningRewards,
-} from '~api/modules/learning-xp/domain/learning-reward.model.js'
-import { reachedStreakAchievements } from '~api/modules/learning-xp/domain/learning-reward.rules.js'
-import { xpStudyDate } from '~api/modules/learning-xp/domain/learning-xp.rules.js'
+} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
+import { xpStudyDate } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
   SessionQuestionMissing,
-} from '~api/modules/learning/domain/errors.js'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { OralDailyPlanService } from '~api/modules/oral-study/application/oral-daily-plan.service.js'
-import { OralReviewService } from '~api/modules/oral-study/application/oral-review-state.service.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
+} from '~backend/modules/learning/domain/Errors.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { OralDailyPlanService } from '~backend/modules/oral-study/application/OralDailyPlanService.js'
+import { OralReviewService } from '~backend/modules/oral-study/application/OralReviewStateService.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import {
   OralQuestionAlreadyAssessed,
   OralRevisionNotInSession,
-} from '~api/modules/oral-study/domain/errors.js'
-import { oralExamAt } from '~api/modules/oral-study/domain/oral-exam-day.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StreakActivityService } from '~api/modules/streak/application/streak-activity.service.js'
-import { completedRoundBridgeOf } from '~api/modules/streak/domain/streak.rules.js'
+} from '~backend/modules/oral-study/domain/Errors.js'
+import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
+import { completedRoundBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
 
-import { oralSelfAssessmentXp } from '../domain/oral-xp.rules.js'
+import { oralSelfAssessmentXp } from '../domain/OralXpRules.js'
 
 const syncOralLearningRound = Effect.fn('Study.syncOralLearningRound')(function* (
   userId: UserId,

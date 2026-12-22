@@ -5,15 +5,15 @@ import type {
   EditableKnowledgeCheck,
   KnowledgeCheckDraft,
   KnowledgeCheckTarget,
-} from '../domain/knowledge-check-draft.model.js'
+} from '../domain/KnowledgeCheckDraftModel.js'
 import {
   StaleKnowledgeCheckDraft,
   UnavailableKnowledgeCheckBasis,
   UnknownKnowledgeCheck,
-} from '../domain/knowledge-check.errors.js'
-import type { EditableOralQuestion } from '../domain/oral-draft.model.js'
-import type { LearningContentWriteError } from './errors.js'
-import { KnowledgeCheckDraftRepository } from './knowledge-check-draft.repository.js'
+} from '../domain/KnowledgeCheckErrors.js'
+import type { EditableOralQuestion } from '../domain/OralDraftModel.js'
+import type { LearningContentWriteError } from './Errors.js'
+import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
 
 export class KnowledgeCheckEditingService extends Context.Service<
   KnowledgeCheckEditingService,

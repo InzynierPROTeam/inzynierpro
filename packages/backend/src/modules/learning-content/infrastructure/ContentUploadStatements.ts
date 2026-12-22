@@ -2,8 +2,8 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { contentAssets, contentUploads } from '~api/database/tables/learning-content.js'
+import * as Table from '~backend/database/Table.js'
+import { contentAssets, contentUploads } from '~backend/database/tables/learning-content.js'
 
 const uploads = contentUploads.as('u')
 

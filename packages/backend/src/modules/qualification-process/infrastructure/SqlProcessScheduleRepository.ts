@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationProcessWriteError } from '~api/modules/qualification-process/application/errors.js'
-import { ProcessScheduleRepository } from '~api/modules/qualification-process/application/process-schedule.repository.js'
+import { toQualificationProcessWriteError } from '~backend/modules/qualification-process/application/Errors.js'
+import { ProcessScheduleRepository } from '~backend/modules/qualification-process/application/ProcessScheduleRepository.js'
 
-import { makeProcessScheduleStatements } from './process-schedule.statements.postgres.js'
+import { makeProcessScheduleStatements } from './ProcessScheduleStatements.js'
 
 export const layer = Layer.effect(
   ProcessScheduleRepository,

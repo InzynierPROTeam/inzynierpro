@@ -6,14 +6,14 @@ import {
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { inDocumentOrder } from '~api/modules/learning-content/domain/document-section.rules.js'
+import { inDocumentOrder } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
 import {
   ReferenceDocumentTextUnavailable,
   UnknownReferenceDocument,
-} from '~api/modules/learning-content/domain/errors.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/learning-content/domain/Errors.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { ReferenceDocumentReader } from './reference-document.reader.js'
+import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 
 export const requireFullContentDocument = Effect.fn('LearningContent.requireFullContentDocument')(
   function* (

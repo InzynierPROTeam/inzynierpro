@@ -8,20 +8,20 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, onTestFinished, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalDocumentA,
   technicalDocumentB,
-} from '~api/test/preparation.js'
+} from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   publishFixtureRevision,
   storedLearningRound,
   withdrawFixtureRevision,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

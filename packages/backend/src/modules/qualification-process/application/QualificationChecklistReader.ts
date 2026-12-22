@@ -3,15 +3,15 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { UserQualificationChecklistId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 import type {
   ArchivedChecklistHeader,
   ChecklistHeader,
   ChecklistItem,
   ChecklistTick,
-} from '~api/modules/qualification-process/domain/checklist.model.js'
+} from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
-import type { QualificationProcessReadError } from './errors.js'
+import type { QualificationProcessReadError } from './Errors.js'
 
 export class QualificationChecklistReader extends Context.Service<
   QualificationChecklistReader,

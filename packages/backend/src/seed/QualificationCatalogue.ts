@@ -21,7 +21,7 @@ import {
   telecommunicationsSpecializationCode,
 } from '@inzpro/domain/modules/qualification-paths/specialization'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 export const catalogueSpecializations = [
   {

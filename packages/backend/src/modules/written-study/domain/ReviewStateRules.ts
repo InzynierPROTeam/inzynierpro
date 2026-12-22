@@ -4,13 +4,13 @@ import {
   goodRating,
   hardRating,
   type ReviewRating,
-} from '~api/modules/learning/domain/review-state.model.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
 import {
   type AssistanceLevel,
   explanationAssistance,
   noAssistance,
   noteAssistance,
-} from '~api/modules/written-study/domain/review-state.model.js'
+} from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
 export const answerAssistance = (opened: {
   readonly explanationOpenedAt: Option.Option<DateTime.Utc>

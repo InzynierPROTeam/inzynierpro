@@ -1,30 +1,30 @@
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
-import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
-import type { NotificationsWriteError } from '~api/modules/notifications/application/errors.js'
+import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import type { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
 
 import {
   type GrantedBadge,
   LearningAchievement,
   type LearningRewards,
   type RewardTrigger,
-} from '../domain/learning-reward.model.js'
+} from '../domain/LearningRewardModel.js'
 import {
   achievementBadges,
   badgeAwardOf,
   completedRoundAwardOf,
   totalXpBadges,
-} from '../domain/learning-reward.rules.js'
+} from '../domain/LearningRewardRules.js'
 import {
   allTimeXpPeriod,
   type DailyXpAwardLimit,
   type XpAward,
-} from '../domain/learning-xp.model.js'
-import { xpPeriodsOf, xpStudyDate } from '../domain/learning-xp.rules.js'
-import type { XpWriteError, XpReadError } from './errors.js'
-import { XpReader } from './learning-xp.reader.js'
-import { XpRepository } from './learning-xp.repository.js'
+} from '../domain/LearningXpModel.js'
+import { xpPeriodsOf, xpStudyDate } from '../domain/LearningXpRules.js'
+import type { XpWriteError, XpReadError } from './Errors.js'
+import { XpReader } from './LearningXpReader.js'
+import { XpRepository } from './LearningXpRepository.js'
 
 export class LearningRewardsService extends Context.Service<
   LearningRewardsService,

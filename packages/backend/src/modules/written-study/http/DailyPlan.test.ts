@@ -12,16 +12,16 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
-import { seededFixturePath } from '~api/test/preparation-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalDocumentA,
-} from '~api/test/preparation.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 const nextDay = DateTime.add(catalogueTestTime, { days: 1 })
 

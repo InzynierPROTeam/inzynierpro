@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toSubmissionsWriteError } from '~api/modules/submissions/application/errors.js'
+import { toSubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
 
-import { IntakeRepository } from '../application/intake.repository.js'
-import { makeIntakeStatements } from './intake.statements.postgres.js'
+import { IntakeRepository } from '../application/IntakeRepository.js'
+import { makeIntakeStatements } from './IntakeStatements.js'
 
 export const layer = Layer.effect(
   IntakeRepository,

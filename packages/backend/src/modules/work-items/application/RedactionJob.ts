@@ -1,4 +1,4 @@
-import { purgeOriginal } from './purge-original.command.js'
-import { PurgeQueue } from './redaction.queue.js'
+import { purgeOriginal } from './PurgeOriginalCommand.js'
+import { PurgeQueue } from './RedactionQueue.js'
 
 export const processRedactions = PurgeQueue.use(q => q.process(({ id }) => purgeOriginal(id)))

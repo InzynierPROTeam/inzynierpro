@@ -3,10 +3,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { examFeedbackLookup, requireCurrentExamSession } from './exam-feedback-lookup.query.js'
-import { SubmissionsRepository } from './submissions.repository.js'
+import { examFeedbackLookup, requireCurrentExamSession } from './ExamFeedbackLookupQuery.js'
+import { SubmissionsRepository } from './SubmissionsRepository.js'
 
 export const dismissExamFeedback = Effect.fn('Submissions.dismissExamFeedback')(function* (
   userId: UserId,

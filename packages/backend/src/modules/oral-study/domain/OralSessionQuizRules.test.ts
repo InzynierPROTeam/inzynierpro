@@ -5,7 +5,7 @@ import {
   isAllowedSelection,
   isCorrectSelection,
   knowledgeCheckReviewRating,
-} from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
+} from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
 
 const check = (questionId: string, id: string) => ({ questionId, id })
 

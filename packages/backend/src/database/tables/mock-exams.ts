@@ -32,8 +32,8 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~api/database/table.js'
-import { StatisticCount } from '~api/modules/learning/domain/learning-statistics.model.js'
+import * as Table from '~backend/database/Table.js'
+import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 
 class ExamBlueprintsRow extends Model.Class<ExamBlueprintsRow>('api/database/ExamBlueprintsRow')({
   id: ExamBlueprintId,

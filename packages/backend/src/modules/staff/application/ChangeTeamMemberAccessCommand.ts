@@ -2,13 +2,13 @@ import { type UserAccess, teamManagePermission } from '@inzpro/domain/common/per
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { changeTeamMemberAccessOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { TeamAccessService } from './replace-team-member-access.service.js'
-import { TeamMemberService } from './require-team-member.service.js'
-import { requirePermission } from './staff-access.policy.js'
-import { StaffActivityService } from './staff-activity.service.js'
-import { StaffRepository } from './staff.repository.js'
+import { TeamAccessService } from './ReplaceTeamMemberAccessService.js'
+import { TeamMemberService } from './RequireTeamMemberService.js'
+import { requirePermission } from './StaffAccessPolicy.js'
+import { StaffActivityService } from './StaffActivityService.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export const changeTeamMemberAccess = Effect.fn('Staff.changeTeamMemberAccess')(function* (
   actorId: UserId,

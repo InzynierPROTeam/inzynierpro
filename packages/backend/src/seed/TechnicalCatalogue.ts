@@ -1,12 +1,12 @@
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { seedChamberContacts } from './chamber-contacts.js'
-import { seedMockExamCatalogue } from './mock-exam-catalogue.js'
-import { seedOralCatalogue } from './oral-catalogue.js'
-import { seedQualificationCatalogue } from './qualification-catalogue-seed.js'
-import { seedQualificationProcess } from './qualification-process.js'
-import { seedWrittenCatalogue } from './written-catalogue.js'
+import { seedChamberContacts } from './ChamberContacts.js'
+import { seedMockExamCatalogue } from './MockExamCatalogue.js'
+import { seedOralCatalogue } from './OralCatalogue.js'
+import { seedQualificationCatalogue } from './QualificationCatalogueSeed.js'
+import { seedQualificationProcess } from './QualificationProcess.js'
+import { seedWrittenCatalogue } from './WrittenCatalogue.js'
 
 export const seedTechnicalCatalogue = Effect.gen(function* () {
   const transaction = yield* Transaction

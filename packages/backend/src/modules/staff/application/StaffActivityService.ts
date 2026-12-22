@@ -1,9 +1,9 @@
 import { Context, DateTime, Effect, Layer } from 'effect'
 
-import { activityRecord } from '../domain/staff-access.rules.js'
-import type { StaffActivity } from '../domain/staff.model.js'
-import type { StaffWriteError } from './errors.js'
-import { StaffRepository } from './staff.repository.js'
+import { activityRecord } from '../domain/StaffAccessRules.js'
+import type { StaffActivity } from '../domain/StaffModel.js'
+import type { StaffWriteError } from './Errors.js'
+import { StaffRepository } from './StaffRepository.js'
 
 export class StaffActivityService extends Context.Service<
   StaffActivityService,

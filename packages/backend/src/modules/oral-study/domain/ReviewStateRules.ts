@@ -9,7 +9,7 @@ import {
   goodRating,
   hardRating,
   type ReviewRating,
-} from '~api/modules/learning/domain/review-state.model.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 export const oralReviewRating = (answer: {
   readonly selfAssessment: OralSelfAssessment

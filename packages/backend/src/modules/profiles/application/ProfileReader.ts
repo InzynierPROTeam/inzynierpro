@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect, type Option } from 'effect'
 
-import type { UserProfile } from '../domain/profile.model.js'
-import type { ProfileReadError } from './errors.js'
+import type { UserProfile } from '../domain/ProfileModel.js'
+import type { ProfileReadError } from './Errors.js'
 
 export class ProfileReader extends Context.Service<
   ProfileReader,

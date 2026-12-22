@@ -5,14 +5,14 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect } from 'effect'
 
-import { readContent, requireCatalogueQuestion } from './catalogue-read.query.js'
-import type { CataloguePageRequest } from './catalogue.reader.js'
+import { readContent, requireCatalogueQuestion } from './CatalogueReadQuery.js'
+import type { CataloguePageRequest } from './CatalogueReader.js'
 import {
   OralCatalogueReader,
   type OralCatalogueFilter,
   type OralCategoryFilter,
   type OralChamberFilter,
-} from './oral-catalogue.reader.js'
+} from './OralCatalogueReader.js'
 
 export const listOralQuestions = Effect.fn('ContentCatalogue.listOralQuestions')(
   (userId: UserId, filter: OralCatalogueFilter) =>

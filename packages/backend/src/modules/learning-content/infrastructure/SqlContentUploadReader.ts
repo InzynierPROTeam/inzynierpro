@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { ContentUploadReader } from '~api/modules/learning-content/application/content-upload.reader.js'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
+import { ContentUploadReader } from '~backend/modules/learning-content/application/ContentUploadReader.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 
-import { makeContentUploadStatements } from './content-upload.statements.postgres.js'
+import { makeContentUploadStatements } from './ContentUploadStatements.js'
 
 export const layer = Layer.effect(
   ContentUploadReader,

@@ -6,13 +6,13 @@ import {
   editDocumentOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { SourceConflict, UnknownReferenceDocument } from '../domain/errors.js'
-import type { DocumentDetails } from '../domain/source.model.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { SourceReader } from './source.reader.js'
-import { SourceRepository } from './source.repository.js'
+import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
+import type { DocumentDetails } from '../domain/SourceModel.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { SourceReader } from './SourceReader.js'
+import { SourceRepository } from './SourceRepository.js'
 
 const normalizeEliIdentifier = (identifier: DocumentDetails['eliIdentifier']) =>
   Option.map(identifier, value => Option.getOrElse(readEliIdentifier(value), () => value))

@@ -17,15 +17,15 @@ import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
 import { Schema, String as Str } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { contentAssetsClient } from '~api/test/content-assets.js'
-import { pngBytes } from '~api/test/image-fixtures.js'
-import { revokeFixtureStaffAccessBefore, setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { contentAssetsClient } from '~backend/testing/legacy/ContentAssets.js'
+import { pngBytes } from '~backend/testing/legacy/ImageFixtures.js'
+import { revokeFixtureStaffAccessBefore, setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 import {
   documentOnTwoPaths,
   draftContent,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 

@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
 
-import type { StreakWriteError } from './errors.js'
-import { StreakRepository } from './streak.repository.js'
+import type { StreakWriteError } from './Errors.js'
+import { StreakRepository } from './StreakRepository.js'
 
 export class StreakDataService extends Context.Service<
   StreakDataService,

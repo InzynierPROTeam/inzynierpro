@@ -2,15 +2,15 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { formatWarsawIsoDate, warsawStartOfDay } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Duration, Effect, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { QualificationPathsReader } from '~api/modules/qualification-paths/application/qualification-paths.reader.js'
+import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 
 import {
   MaterialUpdateRunId,
   MaterialUpdateRunJob,
   materialUpdateRunTime,
-} from '../domain/material-update.model.js'
-import { collectMaterialUpdate } from './collect-material-update.command.js'
-import { MaterialUpdateRunQueue } from './material-update-run.queue.js'
+} from '../domain/MaterialUpdateModel.js'
+import { collectMaterialUpdate } from './CollectMaterialUpdateCommand.js'
+import { MaterialUpdateRunQueue } from './MaterialUpdateRunQueue.js'
 
 const pathBatchSize = 100
 

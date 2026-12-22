@@ -20,14 +20,14 @@ import type {
   DailyPlanSettings,
   NewDailyPlan,
   PlanPreference,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   InvalidPlanPreference,
   StaleDailyPlanSettings,
-} from '~api/modules/daily-plan/domain/errors.js'
-import type { LearningRoundProgress } from '~api/modules/learning/domain/learning-round.model.js'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+} from '~backend/modules/daily-plan/domain/Errors.js'
+import type { LearningRoundProgress } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 
 const dailyPlanBufferDays = 7
 

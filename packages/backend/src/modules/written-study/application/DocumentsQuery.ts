@@ -1,10 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { currentLearningRound } from '~api/modules/learning/domain/learning-round.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
 export const getDocuments = Effect.fn('Study.getDocuments')(function* (
   userId: UserId,

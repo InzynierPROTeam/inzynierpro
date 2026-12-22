@@ -1,7 +1,7 @@
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option } from 'effect'
-import { type SessionCountSettings } from '~api/modules/learning/domain/session-count.rules.js'
-import { writtenStudySettings } from '~api/modules/written-study/domain/session-preview.rules.js'
+import { type SessionCountSettings } from '~backend/modules/learning/domain/SessionCountRules.js'
+import { writtenStudySettings } from '~backend/modules/written-study/domain/SessionPreviewRules.js'
 
 export const favoritesSessionSettings = (
   favoriteQuestionCount: QuestionCount,

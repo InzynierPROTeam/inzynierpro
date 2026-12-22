@@ -1,13 +1,13 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toSubmissionsWriteError } from '../application/errors.js'
-import { RedactionRepository } from '../application/redaction.repository.js'
+import { toSubmissionsWriteError } from '../application/Errors.js'
+import { RedactionRepository } from '../application/RedactionRepository.js'
 import {
   makeRedactedTextStatements,
   makeRedactionStatements,
   redactionTarget,
-} from './redaction.statements.postgres.js'
+} from './RedactionStatements.js'
 
 export const layer = Layer.effect(
   RedactionRepository,

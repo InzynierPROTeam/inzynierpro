@@ -7,14 +7,14 @@ import {
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Option, Schema } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
-import { changeSubmissionStatus } from '~api/modules/submissions/application/change-submission-status.command.js'
-import { SubmissionsRepository } from '~api/modules/submissions/application/submissions.repository.js'
-import type { SubmissionReference } from '~api/modules/submissions/domain/submission.model.js'
-import { engineersGeneralChamber } from '~api/test/qualification-process-fixtures.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
+import { changeSubmissionStatus } from '~backend/modules/submissions/application/ChangeSubmissionStatusCommand.js'
+import { SubmissionsRepository } from '~backend/modules/submissions/application/SubmissionsRepository.js'
+import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { engineersGeneralChamber } from '~backend/testing/legacy/QualificationProcessFixtures.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const changeFixtureQuestionReportStatus = (
   id: string,

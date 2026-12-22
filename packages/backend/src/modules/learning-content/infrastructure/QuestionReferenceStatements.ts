@@ -8,15 +8,15 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   documentEditions,
   documentSectionContents,
   pathDocuments,
   questionReferences,
   referenceDocuments,
-} from '~api/database/tables/learning-content.js'
-import { referenceChecks, referenceCheckVerifications } from '~api/database/tables/work-items.js'
+} from '~backend/database/tables/learning-content.js'
+import { referenceChecks, referenceCheckVerifications } from '~backend/database/tables/work-items.js'
 
 const checkedEdition = documentEditions.as('checked_edition')
 

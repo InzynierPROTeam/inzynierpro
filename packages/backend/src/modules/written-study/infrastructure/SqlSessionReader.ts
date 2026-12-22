@@ -1,19 +1,19 @@
 import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
 import { Array as Arr, Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import {
   type SessionQuestion,
   type SessionQuestionResult,
-} from '~api/modules/written-study/domain/study-session.model.js'
+} from '~backend/modules/written-study/domain/StudySessionModel.js'
 
 import {
   makeSessionStatements,
   type sessionQuestionResult,
   type SessionQuestionRow,
-} from './session.statements.postgres.js'
+} from './SessionStatements.js'
 
 type SessionReader = Pick<
   StudyReader['Service'],

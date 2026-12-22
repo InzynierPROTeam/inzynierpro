@@ -16,17 +16,17 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
-import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { FileStorage } from '~api/modules/learning-content/application/file-storage.service.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
-import { withSiblingPositions } from '~api/modules/learning-content/domain/document-section.rules.js'
+import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
+import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { withSiblingPositions } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
 import {
   ContentAsset,
   DocumentSectionContent,
   type ReferenceDocument,
   SectionRelocation,
-} from '~api/modules/learning-content/domain/learning-content.model.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const fixtureAssetBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 

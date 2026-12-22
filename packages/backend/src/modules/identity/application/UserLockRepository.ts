@@ -1,7 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect } from 'effect'
 
-import type { UserLockError } from './errors.js'
+import type { UserLockError } from './Errors.js'
 
 export class UserLockRepository extends Context.Service<
   UserLockRepository,

@@ -1,6 +1,6 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 
-import type { AssistanceLevel } from './review-state.model.js'
+import type { AssistanceLevel } from './ReviewStateModel.js'
 
 const writtenAwards = {
   base: 1,

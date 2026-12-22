@@ -6,16 +6,16 @@ import {
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 
-import { applyEliInstruction, type EliParsedInstruction } from '../domain/eli-amendment.rules.js'
-import type { EliAmendmentChange } from '../domain/eli-build.model.js'
-import type { EliAmendments } from '../domain/eli-build.model.js'
-import type { EliBuildWarning } from '../domain/eli-build.model.js'
-import type { EliBaseText, EliMetadata } from '../domain/eli-document.model.js'
-import { OfficialEliPdfUnavailable } from '../domain/errors.js'
-import type { DocumentSection } from '../domain/reference-document.model.js'
-import { EliDocumentParser } from './eli-document-parser.service.js'
-import { Eli } from './eli.service.js'
-import type { EliReadError, EliDocumentParseError } from './errors.js'
+import { applyEliInstruction, type EliParsedInstruction } from '../domain/EliAmendmentRules.js'
+import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
+import type { EliAmendments } from '../domain/EliBuildModel.js'
+import type { EliBuildWarning } from '../domain/EliBuildModel.js'
+import type { EliBaseText, EliMetadata } from '../domain/EliDocumentModel.js'
+import { OfficialEliPdfUnavailable } from '../domain/Errors.js'
+import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
+import { EliDocumentParser } from './EliDocumentParserService.js'
+import { Eli } from './EliService.js'
+import type { EliReadError, EliDocumentParseError } from './Errors.js'
 
 type AmendmentPdf = {
   readonly title: string

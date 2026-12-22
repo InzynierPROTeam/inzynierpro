@@ -2,14 +2,14 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   dailyLearningActivity,
   learningStreaks,
   streakBridgeBalances,
   streakBridgeEvents,
-} from '~api/database/tables/streak.js'
-import { missedDayBridge } from '~api/modules/streak/domain/streak.model.js'
+} from '~backend/database/tables/streak.js'
+import { missedDayBridge } from '~backend/modules/streak/domain/StreakModel.js'
 
 const streakRecord = Table.select(
   learningStreaks.pick('currentStreak', 'longestStreak', 'lastQualifyingDay'),

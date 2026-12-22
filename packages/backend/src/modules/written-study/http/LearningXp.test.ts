@@ -9,16 +9,16 @@ import {
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { XpReader } from '~api/modules/learning-xp/application/learning-xp.reader.js'
-import * as XpReaderPostgres from '~api/modules/learning-xp/infrastructure/learning-xp.reader.postgres.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
+import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createStudyFixture,
   setFixtureDailyPlanTarget,
   studySessionSpecialization,
-} from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { addFixtureQuestion, attachFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { addFixtureQuestion, attachFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 let nextDay: TestApi

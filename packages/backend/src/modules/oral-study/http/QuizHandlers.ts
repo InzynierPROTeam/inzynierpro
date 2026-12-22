@@ -2,28 +2,28 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { invalidCursor } from '~api/lib/invalid-cursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { failTransaction } from '~api/lib/transaction.js'
-import { failUserLock } from '~api/modules/identity/http/errors.js'
+import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
+import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { failTransaction } from '~backend/database/Transaction.js'
+import { failUserLock } from '~backend/modules/identity/http/Errors.js'
 import {
   withContentAssetAddresses,
   withPageContentAssetAddresses,
-} from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { failXpRead, failXpWrite } from '~api/modules/learning-xp/http/errors.js'
-import { toLearningRewardsDto } from '~api/modules/learning-xp/http/mappers.js'
+} from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { failXpRead, failXpWrite } from '~backend/modules/learning-xp/http/Errors.js'
+import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import {
   failStudyRead,
   failStudyWrite,
   studySessionNotFound,
-} from '~api/modules/learning/http/errors.js'
-import { failNotificationsWrite } from '~api/modules/notifications/http/errors.js'
-import { answerOralQuizCheck } from '~api/modules/oral-study/application/answer-oral-quiz-check.command.js'
+} from '~backend/modules/learning/http/Errors.js'
+import { failNotificationsWrite } from '~backend/modules/notifications/http/Errors.js'
+import { answerOralQuizCheck } from '~backend/modules/oral-study/application/AnswerOralQuizCheckCommand.js'
 import {
   getOralQuizChecks,
   getOralSessionQuizState,
-} from '~api/modules/oral-study/application/oral-session-quiz.query.js'
-import { startOralSessionQuiz } from '~api/modules/oral-study/application/start-oral-session-quiz.command.js'
+} from '~backend/modules/oral-study/application/OralSessionQuizQuery.js'
+import { startOralSessionQuiz } from '~backend/modules/oral-study/application/StartOralSessionQuizCommand.js'
 import {
   invalidOralQuizSelection,
   oralQuizCheckAlreadyAnswered,
@@ -31,14 +31,14 @@ import {
   oralQuizCheckWithdrawn,
   oralQuizFormatUnsupported,
   oralQuizUnavailable,
-} from '~api/modules/oral-study/http/errors.js'
+} from '~backend/modules/oral-study/http/Errors.js'
 import {
   revealedQuizCheckContents,
   toOralQuizCheckDto,
   toOralSessionQuizDto,
-} from '~api/modules/oral-study/http/mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~api/modules/preparation/http/errors.js'
-import { failStreakRead, failStreakWrite } from '~api/modules/streak/http/errors.js'
+} from '~backend/modules/oral-study/http/Mappers.js'
+import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { failStreakRead, failStreakWrite } from '~backend/modules/streak/http/Errors.js'
 
 const signedOralQuizCheckDto = withContentAssetAddresses(
   check => revealedQuizCheckContents([check]),

@@ -1,10 +1,10 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 
-import type { CataloguePageRequest } from '../application/catalogue.reader.js'
-import { toContentCatalogueReadError } from '../application/errors.js'
-import type { ContentPath } from '../domain/catalogue.model.js'
-import type { makeCatalogueStatements, PathRow } from './catalogue.statements.postgres.js'
+import type { CataloguePageRequest } from '../application/CatalogueReader.js'
+import { toContentCatalogueReadError } from '../application/Errors.js'
+import type { ContentPath } from '../domain/CatalogueModel.js'
+import type { makeCatalogueStatements, PathRow } from './CatalogueStatements.js'
 
 export const toContentPath = (row: typeof PathRow.Type): ContentPath => ({
   id: row.id,

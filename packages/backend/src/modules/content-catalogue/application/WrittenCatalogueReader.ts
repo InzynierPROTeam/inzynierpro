@@ -5,21 +5,21 @@ import type {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { LinkedWorkItem } from '../domain/catalogue.model.js'
+import type { LinkedWorkItem } from '../domain/CatalogueModel.js'
 import type {
   WrittenPathChangeEntry,
   WrittenQuestionDetails,
   WrittenQuestionSummary,
   WrittenRevision,
   WrittenRevisionSummary,
-} from '../domain/written-catalogue.model.js'
+} from '../domain/WrittenCatalogueModel.js'
 import type {
   CataloguePageRequest,
   CatalogueRead,
   QuestionStateCatalogueFilter,
-} from './catalogue.reader.js'
+} from './CatalogueReader.js'
 
 export type WrittenCatalogueFilter = OffsetPageRequest<QuestionSortColumn> &
   QuestionStateCatalogueFilter & {

@@ -2,9 +2,9 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, type DateTime, Effect } from 'effect'
 
-import type { NewMaterialUpdateNotification } from '../domain/notification.model.js'
-import type { NotificationsWriteError } from './errors.js'
-import { NotificationsRepository } from './notifications.repository.js'
+import type { NewMaterialUpdateNotification } from '../domain/NotificationModel.js'
+import type { NotificationsWriteError } from './Errors.js'
+import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class MaterialUpdateNotificationsService extends Context.Service<
   MaterialUpdateNotificationsService,

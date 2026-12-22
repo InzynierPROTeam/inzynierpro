@@ -7,7 +7,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   pathDocuments,
   pathQuestions,
@@ -15,14 +15,14 @@ import {
   questionRevisions,
   referenceDocuments,
   writtenQuestions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   examBlueprintPaths,
   examBlueprints,
   examBlueprintSectionDocuments,
   examBlueprintSections,
   examBlueprintVersions,
-} from '~api/database/tables/mock-exams.js'
+} from '~backend/database/tables/mock-exams.js'
 
 const assignments = examBlueprintPaths.as('p')
 

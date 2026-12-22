@@ -2,10 +2,10 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { rankingSize, RankingPosition } from '@inzpro/domain/modules/rankings/ranking'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
-import { userPeriodXp } from '~api/database/tables/learning-xp.js'
-import { xpPeriodKinds } from '~api/modules/learning-xp/domain/learning-xp.model.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
+import { userPeriodXp } from '~backend/database/tables/learning-xp.js'
+import { xpPeriodKinds } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 
 const totals = userPeriodXp.as('x')
 

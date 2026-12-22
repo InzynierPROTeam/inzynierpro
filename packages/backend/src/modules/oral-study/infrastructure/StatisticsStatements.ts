@@ -3,8 +3,8 @@ import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { oralSelfAssessmentStatistics } from '~api/database/tables/oral-study.js'
+import * as Table from '~backend/database/Table.js'
+import { oralSelfAssessmentStatistics } from '~backend/database/tables/oral-study.js'
 
 const selfAssessmentStatistic = Table.select(
   oralSelfAssessmentStatistics.pick('studyDay', 'selfAssessment', 'assessmentCount'),

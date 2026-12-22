@@ -7,14 +7,14 @@ import { SqlClient } from 'effect/sql'
 import {
   type DailyPlanSettings,
   defaultDailyPlanSettings,
-} from '~api/modules/daily-plan/domain/daily-plan.model.js'
-import { toStudyReadError } from '~api/modules/written-study/application/errors.js'
-import type { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
+import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
+import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
 import {
   type dailyPlanSettings,
   makeDailyPlanStatements,
-} from './daily-plan.statements.postgres.js'
+} from './DailyPlanStatements.js'
 
 type DailyPlanReader = Pick<
   StudyReader['Service'],

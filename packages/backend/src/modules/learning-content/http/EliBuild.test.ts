@@ -35,23 +35,23 @@ import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Duration, Effect, Exit, Layer, Option, Schema, Scope } from 'effect'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { workerApplication } from '~api/layers.js'
-import { jobQueueStoreLayer } from '~api/lib/job-queue.js'
-import { processEliBuilds } from '~api/modules/source-editorial/application/eli-build.job.js'
-import { recoverEditionReviews } from '~api/modules/work-items/application/recover-edition-reviews.command.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { signedInAccount } from '~api/test/content-assets.js'
-import { recordedEli } from '~api/test/eli-fixtures.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+import { workerApplication } from '~backend/layers.js'
+import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
+import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
-import { attachPathDocument } from '../application/attach-path-document.command.js'
-import { EliBuildRepository } from '../application/eli-build.repository.js'
-import { FileStorageError } from '../application/errors.js'
-import { FileStorage } from '../application/file-storage.service.js'
-import { LearningContentRepository } from '../application/learning-content.repository.js'
-import { SourceRepository } from '../application/source.repository.js'
+import { attachPathDocument } from '../application/AttachPathDocumentCommand.js'
+import { EliBuildRepository } from '../application/EliBuildRepository.js'
+import { FileStorageError } from '../application/Errors.js'
+import { FileStorage } from '../application/FileStorageService.js'
+import { LearningContentRepository } from '../application/LearningContentRepository.js'
+import { SourceRepository } from '../application/SourceRepository.js'
 import * as LearningContent from '../layers.js'
 
 const buildTimeout = Duration.toMillis(Duration.minutes(1))
@@ -85,7 +85,7 @@ const fixtureClient = HttpClient.make(request => {
   if (pathname.endsWith('/text.html')) {
     return Effect.promise(async () => {
       const file = await readFile(
-        new URL(`../../../test/fixtures/eli/${excerpt}`, import.meta.url),
+        new URL(`../../../testing/fixtures/eli/${excerpt}`, import.meta.url),
         'utf8',
       )
 
@@ -805,7 +805,7 @@ test('discovers and applies amendments by effective date and exposes the officia
     const download = await fetch(file.url)
 
     const expected = await readFile(
-      new URL(`../../../test/fixtures/eli/${expectedPdfs[index]}`, import.meta.url),
+      new URL(`../../../testing/fixtures/eli/${expectedPdfs[index]}`, import.meta.url),
     )
 
     expect(download.ok).toBe(true)

@@ -3,9 +3,9 @@ import { adminRole, UserRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
-import { staffAccessChanges, staffActivity, staffPermissions } from '~api/database/tables/staff.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
+import { staffAccessChanges, staffActivity, staffPermissions } from '~backend/database/tables/staff.js'
 
 const staffManagementLock = 'staff-management'
 

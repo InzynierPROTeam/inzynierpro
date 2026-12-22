@@ -5,10 +5,10 @@ import { Context, type Effect } from 'effect'
 import type {
   EditionPair,
   FragmentVersionPair,
-} from '~api/modules/learning-content/domain/edition-impact.model.js'
+} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
 
-import type { ReferenceCheck } from '../domain/reference-check.model.js'
-import type { WorkError } from './errors.js'
+import type { ReferenceCheck } from '../domain/ReferenceCheckModel.js'
+import type { WorkError } from './Errors.js'
 
 type Write<A = void> = Effect.Effect<A, WorkError>
 

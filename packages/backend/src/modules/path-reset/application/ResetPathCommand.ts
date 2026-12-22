@@ -2,14 +2,14 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { StaleUserQualificationPath } from '~api/modules/path-reset/domain/errors.js'
-import type { PathReset } from '~api/modules/path-reset/domain/path-reset.model.js'
-import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { StaleUserQualificationPath } from '~backend/modules/path-reset/domain/Errors.js'
+import type { PathReset } from '~backend/modules/path-reset/domain/PathResetModel.js'
+import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { PathLearningStateService } from './path-learning-state.service.js'
+import { PathLearningStateService } from './PathLearningStateService.js'
 
 export const resetPath = Effect.fn('PathReset.resetPath')(function* (
   userId: UserId,

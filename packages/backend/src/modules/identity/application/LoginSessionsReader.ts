@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
 
-import type { LoginSession } from '../domain/login-session.model.js'
-import type { LoginSessionsReadError } from './errors.js'
+import type { LoginSession } from '../domain/LoginSessionModel.js'
+import type { LoginSessionsReadError } from './Errors.js'
 
 export class LoginSessionsReader extends Context.Service<
   LoginSessionsReader,

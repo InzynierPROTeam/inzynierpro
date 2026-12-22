@@ -12,12 +12,12 @@ import {
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { PDFDocument } from 'pdf-lib'
-import { Transaction } from '~api/lib/transaction.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
-import { StaffAccountService } from '~api/modules/staff/application/staff-account.service.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 
-import type { ImageAsset } from '../domain/content-upload.model.js'
+import type { ImageAsset } from '../domain/ContentUploadModel.js'
 import {
   uploadPolicy,
   pdfUploadPolicy,
@@ -26,16 +26,16 @@ import {
   isConfirmable,
   readImageDetails,
   stagedUploadKey,
-} from '../domain/content-upload.rules.js'
-import { ContentUploadMissing, ContentUploadRejected } from '../domain/errors.js'
-import type { PdfAsset } from '../domain/learning-content.model.js'
-import { ContentAssetReader } from './content-asset.reader.js'
-import { ContentUploadReader } from './content-upload.reader.js'
-import { ContentUploadRepository } from './content-upload.repository.js'
-import type { FileStorageError, LearningContentReadError } from './errors.js'
-import { FileStorage, signedReadLifetime } from './file-storage.service.js'
-import { LearningContentRepository } from './learning-content.repository.js'
-import { SourceReader } from './source.reader.js'
+} from '../domain/ContentUploadRules.js'
+import { ContentUploadMissing, ContentUploadRejected } from '../domain/Errors.js'
+import type { PdfAsset } from '../domain/LearningContentModel.js'
+import { ContentAssetReader } from './ContentAssetReader.js'
+import { ContentUploadReader } from './ContentUploadReader.js'
+import { ContentUploadRepository } from './ContentUploadRepository.js'
+import type { FileStorageError, LearningContentReadError } from './Errors.js'
+import { FileStorage, signedReadLifetime } from './FileStorageService.js'
+import { LearningContentRepository } from './LearningContentRepository.js'
+import { SourceReader } from './SourceReader.js'
 
 const readStagedFile = Effect.fn('LearningContent.readStagedFile')(function* (
   assetId: ContentAssetId,

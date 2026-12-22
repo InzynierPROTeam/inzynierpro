@@ -18,27 +18,27 @@ import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Schema, Option } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { adapters } from '~api/layers.js'
-import { Transaction } from '~api/lib/transaction.js'
-import { submitAppReport } from '~api/modules/submission-processing/application/submit-app-report.command.js'
-import { RedactionService } from '~api/modules/submissions/application/redaction.service.js'
-import { SubmissionReceiptService } from '~api/modules/submissions/application/submission-receipt.service.js'
-import { NewAppReport } from '~api/modules/submissions/domain/app-report.model.js'
-import { WorkError } from '~api/modules/work-items/application/errors.js'
-import { WorkItemIntakeService } from '~api/modules/work-items/application/intake.service.js'
-import { purgeOriginal } from '~api/modules/work-items/application/purge-original.command.js'
-import { WorkReader } from '~api/modules/work-items/application/work.reader.js'
-import { WorkRepository } from '~api/modules/work-items/application/work.repository.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { adapters } from '~backend/layers.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { submitAppReport } from '~backend/modules/submission-processing/application/SubmitAppReportCommand.js'
+import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
+import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
+import { NewAppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
+import { WorkError } from '~backend/modules/work-items/application/Errors.js'
+import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
+import { purgeOriginal } from '~backend/modules/work-items/application/PurgeOriginalCommand.js'
+import { WorkReader } from '~backend/modules/work-items/application/WorkReader.js'
+import { WorkRepository } from '~backend/modules/work-items/application/WorkRepository.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
-import { setFixtureStaffAccess } from '~api/test/staff-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 
 let api: TestApi
 

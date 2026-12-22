@@ -2,9 +2,9 @@ import { noTeamAccess } from '@inzpro/domain/common/permission'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toStaffReadError } from '../application/errors.js'
-import { StaffReader } from '../application/staff.reader.js'
-import { makeStaffStatements } from './staff.statements.postgres.js'
+import { toStaffReadError } from '../application/Errors.js'
+import { StaffReader } from '../application/StaffReader.js'
+import { makeStaffStatements } from './StaffStatements.js'
 
 export const layer = Layer.effect(
   StaffReader,

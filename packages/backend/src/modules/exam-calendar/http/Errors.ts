@@ -1,4 +1,4 @@
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failExamCalendarRead = logAndFailInternalServerError('Could not read exam sessions.')
 

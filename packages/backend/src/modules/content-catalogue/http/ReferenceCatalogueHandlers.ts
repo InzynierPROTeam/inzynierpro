@@ -2,11 +2,11 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
-import { accountReadLimit, limitByUser } from '~api/lib/rate-limit.js'
-import { withContentAssetAddresses } from '~api/modules/learning-content/application/content-asset-addresses.projection.js'
-import { failDocumentPdfSigning } from '~api/modules/learning-content/http/errors.js'
-import { failStaffRead, staffPermissionRequired } from '~api/modules/staff/http/errors.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
+import { failDocumentPdfSigning } from '~backend/modules/learning-content/http/Errors.js'
+import { failStaffRead, staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 
 import {
   getDocumentFragment,
@@ -14,9 +14,9 @@ import {
   getDocumentSections,
   listContentDocuments,
   listContentPaths,
-} from '../application/reference-catalogue.query.js'
-import { catalogueDocumentMaterialNotFound, failContentCatalogueRead } from './errors.js'
-import { toContentDocumentDto, toDocumentFragmentDto } from './reference-catalogue.mappers.js'
+} from '../application/ReferenceCatalogueQuery.js'
+import { catalogueDocumentMaterialNotFound, failContentCatalogueRead } from './Errors.js'
+import { toContentDocumentDto, toDocumentFragmentDto } from './ReferenceCatalogueMappers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
   handlers

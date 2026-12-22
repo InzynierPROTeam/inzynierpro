@@ -5,14 +5,14 @@ import type {
 } from '@inzpro/api-contracts/modules/knowledge-check-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import { toResolvedRichContentDto } from '~api/modules/learning-content/http/mappers.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
 import type {
   KnowledgeCheck,
   KnowledgeCheckRevision,
   KnowledgeCheckSummary,
-} from '../domain/knowledge-check-catalogue.model.js'
+} from '../domain/KnowledgeCheckCatalogueModel.js'
 
 const toRevisionDto = (
   revision: KnowledgeCheckRevision,

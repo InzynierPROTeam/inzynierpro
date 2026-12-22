@@ -14,31 +14,31 @@ import {
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
-import { catalogueTestTime } from '~api/test/clock.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
-import { mockExamLearner } from '~api/test/mock-exam-learner.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
+import { mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
   addFixtureOralQuestion,
-} from '~api/test/oral-learning-fixtures.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
 import {
   createStudyFixture,
   seededFixturePath,
   studySessionSpecialization,
-} from '~api/test/preparation-fixtures.js'
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   smallPathConfiguration,
-} from '~api/test/preparation.js'
-import { qualifyFixtureDay } from '~api/test/streak-fixtures.js'
-import { addFixtureQuestion } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { qualifyFixtureDay } from '~backend/testing/legacy/StreakFixtures.js'
+import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 let lastMinuteOfDay: TestApi

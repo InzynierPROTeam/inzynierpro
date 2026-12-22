@@ -11,14 +11,14 @@ import type {
   ReferenceDocumentCode,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { EliBuildReport } from '../domain/eli-build.model.js'
-import type { PdfAsset } from '../domain/learning-content.model.js'
-import type { EditionRelocation } from '../domain/source.model.js'
-import type { EditionOfficialFile, SourceEdition } from '../domain/source.model.js'
-import type { SourceDocument } from '../domain/source.model.js'
-import type { LearningContentReadError } from './errors.js'
+import type { EliBuildReport } from '../domain/EliBuildModel.js'
+import type { PdfAsset } from '../domain/LearningContentModel.js'
+import type { EditionRelocation } from '../domain/SourceModel.js'
+import type { EditionOfficialFile, SourceEdition } from '../domain/SourceModel.js'
+import type { SourceDocument } from '../domain/SourceModel.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export class SourceReader extends Context.Service<
   SourceReader,

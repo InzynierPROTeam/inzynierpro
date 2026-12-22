@@ -1,11 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { CurrentChecklistService } from './current-checklist.service.js'
+import { CurrentChecklistService } from './CurrentChecklistService.js'
 
 export const openChecklist = Effect.fn('QualificationProcess.openChecklist')(function* (
   userId: UserId,

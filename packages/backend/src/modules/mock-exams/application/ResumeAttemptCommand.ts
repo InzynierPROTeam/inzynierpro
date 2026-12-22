@@ -7,15 +7,15 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
-import { MockExamAttemptNotInProgress } from '~api/modules/mock-exams/domain/errors.js'
-import { AssignmentService } from '~api/modules/preparation/application/assignment.service.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { scheduleAttemptDeadline } from '~backend/modules/mock-exams/application/AttemptDeadlineJob.js'
+import { AttemptEndingService } from '~backend/modules/mock-exams/application/AttemptEndingService.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
+import { MockExamAttemptNotInProgress } from '~backend/modules/mock-exams/domain/Errors.js'
+import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { CurrentAttemptService } from './current-attempt.service.js'
+import { CurrentAttemptService } from './CurrentAttemptService.js'
 
 export const resumeAttempt = Effect.fn('MockExams.resumeAttempt')(function* (
   userId: UserId,

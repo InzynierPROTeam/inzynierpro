@@ -1,7 +1,7 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
 
-import type { QualificationPathsWriteError } from './errors.js'
+import type { QualificationPathsWriteError } from './Errors.js'
 
 export class QualificationPathsRepository extends Context.Service<
   QualificationPathsRepository,

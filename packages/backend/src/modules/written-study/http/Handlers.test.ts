@@ -13,10 +13,10 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { beforeAll, afterAll, expect, test } from 'vitest'
-import { LearningRoundNumber } from '~api/modules/learning/domain/learning-round.model.js'
-import { StudyRepository } from '~api/modules/written-study/application/study.repository.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture } from '~api/test/preparation-fixtures.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   loginForPreparation,
   learningRequest,
@@ -25,9 +25,9 @@ import {
   technicalPathB,
   technicalDocumentA,
   technicalDocumentB,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

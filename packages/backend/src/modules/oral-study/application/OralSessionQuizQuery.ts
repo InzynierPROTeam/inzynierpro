@@ -3,11 +3,11 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
-import type { OralSessionQuizState } from '~api/modules/oral-study/domain/oral-session-quiz.model.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import type { OralSessionQuizState } from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const getOralSessionQuizState = Effect.fn('Study.getOralSessionQuizState')(function* (
   userId: UserId,

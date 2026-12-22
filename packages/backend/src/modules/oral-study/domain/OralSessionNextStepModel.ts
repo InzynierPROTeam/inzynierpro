@@ -6,8 +6,8 @@ import type {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import type { Option } from 'effect'
-import type { OralSessionPreview } from '~api/modules/oral-study/domain/oral-session-preview.rules.js'
-import type { OralStudySession } from '~api/modules/oral-study/domain/oral-study-session.model.js'
+import type { OralSessionPreview } from '~backend/modules/oral-study/domain/OralSessionPreviewRules.js'
+import type { OralStudySession } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
 
 export type OralSessionNextStep =
   | {

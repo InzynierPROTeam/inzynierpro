@@ -2,8 +2,8 @@ import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/con
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, Layer, Array as Arr, Effect } from 'effect'
 
-import { ContentAssetReader } from './content-asset.reader.js'
-import { FileStorage, signedReadLifetime } from './file-storage.service.js'
+import { ContentAssetReader } from './ContentAssetReader.js'
+import { FileStorage, signedReadLifetime } from './FileStorageService.js'
 
 export type ContentAssetAddresses = ReadonlyMap<ContentAssetId, string>
 

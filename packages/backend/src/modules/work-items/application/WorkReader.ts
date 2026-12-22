@@ -25,10 +25,10 @@ import {
   workStatusActive,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type DateTime, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 
-import type { Item } from '../domain/work-item.model.js'
-import type { WorkError } from './errors.js'
+import type { Item } from '../domain/WorkItemModel.js'
+import type { WorkError } from './Errors.js'
 
 export type AssigneeFilter = OffsetPageRequest<never> & {
   readonly search?: string | undefined

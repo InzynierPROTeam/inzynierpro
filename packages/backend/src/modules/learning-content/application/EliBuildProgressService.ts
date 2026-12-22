@@ -4,16 +4,16 @@ import {
   eliBuildSucceeded,
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Context, Effect, Layer, Option } from 'effect'
-import { BackgroundJobsReader } from '~api/modules/background-jobs/application/background-jobs.reader.js'
-import type { BackgroundJobsReadError } from '~api/modules/background-jobs/application/errors.js'
+import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
+import type { BackgroundJobsReadError } from '~backend/modules/background-jobs/application/Errors.js'
 
 import {
   eliBuildQueueName,
   type EliBuild,
   type EliBuildProgress,
-} from '../domain/eli-build.model.js'
-import { EliBuildReader } from './eli-build.reader.js'
-import type { LearningContentReadError } from './errors.js'
+} from '../domain/EliBuildModel.js'
+import { EliBuildReader } from './EliBuildReader.js'
+import type { LearningContentReadError } from './Errors.js'
 
 const completed = ({
   id,

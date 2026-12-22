@@ -12,14 +12,14 @@ import { Context, Effect, Layer, Option } from 'effect'
 import type {
   EditionPair,
   FragmentVersionPair,
-} from '~api/modules/learning-content/domain/edition-impact.model.js'
+} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
 
-import { allFragmentsDecided } from '../domain/reference-check.model.js'
-import { workKinds } from '../domain/work-item.rules.js'
-import type { WorkError } from './errors.js'
-import { ReferenceCheckReader } from './reference-check.reader.js'
-import { ReferenceCheckRepository } from './reference-check.repository.js'
-import { WorkRepository } from './work.repository.js'
+import { allFragmentsDecided } from '../domain/ReferenceCheckModel.js'
+import { workKinds } from '../domain/WorkItemRules.js'
+import type { WorkError } from './Errors.js'
+import { ReferenceCheckReader } from './ReferenceCheckReader.js'
+import { ReferenceCheckRepository } from './ReferenceCheckRepository.js'
+import { WorkRepository } from './WorkRepository.js'
 
 export class ReferenceCheckService extends Context.Service<
   ReferenceCheckService,

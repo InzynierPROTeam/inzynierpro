@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url'
 
 import { Deferred, Effect, Layer, Ref, Schedule, type Scope, Tracer } from 'effect'
 import { expect, test } from 'vitest'
-import { makeJobQueue } from '~api/lib/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 import {
   ControlledFailure,
   Greeting,
   makeTestStoreLayer,
   uniqueQueue,
-} from '~api/test/job-queue.js'
+} from '~backend/testing/legacy/JobQueue.js'
 
 type StoreServices = Layer.Success<ReturnType<typeof makeTestStoreLayer>>
 
@@ -167,7 +167,7 @@ test('a job runs in the trace of the operation that offered it', { timeout: 20_0
   expect(processed?.attributes.get('app.job.attempt')).toBe(1)
 })
 
-const workerScript = fileURLToPath(new URL('../test/job-queue-worker.ts', import.meta.url))
+const workerScript = fileURLToPath(new URL('./JobQueueWorker.ts', import.meta.url))
 
 test(
   'a job held by a killed worker is taken again once its lock expires',

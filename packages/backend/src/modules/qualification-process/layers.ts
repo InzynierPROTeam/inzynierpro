@@ -1,12 +1,12 @@
 import { Layer } from 'effect'
 
-import { ChecklistItemService } from './application/checklist-item.service.js'
-import { CurrentChecklistService } from './application/current-checklist.service.js'
-import { ChecklistDataService } from './application/learner-data.service.js'
-import * as ProcessScheduleReaderPostgres from './infrastructure/process-schedule.reader.postgres.js'
-import * as ProcessScheduleRepositoryPostgres from './infrastructure/process-schedule.repository.postgres.js'
-import * as QualificationChecklistReaderPostgres from './infrastructure/qualification-checklist.reader.postgres.js'
-import * as QualificationChecklistRepositoryPostgres from './infrastructure/qualification-checklist.repository.postgres.js'
+import { ChecklistItemService } from './application/ChecklistItemService.js'
+import { CurrentChecklistService } from './application/CurrentChecklistService.js'
+import { ChecklistDataService } from './application/LearnerDataService.js'
+import * as ProcessScheduleReaderPostgres from './infrastructure/SqlProcessScheduleReader.js'
+import * as ProcessScheduleRepositoryPostgres from './infrastructure/SqlProcessScheduleRepository.js'
+import * as QualificationChecklistReaderPostgres from './infrastructure/SqlQualificationChecklistReader.js'
+import * as QualificationChecklistRepositoryPostgres from './infrastructure/SqlQualificationChecklistRepository.js'
 
 export const adapters = Layer.mergeAll(
   ProcessScheduleReaderPostgres.layer,

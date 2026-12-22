@@ -20,7 +20,7 @@ import type {
   LearningMode,
   LearningEventId,
   ReviewCard,
-} from '~api/modules/learning/domain/review-state.model.js'
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 export const noAssistance = 'none'
 

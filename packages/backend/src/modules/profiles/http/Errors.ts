@@ -2,7 +2,7 @@ import { ProfileNotFound } from '@inzpro/api-contracts/modules/profiles/errors'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { profileNameMaxLength } from '@inzpro/domain/modules/profiles/profile'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failProfileRead = logAndFailInternalServerError('Could not read the profile.')
 

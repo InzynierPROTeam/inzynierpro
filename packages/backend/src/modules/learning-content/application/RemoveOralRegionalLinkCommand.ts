@@ -6,11 +6,11 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { removeOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { EditorialChangeService } from './editorial-change.service.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export const removeOralRegionalLink = Effect.fn('LearningContent.removeOralRegionalLink')(
   function* (userId: UserId, questionId: OralQuestionId, linkId: OralRegionalLinkId) {

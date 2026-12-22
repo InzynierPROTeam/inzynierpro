@@ -21,7 +21,7 @@ import type {
   ProcessStage,
   PublishedStageDate,
   StageDate,
-} from './process-stage.model.js'
+} from './ProcessStageModel.js'
 
 export type WrittenExamDate = {
   readonly writtenAt: DateTime.Utc

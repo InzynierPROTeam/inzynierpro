@@ -1,9 +1,9 @@
 import { Array as Arr, Duration, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { toMaterialUpdatesWriteError } from '../application/errors.js'
-import { MaterialUpdateRepository } from '../application/material-update.repository.js'
-import { makeMaterialUpdateStatements } from './material-update.statements.postgres.js'
+import { toMaterialUpdatesWriteError } from '../application/Errors.js'
+import { MaterialUpdateRepository } from '../application/MaterialUpdateRepository.js'
+import { makeMaterialUpdateStatements } from './MaterialUpdateStatements.js'
 
 export const layer = Layer.effect(
   MaterialUpdateRepository,

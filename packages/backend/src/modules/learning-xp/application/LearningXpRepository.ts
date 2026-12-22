@@ -6,9 +6,9 @@ import type {
   DailyXpAwardLimit,
   XpAward,
   XpPeriod,
-} from '../domain/learning-xp.model.js'
-import type { xpStudyDate } from '../domain/learning-xp.rules.js'
-import type { XpWriteError } from './errors.js'
+} from '../domain/LearningXpModel.js'
+import type { xpStudyDate } from '../domain/LearningXpRules.js'
+import type { XpWriteError } from './Errors.js'
 
 export class XpRepository extends Context.Service<
   XpRepository,

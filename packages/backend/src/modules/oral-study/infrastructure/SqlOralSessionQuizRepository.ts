@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyWriteError } from '~api/modules/oral-study/application/errors.js'
-import { OralSessionQuizRepository } from '~api/modules/oral-study/application/oral-session-quiz.repository.js'
+import { toStudyWriteError } from '~backend/modules/oral-study/application/Errors.js'
+import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
 
-import { makeSessionQuizStatements } from './oral-session-quiz.statements.postgres.js'
+import { makeSessionQuizStatements } from './OralSessionQuizStatements.js'
 
 export const layer = Layer.effect(
   OralSessionQuizRepository,

@@ -7,7 +7,7 @@ import {
   StudySessionNotFound,
 } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failStudyRead = logAndFailInternalServerError('Could not read study material.')
 

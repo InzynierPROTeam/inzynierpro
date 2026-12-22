@@ -3,9 +3,9 @@ import { LoginSessionId } from '@inzpro/domain/modules/identity/login-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { authSessions } from '~api/database/tables/identity.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+import * as Table from '~backend/database/Table.js'
+import { authSessions } from '~backend/database/tables/identity.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const loginSession = Table.select(
   authSessions.pick('id', 'token', 'userAgent', 'createdAt', 'expiresAt'),

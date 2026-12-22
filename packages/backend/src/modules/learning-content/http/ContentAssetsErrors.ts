@@ -4,7 +4,7 @@ import {
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import type { ContentUploadRejection } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const contentUploadNotFound = Effect.fail(
   new ContentUploadNotFound({

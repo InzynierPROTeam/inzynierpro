@@ -1,10 +1,10 @@
 import { NodeHttpServer } from '@effect/platform-node'
 import { Effect, Layer, References } from 'effect'
-import { httpServerLayer } from '~api/http.js'
-import { EmailTest } from '~api/lib/email.js'
-import { env } from '~api/lib/env.js'
+import { httpServerLayer } from '~backend/http.js'
+import { EmailTest } from '~backend/runtime/email/EmailDelivery.js'
+import { env } from '~backend/runtime/config/Environment.js'
 
-import { TestDatabase } from './test-database.js'
+import { TestDatabase } from './TestDatabase.js'
 
 const maxDatabaseConnections = 5
 

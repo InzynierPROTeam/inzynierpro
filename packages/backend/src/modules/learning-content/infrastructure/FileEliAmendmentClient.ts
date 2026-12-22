@@ -10,9 +10,9 @@ import {
   replaceWordsInUnit,
   type EliParsedInstruction,
   type EliCommencement,
-} from '../domain/eli-amendment.rules.js'
-import { printedText } from './eli-content.client.file.js'
-import { importUnit, polishMonths, unitsAndContent } from './eli-structure.client.file.js'
+} from '../domain/EliAmendmentRules.js'
+import { printedText } from './FileEliContentClient.js'
+import { importUnit, polishMonths, unitsAndContent } from './FileEliStructureClient.js'
 
 const addition = 'dodaje się'
 const repeal = 'uchyla się'

@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
-import { makeJobQueue } from '~api/lib/job-queue.js'
-import { Greeting, makeTestStoreLayer } from '~api/test/job-queue.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
+import { Greeting, makeTestStoreLayer } from '~backend/testing/legacy/JobQueue.js'
 
 const [name = ''] = process.argv.slice(2)
 

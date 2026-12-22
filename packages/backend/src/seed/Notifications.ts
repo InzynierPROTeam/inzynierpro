@@ -15,10 +15,10 @@ import {
 import { Layer } from 'effect'
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { BadgeNotificationsService } from '~api/modules/notifications/application/badge-notifications.service.js'
-import { ReportResolvedNotificationsService } from '~api/modules/notifications/application/report-resolved-notifications.service.js'
-import * as NotificationsRepositoryPostgres from '~api/modules/notifications/infrastructure/notifications.repository.postgres.js'
-import * as Notifications from '~api/modules/notifications/layers.js'
+import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
+import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
+import * as Notifications from '~backend/modules/notifications/layers.js'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 

@@ -1,12 +1,12 @@
 import { noTeamAccess, type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { StaffAccessService } from '~api/modules/staff/application/save-staff-access.service.js'
-import { StaffRepository } from '~api/modules/staff/application/staff.repository.js'
-import { AccessActor } from '~api/modules/staff/domain/staff.model.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { StaffAccessService } from '~backend/modules/staff/application/SaveStaffAccessService.js'
+import { StaffRepository } from '~backend/modules/staff/application/StaffRepository.js'
+import { AccessActor } from '~backend/modules/staff/domain/StaffModel.js'
 
-import { runFixture } from './run-fixture.js'
+import { runFixture } from './RunFixture.js'
 
 export const setFixtureStaffAccess = (userId: UserId, access: UserAccess, actorId?: UserId) =>
   runFixture(

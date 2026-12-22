@@ -12,27 +12,27 @@ import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staf
 import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffWriteError } from '~api/modules/staff/application/errors.js'
-import { StaffActivityService } from '~api/modules/staff/application/staff-activity.service.js'
+import type { StaffWriteError } from '~backend/modules/staff/application/Errors.js'
+import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 
 import {
   MismatchedChangeKind,
   type UnknownContentAsset,
   type UnknownReferenceDocument,
   type UnavailableQuestionPath,
-} from '../domain/errors.js'
+} from '../domain/Errors.js'
 import {
   UnknownOralCategory,
   type UnknownOralQuestion,
   type StaleOralDraft,
   UnverifiedOralDraft,
   InvalidOralDraftContent,
-} from '../domain/oral-draft.errors.js'
-import type { NewOralQuestionDraft, OralDraftRef } from '../domain/oral-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import type { LearningContentReadError, LearningContentWriteError } from './errors.js'
-import { OralDraftRepository } from './oral-draft.repository.js'
-import { OralEditingService } from './oral-editing.service.js'
+} from '../domain/OralDraftErrors.js'
+import type { NewOralQuestionDraft, OralDraftRef } from '../domain/OralDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
+import { OralDraftRepository } from './OralDraftRepository.js'
+import { OralEditingService } from './OralEditingService.js'
 
 export class OralDraftService extends Context.Service<
   OralDraftService,

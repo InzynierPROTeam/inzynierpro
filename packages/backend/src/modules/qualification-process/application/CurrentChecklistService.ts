@@ -1,18 +1,18 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
-import type { UserQualificationPath } from '~api/modules/preparation/domain/preparation.model.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import type { ChecklistHeader, QualificationChecklist } from '../domain/checklist.model.js'
+import type { ChecklistHeader, QualificationChecklist } from '../domain/ChecklistModel.js'
 import {
   carriedOverTicks,
   checklistEntries,
   currentChecklist,
   nextChecklistSequence,
-} from '../domain/checklist.rules.js'
-import type { QualificationProcessWriteError, QualificationProcessReadError } from './errors.js'
-import { QualificationChecklistReader } from './qualification-checklist.reader.js'
-import { QualificationChecklistRepository } from './qualification-checklist.repository.js'
+} from '../domain/ChecklistRules.js'
+import type { QualificationProcessWriteError, QualificationProcessReadError } from './Errors.js'
+import { QualificationChecklistReader } from './QualificationChecklistReader.js'
+import { QualificationChecklistRepository } from './QualificationChecklistRepository.js'
 
 export class CurrentChecklistService extends Context.Service<
   CurrentChecklistService,

@@ -1,6 +1,6 @@
 import { MaterialUpdateNotFound } from '@inzpro/api-contracts/modules/material-updates/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~api/lib/internal-server-error.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failMaterialUpdatesRead = logAndFailInternalServerError(
   'Could not read the material update.',

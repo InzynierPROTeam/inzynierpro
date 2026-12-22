@@ -2,8 +2,8 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { authAccounts, authSessions, users } from '~api/database/tables/identity.js'
+import * as Table from '~backend/database/Table.js'
+import { authAccounts, authSessions, users } from '~backend/database/tables/identity.js'
 
 export const makeAccountDeletionStatements = (sql: SqlClient.SqlClient) => ({
   requestDeletion: SqlSchema.void({

@@ -20,22 +20,22 @@ import {
   oralKnowledgeCheckRevisions,
   oralKnowledgeChecks,
   oralQuestionCategories,
-} from '~api/database/tables/learning-content.js'
-import { workItems } from '~api/database/tables/work-items.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/learning-content.js'
+import { workItems } from '~backend/database/tables/work-items.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 import {
   KnowledgeCheckHead,
   KnowledgeCheckOptionRow,
   KnowledgeCheckRevisionHead,
   KnowledgeCheckSummary,
-} from '../domain/knowledge-check-catalogue.model.js'
+} from '../domain/KnowledgeCheckCatalogueModel.js'
 import {
   catalogueFragments,
   reapprovalCheckRevisions,
   reapprovalChecks,
   reapprovalQuestions,
-} from './catalogue.statements.postgres.js'
+} from './CatalogueStatements.js'
 
 const categories = oralQuestionCategories.as('c')
 

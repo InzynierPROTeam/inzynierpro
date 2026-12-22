@@ -16,7 +16,7 @@ import {
   type ExamBlueprintDraft,
   type InvalidExamBlueprintReason,
   noExamSections,
-} from '~api/modules/mock-exams/domain/exam-blueprint.model.js'
+} from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
 
 export const blueprintQuestionCount = (
   sections: ReadonlyArray<{ readonly questionCount: QuestionCount }>,

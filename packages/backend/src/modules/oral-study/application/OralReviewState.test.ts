@@ -16,21 +16,21 @@ import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-
 import { DateTime, Effect, Exit, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { adapters, applicationServices } from '~api/layers.js'
-import { OralStudyRepository } from '~api/modules/oral-study/application/oral-study.repository.js'
-import { submitOralSelfAssessment } from '~api/modules/oral-study/application/submit-oral-self-assessment.command.js'
-import * as OralStudyRepositoryPostgres from '~api/modules/oral-study/infrastructure/oral-study.repository.postgres.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { fixedWallClockLayer } from '~api/test/clock.js'
+import { adapters, applicationServices } from '~backend/layers.js'
+import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
+import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   currentOralReviewState,
   publishFixtureOralRevision,
-} from '~api/test/oral-learning-fixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from '~api/test/preparation.js'
-import { addFixtureQuestion, currentReviewState } from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { addFixtureQuestion, currentReviewState } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

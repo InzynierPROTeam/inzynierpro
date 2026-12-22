@@ -9,17 +9,17 @@ import { Effect, Option } from 'effect'
 import {
   currentLearningRound,
   isNewLearningRound,
-} from '~api/modules/learning/domain/learning-round.rules.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+} from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import {
   type OralQuestionFilter,
   oralQuestionFilter,
-} from '~api/modules/oral-study/domain/oral-question-scope.rules.js'
+} from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
 import {
   type OralSessionPreview,
   oralStudySettings,
-} from '~api/modules/oral-study/domain/oral-session-preview.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/oral-study/domain/OralSessionPreviewRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const findOralSessionPreview = Effect.fn('Study.findOralSessionPreview')(function* (
   userId: UserId,

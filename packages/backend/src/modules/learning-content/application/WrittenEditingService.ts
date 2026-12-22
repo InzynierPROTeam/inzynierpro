@@ -10,11 +10,11 @@ import {
 import { type QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
 
-import { UnavailableQuestionPath } from '../domain/errors.js'
-import { StaleWrittenDraft, UnknownWrittenQuestion } from '../domain/written-draft.errors.js'
-import { type EditableWrittenQuestion, type WrittenDraft } from '../domain/written-draft.model.js'
-import type { LearningContentWriteError } from './errors.js'
-import { type RecordedPathChange, WrittenDraftRepository } from './written-draft.repository.js'
+import { UnavailableQuestionPath } from '../domain/Errors.js'
+import { StaleWrittenDraft, UnknownWrittenQuestion } from '../domain/WrittenDraftErrors.js'
+import { type EditableWrittenQuestion, type WrittenDraft } from '../domain/WrittenDraftModel.js'
+import type { LearningContentWriteError } from './Errors.js'
+import { type RecordedPathChange, WrittenDraftRepository } from './WrittenDraftRepository.js'
 
 export class WrittenEditingService extends Context.Service<
   WrittenEditingService,

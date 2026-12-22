@@ -2,9 +2,9 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { editorialRevisions } from '~api/database/tables/learning-content.js'
-import { workItems, workSources, workTargets } from '~api/database/tables/work-items.js'
+import * as Table from '~backend/database/Table.js'
+import { editorialRevisions } from '~backend/database/tables/learning-content.js'
+import { workItems, workSources, workTargets } from '~backend/database/tables/work-items.js'
 
 const items = workItems.as('w')
 

@@ -6,15 +6,15 @@ import {
 } from '@inzpro/domain/modules/notifications/notification'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~api/lib/cursor-pagination.js'
+import { mapCursorPage } from '~backend/database/CursorPagination.js'
 
-import { toNotificationsReadError } from '../application/errors.js'
-import { NotificationsReader } from '../application/notifications.reader.js'
-import type { Notification } from '../domain/notification.model.js'
+import { toNotificationsReadError } from '../application/Errors.js'
+import { NotificationsReader } from '../application/NotificationsReader.js'
+import type { Notification } from '../domain/NotificationModel.js'
 import {
   makeNotificationStatements,
   type NotificationRow,
-} from './notifications.statements.postgres.js'
+} from './NotificationsStatements.js'
 
 const notificationFromRow = (row: typeof NotificationRow.Type): Notification => {
   const common = { id: row.id, createdAt: row.createdAt, readAt: Option.fromNullOr(row.readAt) }

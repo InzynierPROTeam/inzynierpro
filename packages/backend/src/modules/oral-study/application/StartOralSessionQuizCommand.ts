@@ -8,18 +8,18 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option, Random } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { StudySessionMissing } from '~api/modules/learning/domain/errors.js'
-import { OralSessionQuizReader } from '~api/modules/oral-study/application/oral-session-quiz.reader.js'
-import { OralSessionQuizRepository } from '~api/modules/oral-study/application/oral-session-quiz.repository.js'
-import { OralStudyReader } from '~api/modules/oral-study/application/oral-study.reader.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
+import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
+import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import {
   OralQuizFormatNotSupported,
   OralQuizNotOffered,
-} from '~api/modules/oral-study/domain/errors.js'
-import { drawKnowledgeChecks } from '~api/modules/oral-study/domain/oral-session-quiz.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/oral-study/domain/Errors.js'
+import { drawKnowledgeChecks } from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
 export const startOralSessionQuiz = Effect.fn('Study.startOralSessionQuiz')(function* (
   userId: UserId,

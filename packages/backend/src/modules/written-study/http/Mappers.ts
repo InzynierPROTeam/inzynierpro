@@ -20,31 +20,31 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { ContentAssetAddresses } from '~api/modules/learning-content/application/content-asset.service.js'
-import type { WithQuestionReferences } from '~api/modules/learning-content/application/question-references.projection.js'
+import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
+import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~api/modules/learning-content/http/mappers.js'
-import type { QuestionNote } from '~api/modules/learning/domain/question-note.model.js'
+} from '~backend/modules/learning-content/http/Mappers.js'
+import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 import {
   answeredPercent,
   correctPercent,
   studySessionStatus,
-} from '~api/modules/learning/domain/session-progress.rules.js'
-import { toQuestionNoteDto } from '~api/modules/learning/http/mappers.js'
-import type { FavoritesPreview as FavoritesPreviewModel } from '~api/modules/written-study/domain/favorites-session.model.js'
-import type { QuestionNoteItem } from '~api/modules/written-study/domain/personal-question.model.js'
-import type { QuestionDetails } from '~api/modules/written-study/domain/question-details.model.js'
-import type { ReviewPreview as ReviewPreviewModel } from '~api/modules/written-study/domain/review-session.model.js'
-import type { SessionNextStep } from '~api/modules/written-study/domain/session-next-step.model.js'
-import type { SessionDocument } from '~api/modules/written-study/domain/study-document.model.js'
+} from '~backend/modules/learning/domain/SessionProgressRules.js'
+import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import type { FavoritesPreview as FavoritesPreviewModel } from '~backend/modules/written-study/domain/FavoritesSessionModel.js'
+import type { QuestionNoteItem } from '~backend/modules/written-study/domain/PersonalQuestionModel.js'
+import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
+import type { ReviewPreview as ReviewPreviewModel } from '~backend/modules/written-study/domain/ReviewSessionModel.js'
+import type { SessionNextStep } from '~backend/modules/written-study/domain/SessionNextStepModel.js'
+import type { SessionDocument } from '~backend/modules/written-study/domain/StudyDocumentModel.js'
 import type {
   SessionQuestion,
   SessionQuestionResult,
   StudySession,
   StudySessionResultCounts,
-} from '~api/modules/written-study/domain/study-session.model.js'
+} from '~backend/modules/written-study/domain/StudySessionModel.js'
 
 export const toStudySessionDto = (session: StudySession): StudySessionDto => ({
   id: session.id,

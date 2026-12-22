@@ -11,28 +11,28 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
-import { UserLockService } from '~api/modules/identity/application/user-lock.service.js'
-import { scheduleAttemptDeadline } from '~api/modules/mock-exams/application/attempt-deadline.job.js'
-import { AttemptEndingService } from '~api/modules/mock-exams/application/attempt-ending.service.js'
-import { MockExamReader } from '~api/modules/mock-exams/application/mock-exam.reader.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { scheduleAttemptDeadline } from '~backend/modules/mock-exams/application/AttemptDeadlineJob.js'
+import { AttemptEndingService } from '~backend/modules/mock-exams/application/AttemptEndingService.js'
+import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
 import {
   MockExamAttemptNotFound,
   MockExamRetryUnavailable,
   MockExamUnavailable,
-} from '~api/modules/mock-exams/domain/errors.js'
+} from '~backend/modules/mock-exams/domain/Errors.js'
 import type {
   ExamCandidate,
   NewMockExamAttempt,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 import {
   drawExamQuestions,
   shuffleAnswerOptions,
-} from '~api/modules/mock-exams/domain/mock-exam-draw.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
+} from '~backend/modules/mock-exams/domain/MockExamDrawRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 
-import { CurrentAttemptService } from './current-attempt.service.js'
+import { CurrentAttemptService } from './CurrentAttemptService.js'
 
 const drawAttempt = Effect.fn('MockExams.drawAttempt')(function* (pathId: QualificationPathId) {
   const mockExamReader = yield* MockExamReader

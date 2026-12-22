@@ -5,9 +5,9 @@ import {
 import { noTeamAccess, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { createStudyFixture, studySessionSpecialization } from '~api/test/preparation-fixtures.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~api/test/written-learning-fixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
   decodeBody,
   documentOnTwoPaths,
@@ -17,7 +17,7 @@ import {
   learnerOnFirstQuestion,
   staffAccount,
   writtenQuestionsClient,
-} from '~api/test/written-question-editing.js'
+} from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 let api: TestApi
 let client: ReturnType<typeof writtenQuestionsClient>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { finalExamAnswerXp, finishedExamXp } from './mock-exam-xp.rules.js'
+import { finalExamAnswerXp, finishedExamXp } from './MockExamXpRules.js'
 
 test.each([
   { isCorrect: false, expected: 1 },

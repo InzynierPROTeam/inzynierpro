@@ -1,16 +1,16 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 
 import {
   type LearningEventContext,
   type NewWrittenEvidence,
   writtenReviewRulesVersion,
-} from '../domain/review-state.model.js'
-import { writtenReviewRating } from '../domain/review-state.rules.js'
-import type { StudyWriteError, StudyReadError } from './errors.js'
-import { StudyReader } from './study.reader.js'
-import { StudyRepository } from './study.repository.js'
+} from '../domain/ReviewStateModel.js'
+import { writtenReviewRating } from '../domain/ReviewStateRules.js'
+import type { StudyWriteError, StudyReadError } from './Errors.js'
+import { StudyReader } from './StudyReader.js'
+import { StudyRepository } from './StudyRepository.js'
 
 export class WrittenReviewService extends Context.Service<
   WrittenReviewService,

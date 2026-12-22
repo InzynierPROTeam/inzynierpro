@@ -4,10 +4,10 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { setWrittenQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import { EditorialChangeService } from './editorial-change.service.js'
-import { WrittenEditingService } from './written-editing.service.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export const setWrittenQuestionPaths = Effect.fn('LearningContent.setWrittenQuestionPaths')(
   function* (

@@ -1,16 +1,16 @@
 import { Layer } from 'effect'
 
-import { EditionReviewService } from './application/edition-review.service.js'
-import { WorkItemIntakeService } from './application/intake.service.js'
-import { PurgeQueue } from './application/redaction.queue.js'
-import { ReferenceCheckService } from './application/reference-check.service.js'
-import { WorkDraftService } from './application/work-draft.service.js'
-import * as IntakeRepositoryPostgres from './infrastructure/intake.repository.postgres.js'
-import * as ReferenceCheckReaderPostgres from './infrastructure/reference-check.reader.postgres.js'
-import * as ReferenceCheckRepositoryPostgres from './infrastructure/reference-check.repository.postgres.js'
-import * as WorkDraftRepositoryPostgres from './infrastructure/work-draft.repository.postgres.js'
-import * as WorkReaderPostgres from './infrastructure/work.reader.postgres.js'
-import * as WorkRepositoryPostgres from './infrastructure/work.repository.postgres.js'
+import { EditionReviewService } from './application/EditionReviewService.js'
+import { WorkItemIntakeService } from './application/IntakeService.js'
+import { PurgeQueue } from './application/RedactionQueue.js'
+import { ReferenceCheckService } from './application/ReferenceCheckService.js'
+import { WorkDraftService } from './application/WorkDraftService.js'
+import * as IntakeRepositoryPostgres from './infrastructure/SqlIntakeRepository.js'
+import * as ReferenceCheckReaderPostgres from './infrastructure/SqlReferenceCheckReader.js'
+import * as ReferenceCheckRepositoryPostgres from './infrastructure/SqlReferenceCheckRepository.js'
+import * as WorkDraftRepositoryPostgres from './infrastructure/SqlWorkDraftRepository.js'
+import * as WorkReaderPostgres from './infrastructure/SqlWorkReader.js'
+import * as WorkRepositoryPostgres from './infrastructure/SqlWorkRepository.js'
 
 export const adapters = Layer.mergeAll(
   ReferenceCheckReaderPostgres.layer,

@@ -3,16 +3,16 @@ import { GoalOptionsResponse } from '@inzpro/api-contracts/modules/preparation/r
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { DateTime, Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ExamCalendarRepository } from '~api/modules/exam-calendar/application/exam-calendar.repository.js'
-import { NewCalendarSession } from '~api/modules/exam-calendar/domain/exam-session.model.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
+import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
+import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 const now = DateTime.makeUnsafe('2090-01-01T12:00:00.000Z')
 

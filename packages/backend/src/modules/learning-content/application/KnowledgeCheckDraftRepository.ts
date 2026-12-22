@@ -18,8 +18,8 @@ import type {
   EditableKnowledgeCheck,
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
-} from '../domain/knowledge-check-draft.model.js'
-import type { LearningContentWriteError } from './errors.js'
+} from '../domain/KnowledgeCheckDraftModel.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class KnowledgeCheckDraftRepository extends Context.Service<
   KnowledgeCheckDraftRepository,

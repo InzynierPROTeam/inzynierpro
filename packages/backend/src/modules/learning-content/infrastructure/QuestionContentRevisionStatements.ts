@@ -5,14 +5,14 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckRevisions,
   oralRevisions,
   pathOralQuestions,
   pathQuestions,
   questionRevisions,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 
 const writtenRevisions = questionRevisions.as('r')
 

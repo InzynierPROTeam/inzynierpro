@@ -2,13 +2,13 @@ import { ExamSectionPosition } from '@inzpro/domain/modules/mock-exams/exam-blue
 import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toMockExamWriteError } from '~api/modules/mock-exams/application/errors.js'
-import { MockExamRepository } from '~api/modules/mock-exams/application/mock-exam.repository.js'
-import type { AttemptClock } from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+import { toMockExamWriteError } from '~backend/modules/mock-exams/application/Errors.js'
+import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
+import type { AttemptClock } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
-import { makeAttemptStatements } from './attempt.statements.postgres.js'
-import { makeBlueprintStatements } from './blueprint.statements.postgres.js'
-import { makeStatisticsStatements } from './statistics.statements.postgres.js'
+import { makeAttemptStatements } from './AttemptStatements.js'
+import { makeBlueprintStatements } from './BlueprintStatements.js'
+import { makeStatisticsStatements } from './StatisticsStatements.js'
 
 export const layer = Layer.effect(
   MockExamRepository,

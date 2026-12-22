@@ -1,7 +1,7 @@
 import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect } from 'effect'
 import { expect, test } from 'vitest'
-import { userReferencingTables } from '~api/test/sql/database-catalogue.js'
+import { userReferencingTables } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const deletedTables = [
   'auth_accounts',

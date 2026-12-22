@@ -1,13 +1,13 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { HttpApiBuilder } from 'effect/http-api'
 
-import { dailyPlanHandlers } from './daily-plan.handlers.js'
-import { detailsHandlers } from './details.handlers.js'
-import { favoritesHandlers } from './favorites.handlers.js'
-import { materialHandlers } from './material.handlers.js'
-import { notesHandlers } from './notes.handlers.js'
-import { reviewHandlers } from './review.handlers.js'
-import { sessionHandlers } from './session.handlers.js'
+import { dailyPlanHandlers } from './DailyPlanHandlers.js'
+import { detailsHandlers } from './DetailsHandlers.js'
+import { favoritesHandlers } from './FavoritesHandlers.js'
+import { materialHandlers } from './MaterialHandlers.js'
+import { notesHandlers } from './NotesHandlers.js'
+import { reviewHandlers } from './ReviewHandlers.js'
+import { sessionHandlers } from './SessionHandlers.js'
 
 export const layer = HttpApiBuilder.group(Api, 'Study', handlers =>
   handlers.handleAll({

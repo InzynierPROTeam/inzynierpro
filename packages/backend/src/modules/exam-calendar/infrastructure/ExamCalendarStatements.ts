@@ -6,10 +6,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { districtChambers, examSessions } from '~api/database/tables/exam-calendar.js'
-import { qualificationPaths, specializations } from '~api/database/tables/qualification-paths.js'
-import { cursorQuery } from '~api/lib/cursor-pagination.js'
+import * as Table from '~backend/database/Table.js'
+import { districtChambers, examSessions } from '~backend/database/tables/exam-calendar.js'
+import { qualificationPaths, specializations } from '~backend/database/tables/qualification-paths.js'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const examSessionSummary = Table.select(examSessions.pick('id', 'name'))
 

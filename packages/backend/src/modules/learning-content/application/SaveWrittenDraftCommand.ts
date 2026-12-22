@@ -2,13 +2,13 @@ import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~api/lib/transaction.js'
+import { Transaction } from '~backend/database/Transaction.js'
 
-import type { WrittenDraftContent, WrittenDraftRef } from '../domain/written-draft.model.js'
-import { ContentEditingService } from './content-editing.service.js'
-import { EditorialChangeService } from './editorial-change.service.js'
-import { WrittenDraftRepository } from './written-draft.repository.js'
-import { WrittenEditingService } from './written-editing.service.js'
+import type { WrittenDraftContent, WrittenDraftRef } from '../domain/WrittenDraftModel.js'
+import { ContentEditingService } from './ContentEditingService.js'
+import { EditorialChangeService } from './EditorialChangeService.js'
+import { WrittenDraftRepository } from './WrittenDraftRepository.js'
+import { WrittenEditingService } from './WrittenEditingService.js'
 
 export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(function* (
   userId: UserId,

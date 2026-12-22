@@ -2,11 +2,11 @@ import { recalledQuestionSetSubmission } from '@inzpro/domain/modules/submission
 import { workAssigneeMe } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Array as Arr, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~api/lib/offset-pagination.js'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { toWorkError } from '../application/errors.js'
-import { WorkReader } from '../application/work.reader.js'
-import { makeWorkQueueStatements } from './work-queue.statements.postgres.js'
+import { toWorkError } from '../application/Errors.js'
+import { WorkReader } from '../application/WorkReader.js'
+import { makeWorkQueueStatements } from './WorkQueueStatements.js'
 
 export const layer = Layer.effect(
   WorkReader,

@@ -2,12 +2,12 @@ import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/dis
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { ChamberContactsReader } from '~api/modules/exam-calendar/application/chamber-contacts.reader.js'
-import { toExamCalendarReadError } from '~api/modules/exam-calendar/application/errors.js'
-import type { ChamberOffice } from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
+import { ChamberContactsReader } from '~backend/modules/exam-calendar/application/ChamberContactsReader.js'
+import { toExamCalendarReadError } from '~backend/modules/exam-calendar/application/Errors.js'
+import type { ChamberOffice } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
 
-import { makeChamberContactStatements } from './chamber-contacts.statements.postgres.js'
-import { makeExamCalendarLookups } from './exam-calendar.statements.postgres.js'
+import { makeChamberContactStatements } from './ChamberContactsStatements.js'
+import { makeExamCalendarLookups } from './ExamCalendarStatements.js'
 
 type Chamber = {
   readonly id: GeneralChamberId | DistrictChamberId

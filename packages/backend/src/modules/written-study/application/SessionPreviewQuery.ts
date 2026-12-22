@@ -6,14 +6,14 @@ import { Effect, Option } from 'effect'
 import {
   currentLearningRound,
   isNewLearningRound,
-} from '~api/modules/learning/domain/learning-round.rules.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+} from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import {
   type SessionPreview,
   sessionQuestionPool,
   writtenStudySettings,
-} from '~api/modules/written-study/domain/session-preview.rules.js'
+} from '~backend/modules/written-study/domain/SessionPreviewRules.js'
 
 export const getSessionPreview = Effect.fn('Study.getSessionPreview')(function* (
   userId: UserId,

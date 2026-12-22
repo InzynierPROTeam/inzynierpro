@@ -2,14 +2,14 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { EditionComparisonService } from '~api/modules/learning-content/application/edition-comparison.service.js'
-import { ReferenceDocumentReader } from '~api/modules/learning-content/application/reference-document.reader.js'
-import { requireEdition } from '~api/modules/learning-content/application/source-edition.query.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
+import { ReferenceDocumentReader } from '~backend/modules/learning-content/application/ReferenceDocumentReader.js'
+import { requireEdition } from '~backend/modules/learning-content/application/SourceEditionQuery.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
-import { sameFragmentVersions, type ReferenceCheck } from '../domain/reference-check.model.js'
-import { ReferenceCheckReader } from './reference-check.reader.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
+import { sameFragmentVersions, type ReferenceCheck } from '../domain/ReferenceCheckModel.js'
+import { ReferenceCheckReader } from './ReferenceCheckReader.js'
 
 type EditionComparison = Effect.Success<ReturnType<typeof EditionComparisonService.Service.compare>>
 

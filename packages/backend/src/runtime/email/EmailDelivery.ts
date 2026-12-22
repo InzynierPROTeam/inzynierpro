@@ -1,7 +1,7 @@
 import { EmailService, layer, layerResend, make } from '@inzpro/email/email-service'
 import { memoryAdapter } from '@opencoredev/email-sdk/testing'
 import { Config, Effect, Layer, Schema } from 'effect'
-import { developmentOutbox, outboxAdapter } from '~api/lib/email-outbox.js'
+import { developmentOutbox, outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
 
 export const EmailLocal = layer(outboxAdapter(developmentOutbox))
 

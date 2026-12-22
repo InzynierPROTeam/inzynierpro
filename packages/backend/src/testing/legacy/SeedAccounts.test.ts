@@ -5,13 +5,13 @@ import { Email } from '@inzpro/domain/common/email'
 import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { Transaction } from '~api/lib/transaction.js'
-import * as LearningContent from '~api/modules/learning-content/layers.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { Transaction } from '~backend/database/Transaction.js'
+import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 
-import { seedAccounts } from './accounts.js'
-import { readSeedArguments } from './arguments.js'
+import { seedAccounts } from '../../seed/Accounts.js'
+import { readSeedArguments } from '../../seed/Arguments.js'
 
 let api: TestApi
 

@@ -3,21 +3,21 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect, DateTime, Option } from 'effect'
-import { mapOffsetPage, type OffsetPageRequest } from '~api/lib/offset-pagination.js'
+import { mapOffsetPage, type OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import {
   EditorialReader,
   type CatalogueFilter,
-} from '~api/modules/learning-content/application/editorial.reader.js'
-import { requirePermission } from '~api/modules/staff/application/staff-access.policy.js'
+} from '~backend/modules/learning-content/application/EditorialReader.js'
+import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 
-import { InvalidWorkChange } from '../domain/errors.js'
+import { InvalidWorkChange } from '../domain/Errors.js'
 import {
   type AssigneeFilter,
   type TargetFilter,
   type QueueFilter,
   type WorkPathFilter,
   WorkReader,
-} from './work.reader.js'
+} from './WorkReader.js'
 
 export const listWork = Effect.fn('WorkItems.listWork')(function* (
   user: UserId,

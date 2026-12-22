@@ -5,8 +5,8 @@ import {
 import { Option } from 'effect'
 import { expect, test } from 'vitest'
 
-import { placeUnit, inDocumentOrder, withSiblingPositions } from './document-section.rules.js'
-import type { DocumentSection } from './reference-document.model.js'
+import { placeUnit, inDocumentOrder, withSiblingPositions } from './DocumentSectionRules.js'
+import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 const unit = (address: string, parentAddress?: string): DocumentSection => ({
   address: DocumentSectionAddress.make(address),

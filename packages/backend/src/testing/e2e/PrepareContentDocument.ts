@@ -1,13 +1,13 @@
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
+import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 
-import { fixtureReferenceDocument } from './content-fixtures.js'
-import { seededFixturePath } from './preparation-fixtures.js'
-import { technicalConfiguration } from './preparation.js'
-import { runFixture } from './run-fixture.js'
+import { fixtureReferenceDocument } from '../legacy/ContentFixtures.js'
+import { seededFixturePath } from '../legacy/PreparationFixtures.js'
+import { technicalConfiguration } from '../legacy/Preparation.js'
+import { runFixture } from '../legacy/RunFixture.js'
 
 const [specializationId, title] = Schema.decodeUnknownSync(
   Schema.Tuple([Schema.String, Schema.String]),

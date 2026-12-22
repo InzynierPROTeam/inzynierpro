@@ -3,11 +3,11 @@ import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentReadError } from '~api/modules/learning-content/application/errors.js'
-import { QuestionReferenceReader } from '~api/modules/learning-content/application/question-reference.reader.js'
-import type { CitedQuestionReference } from '~api/modules/learning-content/domain/question-reference.model.js'
+import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
+import { QuestionReferenceReader } from '~backend/modules/learning-content/application/QuestionReferenceReader.js'
+import type { CitedQuestionReference } from '~backend/modules/learning-content/domain/QuestionReferenceModel.js'
 
-import { makeQuestionReferenceStatements } from './question-reference.statements.postgres.js'
+import { makeQuestionReferenceStatements } from './QuestionReferenceStatements.js'
 
 type QuestionReferenceStatements = ReturnType<typeof makeQuestionReferenceStatements>
 

@@ -1,23 +1,23 @@
 import { MyChamberResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { Effect, Option, Schema, Result } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ChamberContactsRepository } from '~api/modules/exam-calendar/application/chamber-contacts.repository.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~api/test/api-server.js'
+import { ChamberContactsRepository } from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   createChamberContactFixture,
   fixtureChamberOffice,
   fixtureChamberWebsite,
   fixtureContactsDistrict,
   fixtureGeneralChamberId,
-} from '~api/test/chamber-contact-fixtures.js'
+} from '~backend/testing/legacy/ChamberContactFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
   technicalPathB,
-} from '~api/test/preparation.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/Preparation.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi
 

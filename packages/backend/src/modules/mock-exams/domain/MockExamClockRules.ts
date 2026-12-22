@@ -11,11 +11,11 @@ import {
   finishAtDeadline,
   retryBeforeDeadline,
   skipDeadlineJob,
-} from '~api/modules/mock-exams/domain/attempt-deadline.model.js'
+} from '~backend/modules/mock-exams/domain/AttemptDeadlineModel.js'
 import type {
   AttemptClock,
   AttemptEnding,
-} from '~api/modules/mock-exams/domain/mock-exam-attempt.model.js'
+} from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
 
 const pausedTime = (clock: AttemptClock, now: DateTime.Utc) =>
   clock.pauses.reduce(

@@ -2,7 +2,7 @@ import { addWarsawDays } from '@inzpro/utils/date'
 import { DateTime, Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-import { catalogueId } from './catalogue-id.js'
+import { catalogueId } from './CatalogueId.js'
 
 export const recentArchitectsExamSession = catalogueId('90', 17)
 

@@ -1,10 +1,16 @@
+import { legacyModules } from '@inzpro/tools/architecture-policy'
 import { defineConfig } from 'vitest/config'
 
 const legacyTimeout = 90_000
 const integrationTimeout = 30_000
 
 const integrationFiles = 'src/**/*.integration.test.ts'
-const unitFiles = 'src/**/*.unit.test.ts'
+const legacyFiles = [
+  `src/modules/{${legacyModules.join(',')}}/**/*.test.ts`,
+  'src/testing/legacy/**/*.test.ts',
+]
+
+process.loadEnvFile(new URL('./test.env', import.meta.url))
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -14,7 +20,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: [unitFiles],
+          include: ['src/**/*.test.ts'],
+          exclude: [integrationFiles, ...legacyFiles],
           isolate: false,
         },
       },
@@ -23,8 +30,8 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: [integrationFiles],
-          globalSetup: ['src/test/harness/global-setup.ts'],
-          setupFiles: ['src/test/harness/keep-shared-api.ts'],
+          globalSetup: ['src/testing/GlobalSetup.ts'],
+          setupFiles: ['src/testing/KeepSharedApi.ts'],
           isolate: false,
           testTimeout: integrationTimeout,
           hookTimeout: integrationTimeout,
@@ -34,9 +41,9 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'legacy',
-          include: ['src/**/*.test.ts'],
-          exclude: [integrationFiles, unitFiles],
-          globalSetup: ['src/test/global-setup.ts'],
+          include: legacyFiles,
+          exclude: [integrationFiles],
+          globalSetup: ['src/testing/legacy/GlobalSetup.ts'],
           isolate: false,
           testTimeout: legacyTimeout,
           hookTimeout: legacyTimeout,

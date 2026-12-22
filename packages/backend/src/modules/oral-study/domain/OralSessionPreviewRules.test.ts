@@ -1,7 +1,7 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { oralStudySettings } from '~api/modules/oral-study/domain/oral-session-preview.rules.js'
+import { oralStudySettings } from '~backend/modules/oral-study/domain/OralSessionPreviewRules.js'
 
 const count = Schema.decodeSync(QuestionCount)
 

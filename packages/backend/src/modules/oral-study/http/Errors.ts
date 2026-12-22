@@ -12,7 +12,7 @@ import {
   OralSessionAlreadyStarted,
 } from '@inzpro/api-contracts/modules/oral-study/errors'
 import { Effect } from 'effect'
-import type { UnfinishedOralSessionExists } from '~api/modules/oral-study/domain/errors.js'
+import type { UnfinishedOralSessionExists } from '~backend/modules/oral-study/domain/Errors.js'
 
 export const oralCategoryNotFound = Effect.fail(
   new OralCategoryNotFound({

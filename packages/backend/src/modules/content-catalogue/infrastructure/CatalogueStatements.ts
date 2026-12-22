@@ -18,8 +18,8 @@ import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-pat
 import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~api/database/table.js'
-import { users } from '~api/database/tables/identity.js'
+import * as Table from '~backend/database/Table.js'
+import { users } from '~backend/database/tables/identity.js'
 import {
   documentEditions,
   editorialRevisions,
@@ -30,19 +30,19 @@ import {
   pathOralQuestions,
   questionReferences,
   referenceDocuments,
-} from '~api/database/tables/learning-content.js'
+} from '~backend/database/tables/learning-content.js'
 import {
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
   specializations,
-} from '~api/database/tables/qualification-paths.js'
-import { questionReports } from '~api/database/tables/submissions.js'
-import { workItems, workSources, workTargets } from '~api/database/tables/work-items.js'
-import { offsetQuery } from '~api/lib/offset-pagination.js'
+} from '~backend/database/tables/qualification-paths.js'
+import { questionReports } from '~backend/database/tables/submissions.js'
+import { workItems, workSources, workTargets } from '~backend/database/tables/work-items.js'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
-import type { QuestionStateCatalogueFilter } from '../application/catalogue.reader.js'
-import { RevisionReference } from '../domain/catalogue.model.js'
+import type { QuestionStateCatalogueFilter } from '../application/CatalogueReader.js'
+import { RevisionReference } from '../domain/CatalogueModel.js'
 
 export const pathRowFields = {
   id: QualificationPathId,

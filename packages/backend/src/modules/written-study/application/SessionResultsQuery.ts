@@ -3,9 +3,9 @@ import type { StudySessionId } from '@inzpro/domain/modules/learning/study-sessi
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { CursorPageRequest } from '~api/lib/cursor-pagination.js'
-import { requirePathAccess } from '~api/modules/preparation/application/path-access.policy.js'
-import { StudyReader } from '~api/modules/written-study/application/study.reader.js'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
 export const getSessionResults = Effect.fn('Study.getSessionResults')(function* (
   userId: UserId,

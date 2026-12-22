@@ -1,16 +1,16 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
-import { studyDayOf } from '~api/modules/learning/domain/study-day.rules.js'
+import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
+import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
 
 import {
   oralReviewRulesVersion,
   OralReviewEvidence,
   type NewOralEvidence,
-} from '../domain/oral-review-state.model.js'
-import { oralReviewRating } from '../domain/review-state.rules.js'
-import type { StudyWriteError, StudyReadError } from './errors.js'
-import { OralStudyReader } from './oral-study.reader.js'
-import { OralStudyRepository } from './oral-study.repository.js'
+} from '../domain/OralReviewStateModel.js'
+import { oralReviewRating } from '../domain/ReviewStateRules.js'
+import type { StudyWriteError, StudyReadError } from './Errors.js'
+import { OralStudyReader } from './OralStudyReader.js'
+import { OralStudyRepository } from './OralStudyRepository.js'
 
 export class OralReviewService extends Context.Service<
   OralReviewService,

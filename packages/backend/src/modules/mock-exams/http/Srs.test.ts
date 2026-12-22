@@ -3,28 +3,28 @@ import { databaseLayerFromConfig } from '@inzpro/db'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { DateTime, Effect, Exit, Layer, Option } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { adapters, services, workflows } from '~api/layers.js'
-import { ReviewScheduler } from '~api/modules/learning/application/review-scheduler.service.js'
-import { finishAttemptAtDeadline } from '~api/modules/mock-exams/application/finish-at-deadline.command.js'
-import { finishAttempt } from '~api/modules/mock-exams/application/finish-attempt.command.js'
-import { startTestApi, type TestApi } from '~api/test/api-server.js'
-import { catalogueTestTime, fixedWallClockLayer } from '~api/test/clock.js'
+import { adapters, services, workflows } from '~backend/layers.js'
+import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
+import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
+import { finishAttempt } from '~backend/modules/mock-exams/application/FinishAttemptCommand.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
   resolveFixturePath,
-} from '~api/test/mock-exam-fixtures.js'
+} from '~backend/testing/legacy/MockExamFixtures.js'
 import {
   decodeResponse,
   mockExamLearner,
   decodeFinishedAttempt,
-} from '~api/test/mock-exam-learner.js'
-import { runFixture } from '~api/test/run-fixture.js'
+} from '~backend/testing/legacy/MockExamLearner.js'
+import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import {
   currentReviewState,
   learningEventOnStudyDay,
   withdrawFixtureRevision,
-} from '~api/test/written-learning-fixtures.js'
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000009')
 const afterDeadline = DateTime.add(catalogueTestTime, { minutes: 10, seconds: 1 })

@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
 
-import { NotificationsReader } from './notifications.reader.js'
-import { NotificationsRepository } from './notifications.repository.js'
+import { NotificationsReader } from './NotificationsReader.js'
+import { NotificationsRepository } from './NotificationsRepository.js'
 
 export const markAllNotificationsRead = Effect.fn('Notifications.markAllNotificationsRead')(
   function* (userId: UserId) {

@@ -36,15 +36,15 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
-import { attachPathDocument } from '~api/modules/learning-content/application/attach-path-document.command.js'
-import { LearningContentRepository } from '~api/modules/learning-content/application/learning-content.repository.js'
+import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 
-import type { TestApi, TestVisitor } from './api-server.js'
-import { fixtureReferenceDocument } from './content-fixtures.js'
-import { createStudyFixture } from './preparation-fixtures.js'
-import { learningRequest, loginForPreparation } from './preparation.js'
-import { runFixture } from './run-fixture.js'
-import { setFixtureStaffAccess } from './staff-fixtures.js'
+import type { TestApi, TestVisitor } from './ApiServer.js'
+import { fixtureReferenceDocument } from './ContentFixtures.js'
+import { createStudyFixture } from './PreparationFixtures.js'
+import { learningRequest, loginForPreparation } from './Preparation.js'
+import { runFixture } from './RunFixture.js'
+import { setFixtureStaffAccess } from './StaffFixtures.js'
 
 type StudyFixture = Awaited<ReturnType<typeof createStudyFixture>>
 

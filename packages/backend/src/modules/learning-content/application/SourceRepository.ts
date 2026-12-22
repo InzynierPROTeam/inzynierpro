@@ -4,10 +4,10 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, type Effect } from 'effect'
 
-import type { EliBuildReport } from '../domain/eli-build.model.js'
-import type { EditionSharing, EditionDetails, EditionOfficialFile } from '../domain/source.model.js'
-import type { DocumentDetails } from '../domain/source.model.js'
-import type { LearningContentWriteError } from './errors.js'
+import type { EliBuildReport } from '../domain/EliBuildModel.js'
+import type { EditionSharing, EditionDetails, EditionOfficialFile } from '../domain/SourceModel.js'
+import type { DocumentDetails } from '../domain/SourceModel.js'
+import type { LearningContentWriteError } from './Errors.js'
 
 export class SourceRepository extends Context.Service<
   SourceRepository,

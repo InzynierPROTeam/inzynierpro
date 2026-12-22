@@ -2,8 +2,8 @@ import type { ChamberContacts as ChamberContactsDto } from '@inzpro/api-contract
 import type { ExamSessionOption as ExamSessionOptionDto } from '@inzpro/api-contracts/modules/exam-calendar/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { ChamberContacts } from '~api/modules/exam-calendar/domain/chamber-contact.model.js'
-import type { ExamSessionOption } from '~api/modules/exam-calendar/domain/exam-session.model.js'
+import type { ChamberContacts } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
+import type { ExamSessionOption } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 
 export const toExamSessionOptionDto = (session: ExamSessionOption): ExamSessionOptionDto => ({
   ...session,

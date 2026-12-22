@@ -6,15 +6,15 @@ import type {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~api/lib/cursor-pagination.js'
-import type { PackageDocument } from '~api/modules/learning-content/domain/document-package.model.js'
+import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type { PackageDocument } from '~backend/modules/learning-content/domain/DocumentPackageModel.js'
 import type {
   DocumentSection,
   PublishedReferenceDocument,
   ReferenceDocumentSummary,
-} from '~api/modules/learning-content/domain/reference-document.model.js'
+} from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
-import type { LearningContentReadError } from './errors.js'
+import type { LearningContentReadError } from './Errors.js'
 
 export class ReferenceDocumentReader extends Context.Service<
   ReferenceDocumentReader,

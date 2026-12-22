@@ -12,20 +12,20 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~api/database/table.js'
+import * as Table from '~backend/database/Table.js'
 import {
   documentEditions,
   editorialRevisions,
   eliBuilds,
-} from '~api/database/tables/learning-content.js'
-import { recalledQuestions } from '~api/database/tables/submissions.js'
+} from '~backend/database/tables/learning-content.js'
+import { recalledQuestions } from '~backend/database/tables/submissions.js'
 import {
   workAssessments,
   workEvents,
   workItems,
   workSources,
   workTargets,
-} from '~api/database/tables/work-items.js'
+} from '~backend/database/tables/work-items.js'
 
 const originals = workTargets.as('original')
 

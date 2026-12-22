@@ -3,8 +3,8 @@ import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, type DateTime, Effect } from 'effect'
 
-import type { NotificationsWriteError } from './errors.js'
-import { NotificationsRepository } from './notifications.repository.js'
+import type { NotificationsWriteError } from './Errors.js'
+import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class BadgeNotificationsService extends Context.Service<
   BadgeNotificationsService,
