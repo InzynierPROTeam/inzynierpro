@@ -30,6 +30,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
+`pnpm db:reset` drops everything in the development database, migrates it and seeds it again; it takes the options of `pnpm seed` and refuses to run unless `NODE_ENV=development`. Use it when a pull changes an existing migration, which the migrator never applies a second time. Redis and MinIO keep their contents, so sign in again afterwards.
+
 Open <http://localhost:8001>; the API runs on port 4000 and the staff panel on <http://localhost:8002>. To enter the panel, run `pnpm seed --admin <your-email>` and keep `http://localhost:8002` in the API's `TRUSTED_ORIGINS`. Migrations run explicitly, not on server restarts. `services:up` also starts MinIO, the local S3-compatible file storage, and creates its private bucket; its console runs on <http://localhost:9001> with the `FILE_STORAGE_*` credentials from `apps/api/.env`.
 
 Sign in at <http://localhost:8001/login>. Request a code and run `pnpm otp` from the repository root to display the latest sign-in code and recipient. With `NODE_ENV=development` all mail goes to the Git-ignored `packages/backend/.outbox/emails.jsonl`, even if a Resend key is set. This file contains plain-text messages and can be deleted to clear the inbox. Staging and production use `NODE_ENV=production` and require `RESEND_API_KEY`. Preview email templates with `pnpm --filter @inzpro/email email:dev` (<http://localhost:3030>). There is no test login shortcut: tests sign in through the same code flow with an in-memory email adapter.

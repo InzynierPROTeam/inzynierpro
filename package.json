@@ -12,6 +12,7 @@
     "dev:worker": "turbo dev:worker",
     "db:migrate": "pnpm --filter @inzpro/api migrate:latest",
     "db:seed": "pnpm --filter @inzpro/backend db:seed",
+    "db:reset": "pnpm --filter @inzpro/backend db:reset",
     "otp": "pnpm --filter @inzpro/backend otp",
     "build": "turbo build",
     "start": "turbo start",
