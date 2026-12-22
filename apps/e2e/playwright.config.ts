@@ -6,6 +6,7 @@ import { adminUrl, apiUrl, outboxPath, platformUrl } from './src/environment'
 const isCI = process.env.CI !== undefined
 
 const platformEnv = {
+  NODE_ENV: 'production',
   PORT: new URL(platformUrl).port,
   VITE_API_URL: apiUrl,
   VITE_APP_BASE_URL: platformUrl,
@@ -15,6 +16,7 @@ const platformEnv = {
 }
 
 const adminEnv = {
+  NODE_ENV: 'production',
   PORT: new URL(adminUrl).port,
   VITE_API_URL: apiUrl,
   VITE_APP_BASE_URL: adminUrl,

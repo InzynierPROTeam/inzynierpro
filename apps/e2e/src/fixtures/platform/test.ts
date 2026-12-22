@@ -41,10 +41,19 @@ const declineOptionalCookies = (page: Page) =>
     },
   ])
 
-export const prepareLearnerPage = async (page: Page) => {
+const prepareLearnerPage = async (page: Page) => {
   await useOwnClientAddress(page)
   await page.clock.setFixedTime(businessTime)
   await declineOptionalCookies(page)
+}
+
+export const useLearnerPage = async (page: Page, use: (page: Page) => Promise<void>) => {
+  const pageErrors: Array<string> = []
+
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await prepareLearnerPage(page)
+  await use(page)
+  expect(pageErrors, 'uncaught page errors, including failed hydration').toEqual([])
 }
 
 export const onboardLearner = async (
@@ -79,10 +88,7 @@ export const test = base.extend<{
   pathConfiguration: [technicalConfiguration, { option: true }],
   accessScope: ['both', { option: true }],
   emailDomain: ['example.com', { option: true }],
-  visitor: async ({ page }, use) => {
-    await prepareLearnerPage(page)
-    await use(page)
-  },
+  visitor: ({ page }, use) => useLearnerPage(page, use),
   signedIn: async ({ visitor }, use) => {
     const email = uniqueEmail('signed-in')
 
