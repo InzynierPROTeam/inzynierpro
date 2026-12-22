@@ -1,7 +1,8 @@
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
-import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
@@ -38,7 +39,7 @@ export class LearningRewardsService extends Context.Service<
   static readonly layer = Layer.effect(
     LearningRewardsService,
     Effect.gen(function* () {
-      const badgeNotificationsService = yield* BadgeNotificationsService
+      const notificationDelivery = yield* NotificationDelivery
       const xpRepository = yield* XpRepository
       const xpReader = yield* XpReader
 
@@ -76,9 +77,9 @@ export class LearningRewardsService extends Context.Service<
 
           if (yield* xpRepository.recordBadge(award)) {
             yield* addToPeriodTotals(award)
-            yield* badgeNotificationsService.notifyBadgeEarned(
-              trigger.userId,
-              code,
+            yield* notificationDelivery.deliver(
+              [trigger.userId],
+              { kind: badgeEarnedNotification, badgeCode: code },
               award.awardedAt,
             )
             granted.push({ code, xp: award.amount })

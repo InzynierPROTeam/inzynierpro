@@ -20,8 +20,7 @@ import { SecureRandom } from 'effect/crypto'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { Transaction } from '~backend/database/Transaction.js'
-import { NotificationsRepository } from '~backend/modules/notifications/application/NotificationsRepository.js'
-import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { SubmissionNotFound } from '~backend/modules/submissions/domain/Errors.js'
 import * as SubmissionsRepositoryPostgres from '~backend/modules/submissions/infrastructure/SqlSubmissionsRepository.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -157,9 +156,9 @@ const submittedRecalledQuestionSet = async (visitor: TestVisitor) => {
 }
 
 const failingNotificationsLayer = Layer.succeed(
-  NotificationsRepository,
-  NotificationsRepository.of({
-    add: () =>
+  NotificationDelivery,
+  NotificationDelivery.of({
+    deliver: () =>
       Effect.fail(
         new InfrastructureError({
           service: 'ChangeSubmissionStatusCommand.test',
@@ -168,10 +167,6 @@ const failingNotificationsLayer = Layer.succeed(
           }),
         }),
       ),
-    addToEach: () => Effect.void,
-    markRead: () => Effect.succeed(false),
-    markAllRead: () => Effect.void,
-    deleteAccountNotifications: () => Effect.void,
   }),
 )
 
@@ -328,11 +323,7 @@ describe('report resolved notifications', () => {
       ).pipe(
         Effect.provide(
           SubmissionStatusService.layer.pipe(
-            Layer.provide(
-              ReportResolvedNotificationsService.layer.pipe(
-                Layer.provide(failingNotificationsLayer),
-              ),
-            ),
+            Layer.provide(failingNotificationsLayer),
             Layer.provideMerge(
               Layer.mergeAll(Transaction.layer, SubmissionsRepositoryPostgres.layer),
             ),

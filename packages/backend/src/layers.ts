@@ -32,7 +32,6 @@ import * as MaterialUpdates from '~backend/modules/material-updates/layers.js'
 import { processAttemptDeadlines } from '~backend/modules/mock-exams/application/AttemptDeadlineJob.js'
 import * as MockExamsHandlers from '~backend/modules/mock-exams/http/Handlers.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
-import * as NotificationsHandlers from '~backend/modules/notifications/http/Handlers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
 import * as OralStudyHandlers from '~backend/modules/oral-study/http/Handlers.js'
 import * as OralStudy from '~backend/modules/oral-study/layers.js'
@@ -119,7 +118,7 @@ export const services = Layer.mergeAll(
   LearningContent.services,
   LearningXp.services,
   MockExams.services,
-  Notifications.services,
+  Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services,
   Preparation.services,
   QualificationPaths.services,
@@ -203,7 +202,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       KnowledgeCheckCatalogueHandlers.layer,
       QualificationProcessHandlers.layer,
       SubmissionsHandlers.layer,
-      NotificationsHandlers.layer,
+      Notifications.handlers,
       MaterialUpdatesHandlers.layer,
       AccountDeletionHandlers.layer,
       WorkItemsHandlers.layer,

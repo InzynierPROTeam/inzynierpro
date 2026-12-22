@@ -1,6 +1,7 @@
+import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
 import type { EditorReply, SubmissionStatus } from '@inzpro/domain/modules/submissions/submission'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
-import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { SubmissionNotFound } from '../domain/Errors.js'
@@ -21,7 +22,7 @@ export class SubmissionStatusService extends Context.Service<
   static readonly layer = Layer.effect(
     SubmissionStatusService,
     Effect.gen(function* () {
-      const reportResolvedNotificationsService = yield* ReportResolvedNotificationsService
+      const notificationDelivery = yield* NotificationDelivery
       const submissionsRepository = yield* SubmissionsRepository
 
       const changeSubmissionStatus = Effect.fn('SubmissionStatusService.changeSubmissionStatus')(
@@ -44,9 +45,12 @@ export class SubmissionStatusService extends Context.Service<
           })
 
           if (Option.isSome(notice)) {
-            yield* reportResolvedNotificationsService.notifyReportResolved(
-              notice.value.authorId,
-              { ...submission, status: notice.value.resolution, editorReply },
+            yield* notificationDelivery.deliver(
+              [notice.value.authorId],
+              {
+                kind: reportResolvedNotification,
+                submission: { ...submission, status: notice.value.resolution, editorReply },
+              },
               yield* DateTime.now,
             )
           }

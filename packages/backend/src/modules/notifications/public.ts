@@ -1,7 +1,5 @@
-export { BadgeNotificationsService } from './application/BadgeNotificationsService.js'
+export { NotificationAccountData } from './application/NotificationAccountData.js'
 
-export { NotificationsDataService } from './application/LearnerDataService.js'
+export { NotificationDelivery } from './application/NotificationDelivery.js'
 
-export { MaterialUpdateNotificationsService } from './application/MaterialUpdateNotificationsService.js'
-
-export { ReportResolvedNotificationsService } from './application/ReportResolvedNotificationsService.js'
+export type { NotificationContent } from './domain/Notification.js'

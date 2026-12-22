@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { XpDataService } from '~backend/modules/learning-xp/application/LearnerDataService.js'
-import { NotificationsDataService } from '~backend/modules/notifications/application/LearnerDataService.js'
+import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/application/PathLearningStateService.js'
 import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
@@ -19,7 +19,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
   const transaction = yield* Transaction
   const accountDeletionRepository = yield* AccountDeletionRepository
   const xpDataService = yield* XpDataService
-  const notificationsDataService = yield* NotificationsDataService
+  const notificationAccountData = yield* NotificationAccountData
   const oralStudyDataService = yield* OralStudyDataService
   const assignmentService = yield* AssignmentService
   const staffAccountService = yield* StaffAccountService
@@ -50,7 +50,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
       yield* xpDataService.forgetAccount(userId)
       yield* streakDataService.forgetAccount(userId)
       yield* submissionsDataService.forgetAccount(userId)
-      yield* notificationsDataService.forgetAccount(userId)
+      yield* notificationAccountData.forgetAccount(userId)
       yield* staffAccountService.forgetAccount(userId)
       yield* assignmentService.forgetAccount(userId)
       yield* accountDeletionRepository.deleteUser(userId)

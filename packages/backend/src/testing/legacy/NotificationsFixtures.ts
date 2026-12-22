@@ -1,7 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
+import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { DateTime } from 'effect'
-import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const addFixtureBadgeNotification = (
@@ -10,7 +11,11 @@ export const addFixtureBadgeNotification = (
   earnedAt: string,
 ) =>
   runFixture(
-    BadgeNotificationsService.use(badgeNotificationsService =>
-      badgeNotificationsService.notifyBadgeEarned(userId, badgeCode, DateTime.makeUnsafe(earnedAt)),
+    NotificationDelivery.use(notificationDelivery =>
+      notificationDelivery.deliver(
+        [userId],
+        { kind: badgeEarnedNotification, badgeCode },
+        DateTime.makeUnsafe(earnedAt),
+      ),
     ),
   )

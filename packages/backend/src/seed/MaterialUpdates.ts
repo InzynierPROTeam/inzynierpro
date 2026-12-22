@@ -9,15 +9,14 @@ import {
 import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Layer } from 'effect'
 import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlClient } from 'effect/sql'
 import type { ChangedQuestion } from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
 import { noticeCounts } from '~backend/modules/material-updates/domain/MaterialUpdateRules.js'
-import { MaterialUpdateNotificationsService } from '~backend/modules/notifications/application/MaterialUpdateNotificationsService.js'
-import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
-import * as Notifications from '~backend/modules/notifications/layers.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+
+import { notificationServices } from './Notifications.js'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 
@@ -34,7 +33,7 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
     const sql = yield* SqlClient.SqlClient
 
     const [notice] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${materialUpdateNotification}) AS present`.pipe(
+      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND content->>'kind'=${materialUpdateNotification}) AS present`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
       )
 
@@ -74,17 +73,18 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
     yield* Option.match(noticeCounts({ written: changes, oral: [] }, writtenExamAccess), {
       onNone: () => Effect.void,
       onSome: counts =>
-        MaterialUpdateNotificationsService.use(materialUpdateNotificationsService =>
-          materialUpdateNotificationsService.notifyMaterialUpdate(
+        NotificationDelivery.use(notificationDelivery =>
+          notificationDelivery.deliver(
             [userId],
-            { materialUpdateId: materialUpdate.id, qualificationPathId: pathId, ...counts },
+            {
+              kind: materialUpdateNotification,
+              materialUpdateId: materialUpdate.id,
+              qualificationPathId: pathId,
+              ...counts,
+            },
             materialUpdate.changesUntil,
           ),
-        ).pipe(
-          Effect.provide(
-            Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
-          ),
-        ),
+        ).pipe(Effect.provide(notificationServices)),
     })
   },
 )
@@ -100,7 +100,7 @@ export const seedMaterialUpdateNoticesForEmailDomain = Effect.fn(
   const recipients =
     yield* sql`SELECT up.user_id FROM user_qualification_paths up JOIN users u ON u.id=up.user_id
  WHERE up.qualification_path_id=${pathId} AND up.archived_at IS NULL AND u.email LIKE ${addresses}
- AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=up.user_id AND n.kind=${materialUpdateNotification})`.pipe(
+ AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=up.user_id AND n.content->>'kind'=${materialUpdateNotification})`.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(NoticeRecipient))),
     )
 

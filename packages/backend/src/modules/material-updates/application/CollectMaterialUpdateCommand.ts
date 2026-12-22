@@ -1,10 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
+import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
 import { examAccessScopeValues } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { MaterialUpdateNotificationsService } from '~backend/modules/notifications/application/MaterialUpdateNotificationsService.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 
 import {
@@ -42,10 +43,15 @@ const notifyActiveLearners = Effect.fn('MaterialUpdates.notifyActiveLearners')(f
       return Option.match(counts, {
         onNone: () => Effect.void,
         onSome: questionCounts =>
-          MaterialUpdateNotificationsService.use(materialUpdateNotificationsService =>
-            materialUpdateNotificationsService.notifyMaterialUpdate(
+          NotificationDelivery.use(notificationDelivery =>
+            notificationDelivery.deliver(
               userIds,
-              { materialUpdateId, qualificationPathId: pathId, ...questionCounts },
+              {
+                kind: materialUpdateNotification,
+                materialUpdateId,
+                qualificationPathId: pathId,
+                ...questionCounts,
+              },
               createdAt,
             ),
           ),
