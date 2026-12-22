@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 project="inzpro-test-$(printf '%s' "$root" | git hash-object --stdin | cut -c1-8)"
-lock="${TMPDIR:-/tmp}/$project.lock"
+lock="$root/.turbo/test-services.lock"
 
 compose() { docker compose -p "$project" -f "$root/docker-compose.test.yml" "$@"; }
 
@@ -13,16 +13,17 @@ published_port() {
   printf '%s' "${address##*:}"
 }
 
-# Below the ephemeral range, so Docker and servers listening on port 0 do not take them before E2E starts.
 free_ports() {
   node --input-type=module --eval '
     import { randomInt } from "node:crypto"
     import { createServer } from "node:net"
-    const isFree = port => new Promise(resolve => {
+    const canListen = (port, host) => new Promise(resolve => {
       const server = createServer()
-        .once("error", () => resolve(false))
-        .listen(port, () => server.close(() => resolve(true)))
+        .once("error", error => resolve(error.code === "EADDRNOTAVAIL"))
+        .listen(port, host, () => server.close(() => resolve(true)))
     })
+    const isFree = async port =>
+      (await canListen(port, "127.0.0.1")) && (await canListen(port, "::1")) && (await canListen(port))
     const ports = new Set()
     while (ports.size < 3) {
       const port = randomInt(20000, 32000)
@@ -32,6 +33,10 @@ free_ports() {
   '
 }
 
+remove_services() { compose down --volumes --remove-orphans --timeout 1; }
+
+mkdir -p "$root/.turbo"
+
 if ! mkdir "$lock" 2> /dev/null; then
   echo "Tests of this checkout are already running. Wait for them, or remove what a crashed run left:" >&2
   echo "  docker compose -p $project -f docker-compose.test.yml down --volumes && rmdir $lock" >&2
@@ -39,12 +44,27 @@ if ! mkdir "$lock" 2> /dev/null; then
 fi
 
 teardown() {
+  trap '' INT TERM
   local output status=0
-  output=$(compose down --volumes --remove-orphans 2>&1) || {
+  output=$(remove_services 2>&1) || {
     status=1
     printf '%s\n' "$output" >&2
   }
   rmdir "$lock"
+  return "$status"
+}
+
+run() {
+  local status=0
+  set -m
+  "$@" &
+  child=$!
+  set +m
+  trap 'kill -TERM -- "-$child" 2> /dev/null || true' INT TERM
+  wait "$child" || status=$?
+  while kill -0 "$child" 2> /dev/null; do
+    wait "$child" || status=$?
+  done
   return "$status"
 }
 
@@ -54,6 +74,7 @@ ports=$(free_ports)
 read -r E2E_API_PORT E2E_PLATFORM_PORT E2E_ADMIN_PORT <<< "$ports"
 export E2E_API_PORT E2E_PLATFORM_PORT E2E_ADMIN_PORT
 
+remove_services
 compose up --detach --wait
 
 postgres_port=$(published_port postgres-test 5432)
@@ -64,4 +85,4 @@ export REDIS_URL="redis://:password@127.0.0.1:$redis_port"
 export FILE_STORAGE_ENDPOINT="http://127.0.0.1:$minio_port"
 
 pnpm --filter @inzpro/api migrate:test
-"$@"
+run "$@"
