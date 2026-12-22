@@ -1,8 +1,9 @@
 import { Api } from '@inzpro/api-contracts/api'
 import { getAuthClient } from '@inzpro/auth-client'
 import { Email } from '@inzpro/domain/common/email'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { makeCookieJar } from '@inzpro/testing/cookie-jar'
-import { Effect, Option } from 'effect'
+import { Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { FetchHttpClient, HttpServer } from 'effect/http'
 import { HttpApiClient } from 'effect/http-api'
@@ -42,10 +43,12 @@ export const signedInVisitor = Effect.gen(function* () {
     return yield* Effect.die(new Error(`Sign-in failed with ${signedIn.error.status}`))
   }
 
+  const userId = yield* Schema.decodeEffect(UserId)(signedIn.data.user.id)
+
   const client = yield* HttpApiClient.make(Api, { baseUrl }).pipe(
     Effect.provide(FetchHttpClient.layer),
     Effect.provideService(FetchHttpClient.Fetch, jar.fetch),
   )
 
-  return { email, client, jar, baseUrl }
+  return { userId, email, client, jar, baseUrl }
 })

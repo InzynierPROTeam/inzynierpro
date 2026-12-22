@@ -19,13 +19,13 @@ import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { Transaction } from '~backend/database/Transaction.js'
+import * as Identity from '~backend/modules/identity/layers.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
 import { LearningAchievement } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
 import * as XpRepositoryPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpRepository.js'
-import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
-import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
+import * as Notifications from '~backend/modules/notifications/layers.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
@@ -327,11 +327,9 @@ test('a badge and its notification are rolled back together', async () => {
         Effect.match({ onFailure: failure => failure, onSuccess: () => null }),
         Effect.provide(
           LearningRewardsService.layer.pipe(
-            Layer.provide(
-              BadgeNotificationsService.layer.pipe(
-                Layer.provide(NotificationsRepositoryPostgres.layer),
-              ),
-            ),
+            Layer.provide(Notifications.services),
+            Layer.provide(Identity.services),
+            Layer.provide([Notifications.adapters, Identity.adapters]),
             Layer.provideMerge(
               Layer.mergeAll(Transaction.layer, XpReaderPostgres.layer, XpRepositoryPostgres.layer),
             ),

@@ -1,7 +1,10 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
-import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
+import {
+  badgeEarnedNotification,
+  reportResolvedNotification,
+} from '@inzpro/domain/modules/notifications/notification'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import {
@@ -15,10 +18,14 @@ import {
 import { Layer } from 'effect'
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
-import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
-import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
+import * as Identity from '~backend/modules/identity/layers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+
+export const notificationServices = Notifications.services.pipe(
+  Layer.provide(Identity.services),
+  Layer.provide([Notifications.adapters, Identity.adapters]),
+)
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 
@@ -63,14 +70,14 @@ export const seedDemoBadgeNotifications = Effect.fn('Seed.seedDemoBadgeNotificat
     )
 
   yield* Effect.forEach(badges, badge =>
-    BadgeNotificationsService.use(badgeNotificationsService =>
-      badgeNotificationsService.notifyBadgeEarned(userId, badge.badgeCode, badge.awardedAt),
+    NotificationDelivery.use(notificationDelivery =>
+      notificationDelivery.deliver(
+        [userId],
+        { kind: badgeEarnedNotification, badgeCode: badge.badgeCode },
+        badge.awardedAt,
+      ),
     ),
-  ).pipe(
-    Effect.provide(
-      Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
-    ),
-  )
+  ).pipe(Effect.provide(notificationServices))
 })
 
 export const seedDemoReportResolvedNotifications = Effect.fn(
@@ -79,7 +86,7 @@ export const seedDemoReportResolvedNotifications = Effect.fn(
   const sql = yield* SqlClient.SqlClient
 
   const [notifications] =
-    yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${reportResolvedNotification}) AS present`.pipe(
+    yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND content->>'kind'=${reportResolvedNotification}) AS present`.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
     )
 
@@ -95,16 +102,12 @@ export const seedDemoReportResolvedNotifications = Effect.fn(
     )
 
   yield* Effect.forEach(reports, ({ createdAt, ...submission }) =>
-    ReportResolvedNotificationsService.use(reportResolvedNotificationsService =>
-      reportResolvedNotificationsService.notifyReportResolved(
-        userId,
-        submission,
+    NotificationDelivery.use(notificationDelivery =>
+      notificationDelivery.deliver(
+        [userId],
+        { kind: reportResolvedNotification, submission },
         DateTime.add(createdAt, { days: 1 }),
       ),
     ),
-  ).pipe(
-    Effect.provide(
-      Notifications.services.pipe(Layer.provide(NotificationsRepositoryPostgres.layer)),
-    ),
-  )
+  ).pipe(Effect.provide(notificationServices))
 })

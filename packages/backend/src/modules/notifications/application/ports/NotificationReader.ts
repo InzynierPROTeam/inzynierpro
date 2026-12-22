@@ -9,23 +9,23 @@ import type {
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
-import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { Notification } from '../domain/NotificationModel.js'
+import type { Notification } from '../../domain/Notification.js'
 
-export type NotificationsPageRequest = CursorPageRequest & {
+export type NotificationPageRequest = CursorPageRequest & {
   readonly priority?: NotificationPriority | undefined
 }
 
-export class NotificationsReader extends Context.Service<
-  NotificationsReader,
+export class NotificationReader extends Context.Service<
+  NotificationReader,
   {
-    readonly notifications: (
+    readonly findPage: (
       userId: UserId,
-      page: NotificationsPageRequest,
+      request: NotificationPageRequest,
     ) => Effect.Effect<CursorPage<Notification>, InfrastructureError | InvalidCursor>
-    readonly unreadCount: (
+    readonly countUnread: (
       userId: UserId,
     ) => Effect.Effect<UnreadNotificationCount, InfrastructureError>
   }
->()('api/modules/notifications/NotificationsReader') {}
+>()('backend/notifications/NotificationReader') {}

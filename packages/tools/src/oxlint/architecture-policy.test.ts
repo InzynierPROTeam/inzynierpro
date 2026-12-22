@@ -80,8 +80,14 @@ describe('API modules', () => {
     expect(findCycle(apiModuleDependencies)).toBeUndefined()
   })
 
-  test('depend only on declared modules', () => {
-    expect(undeclaredTargets(apiModuleDependencies, Object.keys(apiModuleDependencies))).toEqual([])
+  test('depend only on modules not rewritten yet or rewritten ones', () => {
+    const rewritten = Object.keys(backendModuleDependencies).filter(
+      name => !legacyModules.includes(name),
+    )
+
+    const declared = [...Object.keys(apiModuleDependencies), ...rewritten]
+
+    expect(undeclaredTargets(apiModuleDependencies, declared)).toEqual([])
   })
 
   test('declare the dependencies of every module not rewritten yet', () => {

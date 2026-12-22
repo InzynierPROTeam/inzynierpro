@@ -74,17 +74,17 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 
 ## Steps
 
-| Step                                                                                    | Status  |
-| --------------------------------------------------------------------------------------- | ------- |
-| 1. Audit, isolated test services, E2E baseline                                          | Done    |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
-| 6c. `written-study`, `oral-study`                                                       | Pending |
-| 6d. `submissions`, `editorial-work`                                                     | Pending |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
+| Step                                                                                    | Status                             |
+| --------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done                               |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done                               |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done                               |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done                               |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending: `notifications` rewritten |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending                            |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending                            |
+| 6c. `written-study`, `oral-study`                                                       | Pending                            |
+| 6d. `submissions`, `editorial-work`                                                     | Pending                            |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending                            |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending                            |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending                            |

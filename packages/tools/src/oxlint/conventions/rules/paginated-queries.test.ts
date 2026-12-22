@@ -12,6 +12,10 @@ tester.run('conventions/paginated-queries', paginatedQueriesRule, {
     { filename: statements, code: 'const q = { paginateNotes: cursorQuery(sql, options) }' },
     { filename: statements, code: 'const q = { paginate: offsetQuery(sql, options) }' },
     { filename: reader, code: 'const page = mapCursorPage(found, toNote)' },
+    {
+      filename: '/repo/packages/backend/src/modules/study/testing/InMemoryStudy.ts',
+      code: "import { makeCursorPage } from '~backend/database/CursorPagination.js'",
+    },
     { filename: reader, code: 'const page = { ...found, data: yield* withOptions(found.data) }' },
     { filename: reader, code: 'const view = { ...note, data: other.data.map(toNote) }' },
     {

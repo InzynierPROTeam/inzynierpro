@@ -4,5 +4,10 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class UserLockRepository extends Context.Service<
   UserLockRepository,
-  { readonly lockUser: (userId: UserId) => Effect.Effect<void, InfrastructureError> }
+  {
+    readonly lockUser: (userId: UserId) => Effect.Effect<void, InfrastructureError>
+    readonly lockUsersNotPendingDeletion: (
+      userIds: ReadonlyArray<UserId>,
+    ) => Effect.Effect<ReadonlyArray<UserId>, InfrastructureError>
+  }
 >()('api/modules/identity/UserLockRepository') {}

@@ -57,6 +57,7 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
 
 const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', 'entry']
 
+const readerPort = /\/application\/ports\/[A-Za-z0-9]+Reader\.ts$/
 const transaction = /^database\/Transaction\.ts$/
 const pagination = /^database\/(?:Cursor|Offset)Pagination\.ts$/
 const infrastructureError = /^runtime\/InfrastructureError\.ts$/
@@ -67,7 +68,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   ports: [infrastructureError, pagination],
   application: [infrastructureError, pagination, transaction, storage],
   infrastructure: [/^runtime\//],
-  http: [/^runtime\/http\//, storage],
+  http: [/^runtime\/http\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
 }
 
@@ -182,7 +183,9 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (allowedLayers[layer].includes(target.layer)) {
+      const handlerRead = layer === 'http' && readerPort.test(target.path)
+
+      if (handlerRead || allowedLayers[layer].includes(target.layer)) {
         return
       }
 

@@ -1,16 +1,16 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
 
-import { NotificationsReader } from './NotificationsReader.js'
-import { NotificationsRepository } from './NotificationsRepository.js'
+import { NotificationReader } from './ports/NotificationReader.js'
+import { NotificationRepository } from './ports/NotificationRepository.js'
 
-export const markAllNotificationsRead = Effect.fn('Notifications.markAllNotificationsRead')(
-  function* (userId: UserId) {
-    const notificationsRepository = yield* NotificationsRepository
-    const notificationsReader = yield* NotificationsReader
+export const execute = Effect.fn('MarkAllNotificationsReadCommand.execute')(function* (
+  actorId: UserId,
+) {
+  const notificationRepository = yield* NotificationRepository
+  const notificationReader = yield* NotificationReader
 
-    yield* notificationsRepository.markAllRead(userId, yield* DateTime.now)
+  yield* notificationRepository.markAllRead(actorId, yield* DateTime.now)
 
-    return yield* notificationsReader.unreadCount(userId)
-  },
-)
+  return yield* notificationReader.countUnread(actorId)
+})
