@@ -42,13 +42,8 @@ export type QuestionDraftVersion = typeof QuestionDraftVersion.Type
 
 export const manualQuestionOrigin = 'manual'
 export const recalledQuestionOrigin = 'recalled'
-export const mcpQuestionOrigin = 'mcp'
 
-export const questionOriginValues = [
-  manualQuestionOrigin,
-  recalledQuestionOrigin,
-  mcpQuestionOrigin,
-] as const
+export const questionOriginValues = [manualQuestionOrigin, recalledQuestionOrigin] as const
 
 export const QuestionOrigin = Schema.Literals(questionOriginValues)
 
