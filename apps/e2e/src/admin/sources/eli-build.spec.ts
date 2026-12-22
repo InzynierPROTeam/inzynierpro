@@ -22,6 +22,7 @@ test('a source manager reviews and publishes an ELI edition', async ({ visitor: 
   await expect(page.getByRole('link', { name: 'Otwórz PDF' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await expect(page.getByRole('heading', { name: 'Zgłoszenia' })).toBeVisible()
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
   await expect(page.getByRole('heading', { name: 'Przegląd wydania' })).toBeVisible()
 
@@ -67,6 +68,7 @@ test('a source manager builds a syllabus edition and sees missing official HTML'
     page.getByText(/Artykuł zmieniający jest niedostępny w HTML\. DU\/2025\/1080 art\.41/),
   ).toBeVisible()
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await expect(page.getByRole('heading', { name: 'Zgłoszenia' })).toBeVisible()
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
   await expect(page.getByRole('heading', { name: 'Przegląd wydania' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toBeDisabled()
