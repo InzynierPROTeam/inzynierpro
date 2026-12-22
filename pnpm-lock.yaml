@@ -194,6 +194,7 @@ snapshots:
 				"@effect/platform-node": "4.2.1",
 				"@effect/sql-pg": "4.2.1",
 				"@effect/tsgo": "0.78.0",
+				"@effect/vitest": "4.2.1",
 				"@fontsource-variable/nunito-sans": "5.3.1",
 				"@inlang/paraglide-js": "3.5.1",
 				"@inlang/plugin-m-function-matcher": "2.4.6",
@@ -386,6 +387,7 @@ snapshots:
 				"ts-fsrs": "catalog:",
 			},
 			"devDependencies": {
+				"@effect/vitest": "catalog:",
 				"@inzpro/auth-client": "workspace:*",
 				"@inzpro/testing": "workspace:*",
 				"@opencoredev/email-sdk": "catalog:",
@@ -2387,6 +2389,20 @@ snapshots:
 				"@effect/tsgo-linux-x64": "0.78.0",
 				"@effect/tsgo-win32-arm64": "0.78.0",
 				"@effect/tsgo-win32-x64": "0.78.0",
+			},
+		},
+
+		"@effect/vitest@4.2.1": {
+			"integrity": "sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==",
+			"peerDependencies": {
+				"effect": {
+					"specifier": "^4.2.1",
+					"version": "4.2.1",
+				},
+				"vitest": {
+					"specifier": ">=5.0.0 <6.0.0",
+					"version": "5.1.2",
+				},
 			},
 		},
 
