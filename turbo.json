@@ -17,7 +17,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!README.md", ".env*"],
-      "outputs": ["dist/**", "*.tsbuildinfo", ".next/**", "build/**", ".output/**", ".vinxi/**"],
+      "outputs": ["dist/**", ".next/**", "build/**", ".output/**", ".vinxi/**"],
       "cache": true
     },
     "dev:worker": {
