@@ -8,7 +8,7 @@ export const RenderTimeProvider = RenderTimeContext.Provider
 
 const subscribe = () => () => {}
 
-// EXTERNAL: useSyncExternalStore renders again whenever two reads differ, so the value changes once a minute.
+// EXTERNAL: useSyncExternalStore requires equal snapshots within a render; whole minutes stay equal.
 const getCurrentMinute = () =>
   DateTime.formatIso(DateTime.startOf(DateTime.makeUnsafe(getCurrentDate()), 'minute'))
 
