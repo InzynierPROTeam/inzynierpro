@@ -37,17 +37,17 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 ## Steps
 
-| Step                                                                                    | Status      |
-| --------------------------------------------------------------------------------------- | ----------- |
-| 1. Audit, isolated test services, E2E baseline                                          | In progress |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Pending     |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Pending     |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Pending     |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending     |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending     |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending     |
-| 6c. `written-study`, `oral-study`                                                       | Pending     |
-| 6d. `submissions`, `editorial-work`                                                     | Pending     |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending     |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending     |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending     |
+| Step                                                                                    | Status  |
+| --------------------------------------------------------------------------------------- | ------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done    |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Pending |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Pending |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Pending |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
+| 6c. `written-study`, `oral-study`                                                       | Pending |
+| 6d. `submissions`, `editorial-work`                                                     | Pending |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
