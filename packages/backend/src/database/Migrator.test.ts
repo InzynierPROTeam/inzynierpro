@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
+import { expect, test } from '@effect/vitest'
 import { xpReasonValues } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { staffAccessItems } from '@inzpro/domain/modules/staff/staff-access-change'
 import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
@@ -7,7 +8,6 @@ import {
   workSourceTypeValues,
   workTargetTypeValues,
 } from '@inzpro/domain/modules/work-items/work-item'
-import { expect, test } from 'vitest'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
