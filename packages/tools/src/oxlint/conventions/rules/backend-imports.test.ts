@@ -39,6 +39,7 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     from(`${module}/http/RankingHandlers.ts`, '../application/ports/StreakReader.js'),
     from(`${module}/http/RankingHandlers.ts`, 'effect/http-api'),
     from(`${module}/jobs/RankingHandler.ts`, '../application/AwardCommand.js'),
+    from(`${module}/jobs/RankingHandler.ts`, 'effect/persistence'),
     from(`${module}/layers.ts`, './infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
@@ -86,6 +87,8 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     failing(`${module}/http/RankingHandlers.ts`, 'effect/sql', 'library'),
     failing(`${module}/jobs/RankingHandler.ts`, '../http/RankingHandlers.js', 'layer'),
     failing(`${module}/jobs/RankingHandler.ts`, '@inzpro/api-contracts', 'library'),
+    failing(`${module}/jobs/RankingHandler.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, 'effect/persistence', 'library'),
     failing(`${module}/application/AwardCommand.ts`, '../testing/StreakFixtures.js', 'testOnly'),
     failing(`${module}/layers.ts`, './testing/InMemoryStreakRepository.js', 'testOnly'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/seed/Accounts.js', 'testOnly'),
@@ -116,6 +119,7 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
   valid: [
     from(`${module}/application/AwardCommand.ts`, '~backend/modules/notifications/public.js'),
     from(`${module}/application/AwardCommand.ts`, '../../identity/public.js'),
+    from(`${module}/domain/Streak.ts`, '~backend/modules/learning/public.js'),
     from(`${workflow}/application/PublishCommand.ts`, '~backend/modules/sources/public.js'),
     from(`${module}/application/A.integration.test.ts`, '~backend/modules/identity/layers.js'),
     from(
@@ -185,7 +189,7 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       '../../modules/identity/domain/User.js',
       'shared',
     ),
-    failing(`${source}/http.ts`, './modules/gamification/public.js', 'private'),
+    failing(`${source}/http.ts`, './modules/gamification/public.js', 'composition'),
     failing(
       `${source}/layers.ts`,
       './modules/gamification/infrastructure/persistence/SqlStreakReader.js',

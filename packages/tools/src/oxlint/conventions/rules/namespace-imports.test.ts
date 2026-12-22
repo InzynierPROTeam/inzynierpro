@@ -25,6 +25,14 @@ tester.run('conventions/namespace-imports', namespaceImportsRule, {
     { filename, code: "import { execute } from '@inzpro/utils/PublishCommand'" },
     { filename, code: "import * as SqlXpReader from './SqlXpReader.js'" },
     {
+      filename: `${module}/layers.ts`,
+      code: "import * as QueueScheduler from './infrastructure/jobs/QueueScheduler.js'",
+    },
+    {
+      filename,
+      code: "import * as InMemoryXpRepository from '../testing/InMemoryXpRepository.js'",
+    },
+    {
       filename: `/repo/packages/backend/src/modules/${legacy}/application/a.command.ts`,
       code: "import { execute } from './PublishCommand.js'",
     },
@@ -69,6 +77,17 @@ tester.run('conventions/namespace-imports', namespaceImportsRule, {
       output: null,
       errors: [namespace],
     },
+    {
+      filename: `${module}/layers.ts`,
+      code: "import { layer } from './infrastructure/jobs/QueueScheduler.js'\nexport const adapters = layer",
+      output:
+        "import * as QueueScheduler from './infrastructure/jobs/QueueScheduler.js'\nexport const adapters = QueueScheduler.layer",
+      errors: [namespace],
+    },
+    fixed(
+      "import { active } from '../testing/StreakFixtures.js'\nactive()",
+      "import * as StreakFixtures from '../testing/StreakFixtures.js'\nStreakFixtures.active()",
+    ),
     {
       filename,
       code: "import * as XpRepository from './ports/XpRepository.js'",

@@ -30,7 +30,7 @@ export const unitTestBoundariesRule = defineRule({
       return {}
     }
 
-    return importVisitor((node, specifier) => {
+    const imports = importVisitor((node, specifier) => {
       const path = importedBackendPath(context.filename, specifier)
 
       const forbidden =
@@ -42,5 +42,23 @@ export const unitTestBoundariesRule = defineRule({
         context.report({ node, messageId: 'infrastructure', data: { specifier } })
       }
     })
+
+    return {
+      ...imports,
+      ImportDeclaration(node) {
+        const server = node.specifiers.some(
+          specifier =>
+            specifier.type === 'ImportSpecifier' &&
+            specifier.imported.type === 'Identifier' &&
+            specifier.imported.name === 'HttpServer',
+        )
+
+        if (server && node.source.value === 'effect/http') {
+          context.report({ node, messageId: 'infrastructure', data: { specifier: 'HttpServer' } })
+        }
+
+        imports.ImportDeclaration(node)
+      },
+    }
   },
 })

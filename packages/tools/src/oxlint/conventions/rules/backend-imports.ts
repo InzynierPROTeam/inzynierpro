@@ -26,7 +26,8 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
 
 const libraries = {
   contracts: /^@inzpro\/api-contracts(?:\/|$)/,
-  database: /^(?:effect\/(?:sql|persistence)|@effect\/sql-[a-z]+|@inzpro\/db|pg)(?:\/|$)/,
+  sql: /^(?:effect\/sql|@effect\/sql-[a-z]+|@inzpro\/db|pg)(?:\/|$)/,
+  persistence: /^effect\/persistence(?:\/|$)/,
   transport: /^(?:effect\/(?:http|http-api)|@effect\/platform-[a-z]+)(?:\/|$)/,
   services: /^@inzpro\/(?:auth|redis|email)(?:\/|$)/,
   platform: /^node:/,
@@ -36,7 +37,8 @@ type Library = keyof typeof libraries
 
 const everyLibrary: ReadonlyArray<Library> = [
   'contracts',
-  'database',
+  'sql',
+  'persistence',
   'transport',
   'services',
   'platform',
@@ -47,8 +49,8 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
   ports: everyLibrary,
   application: everyLibrary,
   infrastructure: ['contracts'],
-  http: ['database'],
-  jobs: ['contracts', 'transport'],
+  http: ['sql', 'persistence'],
+  jobs: ['contracts', 'sql', 'transport'],
   testing: [],
   entry: [],
 }
@@ -83,6 +85,8 @@ export const backendImportsRule = defineRule({
       shared:
         '{{area}}/ is shared by all modules and must not import {{target}}. Only layers.ts and testing/ compose modules.',
       testOnly: 'Production code must not import testing/, seed/ or tests.',
+      composition:
+        'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
     },
   },
   create(context) {
@@ -144,7 +148,9 @@ export const backendImportsRule = defineRule({
           report(node, 'shared', { area: unit.name, target: target.unit.name })
         }
       } else if (unit.kind === 'entry') {
-        if (source.name !== 'layers' || !isComposable(target)) {
+        if (source.name !== 'layers') {
+          report(node, 'composition', { target: target.unit.name })
+        } else if (!isComposable(target)) {
           report(node, 'private', { target: target.unit.name })
         }
       } else if (script && !isComposable(target)) {

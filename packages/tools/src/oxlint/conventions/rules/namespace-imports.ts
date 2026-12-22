@@ -7,8 +7,11 @@ import {
 } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
 
-const operationFile = /(?:Command|Query|Workflow|Decider|Policy|Mapper|Handlers?)$|^Sql[A-Z]/
-const namedFile = /(?:Repository|Reader|Scheduler|Queue|Errors)$/
+const operationFile =
+  /(?:Command|Query|Workflow|Decider|Policy|Mapper|Handlers?|Fixtures)$|^(?:Sql|InMemory)[A-Z]/
+
+const errorFile = /Errors$/
+const statementsFile = /Statements$/
 const operationName = /^[a-z]/
 
 const importedName = (name: ESTree.ModuleExportName) =>
@@ -119,9 +122,9 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        const { name: file } = classifyBackendPath(path)
+        const { name: file, layer } = classifyBackendPath(path)
 
-        if (namedFile.test(file) && !/^Sql[A-Z]/.test(file)) {
+        if (layer === 'ports' || errorFile.test(file)) {
           const namespace = node.specifiers.find(
             specifier => specifier.type === 'ImportNamespaceSpecifier',
           )
@@ -133,7 +136,9 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        if (!operationFile.test(file) || node.importKind === 'type') {
+        const adapter = layer === 'infrastructure' && !statementsFile.test(file)
+
+        if (!(adapter || operationFile.test(file)) || node.importKind === 'type') {
           return
         }
 
