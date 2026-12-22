@@ -228,6 +228,8 @@ export const execute = Effect.fn('FinishSessionCommand.execute')(function* (inpu
 ```
 
 - A command never calls another command. Shared writes are an application service: a `Context.Service` named after what it does, with a `static readonly layer`, which runs inside the caller's transaction and never opens its own.
+- A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start.
+- A command does not build the response. It returns what it decided or the identifier of what it created, and the handler reads the view after the commit.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
 - A check of a permission that can be revoked concurrently belongs in the transaction of the write it guards.
@@ -251,7 +253,7 @@ export class StudySessionRepository extends Context.Service<
 >()('backend/written-study/StudySessionRepository') {}
 ```
 
-A repository serves commands: locking reads and writes. A reader serves reads: projections, joins, aggregates and pages, without writes or locks. Split them by business responsibility, not one per module or per method. A scheduler asks for work to happen later.
+A repository serves commands: locking reads and writes. A reader serves reads: projections, joins, aggregates and pages, without writes or locks. A statement that locks is named `lock…`. Split them by business responsibility, not one per module or per method. A scheduler asks for work to happen later.
 
 ## Persistence
 
@@ -274,7 +276,7 @@ save: Effect.fn('SqlStudySessionRepository.save')(function* (session) {
 
 `Transaction.run` from `database/Transaction.ts` runs an operation atomically, across modules when needed. A business failure rolls back and reaches the caller unchanged; a failure of the database itself is an `InfrastructureError`. A nested `run` is a savepoint.
 
-A single atomic statement needs no transaction. Do not call an external service or file storage while holding one. Choose row locks, expected versions, unique constraints or conditional updates per case. Operations that lock the same resources take them in one documented order ([lock order](architecture.md#api-modules)).
+A single atomic statement needs no transaction. A row lock that only serializes writers is `FOR NO KEY UPDATE`: `FOR UPDATE` also blocks every insert that references the row. Do not call an external service or file storage while holding one. Choose row locks, expected versions, unique constraints or conditional updates per case. Operations that lock the same resources take them in one documented order ([lock order](architecture.md#api-modules)).
 
 ## Errors
 
@@ -362,7 +364,7 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 
 ## Logs and telemetry
 
-[ADR-0022](adr/0022-diagnostics-and-telemetry.md) and the log level rules in [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities) apply to all backend code. An error is logged once, where it is finally handled.
+[ADR-0022](adr/0022-diagnostics-and-telemetry.md) and the log level rules in [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities) apply to all backend code. An error is logged once, where it is finally handled. A log call takes identifiers, never a whole request, payload or e-mail address.
 
 ## Tests
 
@@ -402,6 +404,8 @@ describe('StudySessionDecider', () => {
 ```
 
 - An in-memory reader builds its pages with the cursor helpers of `database/CursorPagination.ts`, which production code leaves to `cursorQuery`.
+- A scenario test of a module sits in its `testing/` and reaches other modules only through `public.ts` and `layers.ts`. A fixture that needs the inside of another module goes in `src/testing/`.
+- A Decider is tested as a table of state, command and expected events or error.
 - A contract test is a function in `testing/` that takes `it` and the way to create an account. The unit test runs it over the in-memory ports, the integration test of the adapter over the database.
 - `testing/HandlerTest.ts` runs a module's handlers over its in-memory ports for a signed-in user. `testing/OnTestDatabase.ts` gives an adapter or service test the module's layers over the worker's database.
 - A test of two writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the second one blocked.

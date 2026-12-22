@@ -49,19 +49,18 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 ## Open items
 
-- **Steps 5 and 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
-- **Step 5:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
+- **Step 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
+- **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6:** name the write access of `staff` to `users.role` as an explicit exception; give user locks, Better Auth adapters and the ELI integration a file role.
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
-- **Steps 5 and 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
-- **Steps 5 and 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests).
+- **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
+- **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
 - **Step 7:** pin pnpm and Turbo in the Dockerfiles, make Turbo's environment mode strict, remove dead tooling entries and the repeated setup of the CI jobs.
 
 ### Schema fixes left to the module steps
 
 The clean migrations keep the shape the old modules read. The step that rewrites an owner edits its migration file and ticks its line off.
 
-- **Step 5, `mock-exams`:** tie the section position of an attempt's results to the blueprint.
 - **Step 6a, `qualifications`:** `checklist_items` get `published`, `source_url` and `checked_at`.
 - **Step 6a, `learning`:** study days as `date`; one `daily_plans` and one `daily_plan_settings` table, keyed by exam part.
 - **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
@@ -74,17 +73,17 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 
 ## Steps
 
-| Step                                                                                    | Status                             |
-| --------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1. Audit, isolated test services, E2E baseline                                          | Done                               |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done                               |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done                               |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done                               |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending: `notifications` rewritten |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending                            |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending                            |
-| 6c. `written-study`, `oral-study`                                                       | Pending                            |
-| 6d. `submissions`, `editorial-work`                                                     | Pending                            |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending                            |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending                            |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending                            |
+| Step                                                                                    | Status  |
+| --------------------------------------------------------------------------------------- | ------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done    |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done    |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
+| 6c. `written-study`, `oral-study`                                                       | Pending |
+| 6d. `submissions`, `editorial-work`                                                     | Pending |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
