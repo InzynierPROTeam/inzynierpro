@@ -19,7 +19,11 @@ jobs:
           - name: check
             run: pnpm check:pr && pnpm build
           - name: test
-            run: pnpm test:coverage
+            run: pnpm test:infra && scripts/with-test-services.sh pnpm exec turbo test --filter='!@inzpro/api'
+          - name: test-api-1
+            run: scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- --shard=1/2
+          - name: test-api-2
+            run: scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/api -- --shard=2/2
           - name: e2e-1
             run: pnpm --filter @inzpro/e2e exec playwright install --with-deps --only-shell chromium && pnpm test:e2e --shard=1/3
           - name: e2e-2
@@ -44,9 +48,6 @@ jobs:
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-vnext-${{ matrix.name }}-
             turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: ${{ matrix.run }}
-      - name: Publish test coverage
-        if: always() && matrix.name == 'test'
-        run: pnpm exec tsx scripts/coverage-summary.ts >> "$GITHUB_STEP_SUMMARY"
       - name: Verify the working tree is unchanged
         run: |
           git status --porcelain

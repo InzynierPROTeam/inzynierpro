@@ -39,6 +39,7 @@ Agreed by the owner on 2026-12-22. The step that implements a decision updates t
 - An agent other than the author reviews each step. It is merged when the review has no open findings and the tests pass.
 - At most three agents write code at once, each in its own worktree with its own test services.
 - Agents working in parallel run focused tests with `VITEST_MAX_WORKERS=4`. The E2E suite runs alone: next to another full suite its slowest tests exceed their time limits.
+- Pull requests into the refactor branches do not measure coverage: it slowed the old API tests past their time limits. Step 7 brings it back for the new tests.
 - A module is audited before it is rewritten.
 - The owner reviews twice: after the pilots, and before the final pull request to `dev`, which the owner merges.
 
