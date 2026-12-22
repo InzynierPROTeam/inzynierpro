@@ -20,17 +20,23 @@ import { adapters, applicationServices } from '~backend/layers.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
 import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   currentOralReviewState,
   publishFixtureOralRevision,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
-import { addFixtureQuestion, currentReviewState } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureQuestion,
+  currentReviewState,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

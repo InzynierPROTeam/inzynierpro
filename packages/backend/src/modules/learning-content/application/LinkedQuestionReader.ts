@@ -4,7 +4,11 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/database/CursorPagination.js'
 import type {
   LinkedOralQuestion,
   LinkedWrittenQuestion,

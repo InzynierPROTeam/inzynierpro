@@ -6,10 +6,13 @@ import {
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   writtenAnswerOptionStatistics,

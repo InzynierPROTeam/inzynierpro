@@ -19,14 +19,14 @@ import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { commands } from '~backend/layers.js'
 import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   createStudyFixture,
   seededFixturePath,
   studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
-import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   addFixtureQuestion,
   currentReviewState,

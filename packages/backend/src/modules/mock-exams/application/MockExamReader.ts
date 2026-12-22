@@ -12,7 +12,11 @@ import type {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/database/CursorPagination.js'
 import type { MockExamReadError } from '~backend/modules/mock-exams/application/Errors.js'
 import type {
   ExamBlueprint,

@@ -18,7 +18,10 @@ import {
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
-import { writtenLearningEvents, writtenReviewStates } from '~backend/database/tables/written-study.js'
+import {
+  writtenLearningEvents,
+  writtenReviewStates,
+} from '~backend/database/tables/written-study.js'
 import { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
 
 import { CandidateRow } from './MaterialStatements.js'

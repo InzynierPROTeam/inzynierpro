@@ -13,10 +13,10 @@ const unauthenticated = new Unauthenticated({
 
 export const readSession = (auth: Auth['Service']) =>
   Effect.gen(function* () {
-    const request = yield* HttpServerRequest.HttpServerRequest
+    const httpServerRequest = yield* HttpServerRequest.HttpServerRequest
 
     const { headers, response: session } = yield* Effect.promise(() =>
-      auth.api.getSession({ headers: new Headers(request.headers), returnHeaders: true }),
+      auth.api.getSession({ headers: new Headers(httpServerRequest.headers), returnHeaders: true }),
     )
 
     yield* HttpEffect.appendPreResponseHandler((_request, response) =>

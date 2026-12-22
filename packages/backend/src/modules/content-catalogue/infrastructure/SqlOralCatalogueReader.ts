@@ -5,9 +5,9 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
 import { OralCatalogueReader } from '../application/OralCatalogueReader.js'
-import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
 import { makeCatalogueStatements } from './CatalogueStatements.js'
 import { makeOralCatalogueStatements } from './OralCatalogueStatements.js'
+import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
 
 export const layer = Layer.effect(
   OralCatalogueReader,

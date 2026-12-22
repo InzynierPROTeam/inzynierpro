@@ -10,6 +10,7 @@ import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/materi
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionCategories,
@@ -28,7 +29,6 @@ import {
   materialUpdates,
   materialUpdateWrittenQuestions,
 } from '~backend/database/tables/material-updates.js'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
 import {
   MaterialUpdateRunId,
   QuestionEventKind,

@@ -10,9 +10,15 @@ import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infras
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { addFixtureOralCategory, addFixtureOralQuestion } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureOralCategory,
+  addFixtureOralQuestion,
+} from '~backend/testing/legacy/OralLearningFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi

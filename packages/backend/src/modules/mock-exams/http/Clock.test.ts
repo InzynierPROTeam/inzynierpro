@@ -19,8 +19,9 @@ import { processAttemptDeadlines } from '~backend/modules/mock-exams/application
 import { AttemptDeadlineQueue } from '~backend/modules/mock-exams/application/AttemptDeadlineQueue.js'
 import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
 import { AttemptDeadlineNotReached } from '~backend/modules/mock-exams/domain/Errors.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { processEnv } from '~backend/runtime/config/Environment.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
@@ -33,7 +34,6 @@ import {
 } from '~backend/testing/legacy/MockExamLearner.js'
 import { learningRequest } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import { processEnv } from '~backend/runtime/config/Environment.js'
 import { backgroundJobs } from '~backend/worker.js'
 
 const examPath = mockExamPathConfiguration('60000000-0000-7000-8000-000000000001')

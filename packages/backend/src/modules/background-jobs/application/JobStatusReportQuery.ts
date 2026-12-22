@@ -1,8 +1,9 @@
 import { Effect } from 'effect'
+
 import { jobBacklogAnnotations } from '../domain/JobBacklogRules.js'
 import { BackgroundJobsReader } from './BackgroundJobsReader.js'
 
-export const reportJobStatus = Effect.fnUntraced(function* () {
+export const reportJobStatus = Effect.fn('BackgroundJobs.reportJobStatus')(function* () {
   const backgroundJobsReader = yield* BackgroundJobsReader
   const backlog = yield* backgroundJobsReader.backlog
 

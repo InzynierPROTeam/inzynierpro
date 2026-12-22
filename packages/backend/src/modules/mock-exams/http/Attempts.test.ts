@@ -24,7 +24,10 @@ import {
 import { mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
 import { smallPathConfiguration } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  addFixtureQuestion,
+  withdrawFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

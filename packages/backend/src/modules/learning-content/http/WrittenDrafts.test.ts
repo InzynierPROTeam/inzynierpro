@@ -10,7 +10,10 @@ import { plainText } from '@inzpro/rich-content/rich-content'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
   decodeBody,

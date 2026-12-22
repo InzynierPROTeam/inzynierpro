@@ -8,6 +8,7 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import {
   contentAssets,
   documentEditions,
@@ -15,15 +16,9 @@ import {
   pathDocuments,
   referenceDocuments,
 } from '~backend/database/tables/learning-content.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 
-import {
-  catalogueFragments,
-  contentPaths,
-  PathRow,
-  pathRowFields,
-} from './CatalogueStatements.js'
+import { catalogueFragments, contentPaths, PathRow, pathRowFields } from './CatalogueStatements.js'
 
 const documents = referenceDocuments.as('d')
 

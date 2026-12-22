@@ -3,10 +3,10 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { failDocumentPdfSigning } from '~backend/modules/learning-content/http/Errors.js'
 import { failStaffRead, staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 
 import {
   getDocumentFragment,

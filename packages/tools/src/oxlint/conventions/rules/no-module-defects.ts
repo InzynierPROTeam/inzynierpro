@@ -4,19 +4,20 @@ import { normalizedPath } from './path.ts'
 
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
 
-const moduleLayer = /\/apps\/api\/src\/modules\/[^/]+\/(?:domain|application|http)\//
+const moduleLayer =
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/(?:domain|application|http)\//
 
 export const noModuleDefectsRule = defineRule({
   meta: {
     type: 'suggestion',
     docs: {
       description:
-        'Report expected API module failures, such as missing data, as typed errors instead of defects.',
+        'Report expected module failures, such as missing data, as typed errors instead of defects.',
     },
     schema: [],
     messages: {
       defect:
-        "Fail with a typed error from the module's domain/errors.ts and map it in http/errors.ts; a missing row is an expected outcome, not a defect.",
+        "Fail with a typed error from the module's domain/*Errors.ts and map it in http/*Errors.ts; a missing row is an expected outcome, not a defect.",
     },
   },
   create(context) {

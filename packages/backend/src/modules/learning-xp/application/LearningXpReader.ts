@@ -1,6 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/database/CursorPagination.js'
 
 import type { EarnedBadge } from '../domain/LearningRewardModel.js'
 import type { XpHistoryEntry, XpPeriod, XpPeriodTotal } from '../domain/LearningXpModel.js'

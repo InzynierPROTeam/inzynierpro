@@ -4,7 +4,11 @@ import type {
   UnreadNotificationCount,
 } from '@inzpro/domain/modules/notifications/notification'
 import { Context, type Effect } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/database/CursorPagination.js'
 
 import type { Notification } from '../domain/NotificationModel.js'
 import type { NotificationsReadError } from './Errors.js'

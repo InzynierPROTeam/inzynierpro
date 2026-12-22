@@ -31,7 +31,10 @@ import {
   addFixtureOralQuestion,
   assignFixtureOralQuestion,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   decodeBody,
   editorialAccess,

@@ -22,8 +22,8 @@ import {
   expectStoredImageAddress,
   fixturePdfBytes,
 } from '~backend/testing/legacy/ContentFixtures.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 
 let api: TestApi
 

@@ -35,9 +35,13 @@ describe('documentation', () => {
   it('describes every API module in the architecture document', () => {
     const architecture = read('docs/architecture.md')
 
+    const modules = globSync('packages/backend/src/modules/*', { cwd: root.pathname })
+
+    expect(modules).not.toEqual([])
     expect(
-      globSync('apps/api/src/modules/*', { cwd: root.pathname }).filter(
-        path => !architecture.includes(`| \`${path.slice('apps/api/src/modules/'.length)}\``),
+      modules.filter(
+        path =>
+          !architecture.includes(`| \`${path.slice('packages/backend/src/modules/'.length)}\``),
       ),
     ).toEqual([])
   })

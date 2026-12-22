@@ -9,13 +9,16 @@ import {
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, onTestFinished, test } from 'vitest'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalDocumentA,
   technicalDocumentB,
 } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   publishFixtureRevision,

@@ -4,15 +4,15 @@ How the backend is laid out and written. The decision and its trade-offs are in 
 
 ## Scope
 
-These standards apply to rewritten code: `packages/backend`, `apps/worker` and the thin `apps/api` that remains once the backend has moved out of it. The modules not yet rewritten are listed in `legacyModules` in the [architecture policy](../packages/tools/src/oxlint/architecture-policy.ts).
+These standards apply to rewritten code: `packages/backend`, `apps/api` and `apps/worker`. The modules not yet rewritten are listed in `legacyModules` in the [architecture policy](../packages/tools/src/oxlint/architecture-policy.ts).
 
-A module in that list, and everything in `apps/api` until it moves, follows [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) and [ADR-0036](adr/0036-effect-service-composition.md) until it is rewritten. The boundary between the two works like this:
+A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) and [ADR-0036](adr/0036-effect-service-composition.md) until it is rewritten. The boundary between the two works like this:
 
 - A rewritten module imports a legacy one only through its `public.ts`.
 - A legacy module never imports the inside of a rewritten one.
 - Rewriting a module removes it from `legacyModules`. The list only shrinks.
 
-While the [refactor](refactor-progress.md) runs, `packages/backend`, `apps/worker` and the shared mechanisms below (`InfrastructureError`, the HTTP boundary, `contractError`, `runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
+While the [refactor](refactor-progress.md) runs, the shared mechanisms below (`InfrastructureError`, the HTTP boundary, `contractError`, `runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
 
 ## Workspaces
 
@@ -99,16 +99,18 @@ written-study/
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                               |
-| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`                      |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/` and the errors of the contract                                         |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                          |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                       |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports, `domain/`, `runtime/http`, `@inzpro/api-contracts` |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                          |
-| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                    |
+| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                |
+| ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                 |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                    |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                           |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                        |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports, `domain/`, `runtime/http`, `@inzpro/api-contracts`  |
+| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                           |
+| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                     |
+
+The port types are `InfrastructureError` and the page types of `database/CursorPagination.ts` and `database/OffsetPagination.ts`; `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
@@ -128,7 +130,7 @@ Export business capabilities (`PreparationAccess`, `StaffAccess`, `LearningRewar
 
 ### layers.ts
 
-Wires the module's adapters and services, and nothing else. The root `packages/backend/src/layers.ts` lists every module, and the applications supply what differs per process. Capture long-lived dependencies when a layer is built; read the actor, the time and the transaction during the operation. Prefer `Layer.provide`, and use `Layer.provideMerge` only when the dependency must stay available. A Layer is declared only in an adapter, a service or `layers.ts`.
+Wires the module's adapters, services, HTTP handlers and job handlers, and nothing else. The root `packages/backend/src/layers.ts` lists every module, and the applications supply what differs per process. Capture long-lived dependencies when a layer is built; read the actor, the time and the transaction during the operation. Prefer `Layer.provide`, and use `Layer.provideMerge` only when the dependency must stay available. A Layer is declared only in an adapter, a service or `layers.ts`.
 
 ## Naming
 

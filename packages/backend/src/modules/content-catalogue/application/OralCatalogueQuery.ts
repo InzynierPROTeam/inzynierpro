@@ -5,8 +5,8 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect } from 'effect'
 
-import { readContent, requireCatalogueQuestion } from './CatalogueReadQuery.js'
 import type { CataloguePageRequest } from './CatalogueReader.js'
+import { readContent, requireCatalogueQuestion } from './CatalogueReadQuery.js'
 import {
   OralCatalogueReader,
   type OralCatalogueFilter,

@@ -13,8 +13,11 @@ import { StudyRepository } from '~backend/modules/written-study/application/Stud
 import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
 import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   writtenQuestionStatistics,

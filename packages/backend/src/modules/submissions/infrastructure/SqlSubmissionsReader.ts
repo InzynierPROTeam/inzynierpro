@@ -26,10 +26,7 @@ import type { Submission } from '~backend/modules/submissions/domain/SubmissionM
 
 import { appReportRecord, makeAppReportStatements } from './AppReportStatements.js'
 import { makeExamFeedbackStatements, toExamFeedback } from './ExamFeedbackStatements.js'
-import {
-  makeQuestionReportStatements,
-  questionReportRecord,
-} from './QuestionReportStatements.js'
+import { makeQuestionReportStatements, questionReportRecord } from './QuestionReportStatements.js'
 import {
   makeRecalledQuestionSetStatements,
   recalledQuestionRecord,

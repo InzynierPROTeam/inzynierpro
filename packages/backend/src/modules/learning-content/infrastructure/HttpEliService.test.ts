@@ -130,7 +130,10 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
   const html = await Promise.all(
     ['1080', '1535'].map(position =>
       readFile(
-        new URL(`../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`, import.meta.url),
+        new URL(
+          `../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`,
+          import.meta.url,
+        ),
         'utf8',
       ),
     ),

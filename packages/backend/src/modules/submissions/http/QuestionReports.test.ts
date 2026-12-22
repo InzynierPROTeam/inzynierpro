@@ -20,11 +20,14 @@ import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 import { changeFixtureQuestionReportStatus } from '~backend/testing/legacy/SubmissionsFixtures.js'
-import { addFixtureQuestion, publishFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  addFixtureQuestion,
+  publishFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

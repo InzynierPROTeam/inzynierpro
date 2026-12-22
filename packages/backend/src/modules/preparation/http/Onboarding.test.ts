@@ -23,7 +23,6 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
 import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   loginForPreparation,
   learningRequest,
@@ -31,6 +30,7 @@ import {
   technicalPathA,
   technicalPathB,
 } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi

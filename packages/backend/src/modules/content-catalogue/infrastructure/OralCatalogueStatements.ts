@@ -13,6 +13,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { districtChambers } from '~backend/database/tables/exam-calendar.js'
 import { users } from '~backend/database/tables/identity.js'
@@ -27,7 +28,6 @@ import {
 } from '~backend/database/tables/learning-content.js'
 import { oralSelfAssessmentStatistics } from '~backend/database/tables/oral-study.js'
 import { workItems } from '~backend/database/tables/work-items.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 import {
   OralCatalogueCategory,

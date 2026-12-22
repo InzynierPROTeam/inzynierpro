@@ -12,6 +12,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
   questionAnswers,
@@ -27,7 +28,6 @@ import {
   writtenStudySessionQuestions,
   writtenStudySessions,
 } from '~backend/database/tables/written-study.js'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
 import { StudySession } from '~backend/modules/written-study/domain/StudySessionModel.js'
 
 const sessions = writtenStudySessions.as('s')

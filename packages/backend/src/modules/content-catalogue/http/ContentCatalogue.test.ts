@@ -6,8 +6,14 @@ import { noTeamAccess, workItemsHandlePermission } from '@inzpro/domain/common/p
 import { staffRole } from '@inzpro/domain/common/role'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureQuestion,
+  withdrawFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
   decodeBody,
   documentOnTwoPaths,

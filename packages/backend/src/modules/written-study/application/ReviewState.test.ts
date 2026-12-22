@@ -14,10 +14,13 @@ import { commands, adapters, applicationServices } from '~backend/layers.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
 import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   currentReviewState,

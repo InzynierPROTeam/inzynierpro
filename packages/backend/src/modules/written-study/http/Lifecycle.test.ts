@@ -17,10 +17,16 @@ import { attachPathDocument } from '~backend/modules/learning-content/applicatio
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  addFixtureQuestion,
+  withdrawFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

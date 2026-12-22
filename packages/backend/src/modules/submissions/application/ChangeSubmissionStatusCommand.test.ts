@@ -27,13 +27,13 @@ import { ReportResolvedNotificationsService } from '~backend/modules/notificatio
 import { SubmissionNotFound } from '~backend/modules/submissions/domain/Errors.js'
 import * as SubmissionsRepositoryPostgres from '~backend/modules/submissions/infrastructure/SqlSubmissionsRepository.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
 } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import { changeFixtureQuestionReportStatus } from '~backend/testing/legacy/SubmissionsFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'

@@ -5,6 +5,7 @@ const legacyTimeout = 90_000
 const integrationTimeout = 30_000
 
 const integrationFiles = 'src/**/*.integration.test.ts'
+
 const legacyFiles = [
   `src/modules/{${legacyModules.join(',')}}/**/*.test.ts`,
   'src/testing/legacy/**/*.test.ts',

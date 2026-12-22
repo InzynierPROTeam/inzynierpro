@@ -2,7 +2,6 @@ import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { failTransaction } from '~backend/database/Transaction.js'
 import { confirmContentUpload } from '~backend/modules/learning-content/application/ConfirmContentUploadCommand.js'
 import { requestContentUpload } from '~backend/modules/learning-content/application/RequestContentUploadCommand.js'
@@ -11,6 +10,7 @@ import {
   failStaffRead,
   staffPermissionRequired,
 } from '~backend/modules/staff/http/Errors.js'
+import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 
 import {
   contentUploadNotFound,

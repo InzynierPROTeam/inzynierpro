@@ -7,7 +7,12 @@ import { failingAdapter } from '@opencoredev/email-sdk/testing'
 import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { sessionCookie, startTestApi, type TestApi, uniqueAddress } from '~backend/testing/legacy/ApiServer.js'
+import {
+  sessionCookie,
+  startTestApi,
+  type TestApi,
+  uniqueAddress,
+} from '~backend/testing/legacy/ApiServer.js'
 
 let api: TestApi
 

@@ -12,12 +12,12 @@ import { maximumPageLimit } from '@inzpro/domain/common/pagination'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
 } from '~backend/testing/legacy/Preparation.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import { lubelskaEngineers } from '~backend/testing/legacy/QualificationProcessFixtures.js'
 
 let api: TestApi

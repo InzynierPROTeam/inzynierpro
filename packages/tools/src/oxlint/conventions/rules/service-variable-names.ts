@@ -1,8 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { legacyModuleSource, rewrittenBackendSource } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
-import { normalizedPath } from './path.ts'
 
 const suffixedService = /^[A-Z][A-Za-z0-9]*(?:Reader|Repository|Service)$/
 const tagName = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/
@@ -44,7 +43,7 @@ export const serviceVariableNamesRule = defineRule({
   create(context) {
     const everyService = rewrittenBackendSource(context.filename) !== undefined
 
-    if (!everyService && !normalizedPath(context.filename).includes('/apps/api/src/')) {
+    if (!everyService && legacyModuleSource(context.filename) === undefined) {
       return {}
     }
 

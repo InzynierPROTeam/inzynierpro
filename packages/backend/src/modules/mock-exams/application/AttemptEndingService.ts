@@ -35,7 +35,10 @@ import type { PreparationReadError } from '~backend/modules/preparation/applicat
 import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
-import type { StreakReadError, StreakWriteError } from '~backend/modules/streak/application/Errors.js'
+import type {
+  StreakReadError,
+  StreakWriteError,
+} from '~backend/modules/streak/application/Errors.js'
 import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 import { passedMockExamBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
 import type {

@@ -1,9 +1,9 @@
 import { ByteSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { AwsClient } from 'aws4fetch'
 import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
-import { fileStorageEnv } from '~backend/runtime/config/Environment.js'
 import { FileStorageError } from '~backend/modules/learning-content/application/Errors.js'
 import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
+import { fileStorageEnv } from '~backend/runtime/config/Environment.js'
 
 import { toFileStorageError } from '../application/Errors.js'
 

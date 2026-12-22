@@ -27,8 +27,8 @@ import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/S
 import * as XpRepositoryPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpRepository.js'
 import { BadgeNotificationsService } from '~backend/modules/notifications/application/BadgeNotificationsService.js'
 import * as NotificationsRepositoryPostgres from '~backend/modules/notifications/infrastructure/SqlNotificationsRepository.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   constructionKind,
   createMockExamFixture,
@@ -37,16 +37,16 @@ import {
 } from '~backend/testing/legacy/MockExamFixtures.js'
 import { mockExamLearner } from '~backend/testing/legacy/MockExamLearner.js'
 import {
+  learningRequest,
+  loginForPreparation,
+  smallPathConfiguration,
+} from '~backend/testing/legacy/Preparation.js'
+import {
   createStudyFixture,
   seededFixturePath,
   setFixtureDailyPlanTarget,
   studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
-import {
-  learningRequest,
-  loginForPreparation,
-  smallPathConfiguration,
-} from '~backend/testing/legacy/Preparation.js'
 import { qualifyFixtureDay } from '~backend/testing/legacy/StreakFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 

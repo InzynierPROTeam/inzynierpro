@@ -57,6 +57,21 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
 
 const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', 'entry']
 
+const transaction = /^database\/Transaction\.ts$/
+const pagination = /^database\/(?:Cursor|Offset)Pagination\.ts$/
+const infrastructureError = /^runtime\/InfrastructureError\.ts$/
+
+const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
+  domain: [],
+  ports: [infrastructureError, pagination],
+  application: [infrastructureError, pagination, transaction],
+  infrastructure: [/^runtime\//],
+  http: [/^runtime\/http\//],
+  jobs: [/^runtime\/jobs\//],
+}
+
+const persistenceImports = [/^database\//, /^runtime\//]
+
 const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
   target.path.endsWith('/layers.ts') || target.path.endsWith('/public.ts')
 
@@ -136,15 +151,18 @@ export const backendImportsRule = defineRule({
     }
 
     const outsideUnits = (node: ESTree.Node, target: BackendSource) => {
-      if (testCode) {
+      const rootLayers = unit.kind === 'entry' && source.name === 'layers'
+
+      if (testCode || (target.legacy && (rootLayers || script))) {
         return
       }
 
       const tables = unit.name === 'database' && source.path.startsWith('database/tables/')
-      const ownDomain = tables && target.layer === 'domain' && target.unit.name === source.name
+      const domain = tables && target.layer === 'domain'
+      const readableDomain = domain && (target.legacy || target.unit.name === source.name)
 
       if (unit.name === 'database' || unit.name === 'runtime') {
-        if (!ownDomain) {
+        if (!readableDomain) {
           report(node, 'shared', { area: unit.name, target: target.unit.name })
         }
       } else if (unit.kind === 'entry') {
@@ -208,8 +226,13 @@ export const backendImportsRule = defineRule({
         report(node, 'layer', { layer, target: 'the composition root' })
       } else if (table && !tableLayers.includes(layer)) {
         report(node, 'layer', { layer, target: 'database/tables/' })
-      } else if (layer === 'domain' && technical) {
-        report(node, 'layer', { layer, target: `${target.unit.name}/` })
+      } else if (technical) {
+        const persistence = source.path.includes('/infrastructure/persistence/')
+        const allowed = persistence ? persistenceImports : technicalImports[layer]
+
+        if (allowed !== undefined && !allowed.some(pattern => pattern.test(path))) {
+          report(node, 'layer', { layer, target: path })
+        }
       }
     }
 

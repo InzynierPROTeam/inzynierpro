@@ -41,8 +41,8 @@ import { LearningContentRepository } from '~backend/modules/learning-content/app
 
 import type { TestApi, TestVisitor } from './ApiServer.js'
 import { fixtureReferenceDocument } from './ContentFixtures.js'
-import { createStudyFixture } from './PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from './Preparation.js'
+import { createStudyFixture } from './PreparationFixtures.js'
 import { runFixture } from './RunFixture.js'
 import { setFixtureStaffAccess } from './StaffFixtures.js'
 

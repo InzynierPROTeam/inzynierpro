@@ -16,7 +16,10 @@ import {
   questionReferences,
   referenceDocuments,
 } from '~backend/database/tables/learning-content.js'
-import { referenceChecks, referenceCheckVerifications } from '~backend/database/tables/work-items.js'
+import {
+  referenceChecks,
+  referenceCheckVerifications,
+} from '~backend/database/tables/work-items.js'
 
 const checkedEdition = documentEditions.as('checked_edition')
 

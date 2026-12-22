@@ -17,13 +17,13 @@ import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/rec
 import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
   technicalPathA,
 } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {

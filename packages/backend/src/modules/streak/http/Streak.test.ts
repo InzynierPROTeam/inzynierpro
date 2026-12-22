@@ -14,8 +14,8 @@ import {
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,
@@ -28,15 +28,15 @@ import {
   addFixtureOralQuestion,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
 import {
-  createStudyFixture,
-  seededFixturePath,
-  studySessionSpecialization,
-} from '~backend/testing/legacy/PreparationFixtures.js'
-import {
   learningRequest,
   loginForPreparation,
   smallPathConfiguration,
 } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  seededFixturePath,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { qualifyFixtureDay } from '~backend/testing/legacy/StreakFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 

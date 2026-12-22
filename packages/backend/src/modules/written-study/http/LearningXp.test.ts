@@ -12,13 +12,16 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
 import * as XpReaderPostgres from '~backend/modules/learning-xp/infrastructure/SqlLearningXpReader.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   createStudyFixture,
   setFixtureDailyPlanTarget,
   studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
-import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
-import { addFixtureQuestion, attachFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  addFixtureQuestion,
+  attachFixtureQuestion,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 let nextDay: TestApi

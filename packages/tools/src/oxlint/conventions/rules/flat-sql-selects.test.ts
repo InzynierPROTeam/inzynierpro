@@ -4,7 +4,7 @@ import { flatSqlSelectsRule } from './flat-sql-selects.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'nested' }
-const adapter = '/repo/apps/api/src/modules/study/infrastructure/study.reader.postgres.ts'
+const adapter = '/repo/packages/backend/src/modules/study/infrastructure/SqlStudyReader.ts'
 
 tester.run('conventions/flat-sql-selects', flatSqlSelectsRule, {
   valid: [
@@ -17,7 +17,7 @@ tester.run('conventions/flat-sql-selects', flatSqlSelectsRule, {
       code: 'const rows = sql`SELECT count(*)::integer AS count FROM sessions`',
     },
     {
-      filename: '/repo/apps/api/src/migrations/0005_written_content.ts',
+      filename: '/repo/packages/backend/src/database/migrations/0005_written_content.ts',
       code: 'const migrate = sql`UPDATE revisions SET body=to_jsonb(body_text)`',
     },
     {

@@ -3,7 +3,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { errorMappersRule } from './error-mappers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const reader = '/repo/apps/api/src/modules/study/infrastructure/study.reader.postgres.ts'
+const reader = '/repo/packages/backend/src/modules/written-study/infrastructure/SqlStudyReader.ts'
 
 tester.run('conventions/error-mappers', errorMappersRule, {
   valid: [
@@ -13,7 +13,7 @@ tester.run('conventions/error-mappers', errorMappersRule, {
       code: 'const map = Effect.mapError(error => new NoteWriteError({ reason: error._tag }))',
     },
     {
-      filename: '/repo/apps/api/src/modules/study/application/errors.ts',
+      filename: '/repo/packages/backend/src/modules/written-study/application/Errors.ts',
       code: 'const map = Effect.mapError(cause => new StudyReadError({ cause }))',
     },
   ],

@@ -8,8 +8,8 @@ import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-e
 import { DateTime, Effect, Schema } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   constructionKind,
   createMockExamFixture,

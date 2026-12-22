@@ -8,8 +8,11 @@ import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { addFixtureAsset, fixtureAssetBytes } from '~backend/testing/legacy/ContentFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi

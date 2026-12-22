@@ -3,7 +3,11 @@ import { RateLimiter, RateLimiterStoreError } from '@inzpro/redis/rate-limiter'
 import { Cause, Effect, Exit, Layer } from 'effect'
 import { Digest } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import {
+  accountReadLimit,
+  accountWriteLimit,
+  limitByUser,
+} from '~backend/runtime/http/RateLimit.js'
 
 const unavailableStore = Layer.succeed(RateLimiter, {
   consume: () => Effect.fail(new RateLimiterStoreError({ cause: new Error('connection lost') })),

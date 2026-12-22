@@ -11,11 +11,7 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { toStaffReadError } from '../application/Errors.js'
 import { TeamReader } from '../application/TeamReader.js'
 import type { AccessHistoryEntry, StaffActivityActor, TeamMember } from '../domain/StaffModel.js'
-import {
-  type activityRecord,
-  makeTeamStatements,
-  type memberAccount,
-} from './TeamStatements.js'
+import { type activityRecord, makeTeamStatements, type memberAccount } from './TeamStatements.js'
 
 type ActorRecord = Pick<
   typeof activityRecord.Result.Type,

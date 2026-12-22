@@ -21,9 +21,9 @@ const name = `lint-probe-${SecureRandom.uuidV7Unsafe()}`
 const local = `packages/tools/src/oxlint/${name}`
 
 const featurePath = `apps/platform/src/features/${name.replaceAll('-', '')}`
-const moduleCommand = `apps/api/src/modules/preparation/application/${name}.command.ts`
 const backend = 'packages/backend/src'
 const gamification = `${backend}/modules/gamification`
+const preparation = `${backend}/modules/preparation`
 const probeName = `Probe${name.slice(-12)}`
 
 type Probe = {
@@ -240,11 +240,6 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     rules: ['no-reexports'],
   },
   {
-    path: `apps/api/src/modules/${name}/documents.query.ts`,
-    code: 'export const rows = sql`SELECT id FROM users`',
-    rules: ['backend-boundaries'],
-  },
-  {
     path: `packages/api-client/src/modules/${name}/sessions.ts`,
     code: "import { apiAction } from '~api-client/lib/api-action.js'; export const check = apiAction(api => api.HealthCheck.CheckHealth())",
     rules: ['api-client-contracts'],
@@ -315,9 +310,79 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     rules: [],
   },
   {
-    path: moduleCommand,
-    code: "import { StudyReader } from '~api/modules/written-study/application/study.reader.js'\n\nexport const reader = StudyReader\n",
-    rules: ['module-layers'],
+    path: `${preparation}/application/${probeName}Command.ts`,
+    code: "import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'\n\nexport const reader = StudyReader\nexport const save = Effect.gen(run)\n",
+    rules: ['module-layers', 'traced-backend-operations'],
+  },
+  {
+    path: `${preparation}/application/${probeName}Helpers.ts`,
+    code: 'export const rows = sql`SELECT id FROM users`\n',
+    rules: ['file-roles', 'backend-boundaries'],
+  },
+  {
+    path: `${preparation}/application/${probeName}Service.ts`,
+    code: "import { PreparationRepository } from './PreparationRepository.js'\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const value = [PreparationRepository, Transaction]\n",
+    rules: ['effect-layers', 'transaction-boundaries'],
+  },
+  {
+    path: `${preparation}/application/${probeName}Query.ts`,
+    code: `import { value } from './${probeName}Service.js'\n\nexport const read = value\n`,
+    rules: ['queries-read-only'],
+  },
+  {
+    path: `${preparation}/application/${probeName}Names.ts`,
+    code: "import { Effect } from 'effect'\n\nimport { StudyRepository } from './StudyRepository.js'\n\nexport const program = Effect.gen(function* () {\n  const repo = yield* StudyRepository\n\n  return repo\n})\n",
+    rules: ['service-variable-names'],
+  },
+  {
+    path: `${preparation}/domain/${probeName}Rules.ts`,
+    code: "import { Effect } from 'effect'\n\nexport type Goal = { readonly createdAt: string }\n\nexport const missing = Effect.die('missing')\n",
+    rules: ['no-module-defects', 'date-boundaries'],
+  },
+  {
+    path: `${preparation}/domain/${probeName}Model.ts`,
+    code: 'export const value = 1\n',
+    rules: [],
+  },
+  {
+    path: `${preparation}/infrastructure/Sql${probeName}Reader.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const query = sql`SELECT 1`\nexport const map = Effect.mapError((cause: Error) => new StudyReadError({ cause }))\n",
+    rules: ['typed-sql', 'error-mappers'],
+  },
+  {
+    path: `${preparation}/infrastructure/Sql${probeName}Repository.ts`,
+    code: `import { Effect, Layer } from 'effect'\n\nimport { rule } from '../domain/${probeName}Rules.js'\n\nexport const layer = Layer.effect(ProbeRepository, Effect.succeed(rule))\n`,
+    rules: ['persistence-adapters'],
+  },
+  {
+    path: `${preparation}/infrastructure/${probeName}Statements.ts`,
+    code: "export const insert = sql`INSERT INTO ${notes} VALUES ('fixed')`\nexport const nested = sql`SELECT json_agg(${notes.id}) FROM ${notes}`\nexport const statements = { paginateNotes: makeQuery(sql) }\n",
+    rules: ['statement-writes', 'flat-sql-selects', 'paginated-queries'],
+  },
+  {
+    path: `${preparation}/http/${probeName}Handlers.ts`,
+    code: "export const layer = handlers.handle('GetPaths', () => getPaths)\n",
+    rules: ['handler-rate-limit'],
+  },
+  {
+    path: `${backend}/database/Sql${probeName}Repository.ts`,
+    code: 'export const value = 1\n',
+    rules: ['file-roles'],
+  },
+  {
+    path: `${backend}/database/Transaction.ts`,
+    code: "export const value = sql`SELECT json_build_object('a', 1)`\n",
+    rules: ['flat-sql-selects'],
+  },
+  {
+    path: `${backend}/layers.ts`,
+    code: 'export const value = 1\n',
+    rules: ['layer-registration'],
+  },
+  {
+    path: `apps/worker/src/layers.ts`,
+    code: 'export const rows = sql`SELECT id FROM users`\n',
+    rules: ['backend-boundaries'],
   },
   {
     path: `apps/platform/src/routes/${name}.tsx`,
@@ -341,6 +406,12 @@ const deprecatedApi = {
   code: '/** @deprecated Use current instead. */\nexport function legacy() { return 1 }\n\nexport function current() { return 1 }\n',
 }
 
+const supportingFiles = [
+  deprecatedApi,
+  { path: `${backend}/worker.ts`, code: 'export const value = 1\n' },
+  { path: `${backend}/http.ts`, code: 'export const value = 1\n' },
+]
+
 type Report = {
   readonly diagnostics: ReadonlyArray<{ readonly code: string; readonly filename: string }>
 }
@@ -363,8 +434,10 @@ beforeAll(() => {
     'packages/api-contracts',
     'packages/queries',
     'packages/domain',
+    'packages/backend',
     'apps/platform',
     'apps/api',
+    'apps/worker',
   ]) {
     mkdirSync(join(scratch, workspace), { recursive: true })
     writeFileSync(
@@ -402,7 +475,7 @@ beforeAll(() => {
     }),
   )
 
-  for (const file of [...probes, deprecatedApi]) {
+  for (const file of [...probes, ...supportingFiles]) {
     mkdirSync(dirname(join(scratch, file.path)), { recursive: true })
     writeFileSync(join(scratch, file.path), file.code)
   }

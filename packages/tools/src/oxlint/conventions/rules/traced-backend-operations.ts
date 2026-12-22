@@ -1,5 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { legacyModuleSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
@@ -47,7 +48,7 @@ export const tracedBackendOperationsRule = defineRule({
   create(context) {
     const filename = normalizedPath(context.filename)
 
-    const module = filename.match(/\/apps\/api\/src\/modules\/([^/]+)\//)?.[1]
+    const module = legacyModuleSource(filename)?.unit.name
 
     if (!module) {
       return {}

@@ -5,7 +5,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { writtenDailyPlans, writtenDailyPlanSettings } from '~backend/database/tables/written-study.js'
+import {
+  writtenDailyPlans,
+  writtenDailyPlanSettings,
+} from '~backend/database/tables/written-study.js'
 import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 
 const dailyPlan = Table.select({

@@ -23,12 +23,12 @@ import {
   storedOralLearningRound,
   withdrawFixtureOralRevision,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   technicalConfiguration,
 } from '~backend/testing/legacy/Preparation.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 
 let api: TestApi
 

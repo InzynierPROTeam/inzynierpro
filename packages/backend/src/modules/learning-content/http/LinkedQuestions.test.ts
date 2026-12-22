@@ -13,10 +13,19 @@ import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
-import { addFixtureOralCategory, addFixtureOralQuestion } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureOralCategory,
+  addFixtureOralQuestion,
+} from '~backend/testing/legacy/OralLearningFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureQuestion,
+  withdrawFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

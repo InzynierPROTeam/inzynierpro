@@ -26,13 +26,16 @@ import { rankingSize } from '@inzpro/domain/modules/rankings/ranking'
 import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
-import { awardFixtureXp, createFixtureExamSession } from '~backend/testing/legacy/LearningXpFixtures.js'
-import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  awardFixtureXp,
+  createFixtureExamSession,
+} from '~backend/testing/legacy/LearningXpFixtures.js'
 import {
   learningRequest,
   loginForPreparation,
   smallPathConfiguration,
 } from '~backend/testing/legacy/Preparation.js'
+import { seededFixturePath } from '~backend/testing/legacy/PreparationFixtures.js'
 
 let api: TestApi
 

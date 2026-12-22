@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect } from 'effect'
 
-import { readContent } from './CatalogueReadQuery.js'
 import type { CataloguePageRequest } from './CatalogueReader.js'
+import { readContent } from './CatalogueReadQuery.js'
 import {
   type KnowledgeCheckCatalogueFilter,
   KnowledgeCheckCatalogueReader,

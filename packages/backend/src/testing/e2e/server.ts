@@ -8,15 +8,15 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { layer as EmailLayer } from '@inzpro/email/email-service'
 import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
 import { HttpClient } from 'effect/http'
+import { Transaction } from '~backend/database/Transaction.js'
 import { httpServerLayer } from '~backend/http.js'
 import { workerApplication } from '~backend/layers.js'
-import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
-import { env } from '~backend/runtime/config/Environment.js'
-import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as FileStorageS3 from '~backend/modules/learning-content/infrastructure/S3FileStorageService.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import { env } from '~backend/runtime/config/Environment.js'
+import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
+import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
@@ -39,7 +39,7 @@ const noticeMaterialUpdateLearners = seedMaterialUpdateNoticesForEmailDomain(
 const program = Effect.gen(function* () {
   const config = yield* env
   const outbox = yield* Config.String('E2E_OUTBOX')
-  const liveClock = yield* Clock.Clock
+  const clock = yield* Clock.Clock
 
   yield* Effect.promise(async () => {
     await mkdir(dirname(outbox), { recursive: true })
@@ -82,7 +82,7 @@ const program = Effect.gen(function* () {
     Layer.mergeAll(
       eliWorker,
       httpServerLayer(config, {
-        rateLimiterLayer: liveTimeRateLimiterLayer(liveClock),
+        rateLimiterLayer: liveTimeRateLimiterLayer(clock),
       }).pipe(
         Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
         Layer.provide(EmailLayer(outboxAdapter(outbox))),

@@ -1,10 +1,15 @@
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { RuleTester } from 'oxlint/plugins-dev'
 
 import { workspaceImports } from './architecture.ts'
 
 const file = (workspace: string, name = 'example.ts') => resolve('/repo', workspace, 'src', name)
+
+const inRepository = (path: string) =>
+  fileURLToPath(new URL(`../../../../${path}`, import.meta.url))
+
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 
 tester.run('architecture/workspace-imports', workspaceImports, {
@@ -33,7 +38,25 @@ tester.run('architecture/workspace-imports', workspaceImports, {
     { filename: file('packages/api-client'), code: 'import "@inzpro/api-contracts/api"' },
     { filename: file('apps/platform'), code: 'import "@inzpro/ui/button"' },
     { filename: file('apps/platform'), code: 'import "@inzpro/auth-client"' },
-    { filename: file('apps/api'), code: 'import "@inzpro/auth"' },
+    { filename: file('apps/api'), code: 'import "@inzpro/backend/http"' },
+    { filename: file('apps/worker'), code: 'import "@inzpro/backend/worker"' },
+    { filename: file('packages/backend'), code: 'import "@inzpro/auth"' },
+    {
+      filename: file('packages/backend', 'testing/legacy/TestAccounts.ts'),
+      code: 'import "@inzpro/auth-client"',
+    },
+    {
+      filename: resolve('/repo/packages/backend/vitest.config.ts'),
+      code: 'import "@inzpro/tools/architecture-policy"',
+    },
+    {
+      filename: file('packages/backend', 'modules/learning/testing/Fixtures.ts'),
+      code: 'import "@inzpro/testing/cookie-jar"',
+    },
+    {
+      filename: inRepository('apps/api/src/example.ts'),
+      code: 'import "@inzpro/backend/database"',
+    },
     { filename: file('packages/auth'), code: 'import "@inzpro/redis"' },
     {
       filename: file('packages/api-client', 'action.test.ts'),
@@ -54,6 +77,41 @@ tester.run('architecture/workspace-imports', workspaceImports, {
     { filename: file('packages/utils'), code: 'export type X = import("./types").X' },
   ],
   invalid: [
+    {
+      filename: file('apps/api'),
+      code: 'import "@inzpro/auth"',
+      errors: [{ messageId: 'dependency' }],
+    },
+    {
+      filename: file('apps/worker'),
+      code: 'import "@inzpro/db"',
+      errors: [{ messageId: 'dependency' }],
+    },
+    {
+      filename: file('packages/backend'),
+      code: 'import "@inzpro/auth-client"',
+      errors: [{ messageId: 'dependency' }],
+    },
+    {
+      filename: file('packages/backend'),
+      code: 'import "@inzpro/tools/architecture-policy"',
+      errors: [{ messageId: 'dependency' }],
+    },
+    {
+      filename: file('packages/backend', 'layers.ts'),
+      code: 'import "./testing/Clock.js"',
+      errors: [{ messageId: 'testOnly' }],
+    },
+    {
+      filename: file('packages/backend', 'modules/learning/layers.ts'),
+      code: 'import "./testing/Fixtures.js"',
+      errors: [{ messageId: 'testOnly' }],
+    },
+    {
+      filename: inRepository('apps/api/src/example.ts'),
+      code: 'import "@inzpro/backend/layers"',
+      errors: [{ messageId: 'notExported' }],
+    },
     {
       filename: file('apps/platform', 'features/study/actions.ts'),
       code: 'import "~platform/features/study/test/fixtures"',

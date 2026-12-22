@@ -7,7 +7,11 @@ import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/or
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { CursorPage, CursorPageRequest, InvalidCursor } from '~backend/database/CursorPagination.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/database/CursorPagination.js'
 import type { StudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type {
   KnowledgeCheckCandidate,

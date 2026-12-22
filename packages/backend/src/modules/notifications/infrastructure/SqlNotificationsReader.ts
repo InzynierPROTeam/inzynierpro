@@ -11,10 +11,7 @@ import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import { toNotificationsReadError } from '../application/Errors.js'
 import { NotificationsReader } from '../application/NotificationsReader.js'
 import type { Notification } from '../domain/NotificationModel.js'
-import {
-  makeNotificationStatements,
-  type NotificationRow,
-} from './NotificationsStatements.js'
+import { makeNotificationStatements, type NotificationRow } from './NotificationsStatements.js'
 
 const notificationFromRow = (row: typeof NotificationRow.Type): Notification => {
   const common = { id: row.id, createdAt: row.createdAt, readAt: Option.fromNullOr(row.readAt) }

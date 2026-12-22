@@ -39,14 +39,17 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   cleanUpFixtureAccount,
   rowsReferencingUser,
   withAccountCleanupWorker,
 } from '~backend/testing/legacy/AccountDeletionFixtures.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
-import { catalogueTestTime } from '~backend/testing/Clock.js'
-import { awardFixtureXp, createFixtureExamSession } from '~backend/testing/legacy/LearningXpFixtures.js'
+import {
+  awardFixtureXp,
+  createFixtureExamSession,
+} from '~backend/testing/legacy/LearningXpFixtures.js'
 import { addFixtureBadgeNotification } from '~backend/testing/legacy/NotificationsFixtures.js'
 import {
   addFixtureKnowledgeCheck,
@@ -56,11 +59,17 @@ import {
   oralSelfAssessmentStatistics,
   startFixtureOralLearningRound,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { technicalConfiguration, technicalPathA } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
 import { qualifyFixtureDay } from '~backend/testing/legacy/StreakFixtures.js'
-import { changeFixtureAppReportStatus, submissionAuthor } from '~backend/testing/legacy/SubmissionsFixtures.js'
+import {
+  changeFixtureAppReportStatus,
+  submissionAuthor,
+} from '~backend/testing/legacy/SubmissionsFixtures.js'
 import {
   addFixtureQuestion,
   startFixtureLearningRound,

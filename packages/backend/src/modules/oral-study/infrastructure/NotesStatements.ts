@@ -7,6 +7,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionCategories,
@@ -15,7 +16,6 @@ import {
   pathOralQuestions,
 } from '~backend/database/tables/learning-content.js'
 import { oralFavoriteQuestions, oralQuestionNotes } from '~backend/database/tables/oral-study.js'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const notes = oralQuestionNotes.as('n')
 

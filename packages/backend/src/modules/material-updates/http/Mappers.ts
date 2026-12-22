@@ -6,10 +6,7 @@ import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
 
-import type {
-  ChangedOralQuestion,
-  ChangedWrittenQuestion,
-} from '../domain/ChangedQuestionModel.js'
+import type { ChangedOralQuestion, ChangedWrittenQuestion } from '../domain/ChangedQuestionModel.js'
 
 export const toChangedWrittenQuestionDto = (
   question: ChangedWrittenQuestion,

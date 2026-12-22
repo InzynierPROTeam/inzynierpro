@@ -4,7 +4,7 @@ import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
 const statementsFile =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*[^/]+\.statements\.postgres\.ts$/
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/infrastructure\/(?:[^/]+\/)*[A-Z][A-Za-z0-9]*Statements\.ts$/
 
 const rowLock = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/g
 const writes = /\bINSERT\s+INTO\b|\bUPDATE\s+[?\w]/

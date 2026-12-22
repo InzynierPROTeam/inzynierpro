@@ -12,15 +12,18 @@ import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { commands } from '~backend/layers.js'
 import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
   linkFixtureOralQuestionToChamber,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 
 const mazowieckaEngineers = '51000000-0000-7000-8000-000000000007'
 

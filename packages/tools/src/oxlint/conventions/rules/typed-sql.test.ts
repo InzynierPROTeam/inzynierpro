@@ -3,9 +3,9 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { typedSqlRule } from './typed-sql.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const infrastructure = '/repo/apps/api/src/modules/study/infrastructure'
-const statements = `${infrastructure}/study.statements.postgres.ts`
-const reader = `${infrastructure}/study.reader.postgres.ts`
+const infrastructure = '/repo/packages/backend/src/modules/study/infrastructure'
+const statements = `${infrastructure}/StudyStatements.ts`
+const reader = `${infrastructure}/SqlStudyReader.ts`
 
 const byId = (table: string, tail = '', method = 'findOneOption') =>
   'SqlSchema.' +
@@ -54,7 +54,7 @@ tester.run('conventions/typed-sql', typedSqlRule, {
       code: 'const run = function* () { const sql = yield* SqlClient.SqlClient\n return sql.literal(direction) }',
     },
     {
-      filename: '/repo/apps/api/src/migrations/0001_identity.ts',
+      filename: '/repo/packages/backend/src/database/migrations/0001_identity.ts',
       code: 'const migrate = sql`UPDATE users SET name=email`',
     },
   ],
@@ -80,7 +80,7 @@ tester.run('conventions/typed-sql', typedSqlRule, {
     {
       filename: statements,
       code:
-        "import {documentEditions as editions} from '~api/database/tables/learning-content.js';" +
+        "import {documentEditions as editions} from '~backend/database/tables/learning-content.js';" +
         byId('editions'),
       errors: [{ messageId: 'sharedById' }],
     },
@@ -90,7 +90,7 @@ tester.run('conventions/typed-sql', typedSqlRule, {
       errors: [{ messageId: 'composedOutside' }],
     },
     {
-      filename: `${infrastructure}/study.repository.postgres.ts`,
+      filename: `${infrastructure}/SqlStudyRepository.ts`,
       code: 'const run = function* () { const database = yield* SqlClient.SqlClient\n return database.and(conditions) }',
       errors: [{ messageId: 'composedOutside' }],
     },

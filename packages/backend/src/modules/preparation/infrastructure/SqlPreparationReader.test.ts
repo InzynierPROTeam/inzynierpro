@@ -5,8 +5,8 @@ import { Option, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi

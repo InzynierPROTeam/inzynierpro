@@ -16,7 +16,22 @@ export const packageDependencies = {
   auth: ['db', 'redis', 'email', 'domain', 'config', 'utils'],
   'auth-client': ['utils'],
   testing: ['utils'],
+  backend: [
+    'api-contracts',
+    'auth',
+    'email',
+    'domain',
+    'rich-content',
+    'db',
+    'redis',
+    'utils',
+    'config',
+  ],
   tools: [],
+} as const
+
+export const testDependencies = {
+  backend: ['auth-client', 'tools'],
 } as const
 
 const clientDependencies = [
@@ -33,18 +48,8 @@ const clientDependencies = [
 ]
 
 export const applicationDependencies = {
-  api: [
-    'api-contracts',
-    'auth',
-    'auth-client',
-    'email',
-    'domain',
-    'rich-content',
-    'db',
-    'redis',
-    'utils',
-    'config',
-  ],
+  api: ['backend'],
+  worker: ['backend'],
   platform: [...clientDependencies, 'ui'],
   e2e: ['api-contracts', 'auth-client'],
   admin: [...clientDependencies, 'ui'],
@@ -155,7 +160,7 @@ export const universalPackages = [
 
 export const testFilePattern = '\\.(test|spec)\\.[cm]?[jt]sx?$'
 
-export const backendRoots = ['packages/backend', 'apps/worker']
+export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
 export const legacyModules: ReadonlyArray<string> = [
   'account-deletion',

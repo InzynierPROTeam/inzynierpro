@@ -1,5 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { legacyModuleSource, sharedOrLegacySource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
@@ -58,9 +59,10 @@ export const effectLayersRule = defineRule({
   },
   create(context) {
     const path = normalizedPath(context.filename)
-    const module = path.match(/\/apps\/api\/src\/modules\/([^/]+)\//)?.[1]
+    const moduleSource = legacyModuleSource(path)
+    const module = moduleSource?.unit.name
 
-    if (!path.includes('/apps/api/src/') || /\.(test|spec)\.ts$/.test(path)) {
+    if (sharedOrLegacySource(path) === undefined || /\.(test|spec)\.ts$/.test(path)) {
       return {}
     }
 
@@ -243,7 +245,7 @@ export const effectLayersRule = defineRule({
         if (
           (role === 'job' && target === 'repository') ||
           (role === 'projection' &&
-            (target === 'reader' || source.endsWith('/file-storage.service.js')))
+            (target === 'reader' || source.endsWith('/FileStorageService.js')))
         ) {
           context.report({ node, messageId: 'placement' })
         }
@@ -258,7 +260,7 @@ export const effectLayersRule = defineRule({
       CallExpression(node) {
         const callee = node.callee
 
-        if (memberPath(callee) === 'makeJobQueue' && !path.endsWith('.queue.ts')) {
+        if (memberPath(callee) === 'makeJobQueue' && !queue) {
           context.report({ node, messageId: 'placement' })
         }
 

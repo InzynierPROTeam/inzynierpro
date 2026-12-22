@@ -38,6 +38,9 @@ const decodesNumberFromString = (node: ESTree.MemberExpression) => {
   )
 }
 
+const backendModuleLogic =
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/(?:domain|application)\//
+
 export const dateBoundariesRule = defineRule({
   meta: {
     type: 'problem',
@@ -73,7 +76,7 @@ export const dateBoundariesRule = defineRule({
 
     const client = isFrontendSource(filename)
 
-    const backend = /\/apps\/api\/src\/modules\/[^/]+\/(?:domain|application)\//.test(filename)
+    const backend = backendModuleLogic.test(filename)
 
     const schemaNamespaces = new Set<string>()
     const effectNamespaces = new Set<string>()

@@ -7,11 +7,7 @@ import { Context, Effect, Layer, Option } from 'effect'
 import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
 import type { BackgroundJobsReadError } from '~backend/modules/background-jobs/application/Errors.js'
 
-import {
-  eliBuildQueueName,
-  type EliBuild,
-  type EliBuildProgress,
-} from '../domain/EliBuildModel.js'
+import { eliBuildQueueName, type EliBuild, type EliBuildProgress } from '../domain/EliBuildModel.js'
 import { EliBuildReader } from './EliBuildReader.js'
 import type { LearningContentReadError } from './Errors.js'
 

@@ -4,7 +4,11 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import { accountReadLimit, accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import {
+  accountReadLimit,
+  accountWriteLimit,
+  limitByUser,
+} from '~backend/runtime/http/RateLimit.js'
 
 import { markAllNotificationsRead } from '../application/MarkAllNotificationsReadCommand.js'
 import { markNotificationRead } from '../application/MarkNotificationReadCommand.js'

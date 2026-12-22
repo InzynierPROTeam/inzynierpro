@@ -1,9 +1,9 @@
 import { Effect, Layer, Option, Schedule, type Scope } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
 import * as BackgroundJobsReaderPostgres from '~backend/modules/background-jobs/infrastructure/SqlBackgroundJobsReader.js'
+import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 import {
   ControlledFailure,
   Greeting,

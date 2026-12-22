@@ -10,7 +10,5 @@ export const jobs = Layer.unwrap(
 )
 
 export const layer = Layer.unwrap(
-  Effect.map(workerEnv, config =>
-    workerLayer(config).pipe(Layer.provideMerge(telemetry(config))),
-  ),
+  Effect.map(workerEnv, config => workerLayer(config).pipe(Layer.provideMerge(telemetry(config)))),
 )

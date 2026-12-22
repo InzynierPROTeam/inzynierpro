@@ -1,6 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { apiModuleDependencies } from '../../architecture-policy.ts'
+import { backendAlias, legacyModuleSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
@@ -21,9 +22,21 @@ const declaredModules: Record<string, ReadonlyArray<string>> = apiModuleDependen
 
 const databaseImport = /^effect\/(?:sql|persistence)(?:\/|$)/
 
-const repositoryPort = /(?:^|\/)application\/(?:[^/]+\/)*[^/]+\.repository\.js$/
+const repositoryPort = /(?:^|\/)application\/(?:[^/]+\/)*[^/]*Repository\.js$/
 
-const modulePath = /\/apps\/api\/src\/modules\/([^/]+)\/(.+)$/
+const modulePath = /\/packages\/backend\/src\/modules\/([^/]+)\/(.+)$/
+
+const backendSourceRoot = '/packages/backend/src/'
+
+const middlewarePath =
+  /\/packages\/backend\/src\/runtime\/http\/(?:Authentication|[A-Za-z0-9]+Middleware)(?:\.js)?$/
+
+const libPath =
+  /\/packages\/backend\/src\/(?:runtime\/|database\/(?:CursorPagination|OffsetPagination|Transaction|Migrator)(?:\.js)?$)/
+
+const httpAdapter = /\/infrastructure\/(?:[^/]+\/)*Http[A-Z][A-Za-z0-9]*\.ts$/
+
+const publicSource = /^\.\/(?:application|domain)\//
 
 type Target =
   | { readonly kind: 'layer'; readonly module: string; readonly layer: string }
@@ -65,20 +78,20 @@ const targetOf = (filename: string, source: string): Target => {
     ? resolveRelative(filename.slice(0, filename.lastIndexOf('/')), source)
     : undefined
 
-  const path = source.startsWith('~api/')
-    ? `/apps/api/src/${source.slice('~api/'.length)}`
+  const path = source.startsWith(backendAlias)
+    ? `${backendSourceRoot}${source.slice(backendAlias.length)}`
     : relativePath
 
   if (path === undefined) {
     return undefined
   }
 
-  if (/\/apps\/api\/src\/lib\//.test(path)) {
-    return { kind: 'lib' }
+  if (middlewarePath.test(path)) {
+    return { kind: 'middleware' }
   }
 
-  if (/\/apps\/api\/src\/middleware\//.test(path)) {
-    return { kind: 'middleware' }
+  if (libPath.test(path)) {
+    return { kind: 'lib' }
   }
 
   const match = path.match(modulePath)
@@ -102,9 +115,9 @@ export const moduleLayersRule = defineRule({
       inward:
         '{{layer}}/ must not import {{target}}: http → application → domain, and infrastructure implements application ports.',
       contracts:
-        'Only http/ uses @inzpro/api-contracts. Map DTOs to module models in http/mappers.ts.',
+        'Only http/ uses @inzpro/api-contracts. Map DTOs to module models in http/*Mappers.ts.',
       database:
-        '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are a StorageFailure from ~api/lib/storage-failure.js.',
+        '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are a StorageFailure from ~backend/runtime/StorageFailure.js.',
       repository:
         'http/ calls commands and queries. A repository is read and written by the application.',
       foreignRepository:
@@ -112,25 +125,26 @@ export const moduleLayersRule = defineRule({
       transport: '{{layer}}/ must not use HTTP. Transport belongs in http/.',
       module:
         '{{module}} must not depend on {{target}}. Module dependencies follow apiModuleDependencies in packages/tools/src/oxlint/architecture-policy.ts and must stay acyclic.',
-      undeclared:
-        'Declare module {{module}} and its dependencies in apiModuleDependencies (packages/tools/src/oxlint/architecture-policy.ts).',
+      surface: 'public.ts re-exports only from application/ and domain/.',
     },
   },
   create(context) {
     const filename = normalizedPath(context.filename)
-    const match = filename.match(modulePath)
+    const match = legacyModuleSource(filename) === undefined ? null : filename.match(modulePath)
 
     if (match === null) {
       return {}
     }
 
     const ownModule = match[1] ?? ''
-    const permittedModules = declaredModules[ownModule]
+    const permittedModules = declaredModules[ownModule] ?? []
 
-    if (permittedModules === undefined) {
+    if (match[2] === 'public.ts') {
       return {
-        Program(node) {
-          context.report({ node, messageId: 'undeclared', data: { module: ownModule } })
+        ExportNamedDeclaration(node) {
+          if (node.source !== null && !publicSource.test(node.source.value)) {
+            context.report({ node, messageId: 'surface' })
+          }
         },
       }
     }
@@ -211,7 +225,7 @@ export const moduleLayersRule = defineRule({
       } else if (target.kind === 'transport' || target.kind === 'middleware') {
         if (!(
           layer === 'infrastructure' &&
-          filename.endsWith('.http.ts') &&
+          httpAdapter.test(filename) &&
           (source === 'effect/http' || source.startsWith('effect/http/'))
         )) {
           context.report({ node, messageId: 'transport', data: { layer } })

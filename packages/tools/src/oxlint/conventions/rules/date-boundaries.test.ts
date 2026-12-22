@@ -5,9 +5,9 @@ import { dateBoundariesRule } from './date-boundaries.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const dto = '/repo/packages/api-contracts/src/modules/preparation/responses.ts'
 const client = '/repo/apps/platform/src/features/start/Tile.ts'
-const backend = '/repo/apps/api/src/modules/preparation/application/change-goal.command.ts'
-const mappers = '/repo/apps/api/src/modules/preparation/http/mappers.ts'
-const model = '/repo/apps/api/src/modules/preparation/domain/preparation.model.ts'
+const backend = '/repo/packages/backend/src/modules/preparation/application/ChangeGoalCommand.ts'
+const mappers = '/repo/packages/backend/src/modules/preparation/http/Mappers.ts'
+const model = '/repo/packages/backend/src/modules/preparation/domain/PreparationModel.ts'
 
 tester.run('conventions/date-boundaries', dateBoundariesRule, {
   valid: [
@@ -30,7 +30,7 @@ tester.run('conventions/date-boundaries', dateBoundariesRule, {
     { filename: client, code: "import type {DateTime} from 'effect'" },
     {
       filename: backend,
-      code: "import {UserExamGoal} from '~api/modules/preparation/domain/preparation.model.js'",
+      code: "import {UserExamGoal} from '~backend/modules/preparation/domain/PreparationModel.js'",
     },
     {
       filename: mappers,

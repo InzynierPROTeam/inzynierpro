@@ -5,8 +5,8 @@ import { attachPathDocument } from '~backend/modules/learning-content/applicatio
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 
 import { fixtureReferenceDocument } from '../legacy/ContentFixtures.js'
-import { seededFixturePath } from '../legacy/PreparationFixtures.js'
 import { technicalConfiguration } from '../legacy/Preparation.js'
+import { seededFixturePath } from '../legacy/PreparationFixtures.js'
 import { runFixture } from '../legacy/RunFixture.js'
 
 const [specializationId, title] = Schema.decodeUnknownSync(

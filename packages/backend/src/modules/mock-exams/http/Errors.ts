@@ -9,13 +9,13 @@ import {
   MockExamUnavailable,
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { Effect } from 'effect'
-import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 import type {
   AttemptQuestionConflict as StaleAttemptQuestion,
   MockExamRetryUnavailable as UnavailableMockExamRetry,
   MockExamUnavailable as UnavailableMockExam,
 } from '~backend/modules/mock-exams/domain/Errors.js'
 import { toAttemptQuestionDto } from '~backend/modules/mock-exams/http/Mappers.js'
+import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
 
 export const failMockExamRead = logAndFailInternalServerError('Could not read the mock exam.')
 

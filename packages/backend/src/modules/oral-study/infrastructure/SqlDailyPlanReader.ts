@@ -11,10 +11,7 @@ import {
 import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 
-import {
-  type dailyPlanSettings,
-  makeDailyPlanStatements,
-} from './DailyPlanStatements.js'
+import { type dailyPlanSettings, makeDailyPlanStatements } from './DailyPlanStatements.js'
 
 type DailyPlanReader = Pick<
   OralStudyReader['Service'],

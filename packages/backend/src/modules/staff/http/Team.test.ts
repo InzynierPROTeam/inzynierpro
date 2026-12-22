@@ -20,7 +20,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient } from '~backend/testing/legacy/ContentAssets.js'
 import { pngBytes } from '~backend/testing/legacy/ImageFixtures.js'
-import { revokeFixtureStaffAccessBefore, setFixtureStaffAccess } from '~backend/testing/legacy/StaffFixtures.js'
+import {
+  revokeFixtureStaffAccessBefore,
+  setFixtureStaffAccess,
+} from '~backend/testing/legacy/StaffFixtures.js'
 import {
   documentOnTwoPaths,
   draftContent,

@@ -15,6 +15,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
   pathDocuments,
@@ -30,7 +31,6 @@ import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
 } from '~backend/database/tables/written-study.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 import {
   WrittenPathChangeEntry,

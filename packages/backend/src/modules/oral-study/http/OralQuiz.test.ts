@@ -18,8 +18,8 @@ import { DateTime, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureKnowledgeCheck,
   addFixtureOralCategory,
@@ -30,12 +30,12 @@ import {
   oralSelfAssessmentStatistics,
   publishFixtureOralRevision,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
+import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import {
   createStudyFixture,
   setFixtureDailyPlanTarget,
   studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
-import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 
 let api: TestApi
 

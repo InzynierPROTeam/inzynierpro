@@ -33,37 +33,79 @@ export const contractFolderRoles = ['requests', 'responses', 'errors', 'endpoint
 export const queryFileRoles = ['keys', 'queries']
 export const queryFolderRoles = ['queries']
 
+const named = '[A-Z][A-Za-z0-9]*'
+
+const applicationSuffixes =
+  'Command|Query|Policy|Reader|Repository|Service|Queue|Projection|Job|EventHandler'
+
+const adapterSuffixes = 'Reader|Repository|Service|Client'
+
+const drivers = {
+  Sql: 'postgres',
+  Http: 'http',
+  Redis: 'redis',
+  File: 'file',
+  Auth: 'auth',
+  S3: 's3',
+} as const
+
+const driverPrefixes = Object.keys(drivers).join('|')
+const adapter = `(?:${driverPrefixes})${named}(?:${adapterSuffixes})`
+const statements = `${named}Statements`
+
 export const apiLayerRoles = {
   domain: {
-    pattern: /^(?:[a-z0-9-]+\.(?:model|rules|event)|(?:[a-z0-9-]+\.)?errors)\.ts$/,
-    description: '<concept>.model.ts, .rules.ts, .event.ts and [<topic>.]errors.ts',
+    pattern: new RegExp(`^(?:${named}(?:Model|Rules|Event)|(?:${named})?Errors)\\.ts$`),
+    description: '<Concept>Model.ts, <Concept>Rules.ts, <Concept>Event.ts and [<Topic>]Errors.ts',
   },
   application: {
-    pattern:
-      /^(?:[a-z0-9-]+\.(command|query|policy|reader|repository|service|queue|projection|job|event-handler)|(?:[a-z0-9-]+\.)?errors)\.ts$/,
+    pattern: new RegExp(`^(?:${named}(?:${applicationSuffixes})|(?:${named})?Errors)\\.ts$`),
     description:
-      '<concept>.command.ts, .query.ts, .policy.ts, .reader.ts, .repository.ts, .service.ts, .queue.ts, .projection.ts, .job.ts, .event-handler.ts and [<topic>.]errors.ts',
+      '<Concept>Command.ts, Query.ts, Policy.ts, Reader.ts, Repository.ts, Service.ts, Queue.ts, Projection.ts, Job.ts, EventHandler.ts and [<Topic>]Errors.ts',
   },
   infrastructure: {
-    pattern:
-      /^[a-z0-9-]+\.(?:(reader|repository|service|client)\.(postgres|http|redis|file|auth|s3)|(statements)\.postgres)\.ts$/,
+    pattern: new RegExp(`^(?:${adapter}|${statements})\\.ts$`),
     description:
-      '<concept>.<reader|repository|service|client>.<postgres|http|redis|file|auth|s3>.ts and <concept>.statements.postgres.ts',
+      '<Sql|Http|Redis|File|Auth|S3><Concept><Reader|Repository|Service|Client>.ts and <Concept>Statements.ts',
   },
   http: {
-    pattern: /^(?:[a-z0-9-]+\.)?(?:handlers|mappers|errors)\.ts$/,
-    description: '[<topic>.]handlers.ts, [<topic>.]mappers.ts and [<topic>.]errors.ts',
+    pattern: new RegExp(`^(?:${named})?(?:Handlers|Mappers|Errors)\\.ts$`),
+    description: '[<Topic>]Handlers.ts, [<Topic>]Mappers.ts and [<Topic>]Errors.ts',
   },
 }
 
-export const apiFileRole = (path: string) => {
-  const name = (path.split('/').at(-1) ?? '').replace(/\.[cm]?[jt]s$/, '') + '.ts'
-  const adapter = apiLayerRoles.infrastructure.pattern.exec(name)
-  const application = apiLayerRoles.application.pattern.exec(name)
-  const role = adapter?.[1] ?? adapter?.[3] ?? application?.[1]
-  const driver = adapter?.[2] ?? (adapter?.[3] ? 'postgres' : undefined)
+const adapterName = new RegExp(`^(${driverPrefixes})${named}?(${adapterSuffixes})$`)
+const applicationName = new RegExp(`^${named}?(${applicationSuffixes})$`)
+const statementsName = new RegExp(`^${statements}$`)
+const sourceExtension = /\.[cm]?[jt]s$/
+const eventHandlerSuffix = 'EventHandler'
 
-  return { role, driver, adapter: driver !== undefined && role !== 'statements' }
+const roleName = (suffix: string) =>
+  suffix === eventHandlerSuffix ? 'event-handler' : suffix.toLowerCase()
+
+export const apiFileRole = (path: string) => {
+  const name = (path.split('/').at(-1) ?? '').replace(sourceExtension, '')
+
+  if (statementsName.test(name)) {
+    return { role: 'statements', driver: drivers.Sql, adapter: false }
+  }
+
+  const match = path.includes('/infrastructure/') ? adapterName.exec(name) : null
+
+  if (match !== null) {
+    const [, prefix = '', suffix = ''] = match
+    const driver = Object.entries(drivers).find(([key]) => key === prefix)?.[1]
+
+    return { role: roleName(suffix), driver, adapter: true }
+  }
+
+  const suffix = applicationName.exec(name)?.[1]
+
+  return {
+    role: suffix === undefined ? undefined : roleName(suffix),
+    driver: undefined,
+    adapter: false,
+  }
 }
 
 type BackendFileRole = {
@@ -198,6 +240,12 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
     folder: inside('testing'),
     files: pascalCase,
     description: 'PascalCase shared test adapters, fixtures and scenarios',
+  },
+  {
+    root: 'packages/backend',
+    folder: inside('testing/legacy(?:/sql)?'),
+    files: pascalCase,
+    description: 'PascalCase helpers and tests of modules not rewritten yet',
   },
   {
     root: 'packages/backend',

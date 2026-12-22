@@ -16,11 +16,7 @@ import {
   completedRoundAwardOf,
   totalXpBadges,
 } from '../domain/LearningRewardRules.js'
-import {
-  allTimeXpPeriod,
-  type DailyXpAwardLimit,
-  type XpAward,
-} from '../domain/LearningXpModel.js'
+import { allTimeXpPeriod, type DailyXpAwardLimit, type XpAward } from '../domain/LearningXpModel.js'
 import { xpPeriodsOf, xpStudyDate } from '../domain/LearningXpRules.js'
 import type { XpWriteError, XpReadError } from './Errors.js'
 import { XpReader } from './LearningXpReader.js'

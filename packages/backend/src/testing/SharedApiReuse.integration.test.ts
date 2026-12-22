@@ -7,9 +7,9 @@ import { TestDatabase } from './TestDatabase.js'
 integration('another test file', it => {
   it.effect('reuses the layer the worker has built', () =>
     Effect.gen(function* () {
-      const database = yield* TestDatabase
+      const testDatabase = yield* TestDatabase
 
-      expect(database.copiesInWorker).toBe(1)
+      expect(testDatabase.copiesInWorker).toBe(1)
     }),
   )
 })

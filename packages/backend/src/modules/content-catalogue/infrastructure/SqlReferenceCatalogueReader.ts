@@ -4,8 +4,8 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
 import { ReferenceCatalogueReader } from '../application/ReferenceCatalogueReader.js'
-import { toContentPath } from './SqlCatalogueSharedReader.js'
 import { makeReferenceCatalogueStatements } from './ReferenceCatalogueStatements.js'
+import { toContentPath } from './SqlCatalogueSharedReader.js'
 
 export const layer = Layer.effect(
   ReferenceCatalogueReader,

@@ -6,7 +6,10 @@ import { WorkItemId, WorkStatus } from '@inzpro/domain/modules/work-items/work-i
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { editorialRevisions, questionReferences } from '~backend/database/tables/learning-content.js'
+import {
+  editorialRevisions,
+  questionReferences,
+} from '~backend/database/tables/learning-content.js'
 import {
   fragmentImpactDecisions,
   referenceChecks,

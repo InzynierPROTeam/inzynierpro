@@ -15,8 +15,14 @@ import { staffRole } from '@inzpro/domain/common/role'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
-import { addFixtureOralCategory, addFixtureOralQuestion } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  addFixtureOralCategory,
+  addFixtureOralQuestion,
+} from '~backend/testing/legacy/OralLearningFixtures.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   decodeBody,
   editorialAccess,

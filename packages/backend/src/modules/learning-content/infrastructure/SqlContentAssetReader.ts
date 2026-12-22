@@ -3,10 +3,7 @@ import { SqlClient } from 'effect/sql'
 import { ContentAssetReader } from '~backend/modules/learning-content/application/ContentAssetReader.js'
 import { toLearningContentReadError } from '~backend/modules/learning-content/application/Errors.js'
 
-import {
-  makeContentAssetStatements,
-  makeContentAssetLookups,
-} from './ContentAssetStatements.js'
+import { makeContentAssetStatements, makeContentAssetLookups } from './ContentAssetStatements.js'
 
 export const layer = Layer.effect(
   ContentAssetReader,

@@ -3,7 +3,6 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
@@ -16,6 +15,7 @@ import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparat
 import { getQuestionDetails } from '~backend/modules/written-study/application/QuestionDetailsQuery.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
 import { toQuestionDetailsDto } from '~backend/modules/written-study/http/Mappers.js'
+import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 
 const signedQuestionDetailsDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<QuestionDetails>) => [

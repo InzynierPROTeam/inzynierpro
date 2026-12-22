@@ -18,8 +18,8 @@ import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Schema, Option } from 'effect'
 import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { adapters } from '~backend/layers.js'
 import { Transaction } from '~backend/database/Transaction.js'
+import { adapters } from '~backend/layers.js'
 import { submitAppReport } from '~backend/modules/submission-processing/application/SubmitAppReportCommand.js'
 import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
@@ -29,8 +29,8 @@ import { WorkItemIntakeService } from '~backend/modules/work-items/application/I
 import { purgeOriginal } from '~backend/modules/work-items/application/PurgeOriginalCommand.js'
 import { WorkReader } from '~backend/modules/work-items/application/WorkReader.js'
 import { WorkRepository } from '~backend/modules/work-items/application/WorkRepository.js'
-import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
   loginForPreparation,

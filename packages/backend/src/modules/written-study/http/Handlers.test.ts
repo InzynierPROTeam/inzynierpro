@@ -16,7 +16,6 @@ import { beforeAll, afterAll, expect, test } from 'vitest'
 import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   loginForPreparation,
   learningRequest,
@@ -26,8 +25,12 @@ import {
   technicalDocumentA,
   technicalDocumentB,
 } from '~backend/testing/legacy/Preparation.js'
+import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import { addFixtureQuestion, withdrawFixtureRevision } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import {
+  addFixtureQuestion,
+  withdrawFixtureRevision,
+} from '~backend/testing/legacy/WrittenLearningFixtures.js'
 
 let api: TestApi
 

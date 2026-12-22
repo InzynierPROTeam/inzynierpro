@@ -3,7 +3,10 @@ import {
   type KnowledgeCheckFormat,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Effect, Option, Random } from 'effect'
-import { againRating, type ReviewRating } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import {
+  againRating,
+  type ReviewRating,
+} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 export const drawKnowledgeChecks = <Check extends { readonly questionId: string }>(
   candidates: ReadonlyArray<Check>,

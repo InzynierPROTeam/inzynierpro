@@ -7,7 +7,7 @@ export const fixedWallClockLayer = (now: DateTime.Utc) =>
   Layer.effect(
     Clock.Clock,
     Effect.gen(function* () {
-      const live = yield* Clock.Clock
+      const clock = yield* Clock.Clock
       const millis = DateTime.toEpochMillis(now)
       const nanos = Duration.toNanosUnsafe(Duration.millis(millis))
 
@@ -16,9 +16,9 @@ export const fixedWallClockLayer = (now: DateTime.Utc) =>
         currentTimeMillis: Effect.succeed(millis),
         currentTimeNanosUnsafe: () => nanos,
         currentTimeNanos: Effect.succeed(nanos),
-        monotonicTimeNanosUnsafe: () => live.monotonicTimeNanosUnsafe(),
-        monotonicTimeNanos: live.monotonicTimeNanos,
-        sleep: (duration: Duration.Duration) => live.sleep(duration),
+        monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
+        monotonicTimeNanos: clock.monotonicTimeNanos,
+        sleep: clock.sleep.bind(clock),
       }
     }),
   )

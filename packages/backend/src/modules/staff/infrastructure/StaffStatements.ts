@@ -5,7 +5,11 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import { users } from '~backend/database/tables/identity.js'
-import { staffAccessChanges, staffActivity, staffPermissions } from '~backend/database/tables/staff.js'
+import {
+  staffAccessChanges,
+  staffActivity,
+  staffPermissions,
+} from '~backend/database/tables/staff.js'
 
 const staffManagementLock = 'staff-management'
 

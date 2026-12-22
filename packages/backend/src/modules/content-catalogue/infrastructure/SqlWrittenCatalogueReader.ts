@@ -4,8 +4,8 @@ import { SqlClient } from 'effect/sql'
 import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
 
 import { WrittenCatalogueReader } from '../application/WrittenCatalogueReader.js'
-import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
 import { makeCatalogueStatements } from './CatalogueStatements.js'
+import { pageLinkedWorkItems, toContentPath } from './SqlCatalogueSharedReader.js'
 import { makeWrittenCatalogueStatements } from './WrittenCatalogueStatements.js'
 
 export const layer = Layer.effect(

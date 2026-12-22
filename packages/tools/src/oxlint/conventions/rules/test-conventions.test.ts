@@ -17,7 +17,7 @@ const integration = `${module}/application/AwardCommand.integration.test.ts`
 const fixtures = `${module}/testing/XpFixtures.ts`
 const production = `${module}/application/AwardCommand.ts`
 const legacyTest = `/repo/packages/backend/src/modules/${legacy}/http/old.test.ts`
-const oldApiTest = '/repo/apps/api/src/modules/preparation/http/onboarding.test.ts'
+const oldApiTest = '/repo/packages/backend/src/modules/preparation/http/Onboarding.test.ts'
 
 const elsewhere = (code: string) =>
   [production, legacyTest, oldApiTest].map(filename => ({ filename, code }))

@@ -10,6 +10,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { editionOfficialFiles, eliBuilds } from '~backend/database/tables/learning-content.js'
 import {
@@ -19,7 +20,6 @@ import {
   contentAssets,
   referenceDocuments as documents,
 } from '~backend/database/tables/learning-content.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 

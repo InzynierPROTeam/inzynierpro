@@ -34,8 +34,11 @@ import {
   oralKnowledgeCheckStatistics,
   oralSelfAssessmentStatistics,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
-import { createStudyFixture, studySessionSpecialization } from '~backend/testing/legacy/PreparationFixtures.js'
 import { loginForPreparation, smallPathConfiguration } from '~backend/testing/legacy/Preparation.js'
+import {
+  createStudyFixture,
+  studySessionSpecialization,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   writtenAnswerOptionStatistics,

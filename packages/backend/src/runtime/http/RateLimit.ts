@@ -82,7 +82,7 @@ const consume = Effect.fn('RateLimit.consume')(function* (
   dimension: 'ip' | 'user',
   subject: string,
 ) {
-  const limiter = yield* RateLimiter
+  const rateLimiter = yield* RateLimiter
 
   yield* Effect.annotateCurrentSpan({
     'app.rate_limit.policy': policy.name,
@@ -91,7 +91,7 @@ const consume = Effect.fn('RateLimit.consume')(function* (
 
   const subjectHash = yield* hashed(subject)
 
-  const result = yield* limiter
+  const result = yield* rateLimiter
     .consume({
       key: `ratelimit:${policy.name}:${dimension}:${subjectHash}`,
       limit: policy.limit,
@@ -144,12 +144,14 @@ const consume = Effect.fn('RateLimit.consume')(function* (
 })
 
 const clientAddress = Effect.gen(function* () {
-  const request = yield* HttpServerRequest.HttpServerRequest
-  const header = yield* TrustedClientIpHeader
+  const httpServerRequest = yield* HttpServerRequest.HttpServerRequest
+  const trustedClientIpHeader = yield* TrustedClientIpHeader
 
-  return Option.flatMap(header, name => Headers.get(request.headers, name)).pipe(
+  return Option.flatMap(trustedClientIpHeader, name =>
+    Headers.get(httpServerRequest.headers, name),
+  ).pipe(
     Option.map(value => value.trim()),
-    Option.orElse(() => request.remoteAddress),
+    Option.orElse(() => httpServerRequest.remoteAddress),
     Option.getOrElse(() => 'unknown'),
   )
 })

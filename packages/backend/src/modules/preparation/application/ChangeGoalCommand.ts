@@ -6,7 +6,10 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
 import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { StaleExamGoal, StalePathConfiguration } from '~backend/modules/preparation/domain/Errors.js'
+import {
+  StaleExamGoal,
+  StalePathConfiguration,
+} from '~backend/modules/preparation/domain/Errors.js'
 import type { GoalChange } from '~backend/modules/preparation/domain/PreparationModel.js'
 import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
 

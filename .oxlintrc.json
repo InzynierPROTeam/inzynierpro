@@ -310,7 +310,7 @@
       }
     },
     {
-      "files": ["apps/*/src/routes/**", "apps/api/src/migrations/**"],
+      "files": ["apps/*/src/routes/**"],
       "rules": { "unicorn/filename-case": "off" }
     },
     {
@@ -326,8 +326,8 @@
         "**/test/**",
         "**/testing/**",
         "apps/e2e/**",
-        "apps/api/src/migrations/**",
-        "apps/api/src/seed/**"
+        "packages/backend/src/database/migrations/**",
+        "packages/backend/src/seed/**"
       ],
       "rules": { "conventions/no-magic-numbers": "off", "conventions/no-magic-strings": "off" }
     },
@@ -348,7 +348,31 @@
       }
     },
     {
-      "files": ["packages/backend/src/**", "apps/worker/src/**"],
+      "files": [
+        "packages/backend/src/**",
+        "packages/backend/scripts/**",
+        "apps/api/src/**",
+        "apps/worker/src/**"
+      ],
+      "rules": {
+        "unicorn/filename-case": [
+          "error",
+          {
+            "case": "pascalCase",
+            "ignore": [
+              "^[A-Z][A-Za-z0-9]*(\\.integration)?(\\.test)?\\.ts$",
+              "^(main|server|worker|status|env|migrate|layers|public|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/backend/src/database/tables/**"],
+      "rules": { "unicorn/filename-case": ["error", { "case": "kebabCase" }] }
+    },
+    {
+      "files": ["packages/backend/src/database/migrations/**"],
       "rules": { "unicorn/filename-case": "off" }
     }
   ],

@@ -29,6 +29,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { districtChambers, examSessions } from '~backend/database/tables/exam-calendar.js'
 import { users } from '~backend/database/tables/identity.js'
@@ -49,7 +50,6 @@ import {
   workSources,
   workTargets,
 } from '~backend/database/tables/work-items.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 
 const items = workItems.as('w')
 

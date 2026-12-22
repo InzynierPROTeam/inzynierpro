@@ -5,9 +5,9 @@ import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { badgeXpReason, XpAwardCount, XpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { userPeriodXp, xpEvents } from '~backend/database/tables/learning-xp.js'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 import { DailyXpAwardLimit, xpPeriodKinds } from '../domain/LearningXpModel.js'
 

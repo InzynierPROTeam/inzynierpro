@@ -6,8 +6,8 @@ import { serviceVariableNamesRule } from './service-variable-names.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'name' }
 const [legacy = ''] = legacyModules
-const command = '/repo/apps/api/src/modules/preparation/application/archive-path.command.ts'
-const legacyCommand = `/repo/packages/backend/src/modules/${legacy}/application/a.command.ts`
+const command = '/repo/packages/backend/src/modules/preparation/application/ArchivePathCommand.ts'
+const legacyCommand = `/repo/packages/backend/src/modules/${legacy}/application/ACommand.ts`
 const backend = '/repo/packages/backend/src/modules/gamification/application/AwardCommand.ts'
 const worker = '/repo/apps/worker/src/worker.ts'
 
@@ -44,7 +44,7 @@ tester.run('conventions/service-variable-names', serviceVariableNamesRule, {
     { filename: command, code: run('const repo = yield* ExamCalendarRepository'), errors: [error] },
     { filename: command, code: run('const mail = yield* EmailService'), errors: [error] },
     {
-      filename: legacyCommand.replace('packages/backend/src', 'apps/api/src'),
+      filename: legacyCommand.replace('packages/backend/src', 'packages/backend/src'),
       code: run('const repo = yield* ExamCalendarRepository'),
       errors: [error],
     },

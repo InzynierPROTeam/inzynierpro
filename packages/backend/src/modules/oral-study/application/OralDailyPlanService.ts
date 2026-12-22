@@ -1,7 +1,10 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, type DateTime, Effect, Option } from 'effect'
-import type { DailyPlanRecord, DailyPlan } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
+import type {
+  DailyPlanRecord,
+  DailyPlan,
+} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 import {
   closesPlannedRound,
   dailyPlanOf,

@@ -7,8 +7,8 @@ import { adapters, services, workflows } from '~backend/layers.js'
 import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
 import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
 import { finishAttempt } from '~backend/modules/mock-exams/application/FinishAttemptCommand.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
   mockExamPathConfiguration,

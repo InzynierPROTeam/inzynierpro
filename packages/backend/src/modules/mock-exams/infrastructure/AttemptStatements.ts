@@ -16,6 +16,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
@@ -36,7 +37,6 @@ import {
   writtenFavoriteQuestions,
   writtenQuestionNotes,
 } from '~backend/database/tables/written-study.js'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
 
 const attempts = mockExamAttempts.as('a')
 

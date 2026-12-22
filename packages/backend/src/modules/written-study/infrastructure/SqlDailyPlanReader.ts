@@ -11,10 +11,7 @@ import {
 import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
-import {
-  type dailyPlanSettings,
-  makeDailyPlanStatements,
-} from './DailyPlanStatements.js'
+import { type dailyPlanSettings, makeDailyPlanStatements } from './DailyPlanStatements.js'
 
 type DailyPlanReader = Pick<
   StudyReader['Service'],
