@@ -4,8 +4,8 @@ import {
   eliBuildSucceeded,
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Context, Effect, Layer, Option } from 'effect'
-import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
 import { eliBuildQueueName, type EliBuild, type EliBuildProgress } from '../domain/EliBuildModel.js'
 import { EliBuildReader } from './EliBuildReader.js'
@@ -29,7 +29,7 @@ export class EliBuildProgressService extends Context.Service<
   static readonly layer = Layer.effect(
     EliBuildProgressService,
     Effect.gen(function* () {
-      const backgroundJobsReader = yield* BackgroundJobsReader
+      const jobBacklogReader = yield* JobBacklogReader
       const eliBuildReader = yield* EliBuildReader
 
       return EliBuildProgressService.of({
@@ -42,7 +42,7 @@ export class EliBuildProgressService extends Context.Service<
 
           const { id, identifier } = build
 
-          if (yield* backgroundJobsReader.isPending({ queue: eliBuildQueueName, id })) {
+          if (yield* jobBacklogReader.isPending({ queue: eliBuildQueueName, id })) {
             return { id, identifier, status: eliBuildQueued } as const
           }
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from '@effect/vitest'
 import { databaseLayerFromConfig, migrate } from '@inzpro/backend/database'
 import { Config, Deferred, Effect, Layer, Logger, Redacted, References } from 'effect'
 
-import * as EnvProvider from './env.js'
 import * as Worker from './worker.js'
 
 const scheduledOnStartUp = 'content-upload-purges'
@@ -41,6 +40,6 @@ describe('worker', () => {
       expect(messages).toContain('Worker started')
       expect(messages).toContain('Worker stopped')
       expect(messages).not.toContain('Background job queue is unavailable')
-    }).pipe(Effect.provide(EnvProvider.layer)),
+    }),
   )
 })

@@ -1,0 +1,60 @@
+import { describe, expect, it } from '@effect/vitest'
+import { Effect, Ref } from 'effect'
+import { TestClock } from 'effect/testing'
+
+import { Supervision } from './Supervision.js'
+
+const failingTimes = (starts: Ref.Ref<number>, failures: number) =>
+  Effect.gen(function* () {
+    const start = yield* Ref.updateAndGet(starts, count => count + 1)
+
+    if (start <= failures) {
+      return yield* Effect.die(new Error('consumer failed'))
+    }
+
+    return yield* Effect.never
+  })
+
+describe('supervision of worker consumers', () => {
+  it.effect('restarts a failed consumer with growing delays and leaves the others running', () =>
+    Effect.gen(function* () {
+      const failing = yield* Ref.make(0)
+      const steady = yield* Ref.make(0)
+
+      const { supervise } = yield* Supervision
+
+      yield* supervise('failing', failingTimes(failing, 2))
+      yield* supervise('steady', failingTimes(steady, 0))
+      yield* TestClock.adjust('999 millis')
+
+      expect(yield* Ref.get(failing)).toBe(1)
+
+      yield* TestClock.adjust('1 milli')
+
+      expect(yield* Ref.get(failing)).toBe(2)
+
+      yield* TestClock.adjust('2 seconds')
+
+      expect(yield* Ref.get(failing)).toBe(3)
+      expect(yield* Ref.get(steady)).toBe(1)
+    }).pipe(Effect.provide(Supervision.layer)),
+  )
+
+  it.effect('is unhealthy until a consumer has run without failures for a while', () =>
+    Effect.gen(function* () {
+      yield* TestClock.adjust('1 hour')
+
+      const starts = yield* Ref.make(0)
+      const { supervise, isHealthy } = yield* Supervision
+
+      yield* supervise('consumer', failingTimes(starts, 1))
+      yield* TestClock.adjust('1 second')
+
+      expect(yield* isHealthy).toBe(false)
+
+      yield* TestClock.adjust('2 minutes')
+
+      expect(yield* isHealthy).toBe(true)
+    }).pipe(Effect.provide(Supervision.layer)),
+  )
+})

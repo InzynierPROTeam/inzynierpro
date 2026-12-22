@@ -54,7 +54,6 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "alchemy": "catalog:",
-    "dotenv": "catalog:",
     "drizzle-kit": "catalog:",
     "effect": "catalog:",
     "husky": "catalog:",

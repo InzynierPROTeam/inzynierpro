@@ -11,17 +11,25 @@ import {
   oralExamAccess,
   writtenExamAccess,
 } from '@inzpro/domain/modules/preparation/exam-access'
+import { toWarsawZoned } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Option, Order, Record as Rec } from 'effect'
 
 import {
   type ChangedQuestion,
   initialPublication,
   type MaterialChanges,
+  materialUpdateRunHour,
   type QuestionChangeCounts,
   type QuestionEvent,
   revisionWithdrawal,
   substantivePublication,
 } from './MaterialUpdateModel.js'
+
+export const materialUpdateRunAt = (now: DateTime.Utc): DateTime.Utc =>
+  toWarsawZoned(now).pipe(
+    DateTime.setParts({ hour: materialUpdateRunHour, minute: 0, second: 0, millisecond: 0 }),
+    DateTime.toUtc,
+  )
 
 const byTime = Order.mapInput(DateTime.Order, (event: QuestionEvent<unknown>) => event.at)
 

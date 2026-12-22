@@ -6,15 +6,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "type-check": "effect-tsgo tsc --noEmit",
-    "dev:worker": "tsx watch --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
-    "start:worker": "node dist/main.js",
-    "worker:status": "turbo build --filter=@inzpro/backend^... && tsx --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/status.ts",
+    "dev:worker": "tsx watch --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
+    "start:worker": "node --env-file-if-exists=.env dist/main.js",
+    "worker:status": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/status.ts",
     "test": "vitest run"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@inzpro/backend": "workspace:*",
-    "dotenv": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {

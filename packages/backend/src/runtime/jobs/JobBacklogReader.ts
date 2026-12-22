@@ -1,0 +1,67 @@
+import { Context, Duration, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import type { FailedJob, JobBacklog } from './JobBacklogModel.js'
+import { jobBacklogStatements } from './JobBacklogStatements.js'
+
+export class JobBacklogReader extends Context.Service<
+  JobBacklogReader,
+  {
+    readonly isPending: (job: {
+      readonly queue: string
+      readonly id: string
+    }) => Effect.Effect<boolean, InfrastructureError>
+    readonly backlog: Effect.Effect<ReadonlyArray<JobBacklog>, InfrastructureError>
+    readonly failedJobs: Effect.Effect<ReadonlyArray<FailedJob>, InfrastructureError>
+    readonly recentFailures: Effect.Effect<ReadonlyArray<FailedJob>, InfrastructureError>
+  }
+>()('api/runtime/jobs/JobBacklogReader') {
+  static readonly layer = Layer.effect(
+    JobBacklogReader,
+    Effect.gen(function* () {
+      const statements = yield* jobBacklogStatements
+      const wrap = InfrastructureError.wrap('JobBacklogReader')
+
+      const failures = (find: typeof statements.findFailedJobs) =>
+        find().pipe(
+          Effect.map(rows =>
+            rows.map(row => ({
+              queue: row.queueName,
+              id: row.id,
+              attempts: row.attempts,
+              lastFailure: row.lastFailure,
+            })),
+          ),
+          wrap,
+        )
+
+      return JobBacklogReader.of({
+        isPending: Effect.fn('JobBacklogReader.isPending')(function* (job) {
+          return Option.isSome(yield* statements.findPending(job))
+        }, wrap),
+        backlog: statements.findBacklog().pipe(
+          Effect.map(rows =>
+            rows.map(row => ({
+              queue: row.queueName,
+              waiting: row.waiting,
+              running: row.running,
+              completed: row.completed,
+              failed: row.failed,
+              oldestWaitingAge: Option.fromNullOr(row.oldestWaitingSeconds).pipe(
+                Option.map(Duration.seconds),
+              ),
+            })),
+          ),
+          wrap,
+          Effect.withSpan('JobBacklogReader.backlog'),
+        ),
+        failedJobs: failures(statements.findFailedJobs).pipe(
+          Effect.withSpan('JobBacklogReader.failedJobs'),
+        ),
+        recentFailures: failures(statements.findRecentFailures).pipe(
+          Effect.withSpan('JobBacklogReader.recentFailures'),
+        ),
+      })
+    }),
+  )
+}

@@ -40,5 +40,8 @@ WORKDIR /app/apps/worker
 USER node
 
 FROM runtime AS runner
+# The worker writes its heartbeat while its consumers run.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --start-interval=2s --retries=3 \
+  CMD test -n "$(find "${WORKER_HEARTBEAT_FILE:-/tmp/inzpro-worker-heartbeat.json}" -mmin -1)" || exit 1
 # SIGTERM releases the job the worker holds.
 CMD ["node", "dist/main.js"]

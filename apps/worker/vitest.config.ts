@@ -1,3 +1,6 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { defineConfig } from 'vitest/config'
 
 const startUpTimeout = 60_000
@@ -12,7 +15,10 @@ if (databaseUrl === undefined) {
 
 export default defineConfig({
   test: {
-    env: { DATABASE_URL: databaseUrl },
+    env: {
+      DATABASE_URL: databaseUrl,
+      WORKER_HEARTBEAT_FILE: join(tmpdir(), `inzpro-worker-heartbeat-test-${process.pid}.json`),
+    },
     testTimeout: startUpTimeout,
     hookTimeout: startUpTimeout,
   },

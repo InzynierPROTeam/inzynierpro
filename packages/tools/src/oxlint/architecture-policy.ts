@@ -58,11 +58,9 @@ export const applicationDependencies = {
 } as const
 
 export const apiModuleDependencies = {
-  'background-jobs': [],
   'exam-calendar': [],
-  health: [],
   identity: ['staff'],
-  'learning-content': ['background-jobs', 'preparation', 'qualification-paths', 'staff'],
+  'learning-content': ['preparation', 'qualification-paths', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
   preparation: ['identity', 'exam-calendar', 'qualification-paths'],
   'qualification-paths': [],
@@ -164,11 +162,9 @@ export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
 export const legacyModules: ReadonlyArray<string> = [
   'account-deletion',
-  'background-jobs',
   'content-catalogue',
   'daily-plan',
   'exam-calendar',
-  'health',
   'identity',
   'learning',
   'learning-content',

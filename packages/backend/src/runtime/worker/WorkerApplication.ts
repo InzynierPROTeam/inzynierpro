@@ -1,16 +1,30 @@
 import { Effect, Layer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 
+import { writeHeartbeats } from './Heartbeat.js'
+import { type Supervise, Supervision } from './Supervision.js'
+
 // EXTERNAL: Effect cleanup retains completed jobs for 30 days by default; their IDs remain deduplicated during that period. Failed jobs remain stored.
 // TODO: Decide how long failed jobs are kept; their stored failures can hold more than IDs.
 const cleanup = PersistedQueue.layerCleanup()
 
-export const layer = <Failure, Required>(consumers: Effect.Effect<void, Failure, Required>) =>
+export type WorkerOptions = {
+  readonly heartbeatFile: string
+  readonly release: string
+}
+
+export const layer = <A, E, R>(
+  startConsumers: (supervise: Supervise) => Effect.Effect<A, E, R>,
+  { heartbeatFile, release }: WorkerOptions,
+) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
-      yield* consumers
+      const { supervise, isHealthy } = yield* Supervision
+
+      yield* startConsumers(supervise)
+      yield* Effect.forkScoped(writeHeartbeats(heartbeatFile, release, isHealthy))
 
       yield* Effect.logInfo('Worker started')
       yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))
     }),
-  ).pipe(Layer.provideMerge(cleanup))
+  ).pipe(Layer.provide(Supervision.layer), Layer.provideMerge(cleanup))

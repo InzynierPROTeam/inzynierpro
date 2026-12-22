@@ -2,11 +2,10 @@ import { expect } from '@effect/vitest'
 import { Data, Effect, Fiber, Layer, Logger, Schedule, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
-import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
-import * as BackgroundJobs from '~backend/modules/background-jobs/layers.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import { JobBacklogReader } from './JobBacklogReader.js'
 import { jobQueueStoreLayer, makeJobQueue } from './JobQueue.js'
 
 class Refused extends Data.TaggedError('Refused') {}
@@ -77,9 +76,9 @@ integration('a job that fails for the last time', it => {
 
       yield* queue.offer({})
 
-      const backgroundJobsReader = yield* BackgroundJobsReader
+      const jobBacklogReader = yield* JobBacklogReader
 
-      const stored = yield* backgroundJobsReader.failedJobs.pipe(
+      const stored = yield* jobBacklogReader.failedJobs.pipe(
         Effect.flatMap(jobs => Effect.fromNullishOr(jobs.find(job => job.queue === queue.name))),
         Effect.retry(Schedule.spaced('50 millis')),
       )
@@ -91,7 +90,7 @@ integration('a job that fails for the last time', it => {
       Effect.provide(
         Layer.mergeAll(
           jobQueueStoreLayer({ pollInterval: '50 millis' }),
-          BackgroundJobs.adapters,
+          JobBacklogReader.layer,
           SecureRandom.layerWebCrypto,
         ),
       ),

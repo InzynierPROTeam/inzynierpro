@@ -5,10 +5,6 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { processAccountCleanups } from '~backend/modules/account-deletion/application/AccountCleanupJob.js'
 import * as AccountDeletionHandlers from '~backend/modules/account-deletion/http/Handlers.js'
 import * as AccountDeletion from '~backend/modules/account-deletion/layers.js'
-import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
-import { recordJobBacklog } from '~backend/modules/background-jobs/application/JobBacklogQuery.js'
-import { reportJobStatus } from '~backend/modules/background-jobs/application/JobStatusReportQuery.js'
-import * as BackgroundJobs from '~backend/modules/background-jobs/layers.js'
 import * as KnowledgeCheckCatalogueHandlers from '~backend/modules/content-catalogue/http/KnowledgeCheckCatalogueHandlers.js'
 import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/OralCatalogueHandlers.js'
 import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
@@ -16,8 +12,6 @@ import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/ht
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as ExamCalendarHandlers from '~backend/modules/exam-calendar/http/Handlers.js'
 import * as ExamCalendar from '~backend/modules/exam-calendar/layers.js'
-import * as HealthHandlers from '~backend/modules/health/http/Handlers.js'
-import * as Health from '~backend/modules/health/layers.js'
 import * as IdentityHandlers from '~backend/modules/identity/http/Handlers.js'
 import { AuthHttp } from '~backend/modules/identity/http/Handlers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
@@ -74,8 +68,11 @@ import * as StudyHandlers from '~backend/modules/written-study/http/Handlers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
+import * as HealthHandlers from '~backend/runtime/http/HealthHandlers.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
+import { makeJobBacklogRecorder } from '~backend/runtime/jobs/RecordJobBacklog.js'
 import { redactCause, redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
@@ -86,12 +83,13 @@ import {
   scheduleUploadPurges,
 } from '~backend/runtime/storage/UploadPurgeJob.js'
 import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
+import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
   StoredFiles.layer,
+  JobBacklogReader.layer,
   AccountDeletion.adapters,
-  BackgroundJobs.adapters,
   ContentCatalogue.adapters,
   ExamCalendar.adapters,
   Identity.adapters,
@@ -115,7 +113,6 @@ export const adapters = Layer.mergeAll(
 
 export const services = Layer.mergeAll(
   ExamCalendar.services,
-  Health.services,
   Identity.services,
   Learning.services,
   LearningContent.services,
@@ -223,11 +220,13 @@ export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE
 export const adminBootstrapToken = (config: Env) =>
   Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN)
 
-const recordBacklog = recordJobBacklog().pipe(
-  Effect.catchCause(cause =>
-    Effect.logWarning('Could not read the background job backlog', redactCause(cause)),
+const recordBacklog = Effect.flatMap(makeJobBacklogRecorder, record =>
+  record.pipe(
+    Effect.catchCause(cause =>
+      Effect.logWarning('Could not read the background job backlog', redactCause(cause)),
+    ),
+    Effect.repeat(Schedule.spaced(Duration.minutes(1))),
   ),
-  Effect.repeat(Schedule.spaced(Duration.minutes(1))),
 )
 
 const recoverReviews = recoverEditionReviews().pipe(
@@ -237,18 +236,19 @@ const recoverReviews = recoverEditionReviews().pipe(
   Effect.retry(Schedule.spaced(Duration.minutes(1))),
 )
 
-export const jobConsumers = Effect.gen(function* () {
-  yield* Effect.forkScoped(recordBacklog)
-  yield* Effect.forkScoped(processAttemptDeadlines)
-  yield* Effect.forkScoped(scheduleMaterialUpdateRuns)
-  yield* Effect.forkScoped(processMaterialUpdateRuns)
-  yield* Effect.forkScoped(processAccountCleanups)
-  yield* Effect.forkScoped(processRedactions)
-  yield* Effect.forkScoped(scheduleUploadPurges)
-  yield* Effect.forkScoped(processUploadPurges)
-  yield* Effect.forkScoped(recoverReviews)
-  yield* Effect.forkScoped(processEliBuilds)
-})
+export const startJobConsumers = (supervise: Supervise) =>
+  Effect.all([
+    supervise('recordBacklog', recordBacklog),
+    supervise('processAttemptDeadlines', processAttemptDeadlines),
+    supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
+    supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),
+    supervise('processAccountCleanups', processAccountCleanups),
+    supervise('processRedactions', processRedactions),
+    supervise('scheduleUploadPurges', scheduleUploadPurges),
+    supervise('processUploadPurges', processUploadPurges),
+    supervise('recoverReviews', recoverReviews),
+    supervise('processEliBuilds', processEliBuilds),
+  ])
 
 export const eliBuild = LearningContent.eliBuild
 
@@ -263,7 +263,5 @@ export const eliBuildSources = Layer.mergeAll(
 )
 
 export const queueReadiness = Layer.effectDiscard(
-  BackgroundJobsReader.use(backgroundJobsReader => backgroundJobsReader.backlog),
+  JobBacklogReader.use(jobBacklogReader => jobBacklogReader.backlog),
 )
-
-export const jobStatusReport = reportJobStatus()

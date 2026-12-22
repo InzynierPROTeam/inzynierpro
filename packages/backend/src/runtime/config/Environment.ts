@@ -20,10 +20,22 @@ export const fileStorageEnv = Config.all({
 
 export type ProcessEnv = Effect.Success<typeof processEnv>
 
+const releaseSha = Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development'))
+
+export const workerEnv = Config.all({
+  ...processVariables,
+  RELEASE_SHA: releaseSha,
+  WORKER_HEARTBEAT_FILE: Config.NonEmptyString('WORKER_HEARTBEAT_FILE').pipe(
+    Config.withDefault('/tmp/inzpro-worker-heartbeat.json'),
+  ),
+})
+
+export type WorkerEnv = Effect.Success<typeof workerEnv>
+
 export const env = Config.all({
   ...processVariables,
   PORT: Config.Port('PORT').pipe(Config.withDefault(defaultPort)),
-  RELEASE_SHA: Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development')),
+  RELEASE_SHA: releaseSha,
   TRUSTED_ORIGINS: Config.Array(
     Schema.Trim.pipe(Schema.decodeTo(Schema.NonEmptyString)),
     'TRUSTED_ORIGINS',

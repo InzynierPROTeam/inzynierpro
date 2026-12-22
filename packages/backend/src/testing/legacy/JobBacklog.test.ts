@@ -1,8 +1,7 @@
 import { Effect, Layer, Option, Schedule, type Scope } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
-import * as BackgroundJobsReaderPostgres from '~backend/modules/background-jobs/infrastructure/SqlBackgroundJobsReader.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
 import {
   ControlledFailure,
@@ -11,13 +10,13 @@ import {
   uniqueQueue,
 } from '~backend/testing/legacy/JobQueue.js'
 
-const testLayer = BackgroundJobsReaderPostgres.layer.pipe(Layer.provideMerge(makeTestStoreLayer()))
+const testLayer = JobBacklogReader.layer.pipe(Layer.provideMerge(makeTestStoreLayer()))
 
 const run = <A, E>(effect: Effect.Effect<A, E, Layer.Success<typeof testLayer> | Scope.Scope>) =>
   Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(testLayer)))
 
 const queueBacklog = (name: string) =>
-  BackgroundJobsReader.use(backgroundJobsReader => backgroundJobsReader.backlog).pipe(
+  JobBacklogReader.use(jobBacklogReader => jobBacklogReader.backlog).pipe(
     Effect.map(backlog => backlog.find(entry => entry.queue === name)),
   )
 
@@ -44,9 +43,7 @@ test('a job failing every attempt is listed as failed', { timeout: 20_000 }, asy
         }),
       )
 
-      const failed = yield* BackgroundJobsReader.use(
-        backgroundJobsReader => backgroundJobsReader.failedJobs,
-      )
+      const failed = yield* JobBacklogReader.use(jobBacklogReader => jobBacklogReader.failedJobs)
 
       return { id, backlog, failed: failed.filter(job => job.queue === name) }
     }),

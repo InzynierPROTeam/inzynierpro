@@ -16,7 +16,7 @@ export const MaterialUpdateRunJob = Schema.Struct({ runId: MaterialUpdateRunId }
 
 export type MaterialUpdateRunJob = typeof MaterialUpdateRunJob.Type
 
-export const materialUpdateRunTime = Duration.hours(6)
+export const materialUpdateRunHour = 6
 
 export const firstMaterialUpdateLookback = Duration.days(1)
 
