@@ -3,9 +3,7 @@ import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import {
   AccountReadLimit,
   AccountWriteLimit,
-  AppReportLimit,
-  QuestionReportLimit,
-  RecalledQuestionSetLimit,
+  SubmissionAttemptLimit,
 } from '~api-contracts/middleware/rate-limit/api.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { PathParams } from '~api-contracts/modules/preparation/requests.js'
@@ -52,7 +50,7 @@ export const ReportQuestionEndpoint = HttpApiEndpoint.post(
       QuestionAlreadyReported,
     ],
   },
-).middleware(QuestionReportLimit)
+).middleware(SubmissionAttemptLimit)
 
 export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
   'SubmitRecalledQuestionSet',
@@ -63,13 +61,13 @@ export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
     success: RecalledQuestionSetSubmission,
     error: [InvalidRequest, PathAccessDenied, RecalledQuestionSetContextInvalid],
   },
-).middleware(RecalledQuestionSetLimit)
+).middleware(SubmissionAttemptLimit)
 
 export const SubmitAppReportEndpoint = HttpApiEndpoint.post('SubmitAppReport', '/app-reports', {
   payload: SubmitAppReportPayload,
   success: AppReportSubmission,
   error: [InvalidRequest],
-}).middleware(AppReportLimit)
+}).middleware(SubmissionAttemptLimit)
 
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
   query: CursorPagination,

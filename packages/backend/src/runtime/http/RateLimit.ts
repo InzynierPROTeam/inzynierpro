@@ -3,10 +3,8 @@ import {
   AccountReadLimit,
   AccountWriteLimit,
   AdminBootstrapLimit,
-  AppReportLimit,
   PublicReadLimit,
-  QuestionReportLimit,
-  RecalledQuestionSetLimit,
+  SubmissionAttemptLimit,
 } from '@inzpro/api-contracts/middleware/rate-limit/api'
 import { RateLimitExceeded } from '@inzpro/api-contracts/utils/api-error'
 import { RateLimiter, type RateLimitResult } from '@inzpro/redis/rate-limiter'
@@ -52,27 +50,6 @@ export const accountWritePolicy: RateLimitPolicy = {
   name: 'account-write',
   limit: 30,
   window: '1 minute',
-  whenStoreUnavailable: 'reject',
-}
-
-const questionReport: RateLimitPolicy = {
-  name: 'question-report',
-  limit: 30,
-  window: '1 day',
-  whenStoreUnavailable: 'reject',
-}
-
-const recalledQuestionSet: RateLimitPolicy = {
-  name: 'recalled-question-set',
-  limit: 5,
-  window: '1 day',
-  whenStoreUnavailable: 'reject',
-}
-
-const appReport: RateLimitPolicy = {
-  name: 'app-report',
-  limit: 10,
-  window: '1 day',
   whenStoreUnavailable: 'reject',
 }
 
@@ -179,7 +156,7 @@ type AccountLimit = HttpApiMiddleware.HttpApiMiddleware<
 
 const rateLimitServices = Effect.context<RateLimiter | Digest.Digest>()
 
-const limitByClient = <Id>(middleware: Context.Key<Id, ClientLimit>, policy: RateLimitPolicy) =>
+const limitClient = <Id>(middleware: Context.Key<Id, ClientLimit>, policy: RateLimitPolicy) =>
   Layer.effect(
     middleware,
     Effect.gen(function* () {
@@ -197,29 +174,41 @@ const limitByClient = <Id>(middleware: Context.Key<Id, ClientLimit>, policy: Rat
     }),
   )
 
-const limitByUser = <Id>(middleware: Context.Key<Id, AccountLimit>, policy: RateLimitPolicy) =>
+export const limitByUser = (policy: RateLimitPolicy) =>
+  CurrentUser.pipe(Effect.flatMap(user => consumeRateLimit(policy, 'user', user.id)))
+
+const limitAccount = <Id>(middleware: Context.Key<Id, AccountLimit>, policy: RateLimitPolicy) =>
   Layer.effect(
     middleware,
     Effect.gen(function* () {
       const services = yield* rateLimitServices
 
       const limit: AccountLimit = httpEffect =>
-        CurrentUser.pipe(
-          Effect.flatMap(user => consumeRateLimit(policy, 'user', user.id)),
-          Effect.provideContext(services),
-          Effect.andThen(httpEffect),
-        )
+        limitByUser(policy).pipe(Effect.provideContext(services), Effect.andThen(httpEffect))
 
       return limit
     }),
   )
 
+const limitSubmissionAttempts = Layer.effect(
+  SubmissionAttemptLimit,
+  Effect.gen(function* () {
+    const services = yield* rateLimitServices
+
+    const limit: AccountLimit = (httpEffect, { endpoint }) =>
+      limitByUser({ ...accountWritePolicy, name: `attempt:${endpoint.identifier}` }).pipe(
+        Effect.provideContext(services),
+        Effect.andThen(httpEffect),
+      )
+
+    return limit
+  }),
+)
+
 export const layer = Layer.mergeAll(
-  limitByClient(PublicReadLimit, publicRead),
-  limitByClient(AdminBootstrapLimit, adminBootstrap),
-  limitByUser(AccountReadLimit, accountReadPolicy),
-  limitByUser(AccountWriteLimit, accountWritePolicy),
-  limitByUser(QuestionReportLimit, questionReport),
-  limitByUser(RecalledQuestionSetLimit, recalledQuestionSet),
-  limitByUser(AppReportLimit, appReport),
+  limitClient(PublicReadLimit, publicRead),
+  limitClient(AdminBootstrapLimit, adminBootstrap),
+  limitAccount(AccountReadLimit, accountReadPolicy),
+  limitAccount(AccountWriteLimit, accountWritePolicy),
+  limitSubmissionAttempts,
 )

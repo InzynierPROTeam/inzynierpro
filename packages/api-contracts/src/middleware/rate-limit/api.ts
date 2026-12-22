@@ -22,19 +22,7 @@ export class AccountWriteLimit extends HttpApiMiddleware.Service<
   { requires: CurrentUser }
 >()('api-contracts/middleware/rate-limit/AccountWriteLimit', { error: RateLimitExceeded }) {}
 
-export class QuestionReportLimit extends HttpApiMiddleware.Service<
-  QuestionReportLimit,
+export class SubmissionAttemptLimit extends HttpApiMiddleware.Service<
+  SubmissionAttemptLimit,
   { requires: CurrentUser }
->()('api-contracts/middleware/rate-limit/QuestionReportLimit', { error: RateLimitExceeded }) {}
-
-export class RecalledQuestionSetLimit extends HttpApiMiddleware.Service<
-  RecalledQuestionSetLimit,
-  { requires: CurrentUser }
->()('api-contracts/middleware/rate-limit/RecalledQuestionSetLimit', {
-  error: RateLimitExceeded,
-}) {}
-
-export class AppReportLimit extends HttpApiMiddleware.Service<
-  AppReportLimit,
-  { requires: CurrentUser }
->()('api-contracts/middleware/rate-limit/AppReportLimit', { error: RateLimitExceeded }) {}
+>()('api-contracts/middleware/rate-limit/SubmissionAttemptLimit', { error: RateLimitExceeded }) {}

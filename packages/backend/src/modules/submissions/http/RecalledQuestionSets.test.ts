@@ -193,9 +193,7 @@ describe('recalled exam question sets', () => {
       expect((await submit(learner, oralSet({ items }))).status).toBe(400)
     }
 
-    const another = await onboardedLearner()
-
-    expect((await submitted(another, oralSet({ items: twenty }))).items).toHaveLength(20)
+    expect((await submitted(learner, oralSet({ items: twenty }))).items).toHaveLength(20)
   })
 
   test('a path the learner is not assigned to is refused', async () => {
