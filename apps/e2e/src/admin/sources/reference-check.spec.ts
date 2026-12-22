@@ -65,6 +65,7 @@ const importAndPublish = async (page: Page, jar: CookieJar, label: string, amend
   await page.reload()
 
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
+  await expect(page.getByRole('heading', { name: 'Zgłoszenia' })).toBeVisible()
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
   await page.getByRole('button', { name: 'Opublikuj wydanie' }).click()
   await expect(page.getByText(/Przegląd wydania · Rozwiązane/)).toBeVisible()
