@@ -29,7 +29,6 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
   workers: isCI ? 2 : undefined,
-  timeout: Duration.toMillis(Duration.seconds(90)),
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   failOnFlakyTests: isCI,
@@ -49,6 +48,7 @@ export default defineConfig({
     {
       name: 'admin',
       testDir: './src/admin',
+      timeout: Duration.toMillis(Duration.seconds(90)),
       use: { ...devices['Desktop Chrome'], baseURL: adminUrl },
     },
   ],
