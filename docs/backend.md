@@ -12,7 +12,7 @@ A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#
 - A legacy module never imports the inside of a rewritten one.
 - Rewriting a module removes it from `legacyModules`. The list only shrinks.
 
-While the [refactor](refactor-progress.md) runs, the shared mechanisms below (`InfrastructureError`, the HTTP boundary, `contractError`, `runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
+While the [refactor](refactor-progress.md) runs, the shared mechanisms below (`runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
 
 ## Workspaces
 
@@ -283,7 +283,7 @@ Every error is a `Schema.TaggedError`.
 | Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`     |
 | Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`    |
 
-**Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
+**Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store, a failed foreign call) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
 
 **At the HTTP boundary** one middleware logs an `InfrastructureError` once, with cause, service and endpoint, tags the span and answers 500. The handler neither names nor logs it, and it never reaches the contract. The contract declares 500 once for the whole API, so endpoints do not list it. In a job the same error is an ordinary failure and the queue retries. Defects and interruption stay distinct from expected errors.
 

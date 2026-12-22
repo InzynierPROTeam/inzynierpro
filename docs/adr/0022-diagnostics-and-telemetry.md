@@ -8,7 +8,7 @@ Product analytics start on our own events and aggregates, with no session record
 
 ## Error handling
 
-An unexpected read or write failure is handled once, in the handler, before it becomes a generic HTTP 500: the original cause is logged and the current span is tagged with the error type. Log and span share the trace ID, which the client receives as `x-request-id`. There are no hand-made event names per error; the error tag and the operation's span name serve that role. The response never reveals database details, and the declared HTTP error is not logged again by global middleware. Business failures, such as access denial or a version conflict, are not infrastructure failures. Client errors outside a request, such as an idle PostgreSQL pool, keep their own context and full error.
+An unexpected read or write failure is handled once, by one middleware at the HTTP boundary, before it becomes a generic HTTP 500: the original cause is logged with the endpoint and the failing service, and the current span is tagged with that service as the error type. Log and span share the trace ID, which the client receives as `x-request-id`. There are no hand-made event names per error; the failing service and the operation's span name serve that role. The response never reveals database details, and the declared HTTP error is not logged again by global middleware. Business failures, such as access denial or a version conflict, are not infrastructure failures. Client errors outside a request, such as an idle PostgreSQL pool, keep their own context and full error.
 
 ## OTLP export
 
