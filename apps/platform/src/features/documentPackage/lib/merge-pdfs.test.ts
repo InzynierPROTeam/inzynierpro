@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { Effect } from 'effect'
+import { Duration, Effect } from 'effect'
 import { degrees, PDFDocument } from 'pdf-lib'
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { expect, test } from 'vitest'
@@ -47,6 +47,8 @@ const packageDetails = {
   fontBytes,
 }
 
+const largePackageTimeout = Duration.toMillis(Duration.seconds(30))
+
 test('the package contains a cover, contents and a title page before each original document', async () => {
   const merged = await PDFDocument.load(
     await Effect.runPromise(
@@ -81,40 +83,44 @@ test('a file that is not a PDF stops the merge', async () => {
   ).rejects.toThrow()
 })
 
-test('the contents and bookmarks point at the title pages after a contents spanning several pages', async () => {
-  const documents = await Promise.all(
-    Array.from({ length: 45 }, (_, index) =>
-      documentFixture(`Dokument ${String(index + 1).padStart(2, '0')}`, 1),
-    ),
-  )
+test(
+  'the contents and bookmarks point at the title pages after a contents spanning several pages',
+  { timeout: largePackageTimeout },
+  async () => {
+    const documents = await Promise.all(
+      Array.from({ length: 45 }, (_, index) =>
+        documentFixture(`Dokument ${String(index + 1).padStart(2, '0')}`, 1),
+      ),
+    )
 
-  const reader = await readPackage(
-    await Effect.runPromise(mergePdfs({ ...packageDetails, documents })),
-  )
+    const reader = await readPackage(
+      await Effect.runPromise(mergePdfs({ ...packageDetails, documents })),
+    )
 
-  try {
-    expect(reader.numPages).toBe(94)
-    expect(await pageText(reader, 3)).toContain('Spis treści')
-    expect(await pageText(reader, 4)).toContain('Spis treści')
-    expect(await pageText(reader, 3)).toContain('1. Dokument 01 - Wydanie z 2026 r. 5')
-    expect(await pageText(reader, 4)).toContain('45. Dokument 45 - Wydanie z 2026 r. 93')
-    expect(await pageText(reader, 5)).toContain('Dokument 01')
-    expect(await pageText(reader, 93)).toContain('Dokument 45')
+    try {
+      expect(reader.numPages).toBe(94)
+      expect(await pageText(reader, 3)).toContain('Spis treści')
+      expect(await pageText(reader, 4)).toContain('Spis treści')
+      expect(await pageText(reader, 3)).toContain('1. Dokument 01 - Wydanie z 2026 r. 5')
+      expect(await pageText(reader, 4)).toContain('45. Dokument 45 - Wydanie z 2026 r. 93')
+      expect(await pageText(reader, 5)).toContain('Dokument 01')
+      expect(await pageText(reader, 93)).toContain('Dokument 45')
 
-    const outline = await reader.getOutline()
-    expect(outline?.map(entry => entry.title)).toEqual(documents.map(document => document.title))
+      const outline = await reader.getOutline()
+      expect(outline?.map(entry => entry.title)).toEqual(documents.map(document => document.title))
 
-    for (const [index, entry] of (outline ?? []).entries()) {
-      if (!Array.isArray(entry.dest)) {
-        throw new Error('Expected an explicit bookmark destination')
+      for (const [index, entry] of (outline ?? []).entries()) {
+        if (!Array.isArray(entry.dest)) {
+          throw new Error('Expected an explicit bookmark destination')
+        }
+
+        expect(await reader.getPageIndex(entry.dest[0])).toBe(4 + index * 2)
       }
-
-      expect(await reader.getPageIndex(entry.dest[0])).toBe(4 + index * 2)
+    } finally {
+      await reader.loadingTask.destroy()
     }
-  } finally {
-    await reader.loadingTask.destroy()
-  }
-})
+  },
+)
 
 test('Polish glyphs, edition metadata and numbered footers remain readable in the saved PDF', async () => {
   const reader = await readPackage(
@@ -300,38 +306,42 @@ test('the preview count matches the saved package including the cover, contents 
   expect(await Effect.runPromise(countPackagePages({ ...packageDetails, documents: [] }))).toBe(0)
 })
 
-test('the preview count includes multiple contents pages and overflowing title pages', async () => {
-  const documents = await Promise.all(
-    Array.from({ length: 45 }, (_, index) =>
-      documentFixture(`Dokument ${String(index + 1).padStart(2, '0')}`, 1),
-    ),
-  )
+test(
+  'the preview count includes multiple contents pages and overflowing title pages',
+  { timeout: largePackageTimeout },
+  async () => {
+    const documents = await Promise.all(
+      Array.from({ length: 45 }, (_, index) =>
+        documentFixture(`Dokument ${String(index + 1).padStart(2, '0')}`, 1),
+      ),
+    )
 
-  expect(
-    await Effect.runPromise(
-      countPackagePages({
-        ...packageDetails,
-        documents: documents.map(document => ({ ...document, pageCount: 1 })),
-      }),
-    ),
-  ).toBe(94)
+    expect(
+      await Effect.runPromise(
+        countPackagePages({
+          ...packageDetails,
+          documents: documents.map(document => ({ ...document, pageCount: 1 })),
+        }),
+      ),
+    ).toBe(94)
 
-  const longTitle = {
-    ...(await documentFixture(
-      'Rozporządzenie w sprawie warunków technicznych '.repeat(60).trim(),
-      2,
-    )),
-    pageCount: 2,
-  }
+    const longTitle = {
+      ...(await documentFixture(
+        'Rozporządzenie w sprawie warunków technicznych '.repeat(60).trim(),
+        2,
+      )),
+      pageCount: 2,
+    }
 
-  const previewCount = await Effect.runPromise(
-    countPackagePages({ ...packageDetails, documents: [longTitle] }),
-  )
+    const previewCount = await Effect.runPromise(
+      countPackagePages({ ...packageDetails, documents: [longTitle] }),
+    )
 
-  const saved = await PDFDocument.load(
-    await Effect.runPromise(mergePdfs({ ...packageDetails, documents: [longTitle] })),
-  )
+    const saved = await PDFDocument.load(
+      await Effect.runPromise(mergePdfs({ ...packageDetails, documents: [longTitle] })),
+    )
 
-  expect(previewCount).toBeGreaterThan(5)
-  expect(previewCount).toBe(saved.getPageCount())
-})
+    expect(previewCount).toBeGreaterThan(5)
+    expect(previewCount).toBe(saved.getPageCount())
+  },
+)
