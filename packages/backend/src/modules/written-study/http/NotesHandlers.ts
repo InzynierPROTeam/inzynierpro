@@ -12,26 +12,18 @@ import {
   toQuestionNoteResultDto,
 } from '~backend/modules/written-study/http/Mappers.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const notesHandlers = {
   GetQuestionNotes: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getQuestionNotes(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.documentId),
-            query,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getQuestionNotes(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.documentId),
+        query,
       ),
+    ).pipe(
       Effect.map(page => mapCursorPage(page, toQuestionNoteItemDto)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -39,12 +31,9 @@ export const notesHandlers = {
       }),
     ),
   SaveQuestionNote: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          saveQuestionNote(user.id, params.qualificationPathId, params.questionId, payload.text),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      saveQuestionNote(user.id, params.qualificationPathId, params.questionId, payload.text),
+    ).pipe(
       Effect.map(toQuestionNoteResultDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -52,12 +41,9 @@ export const notesHandlers = {
       }),
     ),
   ClearQuestionNote: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          clearQuestionNote(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      clearQuestionNote(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(
       Effect.map(toQuestionNoteResultDto),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),

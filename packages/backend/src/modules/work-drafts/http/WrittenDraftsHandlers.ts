@@ -28,14 +28,12 @@ import { createWrittenQuestion } from '~backend/modules/work-drafts/application/
 import { openWrittenDraft } from '~backend/modules/work-drafts/application/OpenWrittenDraftCommand.js'
 import { publishWrittenDraft } from '~backend/modules/work-drafts/application/PublishWrittenDraftCommand.js'
 import { workConflict } from '~backend/modules/work-items/http/Errors.js'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =>
   handlers
     .handle('CreateWrittenQuestion', ({ payload: { recall, ...payload } }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           createWrittenQuestion(
             user.id,
@@ -54,8 +52,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('OpenWrittenDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           openWrittenDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
         ),
@@ -67,8 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('SaveWrittenDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           saveWrittenDraft(
             user.id,
@@ -86,8 +82,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('VerifyWrittenDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           verifyWrittenDraft(
             user.id,
@@ -106,8 +101,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('PublishWrittenDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           publishWrittenDraft(
             user.id,
@@ -126,8 +120,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('WithdrawWrittenRevision', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => withdrawWrittenRevision(user.id, params, payload.reason)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -137,8 +130,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('DiscardWrittenDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => discardWrittenDraft(user.id, { ...params, version: query.version })),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -148,8 +140,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       ),
     )
     .handle('SetWrittenQuestionPaths', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           setWrittenQuestionPaths(user.id, params.questionId, payload.pathIds),
         ),

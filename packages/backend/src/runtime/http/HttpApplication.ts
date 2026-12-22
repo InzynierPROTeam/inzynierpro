@@ -2,7 +2,6 @@ import { ByteSize, Effect, Layer } from 'effect'
 import { HttpEffect, HttpIncomingMessage, HttpRouter, HttpServerResponse } from 'effect/http'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import { ApiErrorMiddleware } from '~backend/runtime/http/ApiErrorMiddleware.js'
-import { RateLimitHeadersMiddleware } from '~backend/runtime/http/RateLimit.js'
 import { RequestIdMiddleware } from '~backend/runtime/http/RequestIdMiddleware.js'
 import { SecureHeadersMiddleware } from '~backend/runtime/http/SecureHeadersMiddleware.js'
 import { healthCheckPath } from '~backend/runtime/observability/Observability.js'
@@ -35,7 +34,6 @@ export const serve = <Provided, Failure, Required>(
           app.pipe(
             Effect.provideService(HttpIncomingMessage.MaxBodySize, maxRequestBodySize),
             ApiErrorMiddleware,
-            RateLimitHeadersMiddleware,
             RequestIdMiddleware,
             SecureHeadersMiddleware,
             HttpEffect.withPreResponseHandler((request, response) =>

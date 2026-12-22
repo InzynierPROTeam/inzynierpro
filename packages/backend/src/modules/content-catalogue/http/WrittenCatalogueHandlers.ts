@@ -3,7 +3,6 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -27,16 +26,14 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handlers =>
   handlers
     .handle('ListWrittenQuestions', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWrittenQuestions(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toWrittenQuestionSummaryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetWrittenQuestion', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getWrittenQuestion(user.id, params.questionId)),
         Effect.map(toWrittenQuestionDetailsDto),
         Effect.catchTags({
@@ -46,16 +43,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
       ),
     )
     .handle('ListWrittenRevisions', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWrittenRevisions(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetWrittenRevision', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getWrittenRevision(user.id, params.questionId, params.revisionId)),
         Effect.flatMap(
           withContentAssetAddresses(revision => [revision.explanation], toWrittenRevisionDto),
@@ -67,16 +62,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
       ),
     )
     .handle('ListWrittenPathChanges', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWrittenPathChanges(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toWrittenPathChangeEntryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWrittenWorkItems', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWrittenWorkItems(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),

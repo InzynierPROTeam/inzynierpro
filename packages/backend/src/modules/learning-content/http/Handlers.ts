@@ -17,7 +17,6 @@ import { getReferenceDocuments } from '~backend/modules/learning-content/applica
 import type { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import {
   withContentAssetAddresses,
@@ -41,12 +40,9 @@ const signedDocumentSectionDtos = withContentAssetAddresses(
 export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
   handlers
     .handle('GetReferenceDocuments', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getReferenceDocuments(user.id, params.qualificationPathId, query),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getReferenceDocuments(user.id, params.qualificationPathId, query),
+      ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
@@ -54,17 +50,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetReferenceDocument', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getReferenceDocument(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              Option.fromUndefinedOr(query.editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getReferenceDocument(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          Option.fromUndefinedOr(query.editionId),
         ),
+      ).pipe(
         Effect.map(document => ({ document: toReferenceDocumentDto(document) })),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -73,17 +66,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetDocumentSections', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getDocumentSections(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              Option.fromUndefinedOr(query.editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getDocumentSections(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          Option.fromUndefinedOr(query.editionId),
         ),
+      ).pipe(
         Effect.flatMap(signedDocumentSectionDtos),
         Effect.map(sections => ({ sections })),
         Effect.catchTags({
@@ -94,17 +84,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetDocumentPdf', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getDocumentPdfUrl(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              Option.fromUndefinedOr(query.editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getDocumentPdfUrl(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          Option.fromUndefinedOr(query.editionId),
         ),
+      ).pipe(
         Effect.map(url => ({ url })),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -114,17 +101,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetDocumentPdfDownload', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getDocumentPdfDownloads(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              Option.fromUndefinedOr(query.editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getDocumentPdfDownloads(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          Option.fromUndefinedOr(query.editionId),
         ),
+      ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
@@ -134,28 +118,22 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetDocumentPackageCandidates', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getDocumentPackageCandidates(user.id, params.qualificationPathId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getDocumentPackageCandidates(user.id, params.qualificationPathId),
+      ).pipe(
         Effect.map(documents => ({ documents: documents.map(toDocumentPackageCandidateDto) })),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetDocumentQuestionCounts', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getDocumentQuestionCounts(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              Option.fromUndefinedOr(query.editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getDocumentQuestionCounts(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          Option.fromUndefinedOr(query.editionId),
         ),
+      ).pipe(
         Effect.map(units => ({ units })),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -165,19 +143,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetLinkedWrittenQuestions', ({ params, query: { address, editionId, ...page } }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getLinkedWrittenQuestions(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              address,
-              page,
-              Option.fromUndefinedOr(editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getLinkedWrittenQuestions(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          address,
+          page,
+          Option.fromUndefinedOr(editionId),
         ),
+      ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
@@ -187,19 +162,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ),
     )
     .handle('GetLinkedOralQuestions', ({ params, query: { address, editionId, ...page } }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getLinkedOralQuestions(
-              user.id,
-              params.qualificationPathId,
-              params.code,
-              address,
-              page,
-              Option.fromUndefinedOr(editionId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        getLinkedOralQuestions(
+          user.id,
+          params.qualificationPathId,
+          params.code,
+          address,
+          page,
+          Option.fromUndefinedOr(editionId),
         ),
+      ).pipe(
         Effect.flatMap(
           withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
         ),

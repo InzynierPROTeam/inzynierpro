@@ -9,28 +9,23 @@ import { toDailyPlanDto, toPlanPreference } from '~backend/modules/daily-plan/ht
 import { changeOralDailyPlanSettings } from '~backend/modules/oral-study/application/ChangeOralDailyPlanSettingsCommand.js'
 import { openOralDailyPlan } from '~backend/modules/oral-study/application/OpenOralDailyPlanCommand.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const dailyPlanHandlers = {
   GetOralDailyPlan: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user => openOralDailyPlan(user.id, params.qualificationPathId)),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      openOralDailyPlan(user.id, params.qualificationPathId),
+    ).pipe(
       Effect.map(toDailyPlanDto),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   ChangeOralDailyPlanSettings: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          changeOralDailyPlanSettings(user.id, params.qualificationPathId, {
-            preference: toPlanPreference(payload.preference),
-            expectedVersion: payload.expectedVersion,
-          }),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      changeOralDailyPlanSettings(user.id, params.qualificationPathId, {
+        preference: toPlanPreference(payload.preference),
+        expectedVersion: payload.expectedVersion,
+      }),
+    ).pipe(
       Effect.map(toDailyPlanDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

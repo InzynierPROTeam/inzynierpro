@@ -8,11 +8,6 @@ import {
   referenceDocumentNotFound,
 } from '~backend/modules/learning-content/http/Errors.js'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import {
-  limitByUser,
-  accountReadLimit,
-  accountWriteLimit,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -74,76 +69,66 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
   handlers
     .handle('ListWorkItems', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWork(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetWorkCounts', () =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getWorkCounts(user.id)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkAssignees', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkAssignees(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkPaths', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkPaths(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkSources', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkSources(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkSourceDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkTargets', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkTargets(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkTargetDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkRedactions', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkRedactions(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkRedactionDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListWorkHistory', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkHistory(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toHistoryEntryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('SearchCatalogue', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => searchCatalogue(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetReferenceCheck', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getReferenceCheck(user.id, params.id)),
         Effect.flatMap(withContentAssetAddresses(referenceCheckContents, toReferenceCheckDto)),
         Effect.catchTags({
@@ -155,8 +140,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('DecideNoReferenceImpact', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           decideNoReferenceImpact(
             user.id,
@@ -174,8 +158,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('ConfirmReferenceCheck', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => confirmReferenceCheck(user.id, params.id, payload.reasoning)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -186,8 +169,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('GetEditionReview', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getWorkEditionReview(user.id, params.id)),
         Effect.map(toEditionReviewDto),
         Effect.catchTags({
@@ -199,8 +181,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('ListEditionReviewChanges', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listWorkEditionReviewChanges(user.id, params.id, query)),
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(editionReviewContents, toEditionReviewChangeDto),
@@ -213,8 +194,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('PublishReviewedEdition', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => publishEditionReview(user.id, params.id)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -225,8 +205,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('GetWorkItem', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getWorkItem(user.id, params.id)),
         Effect.map(toWorkItemDto),
         Effect.catchTags({
@@ -236,8 +215,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('GetOriginal', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getOriginal(user.id, params.id, params.redactionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -246,8 +224,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('AssignWork', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           assignWork(user.id, params.id, Option.fromNullOr(payload.assigneeId)),
         ),
@@ -258,8 +235,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('PrioritizeWork', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => prioritizeWork(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -268,8 +244,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('NoteWork', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => noteWork(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -278,8 +253,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('ChangeWorkStatus', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => changeWorkStatus(user.id, params.id, toTransition(payload))),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -289,8 +263,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('CreateTask', ({ payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => createTask(user.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -299,8 +272,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('MoveSource', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => moveSource(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -310,8 +282,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('MergeWork', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => mergeWork(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -321,8 +292,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('DetachSource', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => detachSource(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -332,8 +302,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('AssessRecall', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => assessRecall(user.id, params.id, toEvaluation(payload))),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -342,8 +311,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('RedactField', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => redactField(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -352,8 +320,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       ),
     )
     .handle('RestoreField', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => restoreField(user.id, params.id, payload)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,

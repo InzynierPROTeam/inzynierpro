@@ -8,12 +8,6 @@ import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
 import { readSession } from '~backend/runtime/http/Authentication.js'
 import { fromBoundedWebHandler } from '~backend/runtime/http/BoundedWebHandler.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  limitByClient,
-  limitByUser,
-  publicReadLimit,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { LoginSessionsReader } from '../application/LoginSessionsReader.js'
@@ -34,8 +28,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Identity', handlers =>
     return handlers
       .handle('GetCurrentSession', () =>
         Effect.gen(function* () {
-          yield* limitByClient(publicReadLimit)
-
           const session = yield* readSession(auth)
 
           if (Option.isNone(session)) {
@@ -50,7 +42,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Identity', handlers =>
       )
       .handle('GetLoginSessions', ({ query }) =>
         Effect.gen(function* () {
-          yield* limitByUser(accountReadLimit)
           const user = yield* CurrentUser
           const loginSessionsReader = yield* LoginSessionsReader
           const page = yield* loginSessionsReader.sessions(user.id, query)

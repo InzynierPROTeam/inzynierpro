@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
@@ -66,7 +67,7 @@ export const ListOralQuestionsEndpoint = HttpApiEndpoint.get(
     success: OralQuestionCatalogueResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetOralQuestionEndpoint = HttpApiEndpoint.get(
   'GetOralQuestion',
@@ -76,7 +77,7 @@ export const GetOralQuestionEndpoint = HttpApiEndpoint.get(
     success: OralQuestionDetails,
     error: [...catalogueReadErrors, CatalogueQuestionNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralRevisionsEndpoint = HttpApiEndpoint.get(
   'ListOralRevisions',
@@ -87,7 +88,7 @@ export const ListOralRevisionsEndpoint = HttpApiEndpoint.get(
     success: OralRevisionsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetOralRevisionEndpoint = HttpApiEndpoint.get(
   'GetOralRevision',
@@ -97,7 +98,7 @@ export const GetOralRevisionEndpoint = HttpApiEndpoint.get(
     success: OralRevision,
     error: [...catalogueReadErrors, CatalogueQuestionNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralStructureChangesEndpoint = HttpApiEndpoint.get(
   'ListOralStructureChanges',
@@ -108,7 +109,7 @@ export const ListOralStructureChangesEndpoint = HttpApiEndpoint.get(
     success: OralStructureChangesResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralWorkItemsEndpoint = HttpApiEndpoint.get(
   'ListOralWorkItems',
@@ -119,7 +120,7 @@ export const ListOralWorkItemsEndpoint = HttpApiEndpoint.get(
     success: QuestionWorkItemsResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralRegionalLinksEndpoint = HttpApiEndpoint.get(
   'ListOralRegionalLinks',
@@ -130,7 +131,7 @@ export const ListOralRegionalLinksEndpoint = HttpApiEndpoint.get(
     success: OralRegionalLinksResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralCategoriesEndpoint = HttpApiEndpoint.get(
   'ListOralCategories',
@@ -140,7 +141,7 @@ export const ListOralCategoriesEndpoint = HttpApiEndpoint.get(
     success: OralCategoriesResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralChambersEndpoint = HttpApiEndpoint.get(
   'ListOralChambers',
@@ -150,7 +151,7 @@ export const ListOralChambersEndpoint = HttpApiEndpoint.get(
     success: OralChambersResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const OralCatalogueApi = HttpApiGroup.make('OralCatalogue')
   .add(ListOralQuestionsEndpoint)
@@ -179,7 +180,7 @@ export const CreateOralQuestionEndpoint = HttpApiEndpoint.post(
       QuestionReferenceDocumentUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const OpenOralDraftEndpoint = HttpApiEndpoint.post(
   'OpenOralDraft',
@@ -190,7 +191,7 @@ export const OpenOralDraftEndpoint = HttpApiEndpoint.post(
     success: OralDraftRef,
     error: [...staffOperationErrors, WorkConflict, OralQuestionNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SaveOralDraftEndpoint = HttpApiEndpoint.put(
   'SaveOralDraft',
@@ -207,7 +208,7 @@ export const SaveOralDraftEndpoint = HttpApiEndpoint.put(
       QuestionReferenceDocumentUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const VerifyOralDraftEndpoint = HttpApiEndpoint.put(
   'VerifyOralDraft',
@@ -224,7 +225,7 @@ export const VerifyOralDraftEndpoint = HttpApiEndpoint.put(
       QuestionReferenceUnlocated,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const PublishOralDraftEndpoint = HttpApiEndpoint.post(
   'PublishOralDraft',
@@ -242,7 +243,7 @@ export const PublishOralDraftEndpoint = HttpApiEndpoint.post(
       ChangeKindMismatch,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const WithdrawOralRevisionEndpoint = HttpApiEndpoint.post(
   'WithdrawOralRevision',
@@ -252,7 +253,7 @@ export const WithdrawOralRevisionEndpoint = HttpApiEndpoint.post(
     payload: WithdrawRevisionPayload,
     error: [...staffOperationErrors, OralQuestionNotFound, OralRevisionNotWithdrawable],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const DiscardOralDraftEndpoint = HttpApiEndpoint.delete(
   'DiscardOralDraft',
@@ -263,7 +264,7 @@ export const DiscardOralDraftEndpoint = HttpApiEndpoint.delete(
     success: DiscardedDraft,
     error: [...staffOperationErrors, OralQuestionNotFound, OralDraftConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SetOralQuestionPathsEndpoint = HttpApiEndpoint.put(
   'SetOralQuestionPaths',
@@ -273,7 +274,7 @@ export const SetOralQuestionPathsEndpoint = HttpApiEndpoint.put(
     payload: SetQuestionPathsPayload,
     error: [...staffOperationErrors, OralQuestionNotFound, QuestionPathUnavailable],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ReorderOralQuestionEndpoint = HttpApiEndpoint.put(
   'ReorderOralQuestion',
@@ -283,7 +284,7 @@ export const ReorderOralQuestionEndpoint = HttpApiEndpoint.put(
     payload: ReorderOralQuestionPayload,
     error: [...staffOperationErrors, OralQuestionNotFound, OralStructureInvalid],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const AddOralRegionalLinkEndpoint = HttpApiEndpoint.post(
   'AddOralRegionalLink',
@@ -293,7 +294,7 @@ export const AddOralRegionalLinkEndpoint = HttpApiEndpoint.post(
     payload: AddOralRegionalLinkPayload,
     error: [...staffOperationErrors, OralQuestionNotFound, OralStructureInvalid],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RemoveOralRegionalLinkEndpoint = HttpApiEndpoint.delete(
   'RemoveOralRegionalLink',
@@ -302,7 +303,7 @@ export const RemoveOralRegionalLinkEndpoint = HttpApiEndpoint.delete(
     params: OralRegionalLinkParams,
     error: [...staffOperationErrors, OralQuestionNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const OralDraftsApi = HttpApiGroup.make('OralDrafts')
   .add(CreateOralQuestionEndpoint)

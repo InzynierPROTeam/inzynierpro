@@ -1,8 +1,8 @@
 import { layer as AuthLayer } from '@inzpro/auth'
 import { databaseLayer } from '@inzpro/db'
 import { pgPoolLayer } from '@inzpro/db/pool'
-import { layer as RedisLayer, type Redis } from '@inzpro/redis'
-import { layer as RateLimiterLayer, type RateLimiter } from '@inzpro/redis/rate-limiter'
+import { layer as RedisLayer } from '@inzpro/redis'
+import { layer as RateLimiterLayer } from '@inzpro/redis/rate-limiter'
 import { Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { adminBootstrapToken, fileStorage, httpRoutes } from '~backend/layers.js'
@@ -20,13 +20,12 @@ const defaultQueryConnections = 20
 const defaultAuthConnections = 10
 
 export type HttpServerOptions = {
-  readonly rateLimiterLayer?: Layer.Layer<RateLimiter, never, Redis>
   readonly maxDatabaseConnections?: number
 }
 
 export const httpServerLayer = (
   config: Env,
-  { rateLimiterLayer = RateLimiterLayer, maxDatabaseConnections }: HttpServerOptions = {},
+  { maxDatabaseConnections }: HttpServerOptions = {},
 ) => {
   const database = {
     url: config.DATABASE_URL,
@@ -49,7 +48,7 @@ export const httpServerLayer = (
         google: config.GOOGLE,
       }),
     ),
-    Layer.provide(rateLimiterLayer),
+    Layer.provide(RateLimiterLayer),
     Layer.provideMerge(
       Layer.mergeAll(
         pgPoolLayer(authDatabase),

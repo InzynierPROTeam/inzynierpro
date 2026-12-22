@@ -9,11 +9,6 @@ import { getProcessGuide } from '~backend/modules/qualification-process/applicat
 import { tickChecklistItem } from '~backend/modules/qualification-process/application/TickChecklistItemCommand.js'
 import { untickChecklistItem } from '~backend/modules/qualification-process/application/UntickChecklistItemCommand.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -25,35 +20,23 @@ const signedProcessGuideDto = withContentAssetAddresses(processGuideContents, to
 export const layer = HttpApiBuilder.group(ServerApi, 'QualificationProcess', handlers =>
   handlers
     .handle('GetProcessGuide', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => getProcessGuide(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getProcessGuide(user.id, params.qualificationPathId),
+      ).pipe(
         Effect.flatMap(signedProcessGuideDto),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('OpenChecklist', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => openChecklist(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => openChecklist(user.id, params.qualificationPathId)).pipe(
         Effect.map(toQualificationChecklistDto),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('TickChecklistItem', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            tickChecklistItem(
-              user.id,
-              params.qualificationPathId,
-              params.checklistId,
-              params.itemId,
-            ),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        tickChecklistItem(user.id, params.qualificationPathId, params.checklistId, params.itemId),
+      ).pipe(
         Effect.map(toQualificationChecklistDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -63,17 +46,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'QualificationProcess', han
       ),
     )
     .handle('UntickChecklistItem', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            untickChecklistItem(
-              user.id,
-              params.qualificationPathId,
-              params.checklistId,
-              params.itemId,
-            ),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        untickChecklistItem(user.id, params.qualificationPathId, params.checklistId, params.itemId),
+      ).pipe(
         Effect.map(toQualificationChecklistDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -83,12 +58,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'QualificationProcess', han
       ),
     )
     .handle('GetChecklistHistory', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getChecklistHistory(user.id, params.qualificationPathId, query),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getChecklistHistory(user.id, params.qualificationPathId, query),
+      ).pipe(
         Effect.map(page => mapCursorPage(page, toQualificationChecklistDto)),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,

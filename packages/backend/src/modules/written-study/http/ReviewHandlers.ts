@@ -14,56 +14,34 @@ import {
   toReviewPreviewDto,
   toStudySessionDto,
 } from '~backend/modules/written-study/http/Mappers.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const reviewHandlers = {
   GetReviewPreview: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getReviewPreview(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.documentId),
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getReviewPreview(user.id, params.qualificationPathId, Option.fromNullishOr(query.documentId)),
+    ).pipe(
       Effect.map(Option.map(toReviewPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetReviewSession: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getReviewSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.documentId),
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getReviewSession(user.id, params.qualificationPathId, Option.fromNullishOr(query.documentId)),
+    ).pipe(
       Effect.map(Option.map(toStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartReviewSession: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startReviewSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(payload.documentId),
-            payload.questionCount,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      startReviewSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(payload.documentId),
+        payload.questionCount,
       ),
+    ).pipe(
       Effect.map(toStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

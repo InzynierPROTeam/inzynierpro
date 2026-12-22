@@ -9,27 +9,19 @@ import { saveOralQuestionNote } from '~backend/modules/oral-study/application/Sa
 import { toOralQuestionNoteItemDto } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 export const notesHandlers = {
   GetOralQuestionNotes: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralQuestionNotes(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-            query,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralQuestionNotes(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
+        query,
       ),
+    ).pipe(
       Effect.flatMap(
         withPageContentAssetAddresses(question => [question.body], toOralQuestionNoteItemDto),
       ),
@@ -39,12 +31,9 @@ export const notesHandlers = {
       }),
     ),
   ClearOralQuestionNote: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          clearOralQuestionNote(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      clearOralQuestionNote(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(
       Effect.map(result => ({
         questionId: result.questionId,
         note: Option.match(result.note, { onNone: () => null, onSome: toQuestionNoteDto }),
@@ -52,17 +41,9 @@ export const notesHandlers = {
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   SaveOralQuestionNote: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          saveOralQuestionNote(
-            user.id,
-            params.qualificationPathId,
-            params.questionId,
-            payload.text,
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      saveOralQuestionNote(user.id, params.qualificationPathId, params.questionId, payload.text),
+    ).pipe(
       Effect.map(result => ({
         questionId: result.questionId,
         note: Option.match(result.note, { onNone: () => null, onSome: toQuestionNoteDto }),

@@ -390,11 +390,6 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     rules: ['statement-writes', 'flat-sql-selects', 'paginated-queries'],
   },
   {
-    path: `${preparation}/http/${probeName}Handlers.ts`,
-    code: "export const layer = handlers.handle('GetPaths', () => getPaths)\n",
-    rules: ['handler-rate-limit'],
-  },
-  {
     path: `${backend}/database/Sql${probeName}Repository.ts`,
     code: 'export const value = 1\n',
     rules: ['file-roles'],

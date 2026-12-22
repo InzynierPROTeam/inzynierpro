@@ -15,11 +15,6 @@ import { PreparationReader } from '~backend/modules/preparation/application/Prep
 import { restorePath } from '~backend/modules/preparation/application/RestorePathCommand.js'
 import { setDistrictChamber } from '~backend/modules/preparation/application/SetDistrictChamberCommand.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import {
@@ -39,10 +34,7 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
   handlers
     .handle('GetMyChamber', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => getMyChamber(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => getMyChamber(user.id, params.qualificationPathId)).pipe(
         Effect.map(result => ({
           generalChamber: toChamberContactsDto(result.generalChamber),
           districtChamber: Option.match(result.districtChamber, {
@@ -54,35 +46,26 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       ),
     )
     .handle('GetPaths', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            PreparationReader.use(reader => reader.paths(user.id, query)),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        PreparationReader.use(reader => reader.paths(user.id, query)),
+      ).pipe(
         Effect.map(page => mapCursorPage(page, toUserQualificationPathDto)),
         Effect.catchTags({ InvalidCursor: () => invalidCursor }),
       ),
     )
     .handle('GetPath', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            PreparationReader.use(reader => reader.path(user.id, params.qualificationPathId)),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        PreparationReader.use(reader => reader.path(user.id, params.qualificationPathId)),
+      ).pipe(
         Effect.map(path => ({
           path: Option.match(path, { onNone: () => null, onSome: toUserQualificationPathDto }),
         })),
       ),
     )
     .handle('CompleteOnboarding', ({ payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            completeOnboarding(user.id, toPathConfiguration(payload)),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        completeOnboarding(user.id, toPathConfiguration(payload)),
+      ).pipe(
         Effect.catchTags({
           UserPathLimitReached: () => pathLimitReached,
           StalePathConfiguration: () => invalidPathConfiguration,
@@ -90,36 +73,24 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       ),
     )
     .handle('ArchivePath', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => archivePath(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => archivePath(user.id, params.qualificationPathId)).pipe(
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('RestorePath', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => restorePath(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => restorePath(user.id, params.qualificationPathId)).pipe(
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('ExtendPath', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => extendPath(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => extendPath(user.id, params.qualificationPathId)).pipe(
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('ChangeGoal', ({ payload, params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            changeGoal(user.id, params.qualificationPathId, toGoalChange(payload)),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        changeGoal(user.id, params.qualificationPathId, toGoalChange(payload)),
+      ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           StaleExamGoal: () => goalConflict,
@@ -128,16 +99,13 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       ),
     )
     .handle('SetDistrictChamber', ({ payload, params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            setDistrictChamber(
-              user.id,
-              params.qualificationPathId,
-              Option.fromNullishOr(payload.districtChamberId),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        setDistrictChamber(
+          user.id,
+          params.qualificationPathId,
+          Option.fromNullishOr(payload.districtChamberId),
         ),
+      ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           DistrictChamberUnavailable: () => districtChamberUnavailable,
@@ -145,12 +113,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       ),
     )
     .handle('GetGoalHistory', ({ query, params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getGoalHistory(user.id, params.qualificationPathId, query),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getGoalHistory(user.id, params.qualificationPathId, query),
+      ).pipe(
         Effect.map(page => mapCursorPage(page, toUserExamGoalDto)),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -159,12 +124,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       ),
     )
     .handle('GetGoalOptions', ({ query, params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            getGoalOptions(user.id, params.qualificationPathId, query),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getGoalOptions(user.id, params.qualificationPathId, query),
+      ).pipe(
         Effect.map(page => mapCursorPage(page, toExamSessionOptionDto)),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,

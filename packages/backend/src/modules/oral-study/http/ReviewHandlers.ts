@@ -18,26 +18,18 @@ import {
   toOralStudySessionDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const reviewHandlers = {
   GetOralReviewPreview: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralReviewPreview(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-            query.questionScope ?? pathOralQuestionScope,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralReviewPreview(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
+        query.questionScope ?? pathOralQuestionScope,
       ),
+    ).pipe(
       Effect.map(Option.map(toOralReviewPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({
@@ -46,33 +38,27 @@ export const reviewHandlers = {
       }),
     ),
   GetOralReviewSession: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralReviewSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralReviewSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
       ),
+    ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartOralReviewSession: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startOralReviewSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(payload.categoryId),
-            payload.questionCount,
-            payload.questionScope ?? pathOralQuestionScope,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      startOralReviewSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(payload.categoryId),
+        payload.questionCount,
+        payload.questionScope ?? pathOralQuestionScope,
       ),
+    ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

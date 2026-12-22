@@ -90,7 +90,6 @@
     "conventions/page-sections": "error",
     "conventions/list-wrapper-above-suspense": "error",
     "conventions/queries-read-only": "error",
-    "conventions/handler-rate-limit": "error",
     "conventions/flat-sql-selects": "error",
     "conventions/service-variable-names": "error",
     "conventions/named-event-handlers": "error",

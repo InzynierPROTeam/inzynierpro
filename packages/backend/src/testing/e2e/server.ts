@@ -5,7 +5,7 @@ import { dirname } from 'node:path'
 import { NodeHttpServer, NodeRuntime } from '@effect/platform-node'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { layer as EmailLayer } from '@inzpro/email/email-service'
-import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
+import { Config, Duration, Effect, Layer, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { HttpClient } from 'effect/http'
 import { Transaction } from '~backend/database/Transaction.js'
@@ -24,7 +24,7 @@ import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
 
-import { catalogueTestTime, fixedWallClockLayer, liveTimeRateLimiterLayer } from '../Clock.js'
+import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
 import { technicalPathA } from '../legacy/Preparation.js'
 
 const materialUpdateEmailDomain = 'material-updates.example.com'
@@ -42,7 +42,6 @@ const noticeMaterialUpdateLearners = seedMaterialUpdateNoticesForEmailDomain(
 const program = Effect.gen(function* () {
   const config = yield* env
   const outbox = yield* Config.String('E2E_OUTBOX')
-  const clock = yield* Clock.Clock
 
   yield* Effect.promise(async () => {
     await mkdir(dirname(outbox), { recursive: true })
@@ -87,9 +86,7 @@ const program = Effect.gen(function* () {
   return yield* Layer.launch(
     Layer.mergeAll(
       eliWorker,
-      httpServerLayer(config, {
-        rateLimiterLayer: liveTimeRateLimiterLayer(clock),
-      }).pipe(
+      httpServerLayer(config).pipe(
         Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
         Layer.provide(EmailLayer(outboxAdapter(outbox))),
         Layer.provide(fixedWallClockLayer(catalogueTestTime)),

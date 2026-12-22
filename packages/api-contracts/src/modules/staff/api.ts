@@ -1,6 +1,11 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import { InvalidRequest, RateLimitExceeded, RouteNotFound } from '~api-contracts/utils/api-error.js'
+import {
+  AccountReadLimit,
+  AccountWriteLimit,
+  AdminBootstrapLimit,
+} from '~api-contracts/middleware/rate-limit/api.js'
+import { InvalidRequest, RouteNotFound } from '~api-contracts/utils/api-error.js'
 
 import {
   AdminRoleRequired,
@@ -32,27 +37,26 @@ import {
 export const ListTeamEndpoint = HttpApiEndpoint.get('ListTeam', '/admin/team', {
   query: TeamQuery,
   success: TeamResponse,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
-})
+  error: [InvalidRequest, StaffPermissionRequired],
+}).middleware(AccountReadLimit)
 
 export const GetTeamMemberEndpoint = HttpApiEndpoint.get('GetTeamMember', '/admin/team/:userId', {
   params: TeamMemberParams,
   success: TeamMember,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
-})
+  error: [InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
+}).middleware(AccountReadLimit)
 
 export const AddTeamMemberEndpoint = HttpApiEndpoint.post('AddTeamMember', '/admin/team', {
   payload: AddTeamMemberPayload,
   success: TeamMember,
   error: [
-    RateLimitExceeded,
     InvalidRequest,
     StaffPermissionRequired,
     AdminRoleRequired,
     StaffAccountNotFound,
     TeamMemberExists,
   ],
-})
+}).middleware(AccountWriteLimit)
 
 export const ChangeTeamMemberAccessEndpoint = HttpApiEndpoint.put(
   'ChangeTeamMemberAccess',
@@ -62,7 +66,6 @@ export const ChangeTeamMemberAccessEndpoint = HttpApiEndpoint.put(
     payload: ChangeTeamMemberAccessPayload,
     success: TeamMember,
     error: [
-      RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
       AdminRoleRequired,
@@ -70,7 +73,7 @@ export const ChangeTeamMemberAccessEndpoint = HttpApiEndpoint.put(
       LastAdminRequired,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RemoveTeamMemberEndpoint = HttpApiEndpoint.delete(
   'RemoveTeamMember',
@@ -78,7 +81,6 @@ export const RemoveTeamMemberEndpoint = HttpApiEndpoint.delete(
   {
     params: TeamMemberParams,
     error: [
-      RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
       AdminRoleRequired,
@@ -86,7 +88,7 @@ export const RemoveTeamMemberEndpoint = HttpApiEndpoint.delete(
       LastAdminRequired,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ListAccessHistoryEndpoint = HttpApiEndpoint.get(
   'ListAccessHistory',
@@ -95,22 +97,21 @@ export const ListAccessHistoryEndpoint = HttpApiEndpoint.get(
     params: TeamMemberParams,
     query: AccessHistoryQuery,
     success: AccessHistoryResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
+    error: [InvalidRequest, StaffPermissionRequired, TeamMemberNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const BootstrapStaffEndpoint = HttpApiEndpoint.post('BootstrapStaff', '/admin/bootstrap', {
   payload: BootstrapStaffPayload,
   success: BootstrapStaffResponse,
   error: [
-    RateLimitExceeded,
     InvalidRequest,
     RouteNotFound,
     StaffBootstrapTokenInvalid,
     StaffAccountNotFound,
     StaffBootstrapClosed,
   ],
-})
+}).middleware(AdminBootstrapLimit)
 
 export const ListStaffActivityEndpoint = HttpApiEndpoint.get(
   'ListStaffActivity',
@@ -118,9 +119,9 @@ export const ListStaffActivityEndpoint = HttpApiEndpoint.get(
   {
     query: StaffActivityQuery,
     success: StaffActivityResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const StaffApi = HttpApiGroup.make('Staff')
   .add(ListTeamEndpoint)

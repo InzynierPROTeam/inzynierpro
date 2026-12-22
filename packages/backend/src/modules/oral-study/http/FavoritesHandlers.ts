@@ -21,27 +21,19 @@ import {
 } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralFavoriteQuestions(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-            query,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralFavoriteQuestions(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
+        query,
       ),
+    ).pipe(
       Effect.flatMap(
         withPageContentAssetAddresses(question => [question.body], toOralFavoriteQuestionItemDto),
       ),
@@ -51,68 +43,51 @@ export const favoritesHandlers = {
       }),
     ),
   UnmarkOralFavoriteQuestion: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          unmarkOralFavorite(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
-    ),
+    Effect.flatMap(CurrentUser, user =>
+      unmarkOralFavorite(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied })),
   MarkOralFavoriteQuestion: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          markOralFavorite(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      markOralFavorite(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         QuestionNotOnPath: () => questionNotFound,
       }),
     ),
   GetOralFavoritesPreview: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralFavoritesPreview(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralFavoritesPreview(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
       ),
+    ).pipe(
       Effect.map(Option.map(toOralFavoritesPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralFavoritesSession: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralFavoritesSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralFavoritesSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
       ),
+    ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartOralFavoritesSession: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startOralFavoritesSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(payload.categoryId),
-            payload.questionCount,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      startOralFavoritesSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(payload.categoryId),
+        payload.questionCount,
       ),
+    ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

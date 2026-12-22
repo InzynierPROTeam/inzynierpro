@@ -3,7 +3,6 @@ import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -20,16 +19,14 @@ import { toContentDocumentDto, toDocumentFragmentDto } from './ReferenceCatalogu
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handlers =>
   handlers
     .handle('ListContentDocuments', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listContentDocuments(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toContentDocumentDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetCatalogueDocumentFragment', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getDocumentFragment(user.id, params.documentId, query.address)),
         Effect.flatMap(
           withContentAssetAddresses(
@@ -44,8 +41,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
       ),
     )
     .handle('GetCatalogueDocumentSections', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getDocumentSections(user.id, params.documentId)),
         Effect.flatMap(
           withContentAssetAddresses(
@@ -60,8 +56,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
       ),
     )
     .handle('GetCatalogueDocumentPdf', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getDocumentPdfAddress(user.id, params.documentId)),
         Effect.map(url => ({ url })),
         Effect.catchTags({
@@ -71,8 +66,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
       ),
     )
     .handle('ListContentPaths', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listContentPaths(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),

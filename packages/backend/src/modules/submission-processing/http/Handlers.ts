@@ -29,44 +29,14 @@ import {
   toRecalledQuestionSetSubmissionDto,
 } from '~backend/modules/submissions/http/Mappers.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-  type RateLimitPolicy,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
-
-const questionReportLimit: RateLimitPolicy = {
-  name: 'question-report',
-  limit: 30,
-  window: '1 day',
-  whenStoreUnavailable: 'reject',
-}
-
-const recalledQuestionSetLimit: RateLimitPolicy = {
-  name: 'recalled-question-set',
-  limit: 5,
-  window: '1 day',
-  whenStoreUnavailable: 'reject',
-}
-
-const appReportLimit: RateLimitPolicy = {
-  name: 'app-report',
-  limit: 10,
-  window: '1 day',
-  whenStoreUnavailable: 'reject',
-}
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
   handlers
     .handle('ReportQuestion', ({ params, payload }) =>
-      limitByUser(questionReportLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            reportQuestion(user.id, params.qualificationPathId, fromReportQuestionPayload(payload)),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        reportQuestion(user.id, params.qualificationPathId, fromReportQuestionPayload(payload)),
+      ).pipe(
         Effect.map(toQuestionReportSubmissionDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -77,16 +47,13 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       ),
     )
     .handle('SubmitRecalledQuestionSet', ({ params, payload }) =>
-      limitByUser(recalledQuestionSetLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            submitRecalledQuestionSet(
-              user.id,
-              params.qualificationPathId,
-              fromSubmitRecalledQuestionSetPayload(payload),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        submitRecalledQuestionSet(
+          user.id,
+          params.qualificationPathId,
+          fromSubmitRecalledQuestionSetPayload(payload),
         ),
+      ).pipe(
         Effect.map(toRecalledQuestionSetSubmissionDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -95,41 +62,35 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       ),
     )
     .handle('SubmitAppReport', ({ payload }) =>
-      limitByUser(appReportLimit).pipe(
-        Effect.andThen(Effect.flatMap(CurrentUser, user => submitAppReport(user.id, payload))),
+      Effect.flatMap(CurrentUser, user => submitAppReport(user.id, payload)).pipe(
         Effect.map(toAppReportSubmissionDto),
       ),
     )
     .handle('GetMySubmissions', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(Effect.flatMap(CurrentUser, user => getMySubmissions(user.id, query))),
+      Effect.flatMap(CurrentUser, user => getMySubmissions(user.id, query)).pipe(
         Effect.map(page => mapCursorPage(page, toMySubmissionDto)),
         Effect.catchTags({ InvalidCursor: () => invalidCursor }),
       ),
     )
     .handle('GetExamFeedback', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => getExamFeedback(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        getExamFeedback(user.id, params.qualificationPathId),
+      ).pipe(
         Effect.map(parts => ({ parts: parts.map(toExamFeedbackDto) })),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('SaveExamFeedback', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            saveExamFeedback(
-              user.id,
-              params.qualificationPathId,
-              payload.examSessionId,
-              params.examPart,
-              payload.step,
-              fromExamFeedbackAnswersDto(payload.answers),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        saveExamFeedback(
+          user.id,
+          params.qualificationPathId,
+          payload.examSessionId,
+          params.examPart,
+          payload.step,
+          fromExamFeedbackAnswersDto(payload.answers),
         ),
+      ).pipe(
         Effect.map(({ feedback, rewards }) => ({
           ...toExamFeedbackDto(feedback),
           rewards: toLearningRewardsDto(rewards),
@@ -141,17 +102,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       ),
     )
     .handle('DismissExamFeedback', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            dismissExamFeedback(
-              user.id,
-              params.qualificationPathId,
-              payload.examSessionId,
-              params.examPart,
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        dismissExamFeedback(
+          user.id,
+          params.qualificationPathId,
+          payload.examSessionId,
+          params.examPart,
         ),
+      ).pipe(
         Effect.map(toExamFeedbackDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,

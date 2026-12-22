@@ -3,7 +3,6 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -20,16 +19,14 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckCatalogue', handlers =>
   handlers
     .handle('ListKnowledgeChecks', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listKnowledgeChecks(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toKnowledgeCheckSummaryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListOralKnowledgeChecks', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralKnowledgeChecks(user.id, params.questionId, query)),
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(knowledgeCheckContents, toKnowledgeCheckDto),

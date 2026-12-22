@@ -8,58 +8,45 @@ import { getDocuments } from '~backend/modules/written-study/application/Documen
 import { getSessionPreview } from '~backend/modules/written-study/application/SessionPreviewQuery.js'
 import { documentNotFound } from '~backend/modules/written-study/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const materialHandlers = {
   GetDocuments: ({ query, params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getDocuments(user.id, params.qualificationPathId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getDocuments(user.id, params.qualificationPathId, query),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         InvalidCursor: () => invalidCursor,
       }),
     ),
   GetDocument: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getDocument(user.id, params.qualificationPathId, params.documentId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getDocument(user.id, params.qualificationPathId, params.documentId),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         StudyDocumentNotFound: () => documentNotFound,
       }),
     ),
   GetDocumentQuestions: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getDocumentQuestions(user.id, params.qualificationPathId, params.documentId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getDocumentQuestions(user.id, params.qualificationPathId, params.documentId, query),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         InvalidCursor: () => invalidCursor,
       }),
     ),
   GetSessionPreview: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSessionPreview(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.documentId),
-            Option.fromNullishOr(query.fromDocumentId),
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getSessionPreview(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.documentId),
+        Option.fromNullishOr(query.fromDocumentId),
       ),
+    ).pipe(
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),

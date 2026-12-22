@@ -12,7 +12,6 @@ import { getOralQuestionDetails } from '~backend/modules/oral-study/application/
 import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
 import { toOralQuestionDetailsDto } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -30,12 +29,9 @@ const questionDetailsDto = (pathId: QualificationPathId) => (details: OralQuesti
 
 export const detailsHandlers = {
   GetOralQuestionDetails: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralQuestionDetails(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralQuestionDetails(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(
       Effect.flatMap(questionDetailsDto(params.qualificationPathId)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

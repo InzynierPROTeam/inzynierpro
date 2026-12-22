@@ -52,11 +52,6 @@ import {
 } from '~backend/modules/mock-exams/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -79,12 +74,9 @@ const attemptReviewPageDto =
 export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
   handlers
     .handle('FinishMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            finishAttempt(user.id, params.qualificationPathId, params.attemptId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        finishAttempt(user.id, params.qualificationPathId, params.attemptId),
+      ).pipe(
         Effect.flatMap(toFinishMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -93,12 +85,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('AbandonMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            abandonAttempt(user.id, params.qualificationPathId, params.attemptId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        abandonAttempt(user.id, params.qualificationPathId, params.attemptId),
+      ).pipe(
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -107,12 +96,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('PauseMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            pauseAttempt(user.id, params.qualificationPathId, params.attemptId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        pauseAttempt(user.id, params.qualificationPathId, params.attemptId),
+      ).pipe(
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -121,12 +107,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('ResumeMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            resumeAttempt(user.id, params.qualificationPathId, params.attemptId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        resumeAttempt(user.id, params.qualificationPathId, params.attemptId),
+      ).pipe(
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -135,19 +118,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('GetMockExamHistory', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.gen(function* () {
-            const user = yield* CurrentUser
-            yield* expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId)
-            const mockExamReader = yield* MockExamReader
+      Effect.gen(function* () {
+        const user = yield* CurrentUser
+        yield* expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId)
+        const mockExamReader = yield* MockExamReader
 
-            return toMockExamPageDto(
-              yield* mockExamReader.history(user.id, params.qualificationPathId, query),
-              toAttemptSummaryDto,
-            )
-          }),
-        ),
+        return toMockExamPageDto(
+          yield* mockExamReader.history(user.id, params.qualificationPathId, query),
+          toAttemptSummaryDto,
+        )
+      }).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
@@ -155,23 +135,20 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('GetAttemptReview', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.gen(function* () {
-            const user = yield* CurrentUser
-            yield* expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId)
-            const mockExamReader = yield* MockExamReader
+      Effect.gen(function* () {
+        const user = yield* CurrentUser
+        yield* expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId)
+        const mockExamReader = yield* MockExamReader
 
-            return yield* attemptReviewPageDto(params.qualificationPathId)(
-              yield* mockExamReader.review(
-                user.id,
-                params.qualificationPathId,
-                params.attemptId,
-                query,
-              ),
-            )
-          }),
-        ),
+        return yield* attemptReviewPageDto(params.qualificationPathId)(
+          yield* mockExamReader.review(
+            user.id,
+            params.qualificationPathId,
+            params.attemptId,
+            query,
+          ),
+        )
+      }).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,
@@ -179,23 +156,17 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('GetMockExamPreview', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId).pipe(
-              Effect.andThen(getMockExamPreview(user.id, params.qualificationPathId)),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId).pipe(
+          Effect.andThen(getMockExamPreview(user.id, params.qualificationPathId)),
         ),
+      ).pipe(
         Effect.map(toMockExamPreviewDto),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('StartMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user => startAttempt(user.id, params.qualificationPathId)),
-        ),
+      Effect.flatMap(CurrentUser, user => startAttempt(user.id, params.qualificationPathId)).pipe(
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -204,12 +175,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('RetryMockExamAttempt', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            startRetry(user.id, params.qualificationPathId, params.attemptId),
-          ),
-        ),
+      Effect.flatMap(CurrentUser, user =>
+        startRetry(user.id, params.qualificationPathId, params.attemptId),
+      ).pipe(
         Effect.flatMap(toMockExamAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -218,49 +186,38 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('GetMockExamAttempt', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId).pipe(
-              Effect.andThen(
-                getMockExamAttempt(user.id, params.qualificationPathId, params.attemptId),
-              ),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId).pipe(
+          Effect.andThen(getMockExamAttempt(user.id, params.qualificationPathId, params.attemptId)),
         ),
+      ).pipe(
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetLatestMockExamAttempt', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId).pipe(
-              Effect.andThen(getLatestMockExamAttempt(user.id, params.qualificationPathId)),
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        expireUnfinishedAttemptBeforeRead(user.id, params.qualificationPathId).pipe(
+          Effect.andThen(getLatestMockExamAttempt(user.id, params.qualificationPathId)),
         ),
+      ).pipe(
         Effect.flatMap(toNullableMockExamAttemptResponse),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetAttemptQuestion', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId).pipe(
-              Effect.andThen(
-                getAttemptQuestion(
-                  user.id,
-                  params.qualificationPathId,
-                  params.attemptId,
-                  params.position,
-                ),
-              ),
+      Effect.flatMap(CurrentUser, user =>
+        expireAttemptBeforeRead(user.id, params.qualificationPathId, params.attemptId).pipe(
+          Effect.andThen(
+            getAttemptQuestion(
+              user.id,
+              params.qualificationPathId,
+              params.attemptId,
+              params.position,
             ),
           ),
         ),
+      ).pipe(
         Effect.map(Option.map(toAttemptQuestionDto)),
         Effect.map(Option.getOrNull),
         Effect.catchTags({
@@ -270,18 +227,15 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('SaveAttemptAnswer', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            saveAttemptAnswer(
-              user.id,
-              params.qualificationPathId,
-              params.attemptId,
-              params.position,
-              payload,
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        saveAttemptAnswer(
+          user.id,
+          params.qualificationPathId,
+          params.attemptId,
+          params.position,
+          payload,
         ),
+      ).pipe(
         Effect.map(toAttemptQuestionDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
@@ -295,18 +249,15 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       ),
     )
     .handle('FlagAttemptQuestion', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(
-          Effect.flatMap(CurrentUser, user =>
-            flagAttemptQuestion(
-              user.id,
-              params.qualificationPathId,
-              params.attemptId,
-              params.position,
-              payload,
-            ),
-          ),
+      Effect.flatMap(CurrentUser, user =>
+        flagAttemptQuestion(
+          user.id,
+          params.qualificationPathId,
+          params.attemptId,
+          params.position,
+          payload,
         ),
+      ).pipe(
         Effect.map(toAttemptQuestionDto),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,

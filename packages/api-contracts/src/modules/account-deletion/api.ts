@@ -1,10 +1,12 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import { RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 
-export const DeleteAccountEndpoint = HttpApiEndpoint.delete('DeleteAccount', '/account', {
-  error: RateLimitExceeded,
-})
+export const DeleteAccountEndpoint = HttpApiEndpoint.delete(
+  'DeleteAccount',
+  '/account',
+  {},
+).middleware(AccountWriteLimit)
 
 export const AccountDeletionApi = HttpApiGroup.make('AccountDeletion')
   .add(DeleteAccountEndpoint)

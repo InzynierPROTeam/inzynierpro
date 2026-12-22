@@ -2,11 +2,6 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { addTeamMember } from '../application/AddTeamMemberCommand.js'
@@ -34,8 +29,7 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
   handlers
     .handle('ListStaffActivity', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           listStaffActivity(user.id, { ...query, actorId: Option.fromUndefinedOr(query.actorId) }),
         ),
@@ -44,16 +38,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
       ),
     )
     .handle('ListTeam', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listTeam(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toTeamMemberDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetTeamMember', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getTeamMember(user.id, params.userId)),
         Effect.map(toTeamMemberDto),
         Effect.catchTags({
@@ -63,8 +55,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
       ),
     )
     .handle('AddTeamMember', ({ payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           addTeamMember(user.id, payload.email, toStaffAccess(payload.access)),
         ),
@@ -78,8 +69,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
       ),
     )
     .handle('ChangeTeamMemberAccess', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           changeTeamMemberAccess(user.id, params.userId, toStaffAccess(payload.access)),
         ),
@@ -93,8 +83,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
       ),
     )
     .handle('RemoveTeamMember', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => removeTeamMember(user.id, params.userId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -105,8 +94,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
       ),
     )
     .handle('ListAccessHistory', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listAccessHistory(user.id, params.userId, query)),
         Effect.map(page => mapOffsetPage(page, toAccessHistoryEntryDto)),
         Effect.catchTags({

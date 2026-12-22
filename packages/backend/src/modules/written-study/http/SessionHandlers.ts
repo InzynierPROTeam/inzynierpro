@@ -51,11 +51,6 @@ import {
   toSessionNextStepDto,
 } from '~backend/modules/written-study/http/Mappers.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -77,18 +72,15 @@ const assistanceRecords = {
 
 export const sessionHandlers = {
   StartSession: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startSession(
-            user.id,
-            params.qualificationPathId,
-            payload.documentId,
-            payload.questionCount,
-            payload.questionSelection,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      startSession(
+        user.id,
+        params.qualificationPathId,
+        payload.documentId,
+        payload.questionCount,
+        payload.questionSelection,
       ),
+    ).pipe(
       Effect.map(toStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -98,60 +90,41 @@ export const sessionHandlers = {
       }),
     ),
   GetLatestSession: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getLatestSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.documentId),
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getLatestSession(user.id, params.qualificationPathId, Option.fromNullishOr(query.documentId)),
+    ).pipe(
       Effect.map(Option.flatMap(toLatestStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetSession: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSession(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getSession(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.map(toStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetSessionSummary: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSessionSummary(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getSessionSummary(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.map(toStudySessionSummaryDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetSessionNextStep: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSessionNextStep(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getSessionNextStep(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.flatMap(toSessionNextStepDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetSessionResults: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSessionResults(user.id, params.qualificationPathId, params.sessionId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getSessionResults(user.id, params.qualificationPathId, params.sessionId, query),
+    ).pipe(
       Effect.map(page => mapCursorPage(page, toSessionQuestionResultDto)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -159,12 +132,9 @@ export const sessionHandlers = {
       }),
     ),
   EndSession: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          endSession(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      endSession(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(({ session, rewards }) => ({
         session: toStudySessionDto(session),
         rewards: toLearningRewardsDto(rewards),
@@ -175,17 +145,9 @@ export const sessionHandlers = {
       }),
     ),
   GetSessionQuestion: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getSessionQuestion(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getSessionQuestion(user.id, params.qualificationPathId, params.sessionId, params.position),
+    ).pipe(
       Effect.flatMap(
         Option.match({
           onNone: () => Effect.succeed(null),
@@ -195,17 +157,14 @@ export const sessionHandlers = {
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   RecordSessionAssistance: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          assistanceRecords[payload.kind](
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      assistanceRecords[payload.kind](
+        user.id,
+        params.qualificationPathId,
+        params.sessionId,
+        params.position,
       ),
+    ).pipe(
       Effect.flatMap(sessionQuestionDto(params.qualificationPathId)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -213,19 +172,16 @@ export const sessionHandlers = {
       }),
     ),
   SubmitSessionAnswer: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          submitAnswer(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-            payload.questionRevisionId,
-            payload.answerId,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      submitAnswer(
+        user.id,
+        params.qualificationPathId,
+        params.sessionId,
+        params.position,
+        payload.questionRevisionId,
+        payload.answerId,
       ),
+    ).pipe(
       Effect.flatMap(({ question, session, awardedXp, rewards }) =>
         Effect.map(sessionQuestionDto(params.qualificationPathId)(question), questionDto => ({
           awardedXp,

@@ -34,7 +34,6 @@ import { createOralQuestionDraft } from '~backend/modules/work-drafts/applicatio
 import { openOralDraft } from '~backend/modules/work-drafts/application/OpenOralDraftCommand.js'
 import { publishOralDraft } from '~backend/modules/work-drafts/application/PublishOralDraftCommand.js'
 import { workConflict } from '~backend/modules/work-items/http/Errors.js'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => ({
@@ -46,8 +45,7 @@ const toOralDraftContent = ({ body, answer, references }: OralDraftContent) => (
 export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
   handlers
     .handle('CreateOralQuestion', ({ payload: { recall, ...payload } }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           createOralQuestionDraft(
             user.id,
@@ -66,8 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('OpenOralDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           openOralDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
         ),
@@ -79,8 +76,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('SaveOralDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           saveOralDraft(
             user.id,
@@ -98,8 +94,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('VerifyOralDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           verifyOralDraft(user.id, { ...params, version: payload.version }, payload.verification),
         ),
@@ -114,8 +109,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('PublishOralDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           publishOralDraft(
             user.id,
@@ -135,8 +129,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('WithdrawOralRevision', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => withdrawOralRevision(user.id, params, payload.reason)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -146,8 +139,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('DiscardOralDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => discardOralDraft(user.id, { ...params, version: query.version })),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -157,8 +149,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('SetOralQuestionPaths', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => setOralQuestionPaths(user.id, params.questionId, payload.pathIds)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -168,8 +159,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('ReorderOralQuestion', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           reorderOralQuestion(user.id, params.questionId, payload.neighborId, payload.direction),
         ),
@@ -181,8 +171,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('AddOralRegionalLink', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           addOralRegionalLink(user.id, {
             questionId: params.questionId,
@@ -199,8 +188,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       ),
     )
     .handle('RemoveOralRegionalLink', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => removeOralRegionalLink(user.id, params.questionId, params.linkId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,

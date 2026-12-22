@@ -1,12 +1,13 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import {
   PathAccessDenied,
   PathLimitReached,
   InvalidPathConfiguration,
   GoalConflict,
 } from '~api-contracts/modules/preparation/errors.js'
-import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -27,14 +28,13 @@ import {
 export const GetPathsEndpoint = HttpApiEndpoint.get('GetPaths', '/paths', {
   query: CursorPagination,
   success: QualificationPathsResponse,
-  error: [RateLimitExceeded, InvalidRequest],
-})
+  error: [InvalidRequest],
+}).middleware(AccountReadLimit)
 
 export const GetPathEndpoint = HttpApiEndpoint.get('GetPath', '/paths/:qualificationPathId', {
   params: PathParams,
   success: PathResponse,
-  error: RateLimitExceeded,
-})
+}).middleware(AccountReadLimit)
 
 export const CompleteOnboardingEndpoint = HttpApiEndpoint.post(
   'CompleteOnboarding',
@@ -42,9 +42,9 @@ export const CompleteOnboardingEndpoint = HttpApiEndpoint.post(
   {
     payload: CompleteOnboardingPayload,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, InvalidPathConfiguration, PathLimitReached],
+    error: [InvalidPathConfiguration, PathLimitReached],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ArchivePathEndpoint = HttpApiEndpoint.post(
   'ArchivePath',
@@ -52,9 +52,9 @@ export const ArchivePathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RestorePathEndpoint = HttpApiEndpoint.post(
   'RestorePath',
@@ -62,9 +62,9 @@ export const RestorePathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ExtendPathEndpoint = HttpApiEndpoint.post(
   'ExtendPath',
@@ -72,9 +72,9 @@ export const ExtendPathEndpoint = HttpApiEndpoint.post(
   {
     params: PathParams,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ChangeGoalEndpoint = HttpApiEndpoint.post(
   'ChangeGoal',
@@ -83,9 +83,9 @@ export const ChangeGoalEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: ChangeGoalPayload,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, PathAccessDenied, InvalidPathConfiguration, GoalConflict],
+    error: [PathAccessDenied, InvalidPathConfiguration, GoalConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SetDistrictChamberEndpoint = HttpApiEndpoint.post(
   'SetDistrictChamber',
@@ -94,9 +94,9 @@ export const SetDistrictChamberEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: SetDistrictChamberPayload,
     success: PathMutationResponse,
-    error: [RateLimitExceeded, PathAccessDenied, InvalidPathConfiguration],
+    error: [PathAccessDenied, InvalidPathConfiguration],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const GetGoalHistoryEndpoint = HttpApiEndpoint.get(
   'GetGoalHistory',
@@ -105,9 +105,9 @@ export const GetGoalHistoryEndpoint = HttpApiEndpoint.get(
     params: PathParams,
     query: CursorPagination,
     success: GoalHistoryResponse,
-    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [InvalidRequest, PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetGoalOptionsEndpoint = HttpApiEndpoint.get(
   'GetGoalOptions',
@@ -116,9 +116,9 @@ export const GetGoalOptionsEndpoint = HttpApiEndpoint.get(
     params: PathParams,
     query: CursorPagination,
     success: GoalOptionsResponse,
-    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [InvalidRequest, PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetMyChamberEndpoint = HttpApiEndpoint.get(
   'GetMyChamber',
@@ -126,9 +126,9 @@ export const GetMyChamberEndpoint = HttpApiEndpoint.get(
   {
     params: PathParams,
     success: MyChamberResponse,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const PreparationApi = HttpApiGroup.make('Preparation')
   .add(GetMyChamberEndpoint)

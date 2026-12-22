@@ -70,6 +70,7 @@ import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
 import * as HealthHandlers from '~backend/runtime/http/HealthHandlers.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
+import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { makeJobBacklogRecorder } from '~backend/runtime/jobs/RecordJobBacklog.js'
@@ -208,7 +209,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       WorkItemsHandlers.layer,
       StaffHandlers.layer,
       BootstrapHandlers.layer,
-    ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer])),
+    ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer, RateLimit.layer])),
   ),
   HttpRouter.provideRequest(application),
 )

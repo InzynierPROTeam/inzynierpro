@@ -18,7 +18,6 @@ import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
 import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
 import { formSchemaLocationRule } from './rules/form-schema-location.ts'
-import { handlerRateLimitRule } from './rules/handler-rate-limit.ts'
 import { hooksInHooksFolderRule } from './rules/hooks-in-hooks-folder.ts'
 import { infiniteQueryNamesRule } from './rules/infinite-query-names.ts'
 import { inlineContractValuesRule } from './rules/inline-contract-values.ts'
@@ -113,7 +112,6 @@ const conventionsPlugin = eslintCompatPlugin({
     'queries-wrap-actions': queriesWrapActionsRule,
     'request-schemas': requestSchemasRule,
     'traced-backend-operations': tracedBackendOperationsRule,
-    'handler-rate-limit': handlerRateLimitRule,
     'flat-sql-selects': flatSqlSelectsRule,
     'service-variable-names': serviceVariableNamesRule,
     'named-event-handlers': namedEventHandlersRule,

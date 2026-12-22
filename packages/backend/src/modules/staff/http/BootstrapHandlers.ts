@@ -2,7 +2,6 @@ import { Context, Effect, Option, Redacted } from 'effect'
 import { Mac } from 'effect/crypto'
 import { HttpServerRequest } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
-import { adminBootstrapLimit, limitByClient } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { bootstrapStaff } from '../application/BootstrapStaffCommand.js'
@@ -35,8 +34,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'StaffBootstrap', handlers 
       if (Option.isNone(token)) {
         return yield* staffBootstrapUnavailable
       }
-
-      yield* limitByClient(adminBootstrapLimit)
 
       const request = yield* HttpServerRequest.HttpServerRequest
 

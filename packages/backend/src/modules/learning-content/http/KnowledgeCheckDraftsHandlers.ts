@@ -7,7 +7,6 @@ import {
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import { accountWriteLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { createKnowledgeCheckDraft } from '../application/CreateKnowledgeCheckDraftCommand.js'
@@ -42,8 +41,7 @@ const toDraftContent = (content: KnowledgeCheckContent): KnowledgeCheckDraftCont
 export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', handlers =>
   handlers
     .handle('CreateKnowledgeCheck', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           createKnowledgeCheckDraft(user.id, params.questionId, toDraftContent(payload)),
         ),
@@ -56,8 +54,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('OpenKnowledgeCheckDraft', ({ params }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => openKnowledgeCheckDraft(user.id, params)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -67,8 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('SaveKnowledgeCheckDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           saveKnowledgeCheckDraft(
             user.id,
@@ -86,8 +82,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('PublishKnowledgeCheckDraft', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           publishKnowledgeCheckDraft(
             user.id,
@@ -106,8 +101,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('ReapproveKnowledgeCheck', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => reapproveKnowledgeCheck(user.id, params, payload.oralRevisionId)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -119,8 +113,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('WithdrawKnowledgeCheckRevision', ({ params, payload }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => withdrawKnowledgeCheckRevision(user.id, params, payload.reason)),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
@@ -131,8 +124,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
       ),
     )
     .handle('DiscardKnowledgeCheckDraft', ({ params, query }) =>
-      limitByUser(accountWriteLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user =>
           discardKnowledgeCheckDraft(user.id, { ...params, version: query.version }),
         ),

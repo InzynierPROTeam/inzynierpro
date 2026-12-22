@@ -3,7 +3,6 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -31,16 +30,14 @@ import {
 export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =>
   handlers
     .handle('ListOralQuestions', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralQuestions(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toOralQuestionSummaryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetOralQuestion', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getOralQuestion(user.id, params.questionId)),
         Effect.map(toOralQuestionDetailsDto),
         Effect.catchTags({
@@ -50,16 +47,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
       ),
     )
     .handle('ListOralRevisions', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralRevisions(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetOralRevision', ({ params }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => getOralRevision(user.id, params.questionId, params.revisionId)),
         Effect.flatMap(
           withContentAssetAddresses(
@@ -74,39 +69,34 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
       ),
     )
     .handle('ListOralStructureChanges', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralStructureChanges(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralStructureChangeDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListOralWorkItems', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralWorkItems(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListOralRegionalLinks', ({ params, query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralRegionalLinks(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralRegionalLinkDto)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListOralChambers', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralChambers(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('ListOralCategories', ({ query }) =>
-      limitByUser(accountReadLimit).pipe(
-        Effect.andThen(CurrentUser),
+      CurrentUser.pipe(
         Effect.flatMap(user => listOralCategories(user.id, query)),
         Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),

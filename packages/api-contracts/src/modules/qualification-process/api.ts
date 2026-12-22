@@ -1,8 +1,9 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { PathParams } from '~api-contracts/modules/preparation/requests.js'
-import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { ChecklistItemNotFound, ChecklistNotCurrent } from './errors.js'
@@ -19,9 +20,9 @@ export const GetProcessGuideEndpoint = HttpApiEndpoint.get(
   {
     params: PathParams,
     success: ProcessGuideResponse,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const OpenChecklistEndpoint = HttpApiEndpoint.get(
   'OpenChecklist',
@@ -29,9 +30,9 @@ export const OpenChecklistEndpoint = HttpApiEndpoint.get(
   {
     params: PathParams,
     success: QualificationChecklist,
-    error: [RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const TickChecklistItemEndpoint = HttpApiEndpoint.put(
   'TickChecklistItem',
@@ -39,9 +40,9 @@ export const TickChecklistItemEndpoint = HttpApiEndpoint.put(
   {
     params: ChecklistItemParams,
     success: QualificationChecklist,
-    error: [RateLimitExceeded, PathAccessDenied, ChecklistNotCurrent, ChecklistItemNotFound],
+    error: [PathAccessDenied, ChecklistNotCurrent, ChecklistItemNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const UntickChecklistItemEndpoint = HttpApiEndpoint.delete(
   'UntickChecklistItem',
@@ -49,9 +50,9 @@ export const UntickChecklistItemEndpoint = HttpApiEndpoint.delete(
   {
     params: ChecklistItemParams,
     success: QualificationChecklist,
-    error: [RateLimitExceeded, PathAccessDenied, ChecklistNotCurrent, ChecklistItemNotFound],
+    error: [PathAccessDenied, ChecklistNotCurrent, ChecklistItemNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const GetChecklistHistoryEndpoint = HttpApiEndpoint.get(
   'GetChecklistHistory',
@@ -60,9 +61,9 @@ export const GetChecklistHistoryEndpoint = HttpApiEndpoint.get(
     params: PathParams,
     query: CursorPagination,
     success: ChecklistHistoryResponse,
-    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [InvalidRequest, PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const QualificationProcessApi = HttpApiGroup.make('QualificationProcess')
   .add(GetProcessGuideEndpoint)

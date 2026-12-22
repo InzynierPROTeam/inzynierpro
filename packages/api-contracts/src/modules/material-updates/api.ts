@@ -1,7 +1,8 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
-import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { MaterialUpdateNotFound } from './errors.js'
@@ -15,9 +16,9 @@ export const GetChangedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
     params: MaterialUpdateParams,
     query: CursorPagination,
     success: ChangedWrittenQuestionsResponse,
-    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
+    error: [InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetChangedOralQuestionsEndpoint = HttpApiEndpoint.get(
   'GetChangedOralQuestions',
@@ -26,9 +27,9 @@ export const GetChangedOralQuestionsEndpoint = HttpApiEndpoint.get(
     params: MaterialUpdateParams,
     query: CursorPagination,
     success: ChangedOralQuestionsResponse,
-    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
+    error: [InvalidRequest, PathAccessDenied, MaterialUpdateNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const MaterialUpdatesApi = HttpApiGroup.make('MaterialUpdates')
   .add(GetChangedWrittenQuestionsEndpoint)

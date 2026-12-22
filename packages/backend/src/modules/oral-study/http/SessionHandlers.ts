@@ -45,11 +45,6 @@ import {
 } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -67,18 +62,15 @@ const oralSessionQuestionDto = (pathId: QualificationPathId) => (question: OralS
 
 export const sessionHandlers = {
   StartOralSession: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startOralSession(
-            user.id,
-            params.qualificationPathId,
-            payload.categoryId,
-            payload.questionCount,
-            payload.questionScope ?? pathOralQuestionScope,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      startOralSession(
+        user.id,
+        params.qualificationPathId,
+        payload.categoryId,
+        payload.questionCount,
+        payload.questionScope ?? pathOralQuestionScope,
       ),
+    ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -89,60 +81,45 @@ export const sessionHandlers = {
       }),
     ),
   GetLatestOralSession: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getLatestOralSession(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getLatestOralSession(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
       ),
+    ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSession: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSession(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSession(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSessionNextStep: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionNextStep(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionNextStep(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.map(toOralSessionNextStepDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSessionSummary: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionSummary(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionSummary(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(Option.map(toOralStudySessionSummaryDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSessionResults: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionResults(user.id, params.qualificationPathId, params.sessionId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionResults(user.id, params.qualificationPathId, params.sessionId, query),
+    ).pipe(
       Effect.map(page => mapCursorPage(page, toOralSessionQuestionResultDto)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -150,12 +127,9 @@ export const sessionHandlers = {
       }),
     ),
   EndOralSession: ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          endOralSession(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      endOralSession(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(({ session, rewards }) => ({
         session: toOralStudySessionDto(session),
         rewards: toLearningRewardsDto(rewards),
@@ -166,17 +140,14 @@ export const sessionHandlers = {
       }),
     ),
   GetOralSessionQuestion: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionQuestion(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionQuestion(
+        user.id,
+        params.qualificationPathId,
+        params.sessionId,
+        params.position,
       ),
+    ).pipe(
       Effect.flatMap(
         Option.match({
           onNone: () => Effect.succeed(null),
@@ -186,19 +157,16 @@ export const sessionHandlers = {
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   SubmitOralSelfAssessment: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          submitOralSelfAssessment(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-            payload.oralRevisionId,
-            payload.selfAssessment,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      submitOralSelfAssessment(
+        user.id,
+        params.qualificationPathId,
+        params.sessionId,
+        params.position,
+        payload.oralRevisionId,
+        payload.selfAssessment,
       ),
+    ).pipe(
       Effect.flatMap(({ question, session, awardedXp, rewards }) =>
         Effect.map(oralSessionQuestionDto(params.qualificationPathId)(question), questionDto => ({
           awardedXp,

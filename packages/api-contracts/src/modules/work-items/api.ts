@@ -1,6 +1,7 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -53,8 +54,8 @@ import {
 export const ListWorkItemsEndpoint = HttpApiEndpoint.get('ListWorkItems', '/admin/work-items', {
   query: WorkQuery,
   success: WorkPage,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
-})
+  error: [InvalidRequest, StaffPermissionRequired],
+}).middleware(AccountReadLimit)
 
 export const AssignWorkEndpoint = HttpApiEndpoint.post(
   'AssignWork',
@@ -63,9 +64,9 @@ export const AssignWorkEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: AssignWorkPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const PrioritizeWorkEndpoint = HttpApiEndpoint.post(
   'PrioritizeWork',
@@ -74,16 +75,16 @@ export const PrioritizeWorkEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: PrioritizeWorkPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const NoteWorkEndpoint = HttpApiEndpoint.post('NoteWork', '/admin/work-items/:id/notes', {
   params: WorkParams,
   payload: NoteWorkPayload,
   success: WorkParams,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
-})
+  error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+}).middleware(AccountWriteLimit)
 
 export const ChangeWorkStatusEndpoint = HttpApiEndpoint.post(
   'ChangeWorkStatus',
@@ -92,9 +93,9 @@ export const ChangeWorkStatusEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: ChangeWorkStatusPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const GetEditionReviewEndpoint = HttpApiEndpoint.get(
   'GetEditionReview',
@@ -103,7 +104,6 @@ export const GetEditionReviewEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     success: EditionReview,
     error: [
-      RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
       WorkConflict,
@@ -111,7 +111,7 @@ export const GetEditionReviewEndpoint = HttpApiEndpoint.get(
       EliBuildNotFound,
     ],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListEditionReviewChangesEndpoint = HttpApiEndpoint.get(
   'ListEditionReviewChanges',
@@ -120,15 +120,9 @@ export const ListEditionReviewChangesEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: EditionReviewChanges,
-    error: [
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-      EliBuildNotFound,
-    ],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict, EliBuildNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
   'PublishReviewedEdition',
@@ -137,7 +131,6 @@ export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     success: SavedEdition,
     error: [
-      RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
       WorkConflict,
@@ -145,18 +138,18 @@ export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
       ReferenceDocumentNotFound,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const GetWorkItemEndpoint = HttpApiEndpoint.get('GetWorkItem', '/admin/work-items/:id', {
   params: WorkParams,
   success: WorkItem,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
-})
+  error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+}).middleware(AccountReadLimit)
 
 export const GetWorkCountsEndpoint = HttpApiEndpoint.get('GetWorkCounts', '/admin/work-counts', {
   success: WorkCounts,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
-})
+  error: [InvalidRequest, StaffPermissionRequired],
+}).middleware(AccountReadLimit)
 
 export const ListWorkAssigneesEndpoint = HttpApiEndpoint.get(
   'ListWorkAssignees',
@@ -164,15 +157,15 @@ export const ListWorkAssigneesEndpoint = HttpApiEndpoint.get(
   {
     query: WorkAssigneesQuery,
     success: WorkAssigneesResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWorkPathsEndpoint = HttpApiEndpoint.get('ListWorkPaths', '/admin/work-paths', {
   query: WorkPathsQuery,
   success: WorkPathsResponse,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
-})
+  error: [InvalidRequest, StaffPermissionRequired],
+}).middleware(AccountReadLimit)
 
 export const ListWorkSourcesEndpoint = HttpApiEndpoint.get(
   'ListWorkSources',
@@ -181,9 +174,9 @@ export const ListWorkSourcesEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkSourcesResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWorkTargetsEndpoint = HttpApiEndpoint.get(
   'ListWorkTargets',
@@ -192,9 +185,9 @@ export const ListWorkTargetsEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: WorkTargetsQuery,
     success: WorkTargetsResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWorkRedactionsEndpoint = HttpApiEndpoint.get(
   'ListWorkRedactions',
@@ -203,9 +196,9 @@ export const ListWorkRedactionsEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkRedactionsResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListWorkHistoryEndpoint = HttpApiEndpoint.get(
   'ListWorkHistory',
@@ -214,9 +207,9 @@ export const ListWorkHistoryEndpoint = HttpApiEndpoint.get(
     params: WorkParams,
     query: OffsetPagination,
     success: WorkHistoryResponse,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const SearchCatalogueEndpoint = HttpApiEndpoint.get(
   'SearchCatalogue',
@@ -224,29 +217,29 @@ export const SearchCatalogueEndpoint = HttpApiEndpoint.get(
   {
     query: CatalogueQuery,
     success: Catalogue,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountReadLimit)
 
 export const CreateTaskEndpoint = HttpApiEndpoint.post('CreateTask', '/admin/work-items', {
   payload: CreateTaskPayload,
   success: WorkParams,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
-})
+  error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+}).middleware(AccountWriteLimit)
 
 export const MoveSourceEndpoint = HttpApiEndpoint.post('MoveSource', '/admin/work-items/:id/move', {
   params: WorkParams,
   payload: MoveSourcePayload,
   success: WorkParams,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
-})
+  error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+}).middleware(AccountWriteLimit)
 
 export const MergeWorkEndpoint = HttpApiEndpoint.post('MergeWork', '/admin/work-items/:id/merge', {
   params: WorkParams,
   payload: MergeWorkPayload,
   success: WorkParams,
-  error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
-})
+  error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+}).middleware(AccountWriteLimit)
 
 export const DetachSourceEndpoint = HttpApiEndpoint.post(
   'DetachSource',
@@ -255,9 +248,9 @@ export const DetachSourceEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: DetachSourcePayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const AssessRecallEndpoint = HttpApiEndpoint.post(
   'AssessRecall',
@@ -266,9 +259,9 @@ export const AssessRecallEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: AssessRecallPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RedactFieldEndpoint = HttpApiEndpoint.post(
   'RedactField',
@@ -277,9 +270,9 @@ export const RedactFieldEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: RedactFieldPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RestoreFieldEndpoint = HttpApiEndpoint.post(
   'RestoreField',
@@ -288,9 +281,9 @@ export const RestoreFieldEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: RestoreFieldPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const GetOriginalEndpoint = HttpApiEndpoint.get(
   'GetOriginal',
@@ -298,9 +291,9 @@ export const GetOriginalEndpoint = HttpApiEndpoint.get(
   {
     params: OriginalParams,
     success: Original,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetReferenceCheckEndpoint = HttpApiEndpoint.get(
   'GetReferenceCheck',
@@ -308,15 +301,9 @@ export const GetReferenceCheckEndpoint = HttpApiEndpoint.get(
   {
     params: WorkParams,
     success: ReferenceCheckDetails,
-    error: [
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      WorkConflict,
-      ReferenceDocumentNotFound,
-    ],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const DecideNoReferenceImpactEndpoint = HttpApiEndpoint.post(
   'DecideNoReferenceImpact',
@@ -325,9 +312,9 @@ export const DecideNoReferenceImpactEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: NoReferenceImpactPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ConfirmReferenceCheckEndpoint = HttpApiEndpoint.post(
   'ConfirmReferenceCheck',
@@ -336,9 +323,9 @@ export const ConfirmReferenceCheckEndpoint = HttpApiEndpoint.post(
     params: WorkParams,
     payload: ConfirmReferenceCheckPayload,
     success: WorkParams,
-    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired, WorkConflict],
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const WorkItemsApi = HttpApiGroup.make('WorkItems')
   .add(GetWorkItemEndpoint)

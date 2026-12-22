@@ -12,7 +12,6 @@ import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getQuestionDetails } from '~backend/modules/written-study/application/QuestionDetailsQuery.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
 import { toQuestionDetailsDto } from '~backend/modules/written-study/http/Mappers.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -29,12 +28,9 @@ const questionDetailsDto = (pathId: QualificationPathId) => (details: QuestionDe
 
 export const detailsHandlers = {
   GetQuestionDetails: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getQuestionDetails(user.id, params.qualificationPathId, params.questionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getQuestionDetails(user.id, params.qualificationPathId, params.questionId),
+    ).pipe(
       Effect.flatMap(questionDetailsDto(params.qualificationPathId)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,

@@ -301,13 +301,12 @@ export class StudySessionNotFound extends Schema.TaggedError<StudySessionNotFoun
 
 ## HTTP
 
-A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler limits the rate first ([ADR-0026](adr/0026-api-rate-limiting.md)), takes the actor from `CurrentUser`, calls one operation, maps each business error to a contract error and shapes the response. It holds no business logic.
+A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation, maps each business error to a contract error and shapes the response. It holds no business logic.
 
 ```ts
 export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
   handlers.handle('FinishSession', ({ params }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(CurrentUser),
+    CurrentUser.pipe(
       Effect.flatMap(user =>
         FinishSessionCommand.execute({ actorId: user.id, sessionId: params.sessionId }),
       ),
@@ -320,6 +319,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
   ),
 )
 ```
+
+Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). Endpoint middleware goes before `Authentication`, which has to wrap an account limit:
+
+```ts
+HttpApiEndpoint.post('FinishSession', '/sessions/:sessionId/finish', { ... })
+  .middleware(AccountWriteLimit)
+  .middleware(Authentication)
+```
+
+A request body is limited to 2 MiB, and a larger one is answered with 413 `PayloadTooLarge`. A route that hands the request to a library's own handler uses `fromBoundedWebHandler`, or the library reads the body past the limit.
 
 An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
 

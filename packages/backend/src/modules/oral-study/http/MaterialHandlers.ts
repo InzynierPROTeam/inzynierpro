@@ -16,42 +16,32 @@ import {
 } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 export const materialHandlers = {
   GetOralMaterials: ({ query, params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralMaterials(user.id, params.qualificationPathId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralMaterials(user.id, params.qualificationPathId, query),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         InvalidCursor: () => invalidCursor,
       }),
     ),
   GetOralCategory: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralCategory(user.id, params.qualificationPathId, params.categoryId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralCategory(user.id, params.qualificationPathId, params.categoryId),
+    ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
       }),
     ),
   GetOralCategoryQuestions: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralCategoryQuestions(user.id, params.qualificationPathId, params.categoryId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralCategoryQuestions(user.id, params.qualificationPathId, params.categoryId, query),
+    ).pipe(
       Effect.flatMap(
         withPageContentAssetAddresses(question => [question.body], toOralCategoryQuestionItemDto),
       ),
@@ -61,18 +51,15 @@ export const materialHandlers = {
       }),
     ),
   GetOralSessionPreview: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionPreview(
-            user.id,
-            params.qualificationPathId,
-            Option.fromNullishOr(query.categoryId),
-            Option.fromNullishOr(query.fromCategoryId),
-            query.questionScope ?? pathOralQuestionScope,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionPreview(
+        user.id,
+        params.qualificationPathId,
+        Option.fromNullishOr(query.categoryId),
+        Option.fromNullishOr(query.fromCategoryId),
+        query.questionScope ?? pathOralQuestionScope,
       ),
+    ).pipe(
       Effect.map(Option.map(toOralSessionPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({

@@ -24,11 +24,6 @@ import {
 } from '~backend/modules/oral-study/http/Mappers.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
-import {
-  accountReadLimit,
-  accountWriteLimit,
-  limitByUser,
-} from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import {
   withContentAssetAddresses,
@@ -42,12 +37,9 @@ const signedOralQuizCheckDto = withContentAssetAddresses(
 
 export const quizHandlers = {
   GetOralSessionQuiz: ({ params }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralSessionQuizState(user.id, params.qualificationPathId, params.sessionId),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralSessionQuizState(user.id, params.qualificationPathId, params.sessionId),
+    ).pipe(
       Effect.map(
         Option.match({
           onNone: () => null,
@@ -60,12 +52,9 @@ export const quizHandlers = {
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralQuizChecks: ({ params, query }) =>
-    limitByUser(accountReadLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          getOralQuizChecks(user.id, params.qualificationPathId, params.sessionId, query),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      getOralQuizChecks(user.id, params.qualificationPathId, params.sessionId, query),
+    ).pipe(
       Effect.flatMap(
         withPageContentAssetAddresses(
           check => revealedQuizCheckContents([check]),
@@ -78,17 +67,9 @@ export const quizHandlers = {
       }),
     ),
   StartOralSessionQuiz: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          startOralSessionQuiz(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            payload.formats,
-          ),
-        ),
-      ),
+    Effect.flatMap(CurrentUser, user =>
+      startOralSessionQuiz(user.id, params.qualificationPathId, params.sessionId, payload.formats),
+    ).pipe(
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -98,18 +79,15 @@ export const quizHandlers = {
       }),
     ),
   AnswerOralQuizCheck: ({ params, payload }) =>
-    limitByUser(accountWriteLimit).pipe(
-      Effect.andThen(
-        Effect.flatMap(CurrentUser, user =>
-          answerOralQuizCheck(
-            user.id,
-            params.qualificationPathId,
-            params.sessionId,
-            params.position,
-            payload.optionIds,
-          ),
-        ),
+    Effect.flatMap(CurrentUser, user =>
+      answerOralQuizCheck(
+        user.id,
+        params.qualificationPathId,
+        params.sessionId,
+        params.position,
+        payload.optionIds,
       ),
+    ).pipe(
       Effect.flatMap(({ check, quiz, awardedXp, rewards }) =>
         Effect.map(signedOralQuizCheckDto(check), checkDto => ({
           awardedXp,
