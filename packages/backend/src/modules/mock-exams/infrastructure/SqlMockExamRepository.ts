@@ -2,9 +2,9 @@ import { ExamSectionPosition } from '@inzpro/domain/modules/mock-exams/exam-blue
 import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toMockExamWriteError } from '~backend/modules/mock-exams/application/Errors.js'
 import { MockExamRepository } from '~backend/modules/mock-exams/application/MockExamRepository.js'
 import type { AttemptClock } from '~backend/modules/mock-exams/domain/MockExamAttemptModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeAttemptStatements } from './AttemptStatements.js'
 import { makeBlueprintStatements } from './BlueprintStatements.js'
@@ -21,7 +21,7 @@ export const layer = Layer.effect(
     return MockExamRepository.of({
       scoreWithdrawnQuestions: Effect.fn('MockExamRepository.scoreWithdrawnQuestions')(
         attemptId => attempts.scoreWithdrawnQuestions(attemptId),
-        toMockExamWriteError,
+        InfrastructureError.wrap('MockExamRepository'),
       ),
       abandonAttempt: Effect.fn('MockExamRepository.abandonAttempt')(function* (attemptId, ending) {
         yield* attempts.abandon({
@@ -31,7 +31,7 @@ export const layer = Layer.effect(
           pauseCount: Option.some(ending.pauseCount),
           pauseSeconds: Option.some(ending.pauseSeconds),
         })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       finishAttempt: Effect.fn('MockExamRepository.finishAttempt')(function* (
         attemptId,
         ending,
@@ -62,7 +62,7 @@ export const layer = Layer.effect(
             correctCount: section.correct,
           })
         }
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       recordFinishedAttemptStatistic: Effect.fn(
         'MockExamRepository.recordFinishedAttemptStatistic',
       )(function* (statistic) {
@@ -76,13 +76,13 @@ export const layer = Layer.effect(
         })
 
         yield* statistics.addScore({ attemptId, studyDay, percent: statistic.percent })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       createBlueprint: Effect.fn('MockExamRepository.createBlueprint')(function* (blueprintId) {
         yield* blueprints.createBlueprint({ id: blueprintId })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       lockBlueprint: Effect.fn('MockExamRepository.lockBlueprint')(function* (blueprintId) {
         yield* blueprints.lockBlueprint(blueprintId)
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       insertBlueprintVersion: Effect.fn('MockExamRepository.insertBlueprintVersion')(function* (
         blueprint,
       ) {
@@ -117,13 +117,13 @@ export const layer = Layer.effect(
         if (Arr.isArrayNonEmpty(documents)) {
           yield* blueprints.addSectionDocuments(documents)
         }
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       assignBlueprint: Effect.fn('MockExamRepository.assignBlueprint')(function* (
         pathId,
         blueprintId,
       ) {
         yield* blueprints.assignBlueprint({ qualificationPathId: pathId, blueprintId })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       createAttempt: Effect.fn('MockExamRepository.createAttempt')(function* (attempt) {
         const created = yield* attempts.add({
           userId: attempt.userId,
@@ -164,10 +164,10 @@ export const layer = Layer.effect(
         }
 
         return created.id
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       resetPath: Effect.fn('MockExamRepository.resetPath')(function* (userId, pathId) {
         yield* attempts.deletePathAttempts({ userId, pathId })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       lockAttempt: Effect.fn('MockExamRepository.lockAttempt')(function* (
         userId,
         pathId,
@@ -182,18 +182,18 @@ export const layer = Layer.effect(
         const pauses = yield* attempts.findPauses(attemptId)
 
         return Option.some<AttemptClock>({ ...attempt.value, pauses })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       changeAttemptStatus: Effect.fn('MockExamRepository.changeAttemptStatus')(
         (attemptId, status) => attempts.changeStatus({ id: attemptId, status }),
-        toMockExamWriteError,
+        InfrastructureError.wrap('MockExamRepository'),
       ),
       startPause: Effect.fn('MockExamRepository.startPause')(
         (attemptId, pausedAt) => attempts.addPause({ attemptId, pausedAt }),
-        toMockExamWriteError,
+        InfrastructureError.wrap('MockExamRepository'),
       ),
       endOpenPause: Effect.fn('MockExamRepository.endOpenPause')(
         (attemptId, endedAt) => attempts.endOpenPause({ attemptId, endedAt }),
-        toMockExamWriteError,
+        InfrastructureError.wrap('MockExamRepository'),
       ),
       saveAttemptAnswer: Effect.fn('MockExamRepository.saveAttemptAnswer')(function* (
         attemptId,
@@ -207,7 +207,7 @@ export const layer = Layer.effect(
           selectedAnswerId: Option.some(answerId),
           version,
         })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
       flagAttemptQuestion: Effect.fn('MockExamRepository.flagAttemptQuestion')(function* (
         attemptId,
         position,
@@ -215,7 +215,7 @@ export const layer = Layer.effect(
         version,
       ) {
         yield* attempts.flagQuestion({ attemptId, position, isFlagged, version })
-      }, toMockExamWriteError),
+      }, InfrastructureError.wrap('MockExamRepository')),
     })
   }),
 )

@@ -1,8 +1,8 @@
 import { type OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toLearningContentWriteError } from '~backend/modules/learning-content/application/Errors.js'
 import { OralDraftRepository } from '~backend/modules/learning-content/application/OralDraftRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeOralDraftStatements } from './OralDraftStatements.js'
 import { questionDraftReferences } from './SqlQuestionDraftReferencesRepository.js'
@@ -41,38 +41,38 @@ export const layer = Layer.effect(
             draft => ({ ...draft, verified: row.draftVerified }),
           ),
         }))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       lockQuestionCategory: Effect.fn('OralDraftRepository.lockQuestionCategory')(function* (
         questionId,
       ) {
         return Option.isSome(yield* statements.lockQuestionCategory(questionId))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       publishableContent: Effect.fn('OralDraftRepository.publishableContent')(function* (
         revisionId,
       ) {
         return yield* statements.findPublishableContent(revisionId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       isWithdrawableRevision: Effect.fn('OralDraftRepository.isWithdrawableRevision')(function* (
         questionId,
         revisionId,
       ) {
         return Option.isSome(yield* statements.findWithdrawableRevision({ questionId, revisionId }))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       lockCategory: Effect.fn('OralDraftRepository.lockCategory')(function* (categoryId) {
         return Option.isSome(yield* statements.lockCategory(categoryId))
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       pathIdsWithCategory: Effect.fn('OralDraftRepository.pathIdsWithCategory')(function* (
         categoryId,
       ) {
         const rows = yield* statements.findCategoryPaths(categoryId)
 
         return rows.map(row => row.pathId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       assignedPathIds: Effect.fn('OralDraftRepository.assignedPathIds')(function* (questionId) {
         const rows = yield* statements.findAssignedPaths(questionId)
 
         return rows.map(row => row.pathId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       createQuestion: Effect.fn('OralDraftRepository.createQuestion')(function* ({
         categoryId,
         authorId,
@@ -98,7 +98,7 @@ export const layer = Layer.effect(
         })
 
         return { questionId, ...draft }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       copyRevisionToDraft: Effect.fn('OralDraftRepository.copyRevisionToDraft')(function* ({
         questionId,
         sourceRevisionId,
@@ -116,7 +116,7 @@ export const layer = Layer.effect(
         yield* statements.copyReferences({ revisionId: draft.revisionId, sourceRevisionId })
 
         return { questionId, ...draft }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       saveDraft: Effect.fn('OralDraftRepository.saveDraft')(function* (revisionId, content) {
         const { version } = yield* statements.saveDraft({
           revisionId,
@@ -128,15 +128,17 @@ export const layer = Layer.effect(
         yield* references.insertReferences(revisionId, content.references)
 
         return version
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       essentialReferences: Effect.fn('OralDraftRepository.essentialReferences')(revisionId =>
-        references.essentialReferences(revisionId).pipe(toLearningContentWriteError),
+        references
+          .essentialReferences(revisionId)
+          .pipe(InfrastructureError.wrap('OralDraftRepository')),
       ),
       recordReferenceVerification: Effect.fn('OralDraftRepository.recordReferenceVerification')(
         (revisionId, verification) =>
           references
             .recordReferenceVerification(revisionId, verification)
-            .pipe(toLearningContentWriteError),
+            .pipe(InfrastructureError.wrap('OralDraftRepository')),
       ),
       recordVerification: Effect.fn('OralDraftRepository.recordVerification')(function* (
         revisionId,
@@ -148,7 +150,7 @@ export const layer = Layer.effect(
           verifiedBy: Option.some(verifierId),
           verificationReasoning: expertReasoning,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       publishDraft: Effect.fn('OralDraftRepository.publishDraft')(function* ({
         questionId,
         revisionId,
@@ -159,10 +161,10 @@ export const layer = Layer.effect(
           id: questionId,
           currentRevisionId: Option.some(revisionId),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       discardDraft: Effect.fn('OralDraftRepository.discardDraft')(function* (revisionId) {
         yield* deleteRevision(revisionId)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       removeUnpublishedQuestion: Effect.fn('OralDraftRepository.removeUnpublishedQuestion')(
         function* (questionId) {
           const draft = yield* statements.findUnpublishedDraft(questionId)
@@ -173,7 +175,7 @@ export const layer = Layer.effect(
           yield* deleteRevision(draft.revisionId)
           yield* statements.deleteQuestion(questionId)
         },
-        toLearningContentWriteError,
+        InfrastructureError.wrap('OralDraftRepository'),
       ),
       pathNames: Effect.fn('OralDraftRepository.pathNames')(function* (pathIds) {
         if (pathIds.length === 0) {
@@ -181,7 +183,7 @@ export const layer = Layer.effect(
         }
 
         return yield* statements.findPathNames(pathIds)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       assignPaths: Effect.fn('OralDraftRepository.assignPaths')(function* (
         questionId,
         categoryId,
@@ -190,7 +192,7 @@ export const layer = Layer.effect(
         for (const pathId of pathIds) {
           yield* statements.assignPath({ qualificationPathId: pathId, categoryId, questionId })
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       unassignPaths: Effect.fn('OralDraftRepository.unassignPaths')(function* (
         questionId,
         pathIds,
@@ -198,14 +200,14 @@ export const layer = Layer.effect(
         for (const pathId of pathIds) {
           yield* statements.unassignPath({ questionId, pathId })
         }
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       moveQuestion: Effect.fn('OralDraftRepository.moveQuestion')(
         ({ id, categoryId }, move) => statements.moveQuestions({ id, categoryId, ...move }),
-        toLearningContentWriteError,
+        InfrastructureError.wrap('OralDraftRepository'),
       ),
       regionalLinkContext: Effect.fn('OralDraftRepository.regionalLinkContext')(function* (link) {
         return yield* statements.findRegionalLinkContext(link)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       addRegionalLink: Effect.fn('OralDraftRepository.addRegionalLink')(function* (
         link,
         recordedAt,
@@ -217,7 +219,7 @@ export const layer = Layer.effect(
           recalledQuestionSetId: link.recalledSetId,
           recordedAt,
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       removeRegionalLink: Effect.fn('OralDraftRepository.removeRegionalLink')(function* (
         questionId,
         linkId,
@@ -225,7 +227,7 @@ export const layer = Layer.effect(
         const chamber = yield* statements.removeRegionalLink({ questionId, linkId })
 
         return Option.map(chamber, value => value.name)
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
       recordStructureChange: Effect.fn('OralDraftRepository.recordStructureChange')(function* (
         change,
       ) {
@@ -238,7 +240,7 @@ export const layer = Layer.effect(
           previousPosition: Option.fromUndefinedOr(change.previousPosition),
           position: Option.fromUndefinedOr(change.position),
         })
-      }, toLearningContentWriteError),
+      }, InfrastructureError.wrap('OralDraftRepository')),
     })
   }),
 )

@@ -43,6 +43,7 @@ import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
 import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
 import { SubmissionStatusService } from '~backend/modules/submissions/application/SubmissionStatusService.js'
 import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import {
@@ -53,7 +54,6 @@ import {
   replyIfAttachedClosing,
   workKinds,
 } from '../domain/WorkItemRules.js'
-import { WorkError } from './Errors.js'
 import { PurgeQueue } from './RedactionQueue.js'
 import { WorkRepository, type LockedItem, type Task, type Evaluation } from './WorkRepository.js'
 
@@ -417,7 +417,7 @@ export const redactField = Effect.fn('WorkItems.redactField')(
         const redactionId = result.value
         yield* PurgeQueue.use(q =>
           q.offer({ id: redactionId }, { id: 'work-redaction-' + redactionId, delay: retention }),
-        ).pipe(Effect.mapError(cause => new WorkError({ cause })))
+        ).pipe(Effect.mapError(cause => new InfrastructureError({ service: 'WorkItems', cause })))
         yield* workRepository.record(Option.some(actor), id, {
           kind: 'redaction',
           sourceId: input.sourceId,

@@ -41,11 +41,7 @@ import {
 } from '~api-contracts/modules/learning-content/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination, CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { EliBuildNotFound, SourceConflict } from './errors.js'
@@ -58,7 +54,7 @@ export const GetReferenceDocumentsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentsParams,
     query: CursorPagination,
     success: ReferenceDocumentsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied],
   },
 )
 
@@ -69,7 +65,7 @@ export const GetReferenceDocumentEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: ReferenceDocumentResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -80,7 +76,7 @@ export const GetDocumentSectionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentSectionsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -91,7 +87,7 @@ export const GetDocumentPdfEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentPdfResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -103,7 +99,6 @@ export const GetDocumentPdfDownloadEndpoint = HttpApiEndpoint.get(
     query: DocumentEditionQuery,
     success: DocumentPdfDownloadResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       ReferenceDocumentNotFound,
@@ -118,7 +113,7 @@ export const GetDocumentPackageCandidatesEndpoint = HttpApiEndpoint.get(
   {
     params: GetReferenceDocumentsParams,
     success: DocumentPackageCandidatesResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -129,7 +124,7 @@ export const GetDocumentQuestionCountsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentQuestionCountsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -140,13 +135,7 @@ export const GetLinkedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: LinkedQuestionsQuery,
     success: LinkedWrittenQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ReferenceDocumentNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -157,13 +146,7 @@ export const GetLinkedOralQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: LinkedQuestionsQuery,
     success: LinkedOralQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ReferenceDocumentNotFound,
-    ],
+    error: [RateLimitExceeded, InvalidRequest, PathAccessDenied, ReferenceDocumentNotFound],
   },
 )
 
@@ -186,7 +169,7 @@ export const RequestContentUploadEndpoint = HttpApiEndpoint.post(
   {
     payload: RequestContentUploadPayload,
     success: ContentUpload,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
   },
 )
 
@@ -197,7 +180,6 @@ export const ConfirmContentUploadEndpoint = HttpApiEndpoint.post(
     params: ContentUploadParams,
     success: UploadedImage,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       InvalidRequest,
       StaffPermissionRequired,
@@ -214,7 +196,6 @@ export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
   .prefix('/admin/content-assets')
 
 export const staffOperationErrors = [
-  InternalServerError,
   RateLimitExceeded,
   InvalidRequest,
   StaffPermissionRequired,

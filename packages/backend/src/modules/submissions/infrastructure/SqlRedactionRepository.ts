@@ -1,7 +1,7 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toSubmissionsWriteError } from '../application/Errors.js'
 import { RedactionRepository } from '../application/RedactionRepository.js'
 import {
   makeRedactedTextStatements,
@@ -51,14 +51,14 @@ export const layer = Layer.effect(
         yield* text.redact({ ...input, replacement })
 
         return Option.some(id)
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('RedactionRepository')),
       transferAll: Effect.fn('RedactionRepository.transferAll')((from, to) =>
-        redactions.transferAll({ from, to }).pipe(toSubmissionsWriteError),
+        redactions.transferAll({ from, to }).pipe(InfrastructureError.wrap('RedactionRepository')),
       ),
       transfer: Effect.fn('RedactionRepository.transfer')((from, to, source) =>
         redactions
           .transfer({ from, to, sourceId: source.id, type: source.type })
-          .pipe(toSubmissionsWriteError),
+          .pipe(InfrastructureError.wrap('RedactionRepository')),
       ),
       restore: Effect.fn('RedactionRepository.restore')(function* (item, id, now) {
         const removed = yield* redactions.remove({ id, itemId: item, now })
@@ -81,9 +81,9 @@ export const layer = Layer.effect(
         })
 
         return restored.length ? Option.some({ field, position, sourceId }) : Option.none()
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('RedactionRepository')),
       purge: Effect.fn('RedactionRepository.purge')((id, now) =>
-        redactions.purge({ id, now }).pipe(toSubmissionsWriteError),
+        redactions.purge({ id, now }).pipe(InfrastructureError.wrap('RedactionRepository')),
       ),
     })
   }),

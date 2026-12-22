@@ -1,10 +1,6 @@
 import { Context, Data, Effect, Layer } from 'effect'
-import { SqlClient, type SqlError } from 'effect/sql'
-import { logAndFailInternalServerError } from '~backend/runtime/http/InternalServerError.js'
-
-export class TransactionError extends Data.TaggedError('TransactionError')<{
-  readonly cause: SqlError.SqlError
-}> {}
+import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 class TransactionFailure<E> extends Data.TaggedError('TransactionFailure')<{
   readonly error: E
@@ -15,7 +11,7 @@ export class Transaction extends Context.Service<
   {
     readonly run: <A, E, R>(
       operation: Effect.Effect<A, E, R>,
-    ) => Effect.Effect<A, E | TransactionError, R>
+    ) => Effect.Effect<A, E | InfrastructureError, R>
   }
 >()('api/lib/Transaction') {
   static readonly layer = Layer.effect(
@@ -31,7 +27,8 @@ export class Transaction extends Context.Service<
             )
             .pipe(
               Effect.catchTags({
-                SqlError: cause => Effect.fail(new TransactionError({ cause })),
+                SqlError: cause =>
+                  Effect.fail(new InfrastructureError({ service: 'Transaction', cause })),
                 TransactionFailure: failure => Effect.fail(failure.error),
               }),
             )
@@ -40,5 +37,3 @@ export class Transaction extends Context.Service<
     }),
   )
 }
-
-export const failTransaction = logAndFailInternalServerError('Could not complete the change.')

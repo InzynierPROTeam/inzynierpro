@@ -8,8 +8,8 @@ import {
   type DailyPlanSettings,
   defaultDailyPlanSettings,
 } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type dailyPlanSettings, makeDailyPlanStatements } from './DailyPlanStatements.js'
 
@@ -43,12 +43,12 @@ export const oralDailyPlanReader = Effect.gen(function* () {
   return {
     dailyPlan: Effect.fn('OralStudyReader.dailyPlan')(
       (userId, pathId, studyDay) => statements.findPlan({ userId, pathId, studyDay }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     firstDailyPlanOfPace: Effect.fn('OralStudyReader.firstDailyPlanOfPace')(
       (userId, pathId, round, settingsVersion) =>
         statements.findFirstPlanOfPace({ userId, pathId, round, settingsVersion }),
-      toStudyReadError,
+      InfrastructureError.wrap('OralStudyReader'),
     ),
     dailyPlanSettings: Effect.fn('OralStudyReader.dailyPlanSettings')(function* (userId, pathId) {
       const settings = yield* statements.findSettings({ userId, pathId })
@@ -57,6 +57,6 @@ export const oralDailyPlanReader = Effect.gen(function* () {
         onNone: () => defaultDailyPlanSettings,
         onSome: settingsOf,
       })
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
   } satisfies DailyPlanReader
 })

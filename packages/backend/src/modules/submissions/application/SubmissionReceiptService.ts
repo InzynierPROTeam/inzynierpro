@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { receivedSubmission } from '@inzpro/domain/modules/submissions/submission'
 import { Context, DateTime, Effect, Option, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { AppReport, NewAppReport } from '../domain/AppReportModel.js'
 import { QuestionAlreadyReported } from '../domain/Errors.js'
@@ -11,7 +12,6 @@ import type {
   RecalledQuestionSet,
 } from '../domain/RecalledQuestionSetModel.js'
 import type { SubmissionReceipt } from '../domain/SubmissionModel.js'
-import type { SubmissionsWriteError } from './Errors.js'
 import { SubmissionsRepository } from './SubmissionsRepository.js'
 
 export class SubmissionReceiptService extends Context.Service<
@@ -20,18 +20,18 @@ export class SubmissionReceiptService extends Context.Service<
     readonly receiveAppReport: (
       author: UserId,
       report: NewAppReport,
-    ) => Effect.Effect<AppReport, SubmissionsWriteError>
+    ) => Effect.Effect<AppReport, InfrastructureError>
     readonly receiveQuestionReport: (
       author: UserId,
       path: QualificationPathId,
       report: NewQuestionReport,
-    ) => Effect.Effect<QuestionReport, SubmissionsWriteError | QuestionAlreadyReported>
+    ) => Effect.Effect<QuestionReport, InfrastructureError | QuestionAlreadyReported>
     readonly receiveRecalledSet: (
       author: UserId,
       path: QualificationPathId,
       set: NewRecalledQuestionSet,
-    ) => Effect.Effect<RecalledQuestionSet, SubmissionsWriteError>
-    readonly markInReview: (report: QuestionReport) => Effect.Effect<void, SubmissionsWriteError>
+    ) => Effect.Effect<RecalledQuestionSet, InfrastructureError>
+    readonly markInReview: (report: QuestionReport) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/submissions/SubmissionReceiptService') {
   static readonly layer = Layer.effect(

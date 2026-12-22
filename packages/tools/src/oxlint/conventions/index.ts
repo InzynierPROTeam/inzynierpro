@@ -14,7 +14,6 @@ import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
 import { domainVocabularyRule } from './rules/domain-vocabulary.ts'
 import { effectLayersRule } from './rules/effect-layers.ts'
 import { englishIdentifiersRule } from './rules/english-identifiers.ts'
-import { errorMappersRule } from './rules/error-mappers.ts'
 import { fileRolesRule } from './rules/file-roles.ts'
 import { flatSqlSelectsRule } from './rules/flat-sql-selects.ts'
 import { formRevalidateLogicRule } from './rules/form-revalidate-logic.ts'
@@ -103,7 +102,6 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-uuid-v4': noUuidV4Rule,
     'typed-sql': typedSqlRule,
     'paginated-queries': paginatedQueriesRule,
-    'error-mappers': errorMappersRule,
     'persistence-adapters': persistenceAdaptersRule,
     'statement-writes': statementWritesRule,
     'typed-effect-fn-parameters': typedEffectFnParametersRule,

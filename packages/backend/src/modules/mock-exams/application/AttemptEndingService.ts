@@ -18,10 +18,8 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option, Order } from 'effect'
-import type { UserLockError } from '~backend/modules/identity/application/Errors.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
-import type { XpWriteError, XpReadError } from '~backend/modules/learning-xp/application/Errors.js'
 import {
   LearningAchievement,
   noLearningRewards,
@@ -30,26 +28,17 @@ import {
 import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
 import { examMode } from '~backend/modules/learning/domain/ReviewStateModel.js'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
-import type { NotificationsWriteError } from '~backend/modules/notifications/application/Errors.js'
-import type { PreparationReadError } from '~backend/modules/preparation/application/Errors.js'
 import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
-import type {
-  StreakReadError,
-  StreakWriteError,
-} from '~backend/modules/streak/application/Errors.js'
 import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 import { passedMockExamBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
-import type {
-  StudyWriteError,
-  StudyReadError,
-} from '~backend/modules/written-study/application/Errors.js'
 import { WrittenReviewService } from '~backend/modules/written-study/application/ReviewStateService.js'
 import {
   noAssistance,
   WrittenEvidenceSource,
 } from '~backend/modules/written-study/domain/ReviewStateModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { AttemptClock } from '../domain/MockExamAttemptModel.js'
 import { attemptScoreCounts, scoreAttempt } from '../domain/MockExamAttemptRules.js'
@@ -59,22 +48,10 @@ import {
   finishedExamXp,
   finishedExamDailyLimit,
 } from '../domain/MockExamXpRules.js'
-import type { MockExamWriteError, MockExamReadError } from './Errors.js'
 import { MockExamReader } from './MockExamReader.js'
 import { MockExamRepository } from './MockExamRepository.js'
 
-type AttemptEndingError =
-  | MockExamWriteError
-  | StudyWriteError
-  | NotificationsWriteError
-  | XpWriteError
-  | XpReadError
-  | StreakReadError
-  | StreakWriteError
-  | StudyReadError
-  | PathPermissionDenied
-  | PreparationReadError
-  | MockExamReadError
+type AttemptEndingError = InfrastructureError | PathPermissionDenied
 
 export class AttemptEndingService extends Context.Service<
   AttemptEndingService,
@@ -83,7 +60,7 @@ export class AttemptEndingService extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<AttemptClock>, MockExamWriteError | UserLockError>
+    ) => Effect.Effect<Option.Option<AttemptClock>, InfrastructureError>
     readonly endLockedAttempt: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -95,7 +72,7 @@ export class AttemptEndingService extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<void, AttemptEndingError | UserLockError>
+    ) => Effect.Effect<void, AttemptEndingError | InfrastructureError>
   }
 >()('api/modules/mock-exams/AttemptEndingService') {
   static readonly layer = Layer.effect(

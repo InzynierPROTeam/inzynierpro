@@ -5,9 +5,9 @@ import type {
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { LoginSession } from '../domain/LoginSessionModel.js'
-import type { LoginSessionsReadError } from './Errors.js'
 
 export class LoginSessionsReader extends Context.Service<
   LoginSessionsReader,
@@ -15,6 +15,6 @@ export class LoginSessionsReader extends Context.Service<
     readonly sessions: (
       userId: UserId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<LoginSession>, LoginSessionsReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<LoginSession>, InfrastructureError | InvalidCursor>
   }
 >()('api/modules/identity/LoginSessionsReader') {}

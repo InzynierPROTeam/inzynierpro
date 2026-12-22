@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, type DateTime, Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ResolvedSubmission } from '../domain/NotificationModel.js'
-import type { NotificationsWriteError } from './Errors.js'
 import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class ReportResolvedNotificationsService extends Context.Service<
@@ -13,7 +13,7 @@ export class ReportResolvedNotificationsService extends Context.Service<
       authorId: UserId,
       submission: ResolvedSubmission,
       resolvedAt: DateTime.Utc,
-    ) => Effect.Effect<void, NotificationsWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/notifications/ReportResolvedNotificationsService') {
   static readonly layer = Layer.effect(

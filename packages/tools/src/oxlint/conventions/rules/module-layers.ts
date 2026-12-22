@@ -117,7 +117,7 @@ export const moduleLayersRule = defineRule({
       contracts:
         'Only http/ uses @inzpro/api-contracts. Map DTOs to module models in http/*Mappers.ts.',
       database:
-        '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are a StorageFailure from ~backend/runtime/StorageFailure.js.',
+        '{{layer}}/ must not know the database, types included. SQL belongs in infrastructure/ adapters and their failures are an InfrastructureError from ~backend/runtime/InfrastructureError.js.',
       repository:
         'http/ calls commands and queries. A repository is read and written by the application.',
       foreignRepository:

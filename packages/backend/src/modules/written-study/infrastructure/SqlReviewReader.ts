@@ -1,9 +1,9 @@
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type CandidateRow } from './MaterialStatements.js'
 import { makeReviewStatements } from './ReviewStatements.js'
@@ -44,7 +44,7 @@ export const writtenReviewReader = Effect.gen(function* () {
     reviewQueue: Effect.fn('StudyReader.reviewQueue')(
       (userId, pathId, documentId, moment) =>
         statements.findQueue({ userId, pathId, documentId, today: moment.today, at: moment.at }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     reviewCandidates: Effect.fn('StudyReader.reviewCandidates')(function* (
       userId,
@@ -63,10 +63,10 @@ export const writtenReviewReader = Effect.gen(function* () {
           limit,
         }),
       )
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     reviewState: Effect.fn('StudyReader.reviewState')(
       (userId, pathId, questionId) => statements.findCard({ userId, pathId, questionId }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     carriesCurrentContent: Effect.fn('StudyReader.carriesCurrentContent')(function* (
       questionRevisionId,
@@ -74,7 +74,7 @@ export const writtenReviewReader = Effect.gen(function* () {
       const { isCurrent } = yield* statements.findCurrentContent(questionRevisionId)
 
       return isCurrent
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     answeredContentOnStudyDay: Effect.fn('StudyReader.answeredContentOnStudyDay')(function* (
       userId,
       pathId,
@@ -89,6 +89,6 @@ export const writtenReviewReader = Effect.gen(function* () {
       })
 
       return answered
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   } satisfies ReviewReader
 })

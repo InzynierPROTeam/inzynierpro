@@ -12,9 +12,9 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Cause, DateTime, Duration, Effect, Layer, Option, Schema } from 'effect'
 import { HttpClient, HttpClientRequest, type HttpClientResponse } from 'effect/http'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { Eli, type EliPublication } from '../application/EliService.js'
-import { toEliReadError } from '../application/Errors.js'
 
 const origin = 'https://api.sejm.gov.pl/eli/acts'
 const requestTimeout = Duration.seconds(45)
@@ -117,12 +117,15 @@ export const layer = Layer.effect(
         Effect.flatMap(consume),
         Effect.timeout(requestTimeout),
         Effect.mapError(cause => new Cause.UnknownError(cause)),
-        toEliReadError,
+        InfrastructureError.wrap('EliService'),
       )
 
     const publication = Effect.fn('Eli.publication')(function* (identifier: EliIdentifier) {
       const raw = yield* read(`${origin}/${identifier}`, response => response.json)
-      const decoded = yield* Schema.decodeUnknownEffect(Metadata)(raw).pipe(toEliReadError)
+
+      const decoded = yield* Schema.decodeUnknownEffect(Metadata)(raw).pipe(
+        InfrastructureError.wrap('Eli'),
+      )
 
       return yield* Effect.try({
         try: () => {
@@ -133,7 +136,7 @@ export const layer = Layer.effect(
           return translatePublication(decoded)
         },
         catch: cause => new Cause.UnknownError(cause),
-      }).pipe(toEliReadError)
+      }).pipe(InfrastructureError.wrap('Eli'))
     })
 
     return Eli.of({
@@ -152,7 +155,7 @@ export const layer = Layer.effect(
         if (body.length > maxPdfUploadSize) {
           return yield* Effect.fail(
             new Cause.UnknownError('Official ELI PDF exceeds the upload limit'),
-          ).pipe(toEliReadError)
+          ).pipe(InfrastructureError.wrap('Eli'))
         }
 
         return body

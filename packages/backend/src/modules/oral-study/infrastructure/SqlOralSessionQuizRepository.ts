@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyWriteError } from '~backend/modules/oral-study/application/Errors.js'
 import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeSessionQuizStatements } from './OralSessionQuizStatements.js'
 
@@ -41,7 +41,7 @@ export const layer = Layer.effect(
         if (Arr.isReadonlyArrayNonEmpty(options)) {
           yield* statements.addOptions(options)
         }
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralSessionQuizRepository')),
       recordAnswer: Effect.fn('OralSessionQuizRepository.recordAnswer')(function* (
         quizId,
         position,
@@ -60,7 +60,7 @@ export const layer = Layer.effect(
         if (Arr.isReadonlyArrayNonEmpty(selected)) {
           yield* statements.addAnswerOptions(selected)
         }
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralSessionQuizRepository')),
       recordCheckStatistic: Effect.fn('OralSessionQuizRepository.recordCheckStatistic')(function* ({
         knowledgeCheckRevisionId,
         isCorrect,
@@ -71,7 +71,7 @@ export const layer = Layer.effect(
           studyDay,
           correctCount: isCorrect ? 1 : 0,
         })
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralSessionQuizRepository')),
     })
   }),
 )

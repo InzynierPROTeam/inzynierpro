@@ -1,7 +1,7 @@
 import { Array as Arr, Duration, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toMaterialUpdatesWriteError } from '../application/Errors.js'
 import { MaterialUpdateRepository } from '../application/MaterialUpdateRepository.js'
 import { makeMaterialUpdateStatements } from './MaterialUpdateStatements.js'
 
@@ -23,7 +23,7 @@ export const layer = Layer.effect(
           id: row.id,
           window: { from: row.changesFrom, until: row.changesUntil },
         }))
-      }, toMaterialUpdatesWriteError),
+      }, InfrastructureError.wrap('MaterialUpdateRepository')),
       recordChanges: Effect.fn('MaterialUpdateRepository.recordChanges')(function* (
         materialUpdateId,
         changes,
@@ -47,7 +47,7 @@ export const layer = Layer.effect(
         if (Arr.isArrayNonEmpty(oral)) {
           yield* statements.addOralQuestions(oral)
         }
-      }, toMaterialUpdatesWriteError),
+      }, InfrastructureError.wrap('MaterialUpdateRepository')),
     })
   }),
 )

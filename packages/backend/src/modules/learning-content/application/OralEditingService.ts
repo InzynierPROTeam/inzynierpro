@@ -2,11 +2,11 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Array as Arr, DateTime, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { UnavailableQuestionPath } from '../domain/Errors.js'
 import { StaleOralDraft, UnknownOralQuestion } from '../domain/OralDraftErrors.js'
 import type { EditableOralQuestion, OralDraft } from '../domain/OralDraftModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 import { OralDraftRepository } from './OralDraftRepository.js'
 
 export class OralEditingService extends Context.Service<
@@ -14,7 +14,7 @@ export class OralEditingService extends Context.Service<
   {
     readonly lockOralQuestion: (
       questionId: OralQuestionId,
-    ) => Effect.Effect<EditableOralQuestion, LearningContentWriteError | UnknownOralQuestion>
+    ) => Effect.Effect<EditableOralQuestion, InfrastructureError | UnknownOralQuestion>
     readonly requireOpenOralDraft: (
       question: EditableOralQuestion,
       expected: OralDraft,
@@ -23,7 +23,7 @@ export class OralEditingService extends Context.Service<
       readonly question: Pick<EditableOralQuestion, 'id' | 'categoryId'>
       readonly actorId: UserId
       readonly pathIds: ReadonlyArray<QualificationPathId>
-    }) => Effect.Effect<boolean, LearningContentWriteError | UnavailableQuestionPath>
+    }) => Effect.Effect<boolean, InfrastructureError | UnavailableQuestionPath>
   }
 >()('api/modules/learning-content/OralEditingService') {
   static readonly layer = Layer.effect(

@@ -15,7 +15,6 @@ import {
 import { Array as Arr, Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
-import { toSubmissionsReadError } from '~backend/modules/submissions/application/Errors.js'
 import { SubmissionsReader } from '~backend/modules/submissions/application/SubmissionsReader.js'
 import type { QuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type {
@@ -23,6 +22,7 @@ import type {
   RecalledQuestionSet,
 } from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
 import type { Submission } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { appReportRecord, makeAppReportStatements } from './AppReportStatements.js'
 import { makeExamFeedbackStatements, toExamFeedback } from './ExamFeedbackStatements.js'
@@ -154,7 +154,7 @@ export const layer = Layer.effect(
             Option.toArray(Option.fromUndefinedOr(submissionById.get(row.id))),
           ),
         }
-      }, toSubmissionsReadError),
+      }, InfrastructureError.wrap('SubmissionsReader')),
       examFeedback: Effect.fn('SubmissionsReader.examFeedback')(function* (
         userId,
         pathId,
@@ -163,7 +163,7 @@ export const layer = Layer.effect(
         const records = yield* examFeedbackStatements.find({ userId, pathId, examSessionId })
 
         return records.map(toExamFeedback)
-      }, toSubmissionsReadError),
+      }, InfrastructureError.wrap('SubmissionsReader')),
     })
   }),
 )

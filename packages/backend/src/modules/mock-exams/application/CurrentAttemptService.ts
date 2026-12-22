@@ -2,10 +2,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { MockExamAttempt } from '../domain/MockExamAttemptModel.js'
 import { currentAttempt } from '../domain/MockExamAttemptRules.js'
-import type { MockExamReadError } from './Errors.js'
 import { MockExamReader } from './MockExamReader.js'
 
 export class CurrentAttemptService extends Context.Service<
@@ -15,7 +15,7 @@ export class CurrentAttemptService extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       attemptId: MockExamAttemptId,
-    ) => Effect.Effect<Option.Option<MockExamAttempt>, MockExamReadError>
+    ) => Effect.Effect<Option.Option<MockExamAttempt>, InfrastructureError>
   }
 >()('api/modules/mock-exams/CurrentAttemptService') {
   static readonly layer = Layer.effect(

@@ -1,12 +1,11 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
-import { failDocumentPdfSigning } from '~backend/modules/learning-content/http/Errors.js'
-import { failStaffRead, staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
+import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import {
   getDocumentFragment,
@@ -15,21 +14,17 @@ import {
   listContentDocuments,
   listContentPaths,
 } from '../application/ReferenceCatalogueQuery.js'
-import { catalogueDocumentMaterialNotFound, failContentCatalogueRead } from './Errors.js'
+import { catalogueDocumentMaterialNotFound } from './Errors.js'
 import { toContentDocumentDto, toDocumentFragmentDto } from './ReferenceCatalogueMappers.js'
 
-export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handlers =>
   handlers
     .handle('ListContentDocuments', ({ query }) =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listContentDocuments(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toContentDocumentDto)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          ContentCatalogueReadError: failContentCatalogueRead,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     )
     .handle('GetCatalogueDocumentFragment', ({ params, query }) =>
@@ -44,8 +39,6 @@ export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          ContentCatalogueReadError: failContentCatalogueRead,
           UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
         }),
       ),
@@ -62,8 +55,6 @@ export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          ContentCatalogueReadError: failContentCatalogueRead,
           UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
         }),
       ),
@@ -75,9 +66,6 @@ export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
         Effect.map(url => ({ url })),
         Effect.catchTags({
           StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          ContentCatalogueReadError: failContentCatalogueRead,
-          FileStorageError: failDocumentPdfSigning,
           UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
         }),
       ),
@@ -86,11 +74,7 @@ export const layer = HttpApiBuilder.group(Api, 'ContentCatalogue', handlers =>
       limitByUser(accountReadLimit).pipe(
         Effect.andThen(CurrentUser),
         Effect.flatMap(user => listContentPaths(user.id, query)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
-          StaffReadError: failStaffRead,
-          ContentCatalogueReadError: failContentCatalogueRead,
-        }),
+        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
       ),
     ),
 )

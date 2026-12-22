@@ -1,7 +1,7 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toWorkError } from '../application/Errors.js'
 import { ReferenceCheckRepository } from '../application/ReferenceCheckRepository.js'
 import { makeReferenceCheckStatements } from './ReferenceCheckStatements.js'
 
@@ -13,14 +13,18 @@ export const layer = Layer.effect(
     return ReferenceCheckRepository.of({
       updateFragments: Effect.fn('ReferenceCheckRepository.updateFragments')(
         ({ itemId, fragments }) =>
-          statements.updateFragments({ itemId, fragments }).pipe(toWorkError),
+          statements
+            .updateFragments({ itemId, fragments })
+            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
       add: Effect.fn('ReferenceCheckRepository.add')(check =>
-        statements.addCheck(check).pipe(toWorkError),
+        statements.addCheck(check).pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
       lockActive: Effect.fn('ReferenceCheckRepository.lockActive')(
         ({ fromEditionId, toEditionId }, statuses) =>
-          statements.lockActiveChecks({ fromEditionId, toEditionId, statuses }).pipe(toWorkError),
+          statements
+            .lockActiveChecks({ fromEditionId, toEditionId, statuses })
+            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
       addDecision: Effect.fn('ReferenceCheckRepository.addDecision')(
         ({ fromEditionId, toEditionId, itemId }, fragment, author, reasoning) =>
@@ -34,13 +38,13 @@ export const layer = Layer.effect(
               authorId: Option.some(author),
               reasoning,
             })
-            .pipe(toWorkError),
+            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
       addVerification: Effect.fn('ReferenceCheckRepository.addVerification')(
         (itemId, author, reasoning) =>
           statements
             .addVerification({ itemId, authorId: Option.some(author), reasoning })
-            .pipe(toWorkError),
+            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
     })
   }),

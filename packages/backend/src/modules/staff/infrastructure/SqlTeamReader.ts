@@ -7,8 +7,8 @@ import {
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { toStaffReadError } from '../application/Errors.js'
 import { TeamReader } from '../application/TeamReader.js'
 import type { AccessHistoryEntry, StaffActivityActor, TeamMember } from '../domain/StaffModel.js'
 import { type activityRecord, makeTeamStatements, type memberAccount } from './TeamStatements.js'
@@ -74,19 +74,19 @@ export const layer = Layer.effect(
           actor: activityActor(row, row.actorKind),
           occurredAt: row.occurredAt,
         }))
-      }, toStaffReadError),
+      }, InfrastructureError.wrap('TeamReader')),
       members: Effect.fn('TeamReader.members')(function* (request) {
         const filter = { search: request.search ?? '' }
 
         const page = yield* statements.paginateMembers(filter, request)
 
         return { ...page, data: yield* withPermissions(page.data) }
-      }, toStaffReadError),
+      }, InfrastructureError.wrap('TeamReader')),
       member: Effect.fn('TeamReader.member')(function* (userId) {
         const account = yield* statements.findMember(userId)
 
         return Arr.head(yield* withPermissions(Option.toArray(account)))
-      }, toStaffReadError),
+      }, InfrastructureError.wrap('TeamReader')),
       accessHistory: Effect.fn('TeamReader.accessHistory')(function* (userId, request) {
         const page = yield* statements.paginateHistory(userId, request)
 
@@ -98,7 +98,7 @@ export const layer = Layer.effect(
             row.actorKind === seedActor ? { kind: seedActor } : activityActor(row, row.actorKind),
           changedAt: row.changedAt,
         }))
-      }, toStaffReadError),
+      }, InfrastructureError.wrap('TeamReader')),
     })
   }),
 )

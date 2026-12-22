@@ -3,47 +3,65 @@ import {
   ConflictAnnotations,
   NotFoundAnnotations,
   UnprocessableEntityAnnotations,
-  errorFields,
+  contractError,
 } from '~api-contracts/utils/api-error.js'
 
 export class WrittenQuestionNotFound extends Schema.TaggedError<
   WrittenQuestionNotFound,
   { readonly brand: unique symbol }
->()('WrittenQuestionNotFound', errorFields('written_question_not_found'), NotFoundAnnotations()) {}
+>()(
+  'WrittenQuestionNotFound',
+  contractError('written_question_not_found', 'This written question does not exist.'),
+  NotFoundAnnotations(),
+) {}
 
 export class QuestionDocumentNotFound extends Schema.TaggedError<
   QuestionDocumentNotFound,
   { readonly brand: unique symbol }
 >()(
   'QuestionDocumentNotFound',
-  errorFields('question_document_not_found'),
+  contractError('question_document_not_found', 'The selected document does not exist.'),
   NotFoundAnnotations(),
 ) {}
 
 export class WrittenDraftConflict extends Schema.TaggedError<
   WrittenDraftConflict,
   { readonly brand: unique symbol }
->()('WrittenDraftConflict', errorFields('written_draft_conflict'), ConflictAnnotations()) {}
+>()(
+  'WrittenDraftConflict',
+  contractError('written_draft_conflict', 'This draft was changed or removed in the meantime.'),
+  ConflictAnnotations(),
+) {}
 
 export class WrittenDraftVerificationMismatch extends Schema.TaggedError<
   WrittenDraftVerificationMismatch,
   { readonly brand: unique symbol }
 >()(
   'WrittenDraftVerificationMismatch',
-  errorFields('written_draft_verification_mismatch'),
+  contractError(
+    'written_draft_verification_mismatch',
+    'Check every essential reference, or use expert judgement when there is none.',
+  ),
   UnprocessableEntityAnnotations(),
 ) {}
 
 export class WrittenDraftNotVerified extends Schema.TaggedError<
   WrittenDraftNotVerified,
   { readonly brand: unique symbol }
->()('WrittenDraftNotVerified', errorFields('written_draft_not_verified'), ConflictAnnotations()) {}
+>()(
+  'WrittenDraftNotVerified',
+  contractError('written_draft_not_verified', 'Verify this draft before publishing it.'),
+  ConflictAnnotations(),
+) {}
 
 export class WrittenRevisionNotWithdrawable extends Schema.TaggedError<
   WrittenRevisionNotWithdrawable,
   { readonly brand: unique symbol }
 >()(
   'WrittenRevisionNotWithdrawable',
-  errorFields('written_revision_not_withdrawable'),
+  contractError(
+    'written_revision_not_withdrawable',
+    'Only the published revision in use can be withdrawn.',
+  ),
   ConflictAnnotations(),
 ) {}

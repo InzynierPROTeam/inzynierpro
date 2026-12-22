@@ -5,18 +5,16 @@ import type {
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Context, Layer, Effect } from 'effect'
-import type { UserLockError } from '~backend/modules/identity/application/Errors.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import type { PreparationReadError } from '~backend/modules/preparation/application/Errors.js'
 import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChecklistHeader } from '../domain/ChecklistModel.js'
 import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/Errors.js'
 import { CurrentChecklistService } from './CurrentChecklistService.js'
-import type { QualificationProcessWriteError, QualificationProcessReadError } from './Errors.js'
 import { QualificationChecklistReader } from './QualificationChecklistReader.js'
 
 export class ChecklistItemService extends Context.Service<
@@ -33,13 +31,7 @@ export class ChecklistItemService extends Context.Service<
         readonly checklist: ChecklistHeader
         readonly isTicked: boolean
       },
-      | QualificationProcessWriteError
-      | UserLockError
-      | PathPermissionDenied
-      | PreparationReadError
-      | QualificationProcessReadError
-      | ChecklistNotCurrent
-      | ChecklistItemNotFound
+      InfrastructureError | PathPermissionDenied | ChecklistNotCurrent | ChecklistItemNotFound
     >
   }
 >()('api/modules/qualification-process/ChecklistItemService') {

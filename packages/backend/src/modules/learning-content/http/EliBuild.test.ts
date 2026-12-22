@@ -38,6 +38,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { workerApplication } from '~backend/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
@@ -48,7 +49,6 @@ import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 import { attachPathDocument } from '../application/AttachPathDocumentCommand.js'
 import { EliBuildRepository } from '../application/EliBuildRepository.js'
-import { FileStorageError } from '../application/Errors.js'
 import { FileStorage } from '../application/FileStorageService.js'
 import { LearningContentRepository } from '../application/LearningContentRepository.js'
 import { SourceRepository } from '../application/SourceRepository.js'
@@ -120,7 +120,10 @@ beforeAll(async () => {
               failNextStorageWrite = false
 
               return Effect.fail(
-                new FileStorageError({ cause: new Error('Temporary storage failure') }),
+                new InfrastructureError({
+                  service: 'EliBuild.test',
+                  cause: new Error('Temporary storage failure'),
+                }),
               )
             }
 

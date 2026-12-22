@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/modules/streak/streak'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
 import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { StreakBridgeGrant } from '../domain/StreakModel.js'
 import {
@@ -17,7 +18,6 @@ import {
   streakMilestoneBridgeOf,
   streakRecordOf,
 } from '../domain/StreakRules.js'
-import type { StreakReadError, StreakWriteError } from './Errors.js'
 import { StreakReader } from './StreakReader.js'
 import { StreakRepository } from './StreakRepository.js'
 
@@ -27,12 +27,12 @@ export class StreakActivityService extends Context.Service<
     readonly grantStreakBridges: (
       userId: UserId,
       grant: StreakBridgeGrant,
-    ) => Effect.Effect<void, StreakReadError | StreakWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly recordStreakAnswers: (
       userId: UserId,
       answeredAt: DateTime.Utc,
       answerCount: DailyAnswerCount,
-    ) => Effect.Effect<Option.Option<StreakLength>, StreakReadError | StreakWriteError>
+    ) => Effect.Effect<Option.Option<StreakLength>, InfrastructureError>
   }
 >()('api/modules/streak/StreakActivityService') {
   static readonly layer = Layer.effect(

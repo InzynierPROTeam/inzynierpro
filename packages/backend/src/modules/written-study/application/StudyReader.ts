@@ -35,7 +35,6 @@ import type {
   StudyDay,
   StudyMoment,
 } from '~backend/modules/learning/domain/ReviewStateModel.js'
-import type { StudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type {
   FavoriteQuestionItem,
   QuestionNoteItem,
@@ -57,6 +56,7 @@ import type {
   WrittenAnswerOptionStatistics,
   WrittenQuestionStatistics,
 } from '~backend/modules/written-study/domain/WrittenStatisticsModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class StudyReader extends Context.Service<
   StudyReader,
@@ -64,34 +64,34 @@ export class StudyReader extends Context.Service<
     readonly learningRound: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<LearningRoundProgress, StudyReadError>
+    ) => Effect.Effect<LearningRoundProgress, InfrastructureError>
     readonly dailyPlan: (
       userId: UserId,
       pathId: QualificationPathId,
       studyDay: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, StudyReadError>
+    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
     readonly firstDailyPlanOfPace: (
       userId: UserId,
       pathId: QualificationPathId,
       round: LearningRoundNumber,
       settingsVersion: DailyPlanSettingsVersion,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, StudyReadError>
+    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
     readonly dailyPlanSettings: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<DailyPlanSettings, StudyReadError>
+    ) => Effect.Effect<DailyPlanSettings, InfrastructureError>
     readonly documents: (
       userId: UserId,
       pathId: QualificationPathId,
       round: LearningRoundNumber,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<DocumentQuestionPool>, StudyReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<DocumentQuestionPool>, InfrastructureError | InvalidCursor>
     readonly documentQuestions: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: ReferenceDocumentId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<DocumentQuestion>, StudyReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<DocumentQuestion>, InfrastructureError | InvalidCursor>
     readonly nextDocument: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -100,89 +100,89 @@ export class StudyReader extends Context.Service<
         readonly fromDocumentId: Option.Option<ReferenceDocumentId>
         readonly skipsStartDocument: boolean
       },
-    ) => Effect.Effect<Option.Option<DocumentQuestionPool>, StudyReadError>
+    ) => Effect.Effect<Option.Option<DocumentQuestionPool>, InfrastructureError>
     readonly document: (
       userId: UserId,
       pathId: QualificationPathId,
       round: LearningRoundNumber,
       documentId: ReferenceDocumentId,
-    ) => Effect.Effect<Option.Option<DocumentQuestionPool>, StudyReadError>
+    ) => Effect.Effect<Option.Option<DocumentQuestionPool>, InfrastructureError>
     readonly unfinishedSession: (
       userId: UserId,
       pathId: QualificationPathId,
       kind: StudySessionKind,
       documentId: Option.Option<ReferenceDocumentId>,
-    ) => Effect.Effect<Option.Option<StudySession>, StudyReadError>
+    ) => Effect.Effect<Option.Option<StudySession>, InfrastructureError>
     readonly latestSession: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
-    ) => Effect.Effect<Option.Option<StudySession>, StudyReadError>
+    ) => Effect.Effect<Option.Option<StudySession>, InfrastructureError>
     readonly latestUnfinishedSession: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<StudySession>, StudyReadError>
+    ) => Effect.Effect<Option.Option<StudySession>, InfrastructureError>
     readonly pathDocument: (
       pathId: QualificationPathId,
       documentId: ReferenceDocumentId,
-    ) => Effect.Effect<Option.Option<SessionDocument>, StudyReadError>
+    ) => Effect.Effect<Option.Option<SessionDocument>, InfrastructureError>
     readonly reviewQueue: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
       moment: StudyMoment,
-    ) => Effect.Effect<ReviewQueue, StudyReadError>
+    ) => Effect.Effect<ReviewQueue, InfrastructureError>
     readonly reviewCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
       moment: StudyMoment,
       limit: QuestionCount,
-    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, StudyReadError>
+    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, InfrastructureError>
     readonly isPathQuestion: (
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<boolean, StudyReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly questionDetails: (
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
       today: StudyDay,
-    ) => Effect.Effect<Option.Option<QuestionDetails>, StudyReadError>
+    ) => Effect.Effect<Option.Option<QuestionDetails>, InfrastructureError>
     readonly favoriteQuestionCount: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
-    ) => Effect.Effect<QuestionCount, StudyReadError>
+    ) => Effect.Effect<QuestionCount, InfrastructureError>
     readonly favoriteCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
       limit: QuestionCount,
-    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, StudyReadError>
+    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, InfrastructureError>
     readonly favoriteQuestions: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<FavoriteQuestionItem>, StudyReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<FavoriteQuestionItem>, InfrastructureError | InvalidCursor>
     readonly questionNotes: (
       userId: UserId,
       pathId: QualificationPathId,
       documentId: Option.Option<ReferenceDocumentId>,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<QuestionNoteItem>, StudyReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<QuestionNoteItem>, InfrastructureError | InvalidCursor>
     readonly session: (
       userId: UserId,
       pathId: QualificationPathId,
       sessionId: StudySessionId,
-    ) => Effect.Effect<Option.Option<StudySession>, StudyReadError>
+    ) => Effect.Effect<Option.Option<StudySession>, InfrastructureError>
     readonly sessionQuestion: (
       userId: UserId,
       pathId: QualificationPathId,
       sessionId: StudySessionId,
       position: SessionQuestionPosition,
-    ) => Effect.Effect<Option.Option<SessionQuestion>, StudyReadError>
+    ) => Effect.Effect<Option.Option<SessionQuestion>, InfrastructureError>
     readonly sessionCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -190,39 +190,39 @@ export class StudyReader extends Context.Service<
       documentId: ReferenceDocumentId,
       selection: SessionQuestionSelection,
       limit: QuestionCount,
-    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, StudyReadError>
+    ) => Effect.Effect<ReadonlyArray<SessionCandidate>, InfrastructureError>
     readonly nextOpenPosition: (
       sessionId: StudySessionId,
       position: SessionQuestionPosition,
-    ) => Effect.Effect<Option.Option<SessionQuestionPosition>, StudyReadError>
+    ) => Effect.Effect<Option.Option<SessionQuestionPosition>, InfrastructureError>
     readonly sessionResultCounts: (
       sessionId: StudySessionId,
-    ) => Effect.Effect<StudySessionResultCounts, StudyReadError>
+    ) => Effect.Effect<StudySessionResultCounts, InfrastructureError>
     readonly reviewState: (
       userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<Option.Option<ReviewCard>, StudyReadError>
+    ) => Effect.Effect<Option.Option<ReviewCard>, InfrastructureError>
     readonly carriesCurrentContent: (
       questionRevisionId: QuestionRevisionId,
-    ) => Effect.Effect<boolean, StudyReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly answeredContentOnStudyDay: (
       userId: UserId,
       pathId: QualificationPathId,
       questionRevisionId: QuestionRevisionId,
       day: StudyDay,
-    ) => Effect.Effect<boolean, StudyReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly questionStatistics: (
       questionRevisionId: QuestionRevisionId,
-    ) => Effect.Effect<ReadonlyArray<WrittenQuestionStatistics>, StudyReadError>
+    ) => Effect.Effect<ReadonlyArray<WrittenQuestionStatistics>, InfrastructureError>
     readonly answerOptionStatistics: (
       questionRevisionId: QuestionRevisionId,
-    ) => Effect.Effect<ReadonlyArray<WrittenAnswerOptionStatistics>, StudyReadError>
+    ) => Effect.Effect<ReadonlyArray<WrittenAnswerOptionStatistics>, InfrastructureError>
     readonly sessionResults: (
       userId: UserId,
       pathId: QualificationPathId,
       sessionId: StudySessionId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<SessionQuestionResult>, StudyReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<SessionQuestionResult>, InfrastructureError | InvalidCursor>
   }
 >()('api/modules/written-study/StudyReader') {}

@@ -13,13 +13,13 @@ import type {
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
   EditableKnowledgeCheck,
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
 } from '../domain/KnowledgeCheckDraftModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 
 export class KnowledgeCheckDraftRepository extends Context.Service<
   KnowledgeCheckDraftRepository,
@@ -27,21 +27,21 @@ export class KnowledgeCheckDraftRepository extends Context.Service<
     readonly lockCheck: (
       questionId: OralQuestionId,
       checkId: OralKnowledgeCheckId,
-    ) => Effect.Effect<Option.Option<EditableKnowledgeCheck>, LearningContentWriteError>
+    ) => Effect.Effect<Option.Option<EditableKnowledgeCheck>, InfrastructureError>
     readonly createCheck: (check: {
       readonly questionId: OralQuestionId
       readonly oralRevisionId: OralRevisionId
       readonly authorId: UserId
       readonly content: KnowledgeCheckDraftContent
       readonly origin: typeof manualQuestionOrigin
-    }) => Effect.Effect<KnowledgeCheckDraftRef, LearningContentWriteError>
+    }) => Effect.Effect<KnowledgeCheckDraftRef, InfrastructureError>
     readonly publishableContent: (revisionId: OralKnowledgeCheckRevisionId) => Effect.Effect<
       Option.Option<{
         readonly explanation: AnyRichContent
         readonly format: KnowledgeCheckDraftContent['format']
         readonly options: KnowledgeCheckDraftContent['options']
       }>,
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly copyRevision: (copy: {
       readonly checkId: OralKnowledgeCheckId
@@ -50,27 +50,27 @@ export class KnowledgeCheckDraftRepository extends Context.Service<
       readonly authorId: UserId
     }) => Effect.Effect<
       { readonly revisionId: OralKnowledgeCheckRevisionId; readonly version: QuestionDraftVersion },
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly saveDraft: (draft: {
       readonly revisionId: OralKnowledgeCheckRevisionId
       readonly oralRevisionId: OralRevisionId
       readonly content: KnowledgeCheckDraftContent
-    }) => Effect.Effect<QuestionDraftVersion, LearningContentWriteError>
+    }) => Effect.Effect<QuestionDraftVersion, InfrastructureError>
     readonly discardDraft: (
       revisionId: OralKnowledgeCheckRevisionId,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly removeUnpublishedCheck: (
       checkId: OralKnowledgeCheckId,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly withdrawRevision: (withdrawal: {
       readonly revisionId: OralKnowledgeCheckRevisionId
       readonly reason: string
-    }) => Effect.Effect<void, LearningContentWriteError>
+    }) => Effect.Effect<void, InfrastructureError>
     readonly publishDraft: (publication: {
       readonly checkId: OralKnowledgeCheckId
       readonly revisionId: OralKnowledgeCheckRevisionId
       readonly oralRevisionId: OralRevisionId
-    }) => Effect.Effect<void, LearningContentWriteError>
+    }) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/learning-content/KnowledgeCheckDraftRepository') {}

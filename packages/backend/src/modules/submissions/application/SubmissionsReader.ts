@@ -9,8 +9,7 @@ import type {
 } from '~backend/database/CursorPagination.js'
 import type { ExamFeedbackRecord } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import type { Submission } from '~backend/modules/submissions/domain/SubmissionModel.js'
-
-import type { SubmissionsReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class SubmissionsReader extends Context.Service<
   SubmissionsReader,
@@ -18,11 +17,11 @@ export class SubmissionsReader extends Context.Service<
     readonly mySubmissions: (
       userId: UserId,
       page: CursorPageRequest,
-    ) => Effect.Effect<CursorPage<Submission>, SubmissionsReadError | InvalidCursor>
+    ) => Effect.Effect<CursorPage<Submission>, InfrastructureError | InvalidCursor>
     readonly examFeedback: (
       userId: UserId,
       pathId: QualificationPathId,
       examSessionId: ExamSessionId,
-    ) => Effect.Effect<ReadonlyArray<ExamFeedbackRecord>, SubmissionsReadError>
+    ) => Effect.Effect<ReadonlyArray<ExamFeedbackRecord>, InfrastructureError>
   }
 >()('api/modules/submissions/SubmissionsReader') {}

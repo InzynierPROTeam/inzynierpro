@@ -1,11 +1,9 @@
 import { ByteSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { AwsClient } from 'aws4fetch'
 import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
-import { FileStorageError } from '~backend/modules/learning-content/application/Errors.js'
 import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
 import { fileStorageEnv } from '~backend/runtime/config/Environment.js'
-
-import { toFileStorageError } from '../application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 const hexadecimal = 16
 
@@ -45,7 +43,7 @@ export const configured = (config: FileStorageS3Config) =>
 
       const signed = yield* Effect.tryPromise({
         try: () => client.sign(url, { ...request, aws: { signQuery: true, allHeaders: true } }),
-        catch: cause => new FileStorageError({ cause }),
+        catch: cause => new InfrastructureError({ service: 'FileStorage', cause }),
       })
 
       return signed.url
@@ -57,12 +55,15 @@ export const configured = (config: FileStorageS3Config) =>
     const send = Effect.fn('FileStorage.send')(function* (key: string, request: RequestInit) {
       return yield* Effect.tryPromise({
         try: () => client.fetch(objectUrl(key), request),
-        catch: cause => new FileStorageError({ cause }),
+        catch: cause => new InfrastructureError({ service: 'FileStorage', cause }),
       })
     })
 
     const refused = (operation: string, response: Response) =>
-      new FileStorageError({ cause: `${operation} responded ${response.status}` })
+      new InfrastructureError({
+        service: 'FileStorageService',
+        cause: `${operation} responded ${response.status}`,
+      })
 
     return FileStorage.of({
       put: Effect.fn('FileStorage.put')(function* (file) {
@@ -89,7 +90,7 @@ export const configured = (config: FileStorageS3Config) =>
 
         const size = yield* Schema.decodeEffect(ByteSize)(
           Number(response.headers.get('content-length')),
-        ).pipe(toFileStorageError)
+        ).pipe(InfrastructureError.wrap('FileStorage'))
 
         return Option.some(size)
       }),
@@ -102,7 +103,7 @@ export const configured = (config: FileStorageS3Config) =>
 
         const body = yield* Effect.tryPromise({
           try: () => response.arrayBuffer(),
-          catch: cause => new FileStorageError({ cause }),
+          catch: cause => new InfrastructureError({ service: 'FileStorage', cause }),
         })
 
         return new Uint8Array(body)

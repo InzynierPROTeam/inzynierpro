@@ -1,4 +1,3 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -20,16 +19,12 @@ import {
 import { getReferenceDocument } from '~backend/modules/learning-content/application/ReferenceDocumentQuery.js'
 import { getReferenceDocuments } from '~backend/modules/learning-content/application/ReferenceDocumentsQuery.js'
 import type { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
-import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import {
-  documentDownloadNotAllowed,
-  failDocumentPdfSigning,
-  failLearningContentRead,
-  referenceDocumentNotFound,
-} from './Errors.js'
+import { documentDownloadNotAllowed, referenceDocumentNotFound } from './Errors.js'
 import {
   toDocumentPackageCandidateDto,
   toDocumentSectionDtos,
@@ -43,7 +38,7 @@ const signedDocumentSectionDtos = withContentAssetAddresses(
   toDocumentSectionDtos,
 )
 
-export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
   handlers
     .handle('GetReferenceDocuments', ({ params, query }) =>
       limitByUser(accountReadLimit).pipe(
@@ -53,9 +48,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           InvalidCursor: () => invalidCursor,
         }),
       ),
@@ -74,9 +67,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         ),
         Effect.map(document => ({ document: toReferenceDocumentDto(document) })),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -96,9 +87,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         Effect.flatMap(signedDocumentSectionDtos),
         Effect.map(sections => ({ sections })),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
         }),
@@ -118,10 +107,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         ),
         Effect.map(url => ({ url })),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
-          FileStorageError: failDocumentPdfSigning,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentPdfUnavailable: () => referenceDocumentNotFound,
         }),
@@ -140,10 +126,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
-          FileStorageError: failDocumentPdfSigning,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentPdfUnavailable: () => referenceDocumentNotFound,
           DocumentDownloadNotAllowed: () => documentDownloadNotAllowed,
@@ -158,11 +141,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
           ),
         ),
         Effect.map(documents => ({ documents: documents.map(toDocumentPackageCandidateDto) })),
-        Effect.catchTags({
-          PreparationReadError: failPreparationRead,
-          PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
-        }),
+        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
       ),
     )
     .handle('GetDocumentQuestionCounts', ({ params, query }) =>
@@ -179,9 +158,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
         ),
         Effect.map(units => ({ units })),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
         }),
@@ -202,9 +179,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
           ),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           InvalidCursor: () => invalidCursor,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
@@ -229,9 +204,7 @@ export const layer = HttpApiBuilder.group(Api, 'Sources', handlers =>
           withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
         ),
         Effect.catchTags({
-          PreparationReadError: failPreparationRead,
           PathPermissionDenied: () => pathAccessDenied,
-          LearningContentReadError: failLearningContentRead,
           InvalidCursor: () => invalidCursor,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,

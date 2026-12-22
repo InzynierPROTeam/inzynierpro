@@ -1,10 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 
 import { ExamSessionRankingParams, PeriodRankingParams } from './requests.js'
 import { Ranking } from './responses.js'
@@ -15,7 +11,7 @@ export const GetPeriodRankingEndpoint = HttpApiEndpoint.get(
   {
     params: PeriodRankingParams,
     success: Ranking,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 
@@ -26,7 +22,7 @@ export const GetExamSessionRankingEndpoint = HttpApiEndpoint.get(
   {
     params: ExamSessionRankingParams,
     success: Ranking,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [RateLimitExceeded, InvalidRequest],
   },
 )
 

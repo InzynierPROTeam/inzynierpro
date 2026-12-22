@@ -8,8 +8,8 @@ import {
   type DailyPlanSettings,
   defaultDailyPlanSettings,
 } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type dailyPlanSettings, makeDailyPlanStatements } from './DailyPlanStatements.js'
 
@@ -43,12 +43,12 @@ export const writtenDailyPlanReader = Effect.gen(function* () {
   return {
     dailyPlan: Effect.fn('StudyReader.dailyPlan')(
       (userId, pathId, studyDay) => statements.findPlan({ userId, pathId, studyDay }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     firstDailyPlanOfPace: Effect.fn('StudyReader.firstDailyPlanOfPace')(
       (userId, pathId, round, settingsVersion) =>
         statements.findFirstPlanOfPace({ userId, pathId, round, settingsVersion }),
-      toStudyReadError,
+      InfrastructureError.wrap('StudyReader'),
     ),
     dailyPlanSettings: Effect.fn('StudyReader.dailyPlanSettings')(function* (userId, pathId) {
       const settings = yield* statements.findSettings({ userId, pathId })
@@ -57,6 +57,6 @@ export const writtenDailyPlanReader = Effect.gen(function* () {
         onNone: () => defaultDailyPlanSettings,
         onSome: settingsOf,
       })
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   } satisfies DailyPlanReader
 })

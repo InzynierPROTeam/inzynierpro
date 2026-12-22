@@ -20,6 +20,7 @@ import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/r
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { contentAssetKey } from '../domain/ContentUploadRules.js'
 import { withSiblingPositions } from '../domain/DocumentSectionRules.js'
@@ -40,13 +41,6 @@ import { EliBaseTextService } from './EliBaseTextService.js'
 import { EliBuildReader } from './EliBuildReader.js'
 import { EliBuildRepository } from './EliBuildRepository.js'
 import { Eli } from './EliService.js'
-import type {
-  EliReadError,
-  EliDocumentParseError,
-  FileStorageError,
-  LearningContentReadError,
-  LearningContentWriteError,
-} from './Errors.js'
 import { FileStorage } from './FileStorageService.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
@@ -55,23 +49,13 @@ import { SourceRepository } from './SourceRepository.js'
 
 type CommittedBuild = { readonly editionId: DocumentEditionId; readonly published: boolean }
 
-type FinalizeError =
-  | LearningContentReadError
-  | LearningContentWriteError
-  | FileStorageError
-  | SourceConflict
+type FinalizeError = InfrastructureError | SourceConflict
 
 type PreparedBuild = {
   readonly finalize: Effect.Effect<Option.Option<CommittedBuild>, FinalizeError>
 }
 
-type PreparationError =
-  | EliReadError
-  | EliDocumentParseError
-  | OfficialEliPdfUnavailable
-  | LearningContentReadError
-  | LearningContentWriteError
-  | DuplicateEliSection
+type PreparationError = InfrastructureError | OfficialEliPdfUnavailable | DuplicateEliSection
 
 export class EliBuildService extends Context.Service<
   EliBuildService,

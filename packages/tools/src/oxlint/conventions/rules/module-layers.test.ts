@@ -46,7 +46,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/Errors.ts'),
-      code: "import type { StorageFailure } from '~backend/runtime/StorageFailure.js'",
+      code: "import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'",
     },
     {
       filename: file('http/Handlers.ts'),

@@ -346,8 +346,8 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
   },
   {
     path: `${preparation}/infrastructure/Sql${probeName}Reader.ts`,
-    code: "import { Effect } from 'effect'\n\nexport const query = sql`SELECT 1`\nexport const map = Effect.mapError((cause: Error) => new StudyReadError({ cause }))\n",
-    rules: ['typed-sql', 'error-mappers'],
+    code: 'export const query = sql`SELECT 1`\n',
+    rules: ['typed-sql'],
   },
   {
     path: `${preparation}/infrastructure/Sql${probeName}Repository.ts`,

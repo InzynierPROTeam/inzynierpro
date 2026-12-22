@@ -4,8 +4,7 @@ import type {
   QuestionContentRevision,
   QuestionContentRevisionText,
 } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
-
-import type { LearningContentReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class QuestionContentRevisionReader extends Context.Service<
   QuestionContentRevisionReader,
@@ -13,9 +12,9 @@ export class QuestionContentRevisionReader extends Context.Service<
     readonly isPublishedOnPath: (
       pathId: QualificationPathId,
       revision: QuestionContentRevision,
-    ) => Effect.Effect<boolean, LearningContentReadError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly texts: (
       revisions: ReadonlyArray<QuestionContentRevision>,
-    ) => Effect.Effect<ReadonlyArray<QuestionContentRevisionText>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<QuestionContentRevisionText>, InfrastructureError>
   }
 >()('api/modules/learning-content/QuestionContentRevisionReader') {}

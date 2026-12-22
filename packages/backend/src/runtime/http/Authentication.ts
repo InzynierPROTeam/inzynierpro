@@ -5,11 +5,9 @@ import { SessionIdentity } from '@inzpro/api-contracts/modules/identity/response
 import { Auth } from '@inzpro/auth'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { Cookies, HttpEffect, HttpServerRequest, HttpServerResponse } from 'effect/http'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-const unauthenticated = new Unauthenticated({
-  type: 'unauthenticated',
-  message: 'A valid session is required.',
-})
+const unauthenticated = new Unauthenticated()
 
 export const readSession = (auth: Auth['Service']) =>
   Effect.gen(function* () {
@@ -35,7 +33,7 @@ export const readSession = (auth: Auth['Service']) =>
     const identity = yield* Schema.decodeEffect(SessionIdentity)({
       sessionId: session.session.id,
       user: { ...session.user, image: session.user.image ?? null },
-    })
+    }).pipe(InfrastructureError.wrap('Authentication'))
 
     yield* Effect.annotateCurrentSpan('user.id', identity.user.id)
 
@@ -49,7 +47,7 @@ export const layer = Layer.effect(
 
     return Authentication.of(httpEffect =>
       Effect.gen(function* () {
-        const session = yield* readSession(auth).pipe(Effect.mapError(() => unauthenticated))
+        const session = yield* readSession(auth).pipe(Effect.orDie)
 
         if (Option.isNone(session)) {
           return yield* unauthenticated

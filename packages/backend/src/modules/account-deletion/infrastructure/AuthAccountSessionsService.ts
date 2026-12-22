@@ -1,8 +1,8 @@
 import { Auth } from '@inzpro/auth'
 import { Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { AccountSessions } from '../application/AccountSessionsService.js'
-import { AccountSessionsRevocationError } from '../application/Errors.js'
 
 export const layer = Layer.effect(
   AccountSessions,
@@ -13,7 +13,7 @@ export const layer = Layer.effect(
       revokeAll: Effect.fn('AccountSessions.revokeAll')(userId =>
         Effect.tryPromise({
           try: async () => (await auth.$context).internalAdapter.deleteUserSessions(userId),
-          catch: cause => new AccountSessionsRevocationError({ cause }),
+          catch: cause => new InfrastructureError({ service: 'AccountSessions', cause }),
         }),
       ),
     })

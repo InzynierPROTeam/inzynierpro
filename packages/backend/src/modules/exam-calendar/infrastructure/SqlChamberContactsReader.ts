@@ -3,8 +3,8 @@ import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/gene
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { ChamberContactsReader } from '~backend/modules/exam-calendar/application/ChamberContactsReader.js'
-import { toExamCalendarReadError } from '~backend/modules/exam-calendar/application/Errors.js'
 import type { ChamberOffice } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeChamberContactStatements } from './ChamberContactsStatements.js'
 import { makeExamCalendarLookups } from './ExamCalendarStatements.js'
@@ -52,7 +52,7 @@ export const layer = Layer.effect(
         const chamber = yield* statements.findGeneralChamberForPath(pathId)
 
         return yield* contacts(chamber, false)
-      }, toExamCalendarReadError),
+      }, InfrastructureError.wrap('ChamberContactsReader')),
       district: Effect.fn('ChamberContactsReader.district')(function* (id) {
         const chamber = yield* lookups.districtChamber(id)
 
@@ -60,7 +60,7 @@ export const layer = Layer.effect(
           { id: chamber.id, name: chamber.name, shortName: chamber.shortName },
           true,
         )
-      }, toExamCalendarReadError),
+      }, InfrastructureError.wrap('ChamberContactsReader')),
     })
   }),
 )

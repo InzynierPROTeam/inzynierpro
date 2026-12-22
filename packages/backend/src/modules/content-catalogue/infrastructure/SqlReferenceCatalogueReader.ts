@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { toContentCatalogueReadError } from '~backend/modules/content-catalogue/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ReferenceCatalogueReader } from '../application/ReferenceCatalogueReader.js'
 import { makeReferenceCatalogueStatements } from './ReferenceCatalogueStatements.js'
@@ -36,7 +36,7 @@ export const layer = Layer.effect(
             ),
           }),
         )
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       fragmentSource: Effect.fn('ReferenceCatalogueReader.fragmentSource')(function* (
         documentId,
         address,
@@ -51,7 +51,7 @@ export const layer = Layer.effect(
             sections: rows,
           }),
         )
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       siblingOrderedSections: Effect.fn('ReferenceCatalogueReader.siblingOrderedSections')(
         function* (documentId) {
           const rows = yield* statements.findDocumentSections(documentId)
@@ -61,7 +61,7 @@ export const layer = Layer.effect(
             sections: rows,
           }))
         },
-        toContentCatalogueReadError,
+        InfrastructureError.wrap('ReferenceCatalogueReader'),
       ),
       documentPdfStorageKey: Effect.fn('ReferenceCatalogueReader.documentPdfStorageKey')(function* (
         documentId,
@@ -69,12 +69,12 @@ export const layer = Layer.effect(
         const found = yield* statements.findDocumentPdfStorageKey(documentId)
 
         return Option.map(found, row => row.storageKey)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       paths: Effect.fn('ReferenceCatalogueReader.paths')(function* (filter) {
         const paths = yield* statements.paginatePaths(filter, filter)
 
         return mapOffsetPage(paths, toContentPath)
-      }, toContentCatalogueReadError),
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
     })
   }),
 )

@@ -5,9 +5,9 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, type Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toStudyReadError } from '~backend/modules/written-study/application/Errors.js'
 import type { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { type SessionCandidate } from '~backend/modules/written-study/domain/StudySessionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeFavoriteStatements } from './FavoritesStatements.js'
 import { type CandidateRow } from './MaterialStatements.js'
@@ -59,7 +59,7 @@ export const writtenFavoritesReader = Effect.gen(function* () {
         },
         hasNote: row.hasNote,
       }))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     favoriteQuestionCount: Effect.fn('StudyReader.favoriteQuestionCount')(function* (
       userId,
       pathId,
@@ -72,7 +72,7 @@ export const writtenFavoritesReader = Effect.gen(function* () {
       })
 
       return favoriteQuestionCount
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
     favoriteCandidates: Effect.fn('StudyReader.favoriteCandidates')(function* (
       userId,
       pathId,
@@ -80,6 +80,6 @@ export const writtenFavoritesReader = Effect.gen(function* () {
       limit,
     ) {
       return toCandidates(yield* statements.findCandidates({ userId, pathId, documentId, limit }))
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('StudyReader')),
   } satisfies FavoritesReader
 })

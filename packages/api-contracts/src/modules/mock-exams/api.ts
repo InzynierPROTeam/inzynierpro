@@ -33,7 +33,7 @@ import {
 } from '~api-contracts/modules/mock-exams/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { InvalidRequest } from '~api-contracts/utils/api-error.js'
-import { InternalServerError, RateLimitExceeded } from '~api-contracts/utils/api-error.js'
+import { RateLimitExceeded } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const GetMockExamPreviewEndpoint = HttpApiEndpoint.get(
@@ -42,7 +42,7 @@ export const GetMockExamPreviewEndpoint = HttpApiEndpoint.get(
   {
     params: MockExamPathParams,
     success: MockExamPreviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -52,7 +52,7 @@ export const StartMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamPathParams,
     success: StartMockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamUnavailable],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamUnavailable],
   },
 )
 
@@ -62,7 +62,7 @@ export const GetLatestMockExamAttemptEndpoint = HttpApiEndpoint.get(
   {
     params: MockExamPathParams,
     success: LatestMockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -72,7 +72,7 @@ export const RetryMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: StartMockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamRetryUnavailable],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamRetryUnavailable],
   },
 )
 
@@ -82,7 +82,7 @@ export const GetMockExamAttemptEndpoint = HttpApiEndpoint.get(
   {
     params: MockExamAttemptParams,
     success: MockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [RateLimitExceeded, PathAccessDenied],
   },
 )
 
@@ -92,7 +92,7 @@ export const GetAttemptQuestionEndpoint = HttpApiEndpoint.get(
   {
     params: AttemptQuestionParams,
     success: AttemptQuestionResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamAttemptPaused],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamAttemptPaused],
   },
 )
 
@@ -105,7 +105,6 @@ export const SaveAttemptAnswerEndpoint = HttpApiEndpoint.put(
     payload: SaveAttemptAnswerPayload,
     success: SaveAttemptAnswerResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       AttemptQuestionNotFound,
@@ -127,7 +126,6 @@ export const FlagAttemptQuestionEndpoint = HttpApiEndpoint.put(
     payload: FlagAttemptQuestionPayload,
     success: FlagAttemptQuestionResponse,
     error: [
-      InternalServerError,
       RateLimitExceeded,
       PathAccessDenied,
       AttemptQuestionNotFound,
@@ -144,7 +142,7 @@ export const PauseMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: MockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
   },
 )
 
@@ -154,7 +152,7 @@ export const ResumeMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: MockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
   },
 )
 
@@ -164,7 +162,7 @@ export const FinishMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: FinishMockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
   },
 )
 
@@ -174,7 +172,7 @@ export const AbandonMockExamAttemptEndpoint = HttpApiEndpoint.post(
   {
     params: MockExamAttemptParams,
     success: MockExamAttemptResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
+    error: [RateLimitExceeded, PathAccessDenied, MockExamAttemptNotInProgress],
   },
 )
 
@@ -185,7 +183,7 @@ export const GetAttemptReviewEndpoint = HttpApiEndpoint.get(
     params: MockExamAttemptParams,
     query: CursorPagination,
     success: AttemptReviewResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, InvalidRequest],
+    error: [RateLimitExceeded, PathAccessDenied, InvalidRequest],
   },
 )
 
@@ -196,7 +194,7 @@ export const GetMockExamHistoryEndpoint = HttpApiEndpoint.get(
     params: MockExamPathParams,
     query: CursorPagination,
     success: MockExamHistoryResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, InvalidRequest],
+    error: [RateLimitExceeded, PathAccessDenied, InvalidRequest],
   },
 )
 

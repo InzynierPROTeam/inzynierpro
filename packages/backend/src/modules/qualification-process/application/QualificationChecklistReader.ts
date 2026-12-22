@@ -14,8 +14,7 @@ import type {
   ChecklistItem,
   ChecklistTick,
 } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
-
-import type { QualificationProcessReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class QualificationChecklistReader extends Context.Service<
   QualificationChecklistReader,
@@ -23,21 +22,18 @@ export class QualificationChecklistReader extends Context.Service<
     readonly latestChecklist: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<Option.Option<ChecklistHeader>, QualificationProcessReadError>
+    ) => Effect.Effect<Option.Option<ChecklistHeader>, InfrastructureError>
     readonly items: (
       generalChamberId: GeneralChamberId,
-    ) => Effect.Effect<ReadonlyArray<ChecklistItem>, QualificationProcessReadError>
+    ) => Effect.Effect<ReadonlyArray<ChecklistItem>, InfrastructureError>
     readonly ticks: (
       checklistIds: ReadonlyArray<UserQualificationChecklistId>,
-    ) => Effect.Effect<ReadonlyArray<ChecklistTick>, QualificationProcessReadError>
+    ) => Effect.Effect<ReadonlyArray<ChecklistTick>, InfrastructureError>
     readonly archivedChecklists: (
       userId: UserId,
       pathId: QualificationPathId,
       current: Option.Option<UserQualificationChecklistId>,
       page: CursorPageRequest,
-    ) => Effect.Effect<
-      CursorPage<ArchivedChecklistHeader>,
-      QualificationProcessReadError | InvalidCursor
-    >
+    ) => Effect.Effect<CursorPage<ArchivedChecklistHeader>, InfrastructureError | InvalidCursor>
   }
 >()('api/modules/qualification-process/QualificationChecklistReader') {}

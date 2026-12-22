@@ -6,12 +6,9 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { Array as Arr, Effect, Layer, Option, Predicate } from 'effect'
 import { SqlClient } from 'effect/sql'
-import {
-  QuestionNoteWriteError,
-  toStudyWriteError,
-} from '~backend/modules/oral-study/application/Errors.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import { OralReviewEvidence } from '~backend/modules/oral-study/domain/OralReviewStateModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeDailyPlanStatements } from './DailyPlanStatements.js'
 import { makeFavoriteStatements } from './FavoritesStatements.js'
@@ -38,22 +35,23 @@ export const layer = Layer.effect(
         (userId, questionId, text) => notes.save({ userId, questionId, text }),
         Effect.mapError(
           error =>
-            new QuestionNoteWriteError({
-              reason: Predicate.isTagged(error, 'SqlError') ? error.reason._tag : error._tag,
+            new InfrastructureError({
+              service: 'OralStudyRepository',
+              cause: Predicate.isTagged(error, 'SqlError') ? error.reason._tag : error._tag,
             }),
         ),
       ),
       clearNote: Effect.fn('OralStudyRepository.clearNote')(
         (userId, questionId) => notes.clear({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       markFavorite: Effect.fn('OralStudyRepository.markFavorite')(
         (userId, questionId) => favorites.mark({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       unmarkFavorite: Effect.fn('OralStudyRepository.unmarkFavorite')(
         (userId, questionId) => favorites.unmark({ userId, questionId }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       recordLearningEvent: Effect.fn('OralStudyRepository.recordLearningEvent')(function* (
         evidence,
@@ -72,10 +70,10 @@ export const layer = Layer.effect(
         })
 
         return event.id
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       recordSelfAssessmentStatistic: Effect.fn('OralStudyRepository.recordSelfAssessmentStatistic')(
         statistic => statistics.addSelfAssessment(statistic),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       storeReviewState: Effect.fn('OralStudyRepository.storeReviewState')(function* ({
         card,
@@ -96,7 +94,7 @@ export const layer = Layer.effect(
         })
 
         yield* reviews.storeState({ ...card, ...state, ...source })
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       createSession: Effect.fn('OralStudyRepository.createSession')(function* (session) {
         const created = yield* sessions.createSession({
           userId: session.userId,
@@ -119,7 +117,7 @@ export const layer = Layer.effect(
         }
 
         return created
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       recordSelfAssessment: Effect.fn('OralStudyRepository.recordSelfAssessment')(
         (sessionId, position, oralRevisionId, selfAssessment, earnedXp) =>
           sessions.addSelfAssessment({
@@ -129,15 +127,15 @@ export const layer = Layer.effect(
             selfAssessment,
             earnedXp,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       moveSession: Effect.fn('OralStudyRepository.moveSession')(
         (sessionId, currentPosition) => sessions.moveSession({ sessionId, currentPosition }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       endSession: Effect.fn('OralStudyRepository.endSession')(
         sessionId => sessions.endSession(sessionId),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       recordCoverage: Effect.fn('OralStudyRepository.recordCoverage')(
         (userId, pathId, questionId, oralRevisionId, roundNumber) =>
@@ -148,7 +146,7 @@ export const layer = Layer.effect(
             oralRevisionId,
             roundNumber,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       createDailyPlan: Effect.fn('OralStudyRepository.createDailyPlan')(
         (userId, pathId, plan) =>
@@ -162,7 +160,7 @@ export const layer = Layer.effect(
             targetQuestionCount: plan.targetQuestionCount,
             planSettingsVersion: plan.settingsVersion,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       replanDailyPlan: Effect.fn('OralStudyRepository.replanDailyPlan')(
         (userId, pathId, plan) =>
@@ -174,7 +172,7 @@ export const layer = Layer.effect(
             targetQuestionCount: plan.targetQuestionCount,
             planSettingsVersion: plan.settingsVersion,
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       appendDailyPlanSettings: Effect.fn('OralStudyRepository.appendDailyPlanSettings')(
         (userId, pathId, { version, preference }) =>
@@ -192,7 +190,7 @@ export const layer = Layer.effect(
                 ? Option.some(preference.dailyQuestionCount)
                 : Option.none(),
           }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
       countDailyPlanAnswer: Effect.fn('OralStudyRepository.countDailyPlanAnswer')(function* (
         userId,
@@ -202,7 +200,7 @@ export const layer = Layer.effect(
         const plan = yield* dailyPlans.countAnswer({ userId, pathId, studyDay })
 
         return Option.exists(plan, ({ completed }) => completed)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       completeDailyPlanRound: Effect.fn('OralStudyRepository.completeDailyPlanRound')(function* (
         userId,
         pathId,
@@ -211,7 +209,7 @@ export const layer = Layer.effect(
         const plan = yield* dailyPlans.completeRound({ userId, pathId, studyDay })
 
         return Option.exists(plan, ({ completed }) => completed)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       resetPath: Effect.fn('OralStudyRepository.resetPath')(function* (userId, pathId) {
         const path = { userId, pathId }
 
@@ -222,17 +220,17 @@ export const layer = Layer.effect(
         yield* material.deletePathLearningRounds(path)
         yield* dailyPlans.deletePathPlans(path)
         yield* dailyPlans.deletePathSettings(path)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       deleteNotesAndFavorites: Effect.fn('OralStudyRepository.deleteNotesAndFavorites')(function* (
         userId,
       ) {
         yield* notes.deleteByUser(userId)
         yield* favorites.deleteByUser(userId)
-      }, toStudyWriteError),
+      }, InfrastructureError.wrap('OralStudyRepository')),
       storeLearningRound: Effect.fn('OralStudyRepository.storeLearningRound')(
         (userId, pathId, roundNumber) =>
           material.storeLearningRound({ userId, qualificationPathId: pathId, roundNumber }),
-        toStudyWriteError,
+        InfrastructureError.wrap('OralStudyRepository'),
       ),
     })
   }),

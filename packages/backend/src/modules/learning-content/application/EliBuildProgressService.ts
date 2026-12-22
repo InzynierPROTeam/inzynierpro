@@ -5,11 +5,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Context, Effect, Layer, Option } from 'effect'
 import { BackgroundJobsReader } from '~backend/modules/background-jobs/application/BackgroundJobsReader.js'
-import type { BackgroundJobsReadError } from '~backend/modules/background-jobs/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { eliBuildQueueName, type EliBuild, type EliBuildProgress } from '../domain/EliBuildModel.js'
 import { EliBuildReader } from './EliBuildReader.js'
-import type { LearningContentReadError } from './Errors.js'
 
 const completed = ({
   id,
@@ -24,9 +23,7 @@ const completed = ({
 export class EliBuildProgressService extends Context.Service<
   EliBuildProgressService,
   {
-    readonly read: (
-      build: EliBuild,
-    ) => Effect.Effect<EliBuildProgress, LearningContentReadError | BackgroundJobsReadError>
+    readonly read: (build: EliBuild) => Effect.Effect<EliBuildProgress, InfrastructureError>
   }
 >()('api/modules/learning-content/EliBuildProgressService') {
   static readonly layer = Layer.effect(

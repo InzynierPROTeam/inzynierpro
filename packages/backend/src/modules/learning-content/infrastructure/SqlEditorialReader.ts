@@ -2,9 +2,9 @@ import { plainText } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EditorialReader } from '../application/EditorialReader.js'
-import { toLearningContentReadError } from '../application/Errors.js'
 import { makeEditorialStatements } from './EditorialStatements.js'
 
 type EditorialStatements = ReturnType<typeof makeEditorialStatements>
@@ -30,7 +30,7 @@ export const layer = Layer.effect(
         const page = yield* statements.paginate({ term }, filter)
 
         return mapOffsetPage(page, row => ({ id: row.questionId, type: row.type, name: name(row) }))
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('EditorialReader')),
       previews: Effect.fn('EditorialReader.previews')(function* (ids, targets) {
         if (!ids.length && !targets.length) {
           return []
@@ -54,7 +54,7 @@ export const layer = Layer.effect(
           solution: row.solution,
           answers: answers.filter(a => a.revisionId === row.revisionId),
         }))
-      }, toLearningContentReadError),
+      }, InfrastructureError.wrap('EditorialReader')),
     })
   }),
 )

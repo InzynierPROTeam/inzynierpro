@@ -1,14 +1,14 @@
 import { Context, DateTime, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { activityRecord } from '../domain/StaffAccessRules.js'
 import type { StaffActivity } from '../domain/StaffModel.js'
-import type { StaffWriteError } from './Errors.js'
 import { StaffRepository } from './StaffRepository.js'
 
 export class StaffActivityService extends Context.Service<
   StaffActivityService,
   {
-    readonly record: (activity: StaffActivity) => Effect.Effect<void, StaffWriteError>
+    readonly record: (activity: StaffActivity) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/staff/StaffActivityService') {
   static readonly layer = Layer.effect(

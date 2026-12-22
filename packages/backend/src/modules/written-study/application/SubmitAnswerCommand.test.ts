@@ -98,7 +98,7 @@ test('a failure inside the answer transaction keeps no answer or progress, and a
   )
 
   expect(Exit.isFailure(exit)).toBe(true)
-  expect(JSON.stringify(exit)).toContain('StudyWriteError')
+  expect(JSON.stringify(exit)).toContain('InfrastructureError')
   expect((await readQuestion()).answer).toBeNull()
   expect(await writtenQuestionStatistics(question.questionRevisionId)).toEqual([])
   expect(

@@ -1,5 +1,3 @@
-export { StaffReadError, StaffWriteError } from './application/Errors.js'
-
 export {
   checkPermission,
   requireContentAccess,

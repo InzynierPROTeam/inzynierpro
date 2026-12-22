@@ -26,64 +26,64 @@ import type {
   OralDraftRef,
 } from '~backend/modules/learning-content/domain/OralDraftModel.js'
 import type { oralQuestionMove } from '~backend/modules/learning-content/domain/OralQuestionOrderRules.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { EssentialReference, ReferenceVerification } from '../domain/QuestionDraftModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 
 export class OralDraftRepository extends Context.Service<
   OralDraftRepository,
   {
     readonly lockQuestion: (
       questionId: OralQuestionId,
-    ) => Effect.Effect<Option.Option<EditableOralQuestion>, LearningContentWriteError>
+    ) => Effect.Effect<Option.Option<EditableOralQuestion>, InfrastructureError>
     readonly lockQuestionCategory: (
       questionId: OralQuestionId,
-    ) => Effect.Effect<boolean, LearningContentWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly publishableContent: (revisionId: OralRevisionId) => Effect.Effect<
       Option.Option<{
         readonly body: AnyRichContent
         readonly answer: AnyRichContent
       }>,
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly isWithdrawableRevision: (
       questionId: OralQuestionId,
       revisionId: OralRevisionId,
-    ) => Effect.Effect<boolean, LearningContentWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly lockCategory: (
       categoryId: OralQuestionCategoryId,
-    ) => Effect.Effect<boolean, LearningContentWriteError>
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly pathIdsWithCategory: (
       categoryId: OralQuestionCategoryId,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, LearningContentWriteError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
     readonly assignedPathIds: (
       questionId: OralQuestionId,
-    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, LearningContentWriteError>
+    ) => Effect.Effect<ReadonlyArray<QualificationPathId>, InfrastructureError>
     readonly createQuestion: (question: {
       readonly categoryId: OralQuestionCategoryId
       readonly authorId: UserId
       readonly content: OralDraftContent
       readonly origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin
       readonly changeKind: typeof initialRevision
-    }) => Effect.Effect<OralDraftRef, LearningContentWriteError>
+    }) => Effect.Effect<OralDraftRef, InfrastructureError>
     readonly copyRevisionToDraft: (copy: {
       readonly questionId: OralQuestionId
       readonly sourceRevisionId: OralRevisionId
       readonly authorId: UserId
       readonly origin: typeof manualQuestionOrigin
       readonly changeKind: typeof initialRevision
-    }) => Effect.Effect<OralDraftRef, LearningContentWriteError>
+    }) => Effect.Effect<OralDraftRef, InfrastructureError>
     readonly saveDraft: (
       revisionId: OralRevisionId,
       content: OralDraftContent,
-    ) => Effect.Effect<QuestionDraftVersion, LearningContentWriteError>
+    ) => Effect.Effect<QuestionDraftVersion, InfrastructureError>
     readonly essentialReferences: (
       revisionId: OralRevisionId,
-    ) => Effect.Effect<ReadonlyArray<EssentialReference>, LearningContentWriteError>
+    ) => Effect.Effect<ReadonlyArray<EssentialReference>, InfrastructureError>
     readonly recordReferenceVerification: (
       revisionId: OralRevisionId,
       verification: ReferenceVerification,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly recordVerification: (
       revisionId: OralRevisionId,
       verification: {
@@ -91,33 +91,31 @@ export class OralDraftRepository extends Context.Service<
         readonly verifiedAt: DateTime.Utc
         readonly expertReasoning: Option.Option<string>
       },
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly publishDraft: (publication: {
       readonly questionId: OralQuestionId
       readonly revisionId: OralRevisionId
       readonly changeKind: RecordedChangeKind
-    }) => Effect.Effect<void, LearningContentWriteError>
-    readonly discardDraft: (
-      revisionId: OralRevisionId,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    }) => Effect.Effect<void, InfrastructureError>
+    readonly discardDraft: (revisionId: OralRevisionId) => Effect.Effect<void, InfrastructureError>
     readonly removeUnpublishedQuestion: (
       questionId: OralQuestionId,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly pathNames: (
       pathIds: ReadonlyArray<QualificationPathId>,
     ) => Effect.Effect<
       ReadonlyArray<{ readonly pathId: QualificationPathId; readonly name: string }>,
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly assignPaths: (
       questionId: OralQuestionId,
       categoryId: OralQuestionCategoryId,
       pathIds: ReadonlyArray<QualificationPathId>,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly unassignPaths: (
       questionId: OralQuestionId,
       pathIds: ReadonlyArray<QualificationPathId>,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly moveQuestion: (
       question: Pick<EditableOralQuestion, 'id' | 'categoryId'>,
       move: Option.Option.Value<ReturnType<typeof oralQuestionMove>>,
@@ -127,7 +125,7 @@ export class OralDraftRepository extends Context.Service<
         readonly previousPosition: OralCategoryPosition
         readonly position: OralCategoryPosition
       }>,
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly regionalLinkContext: (link: NewOralRegionalLink) => Effect.Effect<
       Option.Option<{
@@ -135,16 +133,16 @@ export class OralDraftRepository extends Context.Service<
         readonly validSource: boolean
         readonly alreadyLinked: boolean
       }>,
-      LearningContentWriteError
+      InfrastructureError
     >
     readonly addRegionalLink: (
       link: NewOralRegionalLink,
       recordedAt: DateTime.Utc,
-    ) => Effect.Effect<void, LearningContentWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
     readonly removeRegionalLink: (
       questionId: OralQuestionId,
       linkId: OralRegionalLinkId,
-    ) => Effect.Effect<Option.Option<string>, LearningContentWriteError>
+    ) => Effect.Effect<Option.Option<string>, InfrastructureError>
     readonly recordStructureChange: (record: {
       readonly questionId: OralQuestionId
       readonly actorId: UserId
@@ -153,6 +151,6 @@ export class OralDraftRepository extends Context.Service<
       readonly label?: string
       readonly previousPosition?: OralCategoryPosition
       readonly position?: OralCategoryPosition
-    }) => Effect.Effect<void, LearningContentWriteError>
+    }) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/learning-content/OralDraftRepository') {}

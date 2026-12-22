@@ -2,8 +2,8 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Context, Layer, type DateTime, Effect } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { NotificationsWriteError } from './Errors.js'
 import { NotificationsRepository } from './NotificationsRepository.js'
 
 export class BadgeNotificationsService extends Context.Service<
@@ -13,7 +13,7 @@ export class BadgeNotificationsService extends Context.Service<
       userId: UserId,
       badgeCode: BadgeCode,
       earnedAt: DateTime.Utc,
-    ) => Effect.Effect<void, NotificationsWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/notifications/BadgeNotificationsService') {
   static readonly layer = Layer.effect(

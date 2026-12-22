@@ -1,5 +1,6 @@
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Context, Layer, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
   EditableKnowledgeCheck,
@@ -12,7 +13,6 @@ import {
   UnknownKnowledgeCheck,
 } from '../domain/KnowledgeCheckErrors.js'
 import type { EditableOralQuestion } from '../domain/OralDraftModel.js'
-import type { LearningContentWriteError } from './Errors.js'
 import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
 
 export class KnowledgeCheckEditingService extends Context.Service<
@@ -20,7 +20,7 @@ export class KnowledgeCheckEditingService extends Context.Service<
   {
     readonly lockKnowledgeCheck: (
       input: KnowledgeCheckTarget,
-    ) => Effect.Effect<EditableKnowledgeCheck, UnknownKnowledgeCheck | LearningContentWriteError>
+    ) => Effect.Effect<EditableKnowledgeCheck, UnknownKnowledgeCheck | InfrastructureError>
     readonly requireOpenKnowledgeCheckDraft: (
       check: EditableKnowledgeCheck,
       expected: KnowledgeCheckDraft,

@@ -5,7 +5,7 @@ import {
 import { Schema } from 'effect'
 import {
   ConflictAnnotations,
-  errorFields,
+  contractError,
   NotFoundAnnotations,
   UnprocessableEntityAnnotations,
 } from '~api-contracts/utils/api-error.js'
@@ -13,7 +13,11 @@ import {
 export class DocumentNotFound extends Schema.TaggedError<
   DocumentNotFound,
   { readonly brand: unique symbol }
->()('DocumentNotFound', errorFields('document_not_found'), NotFoundAnnotations()) {}
+>()(
+  'DocumentNotFound',
+  contractError('document_not_found', 'The selected material was not found.'),
+  NotFoundAnnotations(),
+) {}
 
 export class StudySessionAlreadyStarted extends Schema.TaggedError<
   StudySessionAlreadyStarted,
@@ -21,7 +25,10 @@ export class StudySessionAlreadyStarted extends Schema.TaggedError<
 >()(
   'StudySessionAlreadyStarted',
   {
-    ...errorFields('study_session_already_started'),
+    ...contractError(
+      'study_session_already_started',
+      'This material already has an unfinished study session. Continue it instead.',
+    ),
     sessionId: StudySessionId,
     currentPosition: SessionQuestionPosition,
   },
@@ -33,7 +40,7 @@ export class InvalidSessionAnswer extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'InvalidSessionAnswer',
-  errorFields('invalid_session_answer'),
+  contractError('invalid_session_answer', 'The answer does not belong to this session question.'),
   UnprocessableEntityAnnotations(),
 ) {}
 
@@ -42,6 +49,9 @@ export class SessionAnswerAlreadySubmitted extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'SessionAnswerAlreadySubmitted',
-  errorFields('session_answer_already_submitted'),
+  contractError(
+    'session_answer_already_submitted',
+    'This question already has a submitted answer in this session.',
+  ),
   ConflictAnnotations(),
 ) {}

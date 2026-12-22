@@ -3,8 +3,7 @@ import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learnin
 import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
 import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
-
-import type { LearningContentReadError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export type CatalogueFilter = OffsetPageRequest<never> & { search: string }
 
@@ -23,12 +22,10 @@ export type EditorialPreview = {
 export class EditorialReader extends Context.Service<
   EditorialReader,
   {
-    search: (
-      filter: CatalogueFilter,
-    ) => Effect.Effect<OffsetPage<Question>, LearningContentReadError>
+    search: (filter: CatalogueFilter) => Effect.Effect<OffsetPage<Question>, InfrastructureError>
     previews: (
       ids: ReadonlyArray<Uuid>,
       targets: ReadonlyArray<Uuid>,
-    ) => Effect.Effect<ReadonlyArray<EditorialPreview>, LearningContentReadError>
+    ) => Effect.Effect<ReadonlyArray<EditorialPreview>, InfrastructureError>
   }
 >()('api/modules/learning-content/EditorialReader') {}

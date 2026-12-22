@@ -1,18 +1,18 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { StudyWriteError } from './Errors.js'
 import { StudyRepository } from './StudyRepository.js'
 
 export class WrittenStudyDataService extends Context.Service<
   WrittenStudyDataService,
   {
-    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, StudyWriteError>
+    readonly forgetAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,
-    ) => Effect.Effect<void, StudyWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/written-study/WrittenStudyDataService') {
   static readonly layer = Layer.effect(

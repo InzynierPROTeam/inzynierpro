@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChecklistHeader, QualificationChecklist } from '../domain/ChecklistModel.js'
 import {
@@ -10,7 +11,6 @@ import {
   currentChecklist,
   nextChecklistSequence,
 } from '../domain/ChecklistRules.js'
-import type { QualificationProcessWriteError, QualificationProcessReadError } from './Errors.js'
 import { QualificationChecklistReader } from './QualificationChecklistReader.js'
 import { QualificationChecklistRepository } from './QualificationChecklistRepository.js'
 
@@ -21,14 +21,11 @@ export class CurrentChecklistService extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
       assignment: UserQualificationPath,
-    ) => Effect.Effect<
-      ChecklistHeader,
-      QualificationProcessWriteError | QualificationProcessReadError
-    >
+    ) => Effect.Effect<ChecklistHeader, InfrastructureError>
     readonly readCurrentChecklist: (
       checklist: ChecklistHeader,
       assignment: UserQualificationPath,
-    ) => Effect.Effect<QualificationChecklist, QualificationProcessReadError>
+    ) => Effect.Effect<QualificationChecklist, InfrastructureError>
   }
 >()('api/modules/qualification-process/CurrentChecklistService') {
   static readonly layer = Layer.effect(

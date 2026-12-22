@@ -9,6 +9,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, Effect, Layer, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   MismatchedChangeKind,
@@ -24,7 +25,6 @@ import {
 } from '../domain/WrittenDraftErrors.js'
 import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../domain/WrittenDraftModel.js'
 import { ContentEditingService } from './ContentEditingService.js'
-import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { WrittenDraftRepository } from './WrittenDraftRepository.js'
 import { WrittenEditingService } from './WrittenEditingService.js'
@@ -38,8 +38,7 @@ export class WrittenDraftService extends Context.Service<
       origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin,
     ) => Effect.Effect<
       WrittenDraftRef,
-      | LearningContentReadError
-      | LearningContentWriteError
+      | InfrastructureError
       | UnknownContentAsset
       | UnknownReferenceDocument
       | UnavailableQuestionPath
@@ -48,13 +47,13 @@ export class WrittenDraftService extends Context.Service<
     readonly open: (
       userId: UserId,
       questionId: WrittenQuestionId,
-    ) => Effect.Effect<WrittenDraftRef, LearningContentWriteError | UnknownWrittenQuestion>
+    ) => Effect.Effect<WrittenDraftRef, InfrastructureError | UnknownWrittenQuestion>
     readonly publish: (
       target: WrittenDraftRef,
       changeKind: Option.Option<RevisionChangeKind>,
     ) => Effect.Effect<
       void,
-      | LearningContentWriteError
+      | InfrastructureError
       | UnknownWrittenQuestion
       | StaleWrittenDraft
       | UnverifiedWrittenDraft

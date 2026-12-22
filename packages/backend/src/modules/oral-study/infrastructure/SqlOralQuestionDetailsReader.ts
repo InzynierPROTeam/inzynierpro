@@ -4,9 +4,9 @@ import {
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toStudyReadError } from '~backend/modules/oral-study/application/Errors.js'
 import type { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
   makeQuestionDetailsStatements,
@@ -76,6 +76,6 @@ export const oralQuestionDetailsReader = Effect.gen(function* () {
       })
 
       return Option.map(found, toQuestionDetails)
-    }, toStudyReadError),
+    }, InfrastructureError.wrap('OralStudyReader')),
   } satisfies QuestionDetailsReader
 })

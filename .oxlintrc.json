@@ -70,7 +70,6 @@
     "conventions/no-uuid-v4": "error",
     "conventions/typed-sql": "error",
     "conventions/paginated-queries": "error",
-    "conventions/error-mappers": "error",
     "conventions/persistence-adapters": "error",
     "conventions/statement-writes": "error",
     "conventions/typed-effect-fn-parameters": "error",

@@ -12,24 +12,23 @@ import {
   publishReviewedEditionOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffReadError, StaffWriteError } from '~backend/modules/staff/application/Errors.js'
 import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
 import type { EditionDetails, EditionSharing, SourceEdition } from '../domain/SourceModel.js'
 import { EditorialChangeService } from './EditorialChangeService.js'
-import type { LearningContentReadError, LearningContentWriteError } from './Errors.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 import { SourceReader } from './SourceReader.js'
 import { SourceRepository } from './SourceRepository.js'
 
 type FileSettings = Pick<EditionDetails, 'availability' | 'pdfAssetId' | 'downloadable'>
 
-type SourceRuleError = SourceConflict | LearningContentReadError
+type SourceRuleError = SourceConflict | InfrastructureError
 
-type DraftError = SourceRuleError | LearningContentWriteError | UnknownReferenceDocument
+type DraftError = SourceRuleError | InfrastructureError | UnknownReferenceDocument
 
-type PublicationError = DraftError | StaffPermissionMissing | StaffReadError | StaffWriteError
+type PublicationError = DraftError | StaffPermissionMissing | InfrastructureError
 
 type SavedEdition = { readonly id: DocumentEditionId }
 

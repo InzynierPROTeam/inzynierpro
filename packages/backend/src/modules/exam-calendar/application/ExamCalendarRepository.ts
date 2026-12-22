@@ -3,22 +3,21 @@ import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/dis
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { Context, type Effect } from 'effect'
 import type { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
-
-import type { ExamCalendarWriteError } from './Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 export class ExamCalendarRepository extends Context.Service<
   ExamCalendarRepository,
   {
     readonly create: (
       session: NewCalendarSession,
-    ) => Effect.Effect<ExamSessionId, ExamCalendarWriteError>
+    ) => Effect.Effect<ExamSessionId, InfrastructureError>
     readonly closeSelection: (
       id: ExamSessionId,
       at: DateTimeUtc,
-    ) => Effect.Effect<void, ExamCalendarWriteError>
-    readonly lock: (id: ExamSessionId) => Effect.Effect<void, ExamCalendarWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly lock: (id: ExamSessionId) => Effect.Effect<void, InfrastructureError>
     readonly lockDistrictChamber: (
       id: DistrictChamberId,
-    ) => Effect.Effect<void, ExamCalendarWriteError>
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('api/modules/exam-calendar/ExamCalendarRepository') {}

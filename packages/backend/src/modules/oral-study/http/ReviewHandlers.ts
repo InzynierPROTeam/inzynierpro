@@ -1,15 +1,8 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
-import { failUserLock } from '~backend/modules/identity/http/Errors.js'
-import {
-  failStudyRead,
-  failStudyWrite,
-  staleSessionPreview,
-} from '~backend/modules/learning/http/Errors.js'
+import { staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import {
   getOralReviewPreview,
   getOralReviewSession,
@@ -24,12 +17,13 @@ import {
   toOralReviewPreviewDto,
   toOralStudySessionDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { failPreparationRead, pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
+import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import {
   accountReadLimit,
   accountWriteLimit,
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
+import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const reviewHandlers = {
   GetOralReviewPreview: ({ params, query }) =>
@@ -47,9 +41,7 @@ export const reviewHandlers = {
       Effect.map(Option.map(toOralReviewPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
         DistrictChamberNotChosen: () => districtChamberNotChosen,
       }),
     ),
@@ -66,11 +58,7 @@ export const reviewHandlers = {
       ),
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
-      }),
+      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   StartOralReviewSession: ({ params, payload }) =>
     limitByUser(accountWriteLimit).pipe(
@@ -87,32 +75,33 @@ export const reviewHandlers = {
       ),
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
-        PreparationReadError: failPreparationRead,
-        UserLockError: failUserLock,
         PathPermissionDenied: () => pathAccessDenied,
-        StudyReadError: failStudyRead,
         DistrictChamberNotChosen: () => districtChamberNotChosen,
-        StudyWriteError: failStudyWrite,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         StaleSessionScope: () => staleSessionPreview,
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
-        TransactionError: failTransaction,
       }),
     ),
 } satisfies {
   GetOralReviewPreview: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralReviewPreview,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralReviewPreview>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralReviewPreview,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.GetOralReviewPreview
+    >,
     unknown
   >
   GetOralReviewSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.GetOralReviewSession,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.GetOralReviewSession>,
+    typeof ServerApi.groups.OralStudy.endpoints.GetOralReviewSession,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.GetOralReviewSession
+    >,
     unknown
   >
   StartOralReviewSession: HttpApiEndpoint.Handler<
-    typeof Api.groups.OralStudy.endpoints.StartOralReviewSession,
-    HttpApiEndpoint.MiddlewareError<typeof Api.groups.OralStudy.endpoints.StartOralReviewSession>,
+    typeof ServerApi.groups.OralStudy.endpoints.StartOralReviewSession,
+    HttpApiEndpoint.MiddlewareError<
+      typeof ServerApi.groups.OralStudy.endpoints.StartOralReviewSession
+    >,
     unknown
   >
 }

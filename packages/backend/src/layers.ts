@@ -1,4 +1,3 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { Duration, Effect, Layer, Schedule } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -80,6 +79,8 @@ import * as StudyHandlers from '~backend/modules/written-study/http/Handlers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
+import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
@@ -169,7 +170,7 @@ export const application = Layer.mergeAll(
   LearningContent.signing.pipe(Layer.provide(adapters)),
 )
 
-const api = HttpApiBuilder.layer(Api).pipe(
+const api = HttpApiBuilder.layer(ServerApi).pipe(
   Layer.provide(
     Layer.mergeAll(
       HealthHandlers.layer,
@@ -204,7 +205,7 @@ const api = HttpApiBuilder.layer(Api).pipe(
       WorkItemsHandlers.layer,
       StaffHandlers.layer,
       BootstrapHandlers.layer,
-    ).pipe(Layer.provide(Authentication.layer)),
+    ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer])),
   ),
   HttpRouter.provideRequest(application),
 )

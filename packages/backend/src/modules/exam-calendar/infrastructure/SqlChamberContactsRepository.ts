@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { ChamberContactsRepository } from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
-import { toExamCalendarWriteError } from '~backend/modules/exam-calendar/application/Errors.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeChamberContactStatements } from './ChamberContactsStatements.js'
 
@@ -34,12 +34,12 @@ export const layer = Layer.effect(
         }
 
         return id
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ChamberContactsRepository')),
       createWebsite: Effect.fn('ChamberContactsRepository.createWebsite')(function* (website) {
         const { id } = yield* statements.addWebsite(website)
 
         return id
-      }, toExamCalendarWriteError),
+      }, InfrastructureError.wrap('ChamberContactsRepository')),
     })
   }),
 )

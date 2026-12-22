@@ -1,15 +1,15 @@
 import { sourcesManagePermission, type Permission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Context, Effect, Layer } from 'effect'
-import type { StaffReadError, StaffWriteError } from '~backend/modules/staff/application/Errors.js'
 import { checkPermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
 import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
 import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
 import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
 import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
 import type { QuestionActivity, SourceActivity } from '~backend/modules/staff/domain/StaffModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-type EditorialChangeError = StaffReadError | StaffWriteError | StaffPermissionMissing
+type EditorialChangeError = InfrastructureError | StaffPermissionMissing
 
 export class EditorialChangeService extends Context.Service<
   EditorialChangeService,

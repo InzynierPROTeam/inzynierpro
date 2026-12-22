@@ -4,49 +4,78 @@ import {
   ConflictAnnotations,
   NotFoundAnnotations,
   UnprocessableEntityAnnotations,
-  errorFields,
+  contractError,
 } from '~api-contracts/utils/api-error.js'
 
 export class OralQuestionNotFound extends Schema.TaggedError<
   OralQuestionNotFound,
   { readonly brand: unique symbol }
->()('OralQuestionNotFound', errorFields('oral_question_not_found'), NotFoundAnnotations()) {}
+>()(
+  'OralQuestionNotFound',
+  contractError('oral_question_not_found', 'This oral question does not exist.'),
+  NotFoundAnnotations(),
+) {}
 
 export class OralCategoryNotFound extends Schema.TaggedError<
   OralCategoryNotFound,
   { readonly brand: unique symbol }
->()('OralCategoryNotFound', errorFields('oral_category_not_found'), NotFoundAnnotations()) {}
+>()(
+  'OralCategoryNotFound',
+  contractError('oral_category_not_found', 'The selected oral category does not exist.'),
+  NotFoundAnnotations(),
+) {}
 
 export class OralDraftConflict extends Schema.TaggedError<
   OralDraftConflict,
   { readonly brand: unique symbol }
->()('OralDraftConflict', errorFields('oral_draft_conflict'), ConflictAnnotations()) {}
+>()(
+  'OralDraftConflict',
+  contractError('oral_draft_conflict', 'This draft was changed or removed in the meantime.'),
+  ConflictAnnotations(),
+) {}
 
 export class OralDraftNotVerified extends Schema.TaggedError<
   OralDraftNotVerified,
   { readonly brand: unique symbol }
->()('OralDraftNotVerified', errorFields('oral_draft_not_verified'), ConflictAnnotations()) {}
+>()(
+  'OralDraftNotVerified',
+  contractError('oral_draft_not_verified', 'Verify this draft before publishing it.'),
+  ConflictAnnotations(),
+) {}
 
 export class OralRevisionNotWithdrawable extends Schema.TaggedError<
   OralRevisionNotWithdrawable,
   { readonly brand: unique symbol }
 >()(
   'OralRevisionNotWithdrawable',
-  errorFields('oral_revision_not_withdrawable'),
+  contractError(
+    'oral_revision_not_withdrawable',
+    'Only a published revision that is still available can be withdrawn.',
+  ),
   ConflictAnnotations(),
 ) {}
 
 export class OralStructureInvalid extends Schema.TaggedError<
   OralStructureInvalid,
   { readonly brand: unique symbol }
->()('OralStructureInvalid', errorFields('oral_structure_invalid'), BadRequestAnnotations()) {}
+>()(
+  'OralStructureInvalid',
+  contractError(
+    'oral_structure_invalid',
+    'The selected order, chamber or source is invalid, or the link already exists.',
+  ),
+  BadRequestAnnotations(),
+) {}
 
 export class OralDraftContentInvalid extends Schema.TaggedError<
   OralDraftContentInvalid,
   { readonly brand: unique symbol }
 >()(
   'OralDraftContentInvalid',
-  errorFields('oral_draft_content_invalid'),
+  contractError(
+    'oral_draft_content_invalid',
+    'The question and answer must contain valid rich content.',
+  ),
   UnprocessableEntityAnnotations(),
 ) {}
 
@@ -55,6 +84,9 @@ export class OralDraftVerificationMismatch extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'OralDraftVerificationMismatch',
-  errorFields('oral_draft_verification_mismatch'),
+  contractError(
+    'oral_draft_verification_mismatch',
+    'Check every essential reference, or use expert judgement when there is none.',
+  ),
   UnprocessableEntityAnnotations(),
 ) {}

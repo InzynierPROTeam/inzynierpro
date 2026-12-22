@@ -15,12 +15,12 @@ import {
   questionReports,
   recalledQuestionSets,
 } from '~backend/database/tables/submissions.js'
-import { toSubmissionsWriteError } from '~backend/modules/submissions/application/Errors.js'
 import { SubmissionsRepository } from '~backend/modules/submissions/application/SubmissionsRepository.js'
 import type { AppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
 import type { QuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type { RecalledQuestionSet } from '~backend/modules/submissions/domain/RecalledQuestionSetModel.js'
 import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeAppReportStatements } from './AppReportStatements.js'
 import { makeExamFeedbackStatements, toExamFeedback } from './ExamFeedbackStatements.js'
@@ -83,7 +83,7 @@ export const layer = Layer.effect(
           editorReply: Option.none(),
           createdAt,
         }))
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       addRecalledQuestionSet: Effect.fn('SubmissionsRepository.addRecalledQuestionSet')(function* (
         userId,
         pathId,
@@ -120,7 +120,7 @@ export const layer = Layer.effect(
         }
 
         return added
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       addAppReport: Effect.fn('SubmissionsRepository.addAppReport')(function* (
         userId,
         report,
@@ -144,7 +144,7 @@ export const layer = Layer.effect(
         }
 
         return added
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       saveExamFeedbackAnswers: Effect.fn('SubmissionsRepository.saveExamFeedbackAnswers')(
         function* (userId, pathId, examSessionId, examPart, answers, progress) {
           const saved = yield* examFeedbackStatements.saveAnswers({
@@ -158,7 +158,7 @@ export const layer = Layer.effect(
 
           return toExamFeedback(saved)
         },
-        toSubmissionsWriteError,
+        InfrastructureError.wrap('SubmissionsRepository'),
       ),
       dismissExamFeedback: Effect.fn('SubmissionsRepository.dismissExamFeedback')(function* (
         userId,
@@ -176,10 +176,10 @@ export const layer = Layer.effect(
         })
 
         return toExamFeedback(dismissed)
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       lock: Effect.fn('SubmissionsRepository.lock')(function* (submission) {
         return yield* submissionStatements[submission.type].lock(submission.id)
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       changeStatus: Effect.fn('SubmissionsRepository.changeStatus')(function* (
         submission,
         status,
@@ -190,15 +190,15 @@ export const layer = Layer.effect(
           status,
           editorReply,
         })
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       deleteExamFeedback: Effect.fn('SubmissionsRepository.deleteExamFeedback')(function* (userId) {
         yield* examFeedbackStatements.deleteByUser(userId)
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
       anonymizeAuthor: Effect.fn('SubmissionsRepository.anonymizeAuthor')(function* (userId) {
         for (const statements of Object.values(submissionStatements)) {
           yield* statements.anonymizeAuthor(userId)
         }
-      }, toSubmissionsWriteError),
+      }, InfrastructureError.wrap('SubmissionsRepository')),
     })
   }),
 )

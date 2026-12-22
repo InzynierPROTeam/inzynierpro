@@ -1,15 +1,12 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { Context, Effect, Option, Redacted } from 'effect'
 import { Mac } from 'effect/crypto'
 import { HttpServerRequest } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
-import { failTransaction } from '~backend/database/Transaction.js'
 import { adminBootstrapLimit, limitByClient } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { bootstrapStaff } from '../application/BootstrapStaffCommand.js'
 import {
-  failStaffRead,
-  failStaffWrite,
   staffAccountNotFound,
   staffBootstrapClosed,
   staffBootstrapTokenInvalid,
@@ -30,7 +27,7 @@ const isBearerOf = (authorization: string | undefined, token: Redacted.Redacted)
   )
 }
 
-export const layer = HttpApiBuilder.group(Api, 'StaffBootstrap', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'StaffBootstrap', handlers =>
   handlers.handle('BootstrapStaff', ({ payload }) =>
     Effect.gen(function* () {
       const token = yield* AdminBootstrapToken
@@ -52,9 +49,6 @@ export const layer = HttpApiBuilder.group(Api, 'StaffBootstrap', handlers =>
       Effect.catchTags({
         StaffAccountMissing: () => staffAccountNotFound,
         StaffAlreadyBootstrapped: () => staffBootstrapClosed,
-        StaffReadError: failStaffRead,
-        StaffWriteError: failStaffWrite,
-        TransactionError: failTransaction,
       }),
     ),
   ),

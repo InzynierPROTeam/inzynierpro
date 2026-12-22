@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { toQualificationProcessWriteError } from '~backend/modules/qualification-process/application/Errors.js'
 import { QualificationChecklistRepository } from '~backend/modules/qualification-process/application/QualificationChecklistRepository.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { makeQualificationChecklistStatements } from './QualificationChecklistStatements.js'
 
@@ -24,21 +24,21 @@ export const layer = Layer.effect(
         })
 
         return { id, ...checklist }
-      }, toQualificationProcessWriteError),
+      }, InfrastructureError.wrap('QualificationChecklistRepository')),
       recordMark: Effect.fn('QualificationChecklistRepository.recordMark')(function* (
         userId,
         pathId,
         mark,
       ) {
         yield* statements.addMark({ userId, qualificationPathId: pathId, ...mark })
-      }, toQualificationProcessWriteError),
+      }, InfrastructureError.wrap('QualificationChecklistRepository')),
       resetPath: Effect.fn('QualificationChecklistRepository.resetPath')(function* (
         userId,
         pathId,
       ) {
         yield* statements.deleteMarks({ userId, pathId })
         yield* statements.deleteChecklists({ userId, pathId })
-      }, toQualificationProcessWriteError),
+      }, InfrastructureError.wrap('QualificationChecklistRepository')),
     })
   }),
 )

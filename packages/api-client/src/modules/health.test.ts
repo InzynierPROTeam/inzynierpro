@@ -12,7 +12,7 @@ test('the health action calls the versioned endpoint using the supplied client',
     [HttpRouter.route('GET', healthPath, HttpServerResponse.jsonUnsafe({ status: 'ok' }))],
     async ({ httpClient }) => {
       expect(await runApi(checkHealth(), httpClient)).toEqual({ status: 'ok' })
-      expectTypeOf<CheckHealthErrorType>().toBeNever()
+      expectTypeOf<CheckHealthErrorType>().toEqualTypeOf<'internal_server_error'>()
     },
   ))
 

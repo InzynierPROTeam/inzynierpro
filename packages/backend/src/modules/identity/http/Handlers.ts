@@ -1,4 +1,3 @@
-import { Api } from '@inzpro/api-contracts/api'
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Auth, authBasePath } from '@inzpro/auth'
 import { Effect, Layer, Option } from 'effect'
@@ -14,9 +13,9 @@ import {
   limitByUser,
   publicReadLimit,
 } from '~backend/runtime/http/RateLimit.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { LoginSessionsReader } from '../application/LoginSessionsReader.js'
-import { failLoginSessionsRead, failSessionRead } from './Errors.js'
 import { toLoginSessionDto } from './Mappers.js'
 
 export const AuthHttp = Layer.unwrap(
@@ -27,7 +26,7 @@ export const AuthHttp = Layer.unwrap(
   }),
 )
 
-export const layer = HttpApiBuilder.group(Api, 'Identity', handlers =>
+export const layer = HttpApiBuilder.group(ServerApi, 'Identity', handlers =>
   Effect.gen(function* () {
     const auth = yield* Auth
 
@@ -46,12 +45,7 @@ export const layer = HttpApiBuilder.group(Api, 'Identity', handlers =>
           const access = yield* staffReader.accessOf(session.value.user.id)
 
           return { ...session.value, ...access }
-        }).pipe(
-          Effect.catchTags({
-            SchemaError: ({ _tag }) => failSessionRead({ _tag }),
-            StaffReadError: failSessionRead,
-          }),
-        ),
+        }),
       )
       .handle('GetLoginSessions', ({ query }) =>
         Effect.gen(function* () {
@@ -61,12 +55,7 @@ export const layer = HttpApiBuilder.group(Api, 'Identity', handlers =>
           const page = yield* loginSessionsReader.sessions(user.id, query)
 
           return mapCursorPage(page, toLoginSessionDto)
-        }).pipe(
-          Effect.catchTags({
-            LoginSessionsReadError: failLoginSessionsRead,
-            InvalidCursor: () => invalidCursor,
-          }),
-        ),
+        }).pipe(Effect.catchTags({ InvalidCursor: () => invalidCursor })),
       )
   }),
 )
