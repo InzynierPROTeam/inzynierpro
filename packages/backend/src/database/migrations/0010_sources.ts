@@ -3,19 +3,6 @@ import { SqlClient } from 'effect/sql'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-  yield* sql`CREATE TABLE content_assets (
-    id uuid PRIMARY KEY DEFAULT uuidv7(),
-    storage_key text NOT NULL UNIQUE CHECK (length(storage_key) > 0),
-    media_type text NOT NULL CHECK (media_type IN ('image/png','image/jpeg','image/webp','application/pdf')),
-    width integer CHECK (width > 0),
-    height integer CHECK (height > 0),
-    size_bytes integer NOT NULL CHECK (size_bytes > 0),
-    page_count integer CHECK (page_count > 0),
-    CHECK (CASE WHEN media_type = 'application/pdf' THEN width IS NULL AND height IS NULL AND page_count IS NOT NULL ELSE width IS NOT NULL AND height IS NOT NULL AND page_count IS NULL END),
-    created_at timestamptz(3) NOT NULL DEFAULT now(),
-    updated_at timestamptz(3) NOT NULL DEFAULT now()
-  )`
-  yield* sql`CREATE TRIGGER content_assets_updated_at BEFORE UPDATE ON content_assets FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE reference_documents (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     kind text NOT NULL CHECK (kind IN ('statute','regulation','standard','code','manual','guideline')),
@@ -61,6 +48,8 @@ export default Effect.gen(function* () {
   $$`
   yield* sql`CREATE TRIGGER document_edition_publication_final BEFORE UPDATE ON document_editions FOR EACH ROW EXECUTE FUNCTION protect_edition_publication()`
   yield* sql`ALTER TABLE reference_documents ADD FOREIGN KEY (current_edition_id, id) REFERENCES document_editions(id, document_id)`
+  yield* sql`CREATE INDEX document_editions_by_document ON document_editions (document_id)`
+  yield* sql`CREATE INDEX document_editions_by_pdf_asset ON document_editions (pdf_asset_id)`
   yield* sql`CREATE TABLE document_section_contents (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
     address text NOT NULL CHECK (address ~ '^[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?(/[a-z]+:[0-9a-z]+(_[1-9][0-9]*)?)*$'),
@@ -72,7 +61,7 @@ export default Effect.gen(function* () {
     content jsonb,
     PRIMARY KEY (edition_id, address),
     FOREIGN KEY (edition_id, parent_address) REFERENCES document_section_contents(edition_id, address),
-    UNIQUE NULLS NOT DISTINCT (edition_id, parent_address, position),
+    UNIQUE NULLS NOT DISTINCT (edition_id, parent_address, position) DEFERRABLE INITIALLY DEFERRED,
     CHECK (parent_address <> address),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
@@ -88,6 +77,15 @@ export default Effect.gen(function* () {
     END;
   $$`
   yield* sql`CREATE TRIGGER document_section_content_immutable BEFORE INSERT OR UPDATE OR DELETE ON document_section_contents FOR EACH ROW EXECUTE FUNCTION protect_published_section_content()`
+  yield* sql`CREATE FUNCTION protect_published_edition_record() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF EXISTS (SELECT 1 FROM document_editions WHERE id IN (OLD.edition_id, NEW.edition_id) AND published_at IS NOT NULL) THEN
+        RAISE EXCEPTION 'Records of published editions are immutable';
+      END IF;
+      IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+      RETURN NEW;
+    END;
+  $$`
   yield* sql`CREATE TABLE section_relocations (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
     from_edition_id uuid REFERENCES document_editions(id),
@@ -98,6 +96,7 @@ export default Effect.gen(function* () {
     CHECK (from_address <> to_address),
     created_at timestamptz(3) NOT NULL DEFAULT now()
   )`
+  yield* sql`CREATE TRIGGER section_relocation_immutable BEFORE INSERT OR UPDATE OR DELETE ON section_relocations FOR EACH ROW EXECUTE FUNCTION protect_published_edition_record()`
   yield* sql`CREATE TABLE path_documents (
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     document_id uuid NOT NULL REFERENCES reference_documents(id),
@@ -108,4 +107,25 @@ export default Effect.gen(function* () {
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE TRIGGER path_documents_updated_at BEFORE UPDATE ON path_documents FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE INDEX path_documents_by_document ON path_documents (document_id)`
+  yield* sql`CREATE TABLE edition_official_files (
+    edition_id uuid NOT NULL REFERENCES document_editions(id),
+    position integer NOT NULL CHECK (position >= 0),
+    asset_id uuid NOT NULL REFERENCES content_assets(id),
+    title text NOT NULL CHECK (length(title) > 0),
+    source_url text NOT NULL CHECK (source_url ~ '^https?://[^[:space:]]+$'),
+    PRIMARY KEY (edition_id, position)
+  )`
+  yield* sql`CREATE INDEX edition_official_files_by_asset ON edition_official_files (asset_id)`
+  yield* sql`CREATE TRIGGER edition_official_file_immutable BEFORE INSERT OR UPDATE OR DELETE ON edition_official_files FOR EACH ROW EXECUTE FUNCTION protect_published_edition_record()`
+  yield* sql`CREATE TABLE eli_builds (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    identifier text NOT NULL,
+    amendments jsonb,
+    edition_id uuid REFERENCES document_editions(id),
+    report jsonb,
+    CHECK ((edition_id IS NULL) = (report IS NULL))
+  )`
+  yield* sql`CREATE INDEX eli_builds_by_identifier ON eli_builds (identifier, id DESC)`
+  yield* sql`CREATE INDEX eli_builds_by_edition ON eli_builds (edition_id, id)`
 })

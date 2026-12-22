@@ -3,14 +3,6 @@ import { SqlClient } from 'effect/sql'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-
-  yield* sql`CREATE FUNCTION set_updated_at() RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      NEW.updated_at = clock_timestamp();
-      RETURN NEW;
-    END;
-  $$`
-
   yield* sql`
     CREATE TABLE users (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -28,7 +20,6 @@ export default Effect.gen(function* () {
       CONSTRAINT users_role_known CHECK (role IN ('user', 'staff', 'admin'))
     )
   `
-
   yield* sql`
     CREATE TABLE auth_sessions (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -42,11 +33,8 @@ export default Effect.gen(function* () {
       CONSTRAINT auth_sessions_token_key UNIQUE (token)
     )
   `
-
   yield* sql`CREATE INDEX auth_sessions_user_id_idx ON auth_sessions (user_id)`
-
   yield* sql`CREATE INDEX users_team_idx ON users (role) WHERE role <> 'user'`
-
   yield* sql`
     CREATE TABLE auth_accounts (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -65,9 +53,7 @@ export default Effect.gen(function* () {
       CONSTRAINT auth_accounts_provider_account_key UNIQUE (provider_id, account_id)
     )
   `
-
   yield* sql`CREATE INDEX auth_accounts_user_id_idx ON auth_accounts (user_id)`
-
   yield* sql`
     CREATE TABLE auth_verifications (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -78,7 +64,6 @@ export default Effect.gen(function* () {
       updated_at timestamptz(3) NOT NULL DEFAULT now()
     )
   `
-
   yield* sql`CREATE INDEX auth_verifications_identifier_idx ON auth_verifications (identifier)`
   yield* sql`CREATE TRIGGER users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TRIGGER auth_sessions_updated_at BEFORE UPDATE ON auth_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`

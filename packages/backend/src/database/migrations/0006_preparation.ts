@@ -22,4 +22,24 @@ export default Effect.gen(function* () {
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE
   )`
   yield* sql`CREATE INDEX user_qualification_paths_updated_at_idx ON user_qualification_paths (user_id, updated_at DESC, qualification_path_id)`
+  yield* sql`CREATE INDEX user_qualification_paths_active_by_path ON user_qualification_paths (qualification_path_id, user_id) WHERE archived_at IS NULL`
+  yield* sql`CREATE TABLE user_qualification_checklists (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    user_id uuid NOT NULL, qualification_path_id uuid NOT NULL,
+    sequence integer NOT NULL CHECK (sequence > 0),
+    exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
+    UNIQUE (user_id, qualification_path_id, sequence),
+    UNIQUE (id, user_id, qualification_path_id)
+  )`
+  yield* sql`CREATE TABLE user_qualification_checklist_marks (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    checklist_id uuid NOT NULL, user_id uuid NOT NULL, qualification_path_id uuid NOT NULL,
+    item_id uuid NOT NULL REFERENCES checklist_items(id),
+    is_ticked boolean NOT NULL, changed_at timestamptz(3) NOT NULL,
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    FOREIGN KEY (checklist_id, user_id, qualification_path_id) REFERENCES user_qualification_checklists(id, user_id, qualification_path_id) ON DELETE CASCADE
+  )`
+  yield* sql`CREATE INDEX user_qualification_checklist_marks_item ON user_qualification_checklist_marks (checklist_id, item_id, id)`
 })

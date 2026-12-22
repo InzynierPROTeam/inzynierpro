@@ -264,18 +264,27 @@ test('a nested unit whose parent is not the unit its address extends is rejected
   ).rejects.toThrow('A nested unit belongs to the unit its address extends.')
 })
 
-test('a relocation records a unit moved in an edition, once per source address', async () => {
-  const document = await addFixtureReferenceDocument(undefined)
+const relocationIn = (editionId: DocumentEditionId) => ({
+  editionId,
+  fromAddress: 'art:5a',
+  toAddress: 'art:6',
+  reason: 'Przenumerowanie przepisów nowelizacją.',
+})
 
-  const relocation = {
-    editionId: document.editionId,
-    fromAddress: 'art:5a',
-    toAddress: 'art:6',
-    reason: 'Przenumerowanie przepisów nowelizacją.',
-  }
+test('a relocation records a unit moved in an edition, once per source address', async () => {
+  const document = await addFixtureReferenceDocument(undefined, { published: false })
+  const relocation = relocationIn(document.editionId)
 
   await expect(recordFixtureSectionRelocation(relocation)).resolves.toBeUndefined()
   await expect(recordFixtureSectionRelocation(relocation)).rejects.toBeInstanceOf(
     LearningContentWriteError,
   )
+})
+
+test('a published edition takes no further relocation', async () => {
+  const document = await addFixtureReferenceDocument(undefined)
+
+  await expect(
+    recordFixtureSectionRelocation(relocationIn(document.editionId)),
+  ).rejects.toBeInstanceOf(LearningContentWriteError)
 })

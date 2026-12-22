@@ -57,7 +57,7 @@ export default Effect.gen(function* () {
     blueprint_id uuid NOT NULL,
     blueprint_version integer NOT NULL,
     user_exam_goal_version integer NOT NULL,
-    retry_of uuid REFERENCES mock_exam_attempts(id),
+    retry_of uuid,
     earned_xp integer NOT NULL DEFAULT 0 CHECK (earned_xp >= 0),
     status text NOT NULL CHECK (status IN ('in-progress','paused','finished','abandoned')),
     started_at timestamptz(3) NOT NULL,
@@ -76,12 +76,22 @@ export default Effect.gen(function* () {
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id, qualification_path_id, user_exam_goal_version) REFERENCES user_exam_goals(user_id, qualification_path_id, version) ON DELETE CASCADE,
     FOREIGN KEY (blueprint_id, blueprint_version) REFERENCES exam_blueprint_versions(blueprint_id, version),
-    UNIQUE (id, user_id, qualification_path_id, user_exam_goal_version)
+    UNIQUE (id, user_id, qualification_path_id, user_exam_goal_version),
+    UNIQUE (id, user_id, qualification_path_id),
+    FOREIGN KEY (retry_of, user_id, qualification_path_id) REFERENCES mock_exam_attempts(id, user_id, qualification_path_id),
+    CONSTRAINT mock_exam_attempts_unanswered_within_incorrect CHECK (unanswered_count <= incorrect_count),
+    CONSTRAINT mock_exam_attempts_status_columns CHECK (CASE status
+      WHEN 'finished' THEN num_nulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, active_seconds, pause_count, pause_seconds) = 0
+      WHEN 'abandoned' THEN num_nulls(finished_at, pause_count, pause_seconds) = 0
+        AND num_nonnulls(end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds) = 0
+      ELSE num_nonnulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds, pause_count, pause_seconds) = 0
+    END)
   )`
   yield* sql`CREATE TRIGGER mock_exam_attempts_updated_at BEFORE UPDATE ON mock_exam_attempts FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE UNIQUE INDEX mock_exam_attempts_one_unfinished ON mock_exam_attempts (user_id, qualification_path_id) WHERE status IN ('in-progress','paused')`
   yield* sql`CREATE UNIQUE INDEX mock_exam_attempts_finished_retry ON mock_exam_attempts (retry_of) WHERE retry_of IS NOT NULL AND status = 'finished'`
   yield* sql`CREATE INDEX mock_exam_attempts_history ON mock_exam_attempts (user_id, qualification_path_id, started_at DESC, id DESC)`
+  yield* sql`CREATE INDEX mock_exam_attempts_retry_of ON mock_exam_attempts (retry_of)`
   yield* sql`CREATE TABLE mock_exam_attempt_pauses (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     attempt_id uuid NOT NULL REFERENCES mock_exam_attempts(id) ON DELETE CASCADE,
@@ -132,6 +142,29 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE TRIGGER mock_exam_attempt_questions_updated_at BEFORE UPDATE ON mock_exam_attempt_questions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`ALTER TABLE mock_exam_attempt_questions ADD FOREIGN KEY (attempt_id, position, selected_answer_id) REFERENCES mock_exam_attempt_answer_options(attempt_id, position, question_answer_id)`
-  yield* sql`ALTER TABLE written_learning_events ADD FOREIGN KEY (mock_exam_attempt_id, user_id, qualification_path_id, user_exam_goal_version) REFERENCES mock_exam_attempts(id, user_id, qualification_path_id, user_exam_goal_version) ON DELETE CASCADE`
-  yield* sql`ALTER TABLE written_learning_events ADD FOREIGN KEY (mock_exam_attempt_id, attempt_position) REFERENCES mock_exam_attempt_questions(attempt_id, position) ON DELETE CASCADE`
+  yield* sql`CREATE TABLE mock_exam_statistics (
+    blueprint_id uuid NOT NULL,
+    blueprint_version integer NOT NULL,
+    study_day timestamptz(3) NOT NULL,
+    finished_count integer NOT NULL CHECK (finished_count > 0),
+    passed_count integer NOT NULL CHECK (passed_count BETWEEN 0 AND finished_count),
+    active_seconds integer NOT NULL CHECK (active_seconds >= 0),
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    updated_at timestamptz(3) NOT NULL DEFAULT now(),
+    PRIMARY KEY (blueprint_id, blueprint_version, study_day),
+    FOREIGN KEY (blueprint_id, blueprint_version) REFERENCES exam_blueprint_versions(blueprint_id, version)
+  )`
+  yield* sql`CREATE TRIGGER mock_exam_statistics_updated_at BEFORE UPDATE ON mock_exam_statistics FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE TABLE mock_exam_score_statistics (
+    blueprint_id uuid NOT NULL,
+    blueprint_version integer NOT NULL,
+    study_day timestamptz(3) NOT NULL,
+    percent smallint NOT NULL CHECK (percent BETWEEN 0 AND 100),
+    attempt_count integer NOT NULL CHECK (attempt_count > 0),
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    updated_at timestamptz(3) NOT NULL DEFAULT now(),
+    PRIMARY KEY (blueprint_id, blueprint_version, study_day, percent),
+    FOREIGN KEY (blueprint_id, blueprint_version) REFERENCES exam_blueprint_versions(blueprint_id, version)
+  )`
+  yield* sql`CREATE TRIGGER mock_exam_score_statistics_updated_at BEFORE UPDATE ON mock_exam_score_statistics FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
 })

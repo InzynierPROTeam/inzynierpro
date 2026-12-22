@@ -3,7 +3,6 @@ import { SqlClient } from 'effect/sql'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-
   yield* sql`CREATE TABLE written_daily_plans (
     user_id uuid NOT NULL,
     qualification_path_id uuid NOT NULL,
@@ -22,7 +21,6 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX written_daily_plans_round ON written_daily_plans (user_id, qualification_path_id, round_number, study_day)`
   yield* sql`CREATE TRIGGER written_daily_plans_updated_at BEFORE UPDATE ON written_daily_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
-
   yield* sql`CREATE TABLE written_daily_plan_settings (
     user_id uuid NOT NULL,
     qualification_path_id uuid NOT NULL,
@@ -36,7 +34,6 @@ export default Effect.gen(function* () {
     CHECK ((mode = 'target_date') = (target_date IS NOT NULL)),
     CHECK ((mode = 'daily_count') = (daily_question_count IS NOT NULL))
   )`
-
   yield* sql`CREATE TABLE oral_daily_plans (
     user_id uuid NOT NULL,
     qualification_path_id uuid NOT NULL,
@@ -55,7 +52,6 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX oral_daily_plans_round ON oral_daily_plans (user_id, qualification_path_id, round_number, study_day)`
   yield* sql`CREATE TRIGGER oral_daily_plans_updated_at BEFORE UPDATE ON oral_daily_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
-
   yield* sql`CREATE TABLE oral_daily_plan_settings (
     user_id uuid NOT NULL,
     qualification_path_id uuid NOT NULL,

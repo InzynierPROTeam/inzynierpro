@@ -1,8 +1,13 @@
-import { fileURLToPath } from 'node:url'
-
+import { Effect, Layer } from 'effect'
+import { PersistedQueue } from 'effect/persistence'
 import { Migrator } from 'effect/sql'
-import { fromFileSystem } from 'effect/sql/MigratorFileSystem'
+import { migrations } from '~backend/database/migrations/index.js'
+import { jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
 
-export const migrate = Migrator.make({})({
-  loader: fromFileSystem(fileURLToPath(new URL('./migrations', import.meta.url))),
-})
+const migrateSchema = Migrator.make({})({ loader: Migrator.fromRecord(migrations) })
+
+const migrateJobQueue = Layer.build(
+  PersistedQueue.layerMigrationsSql({ tableName: jobQueueTable }),
+).pipe(Effect.scoped)
+
+export const migrate = migrateSchema.pipe(Effect.tap(() => migrateJobQueue))

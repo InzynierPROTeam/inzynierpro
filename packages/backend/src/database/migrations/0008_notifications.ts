@@ -14,5 +14,5 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE TRIGGER notifications_updated_at BEFORE UPDATE ON notifications FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE INDEX notifications_by_user ON notifications (user_id, created_at DESC, id DESC)`
-  yield* sql`CREATE INDEX notifications_unread_by_user ON notifications (user_id) WHERE read_at IS NULL`
+  yield* sql`CREATE INDEX notifications_unread_by_user ON notifications (user_id, created_at DESC, id DESC) WHERE read_at IS NULL`
 })
