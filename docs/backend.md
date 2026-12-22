@@ -97,18 +97,18 @@ written-study/
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                |
-| ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                 |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                    |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                           |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                        |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports, `domain/`, `runtime/http`, `@inzpro/api-contracts`  |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                           |
-| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                     |
+| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                               |
+| ----------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                   |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                          |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                       |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types |
+| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                          |
+| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                                    |
 
-The port types are `InfrastructureError` and the page types of `database/CursorPagination.ts` and `database/OffsetPagination.ts`; `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
+The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
@@ -393,6 +393,9 @@ describe('StudySessionDecider', () => {
 })
 ```
 
+- An in-memory reader builds its pages with the cursor helpers of `database/CursorPagination.ts`, which production code leaves to `cursorQuery`.
+- A contract test is a function in `testing/` that takes `it` and the way to create an account. The unit test runs it over the in-memory ports, the integration test of the adapter over the database.
+- A handler test gets the signed-in user and the middleware from `testing/HandlerTest.ts`.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.
