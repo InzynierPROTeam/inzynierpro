@@ -22,6 +22,17 @@ One merge of `refactor/architecture-vnext` to `dev` that leaves the backend in `
 9. **V1 is a product reference** for the backend, not a guide to its shape or names. The rule stays for the frontend.
 10. **Lint** covers every convention that can be checked reliably. Review covers the rest.
 
+## Product decisions
+
+Agreed by the owner on 2026-12-22. The step that implements a decision updates the ADR named here.
+
+- Exam answers follow ADR-0010: a question earns XP once per study day and study kind, however many exams contain it.
+- The exam flag is saved without a version, so it cannot make an answer stale (changes ADR-0004).
+- Rewards of an exam that ran out of time are stored with the attempt and shown with its result.
+- An exam answer counts at the time it was given, even when the exam is finished later. A wrong one still returns the question for review if it was studied in the meantime (ADR-0005).
+- The staff role stays in `users.role` (ADR-0028).
+- Failed background jobs are not deleted. How long to keep them is an open question, marked with a `TODO` where the worker configures cleanup.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
