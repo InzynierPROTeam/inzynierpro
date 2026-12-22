@@ -1,9 +1,10 @@
 import { expect } from '@effect/vitest'
-import { Data, Effect, Fiber, Layer, Logger, Schedule, Schema } from 'effect'
+import { Data, Deferred, Effect, Fiber, Layer, Logger, Schedule, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { jobEffectProbe, transactionProbe } from '~backend/testing/TransactionProbeStatements.js'
 
 import { JobBacklogReader } from './JobBacklogReader.js'
 import { jobQueueStoreLayer, makeJobQueue } from './JobQueue.js'
@@ -95,5 +96,194 @@ integration('a job that fails for the last time', it => {
         ),
       ),
     ),
+  )
+})
+
+const pollInterval = '50 millis'
+
+const queueing = Layer.mergeAll(
+  Transaction.layer,
+  jobQueueStoreLayer({ pollInterval }),
+  JobBacklogReader.layer,
+  SecureRandom.layerWebCrypto,
+)
+
+const probeQueue = Effect.fnUntraced(function* (name: string) {
+  const secureRandom = yield* SecureRandom.SecureRandom
+
+  return {
+    name: `${name}-${yield* secureRandom.uuidV7()}`,
+    schema: Schema.Struct({}),
+    maxAttempts: 3,
+  }
+})
+
+const untilSettled = Effect.fnUntraced(function* (queue: string, id: string) {
+  const jobBacklogReader = yield* JobBacklogReader
+
+  yield* jobBacklogReader.isPending({ queue, id }).pipe(
+    Effect.filterOrFail(pending => !pending),
+    Effect.retry(Schedule.spaced(pollInterval)),
+  )
+})
+
+integration('a job offered in the transaction of a business change', it => {
+  it.effect('is gone when the change rolls back', () =>
+    Effect.gen(function* () {
+      const transaction = yield* Transaction
+      const jobBacklogReader = yield* JobBacklogReader
+      const table = yield* transactionProbe('job_rollback_probe')
+      const queue = yield* makeJobQueue(yield* probeQueue('rollback'))
+      const id = 'rolled-back'
+
+      yield* transaction
+        .run(
+          table
+            .add(1)
+            .pipe(
+              Effect.andThen(queue.offer({}, { id })),
+              Effect.andThen(Effect.fail(new Refused())),
+            ),
+        )
+        .pipe(Effect.catchTag('Refused', () => Effect.void))
+
+      expect(yield* table.values).toEqual([])
+      expect(yield* jobBacklogReader.isPending({ queue: queue.name, id })).toBe(false)
+    }).pipe(Effect.provide(queueing)),
+  )
+
+  it.effect('takes the change with it when it cannot be written', () =>
+    Effect.gen(function* () {
+      const transaction = yield* Transaction
+      const table = yield* transactionProbe('job_write_failure_probe')
+      const queue = yield* makeJobQueue(yield* probeQueue('write-failure'))
+
+      // EXTERNAL: PostgreSQL refuses a zero byte in text, which makes writing this job fail.
+      const error = yield* transaction
+        .run(table.add(1).pipe(Effect.andThen(queue.offer({}, { id: '\u0000' }))))
+        .pipe(Effect.flip)
+
+      expect(error).toHaveProperty('_tag', 'PersistedQueueError')
+      expect(yield* table.values).toEqual([])
+    }).pipe(Effect.provide(queueing)),
+  )
+
+  it.effect('is invisible until the commit and then runs with the change in place', () =>
+    Effect.gen(function* () {
+      const transaction = yield* Transaction
+      const jobBacklogReader = yield* JobBacklogReader
+      const table = yield* transactionProbe('job_visibility_probe')
+      const queue = yield* makeJobQueue(yield* probeQueue('visibility'))
+      const offered = yield* Deferred.make<string>()
+      const commit = yield* Deferred.make<void>()
+      const seenByWorker = yield* Deferred.make<ReadonlyArray<number>>()
+
+      const writer = yield* Effect.forkChild(
+        transaction.run(
+          Effect.gen(function* () {
+            yield* table.add(1)
+            yield* Deferred.succeed(offered, yield* queue.offer({}))
+            yield* Deferred.await(commit)
+          }),
+        ),
+      )
+
+      const id = yield* Deferred.await(offered)
+
+      expect(yield* jobBacklogReader.isPending({ queue: queue.name, id })).toBe(false)
+
+      yield* Deferred.succeed(commit, undefined)
+      yield* Fiber.join(writer)
+
+      expect(yield* jobBacklogReader.isPending({ queue: queue.name, id })).toBe(true)
+
+      const worker = yield* Effect.forkChild(
+        queue.process(() =>
+          table.values.pipe(Effect.flatMap(values => Deferred.succeed(seenByWorker, values))),
+        ),
+      )
+
+      expect(yield* Deferred.await(seenByWorker)).toEqual([1])
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(worker)
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
+integration('a job delivered to workers', it => {
+  it.effect('comes again under the same id when a worker stops before acknowledging it', () =>
+    Effect.gen(function* () {
+      const probe = yield* jobEffectProbe('job_redelivery_probe')
+      const queue = yield* makeJobQueue(yield* probeQueue('redelivery'))
+      const effectApplied = yield* Deferred.make<void>()
+      const deliveries: Array<string> = []
+
+      const handler = (_: Readonly<Record<string, never>>, job: { readonly id: string }) =>
+        Effect.gen(function* () {
+          yield* probe.applyOnce(job.id)
+          deliveries.push(job.id)
+
+          if (deliveries.length === 1) {
+            yield* Deferred.succeed(effectApplied, undefined)
+
+            return yield* Effect.never
+          }
+        })
+
+      const id = yield* queue.offer({})
+      const stopped = yield* Effect.forkChild(queue.process(handler))
+
+      yield* Deferred.await(effectApplied)
+      yield* Fiber.interrupt(stopped)
+
+      const next = yield* Effect.forkChild(queue.process(handler))
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(next)
+
+      expect(deliveries).toEqual([id, id])
+      expect(yield* probe.applied).toEqual([id])
+    }).pipe(Effect.provide(queueing)),
+  )
+
+  it.effect('goes to one of two workers that run at the same time', () =>
+    Effect.gen(function* () {
+      const options = yield* probeQueue('parallel')
+      const queue = yield* makeJobQueue(options)
+      const deliveries: Array<{ readonly worker: string; readonly id: string }> = []
+      const firstBusy = yield* Deferred.make<void>()
+      const secondBusy = yield* Deferred.make<void>()
+      const ids = yield* Effect.forEach(Array.from({ length: 6 }), () => queue.offer({}))
+
+      const startWorker = (worker: string, busy: Deferred.Deferred<void>) =>
+        makeJobQueue(options).pipe(
+          Effect.flatMap(workerQueue =>
+            workerQueue.process((_, job) =>
+              Effect.gen(function* () {
+                deliveries.push({ worker, id: job.id })
+                yield* Deferred.succeed(busy, undefined)
+                yield* Deferred.await(firstBusy)
+                yield* Deferred.await(secondBusy)
+              }),
+            ),
+          ),
+          Effect.provide(Layer.fresh(jobQueueStoreLayer({ pollInterval }))),
+          Effect.forkChild,
+        )
+
+      const workers = [
+        yield* startWorker('first', firstBusy),
+        yield* startWorker('second', secondBusy),
+      ]
+
+      yield* Effect.forEach(ids, id => untilSettled(queue.name, id))
+      yield* Fiber.interruptAll(workers)
+
+      expect(deliveries.map(delivery => delivery.id).toSorted()).toEqual(ids.toSorted())
+      expect(new Set(deliveries.map(delivery => delivery.worker))).toEqual(
+        new Set(['first', 'second']),
+      )
+    }).pipe(Effect.provide(queueing)),
   )
 })
