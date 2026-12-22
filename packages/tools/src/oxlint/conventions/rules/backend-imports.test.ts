@@ -86,6 +86,16 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
     failing(`${module}/http/RankingHandlers.ts`, 'effect/sql', 'library'),
     failing(`${module}/jobs/RankingHandler.ts`, '../http/RankingHandlers.js', 'layer'),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '../application/ports/StreakRepository.js',
+      'repository',
+    ),
+    failing(
+      `${module}/jobs/RankingHandler.ts`,
+      '../application/ports/StreakRepository.js',
+      'repository',
+    ),
     failing(`${module}/jobs/RankingHandler.ts`, '@inzpro/api-contracts', 'library'),
     failing(`${module}/jobs/RankingHandler.ts`, 'effect/sql', 'library'),
     failing(`${module}/application/AwardCommand.ts`, 'effect/persistence', 'library'),
