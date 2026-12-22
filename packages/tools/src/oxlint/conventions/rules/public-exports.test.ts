@@ -13,8 +13,6 @@ tester.run('conventions/public-exports', publicExportsRule, {
   valid: [
     { filename, code: "export { LearningRewards } from './application/LearningRewards.js'" },
     { filename, code: "export type { Streak } from './domain/Streak.js'" },
-    { filename, code: "export { StreakReader } from './application/ports/StreakReader.js'" },
-    { filename, code: "export { RankingHandler } from './jobs/RankingHandler.js'" },
     {
       filename: '/repo/packages/backend/src/modules/gamification/application/Rewards.ts',
       code: 'export const value = 1',
@@ -39,6 +37,9 @@ tester.run('conventions/public-exports', publicExportsRule, {
       "export { StreakRepository } from './application/ports/StreakRepository.js'",
       'private',
     ),
+    failing("export { RankingHandler } from './jobs/RankingHandler.js'", 'private'),
+    failing("export { StreakErrors } from './application/ports/StreakErrors.js'", 'private'),
+    failing("export { StreakReader } from './application/StreakReader.js'", 'private'),
     failing("export { XpStatements } from './application/Xp.js'", 'private'),
     failing("export type { SqlStreak as Streak } from './domain/Streak.js'", 'private'),
   ],

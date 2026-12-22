@@ -8,7 +8,7 @@ import {
 } from '../../backend-source.ts'
 
 const infrastructureLibrary =
-  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|node:http$|effect\/http\/HttpServer$)/
+  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|node:http$)/
 
 const infrastructurePath =
   /^(?:database\/(?!(?:Transaction|CursorPagination|OffsetPagination)\.ts$)|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication)\.ts$|(?:http|worker|database)\.ts$)/
@@ -30,7 +30,7 @@ export const unitTestBoundariesRule = defineRule({
       return {}
     }
 
-    const imports = importVisitor((node, specifier) => {
+    return importVisitor((node, specifier) => {
       const path = importedBackendPath(context.filename, specifier)
 
       const forbidden =
@@ -42,23 +42,5 @@ export const unitTestBoundariesRule = defineRule({
         context.report({ node, messageId: 'infrastructure', data: { specifier } })
       }
     })
-
-    return {
-      ...imports,
-      ImportDeclaration(node) {
-        const server = node.specifiers.some(
-          specifier =>
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            specifier.imported.name === 'HttpServer',
-        )
-
-        if (server && node.source.value === 'effect/http') {
-          context.report({ node, messageId: 'infrastructure', data: { specifier: 'HttpServer' } })
-        }
-
-        imports.ImportDeclaration(node)
-      },
-    }
   },
 })

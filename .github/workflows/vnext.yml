@@ -55,6 +55,8 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             timeout --kill-after=30s 5m pnpm --filter @inzpro/e2e exec playwright install --with-deps --only-shell chromium && exit 0
+            sudo pkill -x apt-get || true
+            sudo dpkg --configure -a || true
           done
           exit 1
       - run: ${{ matrix.run }}

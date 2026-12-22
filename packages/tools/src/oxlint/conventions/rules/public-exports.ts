@@ -2,8 +2,8 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { importedBackendPath, rewrittenBackendSource } from '../../backend-source.ts'
 
-const privateName = /^Sql[A-Z]|(?:Repository|Statements)$/
-const privateFolders = /^(?:infrastructure|http|testing)\//
+const privateName = /^Sql[A-Z]|(?:Repository|Reader|Statements)$/
+const privateFolders = /^(?:application\/ports|infrastructure|http|jobs|testing)\//
 
 const exportedName = (name: ESTree.ModuleExportName) =>
   name.type === 'Identifier' ? name.name : name.value
@@ -20,7 +20,7 @@ export const publicExportsRule = defineRule({
       direct: 'public.ts only lists exports, each as `export { Name } from "./…"`.',
       foreign: 'public.ts exports files of its own module only.',
       private:
-        '{{name}} is private to the module. public.ts exports nothing from infrastructure/, http/ or testing/, and no repository or statements.',
+        '{{name}} is private to the module. public.ts exports nothing from application/ports/, infrastructure/, http/, jobs/ or testing/, and no repository, reader or statements.',
     },
   },
   create(context) {

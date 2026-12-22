@@ -18,8 +18,8 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
   ports: ['domain', 'ports'],
   application: ['domain', 'ports', 'application'],
   infrastructure: ['domain', 'ports', 'infrastructure'],
-  http: ['domain', 'ports', 'application', 'http'],
-  jobs: ['domain', 'ports', 'application', 'jobs'],
+  http: ['domain', 'application', 'http'],
+  jobs: ['domain', 'application', 'jobs'],
   testing: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'testing', 'entry'],
   entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'entry'],
 }
@@ -55,8 +55,6 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
   entry: [],
 }
 
-const inbound: ReadonlyArray<BackendLayer> = ['http', 'jobs']
-
 const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', 'entry']
 
 const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
@@ -86,8 +84,6 @@ export const backendImportsRule = defineRule({
         'Modules and workflows must not import a workflow. Move the shared operation into a module.',
       shared:
         '{{area}}/ is shared by all modules and must not import {{target}}. Only layers.ts and testing/ compose modules.',
-      repository:
-        '{{layer}}/ calls commands and queries. A repository is read and written by the application.',
       testOnly: 'Production code must not import testing/, seed/ or tests.',
       composition:
         'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
@@ -164,16 +160,6 @@ export const backendImportsRule = defineRule({
 
     const sameUnit = (node: ESTree.Node, target: BackendSource) => {
       if (legacy || test !== undefined || layer === undefined || target.layer === undefined) {
-        return
-      }
-
-      if (
-        inbound.includes(layer) &&
-        target.layer === 'ports' &&
-        target.name.endsWith('Repository')
-      ) {
-        report(node, 'repository', { layer })
-
         return
       }
 

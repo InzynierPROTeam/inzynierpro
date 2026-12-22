@@ -132,6 +132,7 @@ const from = (specifier: string) => `import { value } from '${specifier}'`
 
 tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
   valid: [
+    { filename: unit, code: "import { HttpServer } from 'effect/http'" },
     passing(from('./AwardCommand.js')),
     passing(from('../testing/InMemoryXpRepository.js')),
     passing(from('~backend/database/Transaction.js')),
@@ -148,7 +149,6 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     failing(from('@inzpro/redis'), 'infrastructure'),
     failing(from('@effect/platform-node'), 'infrastructure'),
     failing(from('node:http'), 'infrastructure'),
-    failing("import { HttpServer } from 'effect/http'", 'infrastructure'),
     failing(from('../infrastructure/persistence/SqlXpReader.js'), 'infrastructure'),
     failing(from('../infrastructure/persistence/XpStatements.js'), 'infrastructure'),
     failing(from('~backend/database/Migrator.js'), 'infrastructure'),
