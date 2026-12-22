@@ -49,10 +49,9 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 ## Open items
 
-- No test starts the complete worker, because it would process the jobs of every other test. `apps/worker` gets a start-up test on its own database in step 3.
-- **Step 3:** add `apps/api` to `backendRoots` once it is thin; add the `~backend/*` alias; register `backend` and `worker` in the package policy and teach `workspace-imports` about `testing/`, the alias and package exports; point the rules that match `apps/api/src` at the legacy modules in `packages/backend`; exempt legacy modules from the `database/` import rule or move the schemas their tables import; change the `no-service-constructor-imports` exemption to `*Statements`; give `lib/`, `middleware/`, `worker/` and `test/` files a role; narrow what `application/` may import from `database/` and `runtime/` to what `docs/backend.md` lists.
-- **Step 3:** the test harness moves from `apps/api/src/test/harness` to `testing/` with PascalCase names, `*.unit.test.ts` becomes `*.test.ts`, and the old tests keep their own Vitest project.
 - **Step 4:** only PostgreSQL is separate per test worker; Redis and object storage are shared. The harness needs a settable business clock before the first time-dependent test.
+- **Step 4:** `file-roles` still refuses repository, reader, port adapter and statements names in `runtime/` and `database/`, as it did for `lib/`. Relax it if a shared storage adapter needs such a name.
+- **Steps 5 and 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
 - **Step 5:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6:** name the write access of `staff` to `users.role` as an explicit exception; give user locks, Better Auth adapters and the ELI integration a file role.
 
@@ -62,7 +61,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 | --------------------------------------------------------------------------------------- | ------- |
 | 1. Audit, isolated test services, E2E baseline                                          | Done    |
 | 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Pending |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
 | 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Pending |
 | 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Pending |
 | 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |

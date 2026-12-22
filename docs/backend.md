@@ -358,6 +358,8 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 | `unit`        | `*.test.ts`             | None: passes without Docker or env files.  |
 | `integration` | `*.integration.test.ts` | Real PostgreSQL, Redis and object storage. |
 
+Until their modules are rewritten, the old HTTP tests run as a third project, `legacy`, over the tests of legacy modules and `testing/legacy/`. `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
+
 | What                       | How                                                                                   |
 | -------------------------- | ------------------------------------------------------------------------------------- |
 | Decider, policy            | Plain values; `it.effect.prop` with the domain Schemas for invariants.                |

@@ -19,6 +19,7 @@ Application behaviour has its own documents:
 
 | Package         | Owns                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                      |
 | `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors. |
 | `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.       |
 | `queries`       | Query keys and TanStack Query options over `api-client` actions.                                       |
@@ -29,10 +30,10 @@ Application behaviour has its own documents:
 | `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.        |
 | `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                               |
 | `config`        | Public organization configuration: branding, contact details, locales.                                 |
-| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `apps/api` modules.           |
+| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                    |
 | `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                  |
 | `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                  |
-| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `apps/api`.                  |
+| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                   |
 | `auth-client`   | The shared Better Auth client and its Polish error messages.                                           |
 | `testing`       | Reusable test adapters, for tests only.                                                                |
 | `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                          |
@@ -49,7 +50,7 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A module declares its services, readers and repositories in `application/`, implements adapters in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands open transactions through `Transaction.run` from `apps/api/src/lib/transaction.ts`. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
+A module in `packages/backend/src/modules` declares its services, readers and repositories in `application/`, implements adapters in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`apiModuleDependencies`), and lint keeps its layer folders and file roles. A new module or dependency starts with its entry there and its row here.
 
@@ -84,11 +85,11 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 | `work-items`            | The editorial work item queue (ADR-0029).                                                                                                                                                         |
 | `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                            |
 
-`apps/api/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035). Migrations stay in `src/migrations`.
+`packages/backend/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), and the migrations in `database/migrations`.
 
 Rules that no single module shows:
 
-- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`apps/api/src/lib/transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
+- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`packages/backend/src/database/Transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
 - **Mock exam answers count once.** `mock-exams` records the final answers of a finished attempt as written learning events through `written-study`; draft answers never count.
 - **Reading is not learning.** Opening question details records no learning event, review evidence, XP, streak, daily plan progress or coverage.
 - **Lock order.** Every learning command on a path takes `lockUser`, except mock exam draft writes, which take a shared lock on the assignment row before locking their attempt. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Attaching a document or oral category to a path appends it under an exclusive lock on the path.
