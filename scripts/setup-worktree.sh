@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Creates each missing .env from its tracked example. Existing files stay as they are.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

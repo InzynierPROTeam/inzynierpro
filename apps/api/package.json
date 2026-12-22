@@ -17,7 +17,6 @@
     "services:down": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry down",
     "services:telemetry:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry up -d otel-lgtm",
     "seed:technical": "turbo build --filter=@inzpro/api^... && tsx src/seed/main.ts",
-    "seed:technical:test": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/seed/main.ts",
     "e2e:serve": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/test/e2e-server.ts",
     "worker:status": "turbo build --filter=@inzpro/api^... && tsx src/worker/status.ts"
   },

@@ -1,43 +1,51 @@
 #!/usr/bin/env bash
-# Runs a command against its own PostgreSQL, Redis and MinIO, so several worktrees can test at once.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 project="inzpro-test-$(printf '%s' "$root" | git hash-object --stdin | cut -c1-8)"
+lock="${TMPDIR:-/tmp}/$project.lock"
 
 compose() { docker compose -p "$project" -f "$root/docker-compose.test.yml" "$@"; }
 
 published_port() {
   local address
-  address=$(compose port "$1" "$2")
+  address=$(compose port "$1" "$2") || return
   printf '%s' "${address##*:}"
 }
 
+# Below the ephemeral range, so Docker and servers listening on port 0 do not take them before E2E starts.
 free_ports() {
   node --input-type=module --eval '
+    import { randomInt } from "node:crypto"
     import { createServer } from "node:net"
-    const servers = await Promise.all(
-      Array.from({ length: 3 }, () => new Promise(resolve => {
-        const server = createServer().listen(0, () => resolve(server))
-      })),
-    )
-    console.log(servers.map(server => server.address().port).join(" "))
-    servers.forEach(server => server.close())
+    const isFree = port => new Promise(resolve => {
+      const server = createServer()
+        .once("error", () => resolve(false))
+        .listen(port, () => server.close(() => resolve(true)))
+    })
+    const ports = new Set()
+    while (ports.size < 3) {
+      const port = randomInt(20000, 32000)
+      if (await isFree(port)) ports.add(port)
+    }
+    console.log([...ports].join(" "))
   '
 }
 
-if [[ -n "$(compose ps --quiet)" ]]; then
-  echo "Test services of this checkout are already running. Wait for the other run, or remove what a crashed run left:" >&2
-  echo "  docker compose -p $project -f docker-compose.test.yml down --volumes" >&2
+if ! mkdir "$lock" 2> /dev/null; then
+  echo "Tests of this checkout are already running. Wait for them, or remove what a crashed run left:" >&2
+  echo "  docker compose -p $project -f docker-compose.test.yml down --volumes && rmdir $lock" >&2
   exit 1
 fi
 
 teardown() {
-  local output
+  local output status=0
   output=$(compose down --volumes --remove-orphans 2>&1) || {
+    status=1
     printf '%s\n' "$output" >&2
-    return 1
   }
+  rmdir "$lock"
+  return "$status"
 }
 
 trap teardown EXIT
