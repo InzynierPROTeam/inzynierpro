@@ -4,6 +4,7 @@ import { apiClientContractsRule } from './rules/api-client-contracts.ts'
 import { appSuspenseBoundaryRule } from './rules/app-suspense-boundary.ts'
 import { backendBoundariesRule } from './rules/backend-boundaries.ts'
 import { backendFileRolesRule } from './rules/backend-file-roles.ts'
+import { backendImportPathsRule } from './rules/backend-import-paths.ts'
 import { backendImportsRule } from './rules/backend-imports.ts'
 import { buttonSizePropRule } from './rules/button-size-prop.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
@@ -29,6 +30,7 @@ import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspens
 import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
+import { namespaceImportsRule } from './rules/namespace-imports.ts'
 import { noFeaturePrefixRule } from './rules/no-feature-prefix.ts'
 import { noMagicNumbersRule } from './rules/no-magic-numbers.ts'
 import { noMagicStringsRule } from './rules/no-magic-strings.ts'
@@ -36,6 +38,7 @@ import { noModuleDefectsRule } from './rules/no-module-defects.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noTryCatchRule } from './rules/no-try-catch.ts'
 import { noUuidV4Rule } from './rules/no-uuid-v4.ts'
+import { operationNamesRule } from './rules/operation-names.ts'
 import { pageSectionsRule } from './rules/page-sections.ts'
 import { paginatedQueriesRule } from './rules/paginated-queries.ts'
 import { paginatedResponseRule } from './rules/paginated-response.ts'
@@ -120,6 +123,9 @@ const conventionsPlugin = eslintCompatPlugin({
     'backend-imports': backendImportsRule,
     'public-exports': publicExportsRule,
     'table-ownership': tableOwnershipRule,
+    'backend-import-paths': backendImportPathsRule,
+    'operation-names': operationNamesRule,
+    'namespace-imports': namespaceImportsRule,
   },
 })
 

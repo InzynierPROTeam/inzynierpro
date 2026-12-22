@@ -34,6 +34,26 @@ type Probe = {
 
 const probes: ReadonlyArray<Probe> = [
   {
+    path: `${gamification}/application/${probeName}Command.ts`,
+    code: 'export const run = () => 1\n',
+    rules: ['operation-names'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Query.ts`,
+    code: "import { execute } from './AwardCommand.js'\n\nexport const value = execute\n",
+    rules: ['namespace-imports', 'operation-names'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Paths.ts`,
+    code: "import { value } from '~backend/modules/gamification/domain/Streak.js'\n\nexport const streak = value\n",
+    rules: ['backend-import-paths'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Names.ts`,
+    code: "import { Effect } from 'effect'\n\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const program = Effect.gen(function* () {\n  const tx = yield* Transaction\n\n  return tx\n})\n",
+    rules: ['service-variable-names'],
+  },
+  {
     path: `${gamification}/domain/${probeName}.ts`,
     code: 'export const value = 1\n',
     rules: [],
