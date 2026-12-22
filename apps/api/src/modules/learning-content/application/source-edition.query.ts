@@ -55,7 +55,7 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
       sourceReader.firstEditionBuild(id),
       Option.match(edition.pdfAssetId, {
         onSome: sourceReader.pdf,
-        onNone: () => Effect.succeed(Option.none()),
+        onNone: () => Effect.succeedNone,
       }),
     ],
     { concurrency: 'unbounded' },
