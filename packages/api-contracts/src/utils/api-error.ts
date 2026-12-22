@@ -32,6 +32,11 @@ export const ConflictAnnotations = () => ({
   description: 'The request conflicts with the current state of the resource',
 })
 
+export const PayloadTooLargeAnnotations = () => ({
+  httpApiStatus: httpStatus.payloadTooLarge,
+  description: 'The request body is larger than the server accepts',
+})
+
 export const UnprocessableEntityAnnotations = () => ({
   httpApiStatus: httpStatus.unprocessableContent,
   description: 'The request was well-formed but was unable to be followed due to semantic errors',
@@ -63,6 +68,15 @@ export class RouteNotFound extends Schema.TaggedError<
   'RouteNotFound',
   contractError('route_not_found', 'The requested API route was not found.'),
   NotFoundAnnotations(),
+) {}
+
+export class PayloadTooLarge extends Schema.TaggedError<
+  PayloadTooLarge,
+  { readonly brand: unique symbol }
+>()(
+  'PayloadTooLarge',
+  contractError('payload_too_large', 'The request body is too large.'),
+  PayloadTooLargeAnnotations(),
 ) {}
 
 export class InternalServerError extends Schema.TaggedError<

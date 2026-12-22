@@ -1,6 +1,7 @@
 import {
   InternalServerError,
   InvalidRequest,
+  PayloadTooLarge,
   RouteNotFound,
 } from '@inzpro/api-contracts/utils/api-error'
 import { httpStatus } from '@inzpro/api-contracts/utils/http-status'
@@ -8,7 +9,12 @@ import { Cause, Effect, Schema } from 'effect'
 import { HttpServerError, HttpServerResponse } from 'effect/http'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
-const FrameworkError = Schema.Union([InvalidRequest, RouteNotFound, InternalServerError])
+const FrameworkError = Schema.Union([
+  InvalidRequest,
+  RouteNotFound,
+  PayloadTooLarge,
+  InternalServerError,
+])
 
 const errorResponse = (error: typeof FrameworkError.Type, status: number) =>
   HttpServerResponse.jsonUnsafe(Schema.encodeSync(FrameworkError)(error), {
@@ -25,6 +31,8 @@ const normalizeError = Effect.fn('Http.normalizeError')(function* (
       return errorResponse(new InvalidRequest(), httpStatus.badRequest)
     case httpStatus.notFound:
       return errorResponse(new RouteNotFound(), httpStatus.notFound)
+    case httpStatus.payloadTooLarge:
+      return errorResponse(new PayloadTooLarge(), httpStatus.payloadTooLarge)
     default:
       yield* Effect.logError('http_internal_error', redactCause(cause))
 

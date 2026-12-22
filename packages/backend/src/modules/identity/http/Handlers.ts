@@ -1,11 +1,12 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Auth, authBasePath } from '@inzpro/auth'
 import { Effect, Layer, Option } from 'effect'
-import { HttpEffect, HttpRouter } from 'effect/http'
+import { HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
 import { readSession } from '~backend/runtime/http/Authentication.js'
+import { fromBoundedWebHandler } from '~backend/runtime/http/BoundedWebHandler.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import {
   accountReadLimit,
@@ -22,7 +23,7 @@ export const AuthHttp = Layer.unwrap(
   Effect.gen(function* () {
     const auth = yield* Auth
 
-    return HttpRouter.add('*', `${authBasePath}/*`, HttpEffect.fromWebHandler(auth.handler))
+    return HttpRouter.add('*', `${authBasePath}/*`, fromBoundedWebHandler(auth.handler))
   }),
 )
 
