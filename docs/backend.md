@@ -12,13 +12,11 @@ A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#
 - A legacy module never imports the inside of a rewritten one.
 - Rewriting a module removes it from `legacyModules`. The list only shrinks.
 
-While the [refactor](refactor-progress.md) runs, the shared mechanisms below (`runtime/storage`, the clean migrations, the test helpers) appear step by step. The step that adds one brings it in line with this document, or changes the document.
-
 ## Workspaces
 
 ```text
-apps/api/src/        main.ts server.ts layers.ts env.ts migrate.ts
-apps/worker/src/     main.ts worker.ts layers.ts status.ts env.ts
+apps/api/src/        main.ts server.ts layers.ts migrate.ts
+apps/worker/src/     main.ts worker.ts layers.ts status.ts
 packages/backend/src/
   http.ts worker.ts database.ts telemetry.ts   the only package exports
   layers.ts                                    every module and workflow layer, one list
@@ -342,10 +340,10 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 | `infrastructure/jobs/AttemptDeadlineQueue.ts`   | Payload Schema and the offer to the queue.                               |
 | `jobs/AttemptDeadlineHandler.ts`                | `handle`: takes the decoded payload and calls one application operation. |
 
-`runtime/jobs` and `runtime/worker` run and supervise the consumers; `apps/worker` composes them.
+`runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
 
 - A command offers a job inside its transaction, so the job exists only if the change commits.
-- Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect.
+- Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect and returns `jobSkipped`, so it can be told from a completed one.
 - A payload holds identifiers and versions, no secrets or private content. The handler loads current data.
 - One level owns retries: the queue. Do not add a retry around it.
 - Calendar work is planned as a local time in Europe/Warsaw.
@@ -395,7 +393,8 @@ describe('StudySessionDecider', () => {
 })
 ```
 
-- `it.effect` runs on `TestClock`. Integration tests use a shared layer with `excludeTestServices: true`, so sleeps, pools and polling use the real clock; business time is set through the test helpers.
+- `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
+- `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.
 - Each test creates its own accounts and data. No `TRUNCATE`, no unfiltered `DELETE`, no dependence on order.
 - Synchronize concurrent operations with `Deferred`, never with sleeps.
