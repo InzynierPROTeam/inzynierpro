@@ -1,16 +1,22 @@
 import { NodeHttpServer } from '@effect/platform-node'
-import { Effect, Layer, References } from 'effect'
+import { Effect, Layer, Option, References } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { httpServerLayer } from '~backend/http.js'
 import { env } from '~backend/runtime/config/Environment.js'
-import { EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
+import { BusinessClock } from './BusinessClock.js'
+import { TestBucket } from './TestBucket.js'
 import { TestDatabase } from './TestDatabase.js'
+import { TestMailbox } from './TestMailbox.js'
+import { TestRedis } from './TestRedis.js'
 
 const testPoolSize = 5
 
-export const layer = Layer.unwrap(
+const server = Layer.unwrap(
   Effect.gen(function* () {
     const testDatabase = yield* TestDatabase
+    const testRedis = yield* TestRedis
+    const testBucket = yield* TestBucket
     const config = yield* env
 
     return httpServerLayer({
@@ -18,10 +24,17 @@ export const layer = Layer.unwrap(
       DATABASE_URL: testDatabase.url,
       DATABASE_POOL_SIZE: testPoolSize,
       AUTH_DATABASE_POOL_SIZE: testPoolSize,
-    }).pipe(
-      Layer.provideMerge(NodeHttpServer.layerTest),
-      Layer.provide(EmailTest),
-      Layer.provide(Layer.succeed(References.MinimumLogLevel, 'Warn')),
-    )
+      REDIS_URL: testRedis.url,
+      FILE_STORAGE: testBucket.config,
+      TRUSTED_CLIENT_IP_HEADER: Option.some('x-forwarded-for'),
+    })
   }),
+)
+
+export const layer = server.pipe(
+  Layer.provideMerge(NodeHttpServer.layerTest),
+  Layer.provideMerge(Layer.mergeAll(TestMailbox.layer, BusinessClock.layer)),
+  Layer.provideMerge(Layer.mergeAll(TestDatabase.layer, TestRedis.layer, TestBucket.layer)),
+  Layer.provideMerge(SecureRandom.layerWebCrypto),
+  Layer.provide(Layer.succeed(References.MinimumLogLevel, 'Warn')),
 )

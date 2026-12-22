@@ -1,18 +1,24 @@
 import { layer } from '@effect/vitest'
-import { Layer, Scope } from 'effect'
+import { Context, Effect, Layer, Scope } from 'effect'
 
+import { BusinessClock } from './BusinessClock.js'
 import * as TestApi from './TestApi.js'
-import { TestDatabase } from './TestDatabase.js'
-
-const sharedApi = TestApi.layer.pipe(Layer.provideMerge(TestDatabase.layer))
+import { TestMailbox } from './TestMailbox.js'
 
 const memoMap = Layer.makeMemoMapUnsafe()
 
 const workerScope = Scope.makeUnsafe()
 
-export const keepSharedApi = Layer.buildWithMemoMap(sharedApi, memoMap, workerScope)
+export const keepSharedApi = Layer.buildWithMemoMap(TestApi.layer, memoMap, workerScope)
 
-export const integration = layer(sharedApi, {
+export const resetSharedApi = Effect.fnUntraced(function* (
+  services: Context.Context<BusinessClock | TestMailbox>,
+) {
+  yield* Context.get(services, BusinessClock).reset
+  yield* Context.get(services, TestMailbox).reset
+})
+
+export const integration = layer(TestApi.layer, {
   memoMap,
   excludeTestServices: true,
   timeout: '60 seconds',
