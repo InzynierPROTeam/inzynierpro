@@ -34,6 +34,24 @@ type Probe = {
 
 const probes: ReadonlyArray<Probe> = [
   {
+    path: `${gamification}/domain/${probeName}.test.ts`,
+    code: "import { expect, it, vi } from 'vitest'\n\nit('keeps the value', () => {\n  vi.spyOn(console, 'log')\n\n  expect(1).toBe(1)\n})\n",
+    rules: ['no-module-mocking'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Missing.test.ts`,
+    code: "import { it } from 'vitest'\nimport { SqlClient } from 'effect/sql'\n\nit.only('runs', () => {\n  setTimeout(SqlClient.make, 1)\n})\n\nit.skip('waits', () => {\n  sql`TRUNCATE users`\n})\n",
+    rules: [
+      'test-placement',
+      'unit-test-boundaries',
+      'no-focused-tests',
+      'skipped-test-issue',
+      'test-assertions',
+      'no-test-delays',
+      'no-global-cleanup',
+    ],
+  },
+  {
     path: `${gamification}/application/${probeName}Command.ts`,
     code: 'export const run = () => 1\n',
     rules: ['operation-names'],
