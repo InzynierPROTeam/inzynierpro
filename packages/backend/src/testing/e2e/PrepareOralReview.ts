@@ -1,4 +1,3 @@
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -11,6 +10,7 @@ import { endOralSession } from '~backend/modules/oral-study/application/EndOralS
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { startOralSession } from '~backend/modules/oral-study/application/StartOralSessionCommand.js'
 import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 
 import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
 
@@ -18,7 +18,7 @@ const [userId, pathId, categoryId] = Schema.decodeUnknownSync(
   Schema.Tuple([UserId, QualificationPathId, OralQuestionCategoryId]),
 )(process.argv.slice(2))
 
-const services = commands.pipe(Layer.provide(databaseLayerFromConfig))
+const services = commands.pipe(Layer.provide(testDatabaseLayer))
 
 await Effect.runPromise(
   Effect.gen(function* () {

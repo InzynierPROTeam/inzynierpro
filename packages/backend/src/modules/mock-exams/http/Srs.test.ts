@@ -1,5 +1,4 @@
 import { DocumentResponse } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { DateTime, Effect, Exit, Layer, Option } from 'effect'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -8,6 +7,7 @@ import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSch
 import { finishAttemptAtDeadline } from '~backend/modules/mock-exams/application/FinishAtDeadlineCommand.js'
 import { finishAttempt } from '~backend/modules/mock-exams/application/FinishAttemptCommand.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   createMockExamFixture,
@@ -249,7 +249,7 @@ it('leaves neither a result nor SRS evidence when finishing fails', async () => 
         workflows.pipe(
           Layer.provideMerge(Layer.merge(services, failingScheduler)),
           Layer.provideMerge(adapters),
-          Layer.provideMerge(databaseLayerFromConfig),
+          Layer.provideMerge(testDatabaseLayer),
         ),
       ),
       Effect.scoped,

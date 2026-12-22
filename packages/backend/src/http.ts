@@ -16,6 +16,9 @@ export { env, type Env } from '~backend/runtime/config/Environment.js'
 
 export { EmailLocal, EmailResend, EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
+const defaultQueryConnections = 20
+const defaultAuthConnections = 10
+
 export type HttpServerOptions = {
   readonly rateLimiterLayer?: Layer.Layer<RateLimiter, never, Redis>
   readonly maxDatabaseConnections?: number
@@ -25,7 +28,15 @@ export const httpServerLayer = (
   config: Env,
   { rateLimiterLayer = RateLimiterLayer, maxDatabaseConnections }: HttpServerOptions = {},
 ) => {
-  const database = { url: config.DATABASE_URL, maxConnections: maxDatabaseConnections }
+  const database = {
+    url: config.DATABASE_URL,
+    maxConnections: maxDatabaseConnections ?? defaultQueryConnections,
+  }
+
+  const authDatabase = {
+    url: config.DATABASE_URL,
+    maxConnections: maxDatabaseConnections ?? defaultAuthConnections,
+  }
 
   return HttpApplication.serve(config, httpRoutes).pipe(
     Layer.provide(
@@ -41,7 +52,7 @@ export const httpServerLayer = (
     Layer.provide(rateLimiterLayer),
     Layer.provideMerge(
       Layer.mergeAll(
-        pgPoolLayer(database),
+        pgPoolLayer(authDatabase),
         jobQueueStoreLayer().pipe(Layer.provideMerge(databaseLayer(database))),
         RedisLayer({ url: config.REDIS_URL }),
         fileStorage(config),

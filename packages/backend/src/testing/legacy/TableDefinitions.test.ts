@@ -1,4 +1,3 @@
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Effect, Match, Predicate, SchemaAST, String } from 'effect'
 import { expect, test } from 'vitest'
 import * as Table from '~backend/database/Table.js'
@@ -19,6 +18,7 @@ import * as storage from '~backend/database/tables/storage.js'
 import * as submissions from '~backend/database/tables/submissions.js'
 import * as writtenStudy from '~backend/database/tables/written-study.js'
 import { jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { columnDefinitions, tableNames } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const definitions = [
@@ -78,7 +78,7 @@ const describeColumn = (types: ReadonlyArray<string>, isNullable: boolean) => ({
 const migratedColumns = () =>
   Effect.runPromise(
     columnDefinitions(definitions.map(({ name }) => name)).pipe(
-      Effect.provide(databaseLayerFromConfig),
+      Effect.provide(testDatabaseLayer),
       Effect.scoped,
     ),
   )
@@ -139,7 +139,7 @@ test('columns omitted from inserts are filled by the database', async () => {
 
 test('every application table has a definition', async () => {
   const tables = await Effect.runPromise(
-    tableNames.pipe(Effect.provide(databaseLayerFromConfig), Effect.scoped),
+    tableNames.pipe(Effect.provide(testDatabaseLayer), Effect.scoped),
   )
 
   const defined = definitions.map(({ name }) => name)

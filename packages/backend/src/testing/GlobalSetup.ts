@@ -18,7 +18,7 @@ const prepareTemplate = Effect.gen(function* () {
   yield* Effect.andThen(migrate, seedCatalogue).pipe(
     Effect.provide(
       Layer.mergeAll(
-        databaseLayer({ url: withDatabaseName(server, template) }),
+        databaseLayer({ url: withDatabaseName(server, template), maxConnections: 1 }),
         NodeServices.layer,
       ),
     ),

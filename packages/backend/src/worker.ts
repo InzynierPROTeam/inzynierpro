@@ -16,10 +16,14 @@ export { jobStatusReport } from '~backend/layers.js'
 
 export { processEnv as workerEnv, type ProcessEnv } from '~backend/runtime/config/Environment.js'
 
+const databaseConnections = 20
+
 export const backgroundJobs = (config: ProcessEnv) =>
   workerApplication.pipe(
     Layer.provideMerge(jobQueueStoreLayer()),
-    Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL })),
+    Layer.provideMerge(
+      databaseLayer({ url: config.DATABASE_URL, maxConnections: databaseConnections }),
+    ),
   )
 
 export const workerLayer = (config: ProcessEnv) =>

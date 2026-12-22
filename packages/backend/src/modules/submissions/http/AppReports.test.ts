@@ -12,7 +12,6 @@ import {
   WorkAssigneesResponse,
   WorkPathsResponse,
 } from '@inzpro/api-contracts/modules/work-items/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { Uuid } from '@inzpro/domain/common/id'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Schema, Option } from 'effect'
@@ -30,6 +29,7 @@ import { purgeOriginal } from '~backend/modules/work-items/application/PurgeOrig
 import { WorkReader } from '~backend/modules/work-items/application/WorkReader.js'
 import { WorkRepository } from '~backend/modules/work-items/application/WorkRepository.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
@@ -118,7 +118,7 @@ describe('app problem or idea reports', () => {
     ).pipe(
       Layer.provide(Layer.merge(adapters, failingHistory)),
       Layer.merge(Transaction.layer),
-      Layer.provide(databaseLayerFromConfig),
+      Layer.provide(testDatabaseLayer),
     )
 
     const error = await Effect.runPromise(
@@ -402,10 +402,7 @@ test('a retried purge removes the original only once the thirty day window ends'
       purgeOriginal(id).pipe(
         Effect.provide(
           Layer.mergeAll(
-            RedactionService.layer.pipe(
-              Layer.provide(adapters),
-              Layer.provide(databaseLayerFromConfig),
-            ),
+            RedactionService.layer.pipe(Layer.provide(adapters), Layer.provide(testDatabaseLayer)),
             fixedWallClockLayer(DateTime.add(catalogueTestTime, { days })),
           ),
         ),

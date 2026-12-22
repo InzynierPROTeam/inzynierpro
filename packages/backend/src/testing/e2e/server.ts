@@ -3,7 +3,6 @@ import { createServer } from 'node:http'
 import { dirname } from 'node:path'
 
 import { NodeHttpServer, NodeRuntime } from '@effect/platform-node'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { layer as EmailLayer } from '@inzpro/email/email-service'
 import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
@@ -19,6 +18,7 @@ import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
 
 import { catalogueTestTime, fixedWallClockLayer, liveTimeRateLimiterLayer } from '../Clock.js'
@@ -33,7 +33,7 @@ const noticeMaterialUpdateLearners = seedMaterialUpdateNoticesForEmailDomain(
 ).pipe(
   Effect.catchCause(cause => Effect.logWarning('Could not seed material update notices', cause)),
   Effect.repeat(Schedule.spaced(Duration.millis(250))),
-  Effect.provide(databaseLayerFromConfig),
+  Effect.provide(testDatabaseLayer),
 )
 
 const program = Effect.gen(function* () {
@@ -52,7 +52,7 @@ const program = Effect.gen(function* () {
         Transaction.layer,
         FileStorageS3.configured(config.FILE_STORAGE),
         fixedWallClockLayer(catalogueTestTime),
-      ).pipe(Layer.provideMerge(databaseLayerFromConfig)),
+      ).pipe(Layer.provideMerge(testDatabaseLayer)),
     ),
     Effect.scoped,
   )
@@ -62,10 +62,7 @@ const program = Effect.gen(function* () {
   const eliWorker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
     Layer.provide(LearningContent.eliBuild),
     Layer.provide([
-      workerApplication.pipe(
-        Layer.provide(jobQueueStoreLayer()),
-        Layer.provide(databaseLayerFromConfig),
-      ),
+      workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
       LearningContent.eliBaseText.pipe(
         Layer.provideMerge([
           LearningContent.eli.pipe(

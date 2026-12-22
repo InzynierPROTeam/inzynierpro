@@ -9,7 +9,6 @@ import {
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
@@ -21,6 +20,7 @@ import { OralStudyRepository } from '~backend/modules/oral-study/application/Ora
 import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
 import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureOralCategory,
@@ -62,7 +62,7 @@ const failingReviewStateLayer = Layer.effect(
 
 const failingCommandLayer = applicationServices.pipe(
   Layer.provideMerge(Layer.merge(adapters, failingReviewStateLayer)),
-  Layer.provideMerge(databaseLayerFromConfig),
+  Layer.provideMerge(testDatabaseLayer),
 )
 
 const day1 = '2026-11-13T11:00:00.000Z'

@@ -14,7 +14,6 @@ import {
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ChangeWorkStatusPayload } from '@inzpro/api-contracts/modules/work-items/requests'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import {
   sourcesManagePermission,
   workItemsHandlePermission,
@@ -39,6 +38,7 @@ import { workerApplication } from '~backend/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
@@ -133,10 +133,7 @@ beforeAll(async () => {
   const worker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
     Layer.provide(LearningContent.eliBuild),
     Layer.provide([
-      workerApplication.pipe(
-        Layer.provide(jobQueueStoreLayer()),
-        Layer.provide(databaseLayerFromConfig),
-      ),
+      workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
       LearningContent.eliBaseText.pipe(
         Layer.provideMerge([
           LearningContent.eli.pipe(

@@ -7,7 +7,6 @@ import {
   QuestionReportSubmission,
   RecalledQuestionSetSubmission,
 } from '@inzpro/api-contracts/modules/submissions/responses'
-import { databaseLayerFromConfig } from '@inzpro/db'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
@@ -26,6 +25,7 @@ import { NotificationsRepository } from '~backend/modules/notifications/applicat
 import { ReportResolvedNotificationsService } from '~backend/modules/notifications/application/ReportResolvedNotificationsService.js'
 import { SubmissionNotFound } from '~backend/modules/submissions/domain/Errors.js'
 import * as SubmissionsRepositoryPostgres from '~backend/modules/submissions/infrastructure/SqlSubmissionsRepository.js'
+import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   learningRequest,
@@ -335,7 +335,7 @@ describe('report resolved notifications', () => {
             Layer.provideMerge(
               Layer.mergeAll(Transaction.layer, SubmissionsRepositoryPostgres.layer),
             ),
-            Layer.provideMerge(databaseLayerFromConfig),
+            Layer.provideMerge(testDatabaseLayer),
           ),
         ),
         Effect.scoped,
