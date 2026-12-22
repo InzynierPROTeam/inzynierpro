@@ -6,6 +6,7 @@ import { isSqlTag } from './sql-tag.ts'
 
 const backendFile = /\/packages\/backend\/src\/(?!.*\.test\.ts$)/
 const moduleSource = /\/packages\/backend\/src\/(?:modules|workflows)\//
+const testingFolder = /\/(?:modules|workflows)\/[^/]+\/testing\//
 const statementsFile = /\/infrastructure\/(?:[^/]+\/)*[A-Z][A-Za-z0-9]*Statements\.ts$/
 
 const paginationHelpers = new Set(['cursorQuery', 'offsetQuery'])
@@ -50,6 +51,7 @@ export const paginatedQueriesRule = defineRule({
 
     const inModule = moduleSource.test(filename)
     const inStatements = statementsFile.test(filename)
+    const pagesInMemory = testingFolder.test(filename)
 
     return {
       TaggedTemplateExpression(node) {
@@ -82,7 +84,7 @@ export const paginatedQueriesRule = defineRule({
       ImportSpecifier(node) {
         const imported = propertyName(node.imported)
 
-        if (inModule && imported !== undefined && cursorInternals.has(imported)) {
+        if (inModule && !pagesInMemory && imported !== undefined && cursorInternals.has(imported)) {
           context.report({ node, messageId: 'internals' })
         }
       },

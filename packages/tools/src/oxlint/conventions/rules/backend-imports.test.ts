@@ -40,6 +40,8 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     from(`${module}/jobs/RankingHandler.ts`, 'effect/persistence'),
     from(`${module}/jobs/RankingHandler.ts`, '~backend/runtime/jobs/JobQueue.js'),
     from(`${module}/http/RankingHandlers.ts`, '~backend/runtime/http/RateLimit.js'),
+    from(`${module}/http/RankingHandlers.ts`, '~backend/database/CursorPagination.js'),
+    from(`${module}/http/RankingHandlers.ts`, '~backend/database/OffsetPagination.js'),
     from(`${module}/application/ports/StreakReader.ts`, '~backend/database/CursorPagination.js'),
     from(`${module}/application/ports/StreakReader.ts`, '~backend/runtime/InfrastructureError.js'),
     from(`${module}/application/StreakQuery.ts`, '~backend/database/OffsetPagination.js'),

@@ -67,7 +67,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   ports: [infrastructureError, pagination],
   application: [infrastructureError, pagination, transaction, storage],
   infrastructure: [/^runtime\//],
-  http: [/^runtime\/http\//, storage],
+  http: [/^runtime\/http\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
 }
 
