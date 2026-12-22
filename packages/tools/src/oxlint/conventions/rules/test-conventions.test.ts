@@ -1,0 +1,159 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+
+import { legacyModules } from '../../architecture-policy.ts'
+import { noFocusedTestsRule } from './no-focused-tests.ts'
+import { noGlobalCleanupRule } from './no-global-cleanup.ts'
+import { noTestDelaysRule } from './no-test-delays.ts'
+import { skippedTestIssueRule } from './skipped-test-issue.ts'
+import { testAssertionsRule } from './test-assertions.ts'
+import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
+
+const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
+const [legacy = ''] = legacyModules
+
+const module = '/repo/packages/backend/src/modules/gamification'
+const unit = `${module}/application/AwardCommand.test.ts`
+const integration = `${module}/application/AwardCommand.integration.test.ts`
+const fixtures = `${module}/testing/XpFixtures.ts`
+const production = `${module}/application/AwardCommand.ts`
+const legacyTest = `/repo/packages/backend/src/modules/${legacy}/http/old.test.ts`
+const oldApiTest = '/repo/apps/api/src/modules/preparation/http/onboarding.test.ts'
+
+const elsewhere = (code: string) =>
+  [production, legacyTest, oldApiTest].map(filename => ({ filename, code }))
+
+const passing = (code: string) => ({ filename: unit, code })
+
+const failing = (code: string, messageId: string, filename = unit) => ({
+  filename,
+  code,
+  errors: [{ messageId }],
+})
+
+tester.run('conventions/no-focused-tests', noFocusedTestsRule, {
+  valid: [
+    passing("it('a', fn)"),
+    passing('store.only()'),
+    passing("it('a', { only: false }, fn)"),
+    ...elsewhere("it.only('a', fn)"),
+  ],
+  invalid: [
+    failing("it.only('a', fn)", 'focused'),
+    failing("describe.only('a', fn)", 'focused'),
+    failing("it.effect.only('a', fn)", 'focused'),
+    failing("test.only.each(rows)('a', fn)", 'focused'),
+    failing("it('a', { only: true }, fn)", 'focused'),
+  ],
+})
+
+tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
+  valid: [
+    passing("it('a', fn)"),
+    passing("it.skip('saves a draft (#123)', fn)"),
+    passing("it.effect.skip('saves a draft #123', fn)"),
+    passing('describe.skip(`drafts #12`, fn)'),
+    passing("it.skipIf(slow)('saves a draft (#4)', fn)"),
+    passing('context.skip()'),
+    ...elsewhere("it.skip('a', fn)"),
+  ],
+  invalid: [
+    failing("it.skip('saves a draft', fn)", 'issue'),
+    failing("it.todo('saves a draft')", 'issue'),
+    failing('describe.skip(name, fn)', 'issue'),
+    failing("it.effect.skipIf(slow)('saves a draft', fn)", 'issue'),
+    failing("test.runIf(fast)('saves a draft', fn)", 'issue'),
+    failing("it('saves a draft', { skip: true }, fn)", 'issue'),
+  ],
+})
+
+tester.run('conventions/test-assertions', testAssertionsRule, {
+  valid: [
+    passing("it('a', () => { expect(value).toBe(1) })"),
+    passing("it.effect('a', () => Effect.gen(function* () { assert.strictEqual(a, 1) }))"),
+    passing("it('a', () => expectConflict(result))"),
+    passing("it.each(rows)('a', row => { expect(row).toBe(1) })"),
+    passing(
+      "import { deepStrictEqual } from '@effect/vitest/utils'; it('a', () => deepStrictEqual(a, b))",
+    ),
+    passing("describe('a', () => { it('b', () => { expect(1).toBe(1) }) })"),
+    passing("integration(it => { it.effect('a', () => assertSaved()) })"),
+    passing("it.layer(layer)('a', it => {})"),
+    passing("it('a', runScenario)"),
+    passing("it.todo('a')"),
+    ...elsewhere("it('a', () => {})"),
+  ],
+  invalid: [
+    failing("it('a', () => { run() })", 'assertion'),
+    failing("it.effect('a', () => Effect.gen(function* () { yield* run }))", 'assertion'),
+    failing("test.each(rows)('a', row => run(row))", 'assertion'),
+    failing("it.prop('a', [Schema.Int], ([value]) => { run(value) })", 'assertion'),
+    {
+      filename: unit,
+      code: "it('a', () => {}); it('b', () => { expect(1).toBe(1) })",
+      errors: [{ messageId: 'assertion' }],
+    },
+  ],
+})
+
+tester.run('conventions/no-test-delays', noTestDelaysRule, {
+  valid: [
+    passing('TestClock.adjust(duration)'),
+    passing('Schedule.delayed(schedule)'),
+    ...elsewhere('Effect.sleep(duration)'),
+  ],
+  invalid: [
+    failing('setTimeout(resolve, 10)', 'delay'),
+    failing('globalThis.setTimeout(resolve, 10)', 'delay'),
+    failing('Effect.sleep(duration)', 'delay'),
+    failing('Effect.delay(program, duration)', 'delay'),
+    failing('sleep(10)', 'delay', integration),
+    failing('setInterval(poll, 10)', 'delay', fixtures),
+    failing("import { setTimeout as wait } from 'node:timers/promises'", 'delay'),
+  ],
+})
+
+tester.run('conventions/no-global-cleanup', noGlobalCleanupRule, {
+  valid: [
+    passing('sql`DELETE FROM ${users} WHERE ${users.id} = ${id}`'),
+    passing('sql`SELECT 1 FROM users`'),
+    passing("it('delete from the list removes it', fn)"),
+    ...elsewhere('sql`TRUNCATE users`'),
+  ],
+  invalid: [
+    failing('sql`TRUNCATE ${users} CASCADE`', 'cleanup'),
+    failing('sql`DELETE FROM ${users}`', 'cleanup', fixtures),
+    failing('sql`\n  delete from users\n`', 'cleanup', integration),
+    failing("sql.unsafe('DELETE FROM users')", 'cleanup'),
+    failing('sql`WITH old AS (SELECT 1) DELETE FROM users`', 'cleanup', integration),
+  ],
+})
+
+const from = (specifier: string) => `import { value } from '${specifier}'`
+
+tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
+  valid: [
+    passing(from('./AwardCommand.js')),
+    passing(from('../testing/InMemoryXpRepository.js')),
+    passing(from('~backend/database/Transaction.js')),
+    passing(from('effect/testing')),
+    passing(from('effect/http-api')),
+    { filename: integration, code: from('effect/sql') },
+    { filename: fixtures, code: from('effect/sql') },
+    { filename: legacyTest, code: from('effect/sql') },
+    { filename: oldApiTest, code: from('effect/sql') },
+  ],
+  invalid: [
+    failing(from('effect/sql'), 'infrastructure'),
+    failing(from('@inzpro/db'), 'infrastructure'),
+    failing(from('@inzpro/redis'), 'infrastructure'),
+    failing(from('@effect/platform-node'), 'infrastructure'),
+    failing(from('node:http'), 'infrastructure'),
+    failing("import { HttpServer } from 'effect/http'", 'infrastructure'),
+    failing(from('../infrastructure/persistence/SqlXpReader.js'), 'infrastructure'),
+    failing(from('../infrastructure/persistence/XpStatements.js'), 'infrastructure'),
+    failing(from('~backend/database/Migrator.js'), 'infrastructure'),
+    failing(from('~backend/database/tables/identity.js'), 'infrastructure'),
+    failing(from('~backend/testing/SharedApi.js'), 'infrastructure'),
+    failing(from('~backend/runtime/http/HttpApplication.js'), 'infrastructure'),
+  ],
+})

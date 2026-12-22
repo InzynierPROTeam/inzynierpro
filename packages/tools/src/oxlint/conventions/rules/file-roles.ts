@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 
 import { defineRule } from '@oxlint/plugins'
 
+import { backendSource } from '../../backend-source.ts'
 import {
   apiLayerRoles,
   contractFileRoles,
@@ -281,6 +282,10 @@ export const fileRolesRule = defineRule({
     },
   },
   create(context) {
+    if (backendSource(context.filename) !== undefined) {
+      return {}
+    }
+
     const expected = expectedRole(context.filename)
     const collision = collisionFor(context.filename)
 

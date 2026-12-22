@@ -1,9 +1,12 @@
 import { defineRule } from '@oxlint/plugins'
 import type { ESTree, SourceCode } from '@oxlint/plugins'
+import { Predicate } from 'effect'
 
+import { rewrittenBackendSource } from '../../backend-source.ts'
 import { resolveVariable } from '../shared/scope.ts'
 
 const moduleMockMethods = new Set(['doMock', 'mock', 'unstable_mockModule'])
+const globalDoubleMethods = new Set(['spyOn', 'stubGlobal'])
 
 function importedName(node: ESTree.Node): string | null {
   if (node.type !== 'ImportSpecifier') {
@@ -46,29 +49,22 @@ function isTestFrameworkObject(
   })
 }
 
-function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+function frameworkMethod(sourceCode: SourceCode, callee: ESTree.Expression): string | null {
   if (!('property' in callee) || !('object' in callee) || !('computed' in callee)) {
-    return false
+    return null
   }
 
   if (!isTestFrameworkObject(sourceCode, callee.object)) {
-    return false
+    return null
   }
 
   const property = callee.property
 
-  const literalMethod =
-    property.type === 'Literal' &&
-    (property.value === 'doMock' ||
-      property.value === 'mock' ||
-      property.value === 'unstable_mockModule')
-      ? property.value
-      : null
+  if (callee.computed) {
+    return property.type === 'Literal' && Predicate.isString(property.value) ? property.value : null
+  }
 
-  const identifierMethod = property.type === 'Identifier' ? property.name : null
-  const method = callee.computed ? literalMethod : identifierMethod
-
-  return method !== null && moduleMockMethods.has(method)
+  return property.type === 'Identifier' ? property.name : null
 }
 
 export const noModuleMockingRule = defineRule({
@@ -81,6 +77,8 @@ export const noModuleMockingRule = defineRule({
     messages: {
       moduleMock:
         'Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.',
+      globalDouble:
+        'Do not spy on or stub globals in backend tests. Supply a test implementation through a Layer.',
     },
   },
   createOnce(context) {
@@ -90,8 +88,15 @@ export const noModuleMockingRule = defineRule({
           return
         }
 
-        if (moduleMockCall(context.sourceCode, node.callee)) {
+        const method = frameworkMethod(context.sourceCode, node.callee) ?? ''
+
+        if (moduleMockMethods.has(method)) {
           context.report({ node, messageId: 'moduleMock' })
+        } else if (
+          globalDoubleMethods.has(method) &&
+          rewrittenBackendSource(context.filename) !== undefined
+        ) {
+          context.report({ node, messageId: 'globalDouble' })
         }
       },
     }
