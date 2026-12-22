@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
-import { Effect, Layer, Logger, References } from 'effect'
+import { Cause, Effect, Layer, Logger, References } from 'effect'
 import { HttpServer } from 'effect/http'
 import {
   HttpApi,
@@ -25,8 +25,9 @@ const failingProbe = HttpApiBuilder.group(ProbeApi, 'Probe', handlers =>
   ),
 )
 
-const entryOf = ({ message, fiber }: Logger.Options<unknown>) => ({
+const entryOf = ({ message, cause, fiber }: Logger.Options<unknown>) => ({
   message,
+  failure: Cause.squash(cause),
   annotations: fiber.getRef(References.CurrentLogAnnotations),
 })
 
@@ -57,7 +58,8 @@ describe('InfrastructureBoundary', () => {
       expect(failure).toEqual(new InternalServerError())
       expect(entries).toEqual([
         {
-          message: ['Infrastructure failure', cause],
+          message: ['Infrastructure failure'],
+          failure: cause,
           annotations: {
             'error.type': 'TestReader',
             'http.endpoint': 'Probe.Read',

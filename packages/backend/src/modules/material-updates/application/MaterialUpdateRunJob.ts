@@ -3,6 +3,7 @@ import { formatWarsawIsoDate, warsawStartOfDay } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Duration, Effect, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 import {
   MaterialUpdateRunId,
@@ -50,7 +51,7 @@ const offerTodaysMaterialUpdateRun = Effect.gen(function* () {
 
 export const scheduleMaterialUpdateRuns = offerTodaysMaterialUpdateRun.pipe(
   Effect.catchCause(cause =>
-    Effect.logWarning('Could not schedule the material update run', cause),
+    Effect.logWarning('Could not schedule the material update run', redactCause(cause)),
   ),
   Effect.repeat(Schedule.spaced(Duration.hours(1))),
 )

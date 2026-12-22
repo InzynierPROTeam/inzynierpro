@@ -1,6 +1,7 @@
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, Layer, Array as Arr, Effect } from 'effect'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { ContentAssetReader } from './ContentAssetReader.js'
 import { FileStorage, signedReadLifetime } from './FileStorageService.js'
@@ -35,9 +36,10 @@ export class ContentAssetService extends Context.Service<
           return new Map<ContentAssetId, string>(addresses)
         },
         Effect.catch(error =>
-          Effect.logWarning('Content asset addresses are unavailable', error.cause).pipe(
-            Effect.as(new Map<ContentAssetId, string>()),
-          ),
+          Effect.logWarning(
+            'Content asset addresses are unavailable',
+            redactFailure(error.cause),
+          ).pipe(Effect.as(new Map<ContentAssetId, string>())),
         ),
       )
 

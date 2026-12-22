@@ -1,6 +1,7 @@
 import { Cause, Duration, Effect, Layer, Option, Predicate, Schedule, Schema, Tracer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { SqlClient } from 'effect/sql'
+import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 const retryBaseDelay = Duration.seconds(5)
 const retryMaxDelay = Duration.minutes(5)
@@ -97,6 +98,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
       queue
         .take(({ payload, trace }, job) => {
           const run = handler(payload, job).pipe(
+            Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
             Effect.tap(() => Effect.logInfo('Background job completed')),
             Effect.tapCause(cause => {
               if (Cause.hasInterruptsOnly(cause)) {
@@ -121,7 +123,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
             cause => !Cause.hasInterruptsOnly(cause),
             cause =>
               isStoreFailure(cause)
-                ? Effect.logWarning('Background job queue is unavailable', cause).pipe(
+                ? Effect.logWarning('Background job queue is unavailable', redactCause(cause)).pipe(
                     Effect.annotateLogs('app.job.queue', options.name),
                     Effect.andThen(Effect.sleep(Duration.seconds(1))),
                   )

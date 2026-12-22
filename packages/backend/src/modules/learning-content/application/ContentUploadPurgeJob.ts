@@ -1,4 +1,5 @@
 import { DateTime, Duration, Effect, Schedule } from 'effect'
+import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { ContentUploadPurgeQueue } from './ContentUploadPurgeQueue.js'
 import { purgeStaleContentUploads } from './PurgeStaleContentUploadsCommand.js'
@@ -13,7 +14,7 @@ const offerHourlyPurge = Effect.gen(function* () {
 
 export const scheduleContentUploadPurges = offerHourlyPurge.pipe(
   Effect.catchCause(cause =>
-    Effect.logWarning('Could not schedule the content upload purge', cause),
+    Effect.logWarning('Could not schedule the content upload purge', redactCause(cause)),
   ),
   Effect.repeat(Schedule.spaced(Duration.hours(1))),
 )

@@ -1,10 +1,11 @@
 import { InternalFailures } from '@inzpro/api-contracts/middleware/internal-failures/api'
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
-import { Effect, Layer } from 'effect'
+import { Cause, Effect, Layer } from 'effect'
 import type { HttpServerResponse } from 'effect/http'
 import { HttpApiMiddleware } from 'effect/http-api'
 import type { unhandled } from 'effect/Types'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 export class InfrastructureBoundary extends HttpApiMiddleware.Service<InfrastructureBoundary>()(
   'backend/runtime/InfrastructureBoundary',
@@ -20,7 +21,7 @@ const boundary = Layer.succeed(InfrastructureBoundary, (httpEffect, { endpoint, 
     >,
     error => error instanceof InfrastructureError,
     error =>
-      Effect.logError('Infrastructure failure', error.cause).pipe(
+      Effect.logError('Infrastructure failure', Cause.fail(redactFailure(error.cause))).pipe(
         Effect.annotateLogs({
           'error.type': error.service,
           'http.endpoint': `${group.identifier}.${endpoint.identifier}`,

@@ -6,6 +6,7 @@ import {
 import { httpStatus } from '@inzpro/api-contracts/utils/http-status'
 import { Cause, Effect, Schema } from 'effect'
 import { HttpServerError, HttpServerResponse } from 'effect/http'
+import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 const FrameworkError = Schema.Union([InvalidRequest, RouteNotFound, InternalServerError])
 
@@ -25,7 +26,7 @@ const normalizeError = Effect.fn('Http.normalizeError')(function* (
     case httpStatus.notFound:
       return errorResponse(new RouteNotFound(), httpStatus.notFound)
     default:
-      yield* Effect.logError('http_internal_error', cause)
+      yield* Effect.logError('http_internal_error', redactCause(cause))
 
       return errorResponse(new InternalServerError(), httpStatus.internalServerError)
   }

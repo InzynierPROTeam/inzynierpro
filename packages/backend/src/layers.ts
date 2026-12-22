@@ -81,6 +81,7 @@ import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { redactCause, redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
@@ -218,12 +219,16 @@ export const adminBootstrapToken = (config: Env) =>
   Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN)
 
 const recordBacklog = recordJobBacklog().pipe(
-  Effect.catchCause(cause => Effect.logWarning('Could not read the background job backlog', cause)),
+  Effect.catchCause(cause =>
+    Effect.logWarning('Could not read the background job backlog', redactCause(cause)),
+  ),
   Effect.repeat(Schedule.spaced(Duration.minutes(1))),
 )
 
 const recoverReviews = recoverEditionReviews().pipe(
-  Effect.tapError(error => Effect.logWarning('Could not recover edition reviews', error)),
+  Effect.tapError(error =>
+    Effect.logWarning('Could not recover edition reviews', redactFailure(error)),
+  ),
   Effect.retry(Schedule.spaced(Duration.minutes(1))),
 )
 

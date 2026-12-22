@@ -26,4 +26,8 @@ export class InfrastructureError extends Schema.TaggedError<InfrastructureError>
       Effect.catchIf(effect, isStorageFailure<E>, cause =>
         Effect.fail(new InfrastructureError({ service, cause })),
       )
+
+  override get message() {
+    return `${this.service} failed`
+  }
 }
