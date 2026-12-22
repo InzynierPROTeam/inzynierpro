@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { NotificationNotFound } from '@inzpro/api-contracts/modules/notifications/errors'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
-import { Email } from '@inzpro/domain/common/email'
 import { Cursor } from '@inzpro/domain/common/pagination'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -20,11 +19,10 @@ import {
   EditorReply,
   resolvedSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
-import { DateTime, Effect, Layer, Option } from 'effect'
-import { HttpRouter } from 'effect/http'
+import { DateTime, Effect, Option } from 'effect'
 import { HttpApiTest } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
-import { signedInRequests } from '~backend/testing/HandlerTest.js'
+import { signedInHandlers } from '~backend/testing/HandlerTest.js'
 
 import { NotificationRepository } from '../application/ports/NotificationRepository.js'
 import type { NotificationContent } from '../domain/Notification.js'
@@ -46,20 +44,7 @@ const counts = {
   withdrawnQuestionCount: QuestionCount.make(0),
 }
 
-const handlers = NotificationHandlers.layer.pipe(
-  HttpRouter.provideRequest(InMemoryNotifications.layer),
-  Layer.provideMerge(
-    Layer.mergeAll(
-      InMemoryNotifications.layer,
-      signedInRequests({
-        id: learner,
-        email: Email.make('learner@example.com'),
-        name: 'Learner',
-        image: null,
-      }),
-    ),
-  ),
-)
+const handlers = signedInHandlers(learner, NotificationHandlers.layer, InMemoryNotifications.layer)
 
 const notificationClient = HttpApiTest.groups(ServerApi, ['Notifications'])
 
@@ -124,6 +109,19 @@ describe('NotificationHandlers', () => {
         ],
         meta: { hasMore: false },
       })
+    }).pipe(Effect.provide(handlers)),
+  )
+
+  it.effect('answers how many are still unread after marking all read', () =>
+    Effect.gen(function* () {
+      const client = yield* notificationClient
+
+      yield* add({ kind: badgeEarnedNotification, badgeCode: BadgeCode.make('streak_7') }, earlier)
+
+      const before = yield* client.Notifications.GetUnreadNotificationCount()
+      const marked = yield* client.Notifications.MarkAllNotificationsRead()
+
+      expect([before, marked]).toEqual([{ unreadCount: 1 }, { unreadCount: 0 }])
     }).pipe(Effect.provide(handlers)),
   )
 

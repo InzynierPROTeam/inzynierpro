@@ -5,9 +5,9 @@ import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/no
 import { DateTime, Effect, Option } from 'effect'
 import { TestClock } from 'effect/testing'
 
-import { NotificationNotFound } from '../domain/NotificationErrors.js'
 import * as InMemoryNotifications from '../testing/InMemoryNotifications.js'
 import * as MarkNotificationReadCommand from './MarkNotificationReadCommand.js'
+import { NotificationNotFound } from './NotificationErrors.js'
 import { NotificationReader } from './ports/NotificationReader.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
 

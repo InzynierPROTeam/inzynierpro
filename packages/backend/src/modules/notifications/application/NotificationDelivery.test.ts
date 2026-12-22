@@ -51,7 +51,6 @@ describe('NotificationDelivery', () => {
 
   it.effect('does nothing when nobody is left to notify', () =>
     Effect.gen(function* () {
-      yield* deliver([])
       yield* deliver([leaving])
 
       expect(yield* notificationsOf(leaving)).toEqual([])

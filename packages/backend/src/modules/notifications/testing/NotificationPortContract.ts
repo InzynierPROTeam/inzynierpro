@@ -193,6 +193,19 @@ export const notificationPortContract = <R, E>(
     }),
   )
 
+  it.effect('rejects a newest first cursor when unread ones come first', () =>
+    Effect.gen(function* () {
+      const userId = yield* accountWithThree
+      const { meta } = yield* findPage(userId, { limit: PageLimit.make(1) })
+
+      const failure = yield* Effect.flip(
+        findPage(userId, { priority: unreadNotificationPriority, cursor: meta.nextCursor }),
+      )
+
+      expect(failure).toBeInstanceOf(InvalidCursor)
+    }),
+  )
+
   it.effect(
     'counts the others still unread when marking one read and keeps its first read time',
     () =>

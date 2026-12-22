@@ -97,16 +97,16 @@ written-study/
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                               |
-| ----------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                   |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                          |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                       |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                          |
-| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                                    |
+| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                             |
+| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                              |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                              |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                 |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                        |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                     |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types |
+| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                        |
+| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                                                  |
 
 The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
@@ -128,7 +128,7 @@ Export business capabilities (`PreparationAccess`, `StaffAccess`, `LearningRewar
 
 ### layers.ts
 
-Wires the module's adapters, services, HTTP handlers and job handlers, and nothing else. The root `packages/backend/src/layers.ts` lists every module, and the applications supply what differs per process. Capture long-lived dependencies when a layer is built; read the actor, the time and the transaction during the operation. Prefer `Layer.provide`, and use `Layer.provideMerge` only when the dependency must stay available. A Layer is declared only in an adapter, a service or `layers.ts`.
+Wires the module's adapters, services, HTTP handlers and job handlers, and nothing else. The root `packages/backend/src/layers.ts` lists every module, and the applications supply what differs per process. Where a module's service needs another module's public service, the root provides it in place, `Notifications.services.pipe(Layer.provide(Identity.services))`: layers are memoized, so nothing is built twice, and the ports stay open for `adapters`. Capture long-lived dependencies when a layer is built; read the actor, the time and the transaction during the operation. Prefer `Layer.provide`, and use `Layer.provideMerge` only when the dependency must stay available. A Layer is declared only in an adapter, a service or `layers.ts`.
 
 ## Naming
 
@@ -191,7 +191,7 @@ export const evolve = (session: Session, event: SessionEvent): Session =>
 
 ## Application
 
-A command owns one intent: access checks, the transaction, lock order, domain decisions and writes. A query owns one read: access and composition. Every endpoint and job calls a command, a query or an application service, also when the query only forwards to a reader.
+A command owns one intent: access checks, the transaction, lock order, domain decisions and writes. A query owns one read that does something: it checks access, composes reads or computes. A read that needs none of that, such as listing the actor's own notifications, needs no query: the handler calls the reader port itself. Never write a query that only forwards to a reader. Repositories, schedulers and queues are out of a handler's reach. A job calls a command, a query or an application service.
 
 ```ts
 type Input = {
@@ -206,7 +206,13 @@ export const execute = Effect.fn('FinishSessionCommand.execute')(function* (inpu
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const session = yield* studySessionRepository.findForUpdate(input.actorId, input.sessionId)
+      const found = yield* studySessionRepository.findForUpdate(input.actorId, input.sessionId)
+
+      if (Option.isNone(found)) {
+        return yield* new SessionNotFound()
+      }
+
+      const session = found.value
       const events = yield* StudySessionDecider.decide(
         session,
         SessionCommand.cases.Finish.make({ finishedAt }),
@@ -239,7 +245,7 @@ export class StudySessionRepository extends Context.Service<
     readonly findForUpdate: (
       actorId: UserId,
       sessionId: StudySessionId,
-    ) => Effect.Effect<Session, SessionNotFound | InfrastructureError>
+    ) => Effect.Effect<Option.Option<Session>, InfrastructureError>
     readonly save: (session: Session) => Effect.Effect<void, InfrastructureError>
   }
 >()('backend/written-study/StudySessionRepository') {}
@@ -281,6 +287,8 @@ Every error is a `Schema.TaggedError`.
 | Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`     |
 | Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`    |
 
+**Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error.
+
 **Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store, a failed foreign call) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
 
 **At the HTTP boundary** one middleware logs an `InfrastructureError` once, with cause, service and endpoint, tags the span and answers 500. The handler neither names nor logs it, and it never reaches the contract. The contract declares 500 once for the whole API, so endpoints do not list it. In a job the same error is an ordinary failure and the queue retries. Defects and interruption stay distinct from expected errors.
@@ -299,7 +307,7 @@ export class StudySessionNotFound extends Schema.TaggedError<StudySessionNotFoun
 
 ## HTTP
 
-A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation, maps each business error to a contract error and shapes the response. It holds no business logic.
+A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation (a command, a query, an application service or a reader), maps each business error to a contract error and shapes the response. It holds no business logic.
 
 ```ts
 export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
@@ -395,7 +403,8 @@ describe('StudySessionDecider', () => {
 
 - An in-memory reader builds its pages with the cursor helpers of `database/CursorPagination.ts`, which production code leaves to `cursorQuery`.
 - A contract test is a function in `testing/` that takes `it` and the way to create an account. The unit test runs it over the in-memory ports, the integration test of the adapter over the database.
-- A handler test gets the signed-in user and the middleware from `testing/HandlerTest.ts`.
+- `testing/HandlerTest.ts` runs a module's handlers over its in-memory ports for a signed-in user. `testing/OnTestDatabase.ts` gives an adapter or service test the module's layers over the worker's database.
+- A test of two writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the second one blocked.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.

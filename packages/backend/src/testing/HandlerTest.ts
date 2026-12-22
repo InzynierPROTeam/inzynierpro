@@ -7,14 +7,21 @@ import {
   PublicReadLimit,
   SubmissionAttemptLimit,
 } from '@inzpro/api-contracts/middleware/rate-limit/api'
+import { Email } from '@inzpro/domain/common/email'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer } from 'effect'
-import { HttpServer } from 'effect/http'
+import { HttpRouter, HttpServer } from 'effect/http'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 
-export const signedInRequests = (user: CurrentUser['Service']) =>
+const requestsOf = (userId: UserId) =>
   Layer.mergeAll(
     Layer.succeed(Authentication, httpEffect =>
-      Effect.provideService(httpEffect, CurrentUser, user),
+      Effect.provideService(httpEffect, CurrentUser, {
+        id: userId,
+        email: Email.make('learner@example.com'),
+        name: 'Learner',
+        image: null,
+      }),
     ),
     Layer.succeed(AccountReadLimit, httpEffect => httpEffect),
     Layer.succeed(AccountWriteLimit, httpEffect => httpEffect),
@@ -23,4 +30,14 @@ export const signedInRequests = (user: CurrentUser['Service']) =>
     Layer.succeed(SubmissionAttemptLimit, httpEffect => httpEffect),
     InfrastructureBoundary.layer,
     HttpServer.layerServices,
+  )
+
+export const signedInHandlers = <A, E, R, P, PE, PR>(
+  userId: UserId,
+  handlers: Layer.Layer<A, E, R>,
+  ports: Layer.Layer<P, PE, PR>,
+) =>
+  handlers.pipe(
+    HttpRouter.provideRequest(ports),
+    Layer.provideMerge(Layer.mergeAll(ports, requestsOf(userId))),
   )

@@ -1,3 +1,4 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { defaultPageLimit } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
@@ -15,11 +16,9 @@ import type { Notification } from '../domain/Notification.js'
 
 type Stored = Notification & { readonly userId: UserId }
 
-const PageKey = Schema.Struct({
-  isRead: Schema.Boolean,
-  createdAt: Schema.DateTimeUtcFromString,
-  id: NotificationId,
-})
+const NewestFirstKey = Schema.Struct({ createdAt: DateTimeUtc, id: NotificationId })
+
+const UnreadFirstKey = Schema.Struct({ isRead: Schema.Boolean, ...NewestFirstKey.fields })
 
 const keyOf = ({ id, createdAt, readAt }: Stored) => ({
   isRead: Option.isSome(readAt),
@@ -27,7 +26,7 @@ const keyOf = ({ id, createdAt, readAt }: Stored) => ({
   id,
 })
 
-const newestFirst: Order.Order<typeof PageKey.Type> = Order.flip(
+const newestFirst: Order.Order<typeof NewestFirstKey.Type> = Order.flip(
   Order.combine(
     Order.mapInput(DateTime.Order, key => key.createdAt),
     Order.mapInput(Order.String, key => key.id),
@@ -35,7 +34,7 @@ const newestFirst: Order.Order<typeof PageKey.Type> = Order.flip(
 )
 
 const unreadFirst = Order.combine(
-  Order.mapInput(Order.Boolean, (key: typeof PageKey.Type) => key.isRead),
+  Order.mapInput(Order.Boolean, (key: typeof UnreadFirstKey.Type) => key.isRead),
   newestFirst,
 )
 
@@ -54,16 +53,19 @@ export const layer = Layer.effectContext(
 
     const reader = NotificationReader.of({
       findPage: Effect.fnUntraced(function* (userId, request) {
-        const cursor = yield* decodeCursor(PageKey, request.cursor)
+        const unreadAhead = request.priority === unreadNotificationPriority
+        const pageKey = unreadAhead ? UnreadFirstKey : NewestFirstKey
+        const order = unreadAhead ? unreadFirst : newestFirst
+        const cursor = yield* decodeCursor(pageKey, request.cursor)
         const limit = request.limit ?? defaultPageLimit
-        const order = request.priority === unreadNotificationPriority ? unreadFirst : newestFirst
 
         const following = Arr.sort(yield* Ref.get(store), Order.mapInput(order, keyOf)).filter(
           item =>
-            item.userId === userId && (cursor === undefined || order(keyOf(item), cursor) > 0),
+            item.userId === userId &&
+            (cursor === undefined || order(keyOf(item), { isRead: false, ...cursor }) > 0),
         )
 
-        const writeCursor = encodeCursor(PageKey)
+        const writeCursor = encodeCursor(pageKey)
 
         return makeCursorPage(
           following.slice(0, limit + 1).map(({ userId: _userId, ...notification }) => notification),
