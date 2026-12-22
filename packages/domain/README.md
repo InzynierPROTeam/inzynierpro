@@ -22,7 +22,7 @@ Public vocabulary is grouped by qualification-paths, exam-calendar, preparation 
 
 `common/role` holds the account roles (`user`, `staff`, `admin`) and `common/permission` the permissions a `staff` account can hold, with `hasPermission`; what only the team module needs, such as the access history items, stays in `modules/staff`.
 
-`common/pagination` holds the page vocabulary: `PageLimit`, `PageNumber`, the opaque `Cursor` the default and maximum limits and the page sizes a table offers. Pagination parameters and `data`/`meta` envelopes are contracts in `@inzpro/api-contracts/utils/pagination`; cursor encoding and keyset paging are backend mechanics in `apps/api/src/lib/cursor-pagination.ts`.
+`common/pagination` holds the page vocabulary: `PageLimit`, `PageNumber`, the opaque `Cursor` the default and maximum limits and the page sizes a table offers. Pagination parameters and `data`/`meta` envelopes are contracts in `@inzpro/api-contracts/utils/pagination`; cursor encoding and keyset paging are backend mechanics in `packages/backend/src/database/CursorPagination.ts`.
 
 Catalogue codes are closed literal schemas built from named constants and readonly arrays. Adding a specialization, kind or scope requires updating those constants and the exhaustive client icon mappings.
 

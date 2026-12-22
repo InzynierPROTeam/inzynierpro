@@ -21,7 +21,7 @@ import { workerLayer } from '@inzpro/backend/worker'
 
 | Script      | Does                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------ |
-| `test`      | Runs the tests; through `scripts/with-test-services.sh` unless only `test:unit`.     |
+| `test`      | Runs all tests, inside `scripts/with-test-services.sh`; `test:unit` runs without it. |
 | `db:seed`   | Seeds the technical catalogue with the settings of `apps/api/.env` (`pnpm db:seed`). |
 | `otp`       | Prints the newest local sign-in code (`pnpm otp`).                                   |
 | `e2e:serve` | Starts the API that the E2E suite runs against.                                      |
