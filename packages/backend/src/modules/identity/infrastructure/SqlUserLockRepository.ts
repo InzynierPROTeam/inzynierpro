@@ -16,6 +16,14 @@ export const layer = Layer.effect(
         userId => statements.lockUser(userId),
         InfrastructureError.wrap('UserLockRepository'),
       ),
+      lockUsersNotPendingDeletion: Effect.fn('UserLockRepository.lockUsersNotPendingDeletion')(
+        function* (userIds) {
+          const locked = yield* statements.lockUsersNotPendingDeletion(userIds)
+
+          return locked.map(user => user.id)
+        },
+        InfrastructureError.wrap('UserLockRepository'),
+      ),
     })
   }),
 )

@@ -8,6 +8,9 @@ export class UserLockService extends Context.Service<
   UserLockService,
   {
     readonly lockUser: (userId: UserId) => Effect.Effect<void, InfrastructureError>
+    readonly lockUsersNotPendingDeletion: (
+      userIds: ReadonlyArray<UserId>,
+    ) => Effect.Effect<ReadonlyArray<UserId>, InfrastructureError>
   }
 >()('api/modules/identity/UserLockService') {
   static readonly layer = Layer.effect(
@@ -18,6 +21,9 @@ export class UserLockService extends Context.Service<
       return UserLockService.of({
         lockUser: Effect.fn('UserLockService.lockUser')(userId =>
           userLockRepository.lockUser(userId),
+        ),
+        lockUsersNotPendingDeletion: Effect.fn('UserLockService.lockUsersNotPendingDeletion')(
+          userIds => userLockRepository.lockUsersNotPendingDeletion(userIds),
         ),
       })
     }),

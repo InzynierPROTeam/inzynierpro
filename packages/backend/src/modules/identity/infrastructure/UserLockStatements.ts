@@ -1,4 +1,5 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import { users } from '~backend/database/tables/identity.js'
@@ -14,6 +15,17 @@ export const makeUserLockStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${users.id} = ${userId}
       LIMIT 1
       FOR UPDATE
+    `,
+  }),
+  lockUsersNotPendingDeletion: SqlSchema.findAll({
+    Request: Schema.Array(UserId),
+    Result: lockedUser.Result,
+    execute: userIds => sql`
+      SELECT ${lockedUser.columns}
+      FROM ${users}
+      WHERE ${users.id} IN ${sql.in(userIds)}
+        AND ${users.deletionRequestedAt} IS NULL
+      FOR KEY SHARE
     `,
   }),
 })
