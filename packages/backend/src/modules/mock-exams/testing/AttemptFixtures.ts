@@ -1,5 +1,6 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
   WrittenQuestionId,
@@ -12,6 +13,7 @@ import {
 import {
   AttemptQuestionPosition,
   initialAttemptQuestionVersion,
+  inProgressAttempt,
   MockExamAttemptId,
   submittedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
@@ -19,6 +21,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Option } from 'effect'
 
+import type { NewMockExamAttempt } from '../application/ports/MockExamAttemptRepository.js'
 import type { AttemptQuestion } from '../domain/AttemptQuestion.js'
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 
@@ -28,6 +31,13 @@ export const uuid = (suffix: number) =>
 export const startedAt = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
 
 export const minutesIn = (minutes: number) => DateTime.add(startedAt, { minutes })
+
+export const emptyPaper = {
+  passThreshold: QuestionCount.make(1),
+  duration: Duration.minutes(10),
+  sections: [],
+  questions: [],
+}
 
 export const attemptFields = {
   id: MockExamAttemptId.make(uuid(1)),
@@ -40,6 +50,19 @@ export const attemptFields = {
   startedAt,
   duration: Duration.minutes(10),
   closedPauses: [],
+}
+
+export const newAttempt: NewMockExamAttempt = {
+  userId: attemptFields.userId,
+  pathId: attemptFields.pathId,
+  goalVersion: attemptFields.goalVersion,
+  blueprintId: attemptFields.blueprintId,
+  blueprintVersion: attemptFields.blueprintVersion,
+  retryOf: attemptFields.retryOf,
+  status: inProgressAttempt,
+  questionVersion: initialAttemptQuestionVersion,
+  startedAt,
+  questions: [],
 }
 
 export const inProgress = MockExamAttempt.cases.InProgress.make(attemptFields)
