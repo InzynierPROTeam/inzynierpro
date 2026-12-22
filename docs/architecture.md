@@ -105,9 +105,9 @@ Rules that no single module shows:
 
 ## Bootstrap migrations
 
-Bootstrap migrations define final tables, columns, indexes and constraints directly; local databases are recreated when the schema changes. An `ALTER TABLE` adding a cyclic foreign key, such as a current revision or a mock exam question's selected option, or a foreign key to a table created by a later migration, such as a written learning event's mock exam answer, is the narrow exception: both referenced tables must first exist. Bootstrap changes do not build a history of column additions or table reshaping. This policy does not govern later migrations of released databases with retained data.
+Bootstrap migrations define final tables, columns, indexes and constraints directly, in one file per owner ([backend.md](backend.md#persistence)) ordered so that a foreign key points at an earlier file or at its own. The migrator never reapplies a file, so after a change to one a local database is recreated with `pnpm db:reset`. An `ALTER TABLE` is the narrow exception for a cycle of foreign keys: inside one owner, such as a current revision or a mock exam question's selected option, and for the one key between owners, the recalled question set of an oral regional link, which the later file adds. No key points from a table to a module that depends on its owner: a written learning event records its mock exam answer without one. Bootstrap changes do not build a history of column additions or table reshaping. This policy does not govern later migrations of released databases with retained data.
 
-The job table remains owned and migrated by Effect's queue store ([background-jobs.md](background-jobs.md)). The first migration owns the shared `set_updated_at` trigger function.
+The job table is owned by Effect's queue store and migrated together with these files ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)). The first migration owns the shared `set_updated_at` trigger function.
 
 ## URLs
 
