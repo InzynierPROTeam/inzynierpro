@@ -22,6 +22,9 @@ const local = `packages/tools/src/oxlint/${name}`
 
 const featurePath = `apps/platform/src/features/${name.replaceAll('-', '')}`
 const moduleCommand = `apps/api/src/modules/preparation/application/${name}.command.ts`
+const backend = 'packages/backend/src'
+const gamification = `${backend}/modules/gamification`
+const probeName = `Probe${name.slice(-12)}`
 
 type Probe = {
   readonly path: string
@@ -30,6 +33,84 @@ type Probe = {
 }
 
 const probes: ReadonlyArray<Probe> = [
+  {
+    path: `${gamification}/domain/${probeName}.test.ts`,
+    code: "import { expect, it, vi } from 'vitest'\n\nit('keeps the value', () => {\n  vi.spyOn(console, 'log')\n\n  expect(1).toBe(1)\n})\n",
+    rules: ['no-module-mocking'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Missing.test.ts`,
+    code: "import { it } from 'vitest'\nimport { SqlClient } from 'effect/sql'\n\nit.only('runs', () => {\n  setTimeout(SqlClient.make, 1)\n})\n\nit.skip('waits', () => {\n  sql`TRUNCATE users`\n})\n",
+    rules: [
+      'test-placement',
+      'unit-test-boundaries',
+      'no-focused-tests',
+      'skipped-test-issue',
+      'test-assertions',
+      'no-test-delays',
+      'no-global-cleanup',
+    ],
+  },
+  {
+    path: `${gamification}/application/${probeName}Command.ts`,
+    code: 'export const run = () => 1\n',
+    rules: ['operation-names'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Query.ts`,
+    code: "import { execute } from './AwardCommand.js'\n\nexport const value = execute\n",
+    rules: ['namespace-imports', 'operation-names'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Paths.ts`,
+    code: "import { value } from '~backend/modules/gamification/domain/Streak.js'\n\nexport const streak = value\n",
+    rules: ['backend-import-paths'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Names.ts`,
+    code: "import { Effect } from 'effect'\n\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const program = Effect.gen(function* () {\n  const tx = yield* Transaction\n\n  return tx\n})\n",
+    rules: ['service-variable-names'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}.ts`,
+    code: 'export const value = 1\n',
+    rules: [],
+  },
+  {
+    path: `${gamification}/public.ts`,
+    code: `export { value } from './domain/${probeName}.js'\n`,
+    rules: [],
+  },
+  {
+    path: 'apps/worker/src/status.ts',
+    code: 'export const value = 1\n',
+    rules: [],
+  },
+  {
+    path: `${gamification}/services/${probeName}.ts`,
+    code: 'export const value = 1\n',
+    rules: ['backend-file-roles'],
+  },
+  {
+    path: `apps/worker/src/${probeName}.ts`,
+    code: 'export const value = 1\n',
+    rules: ['backend-file-roles'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Import.ts`,
+    code: "import type { Command } from '../application/AwardCommand.js'\n\nexport type Value = Command\n",
+    rules: ['backend-imports'],
+  },
+  {
+    path: `${backend}/modules/sources/public.ts`,
+    code: "export * from './domain/Document.js'\n",
+    rules: ['public-exports', 'no-reexports'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}Statements.ts`,
+    code: "import { users } from '~backend/database/tables/identity.js'\n\nexport const table = users\n",
+    rules: ['table-ownership'],
+  },
   {
     path: `${featurePath}/utils.ts`,
     code: 'export const value = 1\n',
@@ -313,6 +394,7 @@ beforeAll(() => {
           '~queries/*': ['./packages/queries/src/*'],
           '~domain/*': ['./packages/domain/src/*'],
           '~api/*': ['./apps/api/src/*'],
+          '~backend/*': ['./packages/backend/src/*'],
           '~platform/*': ['./apps/platform/src/*'],
         },
       },

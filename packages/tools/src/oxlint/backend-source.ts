@@ -1,0 +1,130 @@
+import { posix } from 'node:path'
+
+import type { ESTree } from '@oxlint/plugins'
+import { Predicate } from 'effect'
+
+import { backendRoots, legacyModules } from './architecture-policy.ts'
+
+export type BackendUnit = {
+  readonly kind: 'module' | 'workflow' | 'area' | 'entry'
+  readonly name: string
+}
+
+export type BackendLayer =
+  | 'domain'
+  | 'ports'
+  | 'application'
+  | 'infrastructure'
+  | 'http'
+  | 'jobs'
+  | 'testing'
+  | 'entry'
+
+const layerFolders: ReadonlyArray<BackendLayer> = [
+  'domain',
+  'application',
+  'infrastructure',
+  'http',
+  'jobs',
+  'testing',
+]
+
+const unitFileDepth = 3
+const testName = /(\.integration)?\.(?:test|spec)\.[cm]?[jt]sx?$/
+
+export const classifyBackendPath = (path: string) => {
+  const parts = path.split('/')
+  const [top = '', second = '', third] = parts
+  const inUnit = (top === 'modules' || top === 'workflows') && parts.length >= unitFileDepth
+  const moduleKind = top === 'modules' ? 'module' : 'workflow'
+  const areaUnit = { kind: 'area', name: top } as const
+  const entryUnit = { kind: 'entry', name: '' } as const
+  const looseUnit = parts.length === 1 ? entryUnit : areaUnit
+  const unit: BackendUnit = inUnit ? { kind: moduleKind, name: second } : looseUnit
+  const folderLayer = layerFolders.find(layer => layer === third)
+
+  const moduleLayer: BackendLayer | undefined =
+    parts.length === unitFileDepth ? 'entry' : folderLayer
+
+  const layer: BackendLayer | undefined =
+    moduleLayer === 'application' && parts[3] === 'ports' ? 'ports' : moduleLayer
+
+  const test = testName.exec(path)
+  const testKind = test?.[1] === undefined ? 'unit' : 'integration'
+
+  return {
+    path,
+    unit,
+    layer: inUnit ? layer : undefined,
+    name: (parts.at(-1) ?? '').replace(/\..*$/, ''),
+    test: test === null ? undefined : testKind,
+    testing: inUnit ? layer === 'testing' : top === 'testing',
+    legacy: unit.kind === 'module' && legacyModules.includes(unit.name),
+  } as const
+}
+
+export type BackendSource = ReturnType<typeof classifyBackendPath> & { readonly root: string }
+
+export const backendSource = (filename: string): BackendSource | undefined => {
+  const normalized = filename.replaceAll('\\', '/')
+
+  for (const root of backendRoots) {
+    const marker = `/${root}/src/`
+    const start = normalized.lastIndexOf(marker)
+
+    if (start >= 0) {
+      return { root, ...classifyBackendPath(normalized.slice(start + marker.length)) }
+    }
+  }
+
+  return undefined
+}
+
+export const rewrittenBackendSource = (filename: string) => {
+  const source = backendSource(filename)
+
+  return source?.legacy === false ? source : undefined
+}
+
+export const backendAlias = '~backend/'
+
+export const importedBackendPath = (filename: string, specifier: string) => {
+  const normalized = filename.replaceAll('\\', '/')
+
+  if (specifier.startsWith(backendAlias)) {
+    return specifier.slice(backendAlias.length).replace(/\.js$/, '.ts')
+  }
+
+  if (!specifier.startsWith('.')) {
+    return undefined
+  }
+
+  const resolved = posix.join(posix.dirname(normalized), specifier)
+  const match = /\/packages\/backend\/src\/(.+)$/.exec(resolved)
+
+  return match?.[1]?.replace(/\.js$/, '.ts')
+}
+
+type ImportCheck = (node: ESTree.Node, specifier: string, source: ESTree.Node) => void
+
+export const importVisitor = (check: ImportCheck) => ({
+  ImportDeclaration(node: ESTree.ImportDeclaration) {
+    check(node, node.source.value, node.source)
+  },
+  ExportNamedDeclaration(node: ESTree.ExportNamedDeclaration) {
+    if (node.source !== null) {
+      check(node, node.source.value, node.source)
+    }
+  },
+  ExportAllDeclaration(node: ESTree.ExportAllDeclaration) {
+    check(node, node.source.value, node.source)
+  },
+  ImportExpression(node: ESTree.ImportExpression) {
+    if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
+      check(node, node.source.value, node.source)
+    }
+  },
+  TSImportType(node: ESTree.TSImportType) {
+    check(node, node.source.value, node.source)
+  },
+})

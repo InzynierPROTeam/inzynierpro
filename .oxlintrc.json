@@ -100,6 +100,20 @@
     "conventions/button-size-prop": "error",
     "conventions/joined-labels": "error",
     "conventions/form-schema-location": "error",
+    "conventions/backend-file-roles": "error",
+    "conventions/backend-imports": "error",
+    "conventions/public-exports": "error",
+    "conventions/table-ownership": "error",
+    "conventions/operation-names": "error",
+    "conventions/namespace-imports": "error",
+    "conventions/backend-import-paths": "error",
+    "conventions/no-focused-tests": "error",
+    "conventions/skipped-test-issue": "error",
+    "conventions/test-assertions": "error",
+    "conventions/no-test-delays": "error",
+    "conventions/no-global-cleanup": "error",
+    "conventions/unit-test-boundaries": "error",
+    "conventions/test-placement": "error",
     "conventions/no-magic-numbers": "error",
     "conventions/no-magic-strings": "error",
     "effecttsgo/unstable-api-usage": "off",
@@ -332,6 +346,10 @@
         "architecture/workspace-imports": "off",
         "unicorn/filename-case": "off"
       }
+    },
+    {
+      "files": ["packages/backend/src/**", "apps/worker/src/**"],
+      "rules": { "unicorn/filename-case": "off" }
     }
   ],
   "settings": {

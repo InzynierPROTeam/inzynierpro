@@ -81,7 +81,9 @@ const program = Effect.gen(function* () {
   return yield* Layer.launch(
     Layer.mergeAll(
       eliWorker,
-      httpServerLayer(config, liveTimeRateLimiterLayer(liveClock)).pipe(
+      httpServerLayer(config, {
+        rateLimiterLayer: liveTimeRateLimiterLayer(liveClock),
+      }).pipe(
         Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
         Layer.provide(EmailLayer(outboxAdapter(outbox))),
         Layer.provide(fixedWallClockLayer(catalogueTestTime)),

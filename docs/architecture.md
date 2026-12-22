@@ -2,7 +2,7 @@
 
 How the monorepo is split into workspaces and how they may depend on each other. Read it before adding a package, moving shared code or changing dependencies.
 
-Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers) and [ADR-0036](adr/0036-effect-service-composition.md) (Effect services and composition). Each package README describes its own API, runtime and usage.
+Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers), [ADR-0036](adr/0036-effect-service-composition.md) (Effect services and composition) and [ADR-0037](adr/0037-target-backend-architecture.md) (target backend architecture). [backend.md](backend.md) holds the standards and module map of the rewritten backend; the API modules below are those not yet rewritten. Each package README describes its own API, runtime and usage.
 
 Application behaviour has its own documents:
 

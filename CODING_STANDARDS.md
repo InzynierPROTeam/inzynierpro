@@ -4,7 +4,7 @@ Judgement calls for review. Mechanical rules live in Oxlint (`.oxlintrc.json`); 
 
 ## Follow V1
 
-When V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an auth flow, a feature folder, a package), the V2 code mirrors its shape and naming. A deviation earns a one-line reason in the change: a V1 bug, a missing V2 dependency, or an Effect v4 API difference.
+For the backend, V1 is a product reference only; rewritten backend code takes its shape and names from [docs/backend.md](docs/backend.md). Elsewhere, when V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an auth flow, a feature folder, a package), the V2 code mirrors its shape and naming. A deviation earns a one-line reason in the change: a V1 bug, a missing V2 dependency, or an Effect v4 API difference.
 
 ## Simplicity
 
@@ -81,6 +81,8 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 
 ## Backend responsibilities
 
+Rewritten backend code follows [docs/backend.md](docs/backend.md), which also says which modules these rules still describe: the ones listed in `legacyModules` in the [architecture policy](packages/tools/src/oxlint/architecture-policy.ts). The log level rules below and [SQL](#sql) apply to both.
+
 - A query operation owns authorization or composition for one read use case. A handler may call its reader directly when there is no application behavior to add. Create query files only when they do useful work. Queries, policies and projections must stay read-only through their entire service dependency chain. Split a service that grants write access before using it on a read path (`conventions/queries-read-only`). A handler never uses a repository (`conventions/module-layers`).
 - A policy only authorizes: it reads the caller's access, never locks, writes or checks business state, and fails with a permission error. `requirePathAccess` is the shared one; other rules belong in `domain/`.
 - A command owns one intent, its domain decisions, transaction and concurrency order. It opens the transaction with `Transaction.run` from `~api/lib/transaction.js`; repositories expose persistence operations only. Import and call the defining function directly, for example `archivePath(userId, pathId)`. Command aggregator objects are unnecessary facades. Keep different intents in separate functions rather than passing an action discriminator to a switch.
@@ -102,6 +104,8 @@ Use concrete branded schemas for concurrency versions and meaningful quantities.
 - API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL.
 
 ## SQL
+
+The paths, file names and error mappers below are those of the modules not yet rewritten; [docs/backend.md](docs/backend.md#persistence) names the ones for rewritten code.
 
 `apps/api/src/database/tables` describes every application table. `table-definitions.test.ts` compares those definitions with the migrated database, so a schema change edits the migration and the definition together.
 
@@ -164,7 +168,7 @@ Keywords are uppercase. Each clause and each `AND` or `OR` starts a line. Aliase
 
 ## Testing
 
-ADR-0015 sets the strategy; this section is how to apply it. Name tests after behaviour in English and use glossary terms.
+ADR-0015 sets the strategy; this section is how to apply it. Name tests after behaviour in English and use glossary terms. Tests of rewritten backend code follow [docs/backend.md](docs/backend.md#tests); the backend rows and data rules here describe the tests of modules not yet rewritten.
 
 | What changes                                                                                             | Test it with                                                                              |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |

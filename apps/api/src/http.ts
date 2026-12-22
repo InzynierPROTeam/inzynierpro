@@ -26,11 +26,18 @@ import { AuthHttp } from '~api/modules/identity/http/handlers.js'
 import * as FileStorageS3 from '~api/modules/learning-content/infrastructure/file-storage.service.s3.js'
 import { AdminBootstrapToken } from '~api/modules/staff/http/bootstrap.handlers.js'
 
+export type HttpServerOptions = {
+  readonly rateLimiterLayer?: Layer.Layer<RateLimiter, never, Redis>
+  readonly maxDatabaseConnections?: number
+}
+
 export const httpServerLayer = (
   config: Env,
-  rateLimiterLayer: Layer.Layer<RateLimiter, never, Redis> = RateLimiterLayer,
-) =>
-  HttpRouter.serve(
+  { rateLimiterLayer = RateLimiterLayer, maxDatabaseConnections }: HttpServerOptions = {},
+) => {
+  const database = { url: config.DATABASE_URL, maxConnections: maxDatabaseConnections }
+
+  return HttpRouter.serve(
     Layer.mergeAll(
       Api.layer,
       AuthHttp,
@@ -84,8 +91,8 @@ export const httpServerLayer = (
     Layer.provide(rateLimiterLayer),
     Layer.provideMerge(
       Layer.mergeAll(
-        pgPoolLayer({ url: config.DATABASE_URL }),
-        jobQueueStoreLayer().pipe(Layer.provideMerge(databaseLayer({ url: config.DATABASE_URL }))),
+        pgPoolLayer(database),
+        jobQueueStoreLayer().pipe(Layer.provideMerge(databaseLayer(database))),
         RedisLayer({ url: config.REDIS_URL }),
         FileStorageS3.configured(config.FILE_STORAGE),
       ),
@@ -98,6 +105,7 @@ export const httpServerLayer = (
       Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN),
     ]),
   )
+}
 
 const emailLayers = {
   development: EmailLocal,

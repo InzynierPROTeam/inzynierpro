@@ -3,7 +3,10 @@ import { describe, expect, test } from 'vitest'
 import {
   apiModuleDependencies,
   applicationDependencies,
+  backendModuleDependencies,
+  legacyModules,
   packageDependencies,
+  workflowDependencies,
 } from './architecture-policy.ts'
 
 type Graph = Readonly<Record<string, ReadonlyArray<string>>>
@@ -79,5 +82,20 @@ describe('API modules', () => {
 
   test('depend only on declared modules', () => {
     expect(undeclaredTargets(apiModuleDependencies, Object.keys(apiModuleDependencies))).toEqual([])
+  })
+})
+
+describe('backend modules and workflows', () => {
+  const modules = Object.keys(backendModuleDependencies)
+
+  test('depend on each other without cycles', () => {
+    expect(findCycle(backendModuleDependencies)).toBeUndefined()
+  })
+
+  test('depend only on modules, never on workflows', () => {
+    const declared = [...modules, ...legacyModules]
+
+    expect(undeclaredTargets(backendModuleDependencies, declared)).toEqual([])
+    expect(undeclaredTargets(workflowDependencies, declared)).toEqual([])
   })
 })

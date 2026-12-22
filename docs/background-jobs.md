@@ -34,6 +34,8 @@ The tests in `src/lib/job-queue.test.ts` run the real queue on PostgreSQL with t
 
 ## Adding a queue
 
+These steps describe modules not yet rewritten; [backend.md](backend.md#jobs-and-the-worker) places the files of a rewritten one.
+
 1. Declare the payload schema in `domain/`. Define the queue in `application/<concept>.queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.
 2. Register the queue once in the module’s `layers.ts`. In `apps/api/src/layers.ts`, add the module’s queue group to `requestQueues` when HTTP can enqueue jobs. The worker already receives that group. Add worker-only queues directly to `workerApplication`.
 3. Offer the job from a command, optionally with a `delay` measured by the database clock. In `application/<concept>.job.ts`, connect the queue’s `process` loop to the application operation. A handler receives the payload and `{ id, attempts }`. Make the effect idempotent by job ID.

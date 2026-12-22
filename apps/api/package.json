@@ -11,6 +11,8 @@
     "start": "node dist/main.js",
     "start:worker": "node dist/worker/main.js",
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
     "migrate:test": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/lib/migrate.ts",
     "migrate:latest": "turbo build --filter=@inzpro/api^... && tsx src/lib/migrate.ts",
     "services:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml up -d --wait",
@@ -41,6 +43,7 @@
     "ts-fsrs": "catalog:"
   },
   "devDependencies": {
+    "@effect/vitest": "catalog:",
     "@inzpro/auth-client": "workspace:*",
     "@inzpro/testing": "workspace:*",
     "@opencoredev/email-sdk": "catalog:",

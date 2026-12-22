@@ -1,0 +1,243 @@
+import { defineRule, type ESTree } from '@oxlint/plugins'
+
+import { backendModuleDependencies, workflowDependencies } from '../../architecture-policy.ts'
+import {
+  backendSource,
+  classifyBackendPath,
+  importedBackendPath,
+  importVisitor,
+  type BackendLayer,
+  type BackendSource,
+} from '../../backend-source.ts'
+
+const moduleGraph: Record<string, ReadonlyArray<string>> = backendModuleDependencies
+const workflowGraph: Record<string, ReadonlyArray<string>> = workflowDependencies
+
+const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
+  domain: ['domain'],
+  ports: ['domain', 'ports'],
+  application: ['domain', 'ports', 'application'],
+  infrastructure: ['domain', 'ports', 'infrastructure'],
+  http: ['domain', 'application', 'http'],
+  jobs: ['domain', 'application', 'jobs'],
+  testing: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'testing', 'entry'],
+  entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'entry'],
+}
+
+const libraries = {
+  contracts: /^@inzpro\/api-contracts(?:\/|$)/,
+  sql: /^(?:effect\/sql|@effect\/sql-[a-z]+|@inzpro\/db|pg)(?:\/|$)/,
+  persistence: /^effect\/persistence(?:\/|$)/,
+  transport: /^(?:effect\/(?:http|http-api)|@effect\/platform-[a-z]+)(?:\/|$)/,
+  services: /^@inzpro\/(?:auth|redis|email)(?:\/|$)/,
+  platform: /^node:/,
+}
+
+type Library = keyof typeof libraries
+
+const everyLibrary: ReadonlyArray<Library> = [
+  'contracts',
+  'sql',
+  'persistence',
+  'transport',
+  'services',
+  'platform',
+]
+
+const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
+  domain: everyLibrary,
+  ports: everyLibrary,
+  application: everyLibrary,
+  infrastructure: ['contracts'],
+  http: ['sql', 'persistence'],
+  jobs: ['contracts', 'sql', 'transport'],
+  testing: [],
+  entry: [],
+}
+
+const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', 'entry']
+
+const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
+  target.path.endsWith('/layers.ts') || target.path.endsWith('/public.ts')
+
+const isPublic = (target: ReturnType<typeof classifyBackendPath>) =>
+  target.layer === 'entry' && target.name === 'public'
+
+export const backendImportsRule = defineRule({
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Keep the layers of a backend module pointing inward and reach other modules only through public.ts.',
+    },
+    schema: [],
+    messages: {
+      layer: '{{layer}}/ must not import {{target}}.',
+      library: '{{layer}}/ must not use {{specifier}}.',
+      private:
+        'Import {{target}} only through its public.ts. Everything else in it is private to it.',
+      dependency:
+        '{{from}} must not depend on {{target}}. Dependencies follow backendModuleDependencies and workflowDependencies in packages/tools/src/oxlint/architecture-policy.ts and stay acyclic.',
+      undeclared:
+        'Declare {{name}} and its dependencies in packages/tools/src/oxlint/architecture-policy.ts.',
+      workflow:
+        'Modules and workflows must not import a workflow. Move the shared operation into a module.',
+      shared:
+        '{{area}}/ is shared by all modules and must not import {{target}}. Only layers.ts and testing/ compose modules.',
+      testOnly: 'Production code must not import testing/, seed/ or tests.',
+      composition:
+        'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
+    },
+  },
+  create(context) {
+    const source = backendSource(context.filename)
+
+    if (source === undefined || source.root !== 'packages/backend') {
+      return {}
+    }
+
+    const { unit, layer, legacy, test, testing } = source
+    const inUnit = unit.kind === 'module' || unit.kind === 'workflow'
+    const testCode = test !== undefined || testing
+    const script = unit.kind === 'area' && unit.name === 'seed'
+    const graph = unit.kind === 'workflow' ? workflowGraph : moduleGraph
+    const dependencies = inUnit ? graph[unit.name] : undefined
+
+    const report = (node: ESTree.Node, messageId: string, data: Record<string, string> = {}) => {
+      context.report({ node, messageId, data })
+    }
+
+    const crossUnit = (node: ESTree.Node, target: BackendSource) => {
+      const name = target.unit.name
+
+      if (legacy) {
+        if (test === undefined && !target.legacy && !isPublic(target)) {
+          report(node, 'private', { target: name })
+        }
+
+        return
+      }
+
+      if (target.unit.kind === 'workflow') {
+        report(node, 'workflow')
+
+        return
+      }
+
+      if (dependencies !== undefined && !dependencies.includes(name)) {
+        report(node, 'dependency', { from: unit.name, target: name })
+
+        return
+      }
+
+      if (!isPublic(target) && !(testCode && (target.testing || isComposable(target)))) {
+        report(node, 'private', { target: name })
+      }
+    }
+
+    const outsideUnits = (node: ESTree.Node, target: BackendSource) => {
+      if (testCode) {
+        return
+      }
+
+      const tables = unit.name === 'database' && source.path.startsWith('database/tables/')
+      const ownDomain = tables && target.layer === 'domain' && target.unit.name === source.name
+
+      if (unit.name === 'database' || unit.name === 'runtime') {
+        if (!ownDomain) {
+          report(node, 'shared', { area: unit.name, target: target.unit.name })
+        }
+      } else if (unit.kind === 'entry') {
+        if (source.name !== 'layers') {
+          report(node, 'composition', { target: target.unit.name })
+        } else if (!isComposable(target)) {
+          report(node, 'private', { target: target.unit.name })
+        }
+      } else if (script && !isComposable(target)) {
+        report(node, 'private', { target: target.unit.name })
+      }
+    }
+
+    const sameUnit = (node: ESTree.Node, target: BackendSource) => {
+      if (legacy || test !== undefined || layer === undefined || target.layer === undefined) {
+        return
+      }
+
+      if (allowedLayers[layer].includes(target.layer)) {
+        return
+      }
+
+      const reached = target.layer === 'entry' ? `${target.name}.ts` : `${target.layer}/`
+
+      report(node, 'layer', { layer, target: reached })
+    }
+
+    const local = (node: ESTree.Node, path: string) => {
+      const target = { root: source.root, ...classifyBackendPath(path) }
+      const targetInUnit = target.unit.kind === 'module' || target.unit.kind === 'workflow'
+      const targetScript = target.unit.kind === 'area' && target.unit.name === 'seed'
+
+      if (!legacy && !testCode && !script && (target.testing || target.test || targetScript)) {
+        report(node, 'testOnly')
+
+        return
+      }
+
+      if (targetInUnit) {
+        if (!inUnit) {
+          outsideUnits(node, target)
+        } else if (target.unit.kind === unit.kind && target.unit.name === unit.name) {
+          sameUnit(node, target)
+        } else {
+          crossUnit(node, target)
+        }
+
+        return
+      }
+
+      if (!inUnit || legacy || testCode || layer === undefined) {
+        return
+      }
+
+      const table = /^database\/(?:tables|migrations)\//.test(path)
+
+      const technical =
+        target.unit.kind === 'area' && /^(?:database|runtime)$/.test(target.unit.name)
+
+      if (path === 'layers.ts') {
+        report(node, 'layer', { layer, target: 'the composition root' })
+      } else if (table && !tableLayers.includes(layer)) {
+        report(node, 'layer', { layer, target: 'database/tables/' })
+      } else if (layer === 'domain' && technical) {
+        report(node, 'layer', { layer, target: `${target.unit.name}/` })
+      }
+    }
+
+    const imports = importVisitor((node, specifier) => {
+      const path = importedBackendPath(context.filename, specifier)
+
+      if (path !== undefined) {
+        local(node, path)
+
+        return
+      }
+
+      if (!inUnit || legacy || testCode || layer === undefined) {
+        return
+      }
+
+      if (forbiddenLibraries[layer].some(library => libraries[library].test(specifier))) {
+        report(node, 'library', { layer, specifier })
+      }
+    })
+
+    return {
+      ...imports,
+      Program(node) {
+        if (inUnit && !legacy && dependencies === undefined) {
+          report(node, 'undeclared', { name: unit.name })
+        }
+      },
+    }
+  },
+})

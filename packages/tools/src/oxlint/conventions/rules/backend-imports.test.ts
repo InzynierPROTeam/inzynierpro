@@ -1,0 +1,220 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+
+import { legacyModules } from '../../architecture-policy.ts'
+import { backendImportsRule } from './backend-imports.ts'
+
+const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
+const [legacy = ''] = legacyModules
+
+const module = '/repo/packages/backend/src/modules/gamification'
+const workflow = '/repo/packages/backend/src/workflows/editorial-publishing'
+const source = '/repo/packages/backend/src'
+
+const from = (filename: string, specifier: string) => ({
+  filename,
+  code: `import { value } from '${specifier}'`,
+})
+
+const failing = (filename: string, specifier: string, messageId: string) => ({
+  ...from(filename, specifier),
+  errors: [{ messageId }],
+})
+
+tester.run('conventions/backend-imports layers', backendImportsRule, {
+  valid: [
+    from(`${module}/domain/Streak.ts`, './StreakDay.js'),
+    from(`${module}/domain/Streak.ts`, '@inzpro/domain/common/date-time'),
+    from(`${module}/domain/Streak.ts`, 'effect'),
+    from(`${module}/application/ports/StreakRepository.ts`, '../../domain/Streak.js'),
+    from(`${module}/application/AwardCommand.ts`, './ports/StreakRepository.js'),
+    from(`${module}/application/AwardCommand.ts`, '~backend/database/Transaction.js'),
+    from(`${module}/application/AwardCommand.ts`, '~backend/runtime/jobs/JobQueue.js'),
+    from(
+      `${module}/infrastructure/persistence/StreakStatements.ts`,
+      '~backend/database/tables/gamification.js',
+    ),
+    from(`${module}/infrastructure/persistence/SqlStreakReader.ts`, 'effect/sql/SqlClient'),
+    from(`${module}/infrastructure/integrations/Client.ts`, 'effect/http'),
+    from(`${module}/http/RankingHandlers.ts`, '@inzpro/api-contracts'),
+    from(`${module}/http/RankingHandlers.ts`, 'effect/http-api'),
+    from(`${module}/jobs/RankingHandler.ts`, '../application/AwardCommand.js'),
+    from(`${module}/jobs/RankingHandler.ts`, 'effect/persistence'),
+    from(`${module}/layers.ts`, './infrastructure/persistence/SqlStreakReader.js'),
+    from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
+    from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
+    from(`${module}/testing/StreakFixtures.ts`, 'effect/sql'),
+    from('/repo/apps/api/src/modules/preparation/domain/goal.model.ts', 'effect/sql'),
+    from(
+      `${source}/modules/${legacy}/domain/old.model.ts`,
+      '../infrastructure/old.reader.postgres.js',
+    ),
+  ],
+  invalid: [
+    failing(`${module}/domain/Streak.ts`, '../application/AwardCommand.js', 'layer'),
+    failing(`${module}/domain/Streak.ts`, '~backend/database/Transaction.js', 'layer'),
+    failing(`${module}/domain/Streak.ts`, '~backend/runtime/InfrastructureError.js', 'layer'),
+    failing(`${module}/domain/Streak.ts`, 'effect/sql', 'library'),
+    failing(`${module}/domain/Streak.ts`, '@inzpro/api-contracts', 'library'),
+    failing(`${module}/domain/Streak.ts`, 'node:path', 'library'),
+    failing(`${module}/application/ports/StreakRepository.ts`, '../AwardCommand.js', 'layer'),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '../infrastructure/persistence/SqlStreakReader.js',
+      'layer',
+    ),
+    failing(`${module}/application/AwardCommand.ts`, '../http/RankingHandlers.js', 'layer'),
+    failing(`${module}/application/AwardCommand.ts`, '../public.js', 'layer'),
+    failing(`${module}/application/AwardCommand.ts`, '~backend/layers.js', 'layer'),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/database/tables/gamification.js',
+      'layer',
+    ),
+    failing(`${module}/application/AwardCommand.ts`, '@inzpro/db', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, '@inzpro/redis', 'library'),
+    failing(
+      `${module}/infrastructure/persistence/SqlStreakReader.ts`,
+      '../../application/AwardCommand.js',
+      'layer',
+    ),
+    failing(`${module}/infrastructure/email/Mailer.ts`, '@inzpro/api-contracts', 'library'),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '../infrastructure/persistence/SqlStreakReader.js',
+      'layer',
+    ),
+    failing(`${module}/http/RankingHandlers.ts`, 'effect/sql', 'library'),
+    failing(`${module}/jobs/RankingHandler.ts`, '../http/RankingHandlers.js', 'layer'),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '../application/ports/StreakRepository.js',
+      'layer',
+    ),
+    failing(
+      `${module}/jobs/RankingHandler.ts`,
+      '../application/ports/StreakRepository.js',
+      'layer',
+    ),
+    failing(`${module}/http/RankingHandlers.ts`, '../application/ports/StreakReader.js', 'layer'),
+    failing(`${module}/http/RankingHandlers.ts`, '../application/ports/StreakErrors.js', 'layer'),
+    failing(`${module}/jobs/RankingHandler.ts`, '@inzpro/api-contracts', 'library'),
+    failing(`${module}/jobs/RankingHandler.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, 'effect/persistence', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, '../testing/StreakFixtures.js', 'testOnly'),
+    failing(`${module}/layers.ts`, './testing/InMemoryStreakRepository.js', 'testOnly'),
+    failing(`${module}/application/AwardCommand.ts`, '~backend/seed/Accounts.js', 'testOnly'),
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: "import type { Command } from '../application/AwardCommand.js'",
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: "type Command = import('../application/AwardCommand.js').Command",
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: "export { value } from '../application/AwardCommand.js'",
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: "const command = import('../application/AwardCommand.js')",
+      errors: [{ messageId: 'layer' }],
+    },
+  ],
+})
+
+tester.run('conventions/backend-imports modules', backendImportsRule, {
+  valid: [
+    from(`${module}/application/AwardCommand.ts`, '~backend/modules/notifications/public.js'),
+    from(`${module}/application/AwardCommand.ts`, '../../identity/public.js'),
+    from(`${module}/domain/Streak.ts`, '~backend/modules/learning/public.js'),
+    from(`${workflow}/application/PublishCommand.ts`, '~backend/modules/sources/public.js'),
+    from(`${module}/application/A.integration.test.ts`, '~backend/modules/identity/layers.js'),
+    from(
+      `${module}/testing/StreakFixtures.ts`,
+      '~backend/modules/identity/testing/IdentityFixtures.js',
+    ),
+    from(`${source}/layers.ts`, './modules/gamification/layers.js'),
+    from(`${source}/layers.ts`, './workflows/path-reset/layers.js'),
+    from(`${source}/seed/Catalogue.ts`, '~backend/modules/gamification/public.js'),
+    from(
+      `${source}/testing/SharedFixtures.ts`,
+      '~backend/modules/gamification/infrastructure/persistence/SqlStreakReader.js',
+    ),
+    from(`${source}/runtime/http/Boundary.test.ts`, '~backend/modules/gamification/public.js'),
+    from(`${source}/database/tables/gamification.ts`, '../../modules/gamification/domain/Xp.js'),
+    from(`${source}/modules/${legacy}/application/a.command.ts`, '../../identity/domain/a.js'),
+    from(
+      `${source}/modules/${legacy}/application/a.command.ts`,
+      '~backend/modules/gamification/public.js',
+    ),
+  ],
+  invalid: [
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/modules/notifications/application/NotificationDelivery.js',
+      'private',
+    ),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/modules/notifications/layers.js',
+      'private',
+    ),
+    failing(
+      `${module}/application/AwardCommand.test.ts`,
+      '~backend/modules/identity/application/ports/AccountRepository.js',
+      'private',
+    ),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/modules/sources/public.js',
+      'dependency',
+    ),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/workflows/path-reset/public.js',
+      'workflow',
+    ),
+    failing(
+      `${workflow}/application/PublishCommand.ts`,
+      '~backend/workflows/path-reset/public.js',
+      'workflow',
+    ),
+    failing(
+      `${workflow}/application/PublishCommand.ts`,
+      '~backend/modules/mock-exams/public.js',
+      'dependency',
+    ),
+    failing(
+      `${source}/modules/${legacy}/application/a.command.ts`,
+      '~backend/modules/gamification/application/LearningRewards.js',
+      'private',
+    ),
+    failing(`${source}/database/Table.ts`, '../modules/gamification/public.js', 'shared'),
+    failing(`${source}/runtime/jobs/JobQueue.ts`, '~backend/modules/identity/public.js', 'shared'),
+    failing(
+      `${source}/database/tables/gamification.ts`,
+      '../../modules/identity/domain/User.js',
+      'shared',
+    ),
+    failing(`${source}/http.ts`, './modules/gamification/public.js', 'composition'),
+    failing(
+      `${source}/layers.ts`,
+      './modules/gamification/infrastructure/persistence/SqlStreakReader.js',
+      'private',
+    ),
+    failing(
+      `${source}/seed/Catalogue.ts`,
+      '~backend/modules/gamification/infrastructure/persistence/SqlStreakReader.js',
+      'private',
+    ),
+    {
+      filename: '/repo/packages/backend/src/modules/unlisted/domain/Value.ts',
+      code: 'export const value = 1',
+      errors: [{ messageId: 'undeclared' }],
+    },
+  ],
+})

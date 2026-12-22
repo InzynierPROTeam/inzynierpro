@@ -68,6 +68,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0034-faithful-document-structure](adr/0034-faithful-document-structure.md)                                             | D8, D9                           |
 | [0035-sql-through-typed-table-definitions](adr/0035-sql-through-typed-table-definitions.md)                             | D15                              |
 | [0036-effect-service-composition](adr/0036-effect-service-composition.md)                                               | D15, D16                         |
+| [0037-target-backend-architecture](adr/0037-target-backend-architecture.md)                                             | D15, D16                         |
 
 ## Stage order
 
