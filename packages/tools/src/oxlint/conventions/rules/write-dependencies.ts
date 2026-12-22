@@ -132,6 +132,13 @@ const dependencies = (file: string) => {
         statement.declaration.body.body.length === 0,
     )
 
+  const reach = (path: string, names: Imported) => {
+    const previous = paths.get(path)
+    const everything = names === undefined || (paths.has(path) && previous === undefined)
+
+    paths.set(path, everything ? undefined : [...(previous ?? []), ...names])
+  }
+
   const visitor = new Visitor({
     ImportDeclaration(node) {
       if (
@@ -139,20 +146,20 @@ const dependencies = (file: string) => {
         (node.specifiers.length === 0 ||
           node.specifiers.some(s => s.type !== 'ImportSpecifier' || s.importKind !== 'type'))
       ) {
-        paths.set(node.source.value, importedNames(node.specifiers))
+        reach(node.source.value, importedNames(node.specifiers))
       }
     },
     ExportNamedDeclaration(node) {
       if (node.source && node.exportKind !== 'type') {
-        paths.set(node.source.value, undefined)
+        reach(node.source.value, undefined)
       }
     },
     ExportAllDeclaration(node) {
-      paths.set(node.source.value, undefined)
+      reach(node.source.value, undefined)
     },
     ImportExpression(node) {
       if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-        paths.set(node.source.value, undefined)
+        reach(node.source.value, undefined)
       }
     },
   })

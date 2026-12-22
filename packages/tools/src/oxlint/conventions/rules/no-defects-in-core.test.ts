@@ -37,6 +37,11 @@ tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
   ],
   invalid: [
     {
+      filename: file('application/StartSessionCommand.ts'),
+      code: "import { die } from 'effect/Effect'; const failed = die(error)",
+      errors: [error],
+    },
+    {
       filename: file('domain/StudySessionDecider.ts'),
       code: "const check = () => { throw new Error('finished') }",
       errors: [error],

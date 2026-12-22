@@ -1,8 +1,11 @@
 import { defineRule } from '@oxlint/plugins'
 
 import { productionBackendSource, type BackendSource } from '../../backend-source.ts'
+import { effectBindings } from './effect-bindings.ts'
 
 const fork = /^fork/
+const fiberModules = new Set(['FiberSet', 'FiberMap', 'FiberHandle'])
+const fiberModulePath = /^effect\/(?:FiberSet|FiberMap|FiberHandle)$/
 
 const mayFork = (source: BackendSource) =>
   source.layer === 'jobs' || source.path.startsWith('runtime/') || source.path === 'layers.ts'
@@ -23,14 +26,42 @@ export const noForksOutsideBoundariesRule = defineRule({
       return {}
     }
 
+    const effect = effectBindings()
+
     return {
+      ImportDeclaration(node) {
+        if (node.importKind === 'type') {
+          return
+        }
+
+        if (fiberModulePath.test(node.source.value)) {
+          context.report({ node, messageId: 'fork' })
+
+          return
+        }
+
+        for (const specifier of node.specifiers) {
+          if (
+            node.source.value === 'effect' &&
+            specifier.type === 'ImportSpecifier' &&
+            specifier.importKind !== 'type' &&
+            specifier.imported.type === 'Identifier' &&
+            fiberModules.has(specifier.imported.name)
+          ) {
+            context.report({ node: specifier, messageId: 'fork' })
+          }
+        }
+
+        for (const imported of effect.collect(node)) {
+          if (fork.test(imported.name)) {
+            context.report({ node: imported.node, messageId: 'fork' })
+          }
+        }
+      },
       MemberExpression(node) {
-        if (
-          node.object.type === 'Identifier' &&
-          node.object.name === 'Effect' &&
-          node.property.type === 'Identifier' &&
-          fork.test(node.property.name)
-        ) {
+        const member = effect.member(node)
+
+        if (member !== undefined && fork.test(member)) {
           context.report({ node, messageId: 'fork' })
         }
       },

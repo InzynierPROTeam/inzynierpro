@@ -35,5 +35,25 @@ tester.run('conventions/no-forks-outside-boundaries', noForksOutsideBoundariesRu
       code: 'const fiber = Effect.forkChild(work)',
       errors: [error],
     },
+    {
+      filename: file('modules/study/application/StartSessionCommand.ts'),
+      code: "import { forkScoped } from 'effect/Effect'; const fiber = forkScoped(work)",
+      errors: [error],
+    },
+    {
+      filename: file('modules/study/application/StartSessionCommand.ts'),
+      code: "import { FiberSet } from 'effect'",
+      errors: [error],
+    },
+    {
+      filename: file('modules/study/application/StartSessionCommand.ts'),
+      code: "import { make } from 'effect/FiberMap'",
+      errors: [error],
+    },
+    {
+      filename: file('modules/study/application/StartSessionCommand.ts'),
+      code: "import * as FiberHandle from 'effect/FiberHandle'",
+      errors: [error],
+    },
   ],
 })

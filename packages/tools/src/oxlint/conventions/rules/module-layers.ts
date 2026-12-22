@@ -34,6 +34,8 @@ const middlewarePath =
 const libPath =
   /\/packages\/backend\/src\/(?:runtime\/|database\/(?:CursorPagination|OffsetPagination|Transaction|Migrator)(?:\.js)?$)/
 
+const repositoryName = /Repository$/
+
 const httpAdapter = /\/infrastructure\/(?:[^/]+\/)*Http[A-Z][A-Za-z0-9]*\.ts$/
 
 const publicSource = /^\.\/(?:application|domain)\//
@@ -191,7 +193,12 @@ export const moduleLayersRule = defineRule({
 
     const layer = folder
 
-    const check = (node: ESTree.Node, source: string, typeOnly: boolean) => {
+    const check = (
+      node: ESTree.Node,
+      source: string,
+      names: ReadonlyArray<string>,
+      typeOnly: boolean,
+    ) => {
       const target = targetOf(filename, source)
 
       if (
@@ -208,7 +215,11 @@ export const moduleLayersRule = defineRule({
         return
       }
 
-      if (target?.kind === 'layer' && target.module !== ownModule && repositoryPort.test(source)) {
+      if (
+        target?.kind === 'layer' &&
+        target.module !== ownModule &&
+        (repositoryPort.test(source) || names.some(name => repositoryName.test(name)))
+      ) {
         context.report({ node, messageId: 'foreignRepository', data: { target: target.module } })
 
         return
@@ -270,11 +281,21 @@ export const moduleLayersRule = defineRule({
               specifier => specifier.type === 'ImportSpecifier' && specifier.importKind === 'type',
             ))
 
-        check(node, node.source.value, typeOnly)
+        const names = node.specifiers.flatMap(specifier =>
+          specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier'
+            ? [specifier.imported.name]
+            : [],
+        )
+
+        check(node, node.source.value, names, typeOnly)
       },
       ExportNamedDeclaration(node) {
         if (!test && node.source !== null) {
-          check(node, node.source.value, node.exportKind === 'type')
+          const names = node.specifiers.flatMap(specifier =>
+            specifier.local.type === 'Identifier' ? [specifier.local.name] : [],
+          )
+
+          check(node, node.source.value, names, node.exportKind === 'type')
         }
       },
     }

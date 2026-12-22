@@ -26,6 +26,22 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
       code: 'const value = load.pipe(Effect.catch(() => { report(); return Effect.void }))',
     },
     {
+      filename: command,
+      code: "const value = load.pipe(Effect.catch(() => Effect.void.pipe(Effect.tap(() => Effect.logWarning('failed')))))",
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.match({ onFailure: error => error, onSuccess: () => null }))',
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.match({ onFailure: () => new LoadFailed(), onSuccess: () => null }))',
+    },
+    {
+      filename: command,
+      code: "import { map } from 'effect/Effect'; const value = load.pipe(map(() => 0))",
+    },
+    {
       filename: file('modules/preparation/application/Load.ts'),
       code: 'const value = load.pipe(Effect.ignore)',
     },
@@ -59,6 +75,41 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
     {
       filename: file('database/Transaction.ts'),
       code: 'const value = load.pipe(Effect.catch(Effect.succeed))',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: "const value = load.pipe(Effect.catch(() => Effect.void.pipe(Effect.withSpan('load'))))",
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.catchDefect(() => Effect.void))',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.match({ onFailure: () => false, onSuccess: () => true }))',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'const value = Effect.matchEffect(load, { onFailure: () => Effect.void, onSuccess: save })',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: "import { ignore } from 'effect/Effect'; const value = load.pipe(ignore)",
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: "import { catchCause as recover, succeed } from 'effect/Effect'; const value = recover(load, () => succeed(0))",
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: "import * as E from 'effect/Effect'; const value = load.pipe(E.ignore)",
       errors: [error],
     },
   ],

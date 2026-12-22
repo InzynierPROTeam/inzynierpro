@@ -1,6 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
+import { effectBindings } from './effect-bindings.ts'
 
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
 const coreLayers: ReadonlyArray<BackendLayer> = ['domain', 'application', 'ports', 'http']
@@ -30,15 +31,20 @@ export const noDefectsInCoreRule = defineRule({
     }
 
     const report = (node: ESTree.Node) => context.report({ node, messageId: 'defect' })
+    const effect = effectBindings()
 
     return {
+      ImportDeclaration(node) {
+        for (const imported of effect.collect(node)) {
+          if (defectFunctions.has(imported.name)) {
+            report(imported.node)
+          }
+        }
+      },
       MemberExpression(node) {
-        if (
-          node.object.type === 'Identifier' &&
-          node.object.name === 'Effect' &&
-          node.property.type === 'Identifier' &&
-          defectFunctions.has(node.property.name)
-        ) {
+        const member = effect.member(node)
+
+        if (member !== undefined && defectFunctions.has(member)) {
           report(node)
         }
       },

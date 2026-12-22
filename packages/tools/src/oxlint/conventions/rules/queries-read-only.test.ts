@@ -31,6 +31,8 @@ const fixtures = {
     "import { SourceRepository } from './ports/SourceRepository.js'\n\nexport const SourceIntake = SourceRepository\n",
   'workflows/publishing/application/Publishing.ts':
     "import { SourceIntake } from '~backend/modules/sources/public.js'\n\nexport const Publishing = SourceIntake\n",
+  'workflows/publishing/application/Mixed.ts':
+    "import { SourceIntake } from '~backend/modules/sources/public.js'\nimport { SourceAccess } from '~backend/modules/sources/public.js'\n\nexport const Mixed = [SourceIntake, SourceAccess]\n",
 }
 
 for (const [path, code] of Object.entries(fixtures)) {
@@ -71,6 +73,11 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
   ],
   invalid: [
+    {
+      filename: workflowQuery,
+      code: "import { Mixed } from './Mixed.js'",
+      errors: [indirect],
+    },
     {
       filename: workflowQuery,
       code: "import { SourceIntake } from '~backend/modules/sources/public.js'",

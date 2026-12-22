@@ -110,6 +110,16 @@ tester.run('conventions/module-layers', moduleLayersRule, {
   invalid: [
     {
       filename: file('application/ChangeGoalCommand.ts'),
+      code: "import { AccountRepository } from '~backend/modules/identity/public.js'",
+      errors: [{ messageId: 'foreignRepository' }],
+    },
+    {
+      filename: file('http/Handlers.ts'),
+      code: "import type { AccountRepository } from '~backend/modules/identity/public.js'",
+      errors: [{ messageId: 'foreignRepository' }],
+    },
+    {
+      filename: file('application/ChangeGoalCommand.ts'),
       code: "import { StudyAccess } from '~backend/modules/written-study/public.js'",
       errors: [{ messageId: 'module', data: { module: 'preparation', target: 'written-study' } }],
     },

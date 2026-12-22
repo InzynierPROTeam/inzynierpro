@@ -1,24 +1,23 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { productionBackendSource } from '../../backend-source.ts'
+import { effectBindings } from './effect-bindings.ts'
 
 const discarding = new Set(['ignore', 'ignoreCause', 'orElseSucceed'])
-const catchAll = new Set(['catch', 'catchCause'])
+const catchAll = new Set(['catch', 'catchCause', 'catchDefect'])
+const matching = new Set(['match', 'matchEffect', 'matchCause', 'matchCauseEffect'])
 const constants = new Set(['void', 'succeed', 'succeedNone', 'succeedSome'])
+const reporting = /\blog(?:Trace|Debug|Info|Warning|Error|Fatal)?\b/
 
-const effectMember = (node: ESTree.Node) =>
-  node.type === 'MemberExpression' &&
-  node.object.type === 'Identifier' &&
-  node.object.name === 'Effect' &&
-  node.property.type === 'Identifier'
-    ? node.property.name
-    : undefined
+type EffectMember = (node: ESTree.Node) => string | undefined
 
-const isConstant = (node: ESTree.Node): boolean => {
-  const member = effectMember(node.type === 'CallExpression' ? node.callee : node)
-
-  return member !== undefined && constants.has(member)
-}
+const unpiped = (node: ESTree.Node): ESTree.Node =>
+  node.type === 'CallExpression' &&
+  node.callee.type === 'MemberExpression' &&
+  node.callee.property.type === 'Identifier' &&
+  node.callee.property.name === 'pipe'
+    ? unpiped(node.callee.object)
+    : node
 
 const returned = (body: ESTree.Node) => {
   if (body.type !== 'BlockStatement') {
@@ -32,15 +31,11 @@ const returned = (body: ESTree.Node) => {
     : undefined
 }
 
-const discards = (handler: ESTree.Node) => {
-  if (handler.type !== 'ArrowFunctionExpression' && handler.type !== 'FunctionExpression') {
-    return effectMember(handler) === 'succeed'
-  }
-
-  const result = handler.body === null ? undefined : returned(handler.body)
-
-  return result !== undefined && result !== null && isConstant(result)
-}
+const isEmptyValue = (node: ESTree.Node) =>
+  node.type === 'Literal' ||
+  (node.type === 'Identifier' && node.name === 'undefined') ||
+  (node.type === 'ArrayExpression' && node.elements.length === 0) ||
+  (node.type === 'ObjectExpression' && node.properties.length === 0)
 
 export const noSwallowedErrorsRule = defineRule({
   meta: {
@@ -57,7 +52,67 @@ export const noSwallowedErrorsRule = defineRule({
       return {}
     }
 
+    const effect = effectBindings()
+    const effectMember: EffectMember = effect.member
+
+    const handled = (handler: ESTree.Node) => {
+      if (handler.type !== 'ArrowFunctionExpression' && handler.type !== 'FunctionExpression') {
+        return undefined
+      }
+
+      const result = handler.body === null ? undefined : returned(handler.body)
+
+      return result === null ? undefined : result
+    }
+
+    const isConstantEffect = (node: ESTree.Node) => {
+      const source = unpiped(node)
+      const member = effectMember(source.type === 'CallExpression' ? source.callee : source)
+
+      return (
+        member !== undefined &&
+        constants.has(member) &&
+        !reporting.test(context.sourceCode.getText(node))
+      )
+    }
+
+    const discards = (handler: ESTree.Node) => {
+      const result = handled(handler)
+
+      return result === undefined ? effectMember(handler) === 'succeed' : isConstantEffect(result)
+    }
+
+    const discardsInMatch = (handler: ESTree.Node) => {
+      const result = handled(handler)
+
+      return (
+        discards(handler) ||
+        (result !== undefined &&
+          (handler.type === 'ArrowFunctionExpression' || handler.type === 'FunctionExpression') &&
+          handler.params.length === 0 &&
+          isEmptyValue(result))
+      )
+    }
+
+    const onFailure = (options: ESTree.Node) =>
+      options.type === 'ObjectExpression'
+        ? options.properties.flatMap(property =>
+            property.type === 'Property' &&
+            property.key.type === 'Identifier' &&
+            property.key.name === 'onFailure'
+              ? [property.value]
+              : [],
+          )[0]
+        : undefined
+
     return {
+      ImportDeclaration(node) {
+        for (const imported of effect.collect(node)) {
+          if (discarding.has(imported.name)) {
+            context.report({ node: imported.node, messageId: 'swallowed' })
+          }
+        }
+      },
       MemberExpression(node) {
         const member = effectMember(node)
 
@@ -67,13 +122,18 @@ export const noSwallowedErrorsRule = defineRule({
       },
       CallExpression(node) {
         const member = effectMember(node.callee)
-        const handler = node.arguments.at(-1)
+        const last = node.arguments.at(-1)
 
-        if (member === undefined || !catchAll.has(member) || handler === undefined) {
+        if (member === undefined || last === undefined || last.type === 'SpreadElement') {
           return
         }
 
-        if (handler.type !== 'SpreadElement' && discards(handler)) {
+        const failure = matching.has(member) ? onFailure(last) : undefined
+
+        if (
+          (catchAll.has(member) && discards(last)) ||
+          (failure !== undefined && discardsInMatch(failure))
+        ) {
           context.report({ node, messageId: 'swallowed' })
         }
       },
