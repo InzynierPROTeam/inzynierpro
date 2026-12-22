@@ -141,6 +141,8 @@ tester.run('conventions/file-roles', fileRolesRule, {
 tester.run('conventions/file-roles page declarations', fileRolesRule, {
   valid: [
     { filename: '/repo/packages/tools/src/repository/documentation.test.ts', code: '' },
+    { filename: '/repo/apps/worker/src/main.ts', code: '' },
+    { filename: '/repo/packages/backend/src/modules/gamification/domain/Streak.ts', code: '' },
     {
       filename: '/repo/apps/platform/src/features/study/utils.ts',
       code: 'export const getNextPage = () => 1',

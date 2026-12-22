@@ -3,6 +3,8 @@ import { eslintCompatPlugin } from '@oxlint/plugins'
 import { apiClientContractsRule } from './rules/api-client-contracts.ts'
 import { appSuspenseBoundaryRule } from './rules/app-suspense-boundary.ts'
 import { backendBoundariesRule } from './rules/backend-boundaries.ts'
+import { backendFileRolesRule } from './rules/backend-file-roles.ts'
+import { backendImportsRule } from './rules/backend-imports.ts'
 import { buttonSizePropRule } from './rules/button-size-prop.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
 import { dateBoundariesRule } from './rules/date-boundaries.ts'
@@ -41,6 +43,7 @@ import { persistenceAdaptersRule } from './rules/persistence-adapters.ts'
 import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
+import { publicExportsRule } from './rules/public-exports.ts'
 import { queriesReadOnlyRule } from './rules/queries-read-only.ts'
 import { queriesWrapActionsRule } from './rules/queries-wrap-actions.ts'
 import { queryKeysRule } from './rules/query-keys.ts'
@@ -49,6 +52,7 @@ import { routeHeadRule } from './rules/route-head.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { statementWritesRule } from './rules/statement-writes.ts'
+import { tableOwnershipRule } from './rules/table-ownership.ts'
 import { tracedBackendOperationsRule } from './rules/traced-backend-operations.ts'
 import { transactionBoundariesRule } from './rules/transaction-boundaries.ts'
 import { translatedTextRule } from './rules/translated-text.ts'
@@ -112,6 +116,10 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-magic-numbers': noMagicNumbersRule,
     'no-magic-strings': noMagicStringsRule,
     'form-schema-location': formSchemaLocationRule,
+    'backend-file-roles': backendFileRolesRule,
+    'backend-imports': backendImportsRule,
+    'public-exports': publicExportsRule,
+    'table-ownership': tableOwnershipRule,
   },
 })
 

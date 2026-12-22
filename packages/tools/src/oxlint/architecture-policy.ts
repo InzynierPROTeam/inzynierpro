@@ -154,3 +154,124 @@ export const universalPackages = [
 ]
 
 export const testFilePattern = '\\.(test|spec)\\.[cm]?[jt]sx?$'
+
+export const backendRoots = ['packages/backend', 'apps/worker']
+
+export const legacyModules: ReadonlyArray<string> = [
+  'account-deletion',
+  'background-jobs',
+  'content-catalogue',
+  'daily-plan',
+  'exam-calendar',
+  'health',
+  'identity',
+  'learning',
+  'learning-content',
+  'learning-xp',
+  'material-updates',
+  'mock-exams',
+  'notifications',
+  'oral-study',
+  'path-reset',
+  'preparation',
+  'profiles',
+  'qualification-paths',
+  'qualification-process',
+  'rankings',
+  'source-editorial',
+  'staff',
+  'streak',
+  'submission-processing',
+  'submissions',
+  'work-drafts',
+  'work-items',
+  'written-study',
+]
+
+const studyModuleDependencies = [
+  'identity',
+  'preparation',
+  'learning-content',
+  'learning',
+  'gamification',
+]
+
+export const backendModuleDependencies = {
+  identity: ['staff'],
+  staff: [],
+  qualifications: [],
+  preparation: ['identity', 'qualifications'],
+  sources: ['preparation', 'qualifications', 'staff'],
+  'learning-content': ['preparation', 'qualifications', 'staff', 'sources'],
+  learning: [],
+  notifications: ['identity'],
+  gamification: ['identity', 'notifications', 'learning'],
+  'written-study': studyModuleDependencies,
+  'oral-study': studyModuleDependencies,
+  'mock-exams': [...studyModuleDependencies, 'written-study'],
+  submissions: [
+    'identity',
+    'preparation',
+    'qualifications',
+    'learning-content',
+    'notifications',
+    'gamification',
+  ],
+  'editorial-work': ['staff', 'qualifications', 'learning-content'],
+  'public-profile': ['identity', 'preparation', 'gamification'],
+  'content-catalogue': [
+    'staff',
+    'qualifications',
+    'sources',
+    'learning-content',
+    'editorial-work',
+    'written-study',
+    'oral-study',
+  ],
+} as const satisfies Record<string, ReadonlyArray<string>>
+
+export const workflowDependencies = {
+  'editorial-publishing': ['staff', 'sources', 'learning-content', 'editorial-work', 'submissions'],
+  'source-editorial': ['staff', 'sources', 'learning-content', 'editorial-work'],
+  'submission-processing': [
+    'identity',
+    'staff',
+    'qualifications',
+    'preparation',
+    'learning-content',
+    'gamification',
+    'notifications',
+    'submissions',
+    'editorial-work',
+  ],
+  'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
+  'path-reset': [
+    'identity',
+    'qualifications',
+    'preparation',
+    'written-study',
+    'oral-study',
+    'mock-exams',
+  ],
+  'account-deletion': [
+    'identity',
+    'staff',
+    'preparation',
+    'learning-content',
+    'written-study',
+    'oral-study',
+    'mock-exams',
+    'gamification',
+    'notifications',
+    'submissions',
+    'editorial-work',
+  ],
+} as const satisfies Record<string, ReadonlyArray<string>>
+
+export type CrossOwnerRead = {
+  readonly reader: string
+  readonly owners: ReadonlyArray<string>
+  readonly reason: string
+}
+
+export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = []
