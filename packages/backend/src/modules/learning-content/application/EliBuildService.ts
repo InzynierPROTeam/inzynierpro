@@ -2,6 +2,7 @@ import {
   ByteSize,
   ContentAssetId,
   pdfMediaType,
+  sourceImportUpload,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
   type DocumentEditionId,
@@ -21,8 +22,8 @@ import { joinWithDivider } from '@inzpro/utils/string'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
-import { contentAssetKey } from '../domain/ContentUploadRules.js'
 import { withSiblingPositions } from '../domain/DocumentSectionRules.js'
 import type { EliAmendmentChange, EliBuildReport } from '../domain/EliBuildModel.js'
 import {
@@ -35,13 +36,11 @@ import {
   SourceConflict,
   type OfficialEliPdfUnavailable,
 } from '../domain/Errors.js'
-import { ContentUploadRepository } from './ContentUploadRepository.js'
 import { EliAmendmentsService } from './EliAmendmentsService.js'
 import { EliBaseTextService } from './EliBaseTextService.js'
 import { EliBuildReader } from './EliBuildReader.js'
 import { EliBuildRepository } from './EliBuildRepository.js'
 import { Eli } from './EliService.js'
-import { FileStorage } from './FileStorageService.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
@@ -77,8 +76,7 @@ export class EliBuildService extends Context.Service<
       const sourceRepository = yield* SourceRepository
       const learningContentRepository = yield* LearningContentRepository
       const referenceDocumentReader = yield* ReferenceDocumentReader
-      const fileStorage = yield* FileStorage
-      const contentUploadRepository = yield* ContentUploadRepository
+      const fileUploads = yield* FileUploads
 
       return EliBuildService.of({
         prepare: Effect.fn('EliBuildService.prepare')(function* (id) {
@@ -153,7 +151,6 @@ export class EliBuildService extends Context.Service<
           }
 
           const assetId = ContentAssetId.make(id)
-          const createdAt = yield* DateTime.now
 
           const baseTitle = joinWithDivider(
             [
@@ -177,13 +174,17 @@ export class EliBuildService extends Context.Service<
             )),
           ]
 
-          for (const { id } of files) {
-            yield* contentUploadRepository.trackStorageWrite({
-              id,
-              mediaType: pdfMediaType,
-              createdAt,
-            })
-          }
+          const writtenFiles = yield* Effect.forEach(files, file =>
+            fileUploads
+              .write({
+                assetId: file.id,
+                purpose: sourceImportUpload,
+                ownerId: Option.none(),
+                mediaType: pdfMediaType,
+                body: file.body,
+              })
+              .pipe(Effect.map(storageKey => ({ ...file, storageKey }))),
+          )
 
           const finalize = Effect.fn('EliBuildService.finalize')(function* () {
             for (const identifier of [
@@ -363,18 +364,13 @@ export class EliBuildService extends Context.Service<
 
               yield* eliBuildRepository.complete(id, editionId, reusedReport)
 
-              for (const file of files) {
-                yield* contentUploadRepository.remove(file.id)
-              }
-
               return Option.some({ editionId, published })
             }
 
-            for (const { id, pageCount, body } of files) {
-              yield* contentUploadRepository.lock(id)
-              yield* learningContentRepository.createAsset({
+            for (const { id, storageKey, pageCount, body } of writtenFiles) {
+              yield* fileUploads.record({
                 id,
-                storageKey: contentAssetKey(id),
+                storageKey,
                 mediaType: pdfMediaType,
                 pageCount,
                 size: ByteSize.make(body.byteLength),
@@ -420,11 +416,6 @@ export class EliBuildService extends Context.Service<
             }
 
             yield* eliBuildRepository.complete(id, edition.id, report)
-
-            for (const { id, body } of files) {
-              yield* fileStorage.put({ key: contentAssetKey(id), mediaType: pdfMediaType, body })
-              yield* contentUploadRepository.remove(id)
-            }
 
             return Option.some({ editionId: edition.id, published: false })
           })

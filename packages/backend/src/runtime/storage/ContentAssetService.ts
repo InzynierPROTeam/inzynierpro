@@ -3,8 +3,8 @@ import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-co
 import { Context, Layer, Array as Arr, Effect } from 'effect'
 import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
-import { ContentAssetReader } from './ContentAssetReader.js'
-import { FileStorage, signedReadLifetime } from './FileStorageService.js'
+import { FileStorage, signedReadLifetime } from './FileStorage.js'
+import { StoredFiles } from './StoredFiles.js'
 
 export type ContentAssetAddresses = ReadonlyMap<ContentAssetId, string>
 
@@ -13,16 +13,16 @@ export class ContentAssetService extends Context.Service<
   {
     readonly sign: (contents: ReadonlyArray<AnyRichContent>) => Effect.Effect<ContentAssetAddresses>
   }
->()('api/modules/learning-content/ContentAssetService') {
+>()('api/runtime/storage/ContentAssetService') {
   static readonly layer = Layer.effect(
     ContentAssetService,
     Effect.gen(function* () {
-      const contentAssetReader = yield* ContentAssetReader
+      const storedFiles = yield* StoredFiles
       const fileStorage = yield* FileStorage
 
       const sign = Effect.fn('ContentAssetService.sign')(
         function* (contents: ReadonlyArray<AnyRichContent>) {
-          const locations = yield* contentAssetReader.locations(
+          const locations = yield* storedFiles.locations(
             Arr.dedupe(contents.flatMap(imageAssetIds)),
           )
 

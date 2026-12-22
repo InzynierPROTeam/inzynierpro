@@ -1,7 +1,4 @@
-import {
-  type ContentAssetId,
-  type ContentUploadRejection,
-} from '@inzpro/domain/modules/learning-content/content-asset'
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Data } from 'effect'
 
@@ -20,12 +17,6 @@ export class DocumentDownloadNotAllowed extends Data.TaggedError('DocumentDownlo
 export class ReferenceDocumentTextUnavailable extends Data.TaggedError(
   'ReferenceDocumentTextUnavailable',
 ) {}
-
-export class ContentUploadMissing extends Data.TaggedError('ContentUploadMissing') {}
-
-export class ContentUploadRejected extends Data.TaggedError('ContentUploadRejected')<{
-  readonly reason: ContentUploadRejection
-}> {}
 
 export class UnavailableQuestionPath extends Data.TaggedError('UnavailableQuestionPath') {}
 

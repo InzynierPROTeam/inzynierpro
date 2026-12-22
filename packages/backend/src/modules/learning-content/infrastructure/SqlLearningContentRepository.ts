@@ -46,17 +46,6 @@ export const layer = Layer.effect(
     })
 
     return LearningContentRepository.of({
-      createAsset: Effect.fn('LearningContentRepository.createAsset')(function* (asset) {
-        yield* statements.addAsset({
-          id: asset.id,
-          storageKey: asset.storageKey,
-          mediaType: asset.mediaType,
-          width: 'width' in asset ? Option.some(asset.width) : Option.none(),
-          height: 'height' in asset ? Option.some(asset.height) : Option.none(),
-          sizeBytes: asset.size,
-          pageCount: 'pageCount' in asset ? Option.some(asset.pageCount) : Option.none(),
-        })
-      }, InfrastructureError.wrap('LearningContentRepository')),
       createDocument: Effect.fn('LearningContentRepository.createDocument')(function* (document) {
         yield* statements.addDocument(document)
       }, InfrastructureError.wrap('LearningContentRepository')),

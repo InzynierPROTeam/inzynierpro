@@ -1,27 +1,26 @@
 import { UploadedImage } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
-import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
+import {
+  ContentAssetId,
+  pdfMediaType,
+  sourceImportUpload,
+} from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { PDFDocument } from 'pdf-lib'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { Transaction } from '~backend/database/Transaction.js'
-import * as ContentUploadReaderPostgres from '~backend/modules/learning-content/infrastructure/SqlContentUploadReader.js'
-import * as ContentUploadRepositoryPostgres from '~backend/modules/learning-content/infrastructure/SqlContentUploadRepository.js'
-import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import { stagedUploadKey } from '~backend/runtime/storage/UploadRules.js'
 import { fixedWallClockLayer } from '~backend/testing/Clock.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
+import { pngBytes } from '~backend/testing/ImageFixtures.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient, signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
 import { runWithFileStorage } from '~backend/testing/legacy/FileStorage.js'
-import { pngBytes } from '~backend/testing/legacy/ImageFixtures.js'
-import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-
-import { contentAssetKey, stagedUploadKey } from '../domain/ContentUploadRules.js'
-import { ContentUploadRepository } from './ContentUploadRepository.js'
-import { FileStorage } from './FileStorageService.js'
-import { purgeStaleContentUploads } from './PurgeStaleContentUploadsCommand.js'
 
 const uploadedAt = DateTime.makeUnsafe('2001-03-10T12:00:00.000Z')
 
@@ -41,18 +40,17 @@ const upload = async () => (await client.upload(editor, 'image/png', pngBytes(10
 
 const confirm = (assetId: ContentAssetId) => client.confirm(editor, assetId)
 
+const uploadsAt = (now: DateTime.Utc) =>
+  FileUploads.layer.pipe(
+    Layer.provide([StoredFiles.layer, S3FileStorage.layer, SecureRandom.layerWebCrypto]),
+    Layer.provideMerge(fixedWallClockLayer(now)),
+    Layer.provide(testDatabaseLayer),
+  )
+
 const purgeAt = (now: string) =>
   Effect.runPromise(
-    purgeStaleContentUploads().pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          Transaction.layer,
-          ContentUploadReaderPostgres.layer,
-          ContentUploadRepositoryPostgres.layer,
-          LearningContent.storage,
-          fixedWallClockLayer(DateTime.makeUnsafe(now)),
-        ).pipe(Layer.provide(testDatabaseLayer)),
-      ),
+    FileUploads.use(fileUploads => fileUploads.purgeStale).pipe(
+      Effect.provide(uploadsAt(DateTime.makeUnsafe(now))),
       Effect.scoped,
     ),
   )
@@ -97,25 +95,22 @@ test('purging again changes nothing', async () => {
   expect((await confirm(kept)).status).toBe(200)
 })
 
-test('purges a tracked PDF when its worker stopped before recording the edition', async () => {
-  const id = ContentAssetId.make(SecureRandom.uuidV7Unsafe())
-  const key = contentAssetKey(id)
+test('purges a written file that was never recorded', async () => {
   const pdf = await PDFDocument.create()
   pdf.addPage()
+
   const body = await pdf.save()
 
-  await runFixture(
-    Effect.gen(function* () {
-      const contentUploadRepository = yield* ContentUploadRepository
-      const fileStorage = yield* FileStorage
-
-      yield* contentUploadRepository.trackStorageWrite({
-        id,
+  const key = await Effect.runPromise(
+    FileUploads.use(fileUploads =>
+      fileUploads.write({
+        assetId: ContentAssetId.make(SecureRandom.uuidV7Unsafe()),
+        purpose: sourceImportUpload,
+        ownerId: Option.none(),
         mediaType: pdfMediaType,
-        createdAt: uploadedAt,
-      })
-      yield* fileStorage.put({ key, mediaType: pdfMediaType, body })
-    }),
+        body,
+      }),
+    ).pipe(Effect.provide(uploadsAt(uploadedAt)), Effect.scoped),
   )
 
   await purgeAt('2001-03-11T12:00:00.000Z')

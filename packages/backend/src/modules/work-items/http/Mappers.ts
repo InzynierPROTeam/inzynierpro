@@ -6,7 +6,6 @@ import type {
 import type { WorkItem as WorkItemDto } from '@inzpro/api-contracts/modules/work-items/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, type Effect } from 'effect'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import type {
   readEditionReview,
   listEditionReviewChanges,
@@ -18,6 +17,7 @@ import {
   toEditionWarningDto,
 } from '~backend/modules/learning-content/http/Mappers.js'
 import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'
 import type {

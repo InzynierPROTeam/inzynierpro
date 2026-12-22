@@ -27,7 +27,7 @@ export default Effect.gen(function* () {
     state_date timestamptz(3),
     effective_from timestamptz(3) NOT NULL,
     external_url text NOT NULL CHECK (external_url ~ '^https?://[^[:space:]]+$'),
-    pdf_asset_id uuid REFERENCES content_assets(id),
+    pdf_asset_id uuid REFERENCES stored_files(id),
     availability text NOT NULL CHECK (availability IN ('full_content','pdf_only','metadata_only')),
     downloadable boolean NOT NULL DEFAULT false,
     published_at timestamptz(3),
@@ -111,7 +111,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE edition_official_files (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
     position integer NOT NULL CHECK (position >= 0),
-    asset_id uuid NOT NULL REFERENCES content_assets(id),
+    asset_id uuid NOT NULL REFERENCES stored_files(id),
     title text NOT NULL CHECK (length(title) > 0),
     source_url text NOT NULL CHECK (source_url ~ '^https?://[^[:space:]]+$'),
     PRIMARY KEY (edition_id, position)

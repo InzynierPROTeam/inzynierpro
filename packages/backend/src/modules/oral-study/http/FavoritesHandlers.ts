@@ -1,7 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { withPageContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { questionNotFound, staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import { markOralFavorite } from '~backend/modules/oral-study/application/MarkOralFavoriteCommand.js'
 import { getOralFavoriteQuestions } from '~backend/modules/oral-study/application/OralFavoriteQuestionsQuery.js'
@@ -28,6 +27,7 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 export const favoritesHandlers = {
   GetOralFavoriteQuestions: ({ params, query }) =>

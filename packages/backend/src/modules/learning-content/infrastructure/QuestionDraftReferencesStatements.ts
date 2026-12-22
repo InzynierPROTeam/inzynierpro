@@ -9,7 +9,7 @@ import {
   documentSectionContents,
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
-import { contentAssets } from '~backend/database/tables/storage.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 
 const references = questionReferences.as('r')
 
@@ -17,7 +17,7 @@ const documents = referenceDocuments.as('d')
 
 const editions = documentEditions.as('e')
 
-const pdf = contentAssets.as('pdf')
+const pdf = storedFiles.as('pdf')
 
 const sections = documentSectionContents.as('s')
 

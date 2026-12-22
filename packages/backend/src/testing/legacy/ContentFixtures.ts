@@ -17,15 +17,16 @@ import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { withSiblingPositions } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
 import {
-  ContentAsset,
   DocumentSectionContent,
   type ReferenceDocument,
   SectionRelocation,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
+import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 export const fixtureAssetBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -33,7 +34,7 @@ export const fixtureAssetBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0
 export const addFixtureAsset = () =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
+      const storedFiles = yield* StoredFiles
       const fileStorage = yield* FileStorage
 
       const asset = yield* Schema.decodeEffect(ContentAsset)({
@@ -50,7 +51,7 @@ export const addFixtureAsset = () =>
         mediaType: asset.mediaType,
         body: fixtureAssetBytes,
       })
-      yield* learningContentRepository.createAsset(asset)
+      yield* storedFiles.add(asset)
 
       return asset.id
     }),
@@ -61,7 +62,7 @@ export const fixturePdfBytes = new TextEncoder().encode('%PDF-1.4\n%test-only do
 export const addFixturePdfAsset = ({ pageCount = 1 }: { readonly pageCount?: number } = {}) =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
+      const storedFiles = yield* StoredFiles
       const fileStorage = yield* FileStorage
 
       const asset = yield* Schema.decodeEffect(ContentAsset)({
@@ -77,7 +78,7 @@ export const addFixturePdfAsset = ({ pageCount = 1 }: { readonly pageCount?: num
         mediaType: asset.mediaType,
         body: fixturePdfBytes,
       })
-      yield* learningContentRepository.createAsset(asset)
+      yield* storedFiles.add(asset)
 
       return asset.id
     }),

@@ -42,7 +42,6 @@ import {
   referenceDocuments,
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
-import { contentAssets } from '~backend/database/tables/storage.js'
 
 const written = writtenQuestions.as('q')
 
@@ -65,18 +64,6 @@ const nextOralCategory = Table.select({
 const existingRow = Schema.Struct({})
 
 export const makeLearningContentStatements = (sql: SqlClient.SqlClient) => ({
-  addAsset: SqlSchema.void({
-    Request: contentAssets.insertSchema(
-      'id',
-      'storageKey',
-      'mediaType',
-      'width',
-      'height',
-      'sizeBytes',
-      'pageCount',
-    ),
-    execute: values => sql`INSERT INTO ${contentAssets} ${sql.insert(values)}`,
-  }),
   addDocument: SqlSchema.void({
     Request: referenceDocuments.insertSchema(
       'id',

@@ -4,7 +4,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
@@ -52,6 +51,7 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 const signedOralSessionQuestionDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<OralSessionQuestion>) => [

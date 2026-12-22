@@ -14,6 +14,7 @@ import {
 import { Context, Effect, Layer, Option } from 'effect'
 import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { SourceConflict, UnknownReferenceDocument } from '../domain/Errors.js'
 import type { EditionDetails, EditionSharing, SourceEdition } from '../domain/SourceModel.js'
@@ -60,6 +61,7 @@ export class EditionWriteService extends Context.Service<
     Effect.gen(function* () {
       const sourceRepository = yield* SourceRepository
       const sourceReader = yield* SourceReader
+      const storedFiles = yield* StoredFiles
       const learningContentRepository = yield* LearningContentRepository
       const editorialChangeService = yield* EditorialChangeService
 
@@ -109,7 +111,7 @@ export class EditionWriteService extends Context.Service<
           return
         }
 
-        if (Option.isNone(yield* sourceReader.pdf(pdfAssetId.value))) {
+        if (Option.isNone(yield* storedFiles.pdf(pdfAssetId.value))) {
           return yield* new SourceConflict()
         }
       })

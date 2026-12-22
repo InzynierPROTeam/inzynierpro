@@ -2,7 +2,6 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getChecklistHistory } from '~backend/modules/qualification-process/application/ChecklistHistoryQuery.js'
 import { openChecklist } from '~backend/modules/qualification-process/application/OpenChecklistCommand.js'
@@ -16,6 +15,7 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import { checklistItemNotFound, checklistNotCurrent } from './Errors.js'
 import { processGuideContents, toProcessGuideDto, toQualificationChecklistDto } from './Mappers.js'

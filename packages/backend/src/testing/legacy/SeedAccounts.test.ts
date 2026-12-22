@@ -5,7 +5,7 @@ import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { Transaction } from '~backend/database/Transaction.js'
-import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { catalogueTestTime, fixedWallClockLayer } from '~backend/testing/Clock.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
@@ -22,7 +22,7 @@ const seeding = <A, E>(
 const seedServices = () =>
   Layer.mergeAll(
     Transaction.layer,
-    LearningContent.storage,
+    S3FileStorage.layer,
     fixedWallClockLayer(catalogueTestTime),
   ).pipe(Layer.provideMerge(testDatabaseLayer))
 

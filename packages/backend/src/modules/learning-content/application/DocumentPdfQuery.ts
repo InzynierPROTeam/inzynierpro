@@ -13,9 +13,9 @@ import {
   UnknownReferenceDocument,
 } from '~backend/modules/learning-content/domain/Errors.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import { ContentAssetReader } from './ContentAssetReader.js'
-import { FileStorage, signedReadLifetime } from './FileStorageService.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
 
@@ -28,7 +28,7 @@ const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   yield* requirePathAccess(userId, pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
-  const contentAssetReader = yield* ContentAssetReader
+  const storedFiles = yield* StoredFiles
   const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
 
   if (Option.isNone(document)) {
@@ -41,7 +41,7 @@ const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
     return yield* new ReferenceDocumentPdfUnavailable()
   }
 
-  const location = Arr.head(yield* contentAssetReader.locations([edition.pdfAssetId.value]))
+  const location = Arr.head(yield* storedFiles.locations([edition.pdfAssetId.value]))
 
   if (Option.isNone(location)) {
     return yield* new ReferenceDocumentPdfUnavailable()
@@ -85,7 +85,7 @@ export const getDocumentPdfDownloads = Effect.fn('LearningContent.getDocumentPdf
     const officialFiles = yield* (yield* SourceReader).officialFiles(document.edition.id)
 
     if (Arr.isReadonlyArrayNonEmpty(officialFiles)) {
-      const locations = yield* (yield* ContentAssetReader).locations(
+      const locations = yield* (yield* StoredFiles).locations(
         officialFiles.map(file => file.assetId),
       )
 

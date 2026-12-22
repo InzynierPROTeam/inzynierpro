@@ -6,11 +6,12 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { Effect, Option, Stream } from 'effect'
 import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { inDocumentOrder } from '../domain/DocumentSectionRules.js'
 import { warningIdentity } from '../domain/EliBuildRules.js'
 import { UnknownReferenceDocument } from '../domain/Errors.js'
-import { FileStorage, signedReadLifetime } from './FileStorageService.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
 
@@ -50,11 +51,13 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
 
   const sourceReader = yield* SourceReader
 
+  const storedFiles = yield* StoredFiles
+
   const [reviewBuildId, asset] = yield* Effect.all(
     [
       sourceReader.firstEditionBuild(id),
       Option.match(edition.pdfAssetId, {
-        onSome: sourceReader.pdf,
+        onSome: storedFiles.pdf,
         onNone: () => Effect.succeedNone,
       }),
     ],

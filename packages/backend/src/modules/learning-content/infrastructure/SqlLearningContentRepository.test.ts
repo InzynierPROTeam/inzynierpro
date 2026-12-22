@@ -6,8 +6,9 @@ import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { UnknownContentAsset } from '~backend/modules/learning-content/domain/Errors.js'
-import { ContentAsset } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import {
   addFixtureAsset,
   addFixtureReferenceDocument,
@@ -149,7 +150,7 @@ test('a PDF asset is stored with its page count and without dimensions and can b
         const learningContentRepository = yield* LearningContentRepository
         const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
-        yield* learningContentRepository.createAsset(pdf)
+        yield* (yield* StoredFiles).add(pdf)
         yield* learningContentRepository.createEdition({
           id: editionId,
           documentId: document.id,

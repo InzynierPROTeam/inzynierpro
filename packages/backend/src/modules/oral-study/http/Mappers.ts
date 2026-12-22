@@ -23,7 +23,6 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
@@ -54,6 +53,7 @@ import type {
   OralSessionResultCounts,
   OralStudySession,
 } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 export const toOralStudySessionDto = (session: OralStudySession): OralStudySessionDto => ({
   id: session.id,

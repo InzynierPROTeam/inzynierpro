@@ -2,7 +2,6 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
@@ -15,6 +14,7 @@ import { toOralQuestionDetailsDto } from '~backend/modules/oral-study/http/Mappe
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 const signedQuestionDetailsDto = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<OralQuestionDetails>) => [

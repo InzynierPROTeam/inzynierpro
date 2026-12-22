@@ -3,7 +3,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
-import { withContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
@@ -59,6 +58,7 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 const signedAttemptReviewPage = withContentAssetAddresses(
   (page: CursorPage<WithQuestionReferences<AttemptReviewQuestion>>) =>

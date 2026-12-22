@@ -2,7 +2,7 @@ import { NodeRuntime } from '@effect/platform-node'
 import { Effect, Layer } from 'effect'
 import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
 import { Transaction } from '~backend/database/Transaction.js'
-import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { seedAccounts } from '~backend/seed/Accounts.js'
 import { readSeedArguments } from '~backend/seed/Arguments.js'
 import { resetDatabase } from '~backend/seed/DatabaseReset.js'
@@ -21,7 +21,7 @@ Effect.gen(function* () {
   yield* seedAccounts(accounts)
 }).pipe(
   Effect.provide(
-    Layer.mergeAll(Transaction.layer, LearningContent.storage).pipe(
+    Layer.mergeAll(Transaction.layer, S3FileStorage.layer).pipe(
       Layer.provideMerge(databaseLayerFromConfig(seedConnections)),
     ),
   ),

@@ -1,10 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import {
-  withContentAssetAddresses,
-  withPageContentAssetAddresses,
-} from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import { studySessionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { answerOralQuizCheck } from '~backend/modules/oral-study/application/AnswerOralQuizCheckCommand.js'
@@ -34,6 +30,10 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import {
+  withContentAssetAddresses,
+  withPageContentAssetAddresses,
+} from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 const signedOralQuizCheckDto = withContentAssetAddresses(
   check => revealedQuizCheckContents([check]),

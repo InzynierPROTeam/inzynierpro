@@ -1,13 +1,15 @@
 import { ByteSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { AwsClient } from 'aws4fetch'
 import { Duration, Effect, Layer, Option, Redacted, Schema } from 'effect'
-import { FileStorage } from '~backend/modules/learning-content/application/FileStorageService.js'
 import { fileStorageEnv } from '~backend/runtime/config/Environment.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import { FileStorage } from './FileStorage.js'
 
 const hexadecimal = 16
 
 const missingObjectStatus = 404
+const requestTimeout = Duration.minutes(2)
 
 export type FileStorageS3Config = {
   readonly endpoint: URL
@@ -54,14 +56,21 @@ export const configured = (config: FileStorageS3Config) =>
 
     const send = Effect.fn('FileStorage.send')(function* (key: string, request: RequestInit) {
       return yield* Effect.tryPromise({
-        try: () => client.fetch(objectUrl(key), request),
+        try: interruption =>
+          client.fetch(objectUrl(key), {
+            ...request,
+            signal: AbortSignal.any([
+              interruption,
+              AbortSignal.timeout(Duration.toMillis(requestTimeout)),
+            ]),
+          }),
         catch: cause => new InfrastructureError({ service: 'FileStorage', cause }),
       })
     })
 
     const refused = (operation: string, response: Response) =>
       new InfrastructureError({
-        service: 'FileStorageService',
+        service: 'FileStorage',
         cause: `${operation} responded ${response.status}`,
       })
 

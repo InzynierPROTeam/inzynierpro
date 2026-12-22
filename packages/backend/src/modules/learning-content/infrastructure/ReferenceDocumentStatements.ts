@@ -16,7 +16,7 @@ import {
   pathDocuments,
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
-import { contentAssets } from '~backend/database/tables/storage.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 
 const assigned = pathDocuments.as('pd')
 
@@ -24,7 +24,7 @@ const documents = referenceDocuments.as('d')
 
 const editions = documentEditions.as('e')
 
-const assets = contentAssets.as('a')
+const assets = storedFiles.as('a')
 
 const summaryColumns = documents.pick('id', 'code', 'kind', 'abbreviation', 'title')
 

@@ -6,16 +6,19 @@ import { NodeHttpServer, NodeRuntime } from '@effect/platform-node'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { layer as EmailLayer } from '@inzpro/email/email-service'
 import { Clock, Config, Duration, Effect, Layer, Schedule } from 'effect'
+import { SecureRandom } from 'effect/crypto'
 import { HttpClient } from 'effect/http'
 import { Transaction } from '~backend/database/Transaction.js'
 import { httpServerLayer } from '~backend/http.js'
 import { workerApplication } from '~backend/layers.js'
-import * as FileStorageS3 from '~backend/modules/learning-content/infrastructure/S3FileStorageService.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import { env } from '~backend/runtime/config/Environment.js'
 import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
@@ -50,7 +53,7 @@ const program = Effect.gen(function* () {
     Effect.provide(
       Layer.mergeAll(
         Transaction.layer,
-        FileStorageS3.configured(config.FILE_STORAGE),
+        S3FileStorage.configured(config.FILE_STORAGE),
         fixedWallClockLayer(catalogueTestTime),
       ).pipe(Layer.provideMerge(testDatabaseLayer)),
     ),
@@ -71,7 +74,13 @@ const program = Effect.gen(function* () {
           LearningContent.eliDocumentParser,
         ]),
       ),
-      FileStorageS3.configured(config.FILE_STORAGE),
+      FileUploads.layer.pipe(
+        Layer.provideMerge(S3FileStorage.configured(config.FILE_STORAGE)),
+        Layer.provide([
+          StoredFiles.layer.pipe(Layer.provide(testDatabaseLayer)),
+          SecureRandom.layerWebCrypto,
+        ]),
+      ),
     ]),
   )
 

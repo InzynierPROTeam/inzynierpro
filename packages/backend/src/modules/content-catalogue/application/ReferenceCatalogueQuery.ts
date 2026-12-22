@@ -3,13 +3,10 @@ import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-con
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, type Option } from 'effect'
 import {
-  FileStorage,
-  signedReadLifetime,
-} from '~backend/modules/learning-content/application/FileStorageService.js'
-import {
   documentTree,
   inDocumentOrder,
 } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
+import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 
 import { UnknownDocumentMaterial } from '../domain/Errors.js'
 import { readContent } from './CatalogueReadQuery.js'

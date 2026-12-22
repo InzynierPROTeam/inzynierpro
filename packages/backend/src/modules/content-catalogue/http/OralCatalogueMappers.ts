@@ -7,8 +7,8 @@ import {
 } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/Mappers.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import {
   type OralQuestionDetails,

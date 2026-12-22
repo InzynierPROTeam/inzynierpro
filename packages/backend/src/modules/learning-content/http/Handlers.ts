@@ -1,10 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import {
-  withContentAssetAddresses,
-  withPageContentAssetAddresses,
-} from '~backend/modules/learning-content/application/ContentAssetAddressesProjection.js'
 import { getDocumentPackageCandidates } from '~backend/modules/learning-content/application/DocumentPackageQuery.js'
 import {
   getDocumentPdfDownloads,
@@ -23,6 +19,10 @@ import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { accountReadLimit, limitByUser } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import {
+  withContentAssetAddresses,
+  withPageContentAssetAddresses,
+} from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import { documentDownloadNotAllowed, referenceDocumentNotFound } from './Errors.js'
 import {

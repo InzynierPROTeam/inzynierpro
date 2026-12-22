@@ -3,7 +3,7 @@ import { SqlClient } from 'effect/sql'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-  yield* sql`CREATE TABLE content_assets (
+  yield* sql`CREATE TABLE stored_files (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     storage_key text NOT NULL UNIQUE CHECK (length(storage_key) > 0),
     media_type text NOT NULL CHECK (media_type IN ('image/png','image/jpeg','image/webp','application/pdf')),
@@ -15,11 +15,15 @@ export default Effect.gen(function* () {
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
-  yield* sql`CREATE TRIGGER content_assets_updated_at BEFORE UPDATE ON content_assets FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
-  yield* sql`CREATE TABLE content_uploads (
-    id uuid PRIMARY KEY,
-    media_type text NOT NULL,
+  yield* sql`CREATE TRIGGER stored_files_updated_at BEFORE UPDATE ON stored_files FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE TABLE pending_files (
+    storage_key text PRIMARY KEY CHECK (length(storage_key) > 0),
+    purpose text NOT NULL CHECK (purpose IN ('source_pdf','content_image','source_import')),
+    owner_id uuid,
+    media_type text NOT NULL CHECK (media_type IN ('image/png','image/jpeg','image/webp','application/pdf')),
+    CHECK ((purpose = 'content_image') = (media_type <> 'application/pdf')),
+    CHECK ((purpose = 'source_import') = (owner_id IS NULL)),
     created_at timestamptz(3) NOT NULL
   )`
-  yield* sql`CREATE INDEX content_uploads_by_age ON content_uploads (created_at, id)`
+  yield* sql`CREATE INDEX pending_files_by_age ON pending_files (created_at, storage_key)`
 })

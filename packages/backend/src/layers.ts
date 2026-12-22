@@ -21,15 +21,10 @@ import * as Health from '~backend/modules/health/layers.js'
 import * as IdentityHandlers from '~backend/modules/identity/http/Handlers.js'
 import { AuthHttp } from '~backend/modules/identity/http/Handlers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
-import {
-  processContentUploadPurges,
-  scheduleContentUploadPurges,
-} from '~backend/modules/learning-content/application/ContentUploadPurgeJob.js'
 import * as AdminSourcesHandlers from '~backend/modules/learning-content/http/AdminSourcesHandlers.js'
 import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/ContentAssetsHandlers.js'
 import * as SourcesHandlers from '~backend/modules/learning-content/http/Handlers.js'
 import * as KnowledgeCheckDraftsHandlers from '~backend/modules/learning-content/http/KnowledgeCheckDraftsHandlers.js'
-import * as FileStorageS3 from '~backend/modules/learning-content/infrastructure/S3FileStorageService.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import * as LearningXpHandlers from '~backend/modules/learning-xp/http/Handlers.js'
 import * as LearningXp from '~backend/modules/learning-xp/layers.js'
@@ -82,9 +77,19 @@ import * as Authentication from '~backend/runtime/http/Authentication.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { redactCause, redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
+import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
+import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import {
+  processUploadPurges,
+  scheduleUploadPurges,
+} from '~backend/runtime/storage/UploadPurgeJob.js'
+import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
+  StoredFiles.layer,
   AccountDeletion.adapters,
   BackgroundJobs.adapters,
   ContentCatalogue.adapters,
@@ -159,7 +164,7 @@ const requestQueues = Layer.mergeAll(
 export const workerApplication = Layer.mergeAll(
   commands,
   requestQueues,
-  LearningContent.queues,
+  UploadPurgeQueue.layer,
   MaterialUpdates.queues,
 )
 
@@ -168,7 +173,7 @@ export const application = Layer.mergeAll(
   AccountDeletion.auth,
   Profiles.auth,
   requestQueues,
-  LearningContent.signing.pipe(Layer.provide(adapters)),
+  Layer.mergeAll(ContentAssetService.layer, FileUploads.layer).pipe(Layer.provide(adapters)),
 )
 
 const api = HttpApiBuilder.layer(ServerApi).pipe(
@@ -213,7 +218,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
 
 export const httpRoutes = Layer.mergeAll(api, AuthHttp)
 
-export const fileStorage = (config: Env) => FileStorageS3.configured(config.FILE_STORAGE)
+export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE_STORAGE)
 
 export const adminBootstrapToken = (config: Env) =>
   Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN)
@@ -239,8 +244,8 @@ export const jobConsumers = Effect.gen(function* () {
   yield* Effect.forkScoped(processMaterialUpdateRuns)
   yield* Effect.forkScoped(processAccountCleanups)
   yield* Effect.forkScoped(processRedactions)
-  yield* Effect.forkScoped(scheduleContentUploadPurges)
-  yield* Effect.forkScoped(processContentUploadPurges)
+  yield* Effect.forkScoped(scheduleUploadPurges)
+  yield* Effect.forkScoped(processUploadPurges)
   yield* Effect.forkScoped(recoverReviews)
   yield* Effect.forkScoped(processEliBuilds)
 })
@@ -248,7 +253,7 @@ export const jobConsumers = Effect.gen(function* () {
 export const eliBuild = LearningContent.eliBuild
 
 export const eliBuildSources = Layer.mergeAll(
-  LearningContent.storage,
+  FileUploads.layer.pipe(Layer.provideMerge(S3FileStorage.layer)),
   LearningContent.eliBaseText.pipe(
     Layer.provideMerge([
       LearningContent.eli.pipe(Layer.provide(FetchHttpClient.layer)),

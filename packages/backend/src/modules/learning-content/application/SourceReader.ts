@@ -1,4 +1,3 @@
-import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type {
   DocumentEditionId,
   DocumentPageCount,
@@ -15,7 +14,6 @@ import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagi
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { EliBuildReport } from '../domain/EliBuildModel.js'
-import type { PdfAsset } from '../domain/LearningContentModel.js'
 import type { EditionRelocation } from '../domain/SourceModel.js'
 import type { EditionOfficialFile, SourceEdition } from '../domain/SourceModel.js'
 import type { SourceDocument } from '../domain/SourceModel.js'
@@ -87,9 +85,6 @@ export class SourceReader extends Context.Service<
     readonly edition: (
       id: DocumentEditionId,
     ) => Effect.Effect<Option.Option<SourceEdition>, InfrastructureError>
-    readonly pdf: (
-      id: ContentAssetId,
-    ) => Effect.Effect<Option.Option<typeof PdfAsset.Type>, InfrastructureError>
     readonly list: (
       request: OffsetPageRequest<never>,
     ) => Effect.Effect<OffsetPage<SourceDocument>, InfrastructureError>

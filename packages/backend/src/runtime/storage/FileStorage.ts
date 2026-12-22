@@ -5,7 +5,7 @@ import type {
 import { Context, Duration, type Effect, type Option } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-export type StoredFile = {
+export type ObjectContent = {
   readonly key: string
   readonly mediaType: ContentAssetMediaType
   readonly body: Uint8Array
@@ -20,7 +20,7 @@ export type UploadedFile = {
 export class FileStorage extends Context.Service<
   FileStorage,
   {
-    readonly put: (file: StoredFile) => Effect.Effect<void, InfrastructureError>
+    readonly put: (object: ObjectContent) => Effect.Effect<void, InfrastructureError>
     readonly storedSize: (
       key: string,
     ) => Effect.Effect<Option.Option<ByteSize>, InfrastructureError>
@@ -40,6 +40,6 @@ export class FileStorage extends Context.Service<
       fileName: string,
     ) => Effect.Effect<string, InfrastructureError>
   }
->()('api/modules/learning-content/FileStorage') {}
+>()('api/runtime/storage/FileStorage') {}
 
 export const signedReadLifetime = Duration.hours(1)

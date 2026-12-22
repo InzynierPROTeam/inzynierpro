@@ -15,7 +15,6 @@ import type {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
 import type {
-  ContentAsset,
   DocumentEdition,
   DocumentSectionContent,
   NewOralKnowledgeCheck,
@@ -71,7 +70,6 @@ export class LearningContentRepository extends Context.Service<
       documentId: ReferenceDocumentId,
       questionId: WrittenQuestionId,
     ) => Effect.Effect<void, InfrastructureError>
-    readonly createAsset: (asset: ContentAsset) => Effect.Effect<void, InfrastructureError>
     readonly createQuestion: (
       question: NewQuestion,
       changeKind: typeof initialRevision,

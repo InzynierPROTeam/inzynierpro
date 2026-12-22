@@ -6,6 +6,8 @@ const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' 
 const code = 'export const value = 1'
 
 const accepted = [
+  'packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+  'packages/backend/src/runtime/jobs/BackgroundJobsStatements.ts',
   'packages/backend/src/modules/preparation/application/AccessService.ts',
   'packages/backend/src/modules/preparation/application/AccessQueue.ts',
   'packages/backend/src/modules/preparation/application/AccessProjection.ts',
@@ -124,6 +126,7 @@ const rejected = [
   'apps/platform/src/extra/actions.ts',
   'packages/backend/src/database/SqlTransactionRepository.ts',
   'packages/backend/src/runtime/email/HttpMailClient.ts',
+  'packages/backend/src/database/StudyStatements.ts',
   'packages/backend/src/runtime/StudyStatements.ts',
 ]
 

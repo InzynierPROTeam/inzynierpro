@@ -1,13 +1,5 @@
 export { addOralRegionalLink } from './application/AddOralRegionalLinkCommand.js'
 
-export {
-  withContentAssetAddresses,
-  withOffsetPageContentAssetAddresses,
-  withPageContentAssetAddresses,
-} from './application/ContentAssetAddressesProjection.js'
-
-export type { ContentAssetAddresses } from './application/ContentAssetService.js'
-
 export { discardOralDraft } from './application/DiscardOralDraftCommand.js'
 
 export { discardWrittenDraft } from './application/DiscardWrittenDraftCommand.js'
@@ -29,8 +21,6 @@ export {
 export { EliBuildQueue } from './application/EliBuildQueue.js'
 
 export { EliBuildService } from './application/EliBuildService.js'
-
-export { FileStorage, signedReadLifetime } from './application/FileStorageService.js'
 
 export { OralDraftService } from './application/OralDraftService.js'
 

@@ -1,9 +1,9 @@
 import { Effect, Layer } from 'effect'
 import { commands } from '~backend/layers.js'
-import * as LearningContent from '~backend/modules/learning-content/layers.js'
+import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 
-const fixturesLayer = Layer.merge(commands, LearningContent.storage).pipe(
+const fixturesLayer = Layer.merge(commands, S3FileStorage.layer).pipe(
   Layer.provide(testDatabaseLayer),
 )
 

@@ -1,17 +1,10 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { ExternalUrl } from '@inzpro/domain/common/external-url'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
-import {
-  ByteSize,
-  ContentAssetId,
-  ImageDimension,
-  ImageMediaType,
-  pdfMediaType,
-} from '@inzpro/domain/modules/learning-content/content-asset'
+import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
   ContentAvailability,
   DocumentEditionId,
-  DocumentPageCount,
   DocumentPageNumber,
   EditionTextKind,
 } from '@inzpro/domain/modules/learning-content/document-edition'
@@ -109,34 +102,6 @@ export const SectionRelocation = Schema.Struct({
 })
 
 export type SectionRelocation = typeof SectionRelocation.Type
-
-export const ImageAsset = Schema.Struct({
-  id: ContentAssetId,
-  storageKey: Schema.NonEmptyString,
-  mediaType: ImageMediaType,
-  width: ImageDimension,
-  height: ImageDimension,
-  size: ByteSize,
-})
-
-export const PdfAsset = Schema.Struct({
-  id: ContentAssetId,
-  storageKey: Schema.NonEmptyString,
-  mediaType: Schema.Literal(pdfMediaType),
-  size: ByteSize,
-  pageCount: DocumentPageCount,
-})
-
-export const ContentAsset = Schema.Union([ImageAsset, PdfAsset])
-
-export type ContentAsset = typeof ContentAsset.Type
-
-export const ContentAssetLocation = Schema.Struct({
-  id: ContentAssetId,
-  storageKey: Schema.NonEmptyString,
-})
-
-export type ContentAssetLocation = typeof ContentAssetLocation.Type
 
 export const NewQuestionReference = Schema.Struct({
   documentId: ReferenceDocumentId,

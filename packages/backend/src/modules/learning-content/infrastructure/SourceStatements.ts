@@ -1,6 +1,5 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
-import { ContentAssetId, pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId, EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
@@ -20,7 +19,7 @@ import {
   referenceDocuments as documents,
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
-import { contentAssets } from '~backend/database/tables/storage.js'
+import { storedFiles } from '~backend/database/tables/storage.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 
@@ -41,14 +40,9 @@ const editionFields = [
 
 const edition = Table.select(editions.pick('id', 'documentId', ...editionFields, 'publishedAt'))
 
-const pdf = Table.select({
-  ...contentAssets.pick('id', 'storageKey', 'mediaType', 'pageCount'),
-  size: contentAssets.sizeBytes,
-})
-
 const officialFile = Table.select({
   ...editionOfficialFiles.pick('assetId', 'title', 'position', 'sourceUrl'),
-  ...contentAssets.pick('pageCount'),
+  ...storedFiles.pick('pageCount'),
 })
 
 const editionIdentity = Table.select(editions.pick('id'))
@@ -80,7 +74,7 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
     execute: editionId => sql`
       SELECT ${officialFile.columns}
       FROM ${editionOfficialFiles}
-      JOIN ${contentAssets} ON ${contentAssets.id} = ${editionOfficialFiles.assetId}
+      JOIN ${storedFiles} ON ${storedFiles.id} = ${editionOfficialFiles.assetId}
       WHERE ${editionOfficialFiles.editionId} = ${editionId}
       ORDER BY ${editionOfficialFiles.position}
     `,
@@ -389,19 +383,6 @@ export const makeSourceStatements = (sql: SqlClient.SqlClient) => ({
 })
 
 export const makeSourceLookups = (sql: SqlClient.SqlClient) => ({
-  pdf: SqlResolver.request(
-    SqlResolver.findById({
-      Id: ContentAssetId,
-      Result: pdf.Result,
-      ResultId: row => row.id,
-      execute: ids => sql`
-      SELECT ${pdf.columns}
-      FROM ${contentAssets}
-      WHERE ${contentAssets.id} IN ${sql.in(ids)}
-      AND ${contentAssets.mediaType} = ${pdfMediaType}
-    `,
-    }),
-  ),
   edition: SqlResolver.request(
     SqlResolver.findById({
       Id: DocumentEditionId,

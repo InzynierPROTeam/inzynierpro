@@ -1,4 +1,3 @@
-import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -90,17 +89,6 @@ export const layer = Layer.effect(
         Effect.catchNoSuchElement,
         InfrastructureError.wrap('SourceReader'),
       ),
-      pdf: Effect.fn('SourceReader.pdf')(function* (id) {
-        const asset = yield* lookups.pdf(id).pipe(Effect.catchNoSuchElement)
-
-        return Option.flatMap(asset, row =>
-          Option.map(
-            row.pageCount,
-            pageCount => ({ ...row, mediaType: pdfMediaType, pageCount }) as const,
-          ),
-        )
-      }, InfrastructureError.wrap('SourceReader')),
-
       list: Effect.fn('SourceReader.list')(function* (request) {
         return yield* statements.paginateDocuments(undefined, request)
       }, InfrastructureError.wrap('SourceReader')),

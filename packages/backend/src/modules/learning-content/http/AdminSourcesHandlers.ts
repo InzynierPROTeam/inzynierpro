@@ -10,9 +10,9 @@ import {
   limitByUser,
 } from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import { confirmSourcePdf } from '../application/ConfirmContentUploadCommand.js'
-import { withContentAssetAddresses } from '../application/ContentAssetAddressesProjection.js'
 import { getEliBuild } from '../application/EliBuildQuery.js'
 import { requestContentUpload } from '../application/RequestContentUploadCommand.js'
 import { createDocument, editDocument } from '../application/SourceDocumentCommand.js'

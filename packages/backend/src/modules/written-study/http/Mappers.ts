@@ -20,7 +20,6 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { ContentAssetAddresses } from '~backend/modules/learning-content/application/ContentAssetService.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import {
   toQuestionReferenceDto,
@@ -45,6 +44,7 @@ import type {
   StudySession,
   StudySessionResultCounts,
 } from '~backend/modules/written-study/domain/StudySessionModel.js'
+import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 export const toStudySessionDto = (session: StudySession): StudySessionDto => ({
   id: session.id,
