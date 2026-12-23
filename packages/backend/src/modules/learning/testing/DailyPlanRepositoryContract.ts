@@ -19,6 +19,11 @@ const started = { completedQuestionCount: 0, roundCompletedAt: Option.none() }
 export const dailyPlanRepositoryContract = <E, R>(
   it: Vitest.MethodsNonLive<R | DailyPlanRepository>,
   newKey: Effect.Effect<DailyPlanKey, E, R | DailyPlanRepository>,
+  newKeysOnTwoPaths: Effect.Effect<
+    readonly [DailyPlanKey, DailyPlanKey],
+    E,
+    R | DailyPlanRepository
+  >,
 ) => {
   const planned = Effect.gen(function* () {
     const dailyPlanRepository = yield* DailyPlanRepository
@@ -237,27 +242,67 @@ export const dailyPlanRepositoryContract = <E, R>(
     }),
   )
 
-  it.effect('deletes the plans and settings of one exam part only', () =>
-    Effect.gen(function* () {
-      const dailyPlanRepository = yield* DailyPlanRepository
-      const key = yield* planned
-      const oral: DailyPlanKey = { ...key, part: oralExamAccess }
+  const neighbouringPlans = Effect.gen(function* () {
+    const dailyPlanRepository = yield* DailyPlanRepository
+    const [key, elsewhere] = yield* newKeysOnTwoPaths
+    const stranger = yield* newKey
+    const oral: DailyPlanKey = { ...key, part: oralExamAccess }
 
-      yield* dailyPlanRepository.addSettings(key, DailyPlanFixtures.fixedCount(2, 5))
-      yield* dailyPlanRepository.createPlan(oral, DailyPlanFixtures.planOn(0))
-      yield* dailyPlanRepository.addSettings(oral, DailyPlanFixtures.fixedCount(2, 8))
+    for (const owner of [key, elsewhere, stranger, oral]) {
+      yield* dailyPlanRepository.createPlan(owner, DailyPlanFixtures.planOn(0))
+      yield* dailyPlanRepository.createPlan(owner, DailyPlanFixtures.planOn(1))
+      yield* dailyPlanRepository.addSettings(owner, DailyPlanFixtures.fixedCount(2, 5))
+    }
+
+    const read = (owner: DailyPlanKey, day: number) =>
+      dailyPlanRepository.findPlan(owner, DailyPlanFixtures.day(day))
+
+    const untouched = Effect.all([
+      read(key, 1),
+      ...[elsewhere, stranger, oral].flatMap(owner => [
+        read(owner, 0),
+        read(owner, 1),
+        dailyPlanRepository.findSettings(owner),
+      ]),
+    ])
+
+    return { dailyPlanRepository, key, read, untouched, before: yield* untouched }
+  })
+
+  it.effect('changes one day of one learner, path and exam part only', () =>
+    Effect.gen(function* () {
+      const { dailyPlanRepository, key, untouched, before } = yield* neighbouringPlans
+      const day = DailyPlanFixtures.day(0)
+
+      yield* dailyPlanRepository.countAnswer(key, day)
+      yield* dailyPlanRepository.completeRound(key, day, DailyPlanFixtures.now)
+      yield* dailyPlanRepository.replan(
+        key,
+        DailyPlanFixtures.planOn(0, {
+          targetDate: DailyPlanFixtures.day(2),
+          targetQuestionCount: QuestionCount.make(7),
+          settingsVersion: DailyPlanSettingsVersion.make(2),
+        }),
+      )
+
+      expect(yield* untouched).toEqual(before)
+    }),
+  )
+
+  it.effect('deletes the plans and settings of one learner, path and exam part only', () =>
+    Effect.gen(function* () {
+      const { dailyPlanRepository, key, read, untouched, before } = yield* neighbouringPlans
+      const others = before.slice(1)
+
       yield* dailyPlanRepository.deletePath(key)
 
-      expect(yield* dailyPlanRepository.findPlan(key, DailyPlanFixtures.day(0))).toEqual(
+      expect(yield* Effect.all([read(key, 0), read(key, 1)])).toEqual([
         Option.none(),
-      )
+        Option.none(),
+      ])
       expect(yield* dailyPlanRepository.findSettings(key)).toEqual(Option.none())
-      expect(yield* dailyPlanRepository.findPlan(oral, DailyPlanFixtures.day(0))).toMatchObject(
-        Option.some({ studyDay: DailyPlanFixtures.day(0) }),
-      )
-      expect(yield* dailyPlanRepository.findSettings(oral)).toEqual(
-        Option.some(DailyPlanFixtures.fixedCount(2, 8)),
-      )
+      expect((yield* untouched).slice(1)).toEqual(others)
+      expect(others.every(Option.isSome)).toBe(true)
     }),
   )
 }
