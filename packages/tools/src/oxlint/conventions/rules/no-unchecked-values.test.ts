@@ -9,6 +9,7 @@ const command = file('modules/study/application/StartSessionCommand.ts')
 
 tester.run('conventions/no-unchecked-values', noUncheckedValuesRule, {
   valid: [
+    { filename: command, code: 'const session = Session.make(input, { disableChecks: false })' },
     { filename: command, code: 'const value = Option.getOrElse(session, () => empty)' },
     { filename: command, code: 'const value = !session' },
     { filename: command, code: 'if (session !== undefined) { use(session) }' },
@@ -22,6 +23,11 @@ tester.run('conventions/no-unchecked-values', noUncheckedValuesRule, {
     },
   ],
   invalid: [
+    {
+      filename: command,
+      code: 'const session = Session.make(input, { disableChecks: true })',
+      errors: [{ messageId: 'invalid' }],
+    },
     { filename: command, code: 'const value = session!', errors: [error] },
     {
       filename: command,

@@ -22,6 +22,9 @@ tester.run('anti-slop/no-module-mocking', noModuleMockingRule, {
   ],
   invalid: [
     { filename, code: "vi.spyOn(store, 'save');", errors: [double] },
+    { filename, code: 'vi.useFakeTimers();', errors: [double] },
+    { filename, code: 'vi.setSystemTime(0);', errors: [double] },
+    { filename, code: "vi.stubEnv('LIMIT', '1');", errors: [double] },
     {
       filename,
       code: "import { vi } from 'vitest'; vi.stubGlobal('fetch', fake);",

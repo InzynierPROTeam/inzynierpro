@@ -15,6 +15,9 @@ const rule = createTableOwnershipRule([
 const source = '/repo/packages/backend/src'
 
 const statements = `${source}/modules/gamification/infrastructure/persistence/XpStatements.ts`
+const ranking = `${source}/modules/gamification/infrastructure/persistence/RankingStatements.ts`
+const users = "import { users } from '~backend/database/tables/identity.js'\n"
+const write = { messageId: 'write' }
 
 const from = (filename: string, table: string) => ({
   filename,
@@ -28,6 +31,14 @@ const failing = (filename: string, table: string) => ({
 
 tester.run('conventions/table-ownership', rule, {
   valid: [
+    {
+      filename: ranking,
+      code: `${users}const all = sql\`SELECT * FROM ${'${users}'} FOR UPDATE\``,
+    },
+    {
+      filename: ranking,
+      code: `${users}const touch = sql\`UPDATE ${'${xpEntries}'} SET ${'${users.id}'} = 1\``,
+    },
     from(statements, 'gamification'),
     from(
       `${source}/modules/gamification/infrastructure/persistence/RankingStatements.ts`,
@@ -48,6 +59,21 @@ tester.run('conventions/table-ownership', rule, {
     from(`${source}/modules/${legacy}/infrastructure/a.reader.postgres.ts`, 'identity'),
   ],
   invalid: [
+    {
+      filename: ranking,
+      code: `${users}const remove = sql\`DELETE FROM ${'${users}'}\``,
+      errors: [write],
+    },
+    {
+      filename: ranking,
+      code: `${users}const change = sql\`update ${'${users}'} set name = 1\``,
+      errors: [write],
+    },
+    {
+      filename: ranking,
+      code: `${users}const add = sql\`INSERT INTO ${'${users}'} (id) VALUES (1)\``,
+      errors: [write],
+    },
     failing(statements, 'identity'),
     failing(
       `${source}/modules/gamification/infrastructure/persistence/RankingStatements.ts`,

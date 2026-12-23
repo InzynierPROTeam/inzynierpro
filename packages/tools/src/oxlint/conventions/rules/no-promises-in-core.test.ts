@@ -22,10 +22,19 @@ tester.run('conventions/no-promises-in-core', noPromisesInCoreRule, {
     },
     {
       filename: file('domain/SessionPolicy.ts'),
-      code: 'type Loaded = Promise<number>; const value = new PromiseState()',
+      code: 'type Loaded = PromiseState<number>; const value = new PromiseState()',
     },
+    { filename: file('testing/Sessions.ts'), code: asyncArrow },
   ],
   invalid: [
+    { filename: file('http/SessionHandlers.ts'), code: asyncArrow, errors: [error] },
+    { filename: file('jobs/SessionHandler.ts'), code: asyncArrow, errors: [error] },
+    { filename: file('responses.ts'), code: 'Promise.resolve(1)', errors: [error] },
+    {
+      filename: file('application/ports/SessionReader.ts'),
+      code: 'type Load = () => Promise<number>',
+      errors: [error],
+    },
     { filename: file('domain/SessionPolicy.ts'), code: asyncArrow, errors: [error] },
     {
       filename: file('application/StartSessionCommand.ts'),

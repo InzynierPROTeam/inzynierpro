@@ -35,6 +35,21 @@ tester.run('conventions/pure-domain', pureDomainRule, {
   ],
   invalid: [
     {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: "import { Config } from 'effect'",
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: 'const limit = process.env.LIMIT',
+      errors: [error],
+    },
+    {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: 'const wait = Effect.sleep(second)',
+      errors: [error],
+    },
+    {
       filename: file('domain/StudySessionDecider.ts'),
       code: 'const now = DateTime.now',
       errors: [error],

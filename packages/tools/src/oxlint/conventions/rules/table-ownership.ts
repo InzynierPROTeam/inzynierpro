@@ -5,6 +5,9 @@ import { importedBackendPath, importVisitor, rewrittenBackendSource } from '../.
 
 const tablePath = /^database\/tables\/([^/]+)\.ts$/
 
+const writeTarget =
+  /\b(?:INSERT\s+INTO|UPDATE(?:\s+ONLY)?|DELETE\s+FROM(?:\s+ONLY)?|MERGE\s+INTO|TRUNCATE(?:\s+TABLE)?)\s*$/i
+
 export const createTableOwnershipRule = (reads: ReadonlyArray<CrossOwnerRead>) =>
   defineRule({
     meta: {
@@ -12,6 +15,7 @@ export const createTableOwnershipRule = (reads: ReadonlyArray<CrossOwnerRead>) =
       docs: { description: 'Let a module reach only the tables it owns.' },
       schema: [],
       messages: {
+        write: '{{table}} is listed here as a read model. Only {{table}} writes its own tables.',
         owner:
           'The tables of {{table}} belong to it. Ask {{table}} through its public.ts, or list this read model in crossOwnerReads with its reason.',
       },
@@ -33,13 +37,37 @@ export const createTableOwnershipRule = (reads: ReadonlyArray<CrossOwnerRead>) =
       const owner = runtime ? path.split('/')[1] : unit.name
       const listed = reads.find(read => read.reader === path)?.owners ?? []
 
-      return importVisitor((node, specifier) => {
+      const foreign = new Map<string, string>()
+
+      const imports = importVisitor((node, specifier) => {
         const table = tablePath.exec(importedBackendPath(context.filename, specifier) ?? '')?.[1]
 
-        if (table !== undefined && table !== owner && !listed.includes(table)) {
+        if (table === undefined || table === owner) {
+          return
+        }
+
+        if (!listed.includes(table)) {
           context.report({ node, messageId: 'owner', data: { table } })
+        } else if (node.type === 'ImportDeclaration') {
+          for (const imported of node.specifiers) {
+            foreign.set(imported.local.name, table)
+          }
         }
       })
+
+      return {
+        ...imports,
+        TemplateLiteral({ quasis, expressions }) {
+          for (const [index, expression] of expressions.entries()) {
+            const table =
+              expression.type === 'Identifier' ? foreign.get(expression.name) : undefined
+
+            if (table !== undefined && writeTarget.test(quasis[index]?.value.raw ?? '')) {
+              context.report({ node: expression, messageId: 'write', data: { table } })
+            }
+          }
+        },
+      }
     },
   })
 
