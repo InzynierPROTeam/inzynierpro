@@ -1,11 +1,15 @@
-import { defineRule } from '@oxlint/plugins'
+import { defineRule, type ESTree } from '@oxlint/plugins'
+import { Predicate } from 'effect'
 
-import { backendSource, backendUnitSource } from '../../backend-source.ts'
+import { backendSource, backendUnitSource, productionUnitSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
+import { isTypeOnlyImport } from './imports.ts'
 import { normalizedPath } from './path.ts'
+import { importedNames, reachedSources } from './write-dependencies.ts'
 
 const transactionModule = /\/Transaction(?:\.[cm]?[jt]s)?$/
 const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
+const coreLayers = new Set(['domain', 'ports', 'application'])
 
 export const transactionBoundariesRule = defineRule({
   meta: {
@@ -37,8 +41,21 @@ export const transactionBoundariesRule = defineRule({
     const command = role === 'command'
     const unitSource = backendUnitSource(file)
     const inModule = unitSource !== undefined && !unitSource.testing
+    const core = coreLayers.has(productionUnitSource(file)?.layer ?? '')
+    const callsNoCommand = inModule && (command || core || role === 'service' || role === 'queue')
+
+    const checkCommand = (node: ESTree.Node, sources: ReadonlyArray<string>) => {
+      if (callsNoCommand && sources.some(source => apiFileRole(source).role === 'command')) {
+        context.report({ node, messageId: 'command' })
+      }
+    }
 
     return {
+      ImportExpression(node) {
+        if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
+          checkCommand(node, reachedSources(file, node.source.value))
+        }
+      },
       MemberExpression(node) {
         const property = node.property
 
@@ -63,15 +80,13 @@ export const transactionBoundariesRule = defineRule({
       },
       ImportDeclaration(node) {
         const source = node.source.value
-        const target = apiFileRole(source).role
 
-        if (
-          inModule &&
-          target === 'command' &&
-          (command || role === 'service' || role === 'queue')
-        ) {
-          context.report({ node, messageId: 'command' })
-        }
+        checkCommand(
+          node,
+          isTypeOnlyImport(node)
+            ? [source]
+            : reachedSources(file, source, importedNames(node.specifiers)),
+        )
 
         if (
           inModule &&

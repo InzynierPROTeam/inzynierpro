@@ -1,16 +1,23 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
 
 import { Predicate } from 'effect'
 import { parseSync, type Program, Visitor } from 'oxc-parser'
 
-import { backendSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
+import { importedFile } from './imported-file.ts'
+
+const scheduler = /Scheduler(?:\.[cm]?[jt]s)?$/
 
 export const writes = (path: string) => {
   const { role } = apiFileRole(path)
 
-  return role === 'repository' || role === 'command' || role === 'queue' || role === 'job'
+  return (
+    role === 'repository' ||
+    role === 'command' ||
+    role === 'queue' ||
+    role === 'job' ||
+    scheduler.test(path)
+  )
 }
 
 const readableStorage = new Set(['read', 'storedSize', 'signedGetUrl', 'signedDownloadUrl'])
@@ -169,10 +176,22 @@ const dependencies = (file: string) => {
   return { paths, storage: storageWrite(program), externalService }
 }
 
-const sourceRoot = (filename: string) => {
-  const source = backendSource(filename)
+export const reachedSources = (
+  filename: string,
+  source: string,
+  names?: Imported,
+): ReadonlyArray<string> => {
+  const file = followed.test(source) ? importedFile(filename, source) : ''
 
-  return source === undefined ? '' : filename.slice(0, -source.path.length)
+  if (!file.endsWith('/public.ts') || !existsSync(file)) {
+    return [source]
+  }
+
+  const { program } = parseSync(file, readFileSync(file, 'utf8'))
+
+  return reexports(program, names).flatMap(reexport =>
+    reachedSources(file, reexport.path, reexport.names),
+  )
 }
 
 export const writeDependency = (
@@ -189,11 +208,7 @@ export const writeDependency = (
     return
   }
 
-  const target = source.startsWith('~backend/')
-    ? resolve(sourceRoot(filename), source.slice('~backend/'.length))
-    : resolve(dirname(filename), source)
-
-  const file = target.replace(/\.js$/, '.ts')
+  const file = importedFile(filename, source)
   const entry = file.endsWith('/public.ts')
   const visit = entry ? `${file}:${names?.join(',') ?? '*'}` : file
 

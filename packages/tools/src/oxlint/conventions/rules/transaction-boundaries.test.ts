@@ -1,5 +1,6 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
+import { scratchBackend } from './scratch-backend.ts'
 import { transactionBoundariesRule } from './transaction-boundaries.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
@@ -12,8 +13,23 @@ const command = "export const save = Effect.fn('Staff.save')(fn)"
 const transaction = "import {Transaction as Tx} from '~backend/database/Transaction.js'"
 const imported = "import {save} from './SaveCommand.js'"
 
+const source = scratchBackend({
+  'modules/sources/public.ts':
+    "export { execute as importSource } from './application/ImportSourceCommand.js'\nexport { SourceAccess } from './application/SourceAccess.js'\n",
+})
+
+const rewritten = (name: string) => source('modules/work/application/' + name + '.ts')
+const sources = "from '~backend/modules/sources/public.js'"
+const commandError = { messageId: 'command' }
+
 tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
   valid: [
+    { filename: rewritten('OpenWorkCommand'), code: `import { SourceAccess } ${sources}` },
+    { filename: rewritten('OpenWorkCommand'), code: `import type { importSource } ${sources}` },
+    {
+      filename: source('modules/work/jobs/OpenWorkHandler.ts'),
+      code: `import { importSource } ${sources}`,
+    },
     {
       filename: file('Service'),
       code: "import type {Transaction} from '~backend/database/Transaction.js'",
@@ -32,6 +48,26 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     { filename, code: command + '; export const edit = (save) => save()' },
   ],
   invalid: [
+    {
+      filename: rewritten('OpenWorkCommand'),
+      code: `import { importSource } ${sources}`,
+      errors: [commandError],
+    },
+    {
+      filename: rewritten('OpenWorkCommand'),
+      code: `import * as Sources ${sources}`,
+      errors: [commandError],
+    },
+    {
+      filename: rewritten('WorkIntake'),
+      code: `import { importSource as load } ${sources}`,
+      errors: [commandError],
+    },
+    {
+      filename: rewritten('WorkIntake'),
+      code: "import * as CloseWorkCommand from './CloseWorkCommand.js'",
+      errors: [commandError],
+    },
     {
       filename: '/repo/packages/backend/src/modules/staff/infrastructure/SqlStaffRepository.ts',
       code: 'sql.withTransaction(statements.add(id))',

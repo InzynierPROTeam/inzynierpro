@@ -102,6 +102,20 @@ export const productionBackendSource = (filename: string) => {
 const isUnit = (source: BackendSource) =>
   source.unit.kind === 'module' || source.unit.kind === 'workflow'
 
+export const productionUnitSource = (filename: string) => {
+  const source = productionBackendSource(filename)
+
+  return source !== undefined && isUnit(source) ? source : undefined
+}
+
+const sqlRuntimeFolder = /^runtime\/(?:storage|jobs)\//
+
+export const sqlRuntimeSource = (filename: string) => {
+  const source = productionBackendSource(filename)
+
+  return source !== undefined && sqlRuntimeFolder.test(source.path) ? source : undefined
+}
+
 export const backendUnitSource = (filename: string) => {
   const source = backendSource(filename)
 
