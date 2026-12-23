@@ -186,9 +186,6 @@ A submission about the app itself rather than a question: a bug, an idea or some
 **ExamFeedback** (UI: _feedback po egzaminie_):
 Voluntary information about a real exam and the platform's usefulness, separate for the written and oral parts. It holds declarations and opinions, not verified exam results. Start suggests it once a part has taken place, the survey is open at any time, every question can be skipped and the declared result (passed, failed or not known yet) can be updated later.
 
-**LearningXP** (UI: _punkty za naukę_):
-Motivational account points for learning activity across study kinds and paths. They are distinct from material progress, SRS state and editorial permissions.
-
 **ContributionPoints** (UI: _punkty za wkład_):
 Points for approved contributions to the material or the platform. They are distinct from learning points and reputation.
 
@@ -205,7 +202,7 @@ The number of consecutive days meeting the learning-activity condition, shared b
 An earned account item that covers one missed day so the Streak continues. It is spent automatically when the next day qualifies and never lengthens the Streak.
 
 **LearningXp** (UI: _cegiełki_):
-The account's points for learning, earned by answers, mini-quiz checks, mock exams, completed rounds and badges. Rankings order users by it.
+The account's points for learning across study kinds and paths, earned by answers, mini-quiz checks, mock exams, completed rounds and badges. Rankings order users by it. They are distinct from material progress, SRS state and editorial permissions.
 
 **XpLedger** (UI: _historia cegiełek_):
 The append-only record of every XP award, each with a unique award key, its path and the exam session of that path's goal. It is the source of XP totals and rankings, and the minimal reward ledger that survives a path reset. The learner sees it summed per reason, or per badge, and Europe/Warsaw day.
@@ -229,4 +226,4 @@ An explicit removal of a user's private learning state on one path, in both stud
 A learner's request to remove their account. It blocks the account at once: every session ends, sign-in and sign-up with its e-mail are refused, it leaves rankings and its public profile, and it receives no new notifications. An AccountCleanup then removes its private data; the e-mail may register a new, empty account afterwards.
 
 **AccountCleanup**:
-The background job that completes an AccountDeletion: it removes the private learning state of every path (as a PathReset does), notes, favourites, the XP ledger, streak, ExamFeedback, notifications, assignments, goals and the account itself, and anonymizes its QuestionIssueReports, RecalledExamQuestionSets and AppReports. Anonymous statistics are untouched.
+The background job that completes an AccountDeletion: it removes the private learning state of every path (as a PathReset does), notes, favourites, the XP ledger, streak, ExamFeedback, notifications, assignments, goals, staff permissions and the account itself, and anonymizes the actor of staff history and its QuestionIssueReports, RecalledExamQuestionSets and AppReports. Anonymous statistics are untouched.

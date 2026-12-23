@@ -2,6 +2,8 @@
 
 A submission once acquired its intake implementation through an unrelated HTTP group. Other operations exposed private repositories in the Effect requirements of callers. Maintaining a second dependency list per handler group made both problems difficult to see.
 
+This describes the modules listed in `legacyModules` in the [architecture policy](../../packages/tools/src/oxlint/architecture-policy.ts). A rewritten module follows [ADR-0037](0037-target-backend-architecture.md) and [docs/backend.md](../backend.md), where ports live in `application/ports/`.
+
 ## Ownership
 
 An application service implemented in `application/` declares its contract and static `layer` together in one `Context.Service` class. Its layer captures the readers, repositories and other services. A method can preserve the requirements of an Effect supplied by its caller. Request data, timestamps and transaction state are resolved during the operation. Tests can replace either the service or its dependencies.
