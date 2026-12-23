@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { RuleTester } from 'oxlint/plugins-dev'
 
 import { legacyModules } from '../../architecture-policy.ts'
@@ -130,8 +132,18 @@ tester.run('conventions/no-global-cleanup', noGlobalCleanupRule, {
 
 const from = (specifier: string) => `import { value } from '${specifier}'`
 
+const realUnit = fileURLToPath(
+  new URL(
+    '../../../../../../packages/backend/src/modules/mock-exams/domain/RetryPolicy.test.ts',
+    import.meta.url,
+  ),
+)
+
 tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
   valid: [
+    { filename: realUnit, code: from('../testing/AttemptFixtures.js') },
+    { filename: realUnit, code: from('~backend/testing/ImageFixtures.js') },
+    { filename: realUnit, code: from('~backend/testing/BusinessClock.js') },
     { filename: unit, code: "import { HttpServer } from 'effect/http'" },
     passing(from('./AwardCommand.js')),
     passing(from('../testing/InMemoryXpRepository.js')),
@@ -155,5 +167,23 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     failing(from('~backend/database/tables/identity.js'), 'infrastructure'),
     failing(from('~backend/testing/SharedApi.js'), 'infrastructure'),
     failing(from('~backend/runtime/http/HttpApplication.js'), 'infrastructure'),
+    ...[
+      'DatabaseLayer',
+      'TestRedis',
+      'TestBucket',
+      'OnTestDatabase',
+      'SeededCatalogue',
+      'ExamContent',
+      'KeepSharedApi',
+    ].map(helper => ({
+      filename: realUnit,
+      code: from(`~backend/testing/${helper}.js`),
+      errors: [{ messageId: 'infrastructure' }],
+    })),
+    {
+      filename: realUnit,
+      code: from('~backend/modules/notifications/testing/NotificationFixtures.js'),
+      errors: [{ messageId: 'infrastructure' }],
+    },
   ],
 })

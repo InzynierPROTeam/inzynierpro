@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs'
+
 import { defineRule } from '@oxlint/plugins'
+import { parseSync, Visitor } from 'oxc-parser'
 
 import {
   classifyBackendPath,
@@ -8,12 +11,68 @@ import {
 } from '../../backend-source.ts'
 
 const infrastructureLibrary =
-  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|node:http$)/
+  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|aws4fetch$|node:http$)/
 
 const infrastructurePath =
-  /^(?:database\/(?!(?:Transaction|CursorPagination|OffsetPagination|JsonColumn)\.ts$)|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication)\.ts$|(?:http|worker|database)\.ts$)/
+  /^(?:database\/(?!(?:Transaction|CursorPagination|OffsetPagination|JsonColumn)\.ts$)|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication|storage\/S3FileStorage)\.ts$|(?:(?:modules|workflows)\/[^/]+\/)?layers\.ts$|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|(?:http|worker|database)\.ts$)/
 
 const adapterName = /^Sql[A-Z]|Statements$/
+
+const valueImports = (file: string) => {
+  const { program } = parseSync(file, readFileSync(file, 'utf8'))
+  const specifiers: Array<string> = []
+
+  const visitor = new Visitor({
+    ImportDeclaration(node) {
+      if (
+        node.importKind !== 'type' &&
+        (node.specifiers.length === 0 ||
+          node.specifiers.some(s => s.type !== 'ImportSpecifier' || s.importKind !== 'type'))
+      ) {
+        specifiers.push(node.source.value)
+      }
+    },
+    ExportNamedDeclaration(node) {
+      if (node.source && node.exportKind !== 'type') {
+        specifiers.push(node.source.value)
+      }
+    },
+  })
+
+  visitor.visit(program)
+
+  return specifiers
+}
+
+const needsInfrastructure = (
+  filename: string,
+  specifier: string,
+  seen = new Set<string>(),
+): boolean => {
+  const path = importedBackendPath(filename, specifier)
+
+  if (path === undefined) {
+    return infrastructureLibrary.test(specifier)
+  }
+
+  const target = classifyBackendPath(path)
+
+  if (infrastructurePath.test(path) || adapterName.test(target.name)) {
+    return true
+  }
+
+  const source = rewrittenBackendSource(filename)
+
+  if (!target.testing || source === undefined || seen.has(path)) {
+    return false
+  }
+
+  seen.add(path)
+
+  const file = filename.slice(0, -source.path.length) + path
+
+  return existsSync(file) && valueImports(file).some(next => needsInfrastructure(file, next, seen))
+}
 
 export const unitTestBoundariesRule = defineRule({
   meta: {
@@ -31,14 +90,7 @@ export const unitTestBoundariesRule = defineRule({
     }
 
     return importVisitor((node, specifier) => {
-      const path = importedBackendPath(context.filename, specifier)
-
-      const forbidden =
-        path === undefined
-          ? infrastructureLibrary.test(specifier)
-          : infrastructurePath.test(path) || adapterName.test(classifyBackendPath(path).name)
-
-      if (forbidden) {
+      if (needsInfrastructure(context.filename.replaceAll('\\', '/'), specifier)) {
         context.report({ node, messageId: 'infrastructure', data: { specifier } })
       }
     })
