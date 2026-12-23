@@ -23,7 +23,7 @@
     "format:check": "oxfmt --check",
     "lint": "effect-tsgo oxlint --type-aware",
     "lint:fix": "effect-tsgo oxlint --type-aware --fix",
-    "check": "pnpm lint:fix && pnpm format && pnpm type-check && pnpm test && pnpm build",
+    "check": "turbo build --filter=./packages/* && pnpm lint:fix && pnpm format && pnpm type-check && pnpm test && pnpm build",
     "test": "pnpm test:infra && scripts/with-test-services.sh turbo test",
     "test:coverage": "pnpm test:infra && scripts/with-test-services.sh turbo test -- --coverage.enabled --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
     "test:e2e": "scripts/with-test-services.sh pnpm --filter @inzpro/e2e test:e2e",
