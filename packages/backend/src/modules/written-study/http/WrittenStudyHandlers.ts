@@ -93,18 +93,6 @@ const sessionQuestionNotFound = () => Effect.fail(new SessionQuestionNotFound())
 const studySessionAlreadyStarted = ({ sessionId, currentPosition }: UnfinishedSessionExists) =>
   Effect.fail(new StudySessionAlreadyStarted({ sessionId, currentPosition }))
 
-const startErrors = {
-  PathPermissionDenied: pathAccessDenied,
-  StudyDocumentNotFound: documentNotFound,
-  StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
-  UnfinishedSessionExists: studySessionAlreadyStarted,
-}
-
-const pageErrors = {
-  PathPermissionDenied: pathAccessDenied,
-  InvalidCursor: () => invalidCursor,
-}
-
 const startedSession = (sessionId: StudySessionId) =>
   Effect.gen(function* () {
     const studySessionReader = yield* StudySessionReader
@@ -153,7 +141,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
     .handle('GetDocuments', ({ params, query }) =>
       pathKey(params).pipe(
         Effect.flatMap(key => GetDocumentsQuery.execute({ ...key, page: query })),
-        Effect.catchTags(pageErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          InvalidCursor: () => invalidCursor,
+        }),
       ),
     )
     .handle('GetDocument', ({ params }) =>
@@ -174,7 +165,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             page: query,
           }),
         ),
-        Effect.catchTags(pageErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          InvalidCursor: () => invalidCursor,
+        }),
       ),
     )
     .handle('GetSessionPreview', ({ params, query }) =>
@@ -201,7 +195,12 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
           }),
         ),
         Effect.flatMap(startedSession),
-        Effect.catchTags(startErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          StudyDocumentNotFound: documentNotFound,
+          StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
+          UnfinishedSessionExists: studySessionAlreadyStarted,
+        }),
       ),
     )
     .handle('GetLatestSession', ({ params, query }) =>
@@ -253,7 +252,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.map(page =>
           mapCursorPage(page, WrittenStudyResponseMapper.toSessionQuestionResultResponse),
         ),
-        Effect.catchTags(pageErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          InvalidCursor: () => invalidCursor,
+        }),
       ),
     )
     .handle('EndSession', ({ params }) =>
@@ -373,7 +375,12 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
           }),
         ),
         Effect.flatMap(startedSession),
-        Effect.catchTags(startErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          StudyDocumentNotFound: documentNotFound,
+          StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
+          UnfinishedSessionExists: studySessionAlreadyStarted,
+        }),
       ),
     )
     .handle('GetDailyPlan', ({ params }) =>
@@ -436,7 +443,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             page: query,
           }),
         ),
-        Effect.catchTags(pageErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          InvalidCursor: () => invalidCursor,
+        }),
       ),
     )
     .handle('GetFavoritesPreview', ({ params, query }) =>
@@ -468,7 +478,12 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
           }),
         ),
         Effect.flatMap(startedSession),
-        Effect.catchTags(startErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          StudyDocumentNotFound: documentNotFound,
+          StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
+          UnfinishedSessionExists: studySessionAlreadyStarted,
+        }),
       ),
     )
     .handle('GetQuestionNotes', ({ params, query }) =>
@@ -483,7 +498,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.map(page =>
           mapCursorPage(page, WrittenStudyResponseMapper.toQuestionNoteItemResponse),
         ),
-        Effect.catchTags(pageErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          InvalidCursor: () => invalidCursor,
+        }),
       ),
     )
     .handle('SaveQuestionNote', ({ params, payload }) =>

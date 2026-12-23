@@ -48,11 +48,11 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
     pathId,
     goalVersion: attempt.goalVersion,
     attemptId: attempt.id,
-    answers: answers.map(({ position, questionId, questionRevisionId, answerId, ...answer }) => ({
-      position,
-      questionId,
-      questionRevisionId,
-      answerId,
+    answers: answers.map(answer => ({
+      position: answer.position,
+      questionId: answer.questionId,
+      questionRevisionId: answer.questionRevisionId,
+      answerId: answer.answerId,
       isCorrect: answer.isCorrect,
       answeredAt: answer.answeredAt,
     })),
