@@ -9,7 +9,24 @@ import {
   MockExamAttemptReader,
 } from '../../application/ports/MockExamAttemptReader.js'
 import { makeAttemptReadStatements, type SummaryRecord } from './AttemptReadStatements.js'
-import { makeAttemptRecordStatements, toAttempt, toQuestions } from './AttemptRecordStatements.js'
+import {
+  makeAttemptRecordStatements,
+  type PauseRecord,
+  toAttempt,
+  toQuestions,
+} from './AttemptRecordStatements.js'
+
+const joinedPauses = (
+  rows: ReadonlyArray<
+    Pick<SummaryRecord, 'id'> & {
+      readonly pausedAt: PauseRecord['pausedAt'] | null
+      readonly endedAt: PauseRecord['endedAt']
+    }
+  >,
+): ReadonlyArray<PauseRecord> =>
+  rows.flatMap(({ id: attemptId, pausedAt, endedAt }) =>
+    pausedAt === null ? [] : [{ attemptId, pausedAt, endedAt }],
+  )
 
 export const layer = Layer.effect(
   MockExamAttemptReader,
@@ -18,14 +35,16 @@ export const layer = Layer.effect(
     const statements = makeAttemptReadStatements(sql)
     const records = makeAttemptRecordStatements(sql)
 
-    const summarize = Effect.fnUntraced(function* (rows: ReadonlyArray<SummaryRecord>) {
+    const summarize = Effect.fnUntraced(function* (
+      rows: ReadonlyArray<SummaryRecord>,
+      pauses: ReadonlyArray<PauseRecord>,
+    ) {
       const ids: ReadonlyArray<MockExamAttemptId> = rows.map(row => row.id)
 
       if (!Arr.isReadonlyArrayNonEmpty(ids)) {
         return []
       }
 
-      const pauses = yield* records.findPauses(ids)
       const sections = yield* statements.findResultSections(ids)
 
       const attempts = yield* Effect.forEach(rows, row =>
@@ -61,9 +80,9 @@ export const layer = Layer.effect(
 
     return MockExamAttemptReader.of({
       unfinished: Effect.fn('MockExamAttemptReader.unfinished')(function* (userId, pathId) {
-        const row = yield* statements.findUnfinished({ userId, pathId })
+        const rows = yield* statements.findUnfinished({ userId, pathId })
 
-        return Arr.head(yield* summarize(Option.toArray(row)))
+        return Arr.head(yield* summarize(Arr.take(rows, 1), joinedPauses(rows)))
       }, InfrastructureError.wrap('MockExamAttemptReader')),
       latestId: Effect.fn('MockExamAttemptReader.latestId')(function* (userId, pathId) {
         const latest = yield* statements.findLatest({ userId, pathId })
@@ -71,20 +90,21 @@ export const layer = Layer.effect(
         return Option.map(latest, attempt => attempt.id)
       }, InfrastructureError.wrap('MockExamAttemptReader')),
       details: Effect.fn('MockExamAttemptReader.details')(function* (key) {
-        const row = yield* statements.findDetails(key)
+        const rows = yield* statements.findDetails(key)
 
-        if (Option.isNone(row)) {
+        if (!Arr.isReadonlyArrayNonEmpty(rows)) {
           return Option.none()
         }
 
-        const summaries = yield* summarize([row.value])
+        const [row] = rows
+        const summaries = yield* summarize([row], joinedPauses(rows))
         const sections = yield* statements.findSections(key.attemptId)
         const questions = yield* statements.findQuestionStates(key.attemptId)
 
         return Option.map(Arr.head(summaries), summary => ({
           ...summary,
-          blueprintPassThreshold: row.value.blueprintPassThreshold,
-          hasFinishedRetry: row.value.hasFinishedRetry,
+          blueprintPassThreshold: row.blueprintPassThreshold,
+          hasFinishedRetry: row.hasFinishedRetry,
           sections,
           questions,
         }))
@@ -115,8 +135,10 @@ export const layer = Layer.effect(
       }, InfrastructureError.wrap('MockExamAttemptReader')),
       history: Effect.fn('MockExamAttemptReader.history')(function* (userId, pathId, request) {
         const page = yield* statements.paginateHistory({ userId, pathId }, request)
+        const ids = page.data.map(row => row.id)
+        const pauses = Arr.isArrayNonEmpty(ids) ? yield* records.findPauses(ids) : []
 
-        return { ...page, data: yield* summarize(page.data) }
+        return { ...page, data: yield* summarize(page.data, pauses) }
       }, InfrastructureError.wrap('MockExamAttemptReader')),
       review: Effect.fn('MockExamAttemptReader.review')(function* (key, request) {
         const page = yield* statements.paginateReview(key, request)

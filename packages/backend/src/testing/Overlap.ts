@@ -1,7 +1,11 @@
 import { Deferred, Effect, Fiber, Schedule } from 'effect'
+import type { Statement } from 'effect/sql'
 import { Transaction } from '~backend/database/Transaction.js'
 
 import { overlapStatements } from './OverlapStatements.js'
+
+export const lockTable = (table: Statement.Fragment) =>
+  overlapStatements.pipe(Effect.flatMap(statements => statements.lockTable(table)))
 
 export const overlap = <A, E, R, B, E2, R2>(
   first: Effect.Effect<A, E, R>,

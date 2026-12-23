@@ -68,9 +68,11 @@ const questionRecord = Table.select({
   answerText: answers.text,
 })
 
+export type PauseRecord = typeof pauseRecord.Result.Type
+
 export const toAttempt = (
   record: typeof attemptRecord.Result.Type,
-  pauses: ReadonlyArray<typeof pauseRecord.Result.Type>,
+  pauses: ReadonlyArray<PauseRecord>,
 ) => {
   const fields = {
     id: record.id,

@@ -7,14 +7,15 @@ import {
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Array as Arr, Effect, Ref, Schedule } from 'effect'
+import { Array as Arr, Effect, Option, Ref, Schedule } from 'effect'
+import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
 import {
   examConfiguration,
   examRuntime,
   publishExam,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { lockTable, overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import * as AbandonAttemptCommand from '../application/AbandonAttemptCommand.js'
@@ -24,6 +25,7 @@ import {
   type AttemptDeadline,
   AttemptDeadlineScheduler,
 } from '../application/ports/AttemptDeadlineScheduler.js'
+import { MockExamAttemptReader } from '../application/ports/MockExamAttemptReader.js'
 import * as ResumeAttemptCommand from '../application/ResumeAttemptCommand.js'
 import * as StartAttemptCommand from '../application/StartAttemptCommand.js'
 import { AttemptDeadlineQueue } from '../infrastructure/jobs/AttemptDeadlineQueue.js'
@@ -49,6 +51,10 @@ const startedExam = Effect.gen(function* () {
 })
 
 type StartedExam = Effect.Success<typeof startedExam>
+
+type MockExamAttemptReads = MockExamAttemptReader['Service']
+
+type AttemptKey = StartedExam['key']
 
 const runDeadlineJob = ({ key }: StartedExam, deadlineMinute = 10) =>
   FinishAttemptAtDeadlineCommand.execute({
@@ -261,6 +267,35 @@ integration('the clock of a mock exam', shared => {
         expect(started.id).not.toBe(attempt.id)
         expect(started.status).toBe('in-progress')
         expect(yield* learner.read(attempt.id)).toMatchObject({ status: 'abandoned' })
+      }),
+    )
+
+    it.effect.each([
+      {
+        read: 'details',
+        find: (mockExamAttemptReader: MockExamAttemptReads, key: AttemptKey) =>
+          mockExamAttemptReader.details(key),
+      },
+      {
+        read: 'unfinished',
+        find: (mockExamAttemptReader: MockExamAttemptReads, key: AttemptKey) =>
+          mockExamAttemptReader.unfinished(key.userId, key.pathId),
+      },
+    ])('reads one state in $read of an attempt resumed during the read', ({ find }) =>
+      Effect.gen(function* () {
+        const { learner, attempt, key } = yield* startedExam
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+
+        yield* learner.pause(attempt.id)
+
+        const [, found] = yield* overlap(
+          lockTable(mockExamAttemptPauses).pipe(Effect.andThen(ResumeAttemptCommand.execute(key))),
+          find(mockExamAttemptReader, key),
+        )
+
+        expect(Option.map(found, ({ attempt: read }) => read._tag)).toStrictEqual(
+          Option.some('InProgress'),
+        )
       }),
     )
 
