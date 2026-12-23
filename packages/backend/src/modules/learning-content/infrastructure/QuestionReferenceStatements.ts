@@ -61,6 +61,9 @@ const referenceColumns = {
 }
 
 const excerptSection = Table.select({
+  revisionId: Table.expression(
+    Schema.String,
+  )`COALESCE(${references.writtenRevisionId}, ${references.oralRevisionId})`,
   referencePosition: references.position,
   ...sections.pick('address', 'parentAddress', 'title', 'marker', 'status', 'content'),
 })
@@ -71,7 +74,7 @@ export const makeQuestionReferenceStatements = (
 ) => {
   const RevisionRequest = Schema.Struct({
     pathId: QualificationPathId,
-    revisionId: Schema.Union([QuestionRevisionId, OralRevisionId]),
+    revisionIds: Schema.NonEmptyArray(Schema.Union([QuestionRevisionId, OralRevisionId])),
   })
 
   const verificationEdition = sql`
@@ -100,6 +103,7 @@ export const makeQuestionReferenceStatements = (
   const applicableEdition = sql`COALESCE(${verificationEdition}, ${documents.currentEditionId})`
 
   const referenceRecord = Table.select({
+    revisionId: Table.expression(Schema.String)`${references[revisionColumn]}`,
     ...referenceColumns,
     historicalEditionId: Table.expression(
       Schema.OptionFromNullOr(DocumentEditionId),
@@ -110,7 +114,7 @@ export const makeQuestionReferenceStatements = (
     findReferences: SqlSchema.findAll({
       Request: RevisionRequest,
       Result: referenceRecord.Result,
-      execute: ({ pathId, revisionId }) => sql`
+      execute: ({ pathId, revisionIds }) => sql`
         SELECT ${referenceRecord.columns}
         FROM ${references}
         JOIN ${documents} ON ${documents.id} = ${references.documentId}
@@ -118,14 +122,14 @@ export const makeQuestionReferenceStatements = (
           AND ${editions.publishedAt} IS NOT NULL
         LEFT JOIN ${assigned} ON ${assigned.qualificationPathId} = ${pathId}
           AND ${assigned.documentId} = ${references.documentId}
-        WHERE ${references[revisionColumn]} = ${revisionId}
-        ORDER BY ${references.position}
+        WHERE ${references[revisionColumn]} IN ${sql.in(revisionIds)}
+        ORDER BY ${references[revisionColumn]}, ${references.position}
       `,
     }),
     findExcerptSections: SqlSchema.findAll({
       Request: RevisionRequest,
       Result: excerptSection.Result,
-      execute: ({ revisionId }) => sql`
+      execute: ({ revisionIds }) => sql`
         SELECT ${excerptSection.columns}
         FROM ${references}
         JOIN ${documents} ON ${documents.id} = ${references.documentId}
@@ -143,9 +147,9 @@ export const makeQuestionReferenceStatements = (
             )
             OR starts_with(${references.address}, ${sections.parentAddress} || '/')
           )
-        WHERE ${references[revisionColumn]} = ${revisionId}
+        WHERE ${references[revisionColumn]} IN ${sql.in(revisionIds)}
           AND ${references.kind} = ${directBasisReference}
-        ORDER BY ${references.position}, ${sections.position}
+        ORDER BY ${references[revisionColumn]}, ${references.position}, ${sections.position}
       `,
     }),
   }

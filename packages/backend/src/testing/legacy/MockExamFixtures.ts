@@ -16,11 +16,10 @@ import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import type { NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { assignBlueprint } from '~backend/modules/mock-exams/application/AssignBlueprintCommand.js'
-import { MockExamReader } from '~backend/modules/mock-exams/application/MockExamReader.js'
-import { publishBlueprintVersion } from '~backend/modules/mock-exams/application/PublishBlueprintVersionCommand.js'
-import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprintModel.js'
+import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/domain/ExamBlueprint.js'
+import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import * as ExamStatisticsStatements from '~backend/testing/ExamStatisticsStatements.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import { technicalConfiguration } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
@@ -55,7 +54,7 @@ export const resolveFixturePath = (configuration: typeof CompleteOnboardingPaylo
     }),
   )
 
-export const addFixtureDocument = (pathId: QualificationPathId) =>
+const addFixtureDocument = (pathId: QualificationPathId) =>
   runFixture(
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
@@ -73,7 +72,7 @@ export const addFixtureDocument = (pathId: QualificationPathId) =>
     }),
   )
 
-export const fixtureBlueprintDraft = (
+const fixtureBlueprintDraft = (
   sections: ReadonlyArray<{
     readonly documentIds: ReadonlyArray<ReferenceDocumentId>
     readonly questionCount: number
@@ -90,10 +89,10 @@ export const fixtureBlueprintDraft = (
   })),
 })
 
-export const publishFixtureBlueprint = (blueprintId: ExamBlueprintId, draft: ExamBlueprintDraft) =>
+const publishFixtureBlueprint = (blueprintId: ExamBlueprintId, draft: ExamBlueprintDraft) =>
   runFixture(publishBlueprintVersion(blueprintId, draft))
 
-export const assignFixtureBlueprint = (blueprintId: ExamBlueprintId, pathId: QualificationPathId) =>
+const assignFixtureBlueprint = (blueprintId: ExamBlueprintId, pathId: QualificationPathId) =>
   runFixture(assignBlueprint(blueprintId, pathId))
 
 export const createMockExamFixture = async (
@@ -135,14 +134,9 @@ export const createMockExamFixture = async (
 }
 
 export const mockExamStatistics = (blueprintId: ExamBlueprintId, version: ExamBlueprintVersion) =>
-  runFixture(
-    MockExamReader.use(mockExamReader => mockExamReader.attemptStatistics(blueprintId, version)),
-  )
+  runFixture(ExamStatisticsStatements.dailyStatistics({ blueprintId, version }))
 
 export const mockExamScoreStatistics = (
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
-) =>
-  runFixture(
-    MockExamReader.use(mockExamReader => mockExamReader.scoreStatistics(blueprintId, version)),
-  )
+) => runFixture(ExamStatisticsStatements.scoreStatistics({ blueprintId, version }))

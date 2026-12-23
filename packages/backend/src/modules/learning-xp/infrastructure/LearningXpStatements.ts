@@ -128,6 +128,15 @@ export const makeXpStatements = (sql: SqlClient.SqlClient) => ({
       RETURNING ${recordedAward.columns}
     `,
   }),
+  addBatchedAwardEvent: SqlSchema.findAll({
+    Request: Schema.NonEmptyArray(xpEvents.insertSchema(...awardedColumns)),
+    Result: recordedAward.Result,
+    execute: values => sql`
+      INSERT INTO ${xpEvents} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(xpEvents.userId, xpEvents.awardKey)}) DO NOTHING
+      RETURNING ${recordedAward.columns}
+    `,
+  }),
   addBadgeAwardEvent: SqlSchema.findOneOption({
     Request: xpEvents.insertSchema(...awardedColumns, 'badgeCode'),
     Result: recordedAward.Result,
@@ -138,7 +147,9 @@ export const makeXpStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   addPeriodXp: SqlSchema.void({
-    Request: userPeriodXp.insertSchema('userId', 'periodKind', 'periodKey', 'total', 'reachedAt'),
+    Request: Schema.NonEmptyArray(
+      userPeriodXp.insertSchema('userId', 'periodKind', 'periodKey', 'total', 'reachedAt'),
+    ),
     execute: values => sql`
       INSERT INTO ${userPeriodXp} ${sql.insert(values)}
       ON CONFLICT (${Table.names(userPeriodXp.userId, userPeriodXp.periodKind, userPeriodXp.periodKey)}) DO UPDATE

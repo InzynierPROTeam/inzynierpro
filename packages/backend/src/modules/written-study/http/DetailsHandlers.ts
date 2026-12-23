@@ -6,7 +6,7 @@ import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { questionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getQuestionDetails } from '~backend/modules/written-study/application/QuestionDetailsQuery.js'

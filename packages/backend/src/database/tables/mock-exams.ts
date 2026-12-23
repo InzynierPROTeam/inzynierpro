@@ -11,6 +11,7 @@ import {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
+import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import {
   ExamBlueprintId,
@@ -32,6 +33,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
+import { nullableJsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 
@@ -103,6 +105,9 @@ class MockExamAttemptsRow extends Model.Class<MockExamAttemptsRow>(
   activeSeconds: Model.FieldOption(ExamActiveSeconds),
   pauseCount: Model.FieldOption(ExamPauseCount),
   pauseSeconds: Model.FieldOption(ExamActiveSeconds),
+  grantedBadges: nullableJsonColumn(
+    Schema.Array(Schema.Struct({ code: BadgeCode, xp: LearningXp })),
+  ),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -112,10 +117,13 @@ class MockExamAttemptQuestionsRow extends Model.Class<MockExamAttemptQuestionsRo
 )({
   attemptId: MockExamAttemptId,
   position: AttemptQuestionPosition,
+  blueprintId: ExamBlueprintId,
+  blueprintVersion: ExamBlueprintVersion,
   sectionPosition: ExamSectionPosition,
   questionId: WrittenQuestionId,
   questionRevisionId: QuestionRevisionId,
   selectedAnswerId: Model.FieldOption(QuestionAnswerId),
+  answeredAt: Model.FieldOption(DateTimeUtc),
   scoredWithdrawn: Model.FieldOption(Schema.Boolean),
   isFlagged: Schema.Boolean,
   version: AttemptQuestionVersion,
@@ -149,7 +157,9 @@ class MockExamAttemptSectionResultsRow extends Model.Class<MockExamAttemptSectio
   'api/database/MockExamAttemptSectionResultsRow',
 )({
   attemptId: MockExamAttemptId,
-  position: Schema.Int,
+  blueprintId: ExamBlueprintId,
+  blueprintVersion: ExamBlueprintVersion,
+  position: ExamSectionPosition,
   questionCount: QuestionCount,
   correctCount: QuestionCount,
   createdAt: Model.GeneratedByDb(DateTimeUtc),

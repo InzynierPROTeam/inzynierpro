@@ -24,7 +24,7 @@ import {
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
@@ -204,7 +204,9 @@ export const currentReviewState = (
     Effect.gen(function* () {
       const studyReader = yield* StudyReader
 
-      return yield* studyReader.reviewState(userId, pathId, questionId)
+      const states = yield* studyReader.reviewStates(userId, pathId, [questionId])
+
+      return Option.fromUndefinedOr(states.get(questionId))
     }),
   )
 
@@ -218,12 +220,14 @@ export const learningEventOnStudyDay = (
     Effect.gen(function* () {
       const studyReader = yield* StudyReader
 
-      return yield* studyReader.answeredContentOnStudyDay(
+      const answered = yield* studyReader.answeredContentOnStudyDay(
         userId,
         pathId,
-        questionRevisionId,
+        [questionRevisionId],
         studyDayOf(at),
       )
+
+      return answered.includes(questionRevisionId)
     }),
   )
 

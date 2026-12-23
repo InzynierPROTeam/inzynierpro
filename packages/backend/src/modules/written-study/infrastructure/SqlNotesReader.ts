@@ -1,7 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, type Option } from 'effect'
+import { type Array as Arr, Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -13,6 +14,26 @@ export const writtenNotesReader = Effect.gen(function* () {
   const statements = makeNoteStatements(sql)
 
   return {
+    questionAnnotations: Effect.fn('StudyReader.questionAnnotations')(function* (
+      userId: UserId,
+      questionIds: Arr.NonEmptyReadonlyArray<WrittenQuestionId>,
+    ) {
+      const rows = yield* statements.findAnnotations({ userId, questionIds })
+
+      return new Map(
+        rows.map(row => [
+          row.questionId,
+          {
+            isFavorite: row.isFavorite,
+            note: Option.all({
+              text: Option.fromNullOr(row.noteText),
+              updatedAt: Option.fromNullOr(row.noteUpdatedAt),
+              questionRevisionId: Option.fromNullOr(row.noteQuestionRevisionId),
+            }),
+          },
+        ]),
+      )
+    }, InfrastructureError.wrap('StudyReader')),
     questionNotes: Effect.fn('StudyReader.questionNotes')(function* (
       userId: UserId,
       pathId: QualificationPathId,

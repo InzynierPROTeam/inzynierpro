@@ -1,0 +1,223 @@
+import { expect } from '@effect/vitest'
+import {
+  AttemptQuestionConflict,
+  AttemptQuestionNotFound,
+  AttemptQuestionWithdrawn,
+  InvalidAttemptAnswer,
+  MockExamAttemptPaused,
+} from '@inzpro/api-contracts/modules/mock-exams/errors'
+import {
+  AttemptQuestionPosition,
+  initialAttemptQuestionVersion,
+} from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import { Effect, Result } from 'effect'
+import { PathPermissionDenied } from '~backend/modules/preparation/public.js'
+import {
+  archiveExamPath,
+  examRuntime,
+  publishExam,
+  withdrawExamQuestion,
+} from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
+import * as SaveAttemptDraftCommand from '../application/SaveAttemptDraftCommand.js'
+import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
+import * as ExamLearner from './ExamLearner.js'
+
+const first = AttemptQuestionPosition.make(1)
+
+const startedExam = Effect.fnUntraced(function* (questionCount = 2) {
+  const exam = yield* publishExam({ sections: [{ drawn: questionCount }], passThreshold: 1 })
+  const learner = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
+  const attempt = yield* learner.start()
+  const question = (yield* learner.question(attempt.id, 1))!
+  const key = { userId: learner.userId, pathId: exam.pathId, attemptId: attempt.id }
+
+  return { learner, attempt, question, key }
+})
+
+integration('the draft answers of a mock exam', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('starts every question unanswered and saves any number of changes', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam()
+
+        expect(question).toMatchObject({ selectedAnswerId: null, isFlagged: false, version: 1 })
+
+        const saved = yield* learner.answer(attempt.id, 1, 'A')
+        const changed = yield* learner.answer(attempt.id, 1, 'B')
+
+        expect([saved.version, changed.version]).toEqual([2, 3])
+        expect(yield* learner.question(attempt.id, 1)).toEqual(changed)
+      }),
+    )
+
+    it.effect('refuses a stale write with the current question and accepts a repeated one', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam()
+        const [chosen, other] = question.answers
+        const write = { answerId: chosen!.id, expectedVersion: initialAttemptQuestionVersion }
+        const saved = yield* learner.save(attempt.id, 1, write)
+
+        const refused = yield* Effect.flip(
+          learner.save(attempt.id, 1, { ...write, answerId: other!.id }),
+        )
+
+        expect(refused).toMatchObject(new AttemptQuestionConflict({ question: saved }))
+        expect(yield* learner.save(attempt.id, 1, write)).toEqual(saved)
+      }),
+    )
+
+    it.effect('saves a flag without a version, so an answer on the way stays valid', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam(3)
+
+        yield* learner.flag(attempt.id, 1, true)
+
+        const saved = yield* learner.save(attempt.id, 1, {
+          answerId: question.answers[0]!.id,
+          expectedVersion: question.version,
+        })
+
+        expect(saved).toMatchObject({ isFlagged: true, version: 2 })
+
+        yield* learner.flag(attempt.id, 2, true)
+        yield* learner.flag(attempt.id, 3, true)
+        yield* learner.flag(attempt.id, 3, false)
+
+        expect((yield* learner.read(attempt.id))?.questions).toEqual([
+          { position: 1, isAnswered: true, isFlagged: true },
+          { position: 2, isAnswered: false, isFlagged: true },
+          { position: 3, isAnswered: false, isFlagged: false },
+        ])
+      }),
+    )
+
+    it.effect('refuses an answer of another question and one to a withdrawn question', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam()
+        const second = (yield* learner.question(attempt.id, 2))!
+
+        const foreign = yield* Effect.flip(
+          learner.save(attempt.id, 1, {
+            answerId: second.answers[0]!.id,
+            expectedVersion: initialAttemptQuestionVersion,
+          }),
+        )
+
+        expect(foreign).toMatchObject(new InvalidAttemptAnswer())
+
+        yield* withdrawExamQuestion(question.questionRevisionId)
+
+        const withdrawn = yield* Effect.flip(learner.answer(attempt.id, 1, 'A'))
+
+        expect(withdrawn).toMatchObject(new AttemptQuestionWithdrawn())
+        expect(yield* learner.question(attempt.id, 1)).toMatchObject({
+          isWithdrawn: true,
+          selectedAnswerId: null,
+          version: 1,
+        })
+      }),
+    )
+
+    it.effect('finds no question of another account or beyond the last position', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam(1)
+        const stranger = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), learner.pathId)
+
+        const write = {
+          answerId: question.answers[0]!.id,
+          expectedVersion: question.version,
+        }
+
+        const refusals = yield* Effect.all([
+          Effect.flip(learner.save(attempt.id, 2, write)),
+          Effect.flip(stranger.save(attempt.id, 1, write)),
+          Effect.flip(stranger.flag(attempt.id, 1, true)),
+        ])
+
+        expect(refusals).toMatchObject(refusals.map(() => new AttemptQuestionNotFound()))
+      }),
+    )
+
+    it.effect('hides the question and refuses every write while paused', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question } = yield* startedExam()
+
+        yield* learner.pause(attempt.id)
+
+        const refusals = yield* Effect.all([
+          Effect.flip(learner.question(attempt.id, 1)),
+          Effect.flip(
+            learner.save(attempt.id, 1, {
+              answerId: question.answers[0]!.id,
+              expectedVersion: question.version,
+            }),
+          ),
+          Effect.flip(learner.flag(attempt.id, 1, true)),
+        ])
+
+        expect(refusals).toMatchObject(refusals.map(() => new MockExamAttemptPaused()))
+        expect((yield* learner.read(attempt.id))?.questions[0]).toMatchObject({
+          isAnswered: false,
+          isFlagged: false,
+        })
+      }),
+    )
+
+    it.effect('counts an answer whose save began before the exam was finished', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question, key } = yield* startedExam(1)
+
+        yield* overlap(
+          SaveAttemptDraftCommand.execute(key, first, {
+            answerId: question.answers.find(answer => answer.text === 'A')!.id,
+            expectedVersion: question.version,
+          }),
+          FinishAttemptCommand.execute(key),
+        )
+
+        expect((yield* learner.read(attempt.id))?.result).toMatchObject({ correct: 1 })
+      }),
+    )
+
+    it.effect('refuses a save that waited for the exam to finish', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question, key } = yield* startedExam(1)
+
+        const [, saved] = yield* overlap(
+          FinishAttemptCommand.execute(key),
+          Effect.result(
+            SaveAttemptDraftCommand.execute(key, first, {
+              answerId: question.answers[0]!.id,
+              expectedVersion: question.version,
+            }),
+          ),
+        )
+
+        expect(saved).toEqual(Result.fail(new MockExamAttemptNotInProgress()))
+        expect((yield* learner.read(attempt.id))?.result).toMatchObject({ unanswered: 1 })
+      }),
+    )
+
+    it.effect('refuses a save that waited for the path to be archived', () =>
+      Effect.gen(function* () {
+        const { learner, question, key } = yield* startedExam(1)
+
+        const [, saved] = yield* overlap(
+          archiveExamPath(learner.userId, key.pathId),
+          Effect.result(
+            SaveAttemptDraftCommand.execute(key, first, {
+              answerId: question.answers[0]!.id,
+              expectedVersion: question.version,
+            }),
+          ),
+        )
+
+        expect(saved).toEqual(Result.fail(new PathPermissionDenied()))
+      }),
+    )
+  })
+})

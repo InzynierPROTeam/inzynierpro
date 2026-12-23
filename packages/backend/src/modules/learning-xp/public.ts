@@ -6,6 +6,7 @@ export { accountLearningXp } from './application/LearningXpQuery.js'
 
 export {
   EarnedBadge,
+  type GrantedBadge,
   LearningAchievement,
   type LearningRewards,
   noLearningRewards,

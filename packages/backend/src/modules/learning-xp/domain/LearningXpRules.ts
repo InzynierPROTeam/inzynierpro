@@ -1,6 +1,7 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { formatWarsawIsoDate, warsawMonthStartOf, warsawWeekStartOf } from '@inzpro/utils/date'
-import { DateTime } from 'effect'
+import { Array as Arr, DateTime, Order } from 'effect'
 
 import {
   allTimeXpPeriod,
@@ -9,6 +10,7 @@ import {
   weeklyXp,
   type XpAward,
   type XpPeriod,
+  type XpPeriodAmount,
 } from './LearningXpModel.js'
 
 export const xpStudyDate = (at: DateTime.Utc) => formatWarsawIsoDate(at)
@@ -42,3 +44,22 @@ export const xpPeriodsOf = (
   examSessionXpPeriodOf(award.examSessionId),
   allTimeXpPeriod,
 ]
+
+export const xpPeriodTotalsOf = (
+  awards: ReadonlyArray<Pick<XpAward, 'amount' | 'awardedAt' | 'examSessionId'>>,
+): ReadonlyArray<XpPeriodAmount> => {
+  const totals = new Map<string, XpPeriodAmount>()
+
+  for (const award of awards) {
+    for (const period of xpPeriodsOf(award)) {
+      const id = `${period.kind}:${period.key}`
+
+      totals.set(id, {
+        ...period,
+        total: LearningXp.make((totals.get(id)?.total ?? 0) + award.amount),
+      })
+    }
+  }
+
+  return Arr.sortWith([...totals.values()], ({ kind, key }) => `${kind}:${key}`, Order.String)
+}

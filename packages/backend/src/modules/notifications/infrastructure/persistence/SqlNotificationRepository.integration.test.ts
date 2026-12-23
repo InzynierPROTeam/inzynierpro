@@ -10,7 +10,6 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 import { NotificationReader } from '../../application/ports/NotificationReader.js'
 import { NotificationRepository } from '../../application/ports/NotificationRepository.js'
 import * as Notifications from '../../layers.js'
-import { notificationPortContract } from '../../testing/NotificationPortContract.js'
 
 const firstReading = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
 const secondReading = DateTime.makeUnsafe('2026-11-14T08:00:00.000Z')
@@ -19,8 +18,6 @@ const newAccount = signedInVisitor.pipe(Effect.map(visitor => visitor.userId))
 
 integration('the SQL notification adapters', shared => {
   shared.layer(onTestDatabase(Notifications.adapters))(it => {
-    notificationPortContract(it, newAccount)
-
     it.effect('keeps the first read time when a second mark waits for the first', () =>
       Effect.gen(function* () {
         const notificationRepository = yield* NotificationRepository

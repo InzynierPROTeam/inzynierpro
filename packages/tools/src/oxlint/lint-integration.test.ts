@@ -102,6 +102,31 @@ const probes: ReadonlyArray<Probe> = [
     rules: ['no-defects-in-core'],
   },
   {
+    path: `${gamification}/domain/${probeName}Clock.ts`,
+    code: "import { DateTime } from 'effect'\n\nexport const now = DateTime.now\n",
+    rules: ['pure-domain'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}LockStatements.ts`,
+    code: 'export const statements = { findUser: sql`SELECT 1 FOR UPDATE`, begin: sql`BEGIN` }\n',
+    rules: ['locking-statements', 'sql-text'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Logs.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const log = (email: string) => Effect.logInfo(email)\n\nconsole.log(log)\n",
+    rules: ['logged-values', 'no-console'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Errors.ts`,
+    code: "import { Data } from 'effect'\n\nexport class Missing extends Data.TaggedError('Missing') {}\n",
+    rules: ['error-declarations'],
+  },
+  {
+    path: `packages/api-contracts/src/modules/${name}/errors.ts`,
+    code: 'export const fields = { cause: 1 }\n',
+    rules: ['error-declarations'],
+  },
+  {
     path: `${gamification}/domain/${probeName}.ts`,
     code: 'export const value = 1\n',
     rules: [],

@@ -18,9 +18,20 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
   ports: ['domain', 'ports'],
   application: ['domain', 'ports', 'application'],
   infrastructure: ['domain', 'ports', 'infrastructure'],
-  http: ['domain', 'application', 'http'],
+  http: ['domain', 'application', 'http', 'responses'],
   jobs: ['domain', 'application', 'jobs'],
-  testing: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'testing', 'entry'],
+  testing: [
+    'domain',
+    'ports',
+    'application',
+    'infrastructure',
+    'http',
+    'jobs',
+    'testing',
+    'responses',
+    'entry',
+  ],
+  responses: ['domain'],
   entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'entry'],
 }
 
@@ -52,6 +63,7 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
   http: ['sql', 'persistence'],
   jobs: ['contracts', 'sql', 'transport'],
   testing: [],
+  responses: ['sql', 'persistence', 'transport', 'services', 'platform'],
   entry: [],
 }
 
@@ -70,6 +82,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   infrastructure: [/^runtime\//],
   http: [/^runtime\/http\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
+  responses: [storage],
 }
 
 const persistenceImports = [/^database\//, /^runtime\//]
@@ -79,6 +92,11 @@ const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
 
 const isPublic = (target: ReturnType<typeof classifyBackendPath>) =>
   target.layer === 'entry' && target.name === 'public'
+
+const isReachable = (
+  from: BackendLayer | undefined,
+  target: ReturnType<typeof classifyBackendPath>,
+) => isPublic(target) || (from === 'http' && target.layer === 'responses')
 
 export const backendImportsRule = defineRule({
   meta: {
@@ -128,7 +146,7 @@ export const backendImportsRule = defineRule({
       const name = target.unit.name
 
       if (legacy) {
-        if (test === undefined && !target.legacy && !isPublic(target)) {
+        if (test === undefined && !target.legacy && !isReachable(layer, target)) {
           report(node, 'private', { target: name })
         }
 
@@ -147,7 +165,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!isPublic(target) && !(testCode && (target.testing || isComposable(target)))) {
+      if (!isReachable(layer, target) && !(testCode && (target.testing || isComposable(target)))) {
         report(node, 'private', { target: name })
       }
     }

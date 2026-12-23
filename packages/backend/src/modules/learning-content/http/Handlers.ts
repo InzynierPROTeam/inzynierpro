@@ -23,10 +23,10 @@ import {
   withPageContentAssetAddresses,
 } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
+import { toDocumentSectionDtos } from '../responses.js'
 import { documentDownloadNotAllowed, referenceDocumentNotFound } from './Errors.js'
 import {
   toDocumentPackageCandidateDto,
-  toDocumentSectionDtos,
   toLinkedOralQuestionDto,
   toReferenceDocumentDto,
 } from './Mappers.js'

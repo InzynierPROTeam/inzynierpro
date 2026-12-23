@@ -71,6 +71,7 @@ export default Effect.gen(function* () {
     active_seconds integer CHECK (active_seconds >= 0),
     pause_count integer CHECK (pause_count >= 0),
     pause_seconds integer CHECK (pause_seconds >= 0),
+    granted_badges jsonb,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now(),
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE,
@@ -78,13 +79,14 @@ export default Effect.gen(function* () {
     FOREIGN KEY (blueprint_id, blueprint_version) REFERENCES exam_blueprint_versions(blueprint_id, version),
     UNIQUE (id, user_id, qualification_path_id, user_exam_goal_version),
     UNIQUE (id, user_id, qualification_path_id),
+    UNIQUE (id, blueprint_id, blueprint_version),
     FOREIGN KEY (retry_of, user_id, qualification_path_id) REFERENCES mock_exam_attempts(id, user_id, qualification_path_id),
     CONSTRAINT mock_exam_attempts_unanswered_within_incorrect CHECK (unanswered_count <= incorrect_count),
     CONSTRAINT mock_exam_attempts_status_columns CHECK (CASE status
-      WHEN 'finished' THEN num_nulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, active_seconds, pause_count, pause_seconds) = 0
+      WHEN 'finished' THEN num_nulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, active_seconds, pause_count, pause_seconds, granted_badges) = 0
       WHEN 'abandoned' THEN num_nulls(finished_at, pause_count, pause_seconds) = 0
-        AND num_nonnulls(end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds) = 0
-      ELSE num_nonnulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds, pause_count, pause_seconds) = 0
+        AND num_nonnulls(end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds, granted_badges) = 0
+      ELSE num_nonnulls(finished_at, end_reason, correct_count, incorrect_count, unanswered_count, percent, passed, active_seconds, pause_count, pause_seconds, granted_badges) = 0
     END)
   )`
   yield* sql`CREATE TRIGGER mock_exam_attempts_updated_at BEFORE UPDATE ON mock_exam_attempts FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
@@ -104,20 +106,27 @@ export default Effect.gen(function* () {
   yield* sql`CREATE UNIQUE INDEX mock_exam_attempt_pauses_one_open ON mock_exam_attempt_pauses (attempt_id) WHERE ended_at IS NULL`
   yield* sql`CREATE TRIGGER mock_exam_attempt_pauses_updated_at BEFORE UPDATE ON mock_exam_attempt_pauses FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE mock_exam_attempt_section_results (
-    attempt_id uuid NOT NULL REFERENCES mock_exam_attempts(id) ON DELETE CASCADE,
+    attempt_id uuid NOT NULL,
+    blueprint_id uuid NOT NULL,
+    blueprint_version integer NOT NULL,
     position integer NOT NULL,
     question_count integer NOT NULL CHECK (question_count >= 0),
     correct_count integer NOT NULL CHECK (correct_count BETWEEN 0 AND question_count),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
-    PRIMARY KEY (attempt_id, position)
+    PRIMARY KEY (attempt_id, position),
+    FOREIGN KEY (attempt_id, blueprint_id, blueprint_version) REFERENCES mock_exam_attempts(id, blueprint_id, blueprint_version) ON DELETE CASCADE,
+    FOREIGN KEY (blueprint_id, blueprint_version, position) REFERENCES exam_blueprint_sections(blueprint_id, version, position)
   )`
   yield* sql`CREATE TABLE mock_exam_attempt_questions (
-    attempt_id uuid NOT NULL REFERENCES mock_exam_attempts(id) ON DELETE CASCADE,
+    attempt_id uuid NOT NULL,
     position integer NOT NULL CHECK (position > 0),
+    blueprint_id uuid NOT NULL,
+    blueprint_version integer NOT NULL,
     section_position integer NOT NULL CHECK (section_position > 0),
     question_id uuid NOT NULL,
     question_revision_id uuid NOT NULL,
     selected_answer_id uuid,
+    answered_at timestamptz(3),
     scored_withdrawn boolean,
     is_flagged boolean NOT NULL DEFAULT false,
     version integer NOT NULL CHECK (version > 0),
@@ -126,6 +135,9 @@ export default Effect.gen(function* () {
     PRIMARY KEY (attempt_id, position),
     UNIQUE (attempt_id, question_id),
     UNIQUE (attempt_id, position, question_revision_id),
+    CONSTRAINT mock_exam_attempt_questions_answer_time CHECK ((answered_at IS NULL) = (selected_answer_id IS NULL)),
+    FOREIGN KEY (attempt_id, blueprint_id, blueprint_version) REFERENCES mock_exam_attempts(id, blueprint_id, blueprint_version) ON DELETE CASCADE,
+    FOREIGN KEY (blueprint_id, blueprint_version, section_position) REFERENCES exam_blueprint_sections(blueprint_id, version, position),
     FOREIGN KEY (question_id, question_revision_id) REFERENCES question_revisions(question_id, id)
   )`
   yield* sql`CREATE TABLE mock_exam_attempt_answer_options (

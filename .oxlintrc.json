@@ -119,6 +119,11 @@
     "conventions/test-placement": "error",
     "conventions/no-magic-numbers": "error",
     "conventions/no-magic-strings": "error",
+    "conventions/error-declarations": "error",
+    "conventions/locking-statements": "error",
+    "conventions/logged-values": "error",
+    "conventions/pure-domain": "error",
+    "conventions/sql-text": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",
     "anti-slop-effect/no-manual-tag-comparison": "error",
@@ -343,6 +348,10 @@
       "rules": { "conventions/no-uuid-v4": "off" }
     },
     {
+      "files": ["apps/api/src/**", "apps/worker/src/**", "packages/backend/src/**"],
+      "rules": { "no-console": "error" }
+    },
+    {
       "files": ["apps/*/src/routeTree.gen.ts"],
       "rules": {
         "import/no-cycle": "off",
@@ -364,7 +373,7 @@
             "case": "pascalCase",
             "ignore": [
               "^[A-Z][A-Za-z0-9]*(\\.integration)?(\\.test)?\\.ts$",
-              "^(main|server|worker|status|env|migrate|layers|public|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$"
+              "^(main|server|worker|status|env|migrate|layers|public|responses|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$"
             ]
           }
         ]

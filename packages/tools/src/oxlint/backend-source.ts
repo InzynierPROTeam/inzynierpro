@@ -18,6 +18,7 @@ export type BackendLayer =
   | 'http'
   | 'jobs'
   | 'testing'
+  | 'responses'
   | 'entry'
 
 const layerFolders: ReadonlyArray<BackendLayer> = [
@@ -30,6 +31,7 @@ const layerFolders: ReadonlyArray<BackendLayer> = [
 ]
 
 const unitFileDepth = 3
+const responsesFile = 'responses.ts'
 const legacyTestFolder = 'testing/legacy/'
 const testName = /(\.integration)?\.(?:test|spec)\.[cm]?[jt]sx?$/
 
@@ -44,8 +46,10 @@ export const classifyBackendPath = (path: string) => {
   const unit: BackendUnit = inUnit ? { kind: moduleKind, name: second } : looseUnit
   const folderLayer = layerFolders.find(layer => layer === third)
 
+  const rootLayer: BackendLayer = third === responsesFile ? 'responses' : 'entry'
+
   const moduleLayer: BackendLayer | undefined =
-    parts.length === unitFileDepth ? 'entry' : folderLayer
+    parts.length === unitFileDepth ? rootLayer : folderLayer
 
   const layer: BackendLayer | undefined =
     moduleLayer === 'application' && parts[3] === 'ports' ? 'ports' : moduleLayer

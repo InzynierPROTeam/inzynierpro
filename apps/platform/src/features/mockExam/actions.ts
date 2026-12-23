@@ -17,7 +17,10 @@ import {
   startMockExamAttempt,
   type StartMockExamAttemptRequest,
 } from '@inzpro/api-client/modules/mock-exams'
+import { Effect } from 'effect'
 import { apiHttpClient } from '~platform/lib/api-client'
+
+const missingAttempt = { MockExamAttemptNotFound: () => Effect.succeed(null) }
 
 export const startAttempt = (req: StartMockExamAttemptRequest) =>
   runApi(startMockExamAttempt(req), apiHttpClient)
@@ -32,13 +35,13 @@ export const flagQuestion = (req: FlagAttemptQuestionRequest) =>
   runApi(flagAttemptQuestion(req), apiHttpClient)
 
 export const pauseExam = (req: PauseMockExamAttemptRequest) =>
-  runApi(pauseMockExamAttempt(req), apiHttpClient)
+  runApi(pauseMockExamAttempt(req).pipe(Effect.catchTags(missingAttempt)), apiHttpClient)
 
 export const resumeExam = (req: ResumeMockExamAttemptRequest) =>
-  runApi(resumeMockExamAttempt(req), apiHttpClient)
+  runApi(resumeMockExamAttempt(req).pipe(Effect.catchTags(missingAttempt)), apiHttpClient)
 
 export const finishExam = (req: FinishMockExamAttemptRequest) =>
-  runApi(finishMockExamAttempt(req), apiHttpClient)
+  runApi(finishMockExamAttempt(req).pipe(Effect.catchTags(missingAttempt)), apiHttpClient)
 
 export const abandonExam = (req: AbandonMockExamAttemptRequest) =>
-  runApi(abandonMockExamAttempt(req), apiHttpClient)
+  runApi(abandonMockExamAttempt(req).pipe(Effect.catchTags(missingAttempt)), apiHttpClient)

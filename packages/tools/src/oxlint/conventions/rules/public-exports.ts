@@ -4,7 +4,7 @@ import { backendSource, importedBackendPath } from '../../backend-source.ts'
 
 const privateName = /^Sql[A-Z]|(?:Repository|Reader|Statements)$/
 const repositoryName = /Repository$/
-const privateFolders = /^(?:application\/ports|infrastructure|http|jobs|testing)\//
+const privatePaths = /^(?:(?:application\/ports|infrastructure|http|jobs|testing)\/|responses\.ts$)/
 
 const exportedName = (name: ESTree.ModuleExportName) =>
   name.type === 'Identifier' ? name.name : name.value
@@ -21,7 +21,7 @@ export const publicExportsRule = defineRule({
       direct: 'public.ts only lists exports, each as `export { Name } from "./…"`.',
       foreign: 'public.ts exports files of its own module only.',
       private:
-        '{{name}} is private to the module. public.ts exports nothing from application/ports/, infrastructure/, http/, jobs/ or testing/, and no repository, reader or statements.',
+        '{{name}} does not belong in public.ts. It exports nothing from application/ports/, infrastructure/, http/, jobs/, testing/ or responses.ts, and no repository, reader or statements.',
     },
   },
   create(context) {
@@ -73,7 +73,7 @@ export const publicExportsRule = defineRule({
         const file = inside.split('/').at(-1)?.replace(/\..*$/, '') ?? ''
         const names = node.specifiers.map(specifier => exportedName(specifier.local))
 
-        const hidden = privateFolders.test(inside)
+        const hidden = privatePaths.test(inside)
           ? inside
           : [file, ...names].find(name => privateName.test(name))
 

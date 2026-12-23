@@ -14,7 +14,7 @@ export const makeUserLockStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${users}
       WHERE ${users.id} = ${userId}
       LIMIT 1
-      FOR UPDATE
+      FOR NO KEY UPDATE
     `,
   }),
   lockUsersNotPendingDeletion: SqlSchema.findAll({

@@ -27,6 +27,8 @@ export type XpPeriod = { readonly kind: XpPeriodKind; readonly key: string }
 
 export const allTimeXpPeriod: XpPeriod = { kind: allTimeXp, key: 'all' }
 
+export type XpPeriodAmount = XpPeriod & { readonly total: LearningXp }
+
 export const DailyXpAwardLimit = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
   Schema.brand('DailyXpAwardLimit'),
 )

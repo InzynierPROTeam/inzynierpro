@@ -11,14 +11,18 @@ export const overlapStatements = Effect.gen(function* () {
       execute: () => sql`SELECT pg_backend_pid() AS pid`,
     }),
     findBlocked: SqlSchema.findOne({
-      Request: Schema.Int,
+      Request: Schema.Struct({ holder: Schema.Int, waiters: Schema.Int }),
       Result: Schema.Struct({ blocked: Schema.Boolean }),
-      execute: holder => sql`
-        SELECT EXISTS (
-          SELECT 1
-          FROM pg_stat_activity
-          WHERE ${holder} = ANY(pg_blocking_pids(pid))
-        ) AS blocked
+      execute: ({ holder, waiters }) => sql`
+        SELECT COUNT(*) >= ${waiters} AS blocked
+        FROM pg_stat_activity AS waiting
+        WHERE ${holder} = ANY(pg_blocking_pids(waiting.pid))
+          OR EXISTS (
+            SELECT 1
+            FROM pg_stat_activity AS ahead
+            WHERE ahead.pid = ANY(pg_blocking_pids(waiting.pid))
+              AND ${holder} = ANY(pg_blocking_pids(ahead.pid))
+          )
       `,
     }),
   }

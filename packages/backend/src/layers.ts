@@ -29,8 +29,6 @@ import {
 } from '~backend/modules/material-updates/application/MaterialUpdateRunJob.js'
 import * as MaterialUpdatesHandlers from '~backend/modules/material-updates/http/Handlers.js'
 import * as MaterialUpdates from '~backend/modules/material-updates/layers.js'
-import { processAttemptDeadlines } from '~backend/modules/mock-exams/application/AttemptDeadlineJob.js'
-import * as MockExamsHandlers from '~backend/modules/mock-exams/http/Handlers.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
 import * as OralStudyHandlers from '~backend/modules/oral-study/http/Handlers.js'
@@ -141,7 +139,6 @@ const dependentServices = Layer.mergeAll(
 )
 
 export const workflows = Layer.mergeAll(
-  MockExams.attemptEnding,
   LearningContent.editionWriting,
   LearningContent.editionComparison,
 ).pipe(Layer.provideMerge(dependentServices))
@@ -180,7 +177,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       PreparationHandlers.layer,
       StudyHandlers.layer,
       OralStudyHandlers.layer,
-      MockExamsHandlers.layer,
+      MockExams.handlers,
       QualificationPathsHandlers.layer,
       ExamCalendarHandlers.layer,
       StreakHandlers.layer,
@@ -228,7 +225,7 @@ const recoverReviews = recoverEditionReviews().pipe(
 
 export const startJobConsumers = (supervise: Supervise) =>
   Effect.all([
-    supervise('processAttemptDeadlines', processAttemptDeadlines),
+    supervise('processAttemptDeadlines', MockExams.consumeAttemptDeadlines),
     supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
     supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),
     supervise('processAccountCleanups', processAccountCleanups),

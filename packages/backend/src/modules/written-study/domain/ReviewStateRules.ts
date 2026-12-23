@@ -28,6 +28,7 @@ export const writtenReviewRating = (answer: {
   readonly assistance: AssistanceLevel
   readonly isNewCard: boolean
   readonly isFirstAnswerOfStudyDay: boolean
+  readonly isOlderThanReview: boolean
   readonly answersCurrentContent: boolean
 }): Option.Option<ReviewRating> => {
   if (!answer.answersCurrentContent) {
@@ -38,7 +39,7 @@ export const writtenReviewRating = (answer: {
     return Option.some(againRating)
   }
 
-  if (!answer.isFirstAnswerOfStudyDay) {
+  if (answer.isOlderThanReview || !answer.isFirstAnswerOfStudyDay) {
     return Option.none()
   }
 

@@ -1,4 +1,4 @@
-import { Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -26,6 +26,15 @@ export const layer = Layer.effect(
 
         return Option.isSome(recorded)
       }, InfrastructureError.wrap('XpRepository')),
+      recordAwards: Effect.fn('XpRepository.recordAwards')(function* (awards) {
+        const recorded = yield* statements.addBatchedAwardEvent(
+          Arr.map(awards, ({ pathId, ...award }) => ({ ...award, qualificationPathId: pathId })),
+        )
+
+        const awardKeys = new Set(recorded.map(({ awardKey }) => awardKey))
+
+        return awards.filter(({ awardKey }) => awardKeys.has(awardKey))
+      }, InfrastructureError.wrap('XpRepository')),
       recordBadge: Effect.fn('XpRepository.recordBadge')(function* ({
         pathId,
         badgeCode,
@@ -39,14 +48,16 @@ export const layer = Layer.effect(
 
         return Option.isSome(recorded)
       }, InfrastructureError.wrap('XpRepository')),
-      addPeriodXp: Effect.fn('XpRepository.addPeriodXp')(function* (award, period, reachedAt) {
-        yield* statements.addPeriodXp({
-          userId: award.userId,
-          periodKind: period.kind,
-          periodKey: period.key,
-          total: award.amount,
-          reachedAt,
-        })
+      addPeriodXp: Effect.fn('XpRepository.addPeriodXp')(function* (userId, totals, reachedAt) {
+        yield* statements.addPeriodXp(
+          Arr.map(totals, ({ kind, key, total }) => ({
+            userId,
+            periodKind: kind,
+            periodKey: key,
+            total,
+            reachedAt,
+          })),
+        )
       }, InfrastructureError.wrap('XpRepository')),
       deleteAccountXp: Effect.fn('XpRepository.deleteAccountXp')(function* (userId) {
         yield* statements.deletePeriodXp(userId)

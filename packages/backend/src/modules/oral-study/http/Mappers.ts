@@ -27,7 +27,7 @@ import type { WithQuestionReferences } from '~backend/modules/learning-content/a
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~backend/modules/learning-content/http/Mappers.js'
+} from '~backend/modules/learning-content/responses.js'
 import {
   answeredPercent,
   studySessionStatus,

@@ -52,6 +52,14 @@ const listedNote = Table.select({
   )`COALESCE(${noteRevisions.substantiveRevisionId} <> ${revisions.substantiveRevisionId}, false)`,
 })
 
+const annotation = Table.select({
+  questionId: questions.id,
+  isFavorite: Table.expression(Schema.Boolean)`${favorites.questionId} IS NOT NULL`,
+  noteText: Table.nullable(notes.body),
+  noteUpdatedAt: Table.nullable(notes.updatedAt),
+  noteQuestionRevisionId: Table.nullable(notes.questionRevisionId),
+})
+
 const QuestionNoteRow = Schema.Struct({
   ...notedQuestion.Result.fields,
   isFavorite: Schema.Boolean,
@@ -65,6 +73,22 @@ const storedNote = Table.select({
 })
 
 export const makeNoteStatements = (sql: SqlClient.SqlClient) => ({
+  findAnnotations: SqlSchema.findAll({
+    Request: Schema.Struct({
+      userId: UserId,
+      questionIds: Schema.NonEmptyArray(WrittenQuestionId),
+    }),
+    Result: annotation.Result,
+    execute: ({ userId, questionIds }) => sql`
+      SELECT ${annotation.columns}
+      FROM ${questions}
+      LEFT JOIN ${notes} ON ${notes.userId} = ${userId}
+        AND ${notes.questionId} = ${questions.id}
+      LEFT JOIN ${favorites} ON ${favorites.userId} = ${userId}
+        AND ${favorites.questionId} = ${questions.id}
+      WHERE ${questions.id} IN ${sql.in(questionIds)}
+    `,
+  }),
   paginateNotes: cursorQuery(sql, {
     Request: Schema.Struct({
       userId: UserId,

@@ -1,4 +1,7 @@
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import type { DateTime } from 'effect'
+import { xpStudyDate } from '~backend/modules/learning-xp/public.js'
 
 import type { AssistanceLevel } from './ReviewStateModel.js'
 
@@ -26,3 +29,6 @@ export const writtenAnswerXp = (answer: {
         : 0) +
       (answer.isDueReview ? writtenAwards.dueReview : 0),
   )
+
+export const writtenAnswerXpKey = (questionId: WrittenQuestionId, answeredAt: DateTime.Utc) =>
+  `written:${questionId}:${xpStudyDate(answeredAt)}`

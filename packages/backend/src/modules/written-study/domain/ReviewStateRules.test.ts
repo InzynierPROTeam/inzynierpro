@@ -19,6 +19,7 @@ const rating = (
   isNewCard: boolean,
   isFirstAnswerOfStudyDay = true,
   answersCurrentContent = true,
+  isOlderThanReview = false,
 ) =>
   writtenReviewRating({
     isCorrect,
@@ -26,6 +27,7 @@ const rating = (
     isNewCard,
     isFirstAnswerOfStudyDay,
     answersCurrentContent,
+    isOlderThanReview,
   })
 
 describe('answerAssistance', () => {

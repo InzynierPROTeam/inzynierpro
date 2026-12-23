@@ -60,6 +60,8 @@ export { WrittenDraftService } from './application/WrittenDraftService.js'
 
 export { documentTree, inDocumentOrder } from './domain/DocumentSectionRules.js'
 
+export { questionReferenceContents } from './domain/ReferenceExcerptRules.js'
+
 export type { EditionPair, FragmentVersionPair } from './domain/EditionImpactModel.js'
 
 export type { NewOralQuestionDraft, OralDraftRef } from './domain/OralDraftModel.js'
@@ -69,3 +71,5 @@ export { QuestionContentRevision } from './domain/QuestionContentRevisionModel.j
 export { DocumentSection } from './domain/ReferenceDocumentModel.js'
 
 export type { NewWrittenQuestionDraft, WrittenDraftRef } from './domain/WrittenDraftModel.js'
+
+export { QuestionReferencesService } from './application/QuestionReferencesService.js'

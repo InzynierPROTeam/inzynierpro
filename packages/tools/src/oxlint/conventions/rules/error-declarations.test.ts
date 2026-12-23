@@ -1,0 +1,40 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+
+import { errorDeclarationsRule } from './error-declarations.ts'
+
+const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
+const file = (path: string) => `/repo/packages/backend/src/modules/study/${path}`
+const contract = '/repo/packages/api-contracts/src/modules/study/errors.ts'
+const tagged = "class Ended extends Schema.TaggedError<Ended>()('Ended', {}) {}"
+
+tester.run('conventions/error-declarations', errorDeclarationsRule, {
+  valid: [
+    { filename: file('domain/StudyErrors.ts'), code: tagged },
+    { filename: file('domain/StudyErrors.test.ts'), code: 'class Boom extends Error {}' },
+    {
+      filename: '/repo/packages/backend/src/modules/preparation/domain/Errors.ts',
+      code: "class Missing extends Data.TaggedError('Missing') {}",
+    },
+    {
+      filename: contract,
+      code: "class Ended extends Schema.TaggedError<Ended>()('Ended', { reason: Schema.String }) {}",
+    },
+  ],
+  invalid: [
+    {
+      filename: file('domain/StudyErrors.ts'),
+      code: "class Ended extends Data.TaggedError('Ended') {}",
+      errors: [{ messageId: 'schema' }],
+    },
+    {
+      filename: file('infrastructure/HttpContentClient.ts'),
+      code: 'class Failed extends Error {}',
+      errors: [{ messageId: 'schema' }],
+    },
+    {
+      filename: contract,
+      code: "class Ended extends Schema.TaggedError<Ended>()('Ended', { cause: Schema.Unknown }) {}",
+      errors: [{ messageId: 'cause' }],
+    },
+  ],
+})

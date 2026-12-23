@@ -12,7 +12,7 @@ import {
   type WithQuestionReferences,
   withWrittenQuestionReferences,
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import { questionReferenceContents } from '~backend/modules/learning-content/http/Mappers.js'
+import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import {
   sessionQuestionNotFound,

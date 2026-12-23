@@ -92,16 +92,6 @@ export const apiModuleDependencies = {
     'daily-plan',
     'streak',
   ],
-  'mock-exams': [
-    'identity',
-    'learning-xp',
-    'notifications',
-    'preparation',
-    'learning-content',
-    'learning',
-    'written-study',
-    'streak',
-  ],
   'submission-processing': [
     'submissions',
     'work-items',
@@ -169,7 +159,6 @@ export const legacyModules: ReadonlyArray<string> = [
   'learning-content',
   'learning-xp',
   'material-updates',
-  'mock-exams',
   'oral-study',
   'path-reset',
   'preparation',
@@ -207,7 +196,7 @@ export const backendModuleDependencies = {
   gamification: ['identity', 'notifications', 'learning'],
   'written-study': studyModuleDependencies,
   'oral-study': studyModuleDependencies,
-  'mock-exams': [...studyModuleDependencies, 'written-study'],
+  'mock-exams': [...studyModuleDependencies, 'written-study', 'learning-xp', 'streak'],
   submissions: [
     'identity',
     'preparation',
@@ -273,4 +262,33 @@ export type CrossOwnerRead = {
   readonly reason: string
 }
 
-export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = []
+export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Attempt details and review join the pinned question revision and answer correctness.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptRecordStatements.ts',
+    owners: ['learning-content'],
+    reason: 'An attempt question is shown with its pinned revision body and answer texts.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/BlueprintStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'Drawing an exam joins the published questions of a path with the documents of each blueprint section.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/RetryableQuestionStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A retry takes the current published revisions of the questions answered wrong that are still on the path.',
+  },
+]
