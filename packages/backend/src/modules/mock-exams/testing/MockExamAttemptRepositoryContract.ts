@@ -122,6 +122,9 @@ export const mockExamAttemptRepositoryContract = <E, R>(
     Effect.gen(function* () {
       const { key, attempt } = yield* created
       const other = yield* created
+
+      yield* move(other.key, 'Pause', DateTime.add(other.attempt.startedAt, { minutes: 1 }))
+
       const untouched = yield* locked(other.key)
       const after = (minutes: number) => DateTime.add(attempt.startedAt, { minutes })
       const stored = locked(key).pipe(Effect.map(Option.getOrThrow))

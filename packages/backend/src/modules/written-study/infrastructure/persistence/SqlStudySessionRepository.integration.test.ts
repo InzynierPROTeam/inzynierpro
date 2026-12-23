@@ -1,6 +1,7 @@
 import { expect } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
+  explanationAssistanceKind,
   noteAssistanceKind,
   regularStudySession,
   SessionQuestionPosition,
@@ -91,6 +92,11 @@ integration('SqlStudySessionRepository', shared => {
 
         yield* studySessionRepository.save(sessionId, [
           SessionEvent.AssistanceOpened({ position, kind: noteAssistanceKind, at: daysIn(0) }),
+          SessionEvent.AssistanceOpened({
+            position,
+            kind: explanationAssistanceKind,
+            at: daysIn(0),
+          }),
           SessionEvent.QuestionAnswered({
             position,
             questionId: first!.questionId,
@@ -106,12 +112,13 @@ integration('SqlStudySessionRepository', shared => {
 
         expect(answered.currentPosition).toBe(2)
         expect(answered.questions[0]).toMatchObject({
-          explanationOpenedAt: Option.none(),
           answer: Option.some({ answerId, isCorrect: true, isAssisted: true }),
         })
 
         expect(Option.isSome(answered.questions[0]!.noteOpenedAt)).toBe(true)
+        expect(Option.isSome(answered.questions[0]!.explanationOpenedAt)).toBe(true)
         expect(answered.questions[1]).toMatchObject({
+          explanationOpenedAt: Option.none(),
           noteOpenedAt: Option.none(),
           answer: Option.none(),
         })

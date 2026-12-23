@@ -10,7 +10,7 @@ import {
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option } from 'effect'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
-import { examRuntime } from '~backend/testing/ExamContent.js'
+import { examRuntime, withdrawExamQuestion } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { MockExamAttemptReader } from '../../application/ports/MockExamAttemptReader.js'
@@ -182,6 +182,21 @@ integration('SqlMockExamAttemptReader', shared => {
           },
         })
         expect(yield* mockExamAttemptReader.question(key, position(2))).toEqual(Option.none())
+      }),
+    )
+
+    it.effect('keeps a finished result when another attempt ends after a withdrawal', () =>
+      Effect.gen(function* () {
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+        const published = yield* publishedExam(1)
+        const key = yield* finishedAttempt(published)
+
+        yield* withdrawExamQuestion(published.questions[0]!.revisionId)
+        yield* finishedAttempt(yield* publishedExam(1))
+
+        expect((yield* mockExamAttemptReader.review(key, {})).data).toMatchObject([
+          { isWithdrawn: false },
+        ])
       }),
     )
 

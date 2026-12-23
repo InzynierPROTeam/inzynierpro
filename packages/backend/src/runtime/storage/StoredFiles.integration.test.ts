@@ -138,6 +138,10 @@ integration('StoredFiles', it => {
 
       yield* storedFiles.addPending(file)
 
+      const neighbour = pendingFile(`claims/${yield* uuid}`, later(1))
+
+      yield* storedFiles.addPending(neighbour)
+
       const found = yield* storedFiles.findPending(file.storageKey)
       const tooLate = yield* storedFiles.claimPending(file.storageKey, later(1))
       const claimed = yield* storedFiles.claimPending(file.storageKey, uploadedAt)
@@ -145,6 +149,7 @@ integration('StoredFiles', it => {
 
       expect(found).toEqual(Option.some(file))
       expect([tooLate, claimed, again]).toEqual([false, true, false])
+      expect(yield* storedFiles.findPending(neighbour.storageKey)).toEqual(Option.some(neighbour))
       expect(yield* storedFiles.findPending(file.storageKey)).toEqual(Option.none())
     }).pipe(Effect.provide(storing)),
   )
