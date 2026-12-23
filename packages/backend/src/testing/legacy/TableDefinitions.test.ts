@@ -50,6 +50,7 @@ const views = new Set(['editorial_revisions'])
 
 const encodedTypesByColumnType = new Map([
   ['uuid', ['string']],
+  ['date', ['string']],
   ['text', ['string']],
   ['smallint', ['number']],
   ['integer', ['number']],
