@@ -149,6 +149,8 @@ export const testFilePattern = '\\.(test|spec)\\.[cm]?[jt]sx?$'
 
 export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
+export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
+
 export const legacyModules: ReadonlyArray<string> = [
   'account-deletion',
   'content-catalogue',

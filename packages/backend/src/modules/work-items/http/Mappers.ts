@@ -18,7 +18,7 @@ import {
 import {
   toDocumentSectionDto,
   toResolvedRichContentDto,
-} from '~backend/modules/learning-content/responses.js'
+} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'

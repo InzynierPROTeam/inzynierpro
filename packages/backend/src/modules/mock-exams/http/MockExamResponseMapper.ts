@@ -16,7 +16,7 @@ import type { CursorPage } from '~backend/database/CursorPagination.js'
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~backend/modules/learning-content/responses.js'
+} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { AttemptView } from '../application/AttemptView.js'

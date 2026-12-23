@@ -4,7 +4,7 @@ The backend grew to 28 modules whose boundaries were only partly real. Modules i
 
 One package, `packages/backend`, holds all backend code over one PostgreSQL database. Two thin applications run it: `apps/api` and `apps/worker`, each with its own image and lifecycle. The package is organized into business modules and into workflows for processes that no single module owns.
 
-Each module has one public entry, `public.ts`. Everything else, transport included, is private, except a `responses.ts` that gives other modules' HTTP handlers the one mapper of a wire shape they return. The permitted dependencies are an explicit acyclic graph, checked together with the file roles and layer directions, so a file that fits no role fails.
+Each module has one public entry, `public.ts`. Everything else, transport included, is private, except `http/Shared*ResponseMapper.ts` files, which give other modules' HTTP handlers the one mapper of a wire shape they return. The permitted dependencies are an explicit acyclic graph, checked together with the file roles and layer directions, so a file that fits no role fails.
 
 The core is functional: domain code is pure data and functions, application operations own transactions, and infrastructure sits behind ports. A Decider is used only where a lifecycle is complex: study sessions, mock exam attempts, work items and the editorial workflow. History that the product needs, such as learning evidence, the XP ledger and projections rebuilt from them, stays in the owning module's tables. There is no event store, no event bus and no engine that dispatches operations or workflows.
 

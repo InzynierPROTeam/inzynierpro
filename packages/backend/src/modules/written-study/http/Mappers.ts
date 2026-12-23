@@ -24,7 +24,7 @@ import type { WithQuestionReferences } from '~backend/modules/learning-content/a
 import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
-} from '~backend/modules/learning-content/responses.js'
+} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
 import {
   answeredPercent,

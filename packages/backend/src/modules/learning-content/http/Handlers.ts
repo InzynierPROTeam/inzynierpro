@@ -23,13 +23,13 @@ import {
   withPageContentAssetAddresses,
 } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import { toDocumentSectionDtos } from '../responses.js'
 import { documentDownloadNotAllowed, referenceDocumentNotFound } from './Errors.js'
 import {
   toDocumentPackageCandidateDto,
   toLinkedOralQuestionDto,
   toReferenceDocumentDto,
 } from './Mappers.js'
+import { toDocumentSectionDtos } from './SharedResponseMapper.js'
 
 const signedDocumentSectionDtos = withContentAssetAddresses(
   (sections: ReadonlyArray<DocumentSection>) =>

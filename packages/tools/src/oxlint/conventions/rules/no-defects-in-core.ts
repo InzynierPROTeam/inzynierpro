@@ -4,7 +4,14 @@ import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
 import { effectBindings } from './effect-bindings.ts'
 
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
-const coreLayers: ReadonlyArray<BackendLayer> = ['domain', 'application', 'ports', 'http']
+
+const coreLayers: ReadonlyArray<BackendLayer> = [
+  'domain',
+  'application',
+  'ports',
+  'http',
+  'shared-mapper',
+]
 
 export const noDefectsInCoreRule = defineRule({
   meta: {
