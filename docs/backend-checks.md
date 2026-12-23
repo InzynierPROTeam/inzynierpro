@@ -154,6 +154,17 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | No uncontrolled `console`          | `eslint/no-console`                                                                                    |
 | `TODO` and `FIXME`                 | `conventions/comment-policy`                                                                           |
 
+## Switching checks off
+
+| Category                                           | Enforced by                                  |
+| -------------------------------------------------- | -------------------------------------------- |
+| Comments that disable lint, type or Effect checks  | `test/repository/disabled-checks.test.ts`    |
+| Source files hidden by an ignore file              | `test/repository/disabled-checks.test.ts`    |
+| Local lint configuration, ignored paths, overrides | `test/repository/lint-configuration.test.ts` |
+| Modules skipped by the rules (`legacyModules`)     | `test/repository/lint-configuration.test.ts` |
+
+Each of these tests states the accepted value, so a new exception is a visible edit of the test.
+
 ## Not checked automatically
 
 A rule for these would be wrong too often to fail a build. Review covers them.
