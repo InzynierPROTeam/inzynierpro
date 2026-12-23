@@ -210,7 +210,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename: legacyQuery,
-      code: "import { AccountSessions } from '~backend/modules/account-deletion/application/AccountSessionsService.js'",
+      code: "import { AccountSessions } from '~backend/modules/identity/application/AccountSessionsService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
