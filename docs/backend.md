@@ -12,6 +12,41 @@ A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#
 - A legacy module never imports the inside of a rewritten one.
 - Rewriting a module removes it from `legacyModules`. The list only shrinks.
 
+## Reference implementations
+
+The code to copy for each pattern. There are no example modules: every row is production code with its test.
+
+| Pattern                                                               | Code                                                                                                                                                                                                                                                       | Test                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module layout and `public.ts`                                         | [staff/public.ts](../packages/backend/src/modules/staff/public.ts)                                                                                                                                                                                         | [backend-layout.test.ts](../packages/tools/src/repository/backend-layout.test.ts)                                                                                                                                                                                                                                                                                                                             |
+| Simple command, idempotent by the database                            | [MarkNotificationReadCommand.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.ts)                                                                                                                                 | [MarkNotificationReadCommand.test.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.test.ts), [SqlNotificationRepository.integration.test.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationRepository.integration.test.ts)                                                                                                 |
+| Command with row locks, versions and a commit that outlives a refusal | [SaveAttemptDraftCommand.ts](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.ts)                                                                                                                                            | [SaveAttemptDraftCommand.test.ts](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.test.ts), [AttemptDraft.integration.test.ts](../packages/backend/src/modules/mock-exams/testing/AttemptDraft.integration.test.ts)                                                                                                                                                            |
+| Command with a Decider                                                | [SubmitAnswerCommand.ts](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts)                                                                                                                                                 | [SubmitAnswerCommand.test.ts](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.test.ts), [StudySessions.integration.test.ts](../packages/backend/src/modules/written-study/testing/StudySessions.integration.test.ts)                                                                                                                                                            |
+| Decider                                                               | [WrittenStudySessionDecider.ts](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts)                                                                                                                                        | [WrittenStudySessionDecider.test.ts](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.test.ts)                                                                                                                                                                                                                                                                                 |
+| Policy with a golden test                                             | [ExamRewardPolicy.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.ts)                                                                                                                                                               | [ExamRewardPolicy.test.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.test.ts)                                                                                                                                                                                                                                                                                                        |
+| Simple reader                                                         | [SqlNotificationReader.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationReader.ts)                                                                                                                              | [SqlNotificationReader.integration.test.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationReader.integration.test.ts)                                                                                                                                                                                                                                               |
+| Query with an access check                                            | [GetSessionQuery.ts](../packages/backend/src/modules/written-study/application/GetSessionQuery.ts)                                                                                                                                                         | [GetSessionQuery.test.ts](../packages/backend/src/modules/written-study/application/GetSessionQuery.test.ts)                                                                                                                                                                                                                                                                                                  |
+| Query composing several reads                                         | [GetAttemptReviewQuery.ts](../packages/backend/src/modules/mock-exams/application/GetAttemptReviewQuery.ts)                                                                                                                                                | [GetAttemptReviewQuery.test.ts](../packages/backend/src/modules/mock-exams/application/GetAttemptReviewQuery.test.ts)                                                                                                                                                                                                                                                                                         |
+| Public service of a module                                            | [StaffAccess.ts](../packages/backend/src/modules/staff/application/StaffAccess.ts)                                                                                                                                                                         | [StaffAccess.test.ts](../packages/backend/src/modules/staff/application/StaffAccess.test.ts)                                                                                                                                                                                                                                                                                                                  |
+| Application service                                                   | [NotificationDelivery.ts](../packages/backend/src/modules/notifications/application/NotificationDelivery.ts)                                                                                                                                               | [NotificationDelivery.test.ts](../packages/backend/src/modules/notifications/application/NotificationDelivery.test.ts), [NotificationDelivery.integration.test.ts](../packages/backend/src/modules/notifications/application/NotificationDelivery.integration.test.ts)                                                                                                                                        |
+| Port, in-memory double and shared contract                            | [MockExamAttemptRepository.ts](../packages/backend/src/modules/mock-exams/application/ports/MockExamAttemptRepository.ts), [InMemoryMockExamAttemptRepository.ts](../packages/backend/src/modules/mock-exams/testing/InMemoryMockExamAttemptRepository.ts) | [MockExamAttemptRepositoryContract.ts](../packages/backend/src/modules/mock-exams/testing/MockExamAttemptRepositoryContract.ts) run by [the double](../packages/backend/src/modules/mock-exams/testing/InMemoryMockExamAttemptRepository.test.ts) and [the SQL adapter](../packages/backend/src/modules/mock-exams/infrastructure/persistence/SqlMockExamAttemptRepository.integration.test.ts)               |
+| Projection rebuilt by replay                                          | [WrittenReviewPolicy.ts](../packages/backend/src/modules/written-study/domain/WrittenReviewPolicy.ts) (`replayReviews`)                                                                                                                                    | [WrittenReviewPolicy.test.ts](../packages/backend/src/modules/written-study/domain/WrittenReviewPolicy.test.ts), [Reviews.integration.test.ts](../packages/backend/src/modules/written-study/testing/Reviews.integration.test.ts)                                                                                                                                                                             |
+| Test with `TestClock`                                                 | [MarkNotificationReadCommand.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.ts)                                                                                                                                 | [MarkNotificationReadCommand.test.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.test.ts)                                                                                                                                                                                                                                                                          |
+| Concurrent writes                                                     | [StaffChanges.ts](../packages/backend/src/modules/staff/application/StaffChanges.ts)                                                                                                                                                                       | [TeamAccessConcurrency.integration.test.ts](../packages/backend/src/modules/staff/testing/TeamAccessConcurrency.integration.test.ts) with [Overlap.ts](../packages/backend/src/testing/Overlap.ts)                                                                                                                                                                                                            |
+| Admin authorisation                                                   | [StaffChanges.ts](../packages/backend/src/modules/staff/application/StaffChanges.ts), [StaffAccess.ts](../packages/backend/src/modules/staff/application/StaffAccess.ts)                                                                                   | [StaffChanges.test.ts](../packages/backend/src/modules/staff/application/StaffChanges.test.ts), [StaffHandlers.integration.test.ts](../packages/backend/src/modules/staff/http/StaffHandlers.integration.test.ts)                                                                                                                                                                                             |
+| Offset pagination                                                     | [ListTeamQuery.ts](../packages/backend/src/modules/staff/application/ListTeamQuery.ts), [SqlTeamReader.ts](../packages/backend/src/modules/staff/infrastructure/persistence/SqlTeamReader.ts)                                                              | [SqlTeamReader.integration.test.ts](../packages/backend/src/modules/staff/infrastructure/persistence/SqlTeamReader.integration.test.ts)                                                                                                                                                                                                                                                                       |
+| File upload guarded by a permission                                   | [RequestSourcePdfCommand.ts](../packages/backend/src/modules/sources/application/RequestSourcePdfCommand.ts), [ConfirmSourcePdfCommand.ts](../packages/backend/src/modules/sources/application/ConfirmSourcePdfCommand.ts)                                 | [ConfirmSourcePdfCommand.test.ts](../packages/backend/src/modules/sources/application/ConfirmSourcePdfCommand.test.ts), [SourcePdfUpload.integration.test.ts](../packages/backend/src/modules/sources/testing/SourcePdfUpload.integration.test.ts)                                                                                                                                                            |
+| External integration                                                  | [HttpEliClient.ts](../packages/backend/src/modules/sources/infrastructure/integrations/HttpEliClient.ts)                                                                                                                                                   | [HttpEliClient.integration.test.ts](../packages/backend/src/modules/sources/infrastructure/integrations/HttpEliClient.integration.test.ts)                                                                                                                                                                                                                                                                    |
+| Daily quota of an account (not yet rewritten)                         | [submission-processing/http/Handlers.ts](../packages/backend/src/modules/submission-processing/http/Handlers.ts)                                                                                                                                           | [QuestionReports.test.ts](../packages/backend/src/modules/submissions/http/QuestionReports.test.ts)                                                                                                                                                                                                                                                                                                           |
+| Daily limit of rewards                                                | [ExamRewardPolicy.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.ts), applied in [AttemptFinalization.ts](../packages/backend/src/modules/mock-exams/application/AttemptFinalization.ts)                                           | [ExamRewardPolicy.test.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.test.ts), [AttemptFinalization.test.ts](../packages/backend/src/modules/mock-exams/application/AttemptFinalization.test.ts)                                                                                                                                                                                     |
+| HTTP handler and error mapping                                        | [NotificationHandlers.ts](../packages/backend/src/modules/notifications/http/NotificationHandlers.ts)                                                                                                                                                      | [NotificationHandlers.integration.test.ts](../packages/backend/src/modules/notifications/http/NotificationHandlers.integration.test.ts)                                                                                                                                                                                                                                                                       |
+| Response mapper                                                       | [MockExamResponseMapper.ts](../packages/backend/src/modules/mock-exams/http/MockExamResponseMapper.ts)                                                                                                                                                     | [MockExamResponseMapper.test.ts](../packages/backend/src/modules/mock-exams/http/MockExamResponseMapper.test.ts)                                                                                                                                                                                                                                                                                              |
+| Shared response mapper                                                | [SharedDailyPlanResponseMapper.ts](../packages/backend/src/modules/learning/http/SharedDailyPlanResponseMapper.ts)                                                                                                                                         | [SharedDailyPlanResponseMapper.test.ts](../packages/backend/src/modules/learning/http/SharedDailyPlanResponseMapper.test.ts)                                                                                                                                                                                                                                                                                  |
+| Transactional enqueue                                                 | [DeleteAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.ts), [AccountCleanupQueue.ts](../packages/backend/src/workflows/account-deletion/infrastructure/jobs/AccountCleanupQueue.ts)                 | [DeleteAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.test.ts), [AttemptClock.integration.test.ts](../packages/backend/src/modules/mock-exams/testing/AttemptClock.integration.test.ts)                                                                                                                                                          |
+| Background job                                                        | [AttemptDeadlineHandler.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.ts), [AttemptDeadlineQueue.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.ts)                                  | [AttemptDeadlineHandler.test.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.test.ts), [AttemptDeadlineQueue.integration.test.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts)                                                                                                                                         |
+| Workflow across modules                                               | [account-deletion/CleanUpAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.ts)                                                                                                                       | [CleanUpAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.test.ts), [AccountDeletion.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountDeletion.integration.test.ts), [AccountInventory.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountInventory.integration.test.ts) |
+| Migration                                                             | [0014_mock_exams.ts](../packages/backend/src/database/migrations/0014_mock_exams.ts)                                                                                                                                                                       | [Migrator.test.ts](../packages/backend/src/database/Migrator.test.ts), [TableDefinitions.test.ts](../packages/backend/src/testing/legacy/TableDefinitions.test.ts)                                                                                                                                                                                                                                            |
+
 ## Workspaces
 
 ```text
@@ -84,19 +119,16 @@ A workflow owns a process that crosses modules and has no natural owner among th
 written-study/
   public.ts
   layers.ts
-  domain/             StudySession.ts StudySessionDecider.ts WrittenReviewPolicy.ts StudySessionErrors.ts
-  application/        StartSessionCommand.ts GetSessionQuery.ts
-    submit-answer/    SubmitAnswerCommand.ts and its tests
+  domain/             StudySession.ts WrittenStudySessionDecider.ts WrittenReviewPolicy.ts WrittenStudySessionErrors.ts
+  application/        StartStudySessionCommand.ts SubmitAnswerCommand.ts GetSessionQuery.ts
     ports/            StudySessionRepository.ts StudySessionReader.ts
   infrastructure/
-    persistence/      SqlStudySessionRepository.ts StudySessionStatements.ts
-  http/               SessionHandlers.ts SessionResponseMapper.ts
-                      SharedResponseMapper.ts, only when other modules return its wire shapes
-  jobs/
-  testing/            StudySessionFixtures.ts SessionSubmission.integration.test.ts
+    persistence/      SqlStudySessionRepository.ts SessionWriteStatements.ts
+  http/               WrittenStudyHandlers.ts WrittenStudyResponseMapper.ts
+  testing/            StudyFixtures.ts StudySessions.integration.test.ts
 ```
 
-Create a folder only when it has content. A workflow has the same shape.
+Create a folder only when it has content, such as `jobs/`, or `http/SharedResponseMapper.ts` when other modules return the module's wire shapes. A workflow has the same shape.
 
 | Place                         | Files                                                                  | May import, besides libraries and `@inzpro/domain`                                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -119,12 +151,13 @@ Every file has a role. A file that matches none is an error; a new kind of file 
 The whole public surface of a module, as named re-exports. It is the one place besides the package entries where re-exporting is allowed, and `export *` is not.
 
 ```ts
-export { PreparationAccess } from './application/PreparationAccess.js'
-export { PreparationAccessDenied } from './application/PreparationErrors.js'
-export type { PreparationContext } from './domain/PreparationContext.js'
+export { StaffAccess } from './application/StaffAccess.js'
+export { StaffChanges } from './application/StaffChanges.js'
+export type { QuestionActivity, SourceActivity } from './domain/StaffActivity.js'
+export { StaffPermissionMissing } from './domain/StaffErrors.js'
 ```
 
-Export business capabilities (`PreparationAccess`, `StaffAccess`, `LearningRewards`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
+Export business capabilities (`StaffAccess`, `WrittenEvidence`, `DailyPlans`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
 
 `http/` is private except its [shared response mappers](#shared-response-mappers). The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
 
@@ -179,59 +212,26 @@ A rule is a function in `domain/`: synchronous for a calculation, an `Effect` wh
 
 A Decider is for a model with a complex lifecycle: study sessions, mock exam attempts, work items and the editorial workflow. Marking a notification read or changing a setting does not get one. `decide` turns the current state and a command into events or a domain error; `evolve` applies one event. Events are values between the two. There is no event store; a history the product needs, such as learning evidence or the XP ledger, is that module's own table.
 
-```ts
-export const decide = Effect.fn('StudySessionDecider.decide')(function* (
-  session: Session,
-  command: SessionCommand,
-) {
-  if (session._tag === 'Finished') {
-    return yield* new SessionAlreadyFinished({ sessionId: session.id })
-  }
-
-  return [SessionEvent.cases.SessionFinished.make({ finishedAt: command.finishedAt })]
-})
-
-export const evolve = (session: Session, event: SessionEvent): Session =>
-  Session.cases.Finished.make({ id: session.id, finishedAt: event.finishedAt })
-```
+[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy: `decide` returns the events of one command or the errors that command can raise, and `evolve` applies an event with an exhaustive match.
 
 ## Application
 
 A command owns one intent: access checks, the transaction, lock order, domain decisions and writes. A query owns one read that does something: it checks access, composes reads or computes. A read that needs none of that, such as listing the actor's own notifications, needs no query: the handler calls the reader port itself. Never write a query that only forwards to a reader. Repositories, schedulers and queues are out of a handler's reach. A job calls a command, a query or an application service.
 
 ```ts
-type Input = {
-  readonly actorId: UserId
-  readonly sessionId: StudySessionId
-}
+export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
+  const notificationRepository = yield* NotificationRepository
+  const readAt = yield* DateTime.now
 
-export const execute = Effect.fn('FinishSessionCommand.execute')(function* (input: Input) {
-  const studySessionRepository = yield* StudySessionRepository
-  const transaction = yield* Transaction
-  const finishedAt = yield* DateTime.now
+  const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
 
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      const found = yield* studySessionRepository.findForUpdate(input.actorId, input.sessionId)
-
-      if (Option.isNone(found)) {
-        return yield* new SessionNotFound()
-      }
-
-      const session = found.value
-      const events = yield* StudySessionDecider.decide(
-        session,
-        SessionCommand.cases.Finish.make({ finishedAt }),
-      )
-      const finished = events.reduce(StudySessionDecider.evolve, session)
-
-      yield* studySessionRepository.save(finished)
-
-      return finished
-    }),
-  )
+  if (!marked) {
+    return yield* new NotificationNotFound()
+  }
 })
 ```
+
+A command that locks, decides and writes opens one transaction around those steps, as [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts) does.
 
 - A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
 - A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start. A shared function that has to commit that way takes the command's `Transaction` service as an argument, because only a command obtains it.
@@ -251,17 +251,18 @@ Every admin operation asks the public surface of `staff`. A read calls `StaffAcc
 A port is a `Context.Service` in `application/ports/`, described by what the application needs, not by the technology. Identify it as `backend/<module>/<Name>`.
 
 ```ts
-export class StudySessionRepository extends Context.Service<
-  StudySessionRepository,
+export class NotificationRepository extends Context.Service<
+  NotificationRepository,
   {
-    readonly findForUpdate: (
-      actorId: UserId,
-      sessionId: StudySessionId,
-    ) => Effect.Effect<Option.Option<Session>, InfrastructureError>
-    readonly save: (session: Session) => Effect.Effect<void, InfrastructureError>
+    readonly markAllRead: (
+      userId: UserId,
+      readAt: DateTime.Utc,
+    ) => Effect.Effect<void, InfrastructureError>
   }
->()('backend/written-study/StudySessionRepository') {}
+>()('backend/notifications/NotificationRepository') {}
 ```
+
+The excerpt keeps one method of [the port](../packages/backend/src/modules/notifications/application/ports/NotificationRepository.ts).
 
 A repository serves commands: locking reads and writes. A reader serves reads: projections, joins, aggregates and pages, without writes or locks. A statement that locks is named `lock…`. Split them by business responsibility, not one per module or per method. A scheduler asks for work to happen later.
 
@@ -276,9 +277,9 @@ A reader reaches no SQL that writes. A statements file that reads for a reader c
 An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors.
 
 ```ts
-save: Effect.fn('SqlStudySessionRepository.save')(function* (session) {
-  yield* statements.save(session)
-}, InfrastructureError.wrap('StudySessionRepository')),
+markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
+  yield* statements.markAllRead({ userId, readAt })
+}, InfrastructureError.wrap('NotificationRepository')),
 ```
 
 - Every table has one owner file, and a module imports only its own. A read model that joins another owner's tables is listed in the lint policy with its reason. Writes to another owner's data go through its public operations. The exception is a column listed in `crossOwnerWrites`, with its writer and reason: `staff` changes `users.role` ([ADR-0028](adr/0028-admin-application-roles-and-staff-permissions.md)).
@@ -309,13 +310,16 @@ Every error is a `Schema.TaggedError`.
 
 **At the HTTP boundary** one middleware logs an `InfrastructureError` once, with cause, service and endpoint, tags the span and answers 500. The handler neither names nor logs it, and it never reaches the contract. The contract declares 500 once for the whole API, so endpoints do not list it. In a job the same error is an ordinary failure and the queue retries. Defects and interruption stay distinct from expected errors.
 
-**Contract errors** carry their `type` (snake_case) and English `message`, so a handler writes `new StudySessionNotFound()`. Clients choose what to show by `_tag`.
+**Contract errors** carry their `type` (snake_case) and English `message`, so a handler writes `new NotificationNotFound()`. Clients choose what to show by `_tag`.
 
 ```ts
-export class StudySessionNotFound extends Schema.TaggedError<StudySessionNotFound>()(
-  'StudySessionNotFound',
-  contractError('study_session_not_found', 'This study session does not exist.'),
-  { httpApiStatus: 404 },
+export class NotificationNotFound extends Schema.TaggedError<
+  NotificationNotFound,
+  { readonly brand: unique symbol }
+>()(
+  'NotificationNotFound',
+  contractError('notification_not_found', 'This notification does not exist.'),
+  NotFoundAnnotations(),
 ) {}
 ```
 
@@ -328,29 +332,20 @@ A `*Handlers` file implements one contract group on `ServerApi`, the contract pl
 A handler whose command does not return the view reads it afterwards, in a later step of the same `Effect.gen`. A GET handler may also run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
 
 ```ts
-export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
-  handlers.handle('FinishSession', ({ params }) =>
-    CurrentUser.pipe(
-      Effect.flatMap(user =>
-        FinishSessionCommand.execute({ actorId: user.id, sessionId: params.sessionId }),
-      ),
-      Effect.map(SessionResponseMapper.toResponse),
-      Effect.catchTags({
-        SessionNotFound: () => Effect.fail(new StudySessionNotFound()),
-        SessionAlreadyFinished: () => Effect.fail(new StudySessionAlreadyFinished()),
-      }),
+.handle('MarkNotificationRead', ({ params }) =>
+  CurrentUser.pipe(
+    Effect.flatMap(user =>
+      MarkNotificationReadCommand.execute({
+        actorId: user.id,
+        notificationId: params.notificationId,
+      }).pipe(Effect.andThen(unreadCountOf(user.id))),
     ),
+    Effect.catchTags({ NotificationNotFound: () => Effect.fail(new NotificationNotFound()) }),
   ),
 )
 ```
 
-Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). A daily quota is different: the handler consumes it after decoding. Endpoint middleware goes before `Authentication`, which has to wrap an account limit:
-
-```ts
-HttpApiEndpoint.post('FinishSession', '/sessions/:sessionId/finish', { ... })
-  .middleware(AccountWriteLimit)
-  .middleware(Authentication)
-```
+Every endpoint except the health check declares one rate limit in its contract, and a test fails for one without it ([ADR-0026](adr/0026-api-rate-limiting.md)). A daily quota is different: the handler consumes it after decoding. Endpoint middleware goes before `Authentication`, which has to wrap an account limit, as in the [notification endpoints](../packages/api-contracts/src/modules/notifications/api.ts): a limit on each endpoint, then `Authentication` on the group.
 
 A request body is limited to 2 MiB, and a larger one is answered with 413 `PayloadTooLarge`. A route that hands the request to a library's own handler uses `fromBoundedWebHandler`, or the library reads the body past the limit.
 
