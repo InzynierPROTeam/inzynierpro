@@ -31,7 +31,7 @@ describe('SubmitAnswerCommand', () => {
     stabilityFast: 1,
     difficulty: 1,
     state: 2,
-    scheduleStatus: 'scheduled',
+    scheduleStatus: 'review',
     reps: 1,
     lapses: 0,
     scheduledDays: 1,
