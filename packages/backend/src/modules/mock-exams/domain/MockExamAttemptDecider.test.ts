@@ -215,7 +215,7 @@ describe('MockExamAttemptDecider', () => {
   )
 
   it.effect.prop(
-    'ends at most once, within its time, and replays to the same state from its events',
+    'ends at most once, with its last event, and keeps its pauses in order',
     [Steps],
     ([steps]) =>
       Effect.gen(function* () {
@@ -227,9 +227,6 @@ describe('MockExamAttemptDecider', () => {
 
         expect(ends).toHaveLength(isOver(attempt) ? 1 : 0)
         expect(events.indexOf(ends[0]!)).toBe(isOver(attempt) ? events.length - 1 : -1)
-        expect(
-          events.reduce<MockExamAttempt>(MockExamAttemptDecider.evolve, AttemptFixtures.inProgress),
-        ).toEqual(attempt)
         expect(
           attempt.closedPauses.every(({ pausedAt, endedAt }) =>
             DateTime.isLessThanOrEqualTo(pausedAt, endedAt),

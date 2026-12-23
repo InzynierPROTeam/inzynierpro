@@ -340,6 +340,10 @@ integration('the clock of a mock exam', shared => {
         const retry = yield* learner.retry(attempt.id)
 
         expect(yield* expiringOnUserLock(StartRetryCommand.execute(key))).toBe(retry.id)
+
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+
+        expect(yield* mockExamAttemptReader.unfinished(learner.userId, key.pathId)).toStrictEqual(Option.none())
         expect(yield* learner.read(retry.id)).toMatchObject({
           status: 'finished',
           endReason: 'time-expired',

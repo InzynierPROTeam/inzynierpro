@@ -8,7 +8,7 @@ The `mock-exams` API module owns ExamBlueprints. A blueprint has a stable identi
 
 - `ExamBlueprintPublication.publishVersion` creates the blueprint identity when needed and stores the next version under a lock on the blueprint. `assign` assigns a path, replacing its earlier blueprint, so a path has at most one.
 - Both validate before writing (`InvalidExamBlueprint`): at least one section, every section drawing a positive count from at least one document, a threshold from 1 to the total question count, no document in two sections of one version, and every document on every assigned path. A question belongs to one document, so sections never share a question; a document may still serve different sections in different blueprints. Assigning checks the latest version against the new path.
-- There is no write API yet: the seed and test fixtures call this service, each operation in its own transaction.
+- There is no write API yet: the seed and test fixtures call this service inside a transaction of their own.
 
 ## Preview
 
