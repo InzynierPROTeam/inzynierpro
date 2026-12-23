@@ -45,6 +45,11 @@ Agreed by the owner on 2026-12-23:
 - A favourites session takes the most recently added favourites first in both study modes, also when the learner asks for fewer than are marked. This changes ADR-0002; the oral mode changes to match the written one.
 - Session summaries show no earned XP, because the learner sees it right after each answer. The written mode gets none, the oral summary (`OralSessionResultCard`) loses it, and the API field goes if nothing else uses it. The animations after an answer and the mock exam result stay.
 - After step 5.5: the account deletion session case below stays unchanged until step 7; the review state schema is fixed in step 6c for both study modes together; step 6g reviews the frontend against the new backend before step 7.
+- After the full review of the skeleton (2026-12-24): step 5.6 hardens the skeleton, and step 6 (6a to 6g) follows it at once, without a further confirmation. The pull request to `dev` still waits for the owner's review.
+- A question withdrawn after a session ended does not change that session's results, in the oral mode as in the written one.
+- The daily plan badge earned by lowering the target below the answered count stays.
+- `dev` and `refactor/architecture-vnext` require green checks, for administrators too, without required approvals. `dev` requires `check`, the only check that runs on every pull request to it; the refactor branch requires every job of the full CI.
+- The bootstrap of the first administrator does not open while the only administrator is waiting for deletion, as before the rewrite of `staff`. Account cleanup also removes the unused sign-in code row that names the e-mail. Confirming an uploaded PDF stays as it is.
 
 ## Way of working
 
@@ -70,6 +75,8 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
 - **Step 7, account deletion and sessions:** a sign-in that happens while the account is being deleted keeps its session if the server or Redis also fails before sessions are ended the second time. Two ways to close it: the worker gets Redis and the sign-in configuration and the cleanup job ends the sessions again (a deployment change), or every authenticated request checks the account in the database (one more query per request). Nothing changes until then.
+- **Step 6, jobs:** an account cleanup that failed every attempt leaves the account blocked; the rewrite of the jobs settles how it is retried.
+- **Step 7, branch protection:** `dev` cannot require the full CI until that workflow is on it; add it to the required checks for the final pull request.
 - **Step 7, job queue:** `testing/legacy/JobQueue.test.ts` alone covers retries, restarts and a killed worker ([background-jobs.md](background-jobs.md)); keep that coverage when the old tests are removed.
 - **Step 6g, frontend review:** checks the whole frontend against the new backend, even where a module step already changed it: API contracts and HTTP handlers, the API client, queries and query keys, cache invalidation and optimistic updates, error handling, `platform` and `admin` in the browser at 375 px and desktop width, and the E2E tests.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
@@ -89,19 +96,20 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 
 ## Steps
 
-| Step                                                                                    | Status  |
-| --------------------------------------------------------------------------------------- | ------- |
-| 1. Audit, isolated test services, E2E baseline                                          | Done    |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done    |
-| 5.5. Finish the skeleton. Step 6 starts only with the owner's explicit approval         | Done    |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
-| 6c. `written-study`, `oral-study`                                                       | Pending |
-| 6d. `submissions`, `editorial-work`                                                     | Pending |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
-| 6g. Frontend review against the new backend                                             | Pending |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
+| Step                                                                                    | Status      |
+| --------------------------------------------------------------------------------------- | ----------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done        |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done        |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done        |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done        |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done        |
+| 5.5. Finish the skeleton                                                                | Done        |
+| 5.6. Harden the skeleton after the full review                                          | In progress |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending     |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending     |
+| 6c. `written-study`, `oral-study`                                                       | Pending     |
+| 6d. `submissions`, `editorial-work`                                                     | Pending     |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending     |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending     |
+| 6g. Frontend review against the new backend                                             | Pending     |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending     |
