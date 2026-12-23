@@ -1,5 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
@@ -72,7 +73,10 @@ export const statementWritesRule = defineRule({
     },
   },
   create(context) {
-    if (!statementsFile.test(normalizedPath(context.filename))) {
+    if (
+      !statementsFile.test(normalizedPath(context.filename)) &&
+      sqlRuntimeSource(context.filename)?.name.endsWith('Statements') !== true
+    ) {
       return {}
     }
 

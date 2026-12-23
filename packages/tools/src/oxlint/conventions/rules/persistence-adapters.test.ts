@@ -1,6 +1,7 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
 import { persistenceAdaptersRule } from './persistence-adapters.ts'
+import { scratchBackend } from './scratch-backend.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const repository = '/repo/packages/backend/src/modules/work/infrastructure/SqlWorkRepository.ts'
@@ -15,8 +16,27 @@ const inMethod = (body: string) => `
   })
 `
 
+const source = scratchBackend({
+  'modules/learning/public.ts':
+    "export { studyDayOf } from './domain/StudyDayPolicy.js'\nexport { StatisticCount } from './domain/LearningStatisticsModel.js'\n",
+})
+
+const publicReader = source('modules/work/infrastructure/persistence/SqlWorkReader.ts')
+const learning = "from '~backend/modules/learning/public.js'"
+const stored = '/repo/packages/backend/src/runtime/storage/StoredFiles.ts'
+const persisting = "import { storedFilesStatements } from './StoredFilesStatements.js'\n"
+const behaviour = { messageId: 'behaviour' }
+
 tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
   valid: [
+    { filename: publicReader, code: `import { StatisticCount } ${learning}` },
+    { filename: repository, code: "import type { WorkPolicy } from '../domain/WorkPolicy.js'" },
+    { filename: repository, code: "import { type Event } from '../domain/WorkDecider.js'" },
+    { filename: stored, code: persisting + "import { ContentAsset } from './StoredFileModel.js'" },
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/FileUploads.ts',
+      code: "import { uploadUrlLifetime } from './UploadRules.js'",
+    },
     {
       filename: repository,
       code: `
@@ -52,6 +72,39 @@ tester.run('conventions/persistence-adapters', persistenceAdaptersRule, {
     { filename: reader, code: "import type { WorkRule } from '../domain/WorkRules.js'" },
   ],
   invalid: [
+    {
+      filename: repository,
+      code: "import * as WorkPolicy from '../domain/WorkPolicy.js'",
+      errors: [behaviour],
+    },
+    {
+      filename: reader,
+      code: "import * as WorkDecider from '../domain/WorkDecider.js'",
+      errors: [behaviour],
+    },
+    { filename: publicReader, code: `import { studyDayOf } ${learning}`, errors: [behaviour] },
+    {
+      filename: stored,
+      code: persisting + "import { uploadUrlLifetime } from './UploadRules.js'",
+      errors: [behaviour],
+    },
+    {
+      filename: '/repo/packages/backend/src/runtime/jobs/JobBacklogReader.ts',
+      code: "import { jobBacklogStatements } from './JobBacklogStatements.js'\nimport { rule } from './RetryPolicy.js'",
+      errors: [behaviour],
+    },
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: "import { ContentUploadRejected } from './UploadErrors.js'",
+      errors: [behaviour],
+    },
+    {
+      filename: stored,
+      code:
+        persisting +
+        "function* build() { const statements = yield* storedFilesStatements\nStoredFiles.of({ change: Effect.fn('StoredFiles.change')(function* (id) { yield* statements.add(id)\nyield* statements.addEvent(id) }) }) }",
+      errors: [{ messageId: 'history' }],
+    },
     {
       filename: reader,
       code: "import { workDeadline } from '../domain/WorkRules.js'",

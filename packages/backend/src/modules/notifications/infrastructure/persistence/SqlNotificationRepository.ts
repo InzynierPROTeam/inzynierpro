@@ -4,13 +4,13 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { NotificationRepository } from '../../application/ports/NotificationRepository.js'
 import { NotificationContent } from '../../domain/Notification.js'
-import { makeNotificationStatements } from './NotificationStatements.js'
+import { makeNotificationWriteStatements } from './NotificationWriteStatements.js'
 
 export const layer = Layer.effect(
   NotificationRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeNotificationStatements(sql)
+    const statements = makeNotificationWriteStatements(sql)
 
     return NotificationRepository.of({
       add: Effect.fn('SqlNotificationRepository.add')(function* (recipientIds, content, createdAt) {

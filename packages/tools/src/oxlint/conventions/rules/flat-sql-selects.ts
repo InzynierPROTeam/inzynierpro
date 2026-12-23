@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
@@ -23,7 +24,10 @@ export const flatSqlSelectsRule = defineRule({
     },
   },
   create(context) {
-    if (!adapterFile.test(normalizedPath(context.filename))) {
+    if (
+      !adapterFile.test(normalizedPath(context.filename)) &&
+      sqlRuntimeSource(context.filename) === undefined
+    ) {
       return {}
     }
 

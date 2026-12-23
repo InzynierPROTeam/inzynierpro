@@ -7,7 +7,7 @@ import {
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Array as Arr, DateTime, Effect, Exit, Layer, Option, Ref, Schedule } from 'effect'
+import { Array as Arr, DateTime, Effect, Exit, Option, Ref, Schedule } from 'effect'
 import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
@@ -182,7 +182,7 @@ integration('the clock of a mock exam', shared => {
             deadline: ExamLearner.minutesIn(10),
           }),
         ).toBe(true)
-      }).pipe(Effect.provide(Layer.fresh(examRuntime))),
+      }),
     )
 
     it.effect('stays paused without a new job when a resume fails after enqueueing', () =>
@@ -202,7 +202,7 @@ integration('the clock of a mock exam', shared => {
         yield* learner.resume(attempt.id)
 
         expect(yield* Effect.forEach(deadlines, isJobPending)).toEqual([true])
-      }).pipe(Effect.provide(Layer.fresh(examRuntime))),
+      }),
     )
 
     it.effect.each([

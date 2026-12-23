@@ -280,7 +280,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',
   },
   {
-    reader: 'modules/mock-exams/infrastructure/persistence/BlueprintStatements.ts',
+    reader: 'modules/mock-exams/infrastructure/persistence/BlueprintReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason:
       'Drawing an exam joins the published questions of a path with the documents of each blueprint section.',

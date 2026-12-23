@@ -18,8 +18,16 @@ const byId = (table: string, tail = '', method = 'findOneOption') =>
   tail +
   '`})'
 
+const runtime = '/repo/packages/backend/src/runtime'
+
+const inClient = (use: string) =>
+  `function* read() { const sql = yield* SqlClient.SqlClient\n ${use} }`
+
 tester.run('conventions/typed-sql', typedSqlRule, {
   valid: [
+    { filename: `${runtime}/jobs/JobQueue.ts`, code: inClient('yield* sql.afterCommit(log)') },
+    { filename: `${runtime}/storage/StoredFilesStatements.ts`, code: byId('pendingFiles') },
+    { filename: `${runtime}/http/Health.ts`, code: inClient('sql`SELECT 1`') },
     { filename: statements, code: byId('contentUploads') },
     {
       filename: statements,
@@ -59,6 +67,21 @@ tester.run('conventions/typed-sql', typedSqlRule, {
     },
   ],
   invalid: [
+    {
+      filename: `${runtime}/storage/StoredFiles.ts`,
+      code: 'const rows = sql`SELECT 1`',
+      errors: [{ messageId: 'outsideStatements' }],
+    },
+    {
+      filename: `${runtime}/jobs/JobQueue.ts`,
+      code: inClient('const table = sql(name)'),
+      errors: [{ messageId: 'composedOutside' }],
+    },
+    {
+      filename: `${runtime}/jobs/JobBacklogStatements.ts`,
+      code: 'const query = sql<{ id: string }>`SELECT 1 AS id`',
+      errors: [{ messageId: 'uncheckedType' }],
+    },
     {
       filename: statements,
       code: byId('contentAssets', 'AND ${contentAssets.mediaType} = ${pdfMediaType} LIMIT 1'),

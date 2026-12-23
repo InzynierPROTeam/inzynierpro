@@ -5,13 +5,13 @@ import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { NotificationReader } from '../../application/ports/NotificationReader.js'
-import { makeNotificationStatements } from './NotificationStatements.js'
+import { makeNotificationReadStatements } from './NotificationReadStatements.js'
 
 export const layer = Layer.effect(
   NotificationReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeNotificationStatements(sql)
+    const statements = makeNotificationReadStatements(sql)
 
     return NotificationReader.of({
       findPage: Effect.fn('SqlNotificationReader.findPage')(function* (userId, request) {

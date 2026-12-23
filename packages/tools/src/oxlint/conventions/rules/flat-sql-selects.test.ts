@@ -9,6 +9,10 @@ const adapter = '/repo/packages/backend/src/modules/study/infrastructure/SqlStud
 tester.run('conventions/flat-sql-selects', flatSqlSelectsRule, {
   valid: [
     {
+      filename: '/repo/packages/backend/src/runtime/jobs/JobBacklogStatements.ts',
+      code: 'const rows = sql`SELECT queue_name FROM ${jobs}`',
+    },
+    {
       filename: adapter,
       code: 'const rows = sql`SELECT s.id, s.title FROM sessions s WHERE s.id=${id} LIMIT 1`',
     },
@@ -26,6 +30,11 @@ tester.run('conventions/flat-sql-selects', flatSqlSelectsRule, {
     },
   ],
   invalid: [
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: 'const rows = sql`SELECT json_agg(id) FROM ${storedFiles}`',
+      errors: [error],
+    },
     {
       filename: adapter,
       code: 'const column = Table.expression(Schema.Unknown)`to_jsonb(${users.email})`',

@@ -25,6 +25,11 @@ const backend = 'packages/backend/src'
 const gamification = `${backend}/modules/gamification`
 const preparation = `${backend}/modules/preparation`
 const probeName = `Probe${name.slice(-12)}`
+const notifications = `${backend}/modules/notifications`
+const runtime = `${backend}/runtime`
+const testHelpers = `${backend}/testing`
+const serviceName = `${probeName}Awards`
+const sweep = `jobs/${probeName}SweepHandler`
 
 type Probe = {
   readonly path: string
@@ -449,6 +454,133 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     code: "export const label = (total: number) => total.toLocaleString('pl-PL')\n",
     rules: ['shared-formatting'],
   },
+  {
+    path: `${gamification}/application/${probeName}Rewarding.ts`,
+    code: "import { awardReward } from '~backend/modules/notifications/public.js'\n\nexport const reward = awardReward\n",
+    rules: ['transaction-boundaries'],
+  },
+  {
+    path: `${gamification}/application/${probeName}Valuing.ts`,
+    code: "import { rewardValue } from '~backend/modules/notifications/public.js'\n\nexport const value = rewardValue\n",
+    rules: [],
+  },
+  {
+    path: `${gamification}/application/${probeName}Wiring.ts`,
+    code: "import { Effect, Layer } from 'effect'\n\nexport const layer = Layer.effectDiscard(Effect.void)\n",
+    rules: ['effect-layers'],
+  },
+  {
+    path: `${gamification}/application/${serviceName}.ts`,
+    code: `import { Context, Effect, Layer } from 'effect'
+
+export class ${serviceName} extends Context.Service<
+  ${serviceName},
+  { readonly total: Effect.Effect<number> }
+>()('backend/gamification/${serviceName}') {
+  static readonly layer = Layer.succeed(
+    ${serviceName},
+    ${serviceName}.of({ total: Effect.succeed(1) }),
+  )
+}
+`,
+    rules: [],
+  },
+  {
+    path: `${gamification}/application/${probeName}UntracedQuery.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const execute = (id: string) => Effect.succeed(id)\n",
+    rules: ['traced-backend-operations'],
+  },
+  {
+    path: `${gamification}/application/${probeName}LookupQuery.ts`,
+    code: `import { Effect } from 'effect'
+
+import { total } from './${probeName}Reader.js'
+
+export const execute = Effect.fn('${probeName}LookupQuery.execute')(function* () {
+  return yield* total
+})
+`,
+    rules: [],
+  },
+  {
+    path: `${gamification}/application/${probeName}ScheduleQuery.ts`,
+    code: `import { schedule } from './${probeName}Scheduler.js'\n\nexport const value = schedule\n`,
+    rules: ['queries-read-only'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/Sql${probeName}WritingReader.ts`,
+    code: `import { addStreak } from './${probeName}StreakWriteStatements.js'\n\nexport const layer = addStreak\n`,
+    rules: ['queries-read-only'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/Sql${probeName}StreakReader.ts`,
+    code: `import { findStreak } from './${probeName}StreakStatements.js'\n\nexport const layer = findStreak\n`,
+    rules: [],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/Sql${probeName}AwardRepository.ts`,
+    code: `import { award } from '../../domain/${probeName}Policy.js'\n\nexport const layer = award\n`,
+    rules: ['persistence-adapters'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/Sql${probeName}LimitRepository.ts`,
+    code: `import { limit } from '../../domain/${probeName}Limits.js'\n\nexport const layer = limit\n`,
+    rules: [],
+  },
+  {
+    path: `${runtime}/jobs/${probeName}Statements.ts`,
+    code: "export const insert = sql`INSERT INTO ${notes} VALUES ('fixed')`\nexport const nested = sql`SELECT json_agg(${notes.id}) FROM ${notes}`\n",
+    rules: ['statement-writes', 'flat-sql-selects'],
+  },
+  {
+    path: `${runtime}/jobs/${probeName}Reader.ts`,
+    code: 'export const query = sql`SELECT 1`\n',
+    rules: ['typed-sql'],
+  },
+  {
+    path: `${runtime}/storage/${probeName}Statements.ts`,
+    code: `import { UploadRejected } from './${probeName}Errors.js'\n\nexport const rejected = UploadRejected\n`,
+    rules: ['persistence-adapters'],
+  },
+  {
+    path: `${runtime}/jobs/JobQueue.ts`,
+    code: `import { Effect } from 'effect'
+import { SqlClient } from 'effect/sql'
+
+export const announce = Effect.fn('JobQueue.announce')(function* (
+  notify: Effect.Effect<void>,
+) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql.afterCommit(notify)
+})
+`,
+    rules: [],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Stored.test.ts`,
+    code: `import { expect, it } from 'vitest'
+
+import { database } from '~backend/testing/${probeName}Database.js'
+
+it('reads', () => {
+  expect(database).toBeDefined()
+})
+`,
+    rules: ['unit-test-boundaries'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Plain.test.ts`,
+    code: `import { expect, it } from 'vitest'
+
+import { plain } from '~backend/testing/${probeName}Values.js'
+
+it('reads', () => {
+  expect(plain).toBe(1)
+})
+`,
+    rules: [],
+  },
 ]
 
 const deprecatedApi = {
@@ -460,13 +592,48 @@ const supportingFiles = [
   deprecatedApi,
   { path: `${backend}/worker.ts`, code: 'export const value = 1\n' },
   { path: `${backend}/http.ts`, code: 'export const value = 1\n' },
+  {
+    path: `${notifications}/public.ts`,
+    code: `export { awardReward } from './application/${probeName}AwardCommand.js'\nexport { rewardValue } from './domain/${probeName}Value.js'\n`,
+  },
+  {
+    path: `${notifications}/application/${probeName}AwardCommand.ts`,
+    code: 'export const awardReward = 1\n',
+  },
+  { path: `${notifications}/domain/${probeName}Value.ts`, code: 'export const rewardValue = 1\n' },
+  { path: `${notifications}/${sweep}.ts`, code: 'export const handle = 1\n' },
+  {
+    path: `${notifications}/layers.ts`,
+    code: `import * as Sweep from './${sweep}.js'\n\nexport const consume = Sweep.handle\n`,
+  },
+  { path: `${gamification}/${sweep}.ts`, code: 'export const handle = 1\n' },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}StreakStatements.ts`,
+    code: 'export const findStreak = sql`SELECT 1`\n',
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}StreakWriteStatements.ts`,
+    code: 'export const addStreak = sql`INSERT INTO streaks DEFAULT VALUES`\n',
+  },
+  {
+    path: `${testHelpers}/${probeName}Database.ts`,
+    code: "import { SqlClient } from 'effect/sql'\n\nexport const database = SqlClient.make\n",
+  },
+  { path: `${testHelpers}/${probeName}Values.ts`, code: 'export const plain = 1\n' },
+  { path: `${gamification}/domain/${probeName}Stored.ts`, code: 'export const value = 1\n' },
+  { path: `${gamification}/domain/${probeName}Plain.ts`, code: 'export const value = 1\n' },
 ]
 
 type Report = {
-  readonly diagnostics: ReadonlyArray<{ readonly code: string; readonly filename: string }>
+  readonly diagnostics: ReadonlyArray<{
+    readonly code: string
+    readonly filename: string
+    readonly message: string
+  }>
 }
 
 const reported = new Map<string, Array<string>>()
+const layerMessages: Array<string> = []
 
 beforeAll(() => {
   symlinkSync(join(root, 'node_modules'), join(scratch, 'node_modules'), 'dir')
@@ -551,8 +718,12 @@ beforeAll(() => {
   // SAFETY: oxlint's JSON formatter prints one object with a diagnostics array.
   const report = JSON.parse(result.stdout) as Report
 
-  for (const { code, filename } of report.diagnostics) {
+  for (const { code, filename, message } of report.diagnostics) {
     reported.set(filename, [...(reported.get(filename) ?? []), code])
+
+    if (code.includes('(layer-registration)')) {
+      layerMessages.push(message)
+    }
   }
 }, 60_000)
 
@@ -581,6 +752,14 @@ test.each(probes.map(probe => [probe.path.replace(name, 'probe'), probe] as cons
     )
   },
 )
+
+test('checks the layer graph of rewritten modules', () => {
+  const registry = 'modules/gamification/layers.ts'
+  const unregistered = `Register modules/gamification/${sweep}.ts exactly once in ${registry}`
+
+  expect(layerMessages).toContain(unregistered)
+  expect(layerMessages.join('\n')).not.toContain(`Register modules/notifications/${sweep}.ts`)
+})
 
 test('discovers untracked role violations when linting a directory', () => {
   const result = spawnSync(

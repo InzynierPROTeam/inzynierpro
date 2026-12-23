@@ -36,6 +36,8 @@ export type NewMockExamAttempt = {
   readonly questions: ReadonlyArray<DrawnQuestion>
 }
 
+export type PauseTotals = Pick<MockExamResult, 'pauseCount' | 'pauseSeconds'>
+
 export type AttemptOutcome = {
   readonly result: MockExamResult
   readonly earnedXp: LearningXp
@@ -64,6 +66,7 @@ export class MockExamAttemptRepository extends Context.Service<
     readonly save: (
       attempt: MockExamAttempt,
       event: TransitionEvent,
+      pauses: PauseTotals,
     ) => Effect.Effect<void, InfrastructureError>
     readonly question: (
       attemptId: MockExamAttemptId,

@@ -2,9 +2,15 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 import { parseSync } from 'oxc-parser'
 
-import { backendUnitSource } from '../../backend-source.ts'
+import {
+  backendUnitSource,
+  productionBackendSource,
+  sqlRuntimeSource,
+} from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
+import { isTypeOnlyImport } from './imports.ts'
 import { normalizedPath } from './path.ts'
+import { sqlWriteChain } from './sql-writes.ts'
 import { importedNames, storageWrite, writeDependency, writes } from './write-dependencies.ts'
 
 export const queriesReadOnlyRule = defineRule({
@@ -12,23 +18,45 @@ export const queriesReadOnlyRule = defineRule({
     type: 'problem',
     docs: {
       description:
-        'Keep queries, policies and projections free of direct and transitive write dependencies.',
+        'Keep readers, queries, policies and projections free of direct and transitive write dependencies.',
     },
     schema: [],
     messages: {
       write: 'Use a reader. Queries, policies and projections cannot depend on writes.',
       indirect:
         'This dependency grants write access through {{chain}}. Extract the read operation.',
+      reader:
+        'A reader only reads, and it reaches SQL that writes through {{chain}}. Import statements files that contain no write.',
     },
   },
   create(context) {
     const file = normalizedPath(context.filename)
-    const { role } = apiFileRole(file)
+    const { role, adapter } = apiFileRole(file)
+    const inUnit = backendUnitSource(file) !== undefined
+    const runtimeReader = sqlRuntimeSource(file)?.name.endsWith('Reader') === true
 
-    if (
-      backendUnitSource(file) === undefined ||
-      (role !== 'query' && role !== 'policy' && role !== 'projection')
-    ) {
+    if (runtimeReader || (inUnit && role === 'reader' && adapter)) {
+      const rewritten = productionBackendSource(file) !== undefined
+
+      return {
+        Program(node) {
+          const chain = rewritten ? sqlWriteChain(file, context.sourceCode.getText()) : undefined
+
+          if (chain) {
+            const data = { chain: chain.join(' -> ') || 'its own SQL' }
+
+            context.report({ node, messageId: 'reader', data })
+          }
+        },
+        ImportDeclaration(node) {
+          if (!isTypeOnlyImport(node) && writes(file, node.source.value)) {
+            context.report({ node, messageId: 'write' })
+          }
+        },
+      }
+    }
+
+    if (!inUnit || (role !== 'query' && role !== 'policy' && role !== 'projection')) {
       return {}
     }
 
@@ -38,7 +66,7 @@ export const queriesReadOnlyRule = defineRule({
       typeOnly = false,
       names?: ReadonlyArray<string>,
     ) => {
-      if (writes(source)) {
+      if (writes(file, source)) {
         context.report({ node, messageId: 'write' })
 
         return
@@ -64,14 +92,7 @@ export const queriesReadOnlyRule = defineRule({
           return
         }
 
-        check(
-          node,
-          node.source.value,
-          node.importKind === 'type' ||
-            (node.specifiers.length > 0 &&
-              node.specifiers.every(s => s.type === 'ImportSpecifier' && s.importKind === 'type')),
-          importedNames(node.specifiers),
-        )
+        check(node, node.source.value, isTypeOnlyImport(node), importedNames(node.specifiers))
       },
       ImportExpression(node) {
         if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {

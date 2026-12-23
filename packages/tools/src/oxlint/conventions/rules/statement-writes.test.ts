@@ -11,6 +11,10 @@ const statement = (name: string, query: string) =>
 tester.run('conventions/statement-writes', statementWritesRule, {
   valid: [
     {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: statement('claim', 'UPDATE ${pendingFiles} SET state = ${state}'),
+    },
+    {
       filename,
       code: statement('merge', "UPDATE ${items} SET status = ${status} WHERE kind = 'task'"),
     },
@@ -32,6 +36,11 @@ tester.run('conventions/statement-writes', statementWritesRule, {
     },
   ],
   invalid: [
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: statement('claim', "UPDATE ${pendingFiles} SET state = 'claimed'"),
+      errors: [{ messageId: 'literal' }],
+    },
     {
       filename,
       code: statement('merge', "UPDATE ${items} SET status = 'merged' WHERE id = ${id}"),

@@ -19,7 +19,6 @@ import {
   examBlueprintSectionDocuments,
   examBlueprintSections,
   examBlueprintVersions,
-  examBlueprints,
 } from '~backend/database/tables/mock-exams.js'
 import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
 
@@ -84,7 +83,7 @@ const PathBlueprintRequest = Schema.Struct({
   version: ExamBlueprintVersion,
 })
 
-export const makeBlueprintStatements = (sql: SqlClient.SqlClient) => {
+export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
   const eligibleQuestions = ({
     pathId,
     blueprintId,
@@ -195,72 +194,15 @@ export const makeBlueprintStatements = (sql: SqlClient.SqlClient) => {
         ORDER BY ${questionAnswers.questionRevisionId}, ${questionAnswers.createdAt}, ${questionAnswers.id}
       `,
     }),
-    createBlueprint: SqlSchema.void({
-      Request: examBlueprints.insertSchema('id'),
-      execute: values => sql`
-        INSERT INTO ${examBlueprints} ${sql.insert(values)}
-        ON CONFLICT DO NOTHING
-      `,
-    }),
-    lockBlueprint: SqlSchema.void({
-      Request: ExamBlueprintId,
-      execute: blueprintId => sql`
-        SELECT ${examBlueprints.id}
-        FROM ${examBlueprints}
-        WHERE ${examBlueprints.id} = ${blueprintId}
-        LIMIT 1
-        FOR NO KEY UPDATE
-      `,
-    }),
-    addVersion: SqlSchema.void({
-      Request: examBlueprintVersions.insertSchema(
-        'blueprintId',
-        'version',
-        'durationMinutes',
-        'passThreshold',
-      ),
-      execute: values => sql`INSERT INTO ${examBlueprintVersions} ${sql.insert(values)}`,
-    }),
-    addSections: SqlSchema.void({
-      Request: Schema.NonEmptyArray(
-        examBlueprintSections.insertSchema(
-          'blueprintId',
-          'version',
-          'position',
-          'name',
-          'questionCount',
-        ),
-      ),
-      execute: rows => sql`INSERT INTO ${examBlueprintSections} ${sql.insert(rows)}`,
-    }),
-    addSectionDocuments: SqlSchema.void({
-      Request: Schema.NonEmptyArray(
-        examBlueprintSectionDocuments.insertSchema(
-          'blueprintId',
-          'version',
-          'sectionPosition',
-          'documentId',
-        ),
-      ),
-      execute: rows => sql`INSERT INTO ${examBlueprintSectionDocuments} ${sql.insert(rows)}`,
-    }),
-    assignBlueprint: SqlSchema.void({
-      Request: examBlueprintPaths.insertSchema('qualificationPathId', 'blueprintId'),
-      execute: values => sql`
-        INSERT INTO ${examBlueprintPaths} ${sql.insert(values)}
-        ON CONFLICT (${Table.names(examBlueprintPaths.qualificationPathId)}) DO UPDATE
-        SET ${Table.assignExcluded(examBlueprintPaths.blueprintId)}
-      `,
-    }),
   }
 }
 
-export type BlueprintStatements = ReturnType<typeof makeBlueprintStatements>
+export type BlueprintReadStatements = ReturnType<typeof makeBlueprintReadStatements>
 
-type VersionRecord = Effect.Success<ReturnType<BlueprintStatements['findLatestVersion']>>
+type VersionRecord = Effect.Success<ReturnType<BlueprintReadStatements['findLatestVersion']>>
 
 export const readBlueprint = Effect.fnUntraced(function* (
-  statements: BlueprintStatements,
+  statements: BlueprintReadStatements,
   version: VersionRecord,
 ) {
   if (Option.isNone(version)) {

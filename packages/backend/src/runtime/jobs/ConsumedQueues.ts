@@ -13,7 +13,9 @@ export class ConsumedQueues extends Context.Service<
       const names = yield* Ref.make<ReadonlySet<string>>(new Set())
 
       return ConsumedQueues.of({
-        register: queue => Ref.update(names, current => new Set([...current, queue])),
+        register: Effect.fn('ConsumedQueues.register')((queue: string) =>
+          Ref.update(names, current => new Set([...current, queue])),
+        ),
         names: Ref.get(names),
       })
     }),

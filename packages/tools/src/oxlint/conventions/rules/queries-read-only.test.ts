@@ -7,6 +7,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { afterAll } from 'vitest'
 
 import { queriesReadOnlyRule } from './queries-read-only.ts'
+import { scratchBackend } from './scratch-backend.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
@@ -44,11 +45,77 @@ afterAll(() => {
   rmSync(scratch, { recursive: true, force: true })
 })
 
+const persistence = 'modules/work/infrastructure/persistence'
+
+const writeClauses = {
+  Insert: 'INSERT INTO ${works} VALUES (1)',
+  Update: 'UPDATE ${works} SET name = 1',
+  Delete: 'DELETE FROM ${works}',
+  Merge: 'MERGE INTO ${works} USING ${drafts} ON true WHEN MATCHED THEN DO NOTHING',
+  Truncate: 'TRUNCATE ${works}',
+  Upsert: 'insert into ${works} values (1) on conflict do update set name = 1',
+  LockingUpdate: 'UPDATE ${works} SET name = (SELECT 1 FROM ${drafts} FOR UPDATE)',
+}
+
+const statementsSource = scratchBackend({
+  [`${persistence}/WorkReadStatements.ts`]: `
+    export const findWork = sql\`SELECT updated_at FROM \${works}\`
+    export const lockWork = sql\`SELECT 1 FROM \${works} FOR NO KEY UPDATE\`
+    export const claimWork = sql\`SELECT 1 FROM \${works} AS w FOR UPDATE OF w SKIP LOCKED\`
+  `,
+  ...Object.fromEntries(
+    Object.entries(writeClauses).map(([name, clause]) => [
+      `${persistence}/${name}Statements.ts`,
+      `export const run = sql\`${clause}\`\n`,
+    ]),
+  ),
+  [`${persistence}/UnsafeStatements.ts`]:
+    "export const run = sql => sql.unsafe('DELETE FROM works')\n",
+  [`${persistence}/MixedStatements.ts`]: `
+    export const findWork = sql\`SELECT 1 FROM \${works}\`
+    export const forgetWork = sql\`DELETE FROM \${works}\`
+  `,
+  [`${persistence}/ImportingStatements.ts`]:
+    "import { run } from './InsertStatements.js'\n\nexport const save = () => run\n",
+  [`${persistence}/ReexportStatements.ts`]: "export * from './ImportingStatements.js'\n",
+  [`${persistence}/FirstStatements.ts`]: "export * from './SecondStatements.js'\n",
+  [`${persistence}/SecondStatements.ts`]: "export * from './FirstStatements.js'\n",
+  'modules/work/infrastructure/helpers.ts':
+    "export { run } from './persistence/InsertStatements.js'\n",
+})
+
+const workReader = statementsSource(`${persistence}/SqlWorkReader.ts`)
+const runtimeReader = statementsSource('runtime/jobs/BacklogReader.ts')
+
+const legacyReader = statementsSource(
+  'modules/streak/infrastructure/persistence/SqlStreakReader.ts',
+)
+
+const readerError = { messageId: 'reader' }
+
+const importing = (name: string) => `import { run } from './${name}.js'`
+
 const workflowQuery = source('workflows/publishing/application/StatusQuery.ts')
 const indirect = { messageId: 'indirect' }
 
 tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
+    {
+      filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
+      code: "import { SessionCommand } from '../domain/SessionCommand.js'",
+    },
+    { filename: workReader, code: "import { findWork } from './WorkReadStatements.js'" },
+    { filename: workReader, code: "import { run } from './FirstStatements.js'" },
+    { filename: workReader, code: "import type { Run } from './InsertStatements.js'" },
+    {
+      filename: workReader,
+      code: "import { WorkReader } from '../../application/ports/WorkReader.js'",
+    },
+    { filename: legacyReader, code: "import { findWork } from './MixedStatements.js'" },
+    {
+      filename: filename,
+      code: "import { ReviewSchedulerService } from './ReviewSchedulerService.js'; import type { SchedulerClock } from './SchedulerClock.js'",
+    },
     {
       filename: workflowQuery,
       code: "import { SourceAccess } from '~backend/modules/sources/public.js'",
@@ -73,6 +140,54 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
   ],
   invalid: [
+    ...[
+      ...Object.keys(writeClauses).map(name => importing(`${name}Statements`)),
+      importing('UnsafeStatements'),
+      importing('ImportingStatements'),
+      "import { findWork } from './MixedStatements.js'",
+      "import * as statements from './MixedStatements.js'",
+      "import { run } from '~backend/modules/work/infrastructure/persistence/InsertStatements.js'",
+      "import { run } from '../helpers.js'",
+      "export { run } from './InsertStatements.js'",
+      "const statements = import('./InsertStatements.js')",
+    ].map(code => ({ filename: workReader, code, errors: [readerError] })),
+    {
+      filename: workReader,
+      code: importing('ReexportStatements'),
+      errors: [
+        {
+          messageId: 'reader',
+          data: {
+            chain: './ReexportStatements.js -> ./ImportingStatements.js -> ./InsertStatements.js',
+          },
+        },
+      ],
+    },
+    {
+      filename: workReader,
+      code: 'export const forget = sql`DELETE FROM ${works}`',
+      errors: [{ messageId: 'reader', data: { chain: 'its own SQL' } }],
+    },
+    {
+      filename: runtimeReader,
+      code: "import { run } from '~backend/modules/work/infrastructure/persistence/InsertStatements.js'",
+      errors: [readerError],
+    },
+    {
+      filename: legacyReader,
+      code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",
+      errors: [error],
+    },
+    {
+      filename: workReader,
+      code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",
+      errors: [error],
+    },
+    {
+      filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
+      code: "import { DeadlineScheduler } from './ports/DeadlineScheduler.js'",
+      errors: [error],
+    },
     {
       filename: workflowQuery,
       code: "import { Mixed } from './Mixed.js'",
@@ -143,7 +258,11 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       code: "import * as write from '../study/infrastructure/SqlStudyRepository.ts'",
       errors: [error],
     },
-    { filename, code: "const write = import('./RecordActivityCommand.js')", errors: [error] },
+    {
+      filename: filename.replace('DocumentsQuery', 'application/DocumentsQuery'),
+      code: "const write = import('./RecordActivityCommand.js')",
+      errors: [error],
+    },
     { filename, code: "const write = require('./StudyRepository.js')", errors: [error] },
   ],
 })
