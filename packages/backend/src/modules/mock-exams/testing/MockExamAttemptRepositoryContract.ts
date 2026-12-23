@@ -6,7 +6,7 @@ import {
   nextAttemptQuestionVersion,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DateTime, type Duration, Effect, Option } from 'effect'
+import { DateTime, type Duration, Effect, Exit, Option } from 'effect'
 
 import {
   MockExamAttemptRepository,
@@ -105,9 +105,24 @@ export const mockExamAttemptRepositoryContract = <E, R>(
     }),
   )
 
+  it.effect('refuses a second unfinished attempt of a learner on a path', () =>
+    Effect.gen(function* () {
+      const mockExamAttemptRepository = yield* MockExamAttemptRepository
+      const { key, attempt } = yield* created
+      const running = yield* locked(key)
+
+      const second = yield* Effect.exit(mockExamAttemptRepository.create(attempt))
+
+      expect(Exit.isFailure(second)).toBe(true)
+      expect(yield* locked(key)).toEqual(running)
+    }),
+  )
+
   it.effect('keeps each saved pause, its end and the giving up', () =>
     Effect.gen(function* () {
       const { key, attempt } = yield* created
+      const other = yield* created
+      const untouched = yield* locked(other.key)
       const after = (minutes: number) => DateTime.add(attempt.startedAt, { minutes })
       const stored = locked(key).pipe(Effect.map(Option.getOrThrow))
 
@@ -130,6 +145,7 @@ export const mockExamAttemptRepositoryContract = <E, R>(
         abandonedAt: after(6),
         closedPauses: [firstPause, { pausedAt: after(4), endedAt: after(6) }],
       })
+      expect(yield* locked(other.key)).toEqual(untouched)
     }),
   )
 
@@ -164,8 +180,10 @@ export const mockExamAttemptRepositoryContract = <E, R>(
     Effect.gen(function* () {
       const mockExamAttemptRepository = yield* MockExamAttemptRepository
       const { key, attempt } = yield* created
+      const other = yield* created
       const before = Option.getOrThrow(yield* questionAt(key.attemptId, 1))
       const untouched = yield* questionAt(key.attemptId, 2)
+      const elsewhereAt = yield* questionAt(other.key.attemptId, 1)
 
       const saved = {
         ...before,
@@ -179,6 +197,7 @@ export const mockExamAttemptRepositoryContract = <E, R>(
 
       expect(yield* questionAt(key.attemptId, 1)).toEqual(Option.some(saved))
       expect(yield* questionAt(key.attemptId, 2)).toEqual(untouched)
+      expect(yield* questionAt(other.key.attemptId, 1)).toEqual(elsewhereAt)
     }),
   )
 }

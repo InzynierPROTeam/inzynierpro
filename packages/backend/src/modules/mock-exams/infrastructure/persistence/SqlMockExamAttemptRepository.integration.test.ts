@@ -3,6 +3,7 @@ import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-
 import { Duration, Effect, Option } from 'effect'
 import {
   examRuntime,
+  otherExamConfiguration,
   takeQuestionOffPaths,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
@@ -15,6 +16,7 @@ import {
   finishAs,
   finishedFrom,
   publishedExam,
+  publishedExamFor,
   startedAttempt,
 } from '../../testing/StoredAttempts.js'
 
@@ -148,9 +150,15 @@ integration('SqlMockExamAttemptRepository', shared => {
       Effect.gen(function* () {
         const mockExamAttemptRepository = yield* MockExamAttemptRepository
         const forgotten = yield* publishedExam(1)
-        const kept = yield* publishedExam(1)
+
+        yield* forgotten.learner.client.Preparation.CompleteOnboarding({
+          payload: otherExamConfiguration,
+        })
+
+        const elsewhere = yield* publishedExamFor(forgotten.learner, 1, 1, otherExamConfiguration)
+        const stranger = yield* publishedExam(1)
         const forgottenKey = yield* finishAs(forgotten, true)
-        const keptKey = yield* finishAs(kept, true)
+        const keptKeys = [yield* finishAs(elsewhere, true), yield* finishAs(stranger, true)]
 
         yield* mockExamAttemptRepository.deletePathAttempts(
           forgottenKey.userId,
@@ -158,7 +166,10 @@ integration('SqlMockExamAttemptRepository', shared => {
         )
 
         expect(yield* mockExamAttemptRepository.lock(forgottenKey)).toEqual(Option.none())
-        expect(Option.isSome(yield* mockExamAttemptRepository.lock(keptKey))).toBe(true)
+
+        for (const keptKey of keptKeys) {
+          expect(Option.isSome(yield* mockExamAttemptRepository.lock(keptKey))).toBe(true)
+        }
       }),
     )
   })

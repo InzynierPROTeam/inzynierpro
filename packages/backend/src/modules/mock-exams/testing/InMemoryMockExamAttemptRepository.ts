@@ -28,7 +28,10 @@ type Stored = {
   readonly questions: ReadonlyArray<AttemptQuestion>
 }
 
-const isOwnedBy = (key: AttemptKey) => (stored: Stored) =>
+const isUnfinished = ({ attempt }: Stored) =>
+  MockExamAttempt.guards.InProgress(attempt) || MockExamAttempt.guards.Paused(attempt)
+
+const isOwnedBy = (key: Pick<AttemptKey, 'userId' | 'pathId'>) => (stored: Stored) =>
   stored.attempt.userId === key.userId && stored.attempt.pathId === key.pathId
 
 export const layer = ({ duration, revisions }: Content) => {
@@ -45,7 +48,13 @@ export const layer = ({ duration, revisions }: Content) => {
 
   return Layer.mock(MockExamAttemptRepository)({
     create: ({ questions, questionVersion, status: _status, ...fields }) =>
-      Effect.sync(() => {
+      Effect.suspend(() => {
+        if (
+          [...attempts.values()].some(stored => isOwnedBy(fields)(stored) && isUnfinished(stored))
+        ) {
+          return Effect.die(new Error('A learner has one unfinished attempt on a path'))
+        }
+
         const id = MockExamAttemptId.make(AttemptFixtures.uuid(1000 + attempts.size))
 
         attempts.set(id, {
@@ -76,7 +85,7 @@ export const layer = ({ duration, revisions }: Content) => {
           }),
         })
 
-        return id
+        return Effect.succeed(id)
       }),
     lock: key =>
       Effect.sync(() =>

@@ -227,6 +227,34 @@ integration('SqlMockExamAttemptReader', shared => {
       }),
     )
 
+    it.effect('pages attempts started at the same moment by identifier, none lost', () =>
+      Effect.gen(function* () {
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+        const published = yield* publishedExam(1)
+        const { userId, pathId } = published.attempt
+        const sameMoment = startedEarlier(published, 1)
+        const ids: Array<MockExamAttemptId> = []
+
+        for (let index = 0; index < 3; index += 1) {
+          ids.push((yield* finishedAttempt(sameMoment)).attemptId)
+        }
+
+        const limit = PageLimit.make(1)
+        let page = yield* mockExamAttemptReader.history(userId, pathId, { limit })
+        const listed = [...page.data]
+
+        while (page.meta.hasMore) {
+          page = yield* mockExamAttemptReader.history(userId, pathId, {
+            limit,
+            cursor: page.meta.nextCursor,
+          })
+          listed.push(...page.data)
+        }
+
+        expect(listed.map(({ attempt }) => attempt.id)).toEqual(ids.toSorted().toReversed())
+      }),
+    )
+
     it.effect('reveals the correct answers only after the attempt is finished', () =>
       Effect.gen(function* () {
         const mockExamAttemptReader = yield* MockExamAttemptReader
