@@ -59,25 +59,9 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Restore Turbo cache
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-check-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-check-
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-      - name: Configure local environments
-        run: |
-          cp apps/api/.env.example apps/api/.env
-          cp apps/platform/.env.example apps/platform/.env
-          cp apps/admin/.env.example apps/admin/.env
+          cache-key: check
       - name: Check pull request
         if: github.event_name == 'pull_request'
         run: pnpm check:pr
@@ -101,25 +85,9 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Configure local environments
-        run: |
-          cp apps/api/.env.example apps/api/.env
-          cp apps/platform/.env.example apps/platform/.env
-          cp apps/admin/.env.example apps/admin/.env
-      - name: Restore Turbo cache
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-e2e-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-e2e-
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          cache-key: e2e
       - name: Install Chromium headless shell
         run: pnpm --filter @inzpro/e2e exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:e2e
@@ -181,25 +149,9 @@ jobs:
       VITE_RELEASE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Configure local environments
-        run: |
-          cp apps/api/.env.example apps/api/.env
-          cp apps/platform/.env.example apps/platform/.env
-          cp apps/admin/.env.example apps/admin/.env
-      - name: Restore Turbo cache
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-platform-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-platform-
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          cache-key: platform
       - run: pnpm cloudflare build "${{ github.ref_name == 'main' && 'prod' || 'staging' }}"
       - uses: actions/upload-artifact@v4
         with:
@@ -229,22 +181,9 @@ jobs:
       COOKIES_DOMAIN: ${{ vars.COOKIES_DOMAIN }}
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Configure local environments
-        run: cp apps/admin/.env.example apps/admin/.env
-      - name: Restore Turbo cache
-        uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-admin-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-admin-
-            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          cache-key: admin
       - run: pnpm cloudflare build-admin "${{ github.ref_name == 'main' && 'prod' || 'staging' }}"
       - uses: actions/upload-artifact@v4
         with:

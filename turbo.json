@@ -18,7 +18,6 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!README.md", ".env*"],
-      "env": ["NODE_ENV", "VITE_*"],
       "outputs": ["dist/**"],
       "cache": true
     },
