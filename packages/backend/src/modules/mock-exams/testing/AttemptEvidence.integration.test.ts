@@ -70,6 +70,8 @@ const studyQuestion = Effect.fnUntraced(function* ({
       answerId: question!.answers.find(answer => answer.isCorrect)!.id,
     },
   })
+
+  yield* learner.client.Study.EndSession({ params: { ...params, sessionId: session.id } })
 })
 
 integration('what a mock exam teaches the review schedule', shared => {
@@ -186,21 +188,11 @@ integration('what a mock exam teaches the review schedule', shared => {
     )
 
     it.effect.each([
-      {
-        studied: 'the same day',
-        minute: 5,
-        card: { scheduleStatus: 'learning', reps: 1, lapses: 0 },
-        reviewedAt: 2,
-      },
-      {
-        studied: 'the next day',
-        minute: 24 * 60,
-        card: { reps: 2, lapses: 0 },
-        reviewedAt: 24 * 60,
-      },
+      { finished: 'the same day', minute: 5 },
+      { finished: 'the next day', minute: 24 * 60 },
     ])(
-      'counts a late wrong exam answer before the study of $studied',
-      ({ minute, card, reviewedAt }) =>
+      'returns a question answered wrong and studied since to review, finished $finished',
+      ({ minute }) =>
         Effect.gen(function* () {
           const fixture = yield* examLearner(1)
           const { attempt, question } = yield* answerAtMinuteTwo(fixture, 'B')
@@ -213,13 +205,15 @@ integration('what a mock exam teaches the review schedule', shared => {
 
           yield* fixture.learner.finish(attempt.id)
 
-          const replayed = yield* stateOf(fixture, question.questionId)
+          const returned = yield* stateOf(fixture, question.questionId)
 
-          expect(replayed).toMatchObject({
-            ...card,
-            lastReviewAt: Option.some(ExamLearner.minutesIn(reviewedAt)),
+          expect(studied).toMatchObject({ scheduleStatus: 'review', reps: 1 })
+          expect(returned).toMatchObject({
+            reps: 2,
+            lapses: 1,
+            lastReviewAt: Option.some(ExamLearner.minutesIn(minute)),
           })
-          expect(DateTime.isLessThan(replayed!.dueAt, studied!.dueAt)).toBe(true)
+          expect(DateTime.isLessThan(returned!.dueAt, studied!.dueAt)).toBe(true)
           expect(yield* questionStatisticsOf(question.questionRevisionId)).toEqual(
             expect.arrayContaining([
               expect.objectContaining({
@@ -232,11 +226,11 @@ integration('what a mock exam teaches the review schedule', shared => {
     )
 
     it.effect.each([
-      { studied: 'the same day', minute: 5, reps: 1, reviewedAt: 2 },
-      { studied: 'the next day', minute: 24 * 60, reps: 2, reviewedAt: 24 * 60 },
+      { finished: 'the same day', minute: 5 },
+      { finished: 'the next day', minute: 24 * 60 },
     ])(
-      'counts a late right exam answer before the study of $studied',
-      ({ minute, reps, reviewedAt }) =>
+      'keeps what newer study scheduled after a right exam answer, finished $finished',
+      ({ minute }) =>
         Effect.gen(function* () {
           const fixture = yield* examLearner(1)
           const { attempt, question } = yield* answerAtMinuteTwo(fixture, 'A')
@@ -244,13 +238,44 @@ integration('what a mock exam teaches the review schedule', shared => {
           yield* fixture.learner.pause(attempt.id)
           yield* ExamLearner.atMinute(minute)
           yield* studyQuestion(fixture)
+
+          const studied = yield* stateOf(fixture, question.questionId)
+
           yield* fixture.learner.finish(attempt.id)
 
+          expect(yield* stateOf(fixture, question.questionId)).toEqual(studied)
+        }),
+    )
+
+    it.effect.each([
+      { finished: 'the same day', minute: 5 },
+      { finished: 'the next day', minute: 24 * 60 },
+    ])(
+      'keeps a returned question returned until a later study day, finished $finished',
+      ({ minute }) =>
+        Effect.gen(function* () {
+          const fixture = yield* examLearner(1)
+          const { attempt, question } = yield* answerAtMinuteTwo(fixture, 'B')
+
+          yield* fixture.learner.pause(attempt.id)
+          yield* ExamLearner.atMinute(minute)
+          yield* studyQuestion(fixture)
+          yield* fixture.learner.finish(attempt.id)
+
+          const returned = yield* stateOf(fixture, question.questionId)
+
+          yield* ExamLearner.atMinute(minute + 1)
+          yield* studyQuestion(fixture)
+
+          expect(yield* stateOf(fixture, question.questionId)).toEqual(returned)
+
+          yield* ExamLearner.atMinute(minute + 24 * 60)
+          yield* studyQuestion(fixture)
+
           expect(yield* stateOf(fixture, question.questionId)).toMatchObject({
-            scheduleStatus: 'review',
-            reps,
-            lapses: 0,
-            lastReviewAt: Option.some(ExamLearner.minutesIn(reviewedAt)),
+            reps: 3,
+            lapses: 1,
+            lastReviewAt: Option.some(ExamLearner.minutesIn(minute + 24 * 60)),
           })
         }),
     )

@@ -56,12 +56,13 @@ export const writtenReviewRating = (answer: {
   readonly assistance: AssistanceLevel
   readonly isNewCard: boolean
   readonly isFirstAnswerOfStudyDay: boolean
+  readonly isOlderThanReview: boolean
 }): Option.Option<ReviewRating> => {
   if (!answer.isCorrect) {
     return Option.some(againRating)
   }
 
-  if (!answer.isFirstAnswerOfStudyDay) {
+  if (answer.isOlderThanReview || !answer.isFirstAnswerOfStudyDay) {
     return Option.none()
   }
 
@@ -75,34 +76,41 @@ export const writtenReviewRating = (answer: {
   }
 }
 
-const inAnsweringOrder = Order.combine(
-  Order.mapInput(DateTime.Order, (event: ReviewEvent) => event.answeredAt),
-  Order.mapInput(Order.String, (event: ReviewEvent) => event.id),
-)
+const inRecordingOrder = Order.mapInput(Order.String, (event: ReviewEvent) => event.id)
 
 export const replayReviews = (
   events: ReadonlyArray<ReviewEvent>,
   schedule: ScheduleReview,
 ): Option.Option<ReviewProjection> => {
   let projection = Option.none<ReviewProjection>()
-  let previousStudyDay = Option.none<number>()
+  const answeredStudyDays = new Set<number>()
 
-  for (const event of Arr.sort(events, inAnsweringOrder)) {
+  for (const event of Arr.sort(events, inRecordingOrder)) {
     const studyDay = studyDayOf(event.answeredAt).start.epochMilliseconds
     const card = Option.map(projection, ({ card: current }) => current)
+
+    const newerReviewAt = card.pipe(
+      Option.flatMap(({ lastReviewAt }) => lastReviewAt),
+      Option.filter(DateTime.isGreaterThan(event.answeredAt)),
+    )
 
     const rating = writtenReviewRating({
       isCorrect: event.isCorrect,
       assistance: event.assistance,
       isNewCard: Option.isNone(card),
-      isFirstAnswerOfStudyDay: !Option.contains(previousStudyDay, studyDay),
+      isFirstAnswerOfStudyDay: !answeredStudyDays.has(studyDay),
+      isOlderThanReview: Option.isSome(newerReviewAt),
     })
 
-    previousStudyDay = Option.some(studyDay)
+    answeredStudyDays.add(studyDay)
 
     if (Option.isSome(rating)) {
       projection = Option.some({
-        card: schedule(card, rating.value, event.answeredAt),
+        card: schedule(
+          card,
+          rating.value,
+          Option.getOrElse(newerReviewAt, () => event.answeredAt),
+        ),
         learningEventId: event.id,
       })
     }

@@ -109,28 +109,23 @@ describe('WrittenEvidence', () => {
     return { states, statistics, layer }
   }
 
-  it.effect('counts a late exam answer at the time it was given', () =>
+  it.effect('returns a late wrong exam answer for review after the study it missed', () =>
     Effect.gen(function* () {
-      const inOrder = history()
-      const late = history()
-
-      yield* WrittenEvidence.use(evidence =>
-        Effect.andThen(
-          evidence.recordExamAnswers(examBatch(StudyFixtures.openedAt)),
-          evidence.record(learner, [studied(later)]),
-        ),
-      ).pipe(Effect.provide(inOrder.layer))
+      const { states, statistics, layer } = history()
 
       yield* WrittenEvidence.use(evidence =>
         Effect.andThen(
           evidence.record(learner, [studied(later)]),
           evidence.recordExamAnswers(examBatch(StudyFixtures.openedAt)),
         ),
-      ).pipe(Effect.provide(late.layer))
+      ).pipe(Effect.provide(layer))
 
-      expect(late.states.at(-1)?.card).toEqual(inOrder.states.at(-1)?.card)
-      expect(late.states.at(-1)?.card.lastReviewAt).toEqual(Option.some(later))
-      expect(late.statistics).toEqual(['study', 'exam'])
+      expect(states.at(-1)?.card).toMatchObject({
+        reps: 2,
+        lapses: 1,
+        lastReviewAt: Option.some(later),
+      })
+      expect(statistics).toEqual(['study', 'exam'])
     }),
   )
 
