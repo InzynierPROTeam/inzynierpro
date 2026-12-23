@@ -4,11 +4,13 @@ import type { UserAccess } from '@inzpro/domain/common/permission'
 import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Option } from 'effect'
+import { teamEmailColumn } from '@inzpro/domain/modules/staff/team'
+import { DateTime, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import { StaffRepository } from '../../application/ports/StaffRepository.js'
 import { TeamReader, type TeamPageRequest } from '../../application/ports/TeamReader.js'
 import * as StaffMembers from '../../testing/StaffMembers.js'
 
@@ -68,6 +70,67 @@ integration('the SQL team reader', shared => {
 
         expect(yield* idsOf({ search: tag })).toEqual([adam.userId])
         expect(yield* teamReader.findMember(beata.userId)).toEqual(Option.none())
+      }),
+    )
+
+    it.effect('sorts by e-mail and keeps the total on a page past the end', () =>
+      Effect.gen(function* () {
+        const teamReader = yield* TeamReader
+        const tag = yield* uniqueTag
+        const zofia = yield* StaffMembers.staffVisitor(staff, `Zofia ${tag}`)
+        const adam = yield* StaffMembers.staffVisitor(staff, `Adam ${tag}`)
+
+        const byEmail = [zofia, adam]
+          .toSorted((left, right) => left.email.localeCompare(right.email))
+          .map(({ userId }) => userId)
+
+        expect(yield* idsOf({ search: tag, sortBy: teamEmailColumn })).toEqual(byEmail)
+        expect(
+          yield* idsOf({ search: tag, sortBy: teamEmailColumn, sortDirection: 'desc' }),
+        ).toEqual(byEmail.toReversed())
+
+        const past = yield* teamReader.findMemberPage({
+          search: tag,
+          limit: PageLimit.make(2),
+          page: PageNumber.make(3),
+        })
+
+        expect(past.data).toEqual([])
+        expect(past.meta).toEqual({ total: 2, page: 3, limit: 2, offset: 4 })
+      }),
+    )
+
+    it.effect('pages activity and access history, newest first', () =>
+      Effect.gen(function* () {
+        const teamReader = yield* TeamReader
+        const staffRepository = yield* StaffRepository
+        const former = yield* StaffMembers.staffVisitor(staff)
+        const actorId = Option.some(former.userId)
+
+        yield* StaffMembers.grantAccess(former.userId, noTeamAccess)
+
+        for (const [operation, hour] of [
+          ['add_team_member', '08'],
+          ['remove_team_member', '09'],
+        ] as const) {
+          yield* staffRepository.addActivity({
+            operation,
+            actorKind: 'account',
+            actorUserId: actorId,
+            targetUserId: Option.none(),
+            resourceId: Option.none(),
+            occurredAt: DateTime.makeUnsafe(`2026-11-13T${hour}:00:00.000Z`),
+          })
+        }
+
+        const second = { limit: PageLimit.make(1), page: PageNumber.make(2) }
+        const activity = yield* teamReader.findActivityPage({ ...second, actorId })
+        const history = yield* teamReader.findAccessHistoryPage(former.userId, second)
+
+        expect(activity.data).toMatchObject([{ operation: 'add_team_member' }])
+        expect(activity.meta).toEqual({ total: 2, page: 2, limit: 1, offset: 1 })
+        expect(history.data).toMatchObject([{ change: 'added' }])
+        expect(history.meta).toEqual({ total: 2, page: 2, limit: 1, offset: 1 })
       }),
     )
 

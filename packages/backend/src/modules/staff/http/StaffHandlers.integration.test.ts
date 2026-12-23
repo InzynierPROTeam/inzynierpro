@@ -10,6 +10,7 @@ import {
 } from '@inzpro/api-contracts/modules/staff/errors'
 import type { TeamAccess } from '@inzpro/api-contracts/modules/staff/requests'
 import { Email } from '@inzpro/domain/common/email'
+import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import type { UserAccess } from '@inzpro/domain/common/permission'
 import {
   noTeamAccess,
@@ -181,6 +182,13 @@ integration('the staff endpoints', shared => {
           ['change_team_member_access', person.userId],
           ['add_team_member', person.userId],
         ])
+
+        const secondPage = yield* lead.client.Staff.ListStaffActivity({
+          query: { actorId: lead.userId, limit: PageLimit.make(1), page: PageNumber.make(2) },
+        })
+
+        expect(secondPage.data).toMatchObject([{ operation: 'change_team_member_access' }])
+        expect(secondPage.meta).toEqual({ total: 3, page: 2, limit: 1, offset: 1 })
 
         const removedAgain = yield* Effect.all([
           Effect.flip(lead.client.Staff.RemoveTeamMember({ params })),
