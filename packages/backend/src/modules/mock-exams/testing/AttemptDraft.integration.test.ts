@@ -10,12 +10,13 @@ import {
   AttemptQuestionPosition,
   initialAttemptQuestionVersion,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Effect, Result } from 'effect'
+import { Effect, Option, Result } from 'effect'
 import { PathPermissionDenied } from '~backend/modules/preparation/public.js'
 import {
   archiveExamPath,
   examRuntime,
   publishExam,
+  reviewStateOf,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
@@ -23,7 +24,10 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as SaveAttemptDraftCommand from '../application/SaveAttemptDraftCommand.js'
-import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
+import {
+  AttemptQuestionConflict as SaveConflict,
+  MockExamAttemptNotInProgress,
+} from '../domain/MockExamErrors.js'
 import * as ExamLearner from './ExamLearner.js'
 
 const first = AttemptQuestionPosition.make(1)
@@ -164,6 +168,56 @@ integration('the draft answers of a mock exam', shared => {
           isAnswered: false,
           isFlagged: false,
         })
+      }),
+    )
+
+    it.effect('accepts one of two saves made from the same version', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question, key } = yield* startedExam(1)
+        const [chosen, other] = question.answers
+
+        const save = (answer: NonNullable<typeof chosen>) =>
+          SaveAttemptDraftCommand.execute(key, first, {
+            answerId: answer.id,
+            expectedVersion: question.version,
+          })
+
+        const [saved, refused] = yield* overlap(save(chosen!), Effect.result(save(other!)))
+
+        expect(refused).toEqual(Result.fail(new SaveConflict({ current: saved })))
+        expect(yield* learner.question(attempt.id, 1)).toMatchObject({
+          selectedAnswerId: chosen!.id,
+          version: 2,
+        })
+      }),
+    )
+
+    it.effect('gives no XP, streak progress or review state for a draft', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, question, key } = yield* startedExam(1)
+
+        yield* learner.answer(attempt.id, 1, 'A')
+
+        const rewards = Effect.all({
+          xp: Effect.map(learner.client.LearningXp.GetLearningXp(), ({ total }) => total),
+          answersToday: Effect.map(
+            learner.client.Streak.GetStreak(),
+            streak => streak.todayAnswerCount,
+          ),
+          isScheduled: Effect.map(
+            reviewStateOf(learner.userId, key.pathId, question.questionId),
+            Option.isSome,
+          ),
+        })
+
+        expect(yield* rewards).toEqual({ xp: 0, answersToday: 0, isScheduled: false })
+
+        yield* learner.finish(attempt.id)
+
+        const earned = yield* rewards
+
+        expect(earned.xp).toBeGreaterThan(0)
+        expect(earned).toMatchObject({ answersToday: 1, isScheduled: true })
       }),
     )
 

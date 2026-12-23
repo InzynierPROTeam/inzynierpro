@@ -7,9 +7,10 @@ import {
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Array as Arr, Effect, Option, Ref, Schedule } from 'effect'
+import { Array as Arr, DateTime, Effect, Exit, Layer, Option, Ref, Schedule } from 'effect'
 import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import {
   examConfiguration,
@@ -92,6 +93,39 @@ const expiringOnUserLock = Effect.fnUntraced(function* <A, E, R>(
   })
 })
 
+const refusingAfterEnqueue = Effect.fnUntraced(function* <A, E, R>(
+  operation: Effect.Effect<A, E, R>,
+) {
+  const attemptDeadlineScheduler = yield* AttemptDeadlineScheduler
+  const enqueued = yield* Ref.make<ReadonlyArray<AttemptDeadline>>([])
+
+  const exit = yield* operation.pipe(
+    Effect.provideService(AttemptDeadlineScheduler, {
+      schedule: deadline =>
+        attemptDeadlineScheduler
+          .schedule(deadline)
+          .pipe(
+            Effect.andThen(Ref.update(enqueued, Arr.append(deadline))),
+            Effect.andThen(Effect.die('refused after the deadline was enqueued')),
+          ),
+    }),
+    Effect.exit,
+  )
+
+  return { exit, deadlines: yield* Ref.get(enqueued) }
+})
+
+const isJobPending = Effect.fnUntraced(function* ({ attemptId, deadline }: AttemptDeadline) {
+  const attemptDeadlineQueue = yield* AttemptDeadlineQueue
+
+  return yield* JobBacklogReader.use(jobBacklogReader =>
+    jobBacklogReader.isPending({
+      queue: attemptDeadlineQueue.name,
+      id: `attempt-deadline:${attemptId}:${DateTime.formatIso(deadline)}`,
+    }),
+  )
+})
+
 const expiredResult = {
   status: 'finished',
   endReason: 'time-expired',
@@ -124,6 +158,51 @@ integration('the clock of a mock exam', shared => {
           endReason: null,
         })
       }),
+    )
+
+    it.effect('leaves neither an attempt nor its job when a start fails after enqueueing', () =>
+      Effect.gen(function* () {
+        const { exam, learner } = yield* examLearner
+
+        const { exit, deadlines } = yield* refusingAfterEnqueue(
+          StartAttemptCommand.execute(learner.userId, exam.pathId),
+        )
+
+        expect(Exit.isFailure(exit)).toBe(true)
+        expect(yield* learner.latest()).toBeNull()
+        expect(yield* Effect.forEach(deadlines, isJobPending)).toEqual([false])
+
+        const started = yield* learner.start()
+
+        expect(
+          yield* isJobPending({
+            attemptId: started.id,
+            userId: learner.userId,
+            pathId: exam.pathId,
+            deadline: ExamLearner.minutesIn(10),
+          }),
+        ).toBe(true)
+      }).pipe(Effect.provide(Layer.fresh(examRuntime))),
+    )
+
+    it.effect('stays paused without a new job when a resume fails after enqueueing', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, key } = yield* startedExam
+
+        yield* ExamLearner.atMinute(2)
+        yield* learner.pause(attempt.id)
+        yield* ExamLearner.atMinute(5)
+
+        const { exit, deadlines } = yield* refusingAfterEnqueue(ResumeAttemptCommand.execute(key))
+
+        expect(Exit.isFailure(exit)).toBe(true)
+        expect(yield* learner.read(attempt.id)).toMatchObject({ status: 'paused' })
+        expect(yield* Effect.forEach(deadlines, isJobPending)).toEqual([false])
+
+        yield* learner.resume(attempt.id)
+
+        expect(yield* Effect.forEach(deadlines, isJobPending)).toEqual([true])
+      }).pipe(Effect.provide(Layer.fresh(examRuntime))),
     )
 
     it.effect.each([

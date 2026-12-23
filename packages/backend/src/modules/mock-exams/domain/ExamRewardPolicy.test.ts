@@ -49,6 +49,34 @@ const oncePaused: FinishedAttempt = {
 }
 
 describe('ExamRewardPolicy', () => {
+  it('turns one whole exam into the same result and reward as always', () => {
+    const sheet = AnswerSheetFixtures.answerSheet(
+      3,
+      ['correct', 'correct', 'wrong'],
+      ['correct', 'unanswered'],
+    )
+
+    const reward = rewardOf(sheet)
+
+    expect(ExamScoringPolicy.score(AttemptFixtures.finished, sheet)).toMatchObject({
+      correct: 3,
+      incorrect: 2,
+      unanswered: 1,
+      scored: 5,
+      percent: 60,
+      passed: Option.some(true),
+    })
+    expect(reward.answers.map(({ position, xp }) => [position, xp])).toEqual([
+      [1, 2],
+      [2, 2],
+      [3, 1],
+      [4, 2],
+    ])
+    expect(reward.studyDays).toEqual([{ answeredAt: AttemptFixtures.minutesIn(1), answerCount: 4 }])
+    expect(reward.completion).toEqual(Option.some({ amount: 20, dailyLimit: 3 }))
+    expect(reward.badges).toEqual([unpausedMockExamPassBadge])
+  })
+
   it('pays for each answer that counts, more for a correct one', () => {
     expect(rewardOf(passing).answers.map(answer => answer.xp)).toEqual([2, 1])
   })

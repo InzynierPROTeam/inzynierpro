@@ -14,7 +14,7 @@ import {
   ExamDurationMinutes,
   ExamSectionName,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
-import { Effect } from 'effect'
+import { Effect, Random } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import {
   addExamDocument,
@@ -32,6 +32,7 @@ import {
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { ExamBlueprintNotFound } from '../application/MockExamApplicationErrors.js'
+import * as StartAttemptCommand from '../application/StartAttemptCommand.js'
 import { examDocumentOutsidePath } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
 import { LearnerMockExamData } from '../public.js'
@@ -202,6 +203,57 @@ integration('starting a mock exam', shared => {
         ).toBe(true)
         expect(yield* learner.questions(attempt.id, 5)).toEqual(questions)
         expect(yield* learner.question(attempt.id, 6)).toBeNull()
+      }),
+    )
+
+    it.effect('draws other questions, mixes the sections and shuffles the options each time', () =>
+      Effect.gen(function* () {
+        const exam = yield* publishExam({
+          sections: [
+            { drawn: 3, eligible: 6 },
+            { drawn: 3, eligible: 6 },
+          ],
+          passThreshold: 3,
+        })
+
+        const learner = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
+
+        const draws = yield* Effect.forEach(['first', 'second', 'third', 'fourth'], seed =>
+          Effect.gen(function* () {
+            const attemptId = yield* StartAttemptCommand.execute(learner.userId, exam.pathId).pipe(
+              Random.withSeed(seed),
+            )
+
+            const questions = yield* learner.questions(attemptId, 6)
+
+            yield* learner.abandon(attemptId)
+
+            return questions
+          }),
+        )
+
+        const chosen = draws.map(questions =>
+          questions
+            .map(question => question.questionId)
+            .toSorted()
+            .join(),
+        )
+
+        const sectionOrders = draws.map(questions =>
+          questions.map(question => question.section).join(''),
+        )
+
+        const optionOrders = draws.flat().map(question => ({
+          questionId: question.questionId,
+          order: question.answers.map(answer => answer.text).join(''),
+        }))
+
+        expect(new Set(chosen).size).toBeGreaterThan(1)
+        expect(sectionOrders.some(order => order !== '111222')).toBe(true)
+        expect(
+          optionOrders.every(({ order }) => Array.from(order).toSorted().join('') === 'ABC'),
+        ).toBe(true)
+        expect(new Set(optionOrders.map(({ order }) => order)).size).toBeGreaterThan(1)
       }),
     )
 
