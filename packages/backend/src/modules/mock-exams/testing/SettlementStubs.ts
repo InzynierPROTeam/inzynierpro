@@ -3,7 +3,7 @@ import { Effect, Layer, Option } from 'effect'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
 import { StreakActivityService } from '~backend/modules/streak/public.js'
-import { WrittenReviewService } from '~backend/modules/written-study/public.js'
+import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
 import { ExamStatisticsRepository } from '../application/ports/ExamStatisticsRepository.js'
@@ -30,7 +30,7 @@ export const settlementServices = (journal: Journal) =>
   Layer.mergeAll(
     LearnerPathFixtures.lockableAccess(journal),
     userLocks(journal),
-    Layer.mock(WrittenReviewService)({ recordWrittenEvidence: () => Effect.void }),
+    Layer.mock(WrittenEvidence)({ recordExamAnswers: () => Effect.void }),
     Layer.mock(LearningRewardsService)({
       awardXpBatch: () => Effect.succeed(LearningXp.make(0)),
       awardXp: () => Effect.succeed(LearningXp.make(0)),

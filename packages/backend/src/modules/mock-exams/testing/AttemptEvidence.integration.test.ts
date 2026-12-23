@@ -7,12 +7,11 @@ import {
   examConfiguration,
   examRuntime,
   publishExam,
-  questionStatisticsOf,
-  reviewStateOf,
   withdrawExamQuestion,
   xpTotalsOf,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { questionStatisticsOf, reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptAtDeadlineCommand from '../application/FinishAttemptAtDeadlineCommand.js'
 import * as ExamLearner from './ExamLearner.js'
@@ -28,7 +27,7 @@ const examLearner = Effect.fnUntraced(function* (drawn: number) {
 type ExamLearnerFixture = Effect.Success<ReturnType<typeof examLearner>>
 
 const stateOf = ({ exam, learner }: ExamLearnerFixture, questionId: WrittenQuestionId) =>
-  Effect.map(reviewStateOf(learner.userId, exam.pathId, questionId), Option.getOrNull)
+  Effect.map(reviewCardOf(learner.userId, exam.pathId, questionId), Option.getOrNull)
 
 const answerAtMinuteTwo = Effect.fnUntraced(function* (
   { learner }: ExamLearnerFixture,

@@ -16,11 +16,11 @@ import {
   archiveExamPath,
   examRuntime,
   publishExam,
-  reviewStateOf,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as SaveAttemptDraftCommand from '../application/SaveAttemptDraftCommand.js'
@@ -205,7 +205,7 @@ integration('the draft answers of a mock exam', shared => {
             streak => streak.todayAnswerCount,
           ),
           isScheduled: Effect.map(
-            reviewStateOf(learner.userId, key.pathId, question.questionId),
+            reviewCardOf(learner.userId, key.pathId, question.questionId),
             Option.isSome,
           ),
         })

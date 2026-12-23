@@ -5,7 +5,6 @@ import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
-import { examMode } from '@inzpro/domain/modules/learning/review'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Effect, Layer, Option } from 'effect'
@@ -18,12 +17,7 @@ import {
 } from '~backend/modules/learning-xp/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
-import {
-  noAssistance,
-  writtenAnswerXpKey,
-  WrittenEvidenceSource,
-  WrittenReviewService,
-} from '~backend/modules/written-study/public.js'
+import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
 
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
@@ -75,9 +69,8 @@ const recording = (retryOf: Option.Option<MockExamAttemptId>) => {
       freezeAnswerSheet: () => record(sheet, 'freeze'),
       finish: (_, outcome) => record(undefined, 'finish', outcome),
     }),
-    Layer.mock(WrittenReviewService)({
-      recordWrittenEvidence: (learner, evidence) =>
-        record(undefined, 'evidence', learner, evidence),
+    Layer.mock(WrittenEvidence)({
+      recordExamAnswers: batch => record(undefined, 'evidence', batch),
     }),
     Layer.mock(LearningRewardsService)({
       awardXpBatch: (_, awards) => record(LearningXp.make(3), 'answer XP', awards),
@@ -113,9 +106,7 @@ const evidenceOf = (question: typeof first, isCorrect: boolean) => ({
   questionRevisionId: question!.questionRevisionId,
   answerId: Option.getOrThrow(question!.answer).answerId,
   isCorrect,
-  source: WrittenEvidenceSource.MockExamAnswer({ attemptId, position: question!.position }),
-  mode: examMode,
-  assistance: noAssistance,
+  position: question!.position,
   answeredAt,
 })
 
@@ -155,10 +146,11 @@ describe('AttemptFinalization', () => {
           'evidence',
           {
             userId,
-            qualificationPathId: pathId,
+            pathId,
             goalVersion: AttemptFixtures.attemptFields.goalVersion,
+            attemptId,
+            answers: [evidenceOf(second, false), evidenceOf(first, true)],
           },
-          [evidenceOf(second, false), evidenceOf(first, true)],
         ],
         ['answer XP', [answerAwardOf(second, 1), answerAwardOf(first, 2)]],
         [
@@ -233,7 +225,7 @@ describe('AttemptFinalization', () => {
           Layer.mergeAll(
             LearnerPathFixtures.assignedPath(),
             Layer.mock(MockExamAttemptRepository)({}),
-            Layer.mock(WrittenReviewService)({}),
+            Layer.mock(WrittenEvidence)({}),
             Layer.mock(LearningRewardsService)({}),
             Layer.mock(StreakActivityService)({}),
             Layer.mock(ExamStatisticsRepository)({}),

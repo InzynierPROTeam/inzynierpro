@@ -8,10 +8,7 @@ import {
   ReferenceDocumentId,
   statuteDocument,
 } from '@inzpro/domain/modules/learning-content/reference-document'
-import type {
-  QuestionRevisionId,
-  WrittenQuestionId,
-} from '@inzpro/domain/modules/learning-content/written-question'
+import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   ExamBlueprintId,
   ExamDurationMinutes,
@@ -43,7 +40,6 @@ import {
 } from '~backend/modules/mock-exams/public.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 
@@ -237,23 +233,9 @@ export const takeQuestionOffPaths = Effect.fnUntraced(function* (
 export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>
   archivePath(userId, pathId)
 
-export const reviewStateOf = Effect.fnUntraced(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-) {
-  const studyReader = yield* StudyReader
-  const states = yield* studyReader.reviewStates(userId, pathId, [questionId])
-
-  return Option.fromUndefinedOr(states.get(questionId))
-})
-
 export const xpTotalsOf = (userId: UserId, periods: ReadonlyArray<XpPeriod>) =>
   XpReader.use(xpReader =>
     Effect.forEach(periods, period =>
       Effect.map(xpReader.periodTotal(userId, period), Option.getOrThrow),
     ),
   )
-
-export const questionStatisticsOf = (revisionId: QuestionRevisionId) =>
-  StudyReader.use(studyReader => studyReader.questionStatistics(revisionId))
