@@ -1,0 +1,180 @@
+import { expect } from '@effect/vitest'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { Effect, Layer } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { Transaction } from '~backend/database/Transaction.js'
+import { commands } from '~backend/layers.js'
+import { AccountDeletion } from '~backend/modules/identity/public.js'
+import { StaffAccountData } from '~backend/modules/staff/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { jobQueueStoreLayer, jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
+import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { overlap } from '~backend/testing/Overlap.js'
+import { integration } from '~backend/testing/SharedApi.js'
+import { staffModule } from '~backend/testing/StaffVisitors.js'
+
+import * as CleanUpAccountCommand from '../application/CleanUpAccountCommand.js'
+import * as AccountDeletionLayers from '../layers.js'
+import { anonymizedColumns, removedColumns } from './AccountInventory.js'
+import { accountRecordStatements } from './AccountRecordStatements.js'
+import { studiedAccount } from './StudiedAccount.js'
+
+const services = onTestDatabase(
+  Layer.mergeAll(commands, staffModule).pipe(
+    Layer.provideMerge(AccountDeletionLayers.queues),
+    Layer.provideMerge(jobQueueStoreLayer()),
+  ),
+)
+
+const anonymousStatisticsTables = [
+  'mock_exam_statistics',
+  'mock_exam_score_statistics',
+  'oral_knowledge_check_statistics',
+  'oral_self_assessment_statistics',
+  'written_answer_option_statistics',
+  'written_question_statistics',
+]
+
+const tableOf = (column: string) => column.split('.')[0]!
+
+const rowsOfUser = Effect.fnUntraced(function* (userId: UserId) {
+  const statements = yield* accountRecordStatements
+
+  return yield* Effect.forEach([...removedColumns, ...anonymizedColumns], column =>
+    statements
+      .countRowsOfUser({ tableName: tableOf(column), columnName: column.split('.')[1]!, userId })
+      .pipe(Effect.map(({ count }) => [column, count] as const)),
+  )
+})
+
+const columnsWithRows = (rows: ReadonlyArray<readonly [string, number]>) =>
+  rows.flatMap(([column, count]) => (count > 0 ? [column] : []))
+
+const rowTotals = Effect.fnUntraced(function* (columns: ReadonlyArray<string>) {
+  const statements = yield* accountRecordStatements
+
+  return yield* Effect.forEach(columns.map(tableOf), tableName =>
+    statements.countRows(tableName).pipe(Effect.map(({ count }) => [tableName, count] as const)),
+  )
+})
+
+const tablesMentioning = Effect.fnUntraced(function* (text: string) {
+  const statements = yield* accountRecordStatements
+  const tables = yield* statements.findTables()
+
+  const mentions = yield* Effect.forEach(tables, ({ tableName }) =>
+    statements
+      .countMentions({ tableName, text })
+      .pipe(Effect.map(({ count }) => ({ tableName, count }))),
+  )
+
+  return mentions.flatMap(({ tableName, count }) => (count > 0 ? [tableName] : []))
+})
+
+const anonymousStatistics = Effect.gen(function* () {
+  const statements = yield* accountRecordStatements
+
+  return yield* Effect.forEach(anonymousStatisticsTables, tableName =>
+    statements.findContent(tableName),
+  )
+})
+
+const requestDeletion = (userId: UserId) =>
+  AccountDeletion.use(accountDeletion => accountDeletion.request(userId))
+
+const filledAccount = Effect.gen(function* () {
+  const statements = yield* accountRecordStatements
+  const account = yield* studiedAccount
+
+  yield* statements.insertRecordsNoEndpointWrites(account.userId)
+
+  return account
+})
+
+integration('account cleanup', shared => {
+  shared.layer(Layer.mergeAll(services, SecureRandom.layerWebCrypto))(it => {
+    it.effect(
+      'removes or anonymizes every record of the account and keeps anonymous statistics',
+      () =>
+        Effect.gen(function* () {
+          const { userId, email } = yield* filledAccount
+          const before = yield* rowsOfUser(userId)
+          const anonymizedBefore = yield* rowTotals(anonymizedColumns)
+          const statisticsBefore = yield* anonymousStatistics
+
+          expect(columnsWithRows(before)).toEqual([...removedColumns, ...anonymizedColumns])
+          expect(statisticsBefore.filter(rows => rows.length === 0)).toEqual([])
+
+          yield* requestDeletion(userId)
+
+          expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
+          expect(columnsWithRows(yield* rowsOfUser(userId))).toEqual([])
+          expect(yield* rowTotals(anonymizedColumns)).toEqual(anonymizedBefore)
+          expect(yield* anonymousStatistics).toEqual(statisticsBefore)
+          expect(yield* tablesMentioning(userId)).toEqual([jobQueueTable])
+          expect(yield* tablesMentioning(email)).toEqual([])
+          expect(yield* CleanUpAccountCommand.execute(userId)).toBe(false)
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'leaves an account that never asked to be deleted untouched',
+      () =>
+        Effect.gen(function* () {
+          const { userId } = yield* filledAccount
+          const before = yield* rowsOfUser(userId)
+
+          expect(yield* CleanUpAccountCommand.execute(userId)).toBe(false)
+          expect(yield* rowsOfUser(userId)).toEqual(before)
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'removes nothing when one owner fails and everything when the cleanup runs again',
+      () =>
+        Effect.gen(function* () {
+          const { userId } = yield* filledAccount
+
+          yield* requestDeletion(userId)
+
+          const before = yield* rowsOfUser(userId)
+          const failure = new InfrastructureError({ service: 'StaffRepository', cause: 'test' })
+
+          const failed = yield* CleanUpAccountCommand.execute(userId).pipe(
+            Effect.provideService(
+              StaffAccountData,
+              StaffAccountData.of({ forgetAccount: () => Effect.fail(failure) }),
+            ),
+            Effect.flip,
+          )
+
+          expect(failed).toBe(failure)
+          expect(yield* rowsOfUser(userId)).toEqual(before)
+          expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
+          expect(columnsWithRows(yield* rowsOfUser(userId))).toEqual([])
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'removes the account once when two cleanups run at the same time',
+      () =>
+        Effect.gen(function* () {
+          const { userId } = yield* filledAccount
+          const transaction = yield* Transaction
+
+          yield* requestDeletion(userId)
+
+          expect(
+            yield* overlap(
+              CleanUpAccountCommand.execute(userId),
+              transaction.run(CleanUpAccountCommand.execute(userId)),
+            ),
+          ).toEqual([true, false])
+        }),
+      60_000,
+    )
+  })
+})
