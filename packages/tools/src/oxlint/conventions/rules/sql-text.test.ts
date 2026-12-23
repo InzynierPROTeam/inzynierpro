@@ -24,6 +24,16 @@ tester.run('conventions/sql-text', sqlTextRule, {
     },
     {
       filename: file,
+      code: "const run = sql.unsafe('BEGIN')",
+      errors: [{ messageId: 'transaction' }],
+    },
+    {
+      filename: file,
+      code: "const run = sql.literal(isDone ? 'COMMIT' : 'ROLLBACK')",
+      errors: [{ messageId: 'transaction' }],
+    },
+    {
+      filename: file,
       code: 'const order = sql.literal(direction)',
       errors: [{ messageId: 'raw' }],
     },

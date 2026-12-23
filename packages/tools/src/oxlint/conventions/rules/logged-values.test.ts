@@ -18,6 +18,22 @@ tester.run('conventions/logged-values', loggedValuesRule, {
     },
   ],
   invalid: [
+    { filename: file, code: "const log = Effect.logInfo('Sent', userEmail)", errors: [error] },
+    {
+      filename: file,
+      code: "const log = Effect.logInfo('Received', JSON.stringify(payload))",
+      errors: [error],
+    },
+    {
+      filename: file,
+      code: "const run = Effect.withSpan('Command.execute', { attributes: { 'app.user': user.email } })",
+      errors: [error],
+    },
+    {
+      filename: file,
+      code: "const run = Effect.fn('Command.execute', { attributes: { payload } })",
+      errors: [error],
+    },
     { filename: file, code: "const log = Effect.logInfo('Started', payload)", errors: [error] },
     { filename: file, code: 'const log = Effect.annotateLogs({ email })', errors: [error] },
     {

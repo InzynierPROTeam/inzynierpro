@@ -8,16 +8,21 @@ import { isSqlTag } from './sql-tag.ts'
 const transactionControl = /(?:^|;)\s*(?:BEGIN|COMMIT|ROLLBACK|SAVEPOINT|START\s+TRANSACTION)\b/i
 const rawFragments = new Set(['sql.literal', 'sql.unsafe'])
 
-const isConstant = (node: ESTree.Node): boolean => {
+const constantTexts = (node: ESTree.Node): ReadonlyArray<string> | undefined => {
   if (node.type === 'Literal') {
-    return Predicate.isString(node.value)
+    return Predicate.isString(node.value) ? [node.value] : undefined
   }
 
   if (node.type === 'ConditionalExpression') {
-    return isConstant(node.consequent) && isConstant(node.alternate)
+    const consequent = constantTexts(node.consequent)
+    const alternate = constantTexts(node.alternate)
+
+    return consequent && alternate ? [...consequent, ...alternate] : undefined
   }
 
   return node.type === 'TemplateLiteral' && node.expressions.length === 0
+    ? node.quasis.map(quasi => quasi.value.raw)
+    : undefined
 }
 
 export const sqlTextRule = defineRule({
@@ -52,13 +57,16 @@ export const sqlTextRule = defineRule({
         const name = memberPath(node.callee)
         const [argument] = node.arguments
 
-        if (
-          name !== undefined &&
-          rawFragments.has(name) &&
-          argument !== undefined &&
-          !isConstant(argument)
-        ) {
+        if (name === undefined || !rawFragments.has(name) || argument === undefined) {
+          return
+        }
+
+        const texts = constantTexts(argument)
+
+        if (texts === undefined) {
           context.report({ node, messageId: 'raw', data: { name } })
+        } else if (texts.some(text => transactionControl.test(text))) {
+          context.report({ node, messageId: 'transaction' })
         }
       },
     }

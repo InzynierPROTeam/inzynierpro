@@ -6,6 +6,8 @@ import { memberPath } from './member-path.ts'
 const logCalls = new Set([
   'Effect.annotateCurrentSpan',
   'Effect.annotateLogs',
+  'Effect.annotateLogsScoped',
+  'Effect.annotateSpans',
   'Effect.log',
   'Effect.logDebug',
   'Effect.logError',
@@ -15,7 +17,15 @@ const logCalls = new Set([
   'Effect.logWarning',
 ])
 
-const privateNames = new Set(['body', 'email', 'payload', 'request'])
+const spanCalls = new Set([
+  'Effect.fn',
+  'Effect.makeSpan',
+  'Effect.useSpan',
+  'Effect.withSpan',
+  'Effect.withSpanScoped',
+])
+
+const privateName = /^(?:body|payload|request)$|email$/i
 
 const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
   if (node.type === 'ObjectExpression') {
@@ -28,8 +38,23 @@ const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
     return node.expressions.flatMap(loggedValues)
   }
 
+  if (node.type === 'CallExpression' && memberPath(node.callee) === 'JSON.stringify') {
+    return node.arguments.flatMap(loggedValues)
+  }
+
   return [node]
 }
+
+const spanAttributes = (node: ESTree.Node): ReadonlyArray<ESTree.Node> =>
+  node.type === 'ObjectExpression'
+    ? node.properties.flatMap(property =>
+        property.type === 'Property' &&
+        property.key.type === 'Identifier' &&
+        property.key.name === 'attributes'
+          ? [property.value]
+          : [],
+      )
+    : []
 
 export const loggedValuesRule = defineRule({
   meta: {
@@ -50,14 +75,14 @@ export const loggedValuesRule = defineRule({
 
     return {
       CallExpression(node) {
-        if (!logCalls.has(memberPath(node.callee) ?? '')) {
-          return
-        }
+        const call = memberPath(node.callee) ?? ''
+        const logged = logCalls.has(call) ? node.arguments : []
+        const attributes = spanCalls.has(call) ? node.arguments.flatMap(spanAttributes) : []
 
-        for (const value of node.arguments.flatMap(loggedValues)) {
+        for (const value of [...logged, ...attributes].flatMap(loggedValues)) {
           const name = memberPath(value)?.split('.').at(-1)
 
-          if (name !== undefined && privateNames.has(name)) {
+          if (name !== undefined && privateName.test(name)) {
             context.report({ node: value, messageId: 'private', data: { name } })
           }
         }
