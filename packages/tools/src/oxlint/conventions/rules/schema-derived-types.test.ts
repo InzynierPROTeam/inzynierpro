@@ -23,6 +23,7 @@ tester.run('conventions/schema-derived-types', schemaDerivedTypesRule, {
   ],
   invalid: [
     { filename, code: `${schema}export type Session = { readonly id: string }`, errors: [error] },
+    { filename, code: `${schema}export type Session = typeof SessionRow.Type`, errors: [error] },
     { filename, code: `${schema}interface Session { readonly id: string }`, errors: [error] },
     {
       filename,

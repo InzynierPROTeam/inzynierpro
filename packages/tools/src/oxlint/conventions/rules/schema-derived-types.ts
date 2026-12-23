@@ -53,7 +53,9 @@ export const schemaDerivedTypesRule = defineRule({
         for (const node of types) {
           const { name } = node.id
 
-          if (schemas.has(name) && !context.sourceCode.getText(node).includes(`typeof ${name}`)) {
+          const derived = new RegExp(`typeof ${name}(?![\\w$])`)
+
+          if (schemas.has(name) && !derived.test(context.sourceCode.getText(node))) {
             context.report({ node, messageId: 'derived', data: { name } })
           }
         }
