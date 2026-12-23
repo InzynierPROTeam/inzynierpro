@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { Predicate } from 'effect'
 import { parseSync, type Program, Visitor } from 'oxc-parser'
 
+import { staticSpecifier } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { importedFile } from './imported-file.ts'
 
@@ -201,8 +202,10 @@ export const valueImports = (program: Program) => {
       reach(node.source.value, undefined)
     },
     ImportExpression(node) {
-      if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-        reach(node.source.value, undefined)
+      const specifier = staticSpecifier(node.source)
+
+      if (specifier !== undefined) {
+        reach(specifier, undefined)
       }
     },
   })

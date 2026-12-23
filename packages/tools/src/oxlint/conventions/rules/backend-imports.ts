@@ -6,6 +6,7 @@ import {
   classifyBackendPath,
   importedBackendPath,
   importVisitor,
+  staticSpecifier,
   type BackendLayer,
   type BackendSource,
 } from '../../backend-source.ts'
@@ -128,6 +129,7 @@ export const backendImportsRule = defineRule({
       testOnly: 'Production code must not import testing/, seed/ or tests.',
       seedCommand:
         'Only seed/ and tests may import {{specifier}}. A seed command checks no permission.',
+      computed: 'Write the path of a dynamic import out, so that the boundaries can be checked.',
       composition:
         'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
     },
@@ -295,6 +297,13 @@ export const backendImportsRule = defineRule({
 
     return {
       ...imports,
+      ImportExpression(node) {
+        if (!legacy && staticSpecifier(node.source) === undefined) {
+          report(node, 'computed')
+        }
+
+        imports.ImportExpression(node)
+      },
       Program(node) {
         if (inUnit && !legacy && dependencies === undefined) {
           report(node, 'undeclared', { name: unit.name })

@@ -6,6 +6,7 @@ import {
   backendUnitSource,
   productionBackendSource,
   sqlRuntimeSource,
+  staticSpecifier,
 } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { isTypeOnlyImport } from './imports.ts'
@@ -95,8 +96,10 @@ export const queriesReadOnlyRule = defineRule({
         check(node, node.source.value, isTypeOnlyImport(node), importedNames(node.specifiers))
       },
       ImportExpression(node) {
-        if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-          check(node, node.source.value)
+        const specifier = staticSpecifier(node.source)
+
+        if (specifier !== undefined) {
+          check(node, specifier)
         }
       },
       CallExpression(node) {

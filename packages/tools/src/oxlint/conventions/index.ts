@@ -55,6 +55,7 @@ import { pageSectionsRule } from './rules/page-sections.ts'
 import { paginatedQueriesRule } from './rules/paginated-queries.ts'
 import { paginatedResponseRule } from './rules/paginated-response.ts'
 import { persistenceAdaptersRule } from './rules/persistence-adapters.ts'
+import { portAccessRule } from './rules/port-access.ts'
 import { preferCxRule } from './rules/prefer-cx.ts'
 import { preferDurationRule } from './rules/prefer-duration.ts'
 import { preferGapRule } from './rules/prefer-gap.ts'
@@ -115,6 +116,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'no-uuid-v4': noUuidV4Rule,
     'typed-sql': typedSqlRule,
     'paginated-queries': paginatedQueriesRule,
+    'port-access': portAccessRule,
     'persistence-adapters': persistenceAdaptersRule,
     'statement-writes': statementWritesRule,
     'typed-effect-fn-parameters': typedEffectFnParametersRule,

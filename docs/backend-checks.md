@@ -22,6 +22,7 @@ A repository check fails when a rule named here is switched off or a test file n
 | Packages do not import applications      | `architecture/workspace-imports`                                                                                                            |
 | Frontends do not import the backend      | `architecture/workspace-imports`                                                                                                            |
 | Production does not import test code     | `conventions/backend-imports`, `architecture/workspace-imports`                                                                             |
+| Ports stay behind the application layer  | `conventions/port-access`                                                                                                                   |
 | Domain does not depend on infrastructure | `conventions/backend-imports`, `conventions/pure-domain`                                                                                    |
 | Modules do not depend on workflows       | `conventions/backend-imports`                                                                                                               |
 | Inbound and outbound adapters            | `conventions/backend-imports`, `conventions/effect-layers`, `conventions/layer-registration`                                                |
@@ -51,6 +52,7 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | No uncontrolled re-exports and `export *` | `architecture/no-reexports`, `conventions/public-exports`            |
 | Exceptions for `public.ts`                | `conventions/public-exports`                                         |
 | No accidental barrel files                | `architecture/no-reexports`, `conventions/backend-file-roles`        |
+| Dynamic imports name their target         | `conventions/backend-imports`                                        |
 | No private type-only imports              | `conventions/backend-imports`                                        |
 | Public entry points                       | `architecture/workspace-imports`, `conventions/backend-imports`      |
 

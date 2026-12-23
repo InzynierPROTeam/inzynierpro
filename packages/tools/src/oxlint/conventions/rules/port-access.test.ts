@@ -1,0 +1,52 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+
+import { portAccessRule } from './port-access.ts'
+
+const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
+const file = (path: string) => `/repo/packages/backend/src/modules/notifications/${path}`
+
+const port =
+  "import { NotificationRepository } from '~backend/modules/notifications/application/ports/NotificationRepository.js'\n"
+
+const probe = (path: string, code: string) => ({ filename: file(path), code: `${port}${code}` })
+
+const failing = (path: string, code: string) => ({
+  ...probe(path, code),
+  errors: [{ messageId: 'alias' }],
+})
+
+tester.run('conventions/port-access', portAccessRule, {
+  valid: [
+    probe(
+      'application/NotificationDelivery.ts',
+      'const send = Effect.gen(function* () { const notifications = yield* NotificationRepository })',
+    ),
+    probe(
+      'application/NotificationDelivery.ts',
+      'const read = Effect.gen(function* () { yield* NotificationRepository.use(run) })',
+    ),
+    probe('application/NotificationDelivery.ts', 'type Port = typeof NotificationRepository'),
+    probe('infrastructure/SqlNotificationRepository.ts', 'const tag = NotificationRepository'),
+  ],
+  invalid: [
+    failing(
+      'application/NotificationDelivery.ts',
+      'export const notificationStore = NotificationRepository',
+    ),
+    failing('public.ts', 'export const notificationStore = NotificationRepository'),
+    failing('layers.ts', 'export const notificationStore = NotificationRepository'),
+    failing(
+      'application/NotificationDelivery.ts',
+      'export const store = { NotificationRepository }',
+    ),
+    failing(
+      'application/NotificationDelivery.ts',
+      'export class Store extends NotificationRepository {}',
+    ),
+    failing('application/NotificationDelivery.ts', 'export { NotificationRepository }'),
+    failing(
+      'application/ports/NotificationReader.ts',
+      'export const notificationStore = NotificationRepository',
+    ),
+  ],
+})

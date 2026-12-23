@@ -70,6 +70,21 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
   ],
   invalid: [
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: 'const command = import(`../application/AwardCommand.js`)',
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/application/AwardCommand.ts`,
+      code: 'const other = import(`~backend/modules/${name}/application/SaveCommand.js`)',
+      errors: [{ messageId: 'computed' }],
+    },
+    {
+      filename: `${source}/runtime/storage/FileStorage.ts`,
+      code: 'const other = import(path)',
+      errors: [{ messageId: 'computed' }],
+    },
     failing(`${module}/domain/Streak.ts`, '../application/AwardCommand.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/database/Transaction.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/runtime/InfrastructureError.js', 'layer'),
