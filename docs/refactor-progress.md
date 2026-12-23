@@ -44,6 +44,7 @@ Agreed by the owner on 2026-12-23:
 - A round completed by withdrawing a question grants its reward with the next regular answer. The quiz stays as it is.
 - A favourites session takes the most recently added favourites first in both study modes, also when the learner asks for fewer than are marked. This changes ADR-0002; the oral mode changes to match the written one.
 - Session summaries show no earned XP, because the learner sees it right after each answer. The written mode gets none, the oral summary (`OralSessionResultCard`) loses it, and the API field goes if nothing else uses it. The animations after an answer and the mock exam result stay.
+- After step 5.5: the account deletion session case below stays unchanged until step 7; the review state schema is fixed in step 6c for both study modes together; step 6g reviews the frontend against the new backend before step 7.
 
 ## Way of working
 
@@ -68,7 +69,9 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
+- **Step 7, account deletion and sessions:** a sign-in that happens while the account is being deleted keeps its session if the server or Redis also fails before sessions are ended the second time. Two ways to close it: the worker gets Redis and the sign-in configuration and the cleanup job ends the sessions again (a deployment change), or every authenticated request checks the account in the database (one more query per request). Nothing changes until then.
 - **Step 7, job queue:** `testing/legacy/JobQueue.test.ts` alone covers retries, restarts and a killed worker ([background-jobs.md](background-jobs.md)); keep that coverage when the old tests are removed.
+- **Step 6g, frontend review:** checks the whole frontend against the new backend, even where a module step already changed it: API contracts and HTTP handlers, the API client, queries and query keys, cache invalidation and optimistic updates, error handling, `platform` and `admin` in the browser at 375 px and desktop width, and the E2E tests.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
 
 ### Schema fixes left to the module steps
@@ -80,7 +83,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6b, `gamification`:** study days as `date`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
-- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change.
+- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change; both modes are changed together.
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
 
@@ -100,4 +103,5 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 6d. `submissions`, `editorial-work`                                                     | Pending |
 | 6e. `public-profile`, `content-catalogue`                                               | Pending |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
+| 6g. Frontend review against the new backend                                             | Pending |
 | 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
