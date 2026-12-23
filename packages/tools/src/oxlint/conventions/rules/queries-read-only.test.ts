@@ -45,63 +45,55 @@ afterAll(() => {
   rmSync(scratch, { recursive: true, force: true })
 })
 
+const persistence = 'modules/work/infrastructure/persistence'
+
+const writeClauses = {
+  Insert: 'INSERT INTO ${works} VALUES (1)',
+  Update: 'UPDATE ${works} SET name = 1',
+  Delete: 'DELETE FROM ${works}',
+  Merge: 'MERGE INTO ${works} USING ${drafts} ON true WHEN MATCHED THEN DO NOTHING',
+  Truncate: 'TRUNCATE ${works}',
+  Upsert: 'insert into ${works} values (1) on conflict do update set name = 1',
+  LockingUpdate: 'UPDATE ${works} SET name = (SELECT 1 FROM ${drafts} FOR UPDATE)',
+}
+
 const statementsSource = scratchBackend({
-  'modules/work/infrastructure/persistence/WorkStatements.ts': `
-    const upsert = (sql) => sql\`INSERT INTO \${works} VALUES (1)\`
-
-    export const makeWorkStatements = (sql) => ({
-      findWork: query(() => sql\`SELECT 1 FROM \${works}\`),
-      lockWork: query(() => sql\`SELECT 1 FROM \${works} FOR NO KEY UPDATE\`),
-      add: query(() => sql\`INSERT INTO \${works} VALUES (1)\`),
-      rename: query(() => sql\`UPDATE \${works} SET name = 1\`),
-      forget: query(() => sql\`DELETE FROM \${works}\`),
-      save: query(() => upsert(sql)),
-    })
-
-    export const clearWorks = (sql) => sql\`DELETE FROM \${works}\`
+  [`${persistence}/WorkReadStatements.ts`]: `
+    export const findWork = sql\`SELECT updated_at FROM \${works}\`
+    export const lockWork = sql\`SELECT 1 FROM \${works} FOR NO KEY UPDATE\`
+    export const claimWork = sql\`SELECT 1 FROM \${works} AS w FOR UPDATE OF w SKIP LOCKED\`
   `,
-  'modules/work/infrastructure/persistence/SharedStatements.ts': `
-    export const upsertWork = (sql) => sql\`INSERT INTO \${works} VALUES (1)\`
-    export const selectWork = (sql) => sql\`SELECT 1 FROM \${works}\`
+  ...Object.fromEntries(
+    Object.entries(writeClauses).map(([name, clause]) => [
+      `${persistence}/${name}Statements.ts`,
+      `export const run = sql\`${clause}\`\n`,
+    ]),
+  ),
+  [`${persistence}/UnsafeStatements.ts`]:
+    "export const run = sql => sql.unsafe('DELETE FROM works')\n",
+  [`${persistence}/MixedStatements.ts`]: `
+    export const findWork = sql\`SELECT 1 FROM \${works}\`
+    export const forgetWork = sql\`DELETE FROM \${works}\`
   `,
-  'modules/work/infrastructure/persistence/PauseStatements.ts': `
-    import { Effect } from 'effect'
-
-    import { selectWork, upsertWork } from './SharedStatements.js'
-
-    export const pauseStatements = Effect.gen(function* () {
-      const sql = yield* SqlClient.SqlClient
-      const pauses = sql(pauseTable)
-
-      return {
-        find: query(() => sql\`SELECT 1 FROM \${pauses}\`),
-        findShared: query(() => selectWork(sql)),
-        pauses: query(() => sql\`INSERT INTO \${pauses} VALUES (1)\`),
-        save: query(() => upsertWork(sql)),
-      }
-    })
-
-    export const lookupStatements = Effect.fnUntraced(function* () {
-      const sql = yield* SqlClient.SqlClient
-
-      return {
-        find: query(() => sql\`SELECT 1 FROM \${works}\`),
-        add: query(() => sql\`INSERT INTO \${works} VALUES (1)\`),
-      }
-    })
-  `,
+  [`${persistence}/ImportingStatements.ts`]:
+    "import { run } from './InsertStatements.js'\n\nexport const save = () => run\n",
+  [`${persistence}/ReexportStatements.ts`]: "export * from './ImportingStatements.js'\n",
+  [`${persistence}/FirstStatements.ts`]: "export * from './SecondStatements.js'\n",
+  [`${persistence}/SecondStatements.ts`]: "export * from './FirstStatements.js'\n",
+  'modules/work/infrastructure/helpers.ts':
+    "export { run } from './persistence/InsertStatements.js'\n",
 })
 
-const workReader = statementsSource('modules/work/infrastructure/persistence/SqlWorkReader.ts')
-const factory = "import { makeWorkStatements } from './WorkStatements.js'\n"
-const bound = factory + 'const statements = makeWorkStatements(sql)\n'
-const readerError = { messageId: 'reader' }
-const pauses = "import { pauseStatements } from './PauseStatements.js'\n"
-const lookups = "import { lookupStatements } from './PauseStatements.js'\n"
-const namespace = "import * as WorkStatements from './WorkStatements.js'\n"
+const workReader = statementsSource(`${persistence}/SqlWorkReader.ts`)
+const runtimeReader = statementsSource('runtime/jobs/BacklogReader.ts')
 
-const generated = (imports: string, factory: string, use: string) =>
-  `${imports}function* read() { const statements = yield* ${factory}\n ${use} }`
+const legacyReader = statementsSource(
+  'modules/streak/infrastructure/persistence/SqlStreakReader.ts',
+)
+
+const readerError = { messageId: 'reader' }
+
+const importing = (name: string) => `import { run } from './${name}.js'`
 
 const workflowQuery = source('workflows/publishing/application/StatusQuery.ts')
 const indirect = { messageId: 'indirect' }
@@ -112,23 +104,14 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
       code: "import { SessionCommand } from '../domain/SessionCommand.js'",
     },
-    { filename: workReader, code: bound + 'statements.findWork(id)' },
-    { filename: workReader, code: factory + 'makeWorkStatements(sql).findWork(id)' },
-    { filename: workReader, code: generated(pauses, 'pauseStatements', 'statements.find(id)') },
-    {
-      filename: workReader,
-      code: generated(pauses, 'pauseStatements', 'statements.findShared(id)'),
-    },
-    { filename: workReader, code: generated(lookups, 'lookupStatements()', 'statements.find(id)') },
-    {
-      filename: workReader,
-      code: namespace + 'WorkStatements.makeWorkStatements(sql).findWork(id)',
-    },
-    { filename: workReader, code: "import { selectWork } from './SharedStatements.js'" },
+    { filename: workReader, code: "import { findWork } from './WorkReadStatements.js'" },
+    { filename: workReader, code: "import { run } from './FirstStatements.js'" },
+    { filename: workReader, code: "import type { Run } from './InsertStatements.js'" },
     {
       filename: workReader,
       code: "import { WorkReader } from '../../application/ports/WorkReader.js'",
     },
+    { filename: legacyReader, code: "import { findWork } from './MixedStatements.js'" },
     {
       filename: filename,
       code: "import { ReviewSchedulerService } from './ReviewSchedulerService.js'; import type { SchedulerClock } from './SchedulerClock.js'",
@@ -157,35 +140,44 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
   ],
   invalid: [
-    { filename: workReader, code: bound + 'statements.add(id)', errors: [readerError] },
-    { filename: workReader, code: bound + 'statements.rename(id)', errors: [readerError] },
-    { filename: workReader, code: bound + 'statements.forget(id)', errors: [readerError] },
-    { filename: workReader, code: bound + 'statements.save(id)', errors: [readerError] },
-    {
-      filename: workReader,
-      code: factory + 'makeWorkStatements(sql).add(id)',
-      errors: [readerError],
-    },
-    {
-      filename: workReader,
-      code: factory + 'const { add } = makeWorkStatements(sql)',
-      errors: [readerError],
-    },
-    {
-      filename: workReader,
-      code: "import { clearWorks } from './WorkStatements.js'",
-      errors: [readerError],
-    },
     ...[
-      generated(pauses, 'pauseStatements', 'statements.pauses(id)'),
-      generated(pauses, 'pauseStatements', 'statements.save(id)'),
-      generated(lookups, 'lookupStatements()', 'statements.add(id)'),
-      namespace + 'WorkStatements.makeWorkStatements(sql).add(id)',
-      namespace + 'const statements = WorkStatements.makeWorkStatements(sql)\nstatements.add(id)',
-      namespace + 'const { add } = WorkStatements.makeWorkStatements(sql)',
-      namespace + 'WorkStatements.clearWorks(sql)',
-      "import { upsertWork } from './SharedStatements.js'",
+      ...Object.keys(writeClauses).map(name => importing(`${name}Statements`)),
+      importing('UnsafeStatements'),
+      importing('ImportingStatements'),
+      "import { findWork } from './MixedStatements.js'",
+      "import * as statements from './MixedStatements.js'",
+      "import { run } from '~backend/modules/work/infrastructure/persistence/InsertStatements.js'",
+      "import { run } from '../helpers.js'",
+      "export { run } from './InsertStatements.js'",
+      "const statements = import('./InsertStatements.js')",
     ].map(code => ({ filename: workReader, code, errors: [readerError] })),
+    {
+      filename: workReader,
+      code: importing('ReexportStatements'),
+      errors: [
+        {
+          messageId: 'reader',
+          data: {
+            chain: './ReexportStatements.js -> ./ImportingStatements.js -> ./InsertStatements.js',
+          },
+        },
+      ],
+    },
+    {
+      filename: workReader,
+      code: 'export const forget = sql`DELETE FROM ${works}`',
+      errors: [{ messageId: 'reader', data: { chain: 'its own SQL' } }],
+    },
+    {
+      filename: runtimeReader,
+      code: "import { run } from '~backend/modules/work/infrastructure/persistence/InsertStatements.js'",
+      errors: [readerError],
+    },
+    {
+      filename: legacyReader,
+      code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",
+      errors: [error],
+    },
     {
       filename: workReader,
       code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",

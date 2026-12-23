@@ -2,11 +2,15 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 import { parseSync } from 'oxc-parser'
 
-import { backendUnitSource, sqlRuntimeSource } from '../../backend-source.ts'
+import {
+  backendUnitSource,
+  productionBackendSource,
+  sqlRuntimeSource,
+} from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { isTypeOnlyImport } from './imports.ts'
 import { normalizedPath } from './path.ts'
-import { statementCalls } from './statement-calls.ts'
+import { sqlWriteChain } from './sql-writes.ts'
 import { importedNames, storageWrite, writeDependency, writes } from './write-dependencies.ts'
 
 export const queriesReadOnlyRule = defineRule({
@@ -22,7 +26,7 @@ export const queriesReadOnlyRule = defineRule({
       indirect:
         'This dependency grants write access through {{chain}}. Extract the read operation.',
       reader:
-        'A reader only reads. `{{name}}` writes: move it to a repository and call it from a command.',
+        'A reader only reads, and it reaches SQL that writes through {{chain}}. Import statements files that contain no write.',
     },
   },
   create(context) {
@@ -32,7 +36,24 @@ export const queriesReadOnlyRule = defineRule({
     const runtimeReader = sqlRuntimeSource(file)?.name.endsWith('Reader') === true
 
     if (runtimeReader || (inUnit && role === 'reader' && adapter)) {
-      return statementCalls(context, file)
+      const rewritten = productionBackendSource(file) !== undefined
+
+      return {
+        Program(node) {
+          const chain = rewritten ? sqlWriteChain(file, context.sourceCode.getText()) : undefined
+
+          if (chain) {
+            const data = { chain: chain.join(' -> ') || 'its own SQL' }
+
+            context.report({ node, messageId: 'reader', data })
+          }
+        },
+        ImportDeclaration(node) {
+          if (!isTypeOnlyImport(node) && writes(file, node.source.value)) {
+            context.report({ node, messageId: 'write' })
+          }
+        },
+      }
     }
 
     if (!inUnit || (role !== 'query' && role !== 'policy' && role !== 'projection')) {

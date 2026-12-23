@@ -509,7 +509,7 @@ export const execute = Effect.fn('${probeName}LookupQuery.execute')(function* ()
   },
   {
     path: `${gamification}/infrastructure/persistence/Sql${probeName}WritingReader.ts`,
-    code: `import { addStreak } from './${probeName}StreakStatements.js'\n\nexport const layer = addStreak\n`,
+    code: `import { addStreak } from './${probeName}StreakWriteStatements.js'\n\nexport const layer = addStreak\n`,
     rules: ['queries-read-only'],
   },
   {
@@ -609,7 +609,11 @@ const supportingFiles = [
   { path: `${gamification}/${sweep}.ts`, code: 'export const handle = 1\n' },
   {
     path: `${gamification}/infrastructure/persistence/${probeName}StreakStatements.ts`,
-    code: 'export const addStreak = sql`INSERT INTO streaks DEFAULT VALUES`\nexport const findStreak = sql`SELECT 1`\n',
+    code: 'export const findStreak = sql`SELECT 1`\n',
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}StreakWriteStatements.ts`,
+    code: 'export const addStreak = sql`INSERT INTO streaks DEFAULT VALUES`\n',
   },
   {
     path: `${testHelpers}/${probeName}Database.ts`,

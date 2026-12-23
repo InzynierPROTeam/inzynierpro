@@ -172,18 +172,8 @@ const reexports = (program: Program, names: Imported): ReadonlyArray<Reached> =>
   })
 }
 
-const dependencies = (file: string) => {
+export const valueImports = (program: Program) => {
   const paths = new Map<string, Imported>()
-  const { program } = parseSync(file, readFileSync(file, 'utf8'))
-
-  const externalService =
-    apiFileRole(file).role === 'service' &&
-    program.body.some(
-      statement =>
-        statement.type === 'ExportNamedDeclaration' &&
-        statement.declaration?.type === 'ClassDeclaration' &&
-        statement.declaration.body.body.length === 0,
-    )
 
   const reach = (path: string, names: Imported) => {
     const previous = paths.get(path)
@@ -219,7 +209,22 @@ const dependencies = (file: string) => {
 
   visitor.visit(program)
 
-  return { paths, storage: storageWrite(program), externalService }
+  return paths
+}
+
+const dependencies = (file: string) => {
+  const { program } = parseSync(file, readFileSync(file, 'utf8'))
+
+  const externalService =
+    apiFileRole(file).role === 'service' &&
+    program.body.some(
+      statement =>
+        statement.type === 'ExportNamedDeclaration' &&
+        statement.declaration?.type === 'ClassDeclaration' &&
+        statement.declaration.body.body.length === 0,
+    )
+
+  return { paths: valueImports(program), storage: storageWrite(program), externalService }
 }
 
 export const reachedSources = (

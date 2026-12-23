@@ -261,6 +261,8 @@ export class StudySessionRepository extends Context.Service<
 
 A repository serves commands: locking reads and writes. A reader serves reads: projections, joins, aggregates and pages, without writes or locks. A statement that locks is named `lock…`. Split them by business responsibility, not one per module or per method. A scheduler asks for work to happen later.
 
+A reader reaches no SQL that writes. A statements file that reads for a reader contains no `INSERT`, `UPDATE`, `DELETE`, `MERGE` or `TRUNCATE`, and neither does anything it imports, so writes live in their own file: `<Topic>ReadStatements.ts` and `<Topic>WriteStatements.ts`. A repository may use both. A row lock is not a write, but it is the repository's.
+
 ## Persistence
 
 `Sql*` adapters and `*Statements` are the only places with SQL. Queries are written as in [SQL](../CODING_STANDARDS.md#sql), with these names: statements in `<Topic>Statements.ts`, table definitions in `database/tables/<owner>.ts` ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)), pagination from `database/CursorPagination.ts` and `database/OffsetPagination.ts`. Pagination behaviour is in [ADR-0014](adr/0014-shared-http-contracts-and-client.md#paginated-collections).
