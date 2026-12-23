@@ -4,9 +4,10 @@ import {
   AttemptQuestionPosition,
   MockExamAttemptId,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { type Duration, Effect, Layer, Option } from 'effect'
+import { type Duration, Effect, Equal, Layer, Option } from 'effect'
 
 import { MockExamAttemptRepository } from '../application/ports/MockExamAttemptRepository.js'
+import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptQuestion } from '../domain/AttemptQuestion.js'
 import { type AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
@@ -55,14 +56,16 @@ export const layer = ({ duration, revisions }: Content) => {
             closedPauses: [],
           }),
           questions: questions.map(({ answerIds, ...question }, index) => {
-            const revision = revisions.get(question.questionRevisionId)
+            const revision = Option.getOrThrow(
+              Option.fromUndefinedOr(revisions.get(question.questionRevisionId)),
+            )
 
             return {
               ...question,
               position: AttemptQuestionPosition.make(index + 1),
-              body: revision?.body ?? '',
-              answers: answerIds.flatMap(
-                answerId => revision?.answers.filter(answer => answer.id === answerId) ?? [],
+              body: revision.body,
+              answers: answerIds.flatMap(answerId =>
+                revision.answers.filter(answer => answer.id === answerId),
               ),
               isWithdrawn: false,
               selectedAnswerId: Option.none(),
@@ -82,11 +85,27 @@ export const layer = ({ duration, revisions }: Content) => {
           Option.map(({ attempt }) => attempt),
         ),
       ),
-    save: (attempt, event) =>
-      change(attempt.id, stored => ({
-        ...stored,
-        attempt: MockExamAttemptDecider.evolve(stored.attempt, event),
-      })),
+    save: (attempt, event, pauses) =>
+      Effect.suspend(() => {
+        const stored = attempts.get(attempt.id)
+
+        if (stored === undefined) {
+          return Effect.void
+        }
+
+        const evolved = MockExamAttemptDecider.evolve(stored.attempt, event)
+
+        if (
+          !Equal.equals(attempt, evolved) ||
+          !Equal.equals(pauses, AttemptClockPolicy.pausesOf(evolved))
+        ) {
+          return Effect.die(new Error('The saved attempt does not follow from its event'))
+        }
+
+        attempts.set(attempt.id, { ...stored, attempt: evolved })
+
+        return Effect.void
+      }),
     question: (attemptId, position) =>
       Effect.sync(() =>
         Option.fromUndefinedOr(

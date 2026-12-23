@@ -245,6 +245,10 @@ integration('the clock of a mock exam', shared => {
         read: 'the attempt',
         send: ({ learner, attempt }: StartedExam) => learner.read(attempt.id),
       },
+      {
+        read: 'a question',
+        send: ({ learner, attempt }: StartedExam) => learner.question(attempt.id, 1),
+      },
       { read: 'the latest attempt', send: ({ learner }: StartedExam) => learner.latest() },
       { read: 'the preview', send: ({ learner }: StartedExam) => learner.preview() },
       { read: 'the history', send: ({ learner }: StartedExam) => learner.history() },

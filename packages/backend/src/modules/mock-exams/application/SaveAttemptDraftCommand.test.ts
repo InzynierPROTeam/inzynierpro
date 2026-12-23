@@ -4,6 +4,7 @@ import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content
 import {
   AttemptQuestionPosition,
   nextAttemptQuestionVersion,
+  timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Effect, Layer, Option } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
@@ -116,7 +117,7 @@ describe('SaveAttemptDraftCommand', () => {
       )
 
       expect(failure).toEqual(new MockExamAttemptNotInProgress())
-      expect(journal.entries).toContain('commit')
+      expect(journal.entries.slice(-2)).toEqual([`finish ${timeExpiredAttempt}`, 'commit'])
     }).pipe(Effect.provide(attemptRuntime(journal, AttemptFixtures.inProgress)))
   })
 })

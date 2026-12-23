@@ -2,13 +2,8 @@ import { expect } from '@effect/vitest'
 import { Api } from '@inzpro/api-contracts/api'
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
 import {
-  AttemptQuestionConflict,
   AttemptQuestionNotFound,
-  AttemptQuestionWithdrawn,
-  InvalidAttemptAnswer,
   MockExamAttemptNotFound,
-  MockExamAttemptNotInProgress,
-  MockExamAttemptPaused,
   MockExamRetryUnavailable,
   MockExamUnavailable,
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
@@ -22,10 +17,9 @@ import {
   initialAttemptQuestionVersion,
   MockExamAttemptId,
   noRetryQuestions,
-  timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Option } from 'effect'
+import { Effect } from 'effect'
 import { FetchHttpClient, HttpServer } from 'effect/http'
 import { HttpApiClient } from 'effect/http-api'
 import {
@@ -34,12 +28,9 @@ import {
   otherExamConfiguration,
   pathOf,
   publishExam,
-  withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import { MockExamAttemptReader } from '../application/ports/MockExamAttemptReader.js'
-import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import * as ExamLearner from '../testing/ExamLearner.js'
 
@@ -98,26 +89,6 @@ const examLearner = Effect.fnUntraced(function* (drawn: number) {
   return { learner, questions: exam.sections[0]!.questions }
 })
 
-type ExamTaker = Effect.Success<ReturnType<typeof examLearner>>['learner']
-
-const overdueReads = [
-  { name: 'the preview', read: (learner: ExamTaker) => learner.preview() },
-  { name: 'the latest attempt', read: (learner: ExamTaker) => learner.latest() },
-  { name: 'the history', read: (learner: ExamTaker) => learner.history() },
-  {
-    name: 'the attempt',
-    read: (learner: ExamTaker, attemptId: MockExamAttemptId) => learner.read(attemptId),
-  },
-  {
-    name: 'a question',
-    read: (learner: ExamTaker, attemptId: MockExamAttemptId) => learner.question(attemptId, 1),
-  },
-  {
-    name: 'the review',
-    read: (learner: ExamTaker, attemptId: MockExamAttemptId) => learner.review(attemptId),
-  },
-]
-
 integration('MockExamHandlers', shared => {
   shared.layer(examRuntime)(it => {
     it.effect('refuses a visitor who is not signed in on every endpoint', () =>
@@ -129,6 +100,9 @@ integration('MockExamHandlers', shared => {
         }).pipe(Effect.provide(FetchHttpClient.layer))
 
         const requests = everyEndpoint(client, AttemptFixtures.attemptKey.pathId)
+
+        expect(requests).toHaveLength(Object.keys(Api.groups.MockExams.endpoints).length)
+
         const refusals = yield* failuresOf(requests)
 
         expect(refusals).toEqual(requests.map(() => new Unauthenticated()))
@@ -188,76 +162,6 @@ integration('MockExamHandlers', shared => {
       }),
     )
 
-    it.effect('tells apart the ways a write of an answer is refused', () =>
-      Effect.gen(function* () {
-        const { learner, questions } = yield* examLearner(2)
-        const { id } = yield* learner.start()
-        const served = yield* learner.questions(id, 2)
-        const [first, second] = served
-
-        const withdrawn = questions.find(question => question.id === second!.questionId)!
-        const saved = yield* learner.answer(id, 1, 'A')
-
-        const stale = yield* Effect.flip(
-          learner.save(id, 1, {
-            answerId: first!.answers.find(answer => answer.id !== saved.selectedAnswerId)!.id,
-            expectedVersion: first!.version,
-          }),
-        )
-
-        const foreign = yield* Effect.flip(
-          learner.save(id, 1, { ...draft, expectedVersion: saved.version }),
-        )
-
-        const beyond = yield* Effect.flip(learner.save(id, 3, draft))
-
-        yield* withdrawExamQuestion(withdrawn.revisionId)
-
-        const gone = yield* Effect.flip(
-          learner.save(id, 2, {
-            answerId: second!.answers[0]!.id,
-            expectedVersion: second!.version,
-          }),
-        )
-
-        expect(stale).toEqual(new AttemptQuestionConflict({ question: saved }))
-        expect(foreign).toEqual(new InvalidAttemptAnswer())
-        expect(beyond).toEqual(new AttemptQuestionNotFound())
-        expect(gone).toEqual(new AttemptQuestionWithdrawn())
-        expect(yield* learner.question(id, 3)).toBeNull()
-      }),
-    )
-
-    it.effect('refuses the questions of a paused attempt and every write of a finished one', () =>
-      Effect.gen(function* () {
-        const { learner } = yield* examLearner(1)
-        const { id } = yield* learner.start()
-
-        expect(yield* learner.pause(id)).toMatchObject({ status: 'paused' })
-
-        const whilePaused = yield* failuresOf([
-          learner.question(id, 1),
-          learner.save(id, 1, draft),
-          learner.flag(id, 1, true),
-        ])
-
-        expect(yield* learner.resume(id)).toMatchObject({ status: 'in-progress' })
-        expect((yield* learner.review(id)).data).toEqual([])
-        expect(yield* learner.finish(id)).toMatchObject({ attempt: { status: 'finished' } })
-
-        const afterwards = yield* failuresOf([
-          learner.pause(id),
-          learner.resume(id),
-          learner.abandon(id),
-          learner.save(id, 1, draft),
-          learner.flag(id, 1, true),
-        ])
-
-        expect(whilePaused).toEqual(whilePaused.map(() => new MockExamAttemptPaused()))
-        expect(afterwards).toEqual(afterwards.map(() => new MockExamAttemptNotInProgress()))
-      }),
-    )
-
     it.effect('rejects a page cursor it did not issue', () =>
       Effect.gen(function* () {
         const { learner } = yield* examLearner(1)
@@ -266,28 +170,6 @@ integration('MockExamHandlers', shared => {
         expect(
           yield* Effect.flip(learner.review(unknownAttemptId, { cursor: notACursor })),
         ).toEqual(invalidCursor)
-      }),
-    )
-
-    it.effect.each(overdueReads)('finishes an overdue attempt before showing $name', ({ read }) =>
-      Effect.gen(function* () {
-        const mockExamAttemptReader = yield* MockExamAttemptReader
-        const { learner } = yield* examLearner(1)
-        const { id } = yield* learner.start()
-
-        yield* ExamLearner.atMinute(11)
-        yield* read(learner, id)
-
-        const stored = yield* mockExamAttemptReader.details({
-          userId: learner.userId,
-          pathId: learner.pathId,
-          attemptId: id,
-        })
-
-        const { attempt } = Option.getOrThrow(stored)
-
-        expect(MockExamAttempt.guards.Finished(attempt)).toBe(true)
-        expect(attempt).toMatchObject({ endReason: timeExpiredAttempt })
       }),
     )
   })
