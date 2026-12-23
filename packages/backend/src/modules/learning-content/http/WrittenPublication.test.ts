@@ -12,7 +12,10 @@ import { Schema } from 'effect'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { collectFixtureMaterialUpdate } from '~backend/testing/legacy/MaterialUpdatesFixtures.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  createMaterialUpdateFixture,
+  type createStudyFixture,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
   decodeBody,
@@ -66,7 +69,7 @@ const revisedDraft = async (visitor: Editor, questionId: string, body: string) =
 
 const answeredQuestion = async () => {
   const visitor = await editor()
-  const fixture = await createStudyFixture()
+  const fixture = await createMaterialUpdateFixture('writtenPublication')
   const question = await addFixtureQuestion(fixture.pathId, fixture.documentId)
   await collectFixtureMaterialUpdate(fixture.pathId)
 
@@ -172,7 +175,7 @@ describe('written question publication', () => {
 
   test('publishes a new question as its first revision, without a chosen change kind', async () => {
     const visitor = await editor()
-    const fixture = await createStudyFixture()
+    const fixture = await createMaterialUpdateFixture('writtenPublication')
 
     const draft = await verified(
       visitor,
@@ -204,7 +207,7 @@ describe('written question publication', () => {
 
   test('a published question needs a change kind', async () => {
     const visitor = await editor()
-    const fixture = await createStudyFixture()
+    const fixture = await createMaterialUpdateFixture('writtenPublication')
     const question = await addFixtureQuestion(fixture.pathId, fixture.documentId)
     const draft = await revisedDraft(visitor, question.id, 'Poprawione pytanie')
 

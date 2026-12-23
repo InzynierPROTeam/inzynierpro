@@ -22,7 +22,10 @@ import {
   publishFixtureOralRevision,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
-import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
+import {
+  createMaterialUpdateFixture,
+  type createStudyFixture,
+} from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   addFixtureQuestion,
   publishFixtureRevision,
@@ -36,8 +39,6 @@ beforeAll(async () => {
 })
 
 afterAll(() => api.close())
-
-const materialUpdatePath = '60000000-0000-7000-8000-000000000006'
 
 type Fixture = Awaited<ReturnType<typeof createStudyFixture>>
 
@@ -120,8 +121,8 @@ const tally = (changes: ReadonlyArray<{ readonly change: string }>) => ({
   withdrawnQuestionCount: changes.filter(({ change }) => change === 'withdrawn').length,
 })
 
-const pathWithMaterial = async (specializationId = materialUpdatePath) => {
-  const fixture = await createStudyFixture(specializationId)
+const pathWithMaterial = async () => {
+  const fixture = await createMaterialUpdateFixture('materialUpdates')
   const updated = await addFixtureQuestion(fixture.pathId, fixture.documentId)
   const retouched = await addFixtureQuestion(fixture.pathId, fixture.documentId)
   const withdrawn = await addFixtureQuestion(fixture.pathId, fixture.documentId)
@@ -229,7 +230,7 @@ describe('material update notices', () => {
 
   test("a learner gets only their own path's notices and cannot read another path's changes", async () => {
     const own = await pathWithMaterial()
-    const other = await createStudyFixture('60000000-0000-7000-8000-000000000007')
+    const other = await createMaterialUpdateFixture('otherMaterialUpdates')
     const otherQuestion = await addFixtureQuestion(other.pathId, other.documentId)
     await collectFixtureMaterialUpdate(other.pathId)
     const learner = await onboard(own.fixture, 'both')
