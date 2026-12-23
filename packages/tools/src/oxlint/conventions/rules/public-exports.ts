@@ -1,5 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { temporaryPublicPorts } from '../../architecture-policy.ts'
 import { backendSource, importedBackendPath } from '../../backend-source.ts'
 
 const privateName = /^Sql[A-Z]|(?:Repository|Reader|Statements)$/
@@ -72,6 +73,10 @@ export const publicExportsRule = defineRule({
         const inside = path.slice(root.length)
         const file = inside.split('/').at(-1)?.replace(/\..*$/, '') ?? ''
         const names = node.specifiers.map(specifier => exportedName(specifier.local))
+
+        if (temporaryPublicPorts.some(({ port }) => port === path)) {
+          return
+        }
 
         const hidden = privatePaths.test(inside)
           ? inside

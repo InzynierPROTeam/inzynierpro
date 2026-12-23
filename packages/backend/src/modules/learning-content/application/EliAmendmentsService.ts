@@ -5,17 +5,21 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
+import {
+  EliClient,
+  type EliMetadata,
+  type EliUnavailable,
+} from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { applyEliInstruction, type EliParsedInstruction } from '../domain/EliAmendmentRules.js'
 import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
 import type { EliAmendments } from '../domain/EliBuildModel.js'
 import type { EliBuildWarning } from '../domain/EliBuildModel.js'
-import type { EliBaseText, EliMetadata } from '../domain/EliDocumentModel.js'
+import type { EliBaseText } from '../domain/EliDocumentModel.js'
 import { OfficialEliPdfUnavailable } from '../domain/Errors.js'
 import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
 import { EliDocumentParser } from './EliDocumentParserService.js'
-import { Eli } from './EliService.js'
 
 type AmendmentPdf = {
   readonly title: string
@@ -59,13 +63,16 @@ export class EliAmendmentsService extends Context.Service<
       base: EliBaseText,
       document: EliMetadata,
       request: EliAmendments,
-    ) => Effect.Effect<AmendedEliText, InfrastructureError | OfficialEliPdfUnavailable>
+    ) => Effect.Effect<
+      AmendedEliText,
+      InfrastructureError | EliUnavailable | OfficialEliPdfUnavailable
+    >
   }
 >()('api/modules/learning-content/EliAmendmentsService') {
   static readonly layer = Layer.effect(
     EliAmendmentsService,
     Effect.gen(function* () {
-      const eli = yield* Eli
+      const eliClient = yield* EliClient
       const parser = yield* EliDocumentParser
 
       return EliAmendmentsService.of({
@@ -120,7 +127,7 @@ export class EliAmendmentsService extends Context.Service<
                     Option.isNone(date) || DateTime.isGreaterThan(date.value, base.stateDate),
                 ),
             ),
-            identifier => eli.publication(identifier),
+            identifier => eliClient.publication(identifier),
             { concurrency: publicationConcurrency },
           )
 
@@ -159,7 +166,7 @@ export class EliAmendmentsService extends Context.Service<
             const ordinaryDate = dates.size === 1 ? dates.values().next().value : undefined
 
             const articles = metadata.hasHtml
-              ? yield* eli
+              ? yield* eliClient
                   .html(identifier)
                   .pipe(
                     Effect.flatMap(html =>
@@ -249,7 +256,7 @@ export class EliAmendmentsService extends Context.Service<
               return yield* new OfficialEliPdfUnavailable()
             }
 
-            const body = yield* eli.pdf(identifier, pdf.value)
+            const body = yield* eliClient.pdf(identifier, pdf.value)
             const { pageCount } = yield* parser.inspectPdf(body, { ...metadata, hasHtml: false })
             sourceFiles.push({
               metadata,

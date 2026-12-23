@@ -21,6 +21,7 @@ import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/r
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Context, DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { EliClient, type EliUnavailable } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
@@ -40,7 +41,6 @@ import { EliAmendmentsService } from './EliAmendmentsService.js'
 import { EliBaseTextService } from './EliBaseTextService.js'
 import { EliBuildReader } from './EliBuildReader.js'
 import { EliBuildRepository } from './EliBuildRepository.js'
-import { Eli } from './EliService.js'
 import { LearningContentRepository } from './LearningContentRepository.js'
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
@@ -54,7 +54,11 @@ type PreparedBuild = {
   readonly finalize: Effect.Effect<Option.Option<CommittedBuild>, FinalizeError>
 }
 
-type PreparationError = InfrastructureError | OfficialEliPdfUnavailable | DuplicateEliSection
+type PreparationError =
+  | InfrastructureError
+  | EliUnavailable
+  | OfficialEliPdfUnavailable
+  | DuplicateEliSection
 
 export class EliBuildService extends Context.Service<
   EliBuildService,
@@ -68,7 +72,7 @@ export class EliBuildService extends Context.Service<
     EliBuildService,
     Effect.gen(function* () {
       const eliBuildReader = yield* EliBuildReader
-      const eli = yield* Eli
+      const eliClient = yield* EliClient
       const eliBaseTextService = yield* EliBaseTextService
       const eliAmendmentsService = yield* EliAmendmentsService
       const sourceReader = yield* SourceReader
@@ -98,7 +102,7 @@ export class EliBuildService extends Context.Service<
               return Option.none()
             }
 
-            return Option.some((yield* eli.publication(act.documentIdentifier)).metadata)
+            return Option.some((yield* eliClient.publication(act.documentIdentifier)).metadata)
           })
 
           const amendments = Option.isSome(run.value.amendments)

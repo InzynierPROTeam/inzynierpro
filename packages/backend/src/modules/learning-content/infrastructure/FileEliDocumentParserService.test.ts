@@ -6,6 +6,7 @@ import { plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { HttpClient } from 'effect/http'
 import { describe, expect, it, test } from 'vitest'
+import * as Sources from '~backend/modules/sources/layers.js'
 import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
 
 import { EliBaseTextService } from '../application/EliBaseTextService.js'
@@ -13,7 +14,6 @@ import { EliDocumentParser } from '../application/EliDocumentParserService.js'
 import { applyEliInstruction } from '../domain/EliAmendmentRules.js'
 import { readEliAmendingArticles } from './FileEliAmendmentClient.js'
 import * as EliDocumentParserFile from './FileEliDocumentParserService.js'
-import { layer } from './HttpEliService.js'
 
 const importAct = (input: string) =>
   Effect.runPromise(
@@ -21,7 +21,9 @@ const importAct = (input: string) =>
       service.load(Option.getOrThrow(readEliIdentifier(input))),
     ).pipe(
       Effect.provide(
-        EliBaseTextService.layer.pipe(Layer.provide([layer, EliDocumentParserFile.layer])),
+        EliBaseTextService.layer.pipe(
+          Layer.provide([Sources.eliClient, EliDocumentParserFile.layer]),
+        ),
       ),
       Effect.provideService(HttpClient.HttpClient, recordedEli),
     ),

@@ -123,6 +123,11 @@ const portCode =
 const queueCode =
   "const make = makeJobQueue(options); export class DeadlineQueue extends Context.Service<DeadlineQueue, Effect.Success<typeof make>>()('backend/mock-exams/DeadlineQueue') {}; export const layer = Layer.effect(DeadlineQueue, make)"
 
+const clientAdapter = unit('infrastructure/integrations/HttpAttemptClient.ts')
+
+const fetchOptionsCode =
+  "request.pipe(Effect.provideService(FetchHttpClient.RequestInit, { redirect: 'manual' }))"
+
 const invalid = (filename: string, code: string, messageId: string) => ({
   filename,
   code,
@@ -147,8 +152,19 @@ tester.run('conventions/effect-layers for rewritten code', effectLayersRule, {
       code: 'export const services = Layer.mergeAll(One.layer).pipe(Layer.provide(Two.layer))',
     },
     { filename: unit('testing/AttemptFixtures.ts'), code: 'export const Live = Layer.empty' },
+    { filename: clientAdapter, code: fetchOptionsCode },
   ],
   invalid: [
+    invalid(
+      unit('infrastructure/persistence/SqlAttemptReader.ts'),
+      fetchOptionsCode,
+      'composition',
+    ),
+    invalid(
+      clientAdapter,
+      'request.pipe(Effect.provideService(Repository, repository))',
+      'composition',
+    ),
     invalid(unit('domain/Attempt.ts'), 'export const AttemptLive = make', 'live'),
     invalid(unit('domain/Attempt.ts'), portCode, 'placement'),
     invalid(data, 'const queue = makeJobQueue(options)', 'placement'),

@@ -18,7 +18,6 @@ import { QuestionReferencesService } from './application/QuestionReferencesServi
 import { WrittenDraftService } from './application/WrittenDraftService.js'
 import { WrittenEditingService } from './application/WrittenEditingService.js'
 import * as EliDocumentParserFile from './infrastructure/FileEliDocumentParserService.js'
-import * as EliHttp from './infrastructure/HttpEliService.js'
 import * as EditorialReaderPostgres from './infrastructure/SqlEditorialReader.js'
 import * as EliBuildReaderPostgres from './infrastructure/SqlEliBuildReader.js'
 import * as EliBuildRepositoryPostgres from './infrastructure/SqlEliBuildRepository.js'
@@ -50,7 +49,6 @@ export const adapters = Layer.mergeAll(
 )
 
 export const requestQueues = EliBuildQueue.layer
-export const eli = EliHttp.layer
 export const eliDocumentParser = EliDocumentParserFile.layer
 export const eliBaseText = Layer.mergeAll(EliBaseTextService.layer, EliAmendmentsService.layer)
 
