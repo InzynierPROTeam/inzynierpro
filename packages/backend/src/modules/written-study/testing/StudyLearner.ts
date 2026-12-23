@@ -149,6 +149,31 @@ export const learnerOn = Effect.fnUntraced(function* (
     }
   })
 
+  const documents = Effect.fnUntraced(function* () {
+    let page = yield* study.GetDocuments({ params: path, query: {} })
+    const found = [...page.data]
+
+    while (page.meta.hasMore) {
+      page = yield* study.GetDocuments({ params: path, query: { cursor: page.meta.nextCursor } })
+      found.push(...page.data)
+    }
+
+    return found
+  })
+
+  const coverOthers = Effect.fnUntraced(function* (documentId: ReferenceDocumentId) {
+    for (const document of yield* documents()) {
+      const uncovered = document.availableQuestionCount - document.completedQuestionCount
+
+      if (document.id !== documentId && uncovered > 0) {
+        const session = yield* start(document.id)
+
+        yield* answerBeyondRateLimit(session.id, session.progress.total)
+        yield* study.EndSession({ params: { ...path, sessionId: session.id } })
+      }
+    }
+  })
+
   const onQuestion = (questionId: WrittenQuestionId) => ({ params: { ...path, questionId } })
 
   return {
@@ -179,6 +204,8 @@ export const learnerOn = Effect.fnUntraced(function* (
       }),
     preview,
     start,
+    documents,
+    coverOthers,
     reviewPreview,
     startReview,
     favoritesPreview,

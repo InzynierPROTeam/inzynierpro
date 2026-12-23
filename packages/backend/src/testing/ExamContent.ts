@@ -255,6 +255,17 @@ export const publishExamRevision = Effect.fnUntraced(function* (
   return revision
 })
 
+export const attachExamQuestion = Effect.fnUntraced(function* (
+  pathId: QualificationPathId,
+  documentId: ReferenceDocumentId,
+  questionId: WrittenQuestionId,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+
+  yield* attachPathDocument(pathId, documentId)
+  yield* learningContentRepository.attachQuestion(pathId, documentId, questionId)
+})
+
 export const takeQuestionOffPaths = Effect.fnUntraced(function* (
   question: Parameters<
     WrittenEditingService['Service']['changeWrittenQuestionPaths']
