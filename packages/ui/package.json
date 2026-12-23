@@ -11,7 +11,8 @@
   "scripts": {
     "build": "tsc && tsc-alias",
     "type-check": "effect-tsgo tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "catalog:",

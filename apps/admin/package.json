@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "messages": "node scripts/compile-messages.ts",
     "test": "vitest run",
+    "test:unit": "vitest run",
     "type-check": "effect-tsgo tsc --noEmit",
     "prepare": "node scripts/compile-messages.ts"
   },

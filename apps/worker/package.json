@@ -9,7 +9,8 @@
     "dev:worker": "tsx watch --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
     "start:worker": "node --env-file-if-exists=.env dist/main.js",
     "worker:status": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/status.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
