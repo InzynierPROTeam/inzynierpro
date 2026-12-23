@@ -19,11 +19,13 @@ import { SecureRandom } from 'effect/crypto'
 import {
   addExamDocument,
   addExamQuestion,
+  assignBlueprint,
   examConfiguration,
   examlessConfiguration,
   examRuntime,
   otherExamConfiguration,
   pathOf,
+  publishBlueprintVersion,
   publishExam,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
@@ -32,7 +34,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { ExamBlueprintNotFound } from '../application/MockExamApplicationErrors.js'
 import { examDocumentOutsidePath } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
-import { assignBlueprint, LearnerMockExamData, publishBlueprintVersion } from '../public.js'
+import { LearnerMockExamData } from '../public.js'
 import * as ExamLearner from './ExamLearner.js'
 
 const startedExam = Effect.fnUntraced(function* (

@@ -6,9 +6,9 @@ How written mock exams are configured and started, and how an attempt and its qu
 
 The `mock-exams` API module owns ExamBlueprints. A blueprint has a stable identity and immutable versions. A version holds `duration_minutes`, `pass_threshold` (a count of correct answers) and ordered sections, each with a name, a question count and the documents it draws from. Database triggers refuse any update or delete of a version, its sections or their documents.
 
-- `publishBlueprintVersion` creates the blueprint identity when needed and stores the next version under a lock on the blueprint. `assignBlueprint` assigns a path, replacing its earlier blueprint, so a path has at most one.
+- `ExamBlueprintPublication.publishVersion` creates the blueprint identity when needed and stores the next version under a lock on the blueprint. `assign` assigns a path, replacing its earlier blueprint, so a path has at most one.
 - Both validate before writing (`InvalidExamBlueprint`): at least one section, every section drawing a positive count from at least one document, a threshold from 1 to the total question count, no document in two sections of one version, and every document on every assigned path. A question belongs to one document, so sections never share a question; a document may still serve different sections in different blueprints. Assigning checks the latest version against the new path.
-- There is no write API yet: the seed and test fixtures call these commands.
+- There is no write API yet: the seed and test fixtures call this service, each operation in its own transaction.
 
 ## Preview
 
