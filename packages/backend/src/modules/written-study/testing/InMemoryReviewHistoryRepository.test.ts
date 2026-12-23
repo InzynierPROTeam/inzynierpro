@@ -3,6 +3,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { studyMode } from '@inzpro/domain/modules/learning/review'
 import { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Exit } from 'effect'
 
 import { ReviewHistoryRepository } from '../application/ports/ReviewHistoryRepository.js'
@@ -45,27 +46,40 @@ const revisions = new Map([
   ],
 ])
 
-let answeredSheets = 0
+let drawn = 0
 
-const answeredSheet = Effect.sync(() => {
-  answeredSheets += 1
+const drawnUuid = () => {
+  drawn += 1
 
-  return {
-    learner: { ...learner, userId: UserId.make(StudyFixtures.uuid(700 + answeredSheets)) },
-    evidence: {
-      ...evidence,
-      source: EvidenceSource.StudySessionAnswer({
-        sessionId: StudySessionId.make(StudyFixtures.uuid(800 + answeredSheets)),
-        position: StudyFixtures.sheetQuestion(1).position,
-      }),
-    },
-  }
+  return StudyFixtures.uuid(700 + drawn)
+}
+
+const sheetOf = (owner: typeof learner) => ({
+  learner: owner,
+  evidence: {
+    ...evidence,
+    source: EvidenceSource.StudySessionAnswer({
+      sessionId: StudySessionId.make(drawnUuid()),
+      position: StudyFixtures.sheetQuestion(1).position,
+    }),
+  },
 })
+
+const answeredSheet = Effect.sync(() => sheetOf({ ...learner, userId: UserId.make(drawnUuid()) }))
+
+const neighboursOf = (sheet: ReturnType<typeof sheetOf>['learner']) =>
+  Effect.sync(() => ({
+    sameLearnerElsewhere: sheetOf({
+      ...sheet,
+      qualificationPathId: QualificationPathId.make(drawnUuid()),
+    }),
+    otherLearnerHere: sheetOf({ ...sheet, userId: UserId.make(drawnUuid()) }),
+  }))
 
 layer(InMemoryReviewHistoryRepository.layer({ revisions }))(
   'InMemoryReviewHistoryRepository',
   it => {
-    reviewHistoryRepositoryContract(it, answeredSheet)
+    reviewHistoryRepositoryContract(it, answeredSheet, ({ learner }) => neighboursOf(learner))
 
     it.effect('refuses a second event of the same answer', () =>
       Effect.gen(function* () {

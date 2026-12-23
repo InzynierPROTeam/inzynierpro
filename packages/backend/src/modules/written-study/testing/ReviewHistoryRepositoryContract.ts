@@ -18,13 +18,18 @@ const stranger = UserId.make(StudyFixtures.uuid(999))
 const elsewhere = QualificationPathId.make(StudyFixtures.uuid(998))
 const unasked = WrittenQuestionId.make(StudyFixtures.uuid(997))
 
-export const reviewHistoryRepositoryContract = <E, R>(
+export type Neighbours = {
+  readonly sameLearnerElsewhere: Given
+  readonly otherLearnerHere: Given
+}
+
+export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
   it: Vitest.MethodsNonLive<R | ReviewHistoryRepository>,
-  given: Effect.Effect<Given, E, R | ReviewHistoryRepository>,
+  given: Effect.Effect<Sheet, E, R | ReviewHistoryRepository>,
+  neighboursOf: (given: Sheet) => Effect.Effect<Neighbours, E, R | ReviewHistoryRepository>,
 ) => {
-  const answered = Effect.gen(function* () {
+  const record = Effect.fnUntraced(function* ({ learner, evidence }: Given) {
     const reviewHistoryRepository = yield* ReviewHistoryRepository
-    const { learner, evidence } = yield* given
     const { userId, qualificationPathId: pathId } = learner
     const { questionId } = evidence
     const eventIds = yield* reviewHistoryRepository.addEvents(learner, [evidence])
@@ -53,6 +58,8 @@ export const reviewHistoryRepositoryContract = <E, R>(
 
     return { reviewHistoryRepository, userId, pathId, questionId, evidence, state }
   })
+
+  const answered = Effect.flatMap(given, record)
 
   it.effect('keeps the answers of a learner for the questions asked about', () =>
     Effect.gen(function* () {
@@ -102,15 +109,31 @@ export const reviewHistoryRepositoryContract = <E, R>(
     }),
   )
 
-  it.effect('forgets the answers and cards of a path', () =>
+  it.effect('forgets the answers and cards of one learner on one path', () =>
     Effect.gen(function* () {
-      const { reviewHistoryRepository, userId, pathId, questionId, state } = yield* answered
+      const sheet = yield* given
+      const { sameLearnerElsewhere, otherLearnerHere } = yield* neighboursOf(sheet)
+      const forgotten = yield* record(sheet)
+      const kept = [yield* record(sameLearnerElsewhere), yield* record(otherLearnerHere)]
+      const { reviewHistoryRepository, userId, pathId, questionId } = forgotten
 
-      yield* reviewHistoryRepository.storeStates([state])
+      for (const { state } of [forgotten, ...kept]) {
+        yield* reviewHistoryRepository.storeStates([state])
+      }
+
       yield* reviewHistoryRepository.deletePath(userId, pathId)
 
       expect(yield* reviewHistoryRepository.events(userId, pathId, [questionId])).toEqual([])
       expect(yield* reviewHistoryRepository.cards(userId, pathId, [questionId])).toEqual(new Map())
+
+      for (const other of kept) {
+        expect(
+          yield* reviewHistoryRepository.events(other.userId, other.pathId, [other.questionId]),
+        ).toMatchObject([{ id: other.state.learningEventId }])
+        expect(
+          yield* reviewHistoryRepository.cards(other.userId, other.pathId, [other.questionId]),
+        ).toEqual(new Map([[other.questionId, other.state.card]]))
+      }
     }),
   )
 
