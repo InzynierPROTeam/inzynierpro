@@ -37,7 +37,11 @@ tester.run('conventions/clock-boundaries', clockBoundariesRule, {
       code: 'const now = Clock.currentTimeMillis',
       errors: [error],
     },
-    { filename: file('responses.ts'), code: 'const now = DateTime.nowUnsafe()', errors: [error] },
+    {
+      filename: file('http/SharedResponseMapper.ts'),
+      code: 'const now = DateTime.nowUnsafe()',
+      errors: [error],
+    },
     {
       filename: statements,
       code: "import { currentTimeMillis } from 'effect/Clock'",

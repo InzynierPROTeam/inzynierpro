@@ -8,7 +8,7 @@ import {
   MockExamAttemptId,
   timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { DateTime, Option } from 'effect'
+import { DateTime, Option, Schema } from 'effect'
 
 import * as AnswerSheetFixtures from '../testing/AnswerSheetFixtures.js'
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
@@ -48,7 +48,32 @@ const oncePaused: FinishedAttempt = {
   closedPauses: [{ pausedAt: AttemptFixtures.minutesIn(1), endedAt: AttemptFixtures.minutesIn(2) }],
 }
 
+const Marks = Schema.Array(Schema.Literals(['correct', 'wrong', 'unanswered', 'withdrawn']))
+
 describe('ExamRewardPolicy', () => {
+  it.prop(
+    'pays every scored answer once, and a retry nothing beyond its answers',
+    [Marks, Marks, Schema.Boolean],
+    ([first, second, isRetry]) => {
+      const reward = rewardOf(
+        AnswerSheetFixtures.answerSheet(1, first, second),
+        isRetry ? retry : AttemptFixtures.finished,
+      )
+
+      const marks = [...first, ...second]
+      const correct = marks.filter(mark => mark === 'correct').length
+      const answered = correct + marks.filter(mark => mark === 'wrong').length
+
+      expect(reward.answers).toHaveLength(answered)
+      expect(reward.answers.reduce((total, answer) => total + answer.xp, 0)).toBe(
+        answered + correct,
+      )
+      expect(reward.studyDays.reduce((total, day) => total + day.answerCount, 0)).toBe(answered)
+      expect(Option.isNone(reward.completion)).toBe(isRetry)
+      expect(isRetry && (reward.passedFullExam || reward.badges.length > 0)).toBe(false)
+    },
+  )
+
   it('turns one whole exam into the same result and reward as always', () => {
     const sheet = AnswerSheetFixtures.answerSheet(
       3,

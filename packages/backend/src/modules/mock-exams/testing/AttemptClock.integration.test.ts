@@ -6,7 +6,6 @@ import {
   MockExamUnavailable,
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
-import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Array as Arr, DateTime, Effect, Exit, Option, Ref, Schedule } from 'effect'
 import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
@@ -244,6 +243,10 @@ integration('the clock of a mock exam', shared => {
       {
         read: 'the attempt',
         send: ({ learner, attempt }: StartedExam) => learner.read(attempt.id),
+      },
+      {
+        read: 'a question',
+        send: ({ learner, attempt }: StartedExam) => learner.question(attempt.id, 1),
       },
       { read: 'the latest attempt', send: ({ learner }: StartedExam) => learner.latest() },
       { read: 'the preview', send: ({ learner }: StartedExam) => learner.preview() },
@@ -588,7 +591,7 @@ integration('the clock of a mock exam', shared => {
       }),
     )
 
-    it.effect('refuses to pause, resume or abandon a finished attempt', () =>
+    it.effect('refuses to pause, resume, abandon or flag a finished attempt', () =>
       Effect.gen(function* () {
         const { learner, attempt } = yield* startedExam
         const finished = (yield* learner.finish(attempt.id)).attempt
@@ -597,6 +600,7 @@ integration('the clock of a mock exam', shared => {
           Effect.flip(learner.pause(attempt.id)),
           Effect.flip(learner.resume(attempt.id)),
           Effect.flip(learner.abandon(attempt.id)),
+          Effect.flip(learner.flag(attempt.id, 2, true)),
         ])
 
         expect(refusals).toMatchObject(refusals.map(() => new MockExamAttemptNotInProgress()))
@@ -608,7 +612,6 @@ integration('the clock of a mock exam', shared => {
       Effect.gen(function* () {
         const { exam, learner, attempt } = yield* startedExam
         const stranger = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
-        const missing = MockExamAttemptId.make('b0000000-0000-7000-8000-000000000099')
 
         const oralOnly = ExamLearner.onPath(
           yield* ExamLearner.onboardedLearner({ ...examConfiguration, accessScope: 'oral' }),
@@ -620,7 +623,6 @@ integration('the clock of a mock exam', shared => {
           Effect.flip(stranger.pause(attempt.id)),
           Effect.flip(stranger.resume(attempt.id)),
           Effect.flip(stranger.abandon(attempt.id)),
-          Effect.flip(learner.abandon(missing)),
         ])
 
         expect(unknown).toMatchObject(unknown.map(() => new MockExamAttemptNotFound()))

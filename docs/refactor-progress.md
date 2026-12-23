@@ -14,7 +14,7 @@ One merge of `refactor/architecture-vnext` to `dev` that leaves the backend in `
 4. **PascalCase** file names and `SubmitAnswerCommand.execute` style apply to `packages/backend`, `apps/api` and `apps/worker` only. Every other workspace keeps kebab-case.
 5. **Backend tests are written from scratch** with `@effect/vitest`. The old HTTP tests run against the new code as a temporary check and are deleted once their module has new ones; only what they need to run is edited. E2E, frontend and lint rule tests stay and are updated.
 6. **Deciders** are used where a model has a complex lifecycle: study sessions, mock exam attempts, work items and the editorial workflow. Simple operations do not get one. Events are not stored as a general event log.
-7. **One public entry per module**, `public.ts`. A module's `http/` is private without exception:
+7. **One public entry per module**, `public.ts`. A module's `http/` is private except its `Shared*ResponseMapper.ts` files ([Shared response mappers](backend.md#shared-response-mappers)):
    - infrastructure failures are logged and turned into HTTP 500 in one shared place at the HTTP boundary;
    - a contract error carries its own `type` and `message`, so a handler writes `new PathAccessDenied()`;
    - the endpoint's owner maps its response. A larger shared shape is a read model exported by its owner's `public.ts`.
@@ -32,6 +32,18 @@ Agreed by the owner on 2026-12-22. The step that implements a decision updates t
 - An exam answer counts at the time it was given, even when the exam is finished later. A wrong one still returns the question for review if it was studied in the meantime (ADR-0005).
 - The staff role stays in `users.role` (ADR-0028).
 - Failed background jobs are not deleted. How long to keep them is an open question, marked with a `TODO` where the worker configures cleanup.
+
+Agreed by the owner on 2026-12-23:
+
+- Tests follow sections 73-85 of the owner's design in full. Rules and deciders, commands and queries, repositories and readers, HTTP handlers and jobs each have a test file of their own beside them. Rules and deciders include property and golden tests. Commands and queries use test Layers, plus database scenarios where there are transactions or concurrency. Repositories and readers run against the real database. A test double passes the same contract tests as the real SQL. Lint enforces that the test exists and exempts only logic-free files (ports, `layers.ts`, `public.ts`). Scenario tests stay as an addition.
+- `http/SharedResponseMapper.ts` replaces `responses.ts`.
+- Streak bridges stay as they are for now: answers of an exam finished late count on the earlier day, but a bridge already spent is not returned. Revisit when rewriting `gamification`.
+- The limit of 30 submission attempts a minute stays.
+- The Docker images keep `npm install --global pnpm@latest turbo@latest`, an earlier deliberate decision of the owner. pnpm and Turbo are not pinned there.
+- Step 5.5 rewrites the whole reference set at once: `staff`, `learning` with `daily-plan`, `written-study`, `account-deletion`, and the slice of `sources` that uploads a source PDF and calls ELI. This is not approval for step 6.
+- A round completed by withdrawing a question grants its reward with the next regular answer. The quiz stays as it is.
+- A favourites session takes the most recently added favourites first in both study modes, also when the learner asks for fewer than are marked. This changes ADR-0002; the oral mode changes to match the written one.
+- Session summaries show no earned XP, because the learner sees it right after each answer. The written mode gets none, the oral summary (`OralSessionResultCard`) loses it, and the API field goes if nothing else uses it. The animations after an answer and the mock exam result stay.
 
 ## Way of working
 
@@ -54,7 +66,6 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
-- **Step 7:** pin pnpm and Turbo in the Dockerfiles.
 
 ### Schema fixes left to the module steps
 
@@ -66,23 +77,24 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6b, `gamification`:** study days as `date`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
-- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events; the XP of a session on the session.
+- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events.
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
 
 ## Steps
 
-| Step                                                                                    | Status  |
-| --------------------------------------------------------------------------------------- | ------- |
-| 1. Audit, isolated test services, E2E baseline                                          | Done    |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done    |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
-| 6c. `written-study`, `oral-study`                                                       | Pending |
-| 6d. `submissions`, `editorial-work`                                                     | Pending |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
+| Step                                                                                    | Status      |
+| --------------------------------------------------------------------------------------- | ----------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done        |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done        |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done        |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done        |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done        |
+| 5.5. Finish the skeleton. Step 6 starts only with the owner's explicit approval         | In progress |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending     |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending     |
+| 6c. `written-study`, `oral-study`                                                       | Pending     |
+| 6d. `submissions`, `editorial-work`                                                     | Pending     |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending     |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending     |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending     |

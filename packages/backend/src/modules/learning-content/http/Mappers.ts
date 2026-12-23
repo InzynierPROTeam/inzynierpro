@@ -29,7 +29,7 @@ import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
 import type { EliBuildWarning } from '../domain/EliBuildModel.js'
 import type { EliBuildProgress } from '../domain/EliBuildModel.js'
 import type { SourceEdition, SourceDocument } from '../domain/SourceModel.js'
-import { toResolvedRichContentDto, toDocumentSectionDtos } from '../responses.js'
+import { toResolvedRichContentDto, toDocumentSectionDtos } from './SharedResponseMapper.js'
 
 export const toContentUploadDto = ({
   assetId,

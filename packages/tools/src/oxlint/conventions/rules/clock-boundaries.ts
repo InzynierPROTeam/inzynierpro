@@ -16,7 +16,7 @@ const readImports: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 const receivesTime = (source: BackendSource) =>
   source.layer === 'ports' ||
   source.layer === 'http' ||
-  source.layer === 'responses' ||
+  source.layer === 'shared-mapper' ||
   (source.layer === 'infrastructure' && source.path.includes('/infrastructure/persistence/'))
 
 export const clockBoundariesRule = defineRule({

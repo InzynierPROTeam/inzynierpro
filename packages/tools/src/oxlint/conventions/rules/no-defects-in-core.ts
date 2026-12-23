@@ -5,7 +5,14 @@ import { effectBindings } from './effect-bindings.ts'
 import { memberPath } from './member-path.ts'
 
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
-const legacyLayers: ReadonlyArray<BackendLayer> = ['domain', 'application', 'ports', 'http']
+
+const legacyLayers: ReadonlyArray<BackendLayer> = [
+  'domain',
+  'application',
+  'ports',
+  'http',
+  'shared-mapper',
+]
 
 export const noDefectsInCoreRule = defineRule({
   meta: {

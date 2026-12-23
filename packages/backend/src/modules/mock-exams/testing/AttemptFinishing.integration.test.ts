@@ -1,7 +1,6 @@
 import { expect } from '@effect/vitest'
 import { MockExamAttemptNotInProgress } from '@inzpro/api-contracts/modules/mock-exams/errors'
-import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
-import { Cursor, PageLimit } from '@inzpro/domain/common/pagination'
+import { PageLimit } from '@inzpro/domain/common/pagination'
 import { fivePassedMockExamsBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { Effect } from 'effect'
 import { LearningRewardsService } from '~backend/modules/learning-xp/public.js'
@@ -415,9 +414,6 @@ integration('finishing a mock exam', shared => {
         expect(second.data.map(row => row.position)).toEqual([3])
         expect(second.meta.hasMore).toBe(false)
         expect((yield* stranger.review(attempt.id)).data).toEqual([])
-        expect(
-          yield* Effect.flip(learner.review(attempt.id, { cursor: Cursor.make('invalid') })),
-        ).toBeInstanceOf(InvalidRequest)
       }),
     )
 

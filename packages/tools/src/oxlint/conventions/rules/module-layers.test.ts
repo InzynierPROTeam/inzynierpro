@@ -106,8 +106,18 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       filename: '/repo/packages/backend/src/modules/exam-calendar/http/Handlers.test.ts',
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
+    {
+      filename: '/repo/packages/backend/src/modules/written-study/http/StudyMappers.ts',
+      code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
+    },
   ],
   invalid: [
+    {
+      filename:
+        '/repo/packages/backend/src/modules/written-study/application/StartSessionCommand.ts',
+      code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
+      errors: [{ messageId: 'inward' }],
+    },
     {
       filename: file('application/ChangeGoalCommand.ts'),
       code: "import { AccountRepository } from '~backend/modules/identity/public.js'",
