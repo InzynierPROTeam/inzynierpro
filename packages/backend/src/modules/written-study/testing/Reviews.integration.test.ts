@@ -4,7 +4,8 @@ import {
   substantiveChange,
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
+import { ReviewScheduler } from '~backend/modules/learning/public.js'
 import {
   examRuntime,
   publishExamRevision,
@@ -13,6 +14,8 @@ import {
 import { integration } from '~backend/testing/SharedApi.js'
 import { reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
+import { ReviewHistoryRepository } from '../application/ports/ReviewHistoryRepository.js'
+import * as WrittenReviewPolicy from '../domain/WrittenReviewPolicy.js'
 import * as StudyLearner from './StudyLearner.js'
 
 const { studyLearner, material, atDay } = StudyLearner
@@ -332,6 +335,36 @@ integration('written reviews', shared => {
 
           expect(yield* card).toEqual(Option.none())
         }),
+    )
+
+    it.effect('replays the stored learning events into the stored review card', () =>
+      Effect.gen(function* () {
+        const fixture = yield* studied(1)
+        const { learner, pathId, questions } = fixture
+        const questionId = questions[0]!.id
+
+        yield* atDay(longAfter)
+        yield* reviewOne(fixture)
+        yield* atDay(2 * longAfter)
+        yield* reviewOne(fixture)
+
+        const events = yield* ReviewHistoryRepository.use(reviewHistory =>
+          reviewHistory.events(learner.userId, pathId, [questionId]),
+        )
+
+        const reviewScheduler = yield* ReviewScheduler
+
+        const replayed = WrittenReviewPolicy.replayReviews(events, (card, rating, at) =>
+          reviewScheduler.review(questionId, card, rating, at),
+        )
+
+        const stored = Option.getOrThrow(yield* reviewCardOf(learner.userId, pathId, questionId))
+        const { dueAt, ...card } = Option.getOrThrow(replayed).card
+
+        expect(events).toHaveLength(3)
+        expect(stored).toMatchObject({ ...card, reps: 3 })
+        expect(DateTime.formatIso(stored.dueAt)).toBe(DateTime.formatIso(dueAt))
+      }).pipe(Effect.provide(ReviewScheduler.layer)),
     )
 
     it.effect('keeps an answer to replaced content away from the card of the new content', () =>

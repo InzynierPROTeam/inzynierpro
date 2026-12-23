@@ -12,7 +12,7 @@ const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlReviewQueueReader', shared => {
   shared.layer(examRuntime)(it => {
-    it.effect('takes due questions by due time, not by their place in the material', () =>
+    it.effect('gives the golden selection of due questions, by due time and not by place', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(3)
         const reviewQueueReader = yield* ReviewQueueReader

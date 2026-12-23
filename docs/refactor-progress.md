@@ -29,7 +29,7 @@ Agreed by the owner on 2026-12-22. The step that implements a decision updates t
 - Exam answers follow ADR-0010: a question earns XP once per study day and study kind, however many exams contain it.
 - The exam flag is saved without a version, so it cannot make an answer stale (changes ADR-0004).
 - Rewards of an exam that ran out of time are stored with the attempt and shown with its result.
-- An exam answer counts at the time it was given, even when the exam is finished later. A wrong one still returns the question for review if it was studied in the meantime (ADR-0005).
+- An exam answer counts at the time it was given, even when the exam is finished later. A wrong one still returns the question for review if it was studied in the meantime (ADR-0005). Step 5.5 replaces the second sentence: the review state replays the answers in the order they were given.
 - The staff role stays in `users.role` (ADR-0028).
 - Failed background jobs are not deleted. How long to keep them is an open question, marked with a `TODO` where the worker configures cleanup.
 

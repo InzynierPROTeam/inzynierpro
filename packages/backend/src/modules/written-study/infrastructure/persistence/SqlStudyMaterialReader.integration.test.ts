@@ -16,48 +16,49 @@ const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlStudyMaterialReader', shared => {
   shared.layer(examRuntime)(it => {
-    it.effect('selects the questions of a document in the order they were written', () =>
-      Effect.gen(function* () {
-        const { learner, documentId, pathId, questions } = yield* studyLearner(4)
-        const studyMaterialReader = yield* StudyMaterialReader
-        const studyProgressRepository = yield* StudyProgressRepository
+    it.effect(
+      'gives the golden selection of uncovered questions in the order they were written',
+      () =>
+        Effect.gen(function* () {
+          const { learner, documentId, pathId, questions } = yield* studyLearner(4)
+          const studyMaterialReader = yield* StudyMaterialReader
+          const studyProgressRepository = yield* StudyProgressRepository
 
-        const candidates = (
-          selection: typeof uncoveredQuestions | typeof coveredQuestions,
-          limit: number,
-        ) =>
-          studyMaterialReader.sessionCandidates(
+          const candidates = (
+            selection: typeof uncoveredQuestions | typeof coveredQuestions,
+            limit: number,
+          ) =>
+            studyMaterialReader.sessionCandidates(
+              learner.userId,
+              pathId,
+              round,
+              documentId,
+              selection,
+              count(limit),
+            )
+
+          const written = questions.map(({ id }) => id)
+          const before = yield* candidates(uncoveredQuestions, 10)
+
+          expect(before.map(({ questionId }) => questionId)).toEqual(written)
+          expect(before.map(({ answerIds }) => answerIds.length)).toEqual([3, 3, 3, 3])
+          expect(yield* candidates(uncoveredQuestions, 10)).toEqual(before)
+
+          yield* studyProgressRepository.cover(
             learner.userId,
             pathId,
+            before[1]!.questionId,
+            before[1]!.questionRevisionId,
             round,
-            documentId,
-            selection,
-            count(limit),
           )
 
-        const written = questions.map(({ id }) => id)
-        const before = yield* candidates(uncoveredQuestions, 10)
-
-        expect(before.map(({ questionId }) => questionId)).toEqual(written)
-        expect(before.map(({ answerIds }) => answerIds.length)).toEqual([3, 3, 3, 3])
-        expect(yield* candidates(uncoveredQuestions, 10)).toEqual(before)
-
-        yield* studyProgressRepository.cover(
-          learner.userId,
-          pathId,
-          before[1]!.questionId,
-          before[1]!.questionRevisionId,
-          round,
-        )
-
-        expect((yield* candidates(uncoveredQuestions, 2)).map(found => found.questionId)).toEqual([
-          written[0],
-          written[2],
-        ])
-        expect((yield* candidates(coveredQuestions, 10)).map(found => found.questionId)).toEqual(
-          written,
-        )
-      }),
+          expect((yield* candidates(uncoveredQuestions, 2)).map(found => found.questionId)).toEqual(
+            [written[0], written[2]],
+          )
+          expect((yield* candidates(coveredQuestions, 10)).map(found => found.questionId)).toEqual(
+            written,
+          )
+        }),
     )
 
     it.effect('counts the coverage of a document and of the path', () =>

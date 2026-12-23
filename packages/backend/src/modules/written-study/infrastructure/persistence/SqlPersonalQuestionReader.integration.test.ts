@@ -11,7 +11,7 @@ const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlPersonalQuestionReader', shared => {
   shared.layer(examRuntime)(it => {
-    it.effect('takes the most recently marked questions first', () =>
+    it.effect('gives the golden selection of favourites, the most recently marked first', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(3)
         const personalQuestionReader = yield* PersonalQuestionReader
