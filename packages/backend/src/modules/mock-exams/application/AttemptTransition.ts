@@ -1,5 +1,6 @@
 import { DateTime, Effect, Option } from 'effect'
 
+import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
@@ -28,7 +29,7 @@ export const transitionAttempt = Effect.fn('AttemptTransition.transitionAttempt'
 
   const next = MockExamAttemptDecider.evolve(locked.value, event)
 
-  yield* mockExamAttemptRepository.save(next, event)
+  yield* mockExamAttemptRepository.save(next, event, AttemptClockPolicy.pausesOf(next))
 
   return Option.some(next)
 })

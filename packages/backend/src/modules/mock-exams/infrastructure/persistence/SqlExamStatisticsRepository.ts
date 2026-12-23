@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const statements = makeExamStatisticsStatements(sql)
 
     return ExamStatisticsRepository.of({
-      recordFinishedExam: Effect.fn('ExamStatisticsRepository.recordFinishedExam')(function* ({
+      recordFinishedExam: Effect.fn('SqlExamStatisticsRepository.recordFinishedExam')(function* ({
         isPassed,
         percent,
         activeSeconds,
