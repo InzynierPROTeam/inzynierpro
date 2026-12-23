@@ -92,7 +92,7 @@ export const noSwallowedErrorsRule = defineRule({
     schema: [],
     messages: {
       swallowed:
-        'This drops every failure. Handle the expected ones with Effect.catchTag or Effect.catchIf, or log the cause first.',
+        'This drops a failure. Handle the expected ones with Effect.catchTag or Effect.catchIf by recovering with a value or an action, or log the cause first.',
     },
   },
   create(context) {
