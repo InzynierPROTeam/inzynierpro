@@ -68,6 +68,16 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-open],
+  [data-closed],
+  [data-starting-style],
+  [data-ending-style] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -3,7 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import { Duration } from 'effect'
 import { apiUrl, businessTime, platformUrl } from '~e2e/environment'
 import { signInThroughApi, uniqueEmail } from '~e2e/fixtures/shared/auth'
-import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
+import { freezeDate, shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
 
 export const technicalConfiguration = {
   specializationId: '60000000-0000-7000-8000-000000000001',
@@ -44,7 +44,7 @@ const declineOptionalCookies = (page: Page) =>
 
 const prepareLearnerPage = async (page: Page) => {
   await useOwnClientAddress(page)
-  await page.clock.setFixedTime(businessTime)
+  await freezeDate(page.context(), businessTime)
   await declineOptionalCookies(page)
 }
 
