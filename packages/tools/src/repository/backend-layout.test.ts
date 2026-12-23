@@ -42,6 +42,76 @@ const withoutRole = (backendRoot: string, paths: ReadonlyArray<string>) =>
     return !classifyBackendPath(source).legacy && !backendFileRole(backendRoot, source).accepted
   })
 
+const applicationRole = /(?:Command|Query|Service|Job|EventHandler|Projection|Errors|Queue)\.ts$/
+
+const applicationFile = /^packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/application\//
+
+const unsuffixedApplicationFiles = (paths: ReadonlyArray<string>) =>
+  paths.filter(
+    path =>
+      applicationFile.test(path) &&
+      !path.includes('/application/ports/') &&
+      !path.endsWith('.test.ts') &&
+      !applicationRole.test(path) &&
+      !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy,
+  )
+
+const helpers = {
+  learning: ['DailyPlans', 'ReviewScheduler'],
+  'mock-exams': [
+    'AttemptCreation',
+    'AttemptExpiry',
+    'AttemptFinalization',
+    'AttemptTransition',
+    'AttemptView',
+    'EditableAttemptQuestion',
+    'ExamAccess',
+    'ExamBlueprintPublication',
+    'LearnerMockExamData',
+    'LockedExamAccess',
+  ],
+  notifications: ['NotificationAccountData', 'NotificationDelivery'],
+  staff: [
+    'StaffAccess',
+    'StaffAccessSaving',
+    'StaffAccountData',
+    'StaffChanges',
+    'TeamAccessReplacement',
+    'TeamMemberLookup',
+  ],
+  'written-study': [
+    'LearnerWrittenData',
+    'SessionPreviewReading',
+    'StoredStudySession',
+    'StudyProgress',
+    'StudySessionStart',
+    'WrittenEvidence',
+    'WrittenQuestionAnnotations',
+  ],
+}
+
+describe('application files', () => {
+  it('reports a file without a role suffix', () => {
+    const paths = [
+      `${moduleFolder}/written-study/application/ListDocuments.ts`,
+      `${moduleFolder}/written-study/application/ListDocumentsQuery.ts`,
+      `${moduleFolder}/written-study/application/ports/StudyReader.ts`,
+    ]
+
+    expect(unsuffixedApplicationFiles(paths)).toEqual([paths[0]])
+  })
+
+  it('has no role suffix only where listed, as such a file is not checked to be read-only', () => {
+    const expected = Object.entries(helpers).flatMap(([name, files]) =>
+      files.map(file => `${moduleFolder}/${name}/application/${file}.ts`),
+    )
+
+    expect(unsuffixedApplicationFiles(sourceFiles('packages/backend')).toSorted()).toEqual(
+      expected.toSorted(),
+    )
+  })
+})
+
 describe('backend layout', () => {
   it('reports a file of any type that has no role', () => {
     const [legacy = ''] = legacyModules

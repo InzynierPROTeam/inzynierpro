@@ -113,6 +113,21 @@ describe('test files', () => {
     )
   })
 
+  it('accepts no double of a port under another name', () => {
+    const doubles = [
+      `${module}/testing/FakeXpRepository.ts`,
+      `${module}/testing/MemoryXpStore.ts`,
+      `${module}/testing/XpReader.ts`,
+      `${module}/testing/StubClient.ts`,
+    ]
+
+    expect(problemsOf(Object.fromEntries(doubles.map(path => [path, logic])))).toEqual(
+      doubles.map(
+        path => `${path} is a double of a port, so name it InMemory<Port> and give it a contract`,
+      ),
+    )
+  })
+
   it('runs one contract against every in-memory port and its SQL adapter', () => {
     const double = `${module}/testing/InMemoryStreakRepository.ts`
     const contract = `${module}/testing/StreakRepositoryContract.ts`

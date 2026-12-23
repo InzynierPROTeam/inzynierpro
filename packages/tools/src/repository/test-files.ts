@@ -24,6 +24,9 @@ const outsideTheStandard = [
 ]
 
 const testFile = new RegExp(testFilePattern)
+const testingFile = new RegExp(`^${backend}(?:(?:modules|workflows)/[^/]+/)?testing/(?:[^/]+/)*`)
+const otherDoubleName = /^(?:Fake|Mock(?!Exam)|Stub|Dummy|Memory)[A-Z]/
+const portName = /(?:Repository|Reader|Queue|Scheduler|Client)$/
 const statements = /Statements\.ts$/
 const unitTested = new RegExp(`^${unit}(?:domain|application)/`)
 
@@ -156,12 +159,25 @@ const contractProblems = (sources: Sources, path: string) => {
   ].filter(Predicate.isNotUndefined)
 }
 
+const isMisnamedDouble = (path: string) => {
+  const name = posix.basename(path, '.ts')
+
+  return (
+    testingFile.test(path) &&
+    (otherDoubleName.test(name) || (portName.test(name) && !name.startsWith('InMemory')))
+  )
+}
+
 const fileProblems = (sources: Sources, path: string) => {
-  if (
-    testFile.test(path) ||
-    backendSource(`/${path}`)?.legacy !== false ||
-    outsideTheStandard.some(pattern => pattern.test(path))
-  ) {
+  if (testFile.test(path) || backendSource(`/${path}`)?.legacy !== false) {
+    return []
+  }
+
+  if (isMisnamedDouble(path)) {
+    return [`${path} is a double of a port, so name it InMemory<Port> and give it a contract`]
+  }
+
+  if (outsideTheStandard.some(pattern => pattern.test(path))) {
     return []
   }
 

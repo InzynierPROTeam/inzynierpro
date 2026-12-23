@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { backendUnitSource } from '../../backend-source.ts'
+import { backendUnitSource, productionBackendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 
@@ -18,6 +18,14 @@ const genericErrors = new Set([
 
 const baseName = (node: ESTree.Expression) =>
   memberPath(node.type === 'CallExpression' ? node.callee : node)
+
+const isText = (node: ESTree.Expression): boolean => {
+  if (node.type === 'TSAsExpression' || node.type === 'TSSatisfiesExpression') {
+    return isText(node.expression)
+  }
+
+  return node.type === 'Literal' || node.type === 'TemplateLiteral'
+}
 
 export const errorDeclarationsRule = defineRule({
   meta: {
@@ -47,23 +55,39 @@ export const errorDeclarationsRule = defineRule({
       }
     }
 
-    const source = backendUnitSource(path)
-
-    if (source === undefined || source.legacy || source.test !== undefined || source.testing) {
+    if (productionBackendSource(path) === undefined) {
       return {}
     }
 
+    const inUnit = backendUnitSource(path) !== undefined
+
     const checkConstruction = (node: ESTree.NewExpression | ESTree.CallExpression) => {
-      if (node.callee.type === 'Identifier' && genericErrors.has(node.callee.name)) {
+      if (inUnit && node.callee.type === 'Identifier' && genericErrors.has(node.callee.name)) {
         context.report({ node, messageId: 'generic', data: { name: node.callee.name } })
       }
     }
 
     return {
       NewExpression: checkConstruction,
-      CallExpression: checkConstruction,
+      CallExpression(node) {
+        checkConstruction(node)
+
+        const [failure] = node.arguments
+
+        if (
+          memberPath(node.callee) === 'Effect.fail' &&
+          failure !== undefined &&
+          failure.type !== 'SpreadElement' &&
+          isText(failure)
+        ) {
+          context.report({ node: failure, messageId: 'generic', data: { name: 'string' } })
+        }
+      },
       ClassDeclaration(node) {
-        if (node.superClass !== null && untypedBases.has(baseName(node.superClass) ?? '')) {
+        const untyped =
+          node.superClass !== null && untypedBases.has(baseName(node.superClass) ?? '')
+
+        if (inUnit && untyped && node.superClass !== null) {
           context.report({ node: node.superClass, messageId: 'schema' })
         }
       },
