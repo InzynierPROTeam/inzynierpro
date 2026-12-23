@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { questionNotFound } from '~backend/modules/learning/http/Errors.js'
-import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import { clearOralQuestionNote } from '~backend/modules/oral-study/application/ClearOralQuestionNoteCommand.js'
 import { getOralQuestionNotes } from '~backend/modules/oral-study/application/OralQuestionNotesQuery.js'
 import { saveOralQuestionNote } from '~backend/modules/oral-study/application/SaveOralQuestionNoteCommand.js'
@@ -36,7 +36,10 @@ export const notesHandlers = {
     ).pipe(
       Effect.map(result => ({
         questionId: result.questionId,
-        note: Option.match(result.note, { onNone: () => null, onSome: toQuestionNoteDto }),
+        note: Option.match(result.note, {
+          onNone: () => null,
+          onSome: SharedQuestionNoteResponseMapper.toResponse,
+        }),
       })),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
@@ -46,11 +49,14 @@ export const notesHandlers = {
     ).pipe(
       Effect.map(result => ({
         questionId: result.questionId,
-        note: Option.match(result.note, { onNone: () => null, onSome: toQuestionNoteDto }),
+        note: Option.match(result.note, {
+          onNone: () => null,
+          onSome: SharedQuestionNoteResponseMapper.toResponse,
+        }),
       })),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        QuestionNotOnPath: () => questionNotFound,
+        QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),
 } satisfies {

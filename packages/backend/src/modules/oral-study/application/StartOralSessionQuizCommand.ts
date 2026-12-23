@@ -10,7 +10,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option, Random } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { StudySessionMissing } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'

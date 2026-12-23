@@ -14,7 +14,7 @@ import {
   LearningAchievement,
   noLearningRewards,
 } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { StudySessionMissing } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'

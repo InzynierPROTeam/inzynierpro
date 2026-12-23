@@ -14,20 +14,18 @@ import {
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { addWarsawDays, getDaysUntil } from '@inzpro/utils/date'
 import { DateTime, Effect, Option } from 'effect'
+
 import type {
   DailyPlan,
   DailyPlanRecord,
   DailyPlanSettings,
   NewDailyPlan,
   PlanPreference,
-} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import {
-  InvalidPlanPreference,
-  StaleDailyPlanSettings,
-} from '~backend/modules/daily-plan/domain/Errors.js'
-import type { LearningRoundProgress } from '~backend/modules/learning/domain/LearningRoundModel.js'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+} from './DailyPlan.js'
+import { InvalidPlanPreference, StaleDailyPlanSettings } from './DailyPlanErrors.js'
+import type { LearningRoundProgress } from './LearningRound.js'
+import * as LearningRoundPolicy from './LearningRoundPolicy.js'
+import { studyDayOf } from './StudyDay.js'
 
 const dailyPlanBufferDays = 7
 
@@ -104,7 +102,7 @@ type PreferenceInput = {
   readonly preference: PlanPreference
 }
 
-export const acceptsPlanPreference = ({ now, examAt, preference }: PreferenceInput) =>
+const acceptsPlanPreference = ({ now, examAt, preference }: PreferenceInput) =>
   preference.mode !== targetDatePlanPreference ||
   isOwnTargetDateAhead(examDates(examAt, now), preference.targetDate)
 
@@ -160,13 +158,10 @@ export const changedDailyPlanSettings = ({
   return Effect.succeedSome({ version: nextDailyPlanSettingsVersion(current.version), preference })
 }
 
-const isRoundComplete = (progress: LearningRoundProgress) =>
-  currentLearningRound(progress) !== progress.round
-
 const roundToPlan = (progress: LearningRoundProgress): LearningRoundProgress =>
-  isRoundComplete(progress)
+  LearningRoundPolicy.isLearningRoundComplete(progress)
     ? {
-        round: currentLearningRound(progress),
+        round: LearningRoundPolicy.currentLearningRound(progress),
         questionCount: progress.questionCount,
         coveredQuestionCount: QuestionCount.make(0),
       }
@@ -205,13 +200,26 @@ export const draftDailyPlan = ({
 
 type ReplanInput = Omit<DraftInput, 'progress'> & { readonly record: DailyPlanRecord }
 
-export const replanDailyPlan = ({ now, examAt, record, settings }: ReplanInput): NewDailyPlan => ({
-  studyDay: record.studyDay,
-  round: record.round,
-  remainingQuestionCount: record.remainingQuestionCount,
-  ...planTarget(examDates(examAt, now), record.remainingQuestionCount, settings.preference),
-  settingsVersion: settings.version,
-})
+export const replanDailyPlan = ({
+  now,
+  examAt,
+  record,
+  settings,
+}: ReplanInput): Option.Option<NewDailyPlan> => {
+  const dates = examDates(examAt, now)
+
+  if (dates.isExamPassed) {
+    return Option.none()
+  }
+
+  return Option.some({
+    studyDay: record.studyDay,
+    round: record.round,
+    remainingQuestionCount: record.remainingQuestionCount,
+    ...planTarget(dates, record.remainingQuestionCount, settings.preference),
+    settingsVersion: settings.version,
+  })
+}
 
 const questionsBehindPace = (
   today: DateTime.Utc,
@@ -249,7 +257,16 @@ export type RoundCoverage = {
 export const isCountedPlanAnswer = ({ before, after }: RoundCoverage) =>
   after.coveredQuestionCount > before.coveredQuestionCount
 
-export const closesPlannedRound = ({ after }: RoundCoverage) => isRoundComplete(after)
+export const closesPlannedRound = ({ after }: RoundCoverage) =>
+  LearningRoundPolicy.isLearningRoundComplete(after)
+
+export const reachesPlanTarget = (record: DailyPlanRecord) =>
+  record.targetQuestionCount > 0 &&
+  record.completedQuestionCount >= record.targetQuestionCount &&
+  Option.isNone(record.roundCompletedAt)
+
+export const closesRoundShortOfTarget = (record: DailyPlanRecord) =>
+  record.targetQuestionCount > 0 && record.completedQuestionCount < record.targetQuestionCount
 
 type DailyPlanInput = Omit<DraftInput, 'progress'> & {
   readonly record: Option.Option<DailyPlanRecord>

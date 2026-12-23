@@ -10,7 +10,7 @@ import {
   LearningAchievement,
   noLearningRewards,
 } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { StudySessionMissing } from '~backend/modules/learning/domain/Errors.js'
+import { StudySessionMissing } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'

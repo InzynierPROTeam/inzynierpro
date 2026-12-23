@@ -3,7 +3,7 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import type { StudyDay } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { StudyDay } from '~backend/modules/learning/public.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 

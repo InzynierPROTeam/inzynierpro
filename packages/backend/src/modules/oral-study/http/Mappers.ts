@@ -28,11 +28,8 @@ import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
 } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
-import {
-  answeredPercent,
-  studySessionStatus,
-} from '~backend/modules/learning/domain/SessionProgressRules.js'
-import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
+import { answeredPercent, studySessionStatus } from '~backend/modules/learning/public.js'
 import type { OralCategoryQuestion } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
 import type { OralFavoritesPreview } from '~backend/modules/oral-study/domain/OralFavoritesSessionModel.js'
 import type {
@@ -85,7 +82,10 @@ export const toOralSessionQuestionDto = (
   body: toResolvedRichContentDto(body, addresses),
   answer: toResolvedRichContentDto(answer, addresses),
   references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
-  note: Option.match(note, { onNone: () => null, onSome: toQuestionNoteDto }),
+  note: Option.match(note, {
+    onNone: () => null,
+    onSome: SharedQuestionNoteResponseMapper.toResponse,
+  }),
   selfAssessment: Option.match(selfAssessment, {
     onNone: () => null,
     onSome: ({ value, assessedAt }) => ({
@@ -122,7 +122,10 @@ export const toOralQuestionDetailsDto = (
   body: toResolvedRichContentDto(body, addresses),
   answer: toResolvedRichContentDto(answer, addresses),
   references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
-  note: Option.match(note, { onNone: () => null, onSome: toQuestionNoteDto }),
+  note: Option.match(note, {
+    onNone: () => null,
+    onSome: SharedQuestionNoteResponseMapper.toResponse,
+  }),
 })
 
 export const toOralStudySessionSummaryDto = ({
@@ -251,7 +254,7 @@ export const toOralQuestionNoteItemDto = (
 ): OralQuestionNoteItemDto => ({
   ...item,
   body: toResolvedRichContentDto(body, addresses),
-  note: toQuestionNoteDto(note),
+  note: SharedQuestionNoteResponseMapper.toResponse(note),
 })
 
 export const toOralFavoritesPreviewDto = ({

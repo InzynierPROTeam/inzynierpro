@@ -22,7 +22,7 @@ import {
   writtenLearningEvents,
   writtenReviewStates,
 } from '~backend/database/tables/written-study.js'
-import { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
+import { ReviewQueue } from '~backend/modules/learning/public.js'
 
 import { CandidateRow } from './MaterialStatements.js'
 

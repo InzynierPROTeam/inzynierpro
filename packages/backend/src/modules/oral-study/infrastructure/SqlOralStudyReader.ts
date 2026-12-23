@@ -1,7 +1,6 @@
 import { Effect, Layer } from 'effect'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 
-import { oralDailyPlanReader } from './SqlDailyPlanReader.js'
 import { oralFavoritesReader } from './SqlFavoritesReader.js'
 import { oralMaterialReader } from './SqlMaterialReader.js'
 import { oralNotesReader } from './SqlNotesReader.js'
@@ -17,7 +16,6 @@ export const layer = Layer.effect(
     const favoritesReader = yield* oralFavoritesReader
     const sessionReader = yield* oralSessionReader
     const reviewReader = yield* oralReviewReader
-    const dailyPlanReader = yield* oralDailyPlanReader
     const statisticsReader = yield* oralStatisticsReader
     const questionDetailsReader = yield* oralQuestionDetailsReader
     const notesReader = yield* oralNotesReader
@@ -27,7 +25,6 @@ export const layer = Layer.effect(
       ...favoritesReader,
       ...sessionReader,
       ...reviewReader,
-      ...dailyPlanReader,
       ...statisticsReader,
       ...questionDetailsReader,
       ...notesReader,

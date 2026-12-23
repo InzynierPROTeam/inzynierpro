@@ -1,7 +1,7 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { expect, test } from 'vitest'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 
 import { LearningAchievement } from './LearningRewardModel.js'
 import { achievementBadges, totalXpBadges } from './LearningRewardRules.js'

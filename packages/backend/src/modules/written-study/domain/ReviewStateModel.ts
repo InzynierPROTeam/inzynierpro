@@ -5,6 +5,7 @@ import type {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
+import type { LearningMode, LearningEventId } from '@inzpro/domain/modules/learning/review'
 import type {
   SessionQuestionPosition,
   StudySessionId,
@@ -16,11 +17,7 @@ import type {
 import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Data, Schema } from 'effect'
-import type {
-  LearningMode,
-  LearningEventId,
-  ReviewCard,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { ReviewCard } from '~backend/modules/learning/public.js'
 
 export const noAssistance = 'none'
 

@@ -1,7 +1,6 @@
 import { Effect, Layer } from 'effect'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 
-import { writtenDailyPlanReader } from './SqlDailyPlanReader.js'
 import { writtenFavoritesReader } from './SqlFavoritesReader.js'
 import { writtenMaterialReader } from './SqlMaterialReader.js'
 import { writtenNotesReader } from './SqlNotesReader.js'
@@ -17,7 +16,6 @@ export const layer = Layer.effect(
     const sessionReader = yield* writtenSessionReader
     const reviewReader = yield* writtenReviewReader
     const favoritesReader = yield* writtenFavoritesReader
-    const dailyPlanReader = yield* writtenDailyPlanReader
     const statisticsReader = yield* writtenStatisticsReader
     const questionDetailsReader = yield* writtenQuestionDetailsReader
     const notesReader = yield* writtenNotesReader
@@ -27,7 +25,6 @@ export const layer = Layer.effect(
       ...sessionReader,
       ...reviewReader,
       ...favoritesReader,
-      ...dailyPlanReader,
       ...statisticsReader,
       ...questionDetailsReader,
       ...notesReader,

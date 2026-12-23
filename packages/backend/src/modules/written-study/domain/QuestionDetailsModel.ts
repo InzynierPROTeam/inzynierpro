@@ -7,7 +7,7 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import type { Option } from 'effect'
-import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import type { QuestionNote } from '~backend/modules/learning/public.js'
 
 export type QuestionDetails = {
   readonly questionId: WrittenQuestionId

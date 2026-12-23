@@ -20,7 +20,7 @@ import {
 import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Option, Record } from 'effect'
-import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import type { LearningRoundNumber } from '~backend/modules/learning/public.js'
 
 import { LearningAchievement, type RewardTrigger } from './LearningRewardModel.js'
 import type { BadgeXpAward, XpAward } from './LearningXpModel.js'

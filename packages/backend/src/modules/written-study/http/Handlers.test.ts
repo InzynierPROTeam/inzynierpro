@@ -13,7 +13,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { beforeAll, afterAll, expect, test } from 'vitest'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {

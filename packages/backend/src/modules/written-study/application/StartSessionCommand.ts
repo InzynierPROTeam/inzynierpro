@@ -12,9 +12,11 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { StaleSessionScope } from '~backend/modules/learning/domain/Errors.js'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import { isAllowedQuestionCount } from '~backend/modules/learning/domain/SessionCountRules.js'
+import {
+  StaleSessionScope,
+  currentLearningRound,
+  isAllowedQuestionCount,
+} from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'

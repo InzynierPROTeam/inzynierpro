@@ -5,8 +5,7 @@ import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-s
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { currentLearningRound, studyMomentAt } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import {
   type OralQuestionFilter,

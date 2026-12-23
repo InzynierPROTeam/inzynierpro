@@ -1,6 +1,6 @@
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
 import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { StatisticCount } from '~backend/modules/learning/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ExamStatisticsRepository } from '../../application/ports/ExamStatisticsRepository.js'

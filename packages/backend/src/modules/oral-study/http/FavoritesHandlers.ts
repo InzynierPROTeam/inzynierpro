@@ -1,7 +1,10 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  QuestionNotFound,
+  StaleSessionPreview,
+} from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { questionNotFound, staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import { markOralFavorite } from '~backend/modules/oral-study/application/MarkOralFavoriteCommand.js'
 import { getOralFavoriteQuestions } from '~backend/modules/oral-study/application/OralFavoriteQuestionsQuery.js'
 import {
@@ -52,7 +55,7 @@ export const favoritesHandlers = {
     ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        QuestionNotOnPath: () => questionNotFound,
+        QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),
   GetOralFavoritesPreview: ({ params, query }) =>
@@ -91,7 +94,7 @@ export const favoritesHandlers = {
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
       }),

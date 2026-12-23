@@ -30,10 +30,7 @@ import {
   oralQuestionCoverage,
   oralQuestionNotes,
 } from '~backend/database/tables/oral-study.js'
-import {
-  LearningRoundNumber,
-  LearningRoundProgress,
-} from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber, LearningRoundProgress } from '~backend/modules/learning/public.js'
 import { OralCategoryQuestionPool } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
 
 const paths = pathOralQuestions.as('pq')

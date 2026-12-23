@@ -35,7 +35,7 @@ import {
   OralRevisionWithdrawal,
   RegionalQuestionLink,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'

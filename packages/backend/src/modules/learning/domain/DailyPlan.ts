@@ -1,20 +1,21 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import {
-  type dailyCountPlanPreference,
+  dailyCountPlanPreference,
   DailyPlanSettingsVersion,
-  type DailyQuestionCount,
+  DailyQuestionCount,
   type DayCount,
   defaultDailyPlanSettingsVersion,
   defaultPlanPreference,
   type examPassedDailyPlan,
   type noMaterialDailyPlan,
   type ScheduledDailyPlanStatus,
-  type targetDatePlanPreference,
+  targetDatePlanPreference,
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { DateTime } from 'effect'
 import { Schema } from 'effect'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+
+import { LearningRoundNumber } from './LearningRound.js'
 
 export const DailyPlanRecord = Schema.Struct({
   studyDay: DateTimeUtc,
@@ -31,18 +32,23 @@ export type DailyPlanRecord = typeof DailyPlanRecord.Type
 
 export type NewDailyPlan = Omit<DailyPlanRecord, 'completedQuestionCount' | 'roundCompletedAt'>
 
-export type PlanPreference =
-  | { readonly mode: typeof defaultPlanPreference }
-  | { readonly mode: typeof targetDatePlanPreference; readonly targetDate: DateTime.Utc }
-  | {
-      readonly mode: typeof dailyCountPlanPreference
-      readonly dailyQuestionCount: DailyQuestionCount
-    }
+export const PlanPreference = Schema.Union([
+  Schema.Struct({ mode: Schema.Literal(defaultPlanPreference) }),
+  Schema.Struct({ mode: Schema.Literal(targetDatePlanPreference), targetDate: DateTimeUtc }),
+  Schema.Struct({
+    mode: Schema.Literal(dailyCountPlanPreference),
+    dailyQuestionCount: DailyQuestionCount,
+  }),
+])
 
-export type DailyPlanSettings = {
-  readonly version: DailyPlanSettingsVersion
-  readonly preference: PlanPreference
-}
+export type PlanPreference = typeof PlanPreference.Type
+
+export const DailyPlanSettings = Schema.Struct({
+  version: DailyPlanSettingsVersion,
+  preference: PlanPreference,
+})
+
+export type DailyPlanSettings = typeof DailyPlanSettings.Type
 
 export const defaultDailyPlanSettings: DailyPlanSettings = {
   version: defaultDailyPlanSettingsVersion,

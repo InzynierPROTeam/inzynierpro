@@ -3,7 +3,7 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyMomentAt } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import type { ReviewPreview } from '~backend/modules/written-study/domain/ReviewSessionModel.js'

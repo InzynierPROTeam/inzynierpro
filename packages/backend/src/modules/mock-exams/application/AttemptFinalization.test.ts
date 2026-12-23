@@ -5,6 +5,7 @@ import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
+import { examMode } from '@inzpro/domain/modules/learning/review'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Effect, Layer, Option } from 'effect'
@@ -15,7 +16,7 @@ import {
   noLearningRewards,
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
-import { examMode, studyDayOf } from '~backend/modules/learning/public.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
 import {
   noAssistance,

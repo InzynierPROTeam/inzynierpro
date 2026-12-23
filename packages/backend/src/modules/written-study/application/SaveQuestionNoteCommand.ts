@@ -4,7 +4,7 @@ import type { QuestionNoteText } from '@inzpro/domain/modules/learning/question-
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { QuestionNotOnPath } from '~backend/modules/learning/domain/Errors.js'
+import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'

@@ -220,6 +220,7 @@ test('a reset removes the path learning of both kinds and keeps everything earne
   const unfinished = await decode(MockExamAttempt)(await learner.mockExam('/attempts', 'POST'))
 
   const dailyPlanBefore = await (await learner.study('/daily-plan')).json()
+  const oralDailyPlanBefore = await (await learner.study('/oral/daily-plan')).json()
   const learningXpBefore = await learner.learningXp()
   const streakBefore = await learner.streak()
   const assignmentBefore = await learner.assignment()
@@ -236,6 +237,7 @@ test('a reset removes the path learning of both kinds and keeps everything earne
   const statisticsBefore = await statistics()
 
   expect(dailyPlanBefore).toMatchObject({ completedQuestionCount: 1 })
+  expect(oralDailyPlanBefore).toMatchObject({ completedQuestionCount: 1 })
 
   const reset = await decode(PathResetResponse)(await learner.reset())
 
@@ -252,6 +254,9 @@ test('a reset removes the path learning of both kinds and keeps everything earne
     nextDueAt: null,
   })
   expect(await (await learner.study('/daily-plan')).json()).toMatchObject({
+    completedQuestionCount: 0,
+  })
+  expect(await (await learner.study('/oral/daily-plan')).json()).toMatchObject({
     completedQuestionCount: 0,
   })
 

@@ -1,10 +1,10 @@
-import { DateTime, Option } from 'effect'
 import {
   againRating,
   goodRating,
   hardRating,
   type ReviewRating,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
+} from '@inzpro/domain/modules/learning/review'
+import { DateTime, Option } from 'effect'
 import {
   type AssistanceLevel,
   explanationAssistance,
