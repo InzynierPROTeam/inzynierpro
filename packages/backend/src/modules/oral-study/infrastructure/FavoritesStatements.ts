@@ -135,7 +135,7 @@ export const makeFavoriteStatements = (sql: SqlClient.SqlClient) => {
       execute: ({ limit, ...scope }) => sql`
         SELECT ${favoriteCandidate.columns}
         ${favoriteQuestions(scope)}
-        ORDER BY ${pathCategories.position}, ${questions.categoryPosition}, ${questions.id}
+        ORDER BY ${favorites.createdAt} DESC, ${questions.id}
         LIMIT ${limit}
       `,
     }),

@@ -566,6 +566,9 @@ integration('a written study session', shared => {
         expect(failed._tag).toBe('InfrastructureError')
         expect(yield* learner.read(session.id)).toEqual(session)
         expect((yield* learner.question(session.id, 1))!.answer).toBeNull()
+        expect(yield* learner.preview({ documentId })).toMatchObject({
+          document: { completedQuestionCount: 0 },
+        })
         expect(yield* card).toEqual(Option.none())
         expect(yield* questionStatisticsOf(shown.questionRevisionId)).toEqual([])
         expect(yield* learner.client.LearningXp.GetLearningXp()).toMatchObject({ total: 0 })

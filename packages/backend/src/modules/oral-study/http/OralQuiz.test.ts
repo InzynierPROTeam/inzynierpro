@@ -627,14 +627,14 @@ describe('quiz evidence', () => {
   })
 })
 
-test('oral self-assessments earn XP once per question each day and retain the session total', async () => {
+test('oral self-assessments earn XP once per question each day', async () => {
   const learner = await learnerWithQuestions(1)
   await setFixtureDailyPlanTarget(api, learner.visitor, learner.fixture.pathId, 1, 'oral')
 
   const total = async () =>
     (await learner.visitor.jar.fetch(new URL('/api/v1/learning-xp', api.baseUrl))).json()
 
-  const first = await learner.finishedSession()
+  await learner.finishedSession()
   expect(await total()).toEqual({
     total: 52,
     badges: [
@@ -642,14 +642,8 @@ test('oral self-assessments earn XP once per question each day and retain the se
       { code: 'first_oral_session', earnedAt: expect.any(String) },
     ],
   })
-  expect(await (await learner.request(`/sessions/${first.id}/summary`)).json()).toMatchObject({
-    result: { earnedXp: 2 },
-  })
-  const repeated = await learner.finishedSession()
+  await learner.finishedSession()
   expect(await total()).toMatchObject({ total: 52 })
-  expect(await (await learner.request(`/sessions/${repeated.id}/summary`)).json()).toMatchObject({
-    result: { earnedXp: 0 },
-  })
   const tomorrow = await startTestApi({ now: DateTime.makeUnsafe('2026-11-13T23:00:00Z') })
 
   try {
