@@ -12,7 +12,7 @@ export const runApiScript = async (script: string, ...args: ReadonlyArray<string
       '@inzpro/backend',
       'exec',
       'tsx',
-      '--env-file-if-exists=test.env',
+      '--env-file-if-exists=.env.test',
       `src/testing/e2e/${script}.ts`,
       ...args,
     ],

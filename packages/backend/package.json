@@ -32,7 +32,7 @@
     "test:integration": "vitest run --project integration",
     "db:seed": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=../../apps/api/.env src/seed/main.ts",
     "db:reset": "pnpm db:seed --reset",
-    "e2e:serve": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --env-file-if-exists=test.env src/testing/e2e/server.ts",
+    "e2e:serve": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --env-file-if-exists=.env.test src/testing/e2e/server.ts",
     "otp": "tsx src/runtime/email/PrintSignInCode.ts"
   },
   "dependencies": {
