@@ -13,7 +13,7 @@ import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 const restartBaseDelay = Duration.seconds(1)
 const restartMaxDelay = Duration.minutes(1)
-const settledAfter = Duration.minutes(2)
+const settledAfter = Duration.minutes(5)
 const crashLoopFailures = 3
 
 type Streak = { readonly failures: number; readonly lastFailure: DateTime.Utc }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Deferred, Effect, Ref } from 'effect'
+import { Deferred, Effect, Queue, Ref } from 'effect'
 import { TestClock } from 'effect/testing'
 
 import { Supervision } from './Supervision.js'
@@ -64,9 +64,29 @@ describe('supervision of worker consumers', () => {
       expect(yield* Ref.get(starts)).toBe(3)
       expect(yield* isHealthy).toBe(false)
 
-      yield* TestClock.adjust('2 minutes')
+      yield* TestClock.adjust('5 minutes')
 
       expect(yield* isHealthy).toBe(true)
+    }).pipe(Effect.provide(Supervision.layer)),
+  )
+
+  it.effect('is unhealthy while each failure takes minutes to show', () =>
+    Effect.gen(function* () {
+      const failures = yield* Queue.unbounded<void>()
+      const { supervise, isHealthy } = yield* Supervision
+
+      yield* supervise(
+        'consumer',
+        Queue.take(failures).pipe(Effect.andThen(Effect.die(new Error('consumer failed')))),
+      )
+
+      for (const healthy of [true, true, false]) {
+        yield* TestClock.adjust('4 minutes')
+        yield* Queue.offer(failures, undefined)
+        yield* TestClock.adjust('0 millis')
+
+        expect(yield* isHealthy).toBe(healthy)
+      }
     }).pipe(Effect.provide(Supervision.layer)),
   )
 
@@ -93,7 +113,7 @@ describe('supervision of worker consumers', () => {
         }),
       )
       yield* TestClock.adjust('3 seconds')
-      yield* TestClock.adjust('5 minutes')
+      yield* TestClock.adjust('10 minutes')
       yield* Deferred.succeed(stopWorking, undefined)
       yield* TestClock.adjust('999 millis')
 
