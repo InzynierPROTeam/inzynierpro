@@ -80,6 +80,7 @@ for (const width of [1280, 375]) {
       .getByRole('textbox', { name: 'Powód wycofania' })
       .fill('Opracowanie wymaga poprawienia.')
     await page.getByRole('dialog').getByRole('button', { name: 'Wycofaj', exact: true }).click()
-    await expect(page.getByText('Opracowanie wymaga poprawienia.', { exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('main')).toContainText('Opracowanie wymaga poprawienia.')
   })
 }

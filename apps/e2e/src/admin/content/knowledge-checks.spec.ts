@@ -111,7 +111,7 @@ for (const width of [1280, 375]) {
       .fill('Pytanie wymaga poprawienia.')
     await page.getByRole('dialog').getByRole('button', { name: 'Wycofaj', exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(checks.getByText('Pytanie wymaga poprawienia.', { exact: true })).toBeVisible()
+    await expect(checks).toContainText('Pytanie wymaga poprawienia.')
     await expectNoSidewaysScroll(page)
   })
 }
