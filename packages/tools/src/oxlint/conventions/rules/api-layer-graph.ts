@@ -19,6 +19,7 @@ export const layerFacts = (file: string, source: string) => {
   const uses: string[] = []
   const keys: string[] = []
   const implementations: string[] = []
+  const constructions: string[] = []
   const localLayers = new Set<string>()
 
   for (const statement of program.body) {
@@ -95,6 +96,15 @@ export const layerFacts = (file: string, source: string) => {
       if (
         callee.type === 'MemberExpression' &&
         callee.object.type === 'Identifier' &&
+        callee.property.type === 'Identifier' &&
+        callee.property.name === 'of'
+      ) {
+        constructions.push(callee.object.name)
+      }
+
+      if (
+        callee.type === 'MemberExpression' &&
+        callee.object.type === 'Identifier' &&
         callee.object.name === 'Layer' &&
         callee.property.type === 'Identifier' &&
         ['effect', 'sync', 'succeed'].includes(callee.property.name) &&
@@ -107,24 +117,122 @@ export const layerFacts = (file: string, source: string) => {
 
   visitor.visit(program)
 
-  return { groups, uses, keys, implementations, localLayers }
+  return { groups, uses, keys, implementations, constructions, localLayers }
+}
+
+type Read = (file: string) => ReturnType<typeof layerFacts>
+
+const rootFiles = ['layers.ts', 'worker.ts', 'http.ts']
+
+const unusedGroups = (registry: string, groups: ReadonlySet<string>, roots: readonly string[]) => {
+  const path = '~backend/' + registry.replace(/\.ts$/, '.js')
+
+  return [...groups].flatMap(group =>
+    roots.includes(path + '#' + group) ? [] : [registry + ' exports unused group ' + group],
+  )
 }
 
 export const layerProblems = (root: string) => {
   const read = (file: string) => layerFacts(file, readFileSync(join(root, file), 'utf8'))
 
-  const files = globSync('modules/**/*.ts', { cwd: root }).filter(
-    file => !/\.(test|spec)\.ts$/.test(file) && classifyBackendPath(file).legacy,
-  )
+  const sources = globSync('{modules,workflows}/**/*.ts', { cwd: root })
+    .map(file => file.replaceAll('\\', '/'))
+    .filter(file => !/\.(test|spec)\.ts$/.test(file))
+    .map(classifyBackendPath)
+    .filter(source => !source.testing)
 
-  return checkLayerGraph(files, read)
+  const legacy = sources.filter(source => source.legacy)
+  const rewritten = sources.filter(source => !source.legacy)
+
+  return [
+    ...checkLayerGraph(
+      legacy.map(source => source.path),
+      read,
+    ),
+    ...checkUnitLayerGraph(
+      rewritten.map(source => source.path),
+      read,
+    ),
+  ]
 }
 
-export const checkLayerGraph = (
-  files: readonly string[],
-  read: (file: string) => ReturnType<typeof layerFacts>,
-) => {
-  const roots = ['layers.ts', 'worker.ts', 'http.ts'].flatMap(file => read(file).uses)
+export const checkUnitLayerGraph = (files: readonly string[], read: Read) => {
+  const roots = rootFiles.flatMap(file => read(file).uses)
+  const problems: string[] = []
+  const identifiers = new Map<string, string>()
+  const ports: Array<string> = []
+  const adapters = new Map<string, Set<string>>()
+  const registries = new Map<string, string[]>()
+  const registrations: Array<{ file: string; unit: string; member: string }> = []
+
+  for (const file of files) {
+    const { layer, name } = classifyBackendPath(file)
+    const unit = file.split('/').slice(0, 2).join('/')
+    const facts = read(file)
+
+    if (layer === 'entry' && name === 'layers') {
+      registries.set(file, facts.uses)
+      problems.push(...unusedGroups(file, facts.groups, roots))
+
+      continue
+    }
+
+    for (const key of facts.keys) {
+      const previous = identifiers.get(key)
+
+      if (previous) {
+        problems.push(file + ' duplicates ' + key + ' from ' + previous)
+      }
+
+      identifiers.set(key, file)
+
+      if (layer === 'ports') {
+        ports.push(unit + '/' + key.split('/').at(-1))
+      }
+    }
+
+    if (layer === 'infrastructure') {
+      for (const port of [...facts.implementations, ...facts.constructions]) {
+        const key = unit + '/' + port
+
+        adapters.set(key, (adapters.get(key) ?? new Set()).add(file))
+      }
+    }
+
+    const registered =
+      (layer === 'application' && facts.localLayers.size > 0) ||
+      ((layer === 'infrastructure' || layer === 'http') && facts.groups.has('layer'))
+
+    if (registered) {
+      registrations.push({ file, unit, member: 'layer' })
+    }
+
+    if (layer === 'jobs' && name.endsWith('Handler')) {
+      registrations.push({ file, unit, member: 'handle' })
+    }
+  }
+
+  for (const { file, unit, member } of registrations) {
+    const registry = unit + '/layers.ts'
+    const target = file.replace(unit + '/', './').replace(/\.ts$/, '.js#' + member)
+    const uses = registries.get(registry)?.filter(path => path === target)
+
+    if (uses?.length !== 1) {
+      problems.push('Register ' + file + ' exactly once in ' + registry)
+    }
+  }
+
+  for (const port of ports) {
+    if (adapters.get(port)?.size !== 1) {
+      problems.push('Expected exactly one adapter for the port ' + port)
+    }
+  }
+
+  return problems
+}
+
+export const checkLayerGraph = (files: readonly string[], read: Read) => {
+  const roots = rootFiles.flatMap(file => read(file).uses)
 
   const problems: string[] = []
   const identifiers = new Map<string, string>()
@@ -149,14 +257,7 @@ export const checkLayerGraph = (
 
     if (registry) {
       registries.set(file, facts.uses)
-
-      for (const group of facts.groups) {
-        const path = '~backend/' + file.replace(/\.ts$/, '.js')
-
-        if (!roots.includes(path + '#' + group)) {
-          problems.push(file + ' exports unused group ' + group)
-        }
-      }
+      problems.push(...unusedGroups(file, facts.groups, roots))
 
       continue
     }

@@ -1,46 +1,21 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { legacyModuleSource, sharedOrLegacySource } from '../../backend-source.ts'
+import {
+  legacyModuleSource,
+  productionUnitSource,
+  sharedOrLegacySource,
+} from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
+import { effectUnitLayers } from './effect-unit-layers.ts'
+import { forwardedContext, isStaticLayer } from './layer-syntax.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
-
-const forwardedContext = (
-  node: ESTree.TSTypeReference,
-  name: string,
-  text: (node: ESTree.Node) => string,
-) => {
-  const parent = node.parent
-
-  if (parent.type !== 'TSTypeAnnotation') {
-    return false
-  }
-
-  const annotated = parent.parent
-  const signature = annotated.type === 'Identifier' ? annotated.parent : annotated
-
-  if (signature.type !== 'TSFunctionType') {
-    return false
-  }
-
-  return (
-    signature.typeParameters?.params.some(parameter => text(parameter.name) === name) &&
-    signature.params.some(
-      parameter =>
-        parameter.type === 'Identifier' &&
-        parameter.typeAnnotation?.typeAnnotation.type === 'TSTypeReference' &&
-        text(parameter.typeAnnotation.typeAnnotation.typeName) === 'Effect.Effect' &&
-        parameter.typeAnnotation.typeAnnotation.typeArguments?.params[2] !== undefined &&
-        text(parameter.typeAnnotation.typeAnnotation.typeArguments.params[2]) === name,
-    )
-  )
-}
 
 export const effectLayersRule = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: 'Keep application services, adapters and composition in their owning files.',
+      description: 'Keep services, ports, adapters and composition in their owning files.',
     },
     schema: [],
     messages: {
@@ -54,13 +29,20 @@ export const effectLayersRule = defineRule({
       composition:
         'Register owned layers in layers.ts and wire dependencies in the composition root.',
       placement:
-        'Keep service tags in application service, queue, reader or repository files. Keep queue construction in a queue file.',
+        'Keep service tags in application services, ports, readers, repositories or queue files. Keep queue construction in a queue file.',
+      port: 'A port only declares a contract. Implement it in an adapter in infrastructure/.',
+      declaration: 'Declare a Layer in an adapter, a service, handlers or layers.ts.',
     },
   },
   create(context) {
     const path = normalizedPath(context.filename)
     const moduleSource = legacyModuleSource(path)
     const module = moduleSource?.unit.name
+    const unitSource = productionUnitSource(path)
+
+    if (unitSource !== undefined) {
+      return effectUnitLayers(context, unitSource)
+    }
 
     if (sharedOrLegacySource(path) === undefined || /\.(test|spec)\.ts$/.test(path)) {
       return {}
@@ -132,21 +114,7 @@ export const effectLayersRule = defineRule({
             context.report({ node: base, messageId: 'identifier', data: { expected } })
           }
 
-          const layers = declaration.body.body.filter(
-            member =>
-              member.type === 'PropertyDefinition' &&
-              member.static &&
-              member.readonly &&
-              member.key.type === 'Identifier' &&
-              member.key.name === 'layer' &&
-              member.value?.type === 'CallExpression' &&
-              ['Layer.effect', 'Layer.sync', 'Layer.succeed'].includes(
-                memberPath(member.value.callee) ?? '',
-              ) &&
-              (member.value.arguments[0]?.type === 'ThisExpression' ||
-                (member.value.arguments[0]?.type === 'Identifier' &&
-                  member.value.arguments[0].name === name)),
-          )
+          const layers = declaration.body.body.filter(member => isStaticLayer(member, name))
 
           if (
             (queue || (service && declaration.body.body.length > 0)) &&
