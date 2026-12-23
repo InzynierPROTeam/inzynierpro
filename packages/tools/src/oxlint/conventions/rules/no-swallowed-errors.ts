@@ -8,6 +8,17 @@ const catchAll = new Set(['catch', 'catchCause', 'catchDefect'])
 const matching = new Set(['match', 'matchEffect', 'matchCause', 'matchCauseEffect'])
 const constants = new Set(['void', 'succeed', 'succeedNone', 'succeedSome'])
 const reifying = new Set(['exit', 'option', 'result'])
+const replacing = new Set(['as', 'asVoid'])
+
+const handling = new Set([
+  'catchFilter',
+  'catchIf',
+  'catchReason',
+  'catchReasons',
+  'catchTag',
+  'catchTags',
+])
+
 const reporting = /\blog(?:Trace|Debug|Info|Warning|Error|Fatal)?\b/
 
 type EffectMember = (node: ESTree.Node) => string | undefined
@@ -31,6 +42,19 @@ const returned = (body: ESTree.Node) => {
     ? statement.argument
     : undefined
 }
+
+const isNothing = (node: ESTree.Node | undefined) =>
+  node === undefined ||
+  (node.type === 'Identifier' && node.name === 'undefined') ||
+  (node.type === 'UnaryExpression' && node.operator === 'void')
+
+const isAlwaysTrue = (node: ESTree.Node | ESTree.SpreadElement) =>
+  node.type === 'ArrowFunctionExpression' &&
+  node.body.type === 'Literal' &&
+  node.body.value === true
+
+const isFunction = (node: ESTree.Node) =>
+  node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression'
 
 const isEmptyValue = (node: ESTree.Node) =>
   node.type === 'Literal' ||
@@ -130,6 +154,64 @@ export const noSwallowedErrorsRule = defineRule({
       return result === undefined ? effectMember(handler) === 'succeed' : isConstantEffect(result)
     }
 
+    const drops = (handler: ESTree.Node) => {
+      const result = handled(handler)
+
+      if (result === undefined) {
+        return false
+      }
+
+      const source = unpiped(result)
+      const call = source.type === 'CallExpression' ? source : undefined
+      const member = effectMember(call?.callee ?? source)
+      const empty = member === 'succeed' ? isNothing(call?.arguments[0]) : member === 'void'
+
+      return empty && !reporting.test(context.sourceCode.getText(result))
+    }
+
+    const handlers = (node: ESTree.CallExpression) =>
+      node.arguments.flatMap(argument => {
+        if (argument.type === 'ObjectExpression') {
+          return argument.properties.flatMap(property =>
+            property.type === 'Property' ? [property.value] : [],
+          )
+        }
+
+        return argument.type !== 'SpreadElement' && isFunction(argument) ? [argument] : []
+      })
+
+    const discardsReified = (node: ESTree.CallExpression) => {
+      const { callee } = node
+      const member = effectMember(callee)
+
+      if (member !== undefined && replacing.has(member)) {
+        const [first] = node.arguments
+
+        return first !== undefined && first.type !== 'SpreadElement' && reifies(first)
+      }
+
+      const method =
+        callee.type === 'MemberExpression' &&
+        callee.property.type === 'Identifier' &&
+        callee.property.name === 'pipe'
+
+      const piped = callee.type === 'Identifier' && callee.name === 'pipe'
+      const plain = piped ? node.arguments : []
+      const steps = method ? [callee.object, ...node.arguments] : plain
+
+      const names = steps.map(step => {
+        if (step.type === 'SpreadElement') {
+          return undefined
+        }
+
+        return effectMember(step.type === 'CallExpression' ? step.callee : step)
+      })
+
+      const reified = names.findIndex(name => name !== undefined && reifying.has(name))
+
+      return reified >= 0 && names.slice(reified + 1).some(name => replacing.has(name ?? ''))
+    }
+
     const discardsInMatch = (handler: ESTree.Node) => {
       const result = handled(handler)
 
@@ -180,6 +262,17 @@ export const noSwallowedErrorsRule = defineRule({
       CallExpression(node) {
         const member = effectMember(node.callee)
         const last = node.arguments.at(-1)
+        const everything = member === 'catchIf' && node.arguments.some(isAlwaysTrue)
+
+        if (
+          discardsReified(node) ||
+          (everything && handlers(node).some(discards)) ||
+          (member !== undefined && handling.has(member) && handlers(node).some(drops))
+        ) {
+          context.report({ node, messageId: 'swallowed' })
+
+          return
+        }
 
         if (member === undefined || last === undefined || last.type === 'SpreadElement') {
           return
