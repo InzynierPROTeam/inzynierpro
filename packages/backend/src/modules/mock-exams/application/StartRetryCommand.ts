@@ -1,12 +1,14 @@
 import {
   anotherAttemptInProgress,
+  type MockExamAttemptId,
   noRetryQuestions,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 
-import type { AttemptKey } from '../domain/MockExamAttempt.js'
+import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
+import type { AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import { MockExamRetryUnavailable } from '../domain/MockExamErrors.js'
 import * as RetryPolicy from '../domain/RetryPolicy.js'
 import { createAttempt } from './AttemptCreation.js'
@@ -25,30 +27,33 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
 
   yield* requireExamAccess(userId, pathId)
 
-  const due = yield* expireDueAttempt(transaction, userId, pathId)
-
-  return yield* transaction.run(
+  const startAfter = (due: Option.Option<MockExamAttempt>) =>
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
 
       const { goal } = yield* requireLockedExamAccess(userId, pathId)
-      const unfinished = yield* mockExamAttemptReader.unfinished(userId, pathId)
+      const found = yield* mockExamAttemptReader.unfinished(userId, pathId)
+      const unfinished = Option.map(found, ({ attempt }) => attempt)
+      const now = yield* DateTime.now
 
-      const resumed = Option.orElse(
-        Option.map(unfinished, ({ attempt }) => attempt),
-        () => due,
-      ).pipe(Option.filter(attempt => Option.contains(attempt.retryOf, source.attemptId)))
+      if (Option.exists(unfinished, attempt => AttemptClockPolicy.isDue(attempt, now))) {
+        return Option.none()
+      }
+
+      const resumed = Option.orElse(unfinished, () => due).pipe(
+        Option.filter(attempt => Option.contains(attempt.retryOf, source.attemptId)),
+      )
 
       if (Option.isSome(resumed)) {
-        return resumed.value.id
+        return Option.some(resumed.value.id)
       }
 
       if (Option.isSome(unfinished)) {
         return yield* new MockExamRetryUnavailable({ reason: anotherAttemptInProgress })
       }
 
-      const found = yield* mockExamAttemptRepository.retrySource(source)
-      const permitted = Option.filter(found, RetryPolicy.permitsRetry)
+      const retrySource = yield* mockExamAttemptRepository.retrySource(source)
+      const permitted = Option.filter(retrySource, RetryPolicy.permitsRetry)
 
       const questions = Option.isSome(permitted)
         ? yield* mockExamAttemptRepository.retryableQuestions(source.attemptId)
@@ -58,7 +63,7 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
         return yield* new MockExamRetryUnavailable({ reason: noRetryQuestions })
       }
 
-      return yield* createAttempt(
+      const attemptId = yield* createAttempt(
         {
           userId,
           pathId,
@@ -70,6 +75,14 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
         permitted.value.duration,
         questions,
       )
-    }),
+
+      return Option.some(attemptId)
+    })
+
+  const started = yield* expireDueAttempt(transaction, userId, pathId).pipe(
+    Effect.flatMap(due => transaction.run(startAfter(due))),
+    Effect.repeat({ until: Option.isSome<MockExamAttemptId> }),
   )
+
+  return started.value
 })

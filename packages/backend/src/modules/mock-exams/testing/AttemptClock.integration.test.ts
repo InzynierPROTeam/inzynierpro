@@ -9,6 +9,8 @@ import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/erro
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Array as Arr, Effect, Option, Ref, Schedule } from 'effect'
 import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
+import { UserLockService } from '~backend/modules/identity/public.js'
+import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import {
   examConfiguration,
   examRuntime,
@@ -28,6 +30,7 @@ import {
 import { MockExamAttemptReader } from '../application/ports/MockExamAttemptReader.js'
 import * as ResumeAttemptCommand from '../application/ResumeAttemptCommand.js'
 import * as StartAttemptCommand from '../application/StartAttemptCommand.js'
+import * as StartRetryCommand from '../application/StartRetryCommand.js'
 import { AttemptDeadlineQueue } from '../infrastructure/jobs/AttemptDeadlineQueue.js'
 import { consumeAttemptDeadlines } from '../layers.js'
 import * as ExamLearner from './ExamLearner.js'
@@ -72,6 +75,21 @@ const recordingDeadlines = Effect.fnUntraced(function* <A, E, R>(
   })
 
   return { result, deadlines: yield* Ref.get(scheduled) }
+})
+
+const expiringOnUserLock = Effect.fnUntraced(function* <A, E, R>(
+  operation: Effect.Effect<A, E, R>,
+) {
+  const userLockService = yield* UserLockService
+  const businessClock = yield* BusinessClock
+
+  return yield* Effect.provideService(operation, UserLockService, {
+    ...userLockService,
+    lockUser: userId =>
+      businessClock
+        .set(ExamLearner.minutesIn(11))
+        .pipe(Effect.andThen(userLockService.lockUser(userId))),
+  })
 })
 
 const expiredResult = {
@@ -217,6 +235,36 @@ integration('the clock of a mock exam', shared => {
 
         expect(refused).toBeInstanceOf(MockExamRetryUnavailable)
         expect(yield* learner.read(attempt.id)).toMatchObject({ status: 'finished' })
+      }),
+    )
+
+    it.effect('starts another exam when the unfinished one runs out while start waits', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, key } = yield* startedExam
+
+        const next = yield* expiringOnUserLock(
+          StartAttemptCommand.execute(learner.userId, key.pathId),
+        )
+
+        expect(next).not.toBe(attempt.id)
+        expect(yield* learner.read(attempt.id)).toMatchObject(expiredResult)
+      }),
+    )
+
+    it.effect('returns a finished retry when it runs out while another retry waits', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, key } = yield* startedExam
+
+        yield* learner.answer(attempt.id, 1, 'B')
+        yield* learner.finish(attempt.id)
+
+        const retry = yield* learner.retry(attempt.id)
+
+        expect(yield* expiringOnUserLock(StartRetryCommand.execute(key))).toBe(retry.id)
+        expect(yield* learner.read(retry.id)).toMatchObject({
+          status: 'finished',
+          endReason: 'time-expired',
+        })
       }),
     )
 

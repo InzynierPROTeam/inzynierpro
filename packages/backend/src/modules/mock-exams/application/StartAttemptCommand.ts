@@ -1,10 +1,12 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { noExamBlueprint } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Duration, Effect, Option, Random } from 'effect'
+import { DateTime, Duration, Effect, Option, Random } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 
+import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import * as ExamDrawPolicy from '../domain/ExamDrawPolicy.js'
 import { MockExamUnavailable } from '../domain/MockExamErrors.js'
 import { createAttempt } from './AttemptCreation.js'
@@ -25,51 +27,60 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
 
   yield* requireExamAccess(userId, pathId)
 
-  yield* expireDueAttempt(transaction, userId, pathId)
+  const start = Effect.gen(function* () {
+    yield* userLockService.lockUser(userId)
 
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+    const { goal } = yield* requireLockedExamAccess(userId, pathId)
+    const unfinished = yield* mockExamAttemptReader.unfinished(userId, pathId)
 
-      const { goal } = yield* requireLockedExamAccess(userId, pathId)
-      const unfinished = yield* mockExamAttemptReader.unfinished(userId, pathId)
+    if (Option.isSome(unfinished)) {
+      const { attempt } = unfinished.value
 
-      if (Option.isSome(unfinished)) {
-        return unfinished.value.attempt.id
-      }
+      return AttemptClockPolicy.isDue(attempt, yield* DateTime.now)
+        ? Option.none()
+        : Option.some(attempt.id)
+    }
 
-      const blueprint = yield* examBlueprintReader.assignedTo(pathId).pipe(
-        Effect.flatMap(
-          Option.match({
-            onNone: () => Effect.fail(new MockExamUnavailable({ reason: noExamBlueprint })),
-            onSome: Effect.succeed,
-          }),
-        ),
-      )
+    const blueprint = yield* examBlueprintReader.assignedTo(pathId).pipe(
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.fail(new MockExamUnavailable({ reason: noExamBlueprint })),
+          onSome: Effect.succeed,
+        }),
+      ),
+    )
 
-      const candidates = yield* examBlueprintReader.candidates({
+    const candidates = yield* examBlueprintReader.candidates({
+      pathId,
+      blueprintId: blueprint.id,
+      version: blueprint.version,
+    })
+
+    const taken = yield* ExamDrawPolicy.takeFromSections(
+      blueprint.sections,
+      yield* Random.shuffle(candidates),
+    )
+
+    const attemptId = yield* createAttempt(
+      {
+        userId,
         pathId,
+        goalVersion: goal.version,
         blueprintId: blueprint.id,
-        version: blueprint.version,
-      })
+        blueprintVersion: blueprint.version,
+        retryOf: Option.none(),
+      },
+      Duration.minutes(blueprint.durationMinutes),
+      yield* Random.shuffle(taken),
+    )
 
-      const taken = yield* ExamDrawPolicy.takeFromSections(
-        blueprint.sections,
-        yield* Random.shuffle(candidates),
-      )
+    return Option.some(attemptId)
+  })
 
-      return yield* createAttempt(
-        {
-          userId,
-          pathId,
-          goalVersion: goal.version,
-          blueprintId: blueprint.id,
-          blueprintVersion: blueprint.version,
-          retryOf: Option.none(),
-        },
-        Duration.minutes(blueprint.durationMinutes),
-        yield* Random.shuffle(taken),
-      )
-    }),
+  const started = yield* expireDueAttempt(transaction, userId, pathId).pipe(
+    Effect.andThen(transaction.run(start)),
+    Effect.repeat({ until: Option.isSome<MockExamAttemptId> }),
   )
+
+  return started.value
 })
