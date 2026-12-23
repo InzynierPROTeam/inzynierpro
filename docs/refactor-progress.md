@@ -39,7 +39,6 @@ Agreed by the owner on 2026-12-22. The step that implements a decision updates t
 - An agent other than the author reviews each step. It is merged when the review has no open findings and the tests pass.
 - At most three agents write code at once, each in its own worktree with its own test services.
 - Agents working in parallel run focused tests with `VITEST_MAX_WORKERS=4`. The E2E suite runs alone: next to another full suite its slowest tests exceed their time limits.
-- Pull requests into the refactor branches do not measure coverage: it slowed the old API tests past their time limits. Step 7 brings it back for the new tests.
 - A module is audited before it is rewritten.
 - The owner reviews twice: after the pilots, and before the final pull request to `dev`, which the owner merges.
 
@@ -55,7 +54,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
-- **Step 7:** pin pnpm and Turbo in the Dockerfiles, make Turbo's environment mode strict, remove dead tooling entries and the repeated setup of the CI jobs.
+- **Step 7:** pin pnpm and Turbo in the Dockerfiles.
 
 ### Schema fixes left to the module steps
 

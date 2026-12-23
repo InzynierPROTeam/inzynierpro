@@ -387,6 +387,8 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 
 Until their modules are rewritten, the old HTTP tests run as a third project, `legacy`, over the tests of legacy modules and `testing/legacy/`. `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
 
+`pnpm test:unit`, `pnpm test:integration` and `pnpm test:legacy` run one kind each across the repository. `pnpm test:coverage` measures the first two and leaves legacy modules out.
+
 Two kinds of test are the base of every module: decider and policy tables, and scenario tests against the database, which call the endpoints or the public services the way a caller does. Add another test only for behaviour that these cannot reach or cannot set up.
 
 | What                                                | How                                                                                                     |
