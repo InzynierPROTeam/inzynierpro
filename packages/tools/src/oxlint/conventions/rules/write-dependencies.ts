@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 import { Predicate } from 'effect'
-import { parseSync, type Program, Visitor } from 'oxc-parser'
+import { type Expression, parseSync, type Program, Visitor } from 'oxc-parser'
 
-import { staticSpecifier } from '../../backend-source.ts'
+import { importedBackendPath, staticSpecifier } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { importedFile } from './imported-file.ts'
 
@@ -28,16 +28,64 @@ export const writes = (importer: string, source: string) => {
   )
 }
 
-const readableStorage = new Set(['read', 'storedSize', 'signedGetUrl', 'signedDownloadUrl'])
+const guardedServices = [
+  {
+    tag: 'FileStorage',
+    readable: new Set(['read', 'storedSize', 'signedGetUrl', 'signedDownloadUrl']),
+  },
+  {
+    tag: 'StoredFiles',
+    readable: new Set([
+      'locations',
+      'imageLocations',
+      'image',
+      'pdf',
+      'findPending',
+      'pendingUntil',
+    ]),
+  },
+]
+
+const readableRuntime = new Set([
+  'InfrastructureError',
+  'storage/ContentAssetAddressesProjection',
+  'storage/ContentAssetService',
+  'storage/FileStorage',
+  'storage/StoredFileModel',
+  'storage/StoredFiles',
+  'storage/UploadErrors',
+  'storage/UploadRules',
+])
+
+export const runtimeWrite = (importer: string, source: string) => {
+  const module = /^runtime\/(.+)\.ts$/.exec(importedBackendPath(importer, source) ?? '')?.[1]
+
+  return module !== undefined && !module.endsWith('Reader') && !readableRuntime.has(module)
+}
+
+const serviceOf = (source: string) =>
+  guardedServices.find(service => source.endsWith(`/${service.tag}.js`))
 
 export const storageWrite = (program: Program) => {
-  const tags = new Set<string>()
-  const instances = new Set<string>()
+  const tags = new Map<string, ReadonlySet<string>>()
+  const instances = new Map<string, ReadonlySet<string>>()
   let write = false
+
+  const yielded = (node: Expression | null | undefined): ReadonlySet<string> | undefined => {
+    if (node?.type === 'ParenthesizedExpression') {
+      return yielded(node.expression)
+    }
+
+    return node?.type === 'YieldExpression' && node.argument?.type === 'Identifier'
+      ? tags.get(node.argument.name)
+      : undefined
+  }
 
   const visitor = new Visitor({
     ImportDeclaration(node) {
-      if (!node.source.value.endsWith('/FileStorageService.js') || node.importKind === 'type') {
+      const service = serviceOf(node.source.value)
+
+      if (service === undefined || node.importKind === 'type') {
         return
       }
 
@@ -47,35 +95,35 @@ export const storageWrite = (program: Program) => {
         } else if (
           specifier.type === 'ImportSpecifier' &&
           specifier.imported.type === 'Identifier' &&
-          specifier.imported.name === 'FileStorage'
+          specifier.imported.name === service.tag
         ) {
-          tags.add(specifier.local.name)
+          tags.set(specifier.local.name, service.readable)
         }
       }
     },
     VariableDeclarator(node) {
       const value = node.init
-      const tag = value?.type === 'YieldExpression' ? value.argument : undefined
 
-      if (
-        (tag?.type === 'Identifier' && tags.has(tag.name)) ||
-        (value?.type === 'Identifier' && instances.has(value.name))
-      ) {
+      const readable =
+        yielded(value) ?? (value?.type === 'Identifier' ? instances.get(value.name) : undefined)
+
+      if (readable !== undefined) {
         if (node.id.type === 'Identifier') {
-          instances.add(node.id.name)
+          instances.set(node.id.name, readable)
         } else {
           write = true
         }
       }
     },
     MemberExpression(node) {
+      const { object, property } = node
+      const name = object.type === 'Identifier' ? object.name : ''
+      const readable = instances.get(name) ?? yielded(object)
+
       if (
-        node.object.type === 'Identifier' &&
-        (tags.has(node.object.name) ||
-          (instances.has(node.object.name) &&
-            (node.computed ||
-              node.property.type !== 'Identifier' ||
-              !readableStorage.has(node.property.name))))
+        tags.has(name) ||
+        (readable !== undefined &&
+          (node.computed || property.type !== 'Identifier' || !readable.has(property.name)))
       ) {
         write = true
       }
@@ -254,7 +302,7 @@ export const writeDependency = (
   names?: Imported,
   seen = new Set<string>(),
 ): string[] | undefined => {
-  if (writes(filename, source)) {
+  if (writes(filename, source) || runtimeWrite(filename, source)) {
     return [source]
   }
 

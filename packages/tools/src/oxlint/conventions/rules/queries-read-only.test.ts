@@ -20,6 +20,34 @@ const legacyQuery = fileURLToPath(
 )
 
 const error = { messageId: 'write' }
+const query = '/repo/packages/backend/src/modules/study/application/DocumentsQuery.ts'
+const storedFiles = "import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'\n"
+
+const readingRuntime = [
+  {
+    filename: query,
+    code: `${storedFiles}function* read() { const files = yield* StoredFiles; yield* files.pdf(id) }`,
+  },
+  {
+    filename: query,
+    code: `${storedFiles}function* read() { yield* (yield* StoredFiles).locations(ids) }`,
+  },
+]
+
+const writingRuntime = [
+  `${storedFiles}function* read() { const storedFiles = yield* StoredFiles; yield* storedFiles.removePending(key) }`,
+  `${storedFiles}function* read() { yield* (yield* StoredFiles).add(asset) }`,
+  `${storedFiles}const read = StoredFiles.use(files => files.removePending(key))`,
+  "import { FileUploads } from '~backend/runtime/storage/FileUploads.js'",
+  "import { EmailDelivery } from '~backend/runtime/email/EmailDelivery.js'",
+].map(code => ({ filename: query, code, errors: [error] }))
+
+const writingMapper = {
+  filename: '/repo/packages/backend/src/modules/study/http/SharedResponseMapper.ts',
+  code: "import { saveDraft } from '../application/SaveDraftCommand.js'",
+  errors: [error],
+}
+
 const scratch = mkdtempSync(join(tmpdir(), 'inzpro-queries-'))
 const source = (path: string) => join(scratch, 'packages/backend/src', path)
 
@@ -100,6 +128,7 @@ const indirect = { messageId: 'indirect' }
 
 tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
+    ...readingRuntime,
     {
       filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
       code: "import { SessionCommand } from '../domain/SessionCommand.js'",
@@ -122,7 +151,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename,
-      code: "import {FileStorage} from './FileStorageService.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
+      code: "import {FileStorage} from './FileStorage.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
     },
     {
       filename: legacyQuery,
@@ -140,6 +169,8 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
   ],
   invalid: [
+    ...writingRuntime,
+    writingMapper,
     ...[
       ...Object.keys(writeClauses).map(name => importing(`${name}Statements`)),
       importing('UnsafeStatements'),
@@ -215,7 +246,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename,
-      code: "import {FileStorage as Storage} from './FileStorageService.js'; function* read(){ const bucket = yield* Storage; yield* bucket.remove(key) }",
+      code: "import {FileStorage as Storage} from './FileStorage.js'; function* read(){ const bucket = yield* Storage; yield* bucket.remove(key) }",
       errors: [error],
     },
     {
