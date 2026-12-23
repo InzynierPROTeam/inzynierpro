@@ -1,16 +1,27 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
+import { legacyModules, temporaryPublicPorts } from '../../architecture-policy.ts'
 import { publicExportsRule } from './public-exports.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const [legacy = ''] = legacyModules
+
+const temporaryExports = temporaryPublicPorts.map(({ port }) => {
+  const [, module = '', ...inside] = port.split('/')
+  const file = inside.join('/').replace(/\.ts$/, '.js')
+
+  return {
+    filename: `/repo/packages/backend/src/modules/${module}/public.ts`,
+    code: `export { Port } from './${file}'`,
+  }
+})
 
 const filename = '/repo/packages/backend/src/modules/gamification/public.ts'
 const failing = (code: string, messageId: string) => ({ filename, code, errors: [{ messageId }] })
 
 tester.run('conventions/public-exports', publicExportsRule, {
   valid: [
+    ...temporaryExports,
     { filename, code: "export { LearningRewards } from './application/LearningRewards.js'" },
     { filename, code: "export type { Streak } from './domain/Streak.js'" },
     {
@@ -44,6 +55,7 @@ tester.run('conventions/public-exports', publicExportsRule, {
       'private',
     ),
     failing("export { RankingHandler } from './jobs/RankingHandler.js'", 'private'),
+    failing("export { EliClient } from './application/ports/EliClient.js'", 'private'),
     failing("export { StreakErrors } from './application/ports/StreakErrors.js'", 'private'),
     failing("export { StreakReader } from './application/StreakReader.js'", 'private'),
     failing("export { XpStatements } from './application/Xp.js'", 'private'),

@@ -3,6 +3,7 @@ import { UploadedImage } from '@inzpro/api-contracts/modules/learning-content/re
 import {
   contentEditPermission,
   noTeamAccess,
+  sourcesManagePermission,
   type UserAccess,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
@@ -199,6 +200,7 @@ describe('access', () => {
   test.each<[string, UserAccess]>([
     ['a user', noTeamAccess],
     ['staff without the permission', { role: staffRole, permissions: [] }],
+    ['a source manager', { role: staffRole, permissions: [sourcesManagePermission] }],
   ])('%s can neither request nor confirm an upload', async (_case, access) => {
     const { assetId } = await upload(await editor(), 'image/png', pngBytes(10, 20))
     const visitor = await account(access)
