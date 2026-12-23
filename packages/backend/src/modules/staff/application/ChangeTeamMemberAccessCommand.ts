@@ -1,39 +1,28 @@
-import { type UserAccess, teamManagePermission } from '@inzpro/domain/common/permission'
+import { teamManagePermission, type UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { changeTeamMemberAccessOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 
-import { TeamAccessService } from './ReplaceTeamMemberAccessService.js'
-import { TeamMemberService } from './RequireTeamMemberService.js'
-import { requirePermission } from './StaffAccessPolicy.js'
-import { StaffActivityService } from './StaffActivityService.js'
-import { StaffRepository } from './StaffRepository.js'
+import { StaffChanges } from './StaffChanges.js'
+import * as TeamAccessReplacement from './TeamAccessReplacement.js'
 
-export const changeTeamMemberAccess = Effect.fn('Staff.changeTeamMemberAccess')(function* (
-  actorId: UserId,
-  userId: UserId,
-  access: UserAccess,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly userId: UserId
+  readonly access: UserAccess
+}
+
+export const execute = Effect.fn('ChangeTeamMemberAccessCommand.execute')(function* (input: Input) {
+  const staffChanges = yield* StaffChanges
   const transaction = yield* Transaction
-  const staffRepository = yield* StaffRepository
-  const staffActivityService = yield* StaffActivityService
 
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      const teamAccessService = yield* TeamAccessService
-      const teamMemberService = yield* TeamMemberService
-
-      yield* staffRepository.lockStaffManagement
-      yield* requirePermission(actorId, teamManagePermission)
-      yield* teamAccessService.replaceTeamMemberAccess(actorId, userId, access)
-      yield* staffActivityService.record({
-        actorId,
-        operation: changeTeamMemberAccessOperation,
-        targetId: userId,
-      })
-
-      return yield* teamMemberService.requireTeamMember(userId)
-    }),
+  yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      teamManagePermission,
+      TeamAccessReplacement.replace(input),
+      () => ({ operation: changeTeamMemberAccessOperation, targetId: input.userId }),
+    ),
   )
 })

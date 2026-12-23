@@ -7,7 +7,7 @@ import {
   readEditionReview,
   listEditionReviewChanges,
 } from '~backend/modules/learning-content/application/EditionReviewQuery.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import { WorkReader } from './WorkReader.js'
@@ -16,7 +16,7 @@ export const getEditionReviewLinks = Effect.fn('WorkItems.getEditionReviewLinks'
   userId: UserId,
   id: WorkItemId,
 ) {
-  yield* requirePermission(userId, workItemsHandlePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, workItemsHandlePermission))
   const links = yield* WorkReader.use(reader => reader.editionReview(id))
 
   if (Option.isNone(links)) {

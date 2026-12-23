@@ -5,7 +5,7 @@ import { Effect, Option } from 'effect'
 import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
 import { ReferenceDocumentReader } from '~backend/modules/learning-content/application/ReferenceDocumentReader.js'
 import { requireEdition } from '~backend/modules/learning-content/application/SourceEditionQuery.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import { sameFragmentVersions, type ReferenceCheck } from '../domain/ReferenceCheckModel.js'
@@ -48,7 +48,7 @@ export const getReferenceCheck = Effect.fn('WorkItems.getReferenceCheck')(functi
   actor: UserId,
   id: WorkItemId,
 ) {
-  yield* requirePermission(actor, workItemsHandlePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(actor, workItemsHandlePermission))
 
   const referenceCheckReader = yield* ReferenceCheckReader
   const check = yield* referenceCheckReader.find(id)

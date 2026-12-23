@@ -12,9 +12,9 @@ import { scratchBackend } from './scratch-backend.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
 
-const staff = fileURLToPath(
+const legacyQuery = fileURLToPath(
   new URL(
-    '../../../../../../packages/backend/src/modules/staff/application/ReadQuery.ts',
+    '../../../../../../packages/backend/src/modules/streak/application/ReadQuery.ts',
     import.meta.url,
   ),
 )
@@ -125,8 +125,8 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       code: "import {FileStorage} from './FileStorageService.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
     },
     {
-      filename: staff,
-      code: "import { TeamMemberService } from './RequireTeamMemberService.js'",
+      filename: legacyQuery,
+      code: "import { StreakReader } from './StreakReader.js'",
     },
     { filename, code: "import { StudyReader } from './StudyReader.js'" },
     { filename, code: "import { requirePathAccess } from '../preparation/PathAccessPolicy.js'" },
@@ -209,7 +209,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [indirect],
     },
     {
-      filename: staff,
+      filename: legacyQuery,
       code: "import { AccountSessions } from '~backend/modules/account-deletion/application/AccountSessionsService.js'",
       errors: [{ messageId: 'indirect' }],
     },
@@ -219,23 +219,23 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [error],
     },
     {
-      filename: staff,
+      filename: legacyQuery,
       code: "import { PathLearningStateService } from '~backend/modules/path-reset/application/PathLearningStateService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
-      filename: staff,
+      filename: legacyQuery,
       code: "import { Queue } from './ActivityQueue.js'",
       errors: [error],
     },
     {
-      filename: staff,
-      code: "import { StaffActivityService } from './StaffActivityService.js'",
+      filename: legacyQuery,
+      code: "import { StreakDataService } from './LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
-      filename: staff.replace('Query.ts', 'Projection.ts'),
-      code: "import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'",
+      filename: legacyQuery.replace('Query.ts', 'Projection.ts'),
+      code: "import { StreakDataService } from '~backend/modules/streak/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {

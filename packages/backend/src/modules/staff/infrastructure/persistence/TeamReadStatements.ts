@@ -61,7 +61,7 @@ const ActivityFilter = Schema.Struct({ actorId: Schema.Option(UserId) })
 
 const MemberFilter = Schema.Struct({ search: Schema.String })
 
-export const makeTeamStatements = (sql: SqlClient.SqlClient) => {
+export const makeTeamReadStatements = (sql: SqlClient.SqlClient) => {
   const activitiesWithActors = sql`
     FROM ${activities}
     LEFT JOIN ${actors} ON ${actors.id} = ${activities.actorUserId}

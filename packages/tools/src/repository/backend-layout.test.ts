@@ -7,6 +7,7 @@ import {
   backendModuleDependencies,
   backendRoots,
   crossOwnerReads,
+  crossOwnerWrites,
   legacyModules,
   workflowDependencies,
 } from '../oxlint/architecture-policy.ts'
@@ -15,6 +16,7 @@ import { backendFileRole } from '../oxlint/source-role-policy.ts'
 
 const root = new URL('../../../../', import.meta.url)
 const moduleFolder = 'packages/backend/src/modules'
+const writeModel = /\/infrastructure\/persistence\/(?:Sql\w*Repository|\w*Statements)\.ts$/
 const readModel = /\/infrastructure\/persistence\/(?:Sql\w*Reader|\w*Statements)\.ts$/
 
 const exists = (path: string) => existsSync(new URL(path, root))
@@ -95,6 +97,15 @@ describe('backend layout', () => {
       crossOwnerReads.filter(
         ({ reader, reason }) =>
           !readModel.test(reader) || !exists(`packages/backend/src/${reader}`) || reason === '',
+      ),
+    ).toEqual([])
+  })
+
+  it('lists cross-owner writes only for existing writers, each with a reason', () => {
+    expect(
+      crossOwnerWrites.filter(
+        ({ writer, reason }) =>
+          !writeModel.test(writer) || !exists(`packages/backend/src/${writer}`) || reason === '',
       ),
     ).toEqual([])
   })

@@ -4,7 +4,7 @@ import { Effect, Layer, Option } from 'effect'
 import { HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { readSession } from '~backend/runtime/http/Authentication.js'
 import { fromBoundedWebHandler } from '~backend/runtime/http/BoundedWebHandler.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
@@ -34,8 +34,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Identity', handlers =>
             return null
           }
 
-          const staffReader = yield* StaffReader
-          const access = yield* staffReader.accessOf(session.value.user.id)
+          const staffAccess = yield* StaffAccess
+          const access = yield* staffAccess.accessOf(session.value.user.id)
 
           return { ...session.value, ...access }
         }),

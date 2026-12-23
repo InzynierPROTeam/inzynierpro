@@ -8,24 +8,42 @@ import {
   bootstrapActor,
   seedActor,
   staffAccessItems,
+  type AccessChangeKind,
   type StaffAccessItem,
   type StoredAccessActor,
 } from '@inzpro/domain/modules/staff/staff-access-change'
-import { type DateTime, Option, Schema } from 'effect'
+import { Data, type DateTime, Option, Schema } from 'effect'
 
-import {
-  AccessActor,
-  type AccessChange,
-  type StaffActivity,
-  type StaffActivityRecord,
-} from './StaffModel.js'
+export type AccessActor = Data.TaggedEnum<{
+  Account: { readonly userId: UserId }
+  Bootstrap: Record<never, never>
+  Seed: Record<never, never>
+}>
 
-export const isPermission = Schema.is(Permission)
+export const AccessActor = Data.taggedEnum<AccessActor>()
 
 type AccessAuthor = {
   readonly actorKind: StoredAccessActor
   readonly actorUserId: Option.Option<UserId>
 }
+
+export type AccessChange = {
+  readonly item: StaffAccessItem
+  readonly change: AccessChangeKind
+}
+
+export type AccessChangeRecord = AccessChange &
+  AccessAuthor & {
+    readonly targetUserId: Option.Option<UserId>
+    readonly changedAt: DateTime.Utc
+  }
+
+export type PermissionGrant = {
+  readonly userId: UserId
+  readonly permission: Permission
+}
+
+export const isPermission = Schema.is(Permission)
 
 export const accessAuthor = AccessActor.$match({
   Account: ({ userId }): AccessAuthor => ({
@@ -36,29 +54,15 @@ export const accessAuthor = AccessActor.$match({
   Seed: (): AccessAuthor => ({ actorKind: seedActor, actorUserId: Option.none() }),
 })
 
-export const activityRecord = (
-  activity: StaffActivity,
-  occurredAt: DateTime.Utc,
-): StaffActivityRecord => {
-  const actorUserId = Option.fromNullishOr('actorId' in activity ? activity.actorId : null)
-
-  return {
-    actorKind: Option.isSome(actorUserId) ? accountActor : bootstrapActor,
-    actorUserId,
-    operation: activity.operation,
-    targetUserId: Option.fromNullishOr('targetId' in activity ? activity.targetId : null),
-    resourceId: Option.fromNullishOr('resourceId' in activity ? activity.resourceId : null),
-    occurredAt,
-  }
-}
-
 const heldItems = (access: UserAccess): ReadonlyArray<StaffAccessItem> => {
   if (!isTeamRole(access.role)) {
     return []
   }
 
   return staffAccessItems.filter(
-    item => item === access.role || (!isAdmin(access) && access.permissions.some(p => p === item)),
+    item =>
+      item === access.role ||
+      (!isAdmin(access) && access.permissions.some(permission => permission === item)),
   )
 }
 
@@ -79,9 +83,3 @@ export const accessChanges = (
     return [{ item, change: isHeld ? accessRemoved : accessAdded }]
   })
 }
-
-export const touchesAdmin = (current: UserAccess, next: UserAccess) =>
-  isAdmin(current) || isAdmin(next)
-
-export const endsAdministration = (current: UserAccess, next: UserAccess) =>
-  isAdmin(current) && !isAdmin(next)

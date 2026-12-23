@@ -8,9 +8,20 @@ const [legacy = ''] = legacyModules
 
 const rankingStatements = 'modules/gamification/infrastructure/persistence/RankingStatements.ts'
 
-const rule = createTableOwnershipRule([
-  { reader: rankingStatements, owners: ['identity'], reason: 'Ranking rows show names.' },
-])
+const roleWrites = 'modules/staff/infrastructure/persistence/StaffWriteStatements.ts'
+
+const rule = createTableOwnershipRule(
+  [{ reader: rankingStatements, owners: ['identity'], reason: 'Ranking rows show names.' }],
+  [
+    {
+      writer: roleWrites,
+      owner: 'identity',
+      table: 'users',
+      column: 'role',
+      reason: 'The staff role is a column of the account.',
+    },
+  ],
+)
 
 const source = '/repo/packages/backend/src'
 
@@ -18,6 +29,14 @@ const statements = `${source}/modules/gamification/infrastructure/persistence/Xp
 const ranking = `${source}/modules/gamification/infrastructure/persistence/RankingStatements.ts`
 const users = "import { users } from '~backend/database/tables/identity.js'\n"
 const write = { messageId: 'write' }
+
+const roleWriter = `${source}/${roleWrites}`
+
+const statement = (sql: string) => `${users}const change = sql\`${sql}\``
+
+const changeRole = statement(
+  'UPDATE ${users} SET ${Table.names(users.role)} = ${role} WHERE ${users.id} = ${id}',
+)
 
 const from = (filename: string, table: string) => ({
   filename,
@@ -31,6 +50,7 @@ const failing = (filename: string, table: string) => ({
 
 tester.run('conventions/table-ownership', rule, {
   valid: [
+    { filename: roleWriter, code: changeRole },
     {
       filename: ranking,
       code: `${users}const all = sql\`SELECT * FROM ${'${users}'} FOR UPDATE\``,
@@ -59,6 +79,33 @@ tester.run('conventions/table-ownership', rule, {
     from(`${source}/modules/${legacy}/infrastructure/a.reader.postgres.ts`, 'identity'),
   ],
   invalid: [
+    {
+      filename: roleWriter,
+      code: statement('UPDATE ${users} SET ${Table.names(users.name)} = ${name} WHERE ${id}'),
+      errors: [write],
+    },
+    {
+      filename: roleWriter,
+      code: statement(
+        'UPDATE ${users} SET ${Table.names(users.role)} = ${role}, name = ${name} WHERE ${id}',
+      ),
+      errors: [write],
+    },
+    {
+      filename: roleWriter,
+      code: statement('DELETE FROM ${users} WHERE ${users.id} = ${id}'),
+      errors: [write],
+    },
+    {
+      filename: roleWriter,
+      code: "import { authSessions } from '~backend/database/tables/identity.js'",
+      errors: [{ messageId: 'owner' }],
+    },
+    {
+      filename: `${source}/modules/staff/infrastructure/persistence/OtherStatements.ts`,
+      code: changeRole,
+      errors: [{ messageId: 'owner' }],
+    },
     {
       filename: ranking,
       code: `${users}const remove = sql\`DELETE FROM ${'${users}'}\``,

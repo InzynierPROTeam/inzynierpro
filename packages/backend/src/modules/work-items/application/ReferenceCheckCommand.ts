@@ -20,9 +20,7 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
 import type { FragmentVersionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
-import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import { allFragmentsDecided, sameFragmentVersions } from '../domain/ReferenceCheckModel.js'
@@ -39,15 +37,15 @@ export const decideNoReferenceImpact = Effect.fn('WorkItems.decideNoReferenceImp
   reasoning: typeof VerificationReasoning.Type,
 ) {
   const transaction = yield* Transaction
-  const staffAccountService = yield* StaffAccountService
+  const staffChanges = yield* StaffChanges
   const referenceCheckReader = yield* ReferenceCheckReader
   const referenceCheckRepository = yield* ReferenceCheckRepository
   const workRepository = yield* WorkRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* staffAccountService.lockManagement
-      yield* requirePermission(actor, workItemsHandlePermission)
+      yield* staffChanges.lockAccess
+      yield* StaffAccess.use(staffAccess => staffAccess.require(actor, workItemsHandlePermission))
 
       const check = yield* referenceCheckReader.find(id)
 
@@ -107,8 +105,8 @@ export const decideNoReferenceImpact = Effect.fn('WorkItems.decideNoReferenceImp
         })
       }
 
-      yield* StaffActivityService.use(service =>
-        service.record({
+      yield* StaffChanges.use(staffChanges =>
+        staffChanges.record({
           actorId: actor,
           operation: decideNoReferenceImpactOperation,
           resourceId: id,
@@ -126,16 +124,16 @@ export const confirmReferenceCheck = Effect.fn('WorkItems.confirmReferenceCheck'
   reasoning: typeof VerificationReasoning.Type,
 ) {
   const transaction = yield* Transaction
-  const staffAccountService = yield* StaffAccountService
+  const staffChanges = yield* StaffChanges
   const referenceCheckReader = yield* ReferenceCheckReader
   const referenceCheckRepository = yield* ReferenceCheckRepository
   const workRepository = yield* WorkRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* staffAccountService.lockManagement
-      yield* requirePermission(actor, workItemsHandlePermission)
-      yield* requirePermission(actor, contentVerifyPermission)
+      yield* staffChanges.lockAccess
+      yield* StaffAccess.use(staffAccess => staffAccess.require(actor, workItemsHandlePermission))
+      yield* StaffAccess.use(staffAccess => staffAccess.require(actor, contentVerifyPermission))
 
       const item = yield* workRepository.lock(id)
       const check = yield* referenceCheckReader.find(id)
@@ -164,8 +162,8 @@ export const confirmReferenceCheck = Effect.fn('WorkItems.confirmReferenceCheck'
         value: workStatusDone,
       })
 
-      yield* StaffActivityService.use(service =>
-        service.record({
+      yield* StaffChanges.use(staffChanges =>
+        staffChanges.record({
           actorId: actor,
           operation: confirmReferenceCheckOperation,
           resourceId: id,

@@ -3,18 +3,18 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { effectLayersRule } from './effect-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => '/repo/packages/backend/src/modules/staff/' + name
+const file = (name: string) => '/repo/packages/backend/src/modules/submissions/' + name
 const filename = file('application/AccessService.ts')
 
 const service =
-  "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/staff/Access') {static readonly layer = Layer.effect(Access, Effect.gen(function*(){return Access.of({check: Effect.fn('Access.check')(() => Effect.void)})}))}"
+  "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/submissions/Access') {static readonly layer = Layer.effect(Access, Effect.gen(function*(){return Access.of({check: Effect.fn('Access.check')(() => Effect.void)})}))}"
 
 tester.run('conventions/effect-layers', effectLayersRule, {
   valid: [
     { filename, code: service },
     {
       filename,
-      code: "export class Access extends Context.Service<Access, {}>()('api/modules/staff/Access') {}",
+      code: "export class Access extends Context.Service<Access, {}>()('api/modules/submissions/Access') {}",
     },
     {
       filename,
@@ -51,7 +51,7 @@ tester.run('conventions/effect-layers', effectLayersRule, {
     },
     {
       filename: file('application/StaffJob.ts'),
-      code: "export class Staff extends Context.Service<Staff,{}>()('api/modules/staff/Staff') {}",
+      code: "export class Staff extends Context.Service<Staff,{}>()('api/modules/submissions/Staff') {}",
       errors: [{ messageId: 'placement' }],
     },
     {
@@ -75,7 +75,11 @@ tester.run('conventions/effect-layers', effectLayersRule, {
       code: service.replace('static readonly', 'static'),
       errors: [{ messageId: 'service' }],
     },
-    { filename, code: service.replace('staff/', 'other/'), errors: [{ messageId: 'identifier' }] },
+    {
+      filename,
+      code: service.replace('submissions/', 'other/'),
+      errors: [{ messageId: 'identifier' }],
+    },
     {
       filename,
       code: service.replace('<void>', '<void, Error, Repository>'),

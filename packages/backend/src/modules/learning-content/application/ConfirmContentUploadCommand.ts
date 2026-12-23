@@ -2,9 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
-import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
@@ -35,14 +33,13 @@ const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <
   read: Effect.Effect<StagedAsset<A>, E, R>,
 ) {
   const transaction = yield* Transaction
-  const staffAccountService = yield* StaffAccountService
-  const staffActivityService = yield* StaffActivityService
+  const staffChanges = yield* StaffChanges
   const fileUploads = yield* FileUploads
 
   const recordConfirmation = Effect.gen(function* () {
-    yield* staffAccountService.lockManagement
-    yield* requirePermission(userId, policy.permission)
-    yield* staffActivityService.record({
+    yield* staffChanges.lockAccess
+    yield* StaffAccess.use(staffAccess => staffAccess.require(userId, policy.permission))
+    yield* staffChanges.record({
       actorId: userId,
       operation: policy.confirm,
       resourceId: assetId,
@@ -100,7 +97,7 @@ export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpl
   userId: UserId,
   assetId: ContentAssetId,
 ) {
-  yield* requirePermission(userId, imageUploadPolicy.permission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, imageUploadPolicy.permission))
 
   const fileStorage = yield* FileStorage
 
@@ -125,7 +122,7 @@ export const confirmSourcePdf = Effect.fn('LearningContent.confirmSourcePdf')(fu
   userId: UserId,
   assetId: ContentAssetId,
 ) {
-  yield* requirePermission(userId, pdfUploadPolicy.permission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, pdfUploadPolicy.permission))
 
   const asset = yield* confirmAsset(
     userId,

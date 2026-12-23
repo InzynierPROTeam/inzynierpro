@@ -2,43 +2,42 @@ import { Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { StaffRepository } from '../application/StaffRepository.js'
-import { makeStaffStatements } from './StaffStatements.js'
+import { StaffRepository } from '../../application/ports/StaffRepository.js'
+import { makeStaffWriteStatements } from './StaffWriteStatements.js'
 
 export const layer = Layer.effect(
   StaffRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeStaffStatements(sql)
+    const statements = makeStaffWriteStatements(sql)
+    const lockAccess = statements.lockAccess()
 
     return StaffRepository.of({
-      lockStaffManagement: statements
-        .lockStaffManagement()
-        .pipe(
-          InfrastructureError.wrap('StaffRepository'),
-          Effect.withSpan('StaffRepository.lockStaffManagement'),
-        ),
-      addActivity: Effect.fn('StaffRepository.addActivity')(
-        activity => statements.addActivity(activity),
+      lockAccess: lockAccess.pipe(
         InfrastructureError.wrap('StaffRepository'),
+        Effect.withSpan('SqlStaffRepository.lockAccess'),
       ),
-      changeRole: Effect.fn('StaffRepository.changeRole')(
+      changeRole: Effect.fn('SqlStaffRepository.changeRole')(
         (userId, role) => statements.changeRole({ userId, role }),
         InfrastructureError.wrap('StaffRepository'),
       ),
-      addPermission: Effect.fn('StaffRepository.addPermission')(
+      addPermission: Effect.fn('SqlStaffRepository.addPermission')(
         (grant, createdAt) => statements.addPermission({ ...grant, createdAt }),
         InfrastructureError.wrap('StaffRepository'),
       ),
-      deletePermission: Effect.fn('StaffRepository.deletePermission')(
+      deletePermission: Effect.fn('SqlStaffRepository.deletePermission')(
         grant => statements.deletePermission(grant),
         InfrastructureError.wrap('StaffRepository'),
       ),
-      addAccessChange: Effect.fn('StaffRepository.addAccessChange')(
+      addAccessChange: Effect.fn('SqlStaffRepository.addAccessChange')(
         change => statements.addAccessChange(change),
         InfrastructureError.wrap('StaffRepository'),
       ),
-      removeAccount: Effect.fn('StaffRepository.removeAccount')(function* (userId) {
+      addActivity: Effect.fn('SqlStaffRepository.addActivity')(
+        activity => statements.addActivity(activity),
+        InfrastructureError.wrap('StaffRepository'),
+      ),
+      forgetAccount: Effect.fn('SqlStaffRepository.forgetAccount')(function* (userId) {
         yield* statements.deletePermissions(userId)
         yield* statements.anonymizeAccessActor(userId)
         yield* statements.anonymizeAccessTarget(userId)

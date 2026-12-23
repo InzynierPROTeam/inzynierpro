@@ -7,9 +7,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
 import { EditionWriteService } from '~backend/modules/learning-content/application/EditionWriteService.js'
 import type { EditionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
-import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { ReferenceCheckService } from '~backend/modules/work-items/application/ReferenceCheckService.js'
 
 const openChecks = Effect.fn('SourceEditorial.openChecks')(function* (
@@ -30,15 +28,15 @@ export const analyzeEditionImpact = Effect.fn('SourceEditorial.analyzeEditionImp
   pair: EditionPair,
 ) {
   const transaction = yield* Transaction
-  const staffAccountService = yield* StaffAccountService
+  const staffChanges = yield* StaffChanges
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* staffAccountService.lockManagement
-      yield* requirePermission(actor, sourcesManagePermission)
+      yield* staffChanges.lockAccess
+      yield* StaffAccess.use(staffAccess => staffAccess.require(actor, sourcesManagePermission))
       yield* openChecks(actor, pair)
-      yield* StaffActivityService.use(service =>
-        service.record({
+      yield* StaffChanges.use(staffChanges =>
+        staffChanges.record({
           actorId: actor,
           operation: analyzeEditionImpactOperation,
           resourceId: pair.toEditionId,

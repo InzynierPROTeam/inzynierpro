@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
@@ -7,7 +8,6 @@ import {
   eliBuildNotFound,
   referenceDocumentNotFound,
 } from '~backend/modules/learning-content/http/Errors.js'
-import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -72,59 +72,77 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWork(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetWorkCounts', () =>
       CurrentUser.pipe(
         Effect.flatMap(user => getWorkCounts(user.id)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkAssignees', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkAssignees(user.id, query)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkPaths', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkPaths(user.id, query)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkSources', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkSources(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkSourceDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkTargets', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkTargets(user.id, params.id, query)),
         Effect.flatMap(withOffsetPageContentAssetAddresses(previewContents, toWorkTargetDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkRedactions', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkRedactions(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toWorkRedactionDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListWorkHistory', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listWorkHistory(user.id, params.id, query)),
         Effect.map(page => mapOffsetPage(page, toHistoryEntryDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('SearchCatalogue', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => searchCatalogue(user.id, query)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetReferenceCheck', ({ params }) =>
@@ -132,7 +150,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(user => getReferenceCheck(user.id, params.id)),
         Effect.flatMap(withContentAssetAddresses(referenceCheckContents, toReferenceCheckDto)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
           InvalidWorkChange: () => workConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
@@ -150,7 +168,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
           UnknownReferenceDocument: () => workConflict,
           InvalidWorkChange: () => workConflict,
@@ -161,7 +179,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => confirmReferenceCheck(user.id, params.id, payload.reasoning)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
           UnknownReferenceDocument: () => workConflict,
           InvalidWorkChange: () => workConflict,
@@ -173,7 +191,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(user => getWorkEditionReview(user.id, params.id)),
         Effect.map(toEditionReviewDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           UnknownEliBuild: () => eliBuildNotFound,
@@ -187,7 +205,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
           withOffsetPageContentAssetAddresses(editionReviewContents, toEditionReviewChangeDto),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           UnknownEliBuild: () => eliBuildNotFound,
         }),
@@ -197,7 +215,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => publishEditionReview(user.id, params.id)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
@@ -209,7 +227,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(user => getWorkItem(user.id, params.id)),
         Effect.map(toWorkItemDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -218,7 +236,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => getOriginal(user.id, params.id, params.redactionId)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -229,7 +247,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
           assignWork(user.id, params.id, Option.fromNullOr(payload.assigneeId)),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -238,7 +256,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => prioritizeWork(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -247,7 +265,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => noteWork(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -256,7 +274,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => changeWorkStatus(user.id, params.id, toTransition(payload))),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           SubmissionNotFound: () => workConflict,
         }),
@@ -266,7 +284,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => createTask(user.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -275,7 +293,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => moveSource(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           SubmissionNotFound: () => workConflict,
         }),
@@ -285,7 +303,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => mergeWork(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           SubmissionNotFound: () => workConflict,
         }),
@@ -295,7 +313,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => detachSource(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
           SubmissionNotFound: () => workConflict,
         }),
@@ -305,7 +323,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => assessRecall(user.id, params.id, toEvaluation(payload))),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -314,7 +332,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => redactField(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -323,7 +341,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => restoreField(user.id, params.id, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
         }),
       ),

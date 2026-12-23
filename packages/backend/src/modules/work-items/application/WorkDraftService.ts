@@ -8,7 +8,7 @@ import {
   workEventFix,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
@@ -39,7 +39,7 @@ export class WorkDraftService extends Context.Service<
   static readonly layer = Layer.effect(
     WorkDraftService,
     Effect.gen(function* () {
-      const staffReader = yield* StaffReader
+      const staffAccess = yield* StaffAccess
       const workDraftRepository = yield* WorkDraftRepository
 
       return WorkDraftService.of({
@@ -78,7 +78,7 @@ export class WorkDraftService extends Context.Service<
             return Option.none()
           }
 
-          return hasPermission(yield* staffReader.accessOf(actor), workItemsHandlePermission)
+          return hasPermission(yield* staffAccess.accessOf(actor), workItemsHandlePermission)
             ? item
             : Option.none()
         }),

@@ -1,15 +1,11 @@
-export {
-  checkPermission,
-  requireContentAccess,
-  requirePermission,
-} from './application/StaffAccessPolicy.js'
+export { StaffAccess } from './application/StaffAccess.js'
 
-export { StaffAccountService } from './application/StaffAccountService.js'
+export { StaffAccountData } from './application/StaffAccountData.js'
 
-export { StaffActivityService } from './application/StaffActivityService.js'
+export { StaffChanges } from './application/StaffChanges.js'
 
-export { StaffReader } from './application/StaffReader.js'
+export { StaffSeedAccess } from './application/StaffSeedAccess.js'
 
-export { StaffPermissionMissing } from './domain/Errors.js'
+export type { QuestionActivity, SourceActivity } from './domain/StaffActivity.js'
 
-export type { QuestionActivity, SourceActivity } from './domain/StaffModel.js'
+export { StaffPermissionMissing } from './domain/StaffErrors.js'

@@ -12,7 +12,7 @@ import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staf
 import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Context, Effect, Layer, Option } from 'effect'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
@@ -72,7 +72,7 @@ export class OralDraftService extends Context.Service<
       const contentEditingService = yield* ContentEditingService
       const oralEditingService = yield* OralEditingService
       const oralDraftRepository = yield* OralDraftRepository
-      const staffActivityService = yield* StaffActivityService
+      const staffChanges = yield* StaffChanges
 
       return OralDraftService.of({
         create: Effect.fn('OralDraftService.create')(function* (
@@ -103,7 +103,7 @@ export class OralDraftService extends Context.Service<
           })
 
           if (pathsChanged) {
-            yield* staffActivityService.record({
+            yield* staffChanges.record({
               actorId: userId,
               operation: setOralQuestionPathsOperation,
               resourceId: draft.questionId,

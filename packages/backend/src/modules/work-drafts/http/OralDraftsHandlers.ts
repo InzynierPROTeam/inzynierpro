@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import type { OralDraftContent } from '@inzpro/api-contracts/modules/oral-content/requests'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { addOralRegionalLink } from '~backend/modules/learning-content/application/AddOralRegionalLinkCommand.js'
@@ -29,7 +30,6 @@ import {
   questionReferenceUnlocated,
 } from '~backend/modules/learning-content/http/QuestionDraftsErrors.js'
 import { toDraftReferences } from '~backend/modules/learning-content/http/QuestionDraftsMappers.js'
-import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { createOralQuestionDraft } from '~backend/modules/work-drafts/application/CreateOralQuestionDraftCommand.js'
 import { openOralDraft } from '~backend/modules/work-drafts/application/OpenOralDraftCommand.js'
 import { publishOralDraft } from '~backend/modules/work-drafts/application/PublishOralDraftCommand.js'
@@ -55,7 +55,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
         ),
         Effect.catchTags({
           InvalidWorkChange: () => workConflict,
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralCategory: () => oralCategoryNotFound,
           UnavailableQuestionPath: () => oralQuestionPathUnavailable,
           UnknownContentAsset: () => questionImageUnknown,
@@ -70,7 +70,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
         ),
         Effect.catchTags({
           InvalidWorkChange: () => workConflict,
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
         }),
       ),
@@ -85,7 +85,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           StaleOralDraft: () => oralDraftConflict,
           UnknownContentAsset: () => questionImageUnknown,
@@ -99,7 +99,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           verifyOralDraft(user.id, { ...params, version: payload.version }, payload.verification),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           StaleOralDraft: () => oralDraftConflict,
           DraftVerificationMismatch: () => oralDraftVerificationMismatch,
@@ -119,7 +119,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
         ),
         Effect.map(item => ({ workItemId: Option.getOrNull(item) })),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           StaleOralDraft: () => oralDraftConflict,
           UnverifiedOralDraft: () => oralDraftNotVerified,
@@ -132,7 +132,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => withdrawOralRevision(user.id, params, payload.reason)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           UnwithdrawableRevision: () => oralRevisionNotWithdrawable,
         }),
@@ -142,7 +142,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => discardOralDraft(user.id, { ...params, version: query.version })),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           StaleOralDraft: () => oralDraftConflict,
         }),
@@ -152,7 +152,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => setOralQuestionPaths(user.id, params.questionId, payload.pathIds)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           UnavailableQuestionPath: () => oralQuestionPathUnavailable,
         }),
@@ -164,7 +164,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           reorderOralQuestion(user.id, params.questionId, payload.neighborId, payload.direction),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           InvalidOralStructure: () => oralStructureInvalid,
         }),
@@ -181,7 +181,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           }),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
           InvalidOralStructure: () => oralStructureInvalid,
         }),
@@ -191,7 +191,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => removeOralRegionalLink(user.id, params.questionId, params.linkId)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownOralQuestion: () => oralQuestionNotFound,
         }),
       ),
