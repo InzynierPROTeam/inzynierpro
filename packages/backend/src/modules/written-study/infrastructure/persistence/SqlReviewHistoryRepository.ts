@@ -56,6 +56,11 @@ export const layer = Layer.effect(
 
         return new Map(events.map(event => [event.questionId, event.id]))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
+      cards: Effect.fn('SqlReviewHistoryRepository.cards')(function* (userId, pathId, questionIds) {
+        const rows = yield* reads.findCards({ userId, pathId, questionIds })
+
+        return new Map(rows.map(({ questionId, ...card }) => [questionId, card]))
+      }, InfrastructureError.wrap('ReviewHistoryRepository')),
       storeStates: Effect.fn('SqlReviewHistoryRepository.storeStates')(function* (states) {
         yield* writes.storeStates(Arr.map(states, ({ card, ...state }) => ({ ...card, ...state })))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),

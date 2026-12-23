@@ -120,6 +120,7 @@ integration('a written study session', shared => {
         )
 
         expect(retried[0].question).toEqual(retried[1].question)
+        expect(retried.filter(({ awardedXp }) => awardedXp > 0)).toHaveLength(1)
       }),
     )
 
@@ -526,6 +527,46 @@ integration('a written study session', shared => {
         expect([yield* goalVersionOf(session.id), yield* goalVersionOf(later.id)]).toEqual([1, 2])
         expect((yield* learner.question(session.id, 1))!.answer).toEqual(answered.question.answer)
         expect((yield* learner.answer(session.id, 2)).session.progress.answered).toBe(2)
+      }),
+    )
+
+    it.effect('keeps the answer and coverage through an extension, a new goal and a restore', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, pathId, configuration } = yield* studyLearner(2)
+        const path = { params: { qualificationPathId: pathId } }
+        const session = yield* learner.start(documentId)
+        const shown = (yield* learner.question(session.id, 1))!
+
+        const payload = {
+          questionRevisionId: shown.questionRevisionId,
+          answerId: shown.answers.find(option => option.isCorrect)!.id,
+        }
+
+        const stored = yield* learner.submit(session.id, 1, payload)
+
+        yield* learner.client.Preparation.ExtendPath(path)
+        yield* learner.client.Preparation.ChangeGoal({
+          ...path,
+          payload: {
+            examSessionId: configuration.examSessionId,
+            oralExamDate: UtcIsoDateTime.make('2028-02-20T12:34:56.789Z'),
+            expectedVersion: UserExamGoalVersion.make(2),
+          },
+        })
+        yield* learner.client.Preparation.ArchivePath(path)
+        yield* learner.client.Preparation.RestorePath(path)
+
+        expect((yield* learner.question(session.id, 1))!.answer).toEqual(stored.question.answer)
+        expect((yield* learner.read(session.id))!.progress).toEqual(stored.session.progress)
+        expect(yield* learner.preview({ documentId })).toMatchObject({
+          document: { completedQuestionCount: 1 },
+        })
+        expect(yield* learner.submit(session.id, 1, payload)).toEqual({
+          ...stored,
+          awardedXp: 0,
+          rewards: { badges: [], roundReward: null },
+        })
+        expect((yield* learner.read(session.id))!.progress.answered).toBe(1)
       }),
     )
 

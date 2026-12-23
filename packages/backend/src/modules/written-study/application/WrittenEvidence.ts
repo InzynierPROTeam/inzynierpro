@@ -37,13 +37,18 @@ export class WrittenEvidence extends Context.Service<
         learner: WrittenLearner,
         evidence: ReadonlyArray<AnswerEvidence>,
       ) {
-        const previousCards = new Map<WrittenQuestionId, ReviewCard>()
-
         if (!Arr.isReadonlyArrayNonEmpty(evidence)) {
-          return previousCards
+          return new Map<WrittenQuestionId, ReviewCard>()
         }
 
         const { userId, qualificationPathId } = learner
+        const questionIds = Arr.map(evidence, answer => answer.questionId)
+
+        const previousCards = yield* reviewHistoryRepository.cards(
+          userId,
+          qualificationPathId,
+          questionIds,
+        )
 
         const contents = yield* reviewHistoryRepository.contents(
           Arr.map(evidence, answer => answer.questionRevisionId),
@@ -52,7 +57,7 @@ export class WrittenEvidence extends Context.Service<
         const history = yield* reviewHistoryRepository.events(
           userId,
           qualificationPathId,
-          Arr.map(evidence, answer => answer.questionId),
+          questionIds,
         )
 
         const eventIds = yield* reviewHistoryRepository.addEvents(learner, evidence)
@@ -72,22 +77,13 @@ export class WrittenEvidence extends Context.Service<
               event.substantiveRevisionId === content.currentSubstantiveRevisionId,
           )
 
-          const schedule: WrittenReviewPolicy.ScheduleReview = (card, rating, at) =>
-            reviewScheduler.review(questionId, card, rating, at)
-
-          const previous = WrittenReviewPolicy.replayReviews(earlier, schedule)
-
-          if (Option.isSome(previous)) {
-            previousCards.set(questionId, previous.value.card)
-          }
-
           if (content.substantiveRevisionId !== content.currentSubstantiveRevisionId) {
             return []
           }
 
           return WrittenReviewPolicy.replayReviews(
             [...earlier, { ...answer, id: learningEventId }],
-            schedule,
+            (card, rating, at) => reviewScheduler.review(questionId, card, rating, at),
           ).pipe(
             Option.map(projection => ({
               userId,

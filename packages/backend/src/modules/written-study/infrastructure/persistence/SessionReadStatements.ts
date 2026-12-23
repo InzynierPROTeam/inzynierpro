@@ -295,17 +295,6 @@ export const makeSessionReadStatements = (sql: SqlClient.SqlClient) => {
         LIMIT 3
       `,
     }),
-    findStored: SqlSchema.findOne({
-      Request: StudySessionId,
-      Result: StudySession,
-      execute: sessionId => sql`
-        SELECT ${latestSession.columns}
-        FROM ${sessions}
-        LEFT JOIN ${documents} ON ${documents.id} = ${sessions.documentId}
-        WHERE ${sessions.id} = ${sessionId}
-        LIMIT 1
-      `,
-    }),
     findSheetSession: SqlSchema.findOneOption({
       Request: PathSession,
       Result: SheetSessionRow,

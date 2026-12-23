@@ -63,11 +63,11 @@ import * as GetUnfinishedSessionQuery from '../application/GetUnfinishedSessionQ
 import * as MarkFavoriteCommand from '../application/MarkFavoriteCommand.js'
 import * as OpenAssistanceCommand from '../application/OpenAssistanceCommand.js'
 import * as OpenDailyPlanCommand from '../application/OpenDailyPlanCommand.js'
-import { StudySessionReader } from '../application/ports/StudySessionReader.js'
 import * as SaveQuestionNoteCommand from '../application/SaveQuestionNoteCommand.js'
 import * as StartFavoritesSessionCommand from '../application/StartFavoritesSessionCommand.js'
 import * as StartReviewSessionCommand from '../application/StartReviewSessionCommand.js'
 import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
+import * as StoredStudySession from '../application/StoredStudySession.js'
 import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
 import * as UnmarkFavoriteCommand from '../application/UnmarkFavoriteCommand.js'
 import type { UnfinishedSessionExists } from '../application/WrittenStudyErrors.js'
@@ -93,12 +93,10 @@ const sessionQuestionNotFound = () => Effect.fail(new SessionQuestionNotFound())
 const studySessionAlreadyStarted = ({ sessionId, currentPosition }: UnfinishedSessionExists) =>
   Effect.fail(new StudySessionAlreadyStarted({ sessionId, currentPosition }))
 
-const startedSession = (sessionId: StudySessionId) =>
-  Effect.gen(function* () {
-    const studySessionReader = yield* StudySessionReader
-
-    return WrittenStudyResponseMapper.toSessionResponse(yield* studySessionReader.stored(sessionId))
-  })
+const startedSession = (key: Effect.Success<ReturnType<typeof sessionKey>>) =>
+  StoredStudySession.readStoredStudySession(key).pipe(
+    Effect.map(WrittenStudyResponseMapper.toSessionResponse),
+  )
 
 const nullableSession = (found: Option.Option<StudySession>) =>
   Option.getOrNull(Option.map(found, WrittenStudyResponseMapper.toSessionResponse))
@@ -192,9 +190,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             documentId: payload.documentId,
             questionCount: payload.questionCount,
             questionSelection: payload.questionSelection,
-          }),
+          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
         ),
-        Effect.flatMap(startedSession),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           StudyDocumentNotFound: documentNotFound,
@@ -263,7 +260,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(key =>
           Effect.gen(function* () {
             const rewards = yield* EndStudySessionCommand.execute(key)
-            const session = yield* startedSession(key.sessionId)
+            const session = yield* startedSession(key)
 
             return { session, rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards) }
           }),
@@ -328,7 +325,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             }
 
             const question = yield* sessionQuestionResponse(params.qualificationPathId)(found.value)
-            const session = yield* startedSession(key.sessionId)
+            const session = yield* startedSession(key)
 
             return {
               awardedXp,
@@ -372,9 +369,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             ...key,
             documentId: Option.fromNullishOr(payload.documentId),
             questionCount: payload.questionCount,
-          }),
+          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
         ),
-        Effect.flatMap(startedSession),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           StudyDocumentNotFound: documentNotFound,
@@ -475,9 +471,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             ...key,
             documentId: Option.fromNullishOr(payload.documentId),
             questionCount: payload.questionCount,
-          }),
+          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
         ),
-        Effect.flatMap(startedSession),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           StudyDocumentNotFound: documentNotFound,

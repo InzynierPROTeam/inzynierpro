@@ -64,6 +64,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6:** give user locks and Better Auth adapters a file role.
 - **Temporary exception, step 6b `sources`:** `sources` holds only the upload of a source PDF and the ELI client; the rest of it is still in `learning-content`. The ELI build there calls ELI itself, so `sources/public.ts` exports the `EliClient` port, `EliUnavailable` and the `EliMetadata` type, and `temporaryPublicPorts` in the architecture policy permits the port. Moving the build into `sources` removes all of it, and the `learning-content` dependency on the client with it.
+- **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
