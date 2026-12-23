@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 
 test('a learner reports an idea about the app from the account menu and sees it in My reports', async ({
   onboarded: { page },
@@ -15,7 +16,7 @@ test('a learner reports an idea about the app from the account menu and sees it 
     .fill('Ranking mógłby pokazywać też wynik z zeszłego tygodnia.')
   await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()
 
-  await expect(page.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
   await expect(dialog).toBeHidden()
 
   await page.goto('/profil/zgloszenia')
