@@ -232,7 +232,7 @@ test('oral notes stay private across paths, validate text, and distinguish cosme
   expect(await shown(visitor, other.pathId, otherSession)).toMatchObject({ note: null })
 })
 
-test('oral favourites default to ten, select catalogue order, share marks across paths and exclude withdrawn or unrelated questions', async () => {
+test('oral favourites default to ten of the most recently marked, share marks across paths and exclude withdrawn or unrelated questions', async () => {
   const visitor = await loginForPreparation(api)
   const fixture = await createStudyFixture(studySessionSpecialization)
   const other = await createStudyFixture('60000000-0000-7000-8000-000000000006')
@@ -262,7 +262,7 @@ test('oral favourites default to ten, select catalogue order, share marks across
       { method: 'PUT' },
     )
 
-  for (const question of [...questions].reverse().concat(withdrawn)) {
+  for (const question of [...questions, withdrawn]) {
     expect((await mark(question.id)).status).toBe(200)
   }
 
@@ -297,7 +297,12 @@ test('oral favourites default to ten, select catalogue order, share marks across
     )
   }
 
-  expect(selected).toEqual(questions.slice(0, 10).map(question => question.id))
+  expect(selected).toEqual(
+    questions
+      .slice(2)
+      .reverse()
+      .map(question => question.id),
+  )
   expect(
     await (
       await learningRequest(api, visitor, `/paths/${other.pathId}/oral/favorites-preview`)
@@ -376,7 +381,7 @@ test('oral favourites restricted to a category count, select and resume only tha
     )
   }
 
-  expect(selected).toEqual(scopedQuestions.map(question => question.id))
+  expect(selected).toEqual(scopedQuestions.map(question => question.id).reverse())
   expect(await (await request(`/favorites-session?categoryId=${scoped}`)).json()).toMatchObject({
     id: session.id,
   })

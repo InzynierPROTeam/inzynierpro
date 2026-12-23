@@ -4,24 +4,31 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
 
-export const markFavorite = Effect.fn('Study.markFavorite')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-) {
+import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
+import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly questionId: WrittenQuestionId
+}
+
+export const execute = Effect.fn('MarkFavoriteCommand.execute')(function* ({
+  userId,
+  pathId,
+  questionId,
+}: Input) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const studyReader = yield* StudyReader
-  const studyRepository = yield* StudyRepository
+  const studyMaterialReader = yield* StudyMaterialReader
+  const personalQuestionRepository = yield* PersonalQuestionRepository
 
-  if (!(yield* studyReader.isPathQuestion(pathId, questionId))) {
+  if (!(yield* studyMaterialReader.isPathQuestion(pathId, questionId))) {
     return yield* new QuestionNotOnPath()
   }
 
-  yield* studyRepository.markFavorite(userId, questionId)
+  yield* personalQuestionRepository.markFavorite(userId, questionId)
 
   return { questionId, isFavorite: true }
 })

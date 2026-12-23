@@ -167,7 +167,6 @@ export const SubmitOralSelfAssessmentResponse = Schema.Struct({
 export type SubmitOralSelfAssessmentResponse = typeof SubmitOralSelfAssessmentResponse.Type
 
 export const OralSessionResult = Schema.Struct({
-  earnedXp: LearningXp,
   hard: QuestionCount,
   medium: QuestionCount,
   easy: QuestionCount,

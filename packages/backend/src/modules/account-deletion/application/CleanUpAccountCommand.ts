@@ -9,7 +9,7 @@ import { AssignmentService } from '~backend/modules/preparation/application/Assi
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/application/LearnerDataService.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/application/LearnerDataService.js'
-import { WrittenStudyDataService } from '~backend/modules/written-study/application/LearnerDataService.js'
+import { LearnerWrittenData } from '~backend/modules/written-study/public.js'
 
 import { AccountDeletionRepository } from './AccountDeletionRepository.js'
 
@@ -25,7 +25,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
   const staffAccountData = yield* StaffAccountData
   const streakDataService = yield* StreakDataService
   const submissionsDataService = yield* SubmissionsDataService
-  const writtenStudyDataService = yield* WrittenStudyDataService
+  const learnerWrittenData = yield* LearnerWrittenData
 
   yield* transaction.run(
     Effect.gen(function* () {
@@ -45,7 +45,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
           discard: true,
         },
       )
-      yield* writtenStudyDataService.forgetAccount(userId)
+      yield* learnerWrittenData.forgetAccount(userId)
       yield* oralStudyDataService.forgetAccount(userId)
       yield* xpDataService.forgetAccount(userId)
       yield* streakDataService.forgetAccount(userId)

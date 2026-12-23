@@ -59,7 +59,6 @@ import { recoverEditionReviews } from '~backend/modules/work-items/application/R
 import { processRedactions } from '~backend/modules/work-items/application/RedactionJob.js'
 import * as WorkItemsHandlers from '~backend/modules/work-items/http/Handlers.js'
 import * as WorkItems from '~backend/modules/work-items/layers.js'
-import * as StudyHandlers from '~backend/modules/written-study/http/Handlers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
@@ -133,7 +132,6 @@ const dependentServices = Layer.mergeAll(
   PathReset.workflows,
   QualificationProcess.workflows,
   Submissions.workflows,
-  WrittenStudy.workflows,
 )
 
 export const workflows = Layer.mergeAll(
@@ -173,7 +171,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       HealthHandlers.layer,
       IdentityHandlers.layer,
       PreparationHandlers.layer,
-      StudyHandlers.layer,
+      WrittenStudy.handlers,
       OralStudyHandlers.layer,
       MockExams.handlers,
       QualificationPathsHandlers.layer,

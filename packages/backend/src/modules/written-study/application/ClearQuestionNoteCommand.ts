@@ -4,18 +4,25 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import type { QuestionNote } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
 
-export const clearQuestionNote = Effect.fn('Study.clearQuestionNote')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-) {
+import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly questionId: WrittenQuestionId
+}
+
+export const execute = Effect.fn('ClearQuestionNoteCommand.execute')(function* ({
+  userId,
+  pathId,
+  questionId,
+}: Input) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const studyRepository = yield* StudyRepository
+  const personalQuestionRepository = yield* PersonalQuestionRepository
 
-  yield* studyRepository.clearNote(userId, questionId)
+  yield* personalQuestionRepository.clearNote(userId, questionId)
 
   return { questionId, note: Option.none<QuestionNote>() }
 })

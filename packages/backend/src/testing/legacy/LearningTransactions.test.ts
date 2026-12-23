@@ -6,8 +6,8 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
-import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
+import { PersonalQuestionRepository } from '~backend/modules/written-study/application/ports/PersonalQuestionRepository.js'
+import * as SqlPersonalQuestionRepository from '~backend/modules/written-study/infrastructure/persistence/SqlPersonalQuestionRepository.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
@@ -31,7 +31,7 @@ afterAll(() => api.close())
 
 const transactionLayer = Layer.mergeAll(
   Transaction.layer,
-  StudyRepositoryPostgres.layer,
+  SqlPersonalQuestionRepository.layer,
   OralStudyRepositoryPostgres.layer,
 ).pipe(Layer.provide(testDatabaseLayer))
 
@@ -65,8 +65,8 @@ test.each(errors)(
     const { visitor, fixture } = await configuredLearner()
     const question = await addFixtureQuestion(fixture.pathId, fixture.documentId)
 
-    const write = StudyRepository.use(studyRepository =>
-      studyRepository.markFavorite(visitor.userId, question.id),
+    const write = PersonalQuestionRepository.use(personalQuestionRepository =>
+      personalQuestionRepository.markFavorite(visitor.userId, question.id),
     )
 
     const failed = await Effect.runPromise(

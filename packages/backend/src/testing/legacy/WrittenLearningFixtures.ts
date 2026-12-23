@@ -9,10 +9,9 @@ import type {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
-import type { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
-import { type DateTime, Effect, Schema, Option } from 'effect'
+import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
@@ -23,10 +22,14 @@ import {
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { LearningRoundNumber, studyDayOf } from '~backend/modules/learning/public.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { LearningRoundNumber } from '~backend/modules/learning/public.js'
+import { StudyProgressRepository } from '~backend/modules/written-study/application/ports/StudyProgressRepository.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import {
+  answerOptionStatisticsOf,
+  questionStatisticsOf,
+  reviewCardOf,
+} from '~backend/testing/WrittenStudyStatements.js'
 
 export const addFixtureQuestion = (
   pathId: QualificationPathId,
@@ -159,38 +162,14 @@ export const withdrawFixtureRevision = (
     }),
   )
 
-export const sessionGoalVersion = (
-  userId: UserId,
-  pathId: QualificationPathId,
-  sessionId: StudySessionId,
-) =>
-  runFixture(
-    Effect.gen(function* () {
-      const studyReader = yield* StudyReader
-      const session = yield* studyReader.session(userId, pathId, sessionId)
-
-      return Option.map(session, ({ goalVersion }) => goalVersion).pipe(Option.getOrUndefined)
-    }),
-  )
-
-export const storedLearningRound = (userId: UserId, pathId: QualificationPathId) =>
-  runFixture(
-    Effect.gen(function* () {
-      const studyReader = yield* StudyReader
-      const progress = yield* studyReader.learningRound(userId, pathId)
-
-      return progress.round
-    }),
-  )
-
 export const startFixtureLearningRound = (
   userId: UserId,
   pathId: QualificationPathId,
   round: number,
 ) =>
   runFixture(
-    StudyRepository.use(studyRepository =>
-      studyRepository.storeLearningRound(userId, pathId, LearningRoundNumber.make(round)),
+    StudyProgressRepository.use(studyProgressRepository =>
+      studyProgressRepository.storeRound(userId, pathId, LearningRoundNumber.make(round)),
     ),
   )
 
@@ -198,40 +177,10 @@ export const currentReviewState = (
   userId: UserId,
   pathId: QualificationPathId,
   questionId: WrittenQuestionId,
-) =>
-  runFixture(
-    Effect.gen(function* () {
-      const studyReader = yield* StudyReader
-
-      const states = yield* studyReader.reviewStates(userId, pathId, [questionId])
-
-      return Option.fromUndefinedOr(states.get(questionId))
-    }),
-  )
-
-export const learningEventOnStudyDay = (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionRevisionId: QuestionRevisionId,
-  at: DateTime.Utc,
-) =>
-  runFixture(
-    Effect.gen(function* () {
-      const studyReader = yield* StudyReader
-
-      const answered = yield* studyReader.answeredContentOnStudyDay(
-        userId,
-        pathId,
-        [questionRevisionId],
-        studyDayOf(at),
-      )
-
-      return answered.includes(questionRevisionId)
-    }),
-  )
+) => runFixture(reviewCardOf(userId, pathId, questionId))
 
 export const writtenQuestionStatistics = (questionRevisionId: QuestionRevisionId) =>
-  runFixture(StudyReader.use(studyReader => studyReader.questionStatistics(questionRevisionId)))
+  runFixture(questionStatisticsOf(questionRevisionId))
 
 export const writtenAnswerOptionStatistics = (questionRevisionId: QuestionRevisionId) =>
-  runFixture(StudyReader.use(studyReader => studyReader.answerOptionStatistics(questionRevisionId)))
+  runFixture(answerOptionStatisticsOf(questionRevisionId))

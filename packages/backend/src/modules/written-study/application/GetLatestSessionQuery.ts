@@ -1,0 +1,26 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
+import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Effect, type Option } from 'effect'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
+
+import { StudySessionReader } from './ports/StudySessionReader.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly documentId: Option.Option<ReferenceDocumentId>
+}
+
+export const execute = Effect.fn('GetLatestSessionQuery.execute')(function* ({
+  userId,
+  pathId,
+  documentId,
+}: Input) {
+  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const studySessionReader = yield* StudySessionReader
+
+  return yield* studySessionReader.latest(userId, pathId, regularStudySession, documentId)
+})

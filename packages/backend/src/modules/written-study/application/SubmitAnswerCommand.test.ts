@@ -1,128 +1,196 @@
-import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import { describe, expect, it } from '@effect/vitest'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import {
-  SessionQuestion,
-  StudySession,
-} from '@inzpro/api-contracts/modules/written-study/responses'
-import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { Effect, Exit, Layer, Schema } from 'effect'
-import { SecureRandom } from 'effect/crypto'
-import { afterAll, beforeAll, expect, test } from 'vitest'
-import { adapters, applicationServices } from '~backend/layers.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
-import { submitAnswer } from '~backend/modules/written-study/application/SubmitAnswerCommand.js'
-import * as StudyRepositoryPostgres from '~backend/modules/written-study/infrastructure/SqlStudyRepository.js'
-import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
-import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
-import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
-import {
-  createStudyFixture,
-  studySessionSpecialization,
-} from '~backend/testing/legacy/PreparationFixtures.js'
-import {
-  addFixtureQuestion,
-  writtenQuestionStatistics,
-} from '~backend/testing/legacy/WrittenLearningFixtures.js'
+  reviewStudySession,
+  SessionQuestionPosition,
+} from '@inzpro/domain/modules/learning/study-session'
+import { DateTime, Effect, Layer, Option } from 'effect'
+import { TestClock } from 'effect/testing'
+import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
+import { DailyPlans, type ReviewCard } from '~backend/modules/learning/public.js'
+import { StreakActivityService } from '~backend/modules/streak/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { makeJournal } from '~backend/testing/Journal.js'
 
-let api: TestApi
+import type { WrittenStudySession } from '../domain/WrittenStudySession.js'
+import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
+import * as StudyFixtures from '../testing/StudyFixtures.js'
+import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
+import { StudyProgressRepository } from './ports/StudyProgressRepository.js'
+import { StudySessionRepository } from './ports/StudySessionRepository.js'
+import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'
+import { WrittenEvidence } from './WrittenEvidence.js'
 
-beforeAll(async () => {
-  api = await startTestApi()
-})
+const { pathId, userId } = ApplicationFixtures
 
-afterAll(() => api.close())
+describe('SubmitAnswerCommand', () => {
+  const cardDueAt = (dueAt: DateTime.Utc): ReviewCard => ({
+    dueAt,
+    lastReviewAt: Option.none(),
+    stability: 1,
+    stabilityFast: 1,
+    difficulty: 1,
+    state: 2,
+    scheduleStatus: 'review',
+    reps: 1,
+    lapses: 0,
+    scheduledDays: 1,
+    learningStep: 0,
+  })
 
-const failingCoverageLayer = Layer.effect(
-  StudyRepository,
-  Effect.gen(function* () {
-    const studyRepository = yield* StudyRepository
+  const run = ({
+    found = Option.some(StudyFixtures.studySession()),
+    answerId = StudyFixtures.correctAnswerIdOf(1),
+    dueAt = Option.none<DateTime.Utc>(),
+    rewardsFail = false,
+  }: {
+    readonly found?: Option.Option<WrittenStudySession>
+    readonly answerId?: ReturnType<typeof StudyFixtures.correctAnswerIdOf>
+    readonly dueAt?: Option.Option<DateTime.Utc>
+    readonly rewardsFail?: boolean
+  } = {}) => {
+    const journal = makeJournal()
 
-    const missingRevision = yield* Schema.decodeEffect(QuestionRevisionId)(
-      SecureRandom.uuidV7Unsafe(),
+    const layers = Layer.mergeAll(
+      ApplicationFixtures.assignedPath,
+      ApplicationFixtures.lockingLearner(journal),
+      Layer.mock(StudySessionRepository)({
+        find: () => Effect.succeed(found),
+        save: () => journal.note('save answer'),
+      }),
+      Layer.mock(WrittenEvidence)({
+        record: (_, [evidence]) =>
+          Effect.as(
+            journal.note('record evidence'),
+            new Map(Option.toArray(dueAt).map(due => [evidence!.questionId, cardDueAt(due)])),
+          ),
+      }),
+      Layer.mock(StudyMaterialReader)({
+        learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
+        document: () => Effect.succeedNone,
+      }),
+      Layer.mock(StudyProgressRepository)({ cover: () => journal.note('cover question') }),
+      Layer.mock(DailyPlans)({
+        freeze: () => Effect.succeedNone,
+        recordAnswer: () => Effect.succeed(false),
+      }),
+      Layer.mock(LearningRewardsService)({
+        awardXp: ({ amount }) => Effect.as(journal.note(`award ${amount}`), amount),
+        grantLearningRewards: () =>
+          rewardsFail
+            ? Effect.fail(new InfrastructureError({ service: 'rewards', cause: 'unavailable' }))
+            : Effect.as(journal.note('grant rewards'), noLearningRewards),
+      }),
+      Layer.mock(StreakActivityService)({
+        recordStreakAnswers: () => Effect.as(journal.note('count streak'), Option.none()),
+      }),
     )
 
-    return StudyRepository.of({
-      ...studyRepository,
-      recordCoverage: (userId, pathId, questionId, _revisionId, round) =>
-        studyRepository.recordCoverage(userId, pathId, questionId, missingRevision, round),
-    })
-  }),
-).pipe(Layer.provide(StudyRepositoryPostgres.layer))
+    const command = TestClock.setTime(DateTime.toEpochMillis(StudyFixtures.openedAt)).pipe(
+      Effect.andThen(
+        SubmitAnswerCommand.execute({
+          userId,
+          pathId,
+          sessionId: StudyFixtures.sessionId,
+          position: SessionQuestionPosition.make(1),
+          questionRevisionId: StudyFixtures.revisionIdOf(1),
+          answerId,
+        }),
+      ),
+      Effect.provide(layers),
+    )
 
-const commandLayer = applicationServices.pipe(
-  Layer.provideMerge(Layer.merge(adapters, failingCoverageLayer)),
-  Layer.provideMerge(testDatabaseLayer),
-)
+    return { journal, command }
+  }
 
-test('a failure inside the answer transaction keeps no answer or progress, and a retry succeeds', async () => {
-  const visitor = await loginForPreparation(api)
-  const fixture = await createStudyFixture(studySessionSpecialization)
-  await addFixtureQuestion(fixture.pathId, fixture.documentId)
-  await addFixtureQuestion(fixture.pathId, fixture.documentId)
-  await learningRequest(
-    api,
-    visitor,
-    '/onboarding',
-    Schema.encodeSync(CompleteOnboardingPayload)(fixture.config),
-  )
+  it.effect('records the answer, progress, XP and streak in one transaction', () =>
+    Effect.gen(function* () {
+      const { journal, command } = run()
 
-  const request = <Body>(path: string, body?: Body) =>
-    learningRequest(api, visitor, `/paths/${fixture.pathId}${path}`, body)
-
-  const session = Schema.decodeUnknownSync(StudySession)(
-    await (
-      await request('/sessions', {
-        documentId: fixture.documentId,
-        questionCount: 2,
-        questionSelection: 'uncovered',
+      expect(yield* command).toEqual({
+        awardedXp: LearningXp.make(3),
+        rewards: noLearningRewards,
       })
-    ).json(),
+
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'save answer',
+        'record evidence',
+        'cover question',
+        'award 3',
+        'count streak',
+        'grant rewards',
+        'commit',
+      ])
+    }),
   )
 
-  const readQuestion = async () =>
-    Schema.decodeUnknownSync(SessionQuestion)(
-      await (await request(`/sessions/${session.id}/questions/1`)).json(),
-    )
+  it.effect('pays a due review one more and leaves the coverage alone', () =>
+    Effect.gen(function* () {
+      const { journal, command } = run({
+        found: Option.some(StudyFixtures.studySession(undefined, { kind: reviewStudySession })),
+        dueAt: Option.some(StudyFixtures.openedAt),
+      })
 
-  const question = await readQuestion()
-  const answer = question.answers[0]!
-
-  const exit = await Effect.runPromiseExit(
-    submitAnswer(
-      visitor.userId,
-      fixture.pathId,
-      session.id,
-      question.position,
-      question.questionRevisionId,
-      answer.id,
-    ).pipe(Effect.provide(commandLayer), Effect.scoped),
+      expect((yield* command).awardedXp).toBe(4)
+      expect(journal.entries).not.toContain('cover question')
+    }),
   )
 
-  expect(Exit.isFailure(exit)).toBe(true)
-  expect(JSON.stringify(exit)).toContain('InfrastructureError')
-  expect((await readQuestion()).answer).toBeNull()
-  expect(await writtenQuestionStatistics(question.questionRevisionId)).toEqual([])
-  expect(
-    await (await visitor.jar.fetch(new URL('/api/v1/learning-xp', api.baseUrl))).json(),
-  ).toEqual({ total: 0, badges: [] })
-  expect(
-    Schema.decodeUnknownSync(StudySession)(await (await request(`/sessions/${session.id}`)).json())
-      .progress,
-  ).toMatchObject({ answered: 0, currentQuestion: 1 })
-  expect(await (await request(`/documents/${fixture.documentId}`)).json()).toMatchObject({
-    document: { completedQuestionCount: 0 },
-  })
+  it.effect('changes nothing when the same answer is sent again', () =>
+    Effect.gen(function* () {
+      const { journal, command } = run({
+        found: Option.some(StudyFixtures.studySession([StudyFixtures.answered(1)])),
+      })
 
-  const retried = await request(`/sessions/${session.id}/questions/1/answer`, {
-    questionRevisionId: question.questionRevisionId,
-    answerId: answer.id,
-  })
+      expect(yield* command).toEqual({
+        awardedXp: LearningXp.make(0),
+        rewards: noLearningRewards,
+      })
 
-  expect(retried.status).toBe(200)
-  expect(
-    Schema.decodeUnknownSync(StudySession)(await (await request(`/sessions/${session.id}`)).json())
-      .progress.answered,
-  ).toBe(1)
-  expect(await writtenQuestionStatistics(question.questionRevisionId)).toMatchObject([
-    { answerCount: 1 },
-  ])
+      expect(journal.entries).toEqual(['begin', 'lock user', 'commit'])
+    }),
+  )
+
+  it.effect.each([
+    {
+      name: 'a session the learner does not have',
+      tag: 'SessionQuestionMissing',
+      changes: { found: Option.none<WrittenStudySession>() },
+    },
+    {
+      name: 'another answer to an answered question',
+      tag: 'QuestionAlreadyAnswered',
+      changes: {
+        found: Option.some(StudyFixtures.studySession([StudyFixtures.answered(1)])),
+        answerId: StudyFixtures.wrongAnswerIdOf(1),
+      },
+    },
+    {
+      name: 'a withdrawn question',
+      tag: 'QuestionRevisionWithdrawn',
+      changes: {
+        found: Option.some(
+          StudyFixtures.studySession([StudyFixtures.sheetQuestion(1, { isWithdrawn: true })]),
+        ),
+      },
+    },
+  ])('refuses $name and writes nothing', ({ tag, changes }) =>
+    Effect.gen(function* () {
+      const { journal, command } = run(changes)
+
+      expect((yield* Effect.flip(command))._tag).toBe(tag)
+      expect(journal.entries).toEqual(['begin', 'lock user', 'rollback'])
+    }),
+  )
+
+  it.effect('rolls the whole answer back when a later step fails', () =>
+    Effect.gen(function* () {
+      const { journal, command } = run({ rewardsFail: true })
+
+      expect((yield* Effect.flip(command))._tag).toBe('InfrastructureError')
+      expect(journal.entries.at(-1)).toBe('rollback')
+    }),
+  )
 })

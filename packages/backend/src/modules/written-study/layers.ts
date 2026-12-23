@@ -1,16 +1,37 @@
 import { Layer } from 'effect'
 
-import { WrittenStudyDataService } from './application/LearnerDataService.js'
-import { WrittenQuestionAnnotations } from './application/QuestionAnnotationsService.js'
-import { WrittenReviewService } from './application/ReviewStateService.js'
-import * as StudyReaderPostgres from './infrastructure/SqlStudyReader.js'
-import * as StudyRepositoryPostgres from './infrastructure/SqlStudyRepository.js'
+import { LearnerWrittenData } from './application/LearnerWrittenData.js'
+import { WrittenEvidence } from './application/WrittenEvidence.js'
+import { WrittenQuestionAnnotations } from './application/WrittenQuestionAnnotations.js'
+import * as WrittenStudyHandlers from './http/WrittenStudyHandlers.js'
+import * as SqlAnswerStatisticsRepository from './infrastructure/persistence/SqlAnswerStatisticsRepository.js'
+import * as SqlPersonalQuestionReader from './infrastructure/persistence/SqlPersonalQuestionReader.js'
+import * as SqlPersonalQuestionRepository from './infrastructure/persistence/SqlPersonalQuestionRepository.js'
+import * as SqlQuestionDetailsReader from './infrastructure/persistence/SqlQuestionDetailsReader.js'
+import * as SqlReviewHistoryRepository from './infrastructure/persistence/SqlReviewHistoryRepository.js'
+import * as SqlReviewQueueReader from './infrastructure/persistence/SqlReviewQueueReader.js'
+import * as SqlStudyMaterialReader from './infrastructure/persistence/SqlStudyMaterialReader.js'
+import * as SqlStudyProgressRepository from './infrastructure/persistence/SqlStudyProgressRepository.js'
+import * as SqlStudySessionReader from './infrastructure/persistence/SqlStudySessionReader.js'
+import * as SqlStudySessionRepository from './infrastructure/persistence/SqlStudySessionRepository.js'
 
-export const adapters = Layer.mergeAll(StudyReaderPostgres.layer, StudyRepositoryPostgres.layer)
-
-export const services = Layer.mergeAll(
-  WrittenQuestionAnnotations.layer,
-  WrittenStudyDataService.layer,
+export const adapters = Layer.mergeAll(
+  SqlAnswerStatisticsRepository.layer,
+  SqlPersonalQuestionReader.layer,
+  SqlPersonalQuestionRepository.layer,
+  SqlQuestionDetailsReader.layer,
+  SqlReviewHistoryRepository.layer,
+  SqlReviewQueueReader.layer,
+  SqlStudyMaterialReader.layer,
+  SqlStudyProgressRepository.layer,
+  SqlStudySessionReader.layer,
+  SqlStudySessionRepository.layer,
 )
 
-export const workflows = WrittenReviewService.layer
+export const services = Layer.mergeAll(
+  LearnerWrittenData.layer,
+  WrittenEvidence.layer,
+  WrittenQuestionAnnotations.layer,
+)
+
+export const handlers = WrittenStudyHandlers.layer

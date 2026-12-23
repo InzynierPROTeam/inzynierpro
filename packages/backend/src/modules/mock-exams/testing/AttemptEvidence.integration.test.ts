@@ -7,12 +7,11 @@ import {
   examConfiguration,
   examRuntime,
   publishExam,
-  questionStatisticsOf,
-  reviewStateOf,
   withdrawExamQuestion,
   xpTotalsOf,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { questionStatisticsOf, reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptAtDeadlineCommand from '../application/FinishAttemptAtDeadlineCommand.js'
 import * as ExamLearner from './ExamLearner.js'
@@ -28,7 +27,7 @@ const examLearner = Effect.fnUntraced(function* (drawn: number) {
 type ExamLearnerFixture = Effect.Success<ReturnType<typeof examLearner>>
 
 const stateOf = ({ exam, learner }: ExamLearnerFixture, questionId: WrittenQuestionId) =>
-  Effect.map(reviewStateOf(learner.userId, exam.pathId, questionId), Option.getOrNull)
+  Effect.map(reviewCardOf(learner.userId, exam.pathId, questionId), Option.getOrNull)
 
 const answerAtMinuteTwo = Effect.fnUntraced(function* (
   { learner }: ExamLearnerFixture,
@@ -71,6 +70,8 @@ const studyQuestion = Effect.fnUntraced(function* ({
       answerId: question!.answers.find(answer => answer.isCorrect)!.id,
     },
   })
+
+  yield* learner.client.Study.EndSession({ params: { ...params, sessionId: session.id } })
 })
 
 integration('what a mock exam teaches the review schedule', shared => {
@@ -243,6 +244,39 @@ integration('what a mock exam teaches the review schedule', shared => {
           yield* fixture.learner.finish(attempt.id)
 
           expect(yield* stateOf(fixture, question.questionId)).toEqual(studied)
+        }),
+    )
+
+    it.effect.each([
+      { finished: 'the same day', minute: 5 },
+      { finished: 'the next day', minute: 24 * 60 },
+    ])(
+      'keeps a returned question returned until a later study day, finished $finished',
+      ({ minute }) =>
+        Effect.gen(function* () {
+          const fixture = yield* examLearner(1)
+          const { attempt, question } = yield* answerAtMinuteTwo(fixture, 'B')
+
+          yield* fixture.learner.pause(attempt.id)
+          yield* ExamLearner.atMinute(minute)
+          yield* studyQuestion(fixture)
+          yield* fixture.learner.finish(attempt.id)
+
+          const returned = yield* stateOf(fixture, question.questionId)
+
+          yield* ExamLearner.atMinute(minute + 1)
+          yield* studyQuestion(fixture)
+
+          expect(yield* stateOf(fixture, question.questionId)).toEqual(returned)
+
+          yield* ExamLearner.atMinute(minute + 24 * 60)
+          yield* studyQuestion(fixture)
+
+          expect(yield* stateOf(fixture, question.questionId)).toMatchObject({
+            reps: 3,
+            lapses: 1,
+            lastReviewAt: Option.some(ExamLearner.minutesIn(minute + 24 * 60)),
+          })
         }),
     )
 

@@ -5,7 +5,7 @@ import { fivePassedMockExamsBadge } from '@inzpro/domain/modules/learning-xp/bad
 import { Effect } from 'effect'
 import { LearningRewardsService } from '~backend/modules/learning-xp/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
-import { WrittenReviewService } from '~backend/modules/written-study/public.js'
+import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import { stairRiserHeightAssetId } from '~backend/seed/ContentAssets.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
@@ -13,11 +13,11 @@ import {
   examRuntime,
   otherExamConfiguration,
   publishExam,
-  questionStatisticsOf,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { dailyStatistics, scoreStatistics } from '~backend/testing/ExamStatisticsStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { questionStatisticsOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as ExamLearner from './ExamLearner.js'
@@ -168,17 +168,18 @@ integration('finishing a mock exam', shared => {
         const attempt = yield* startAndAnswer(learner, ['A', 'A'])
         const withdrawal = withdrawExamQuestion(exam.sections[0]!.questions[0]!.revisionId)
         const context = yield* Effect.context<Effect.Services<typeof withdrawal>>()
-        const writtenReviewService = yield* WrittenReviewService
+        const writtenEvidence = yield* WrittenEvidence
 
         yield* FinishAttemptCommand.execute({
           userId: learner.userId,
           pathId: exam.pathId,
           attemptId: attempt.id,
         }).pipe(
-          Effect.provideService(WrittenReviewService, {
-            recordWrittenEvidence: (recipient, evidence) =>
+          Effect.provideService(WrittenEvidence, {
+            ...writtenEvidence,
+            recordExamAnswers: batch =>
               Effect.promise(() => Effect.runPromiseWith(context)(withdrawal)).pipe(
-                Effect.andThen(writtenReviewService.recordWrittenEvidence(recipient, evidence)),
+                Effect.andThen(writtenEvidence.recordExamAnswers(batch)),
               ),
           }),
         )

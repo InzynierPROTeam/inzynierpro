@@ -150,9 +150,6 @@ const resultCounts = Table.select({
   easy: Table.expression(
     QuestionCount,
   )`COUNT(*) FILTER (WHERE ${oralStudySelfAssessments.selfAssessment} = 'easy')::integer`,
-  earnedXp: Table.expression(
-    Schema.Int,
-  )`COALESCE(SUM(${oralStudySelfAssessments.earnedXp}), 0)::integer`,
 })
 
 export const SessionQuestionResultRow = Schema.Struct({

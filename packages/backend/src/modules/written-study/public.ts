@@ -1,9 +1,9 @@
-export { WrittenStudyDataService } from './application/LearnerDataService.js'
+export { LearnerWrittenData } from './application/LearnerWrittenData.js'
 
-export { WrittenReviewService } from './application/ReviewStateService.js'
+export { WrittenEvidence } from './application/WrittenEvidence.js'
 
-export { noAssistance, WrittenEvidenceSource } from './domain/ReviewStateModel.js'
+export { WrittenQuestionAnnotations } from './application/WrittenQuestionAnnotations.js'
 
-export { writtenAnswerXpKey } from './domain/WrittenXpRules.js'
+export type { ExamAnswerEvidenceBatch } from './domain/AnswerEvidence.js'
 
-export { WrittenQuestionAnnotations } from './application/QuestionAnnotationsService.js'
+export { writtenAnswerXpKey } from './domain/WrittenRewardPolicy.js'

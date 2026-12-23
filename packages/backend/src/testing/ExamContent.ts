@@ -1,7 +1,10 @@
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  initialRevision,
+  type RevisionChangeKind,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import {
   QuestionCount,
   ReferenceDocumentCode,
@@ -32,6 +35,7 @@ import { WrittenEditingService } from '~backend/modules/learning-content/applica
 import {
   NewQuestion,
   type NewQuestionReference,
+  NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
@@ -43,7 +47,6 @@ import {
 } from '~backend/modules/mock-exams/public.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 
@@ -220,6 +223,49 @@ export const withdrawExamQuestion = Effect.fnUntraced(function* (revisionId: Que
   yield* learningContentRepository.withdrawRevision(withdrawal)
 })
 
+export const publishExamRevision = Effect.fnUntraced(function* (
+  questionId: WrittenQuestionId,
+  changeKind: RevisionChangeKind,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+  const transaction = yield* Transaction
+  const revisionId = yield* uuid
+
+  const answers = yield* Effect.forEach(['D', 'E', 'F'], text =>
+    Effect.map(uuid, id => ({
+      id,
+      questionRevisionId: revisionId,
+      text,
+      isCorrect: text === 'D',
+    })),
+  )
+
+  const revision = yield* Schema.decodeEffect(NewQuestionRevision)({
+    questionId,
+    revisionId,
+    changeKind,
+    body: 'Revised exam question',
+    answers,
+    explanation: paragraphs('Because D'),
+    references: [],
+  })
+
+  yield* transaction.run(learningContentRepository.publishRevision(revision))
+
+  return revision
+})
+
+export const attachExamQuestion = Effect.fnUntraced(function* (
+  pathId: QualificationPathId,
+  documentId: ReferenceDocumentId,
+  questionId: WrittenQuestionId,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+
+  yield* attachPathDocument(pathId, documentId)
+  yield* learningContentRepository.attachQuestion(pathId, documentId, questionId)
+})
+
 export const takeQuestionOffPaths = Effect.fnUntraced(function* (
   question: Parameters<
     WrittenEditingService['Service']['changeWrittenQuestionPaths']
@@ -237,23 +283,9 @@ export const takeQuestionOffPaths = Effect.fnUntraced(function* (
 export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>
   archivePath(userId, pathId)
 
-export const reviewStateOf = Effect.fnUntraced(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-) {
-  const studyReader = yield* StudyReader
-  const states = yield* studyReader.reviewStates(userId, pathId, [questionId])
-
-  return Option.fromUndefinedOr(states.get(questionId))
-})
-
 export const xpTotalsOf = (userId: UserId, periods: ReadonlyArray<XpPeriod>) =>
   XpReader.use(xpReader =>
     Effect.forEach(periods, period =>
       Effect.map(xpReader.periodTotal(userId, period), Option.getOrThrow),
     ),
   )
-
-export const questionStatisticsOf = (revisionId: QuestionRevisionId) =>
-  StudyReader.use(studyReader => studyReader.questionStatistics(revisionId))
