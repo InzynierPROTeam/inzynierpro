@@ -366,6 +366,21 @@ describe('DailyPlanPolicy', () => {
     })
   })
 
+  const statuses = [
+    ['never marks a fixed count as final days', 5, perDay(5), 0, plannedDailyPlan],
+    ['marks an own date that has passed as final days', 16, byDate(-1), 15, finalDaysDailyPlan],
+    ['keeps an own date inside the last week', 5, byDate(3), 3, plannedDailyPlan],
+  ] as const
+
+  it.each(statuses)('%s', (_, examDays, preference, targetDay, status) => {
+    const record = recordOf(draft(examDays, 5, preference))
+
+    expect(view(examDays, Option.some(record), undefined, settingsOf(preference))).toMatchObject({
+      status,
+      targetDate: day(targetDay),
+    })
+  })
+
   it('marks the last week, the exam day and a finished round', () => {
     expect(view(5, Option.some(recordOf(draft(5, 35))))).toMatchObject({
       status: finalDaysDailyPlan,

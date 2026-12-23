@@ -207,8 +207,10 @@ describe('DailyPlans', () => {
     it.effect('stores a change made after the exam day and leaves the plan of the day', () =>
       Effect.gen(function* () {
         const dailyPlans = yield* DailyPlans
+        const dailyPlanRepository = yield* DailyPlanRepository
         const learner = yield* newKey
         const passed = { ...learner, examAt: DailyPlanFixtures.day(-1), now: DailyPlanFixtures.now }
+        const storedPlan = dailyPlanRepository.findPlan(learner, DailyPlanFixtures.day(0))
 
         yield* dailyPlans.changeSettings({
           ...learner,
@@ -217,6 +219,7 @@ describe('DailyPlans', () => {
           change: perDay(10, 1),
         })
         yield* dailyPlans.freeze(todayOf(learner))
+        const before = yield* storedPlan
         yield* dailyPlans.changeSettings({
           ...passed,
           change: {
@@ -225,6 +228,8 @@ describe('DailyPlans', () => {
           },
         })
 
+        expect(before).toMatchObject(Option.some({ targetQuestionCount: 10, settingsVersion: 2 }))
+        expect(yield* storedPlan).toEqual(before)
         expect(yield* dailyPlans.open({ ...passed, progress: progressOf(0) })).toMatchObject({
           status: examPassedDailyPlan,
           settings: { version: 3 },

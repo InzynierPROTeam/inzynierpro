@@ -1,8 +1,10 @@
+import { defaultDailyPlanSettingsVersion } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Array as Arr, DateTime, Effect, Layer, Option, Order, Ref } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type DailyPlanKey, DailyPlanRepository } from '../application/ports/DailyPlanRepository.js'
-import type { DailyPlanRecord, DailyPlanSettings } from '../domain/DailyPlan.js'
+import type { DailyPlanRecord, DailyPlanSettings, NewDailyPlan } from '../domain/DailyPlan.js'
 
 type State = {
   readonly plans: ReadonlyMap<string, ReadonlyArray<DailyPlanRecord>>
@@ -15,6 +17,14 @@ const byStudyDay = Order.mapInput(DateTime.Order, (plan: DailyPlanRecord) => pla
 
 const isOn = (studyDay: DateTime.Utc) => (plan: DailyPlanRecord) =>
   DateTime.Equivalence(plan.studyDay, studyDay)
+
+const refusal = (cause: string) =>
+  Effect.fail(new InfrastructureError({ service: 'DailyPlanRepository', cause }))
+
+const checkTargetDate = ({ studyDay, targetDate }: NewDailyPlan) =>
+  DateTime.isLessThan(targetDate, studyDay)
+    ? refusal('A plan cannot target a date before its study day.')
+    : Effect.void
 
 export const layer = Layer.effect(
   DailyPlanRepository,
@@ -46,10 +56,7 @@ export const layer = Layer.effect(
       }
 
       const changed = update(found.value)
-
-      if (DateTime.isLessThan(changed.targetDate, changed.studyDay)) {
-        return yield* Effect.die('A plan cannot target a date before its study day.')
-      }
+      yield* checkTargetDate(changed)
 
       yield* storePlans(
         key,
@@ -82,6 +89,7 @@ export const layer = Layer.effect(
           ),
         ),
       createPlan: Effect.fnUntraced(function* (key, plan) {
+        yield* checkTargetDate(plan)
         const plans = yield* plansOf(key)
 
         if (plans.some(isOn(plan.studyDay))) {
@@ -109,8 +117,12 @@ export const layer = Layer.effect(
       addSettings: Effect.fnUntraced(function* (key, added) {
         const settings = yield* settingsOf(key)
 
+        if (added.version === defaultDailyPlanSettingsVersion) {
+          return yield* refusal('The default settings are never stored.')
+        }
+
         if (settings.some(entry => entry.version === added.version)) {
-          return yield* Effect.die('This settings version is already stored.')
+          return yield* refusal('This settings version is already stored.')
         }
 
         yield* Ref.update(state, current => ({

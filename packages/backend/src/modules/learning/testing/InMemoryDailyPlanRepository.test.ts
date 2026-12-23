@@ -1,8 +1,7 @@
-import { expect, layer } from '@effect/vitest'
+import { layer } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Exit, Ref } from 'effect'
+import { Effect, Ref } from 'effect'
 
-import { DailyPlanRepository } from '../application/ports/DailyPlanRepository.js'
 import * as DailyPlanFixtures from './DailyPlanFixtures.js'
 import { dailyPlanRepositoryContract } from './DailyPlanRepositoryContract.js'
 import * as InMemoryDailyPlanRepository from './InMemoryDailyPlanRepository.js'
@@ -18,21 +17,4 @@ const newKey = Ref.updateAndGet(learners, count => count + 1).pipe(
 
 layer(InMemoryDailyPlanRepository.layer)('InMemoryDailyPlanRepository', it => {
   dailyPlanRepositoryContract(it, newKey)
-
-  it.effect('refuses a settings version the database already holds', () =>
-    Effect.gen(function* () {
-      const dailyPlanRepository = yield* DailyPlanRepository
-      const learner = yield* newKey
-
-      yield* dailyPlanRepository.addSettings(learner, DailyPlanFixtures.fixedCount(2, 5))
-
-      expect(
-        Exit.hasDies(
-          yield* Effect.exit(
-            dailyPlanRepository.addSettings(learner, DailyPlanFixtures.fixedCount(2, 6)),
-          ),
-        ),
-      ).toBe(true)
-    }),
-  )
 })

@@ -7,6 +7,7 @@ import {
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { type DailyPlanKey, DailyPlanRepository } from '../application/ports/DailyPlanRepository.js'
 import type { DailyPlanSettings } from '../domain/DailyPlan.js'
@@ -89,6 +90,65 @@ export const dailyPlanRepositoryContract = <E, R>(
       expect(
         yield* dailyPlanRepository.findFirstPlanOfPace(key, round, settingsVersion),
       ).toMatchObject(Option.some({ studyDay: DailyPlanFixtures.day(2) }))
+    }),
+  )
+
+  it.effect('finds the first plan of a pace within one exam part', () =>
+    Effect.gen(function* () {
+      const dailyPlanRepository = yield* DailyPlanRepository
+      const key = yield* newKey
+      const oral: DailyPlanKey = { ...key, part: oralExamAccess }
+      const plan = DailyPlanFixtures.planOn(1)
+
+      yield* dailyPlanRepository.createPlan(oral, DailyPlanFixtures.planOn(0))
+      yield* dailyPlanRepository.createPlan(key, plan)
+
+      expect(
+        yield* dailyPlanRepository.findFirstPlanOfPace(key, plan.round, plan.settingsVersion),
+      ).toMatchObject(Option.some({ studyDay: DailyPlanFixtures.day(1) }))
+      expect(
+        yield* dailyPlanRepository.findFirstPlanOfPace(oral, plan.round, plan.settingsVersion),
+      ).toMatchObject(Option.some({ studyDay: DailyPlanFixtures.day(0) }))
+    }),
+  )
+
+  it.effect('refuses a plan that targets a date before its study day', () =>
+    Effect.gen(function* () {
+      const dailyPlanRepository = yield* DailyPlanRepository
+      const key = yield* planned
+      const early = { targetDate: DailyPlanFixtures.day(-1) }
+
+      for (const refused of [
+        dailyPlanRepository.createPlan(key, DailyPlanFixtures.planOn(1, early)),
+        dailyPlanRepository.replan(key, DailyPlanFixtures.planOn(0, early)),
+      ]) {
+        expect(yield* Effect.flip(refused)).toBeInstanceOf(InfrastructureError)
+      }
+
+      expect(yield* dailyPlanRepository.findPlan(key, DailyPlanFixtures.day(0))).toEqual(
+        Option.some({ ...DailyPlanFixtures.planOn(0), ...started }),
+      )
+    }),
+  )
+
+  it.effect('refuses a settings version it holds and the version of the defaults', () =>
+    Effect.gen(function* () {
+      const dailyPlanRepository = yield* DailyPlanRepository
+      const key = yield* newKey
+
+      yield* dailyPlanRepository.addSettings(key, DailyPlanFixtures.fixedCount(2, 5))
+
+      for (const version of [2, 1]) {
+        expect(
+          yield* Effect.flip(
+            dailyPlanRepository.addSettings(key, DailyPlanFixtures.fixedCount(version, 6)),
+          ),
+        ).toBeInstanceOf(InfrastructureError)
+      }
+
+      expect(yield* dailyPlanRepository.findSettings(key)).toEqual(
+        Option.some(DailyPlanFixtures.fixedCount(2, 5)),
+      )
     }),
   )
 
