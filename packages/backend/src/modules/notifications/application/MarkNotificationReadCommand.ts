@@ -3,7 +3,6 @@ import type { NotificationId } from '@inzpro/domain/modules/notifications/notifi
 import { DateTime, Effect } from 'effect'
 
 import { NotificationNotFound } from './NotificationErrors.js'
-import { NotificationReader } from './ports/NotificationReader.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
 
 type Input = {
@@ -13,7 +12,6 @@ type Input = {
 
 export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
   const notificationRepository = yield* NotificationRepository
-  const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
 
   const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
@@ -21,6 +19,4 @@ export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function
   if (!marked) {
     return yield* new NotificationNotFound()
   }
-
-  return yield* notificationReader.countUnread(input.actorId)
 })

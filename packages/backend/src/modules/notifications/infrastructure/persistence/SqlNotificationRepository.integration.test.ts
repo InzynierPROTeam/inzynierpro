@@ -7,7 +7,6 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
-import * as MarkNotificationReadCommand from '../../application/MarkNotificationReadCommand.js'
 import { NotificationReader } from '../../application/ports/NotificationReader.js'
 import { NotificationRepository } from '../../application/ports/NotificationRepository.js'
 import * as Notifications from '../../layers.js'
@@ -49,7 +48,7 @@ integration('the SQL notification adapters', shared => {
       Effect.gen(function* () {
         const notificationRepository = yield* NotificationRepository
         const notificationReader = yield* NotificationReader
-        const userId = yield* newAccount
+        const { userId, client } = yield* signedInVisitor
 
         for (const code of ['streak_7', 'xp_1000'] as const) {
           yield* notificationRepository.add(
@@ -61,14 +60,14 @@ integration('the SQL notification adapters', shared => {
 
         const [contested, other] = (yield* notificationReader.findPage(userId, {})).data
 
-        const [, unreadCount] = yield* overlap(
+        const [, marked] = yield* overlap(
           Effect.forEach([contested!, other!], notification =>
             notificationRepository.markRead(userId, notification.id, firstReading),
           ),
-          MarkNotificationReadCommand.execute({ actorId: userId, notificationId: contested!.id }),
+          client.Notifications.MarkNotificationRead({ params: { notificationId: contested!.id } }),
         )
 
-        expect(unreadCount).toBe(0)
+        expect(marked).toEqual({ unreadCount: 0 })
       }),
     )
   })
