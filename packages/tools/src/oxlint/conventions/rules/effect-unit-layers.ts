@@ -10,6 +10,7 @@ const queueFactory = 'makeJobQueue'
 const effectType = 'Effect.Effect'
 const wiring = /^(?:provide|merge)/
 const liveName = /^[A-Z]\w*Live$/
+const fetchOptions = 'FetchHttpClient.RequestInit'
 
 export const effectUnitLayers = (context: Context, source: BackendSource): Visitor => {
   const { layer, name, unit, path } = source
@@ -18,6 +19,7 @@ export const effectUnitLayers = (context: Context, source: BackendSource): Visit
   const application = layer === 'application'
   const adapter = layer === 'infrastructure'
   const queue = adapter && path.includes('/infrastructure/jobs/') && name.endsWith('Queue')
+  const clientAdapter = adapter && path.includes('/infrastructure/integrations/')
   const handlers = layer === 'http' && name.endsWith('Handlers')
   const text = (node: ESTree.Node) => context.sourceCode.getText(node)
   const contracts: Array<ESTree.Node> = []
@@ -161,7 +163,11 @@ export const effectUnitLayers = (context: Context, source: BackendSource): Visit
       }
 
       if (called.startsWith('Effect.provide')) {
-        report(node, 'composition')
+        const [key] = node.arguments
+
+        if (!(clientAdapter && key && text(key) === fetchOptions)) {
+          report(node, 'composition')
+        }
 
         return
       }

@@ -37,6 +37,7 @@ import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { workerApplication } from '~backend/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import * as Sources from '~backend/modules/sources/layers.js'
 import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
@@ -143,7 +144,7 @@ beforeAll(async () => {
       workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
       LearningContent.eliBaseText.pipe(
         Layer.provideMerge([
-          LearningContent.eli.pipe(
+          Sources.eliClient.pipe(
             Layer.provide(Layer.succeed(HttpClient.HttpClient, fixtureClient)),
           ),
           LearningContent.eliDocumentParser,

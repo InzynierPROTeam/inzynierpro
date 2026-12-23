@@ -13,6 +13,7 @@ import { httpServerLayer } from '~backend/http.js'
 import { workerApplication } from '~backend/layers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import * as Sources from '~backend/modules/sources/layers.js'
 import { env } from '~backend/runtime/config/Environment.js'
 import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
@@ -71,9 +72,7 @@ const program = Effect.gen(function* () {
       workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
       LearningContent.eliBaseText.pipe(
         Layer.provideMerge([
-          LearningContent.eli.pipe(
-            Layer.provide(Layer.succeed(HttpClient.HttpClient, recordedEli)),
-          ),
+          Sources.eliClient.pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, recordedEli))),
           LearningContent.eliDocumentParser,
         ]),
       ),

@@ -154,21 +154,21 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
     root: 'packages/backend',
     folder: inside(`${unit}/domain`),
     files:
-      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Statements|Handlers?|Fixtures)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
+      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Client|Statements|Handlers?|Fixtures)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
     description:
       'PascalCase domain files; ports, adapters, handlers and fixtures have their own folders',
   },
   {
     root: 'packages/backend',
     folder: inside(`${unit}/application/ports`),
-    files: /^[A-Z][A-Za-z0-9]*(?:Repository|Reader|Scheduler|Queue|Errors)\.ts$/,
-    description: '*Repository.ts, *Reader.ts, *Scheduler.ts, *Queue.ts and *Errors.ts',
+    files: /^[A-Z][A-Za-z0-9]*(?:Repository|Reader|Scheduler|Queue|Client|Errors)\.ts$/,
+    description: '*Repository.ts, *Reader.ts, *Scheduler.ts, *Queue.ts, *Client.ts and *Errors.ts',
   },
   {
     root: 'packages/backend',
     folder: inside(`${unit}/application(?:/(?!ports(?:/|$))${segment})*`),
     files:
-      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Statements|Handlers?|Fixtures|Decider|Policy)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
+      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Client|Statements|Handlers?|Fixtures|Decider|Policy)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
     description:
       'PascalCase application files; Deciders and Policies belong in domain/, ports in application/ports/, adapters in infrastructure/, handlers in http/ or jobs/',
   },
