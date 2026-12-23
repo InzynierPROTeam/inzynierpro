@@ -3,7 +3,6 @@ import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
-import { examMode } from '@inzpro/domain/modules/learning/review'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, Effect, Option, Order } from 'effect'
 import {
@@ -15,12 +14,7 @@ import {
 import { studyDayOf } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
-import {
-  noAssistance,
-  writtenAnswerXpKey,
-  WrittenEvidenceSource,
-  WrittenReviewService,
-} from '~backend/modules/written-study/public.js'
+import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
 
 import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
 import * as ExamScoringPolicy from '../domain/ExamScoringPolicy.js'
@@ -32,7 +26,7 @@ import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
   const examStatisticsRepository = yield* ExamStatisticsRepository
-  const writtenReviewService = yield* WrittenReviewService
+  const writtenEvidence = yield* WrittenEvidence
   const learningRewardsService = yield* LearningRewardsService
   const streakActivityService = yield* StreakActivityService
   const { userId, pathId, finishedAt } = attempt
@@ -49,22 +43,20 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const reward = ExamRewardPolicy.rewardOf({ attempt, sheet, result, passedFullExamsBefore })
   const answers = Arr.sortWith(reward.answers, answer => answer.questionRevisionId, Order.String)
 
-  yield* writtenReviewService.recordWrittenEvidence(
-    { userId, qualificationPathId: pathId, goalVersion: attempt.goalVersion },
-    answers.map(answer => ({
-      questionId: answer.questionId,
-      questionRevisionId: answer.questionRevisionId,
-      answerId: answer.answerId,
+  yield* writtenEvidence.recordExamAnswers({
+    userId,
+    pathId,
+    goalVersion: attempt.goalVersion,
+    attemptId: attempt.id,
+    answers: answers.map(({ position, questionId, questionRevisionId, answerId, ...answer }) => ({
+      position,
+      questionId,
+      questionRevisionId,
+      answerId,
       isCorrect: answer.isCorrect,
-      source: WrittenEvidenceSource.MockExamAnswer({
-        attemptId: attempt.id,
-        position: answer.position,
-      }),
-      mode: examMode,
-      assistance: noAssistance,
       answeredAt: answer.answeredAt,
     })),
-  )
+  })
 
   const recipient = { userId, pathId, examSessionId: goal.examSessionId }
 

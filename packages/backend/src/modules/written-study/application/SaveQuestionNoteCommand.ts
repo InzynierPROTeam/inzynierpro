@@ -5,25 +5,33 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
 
-export const saveQuestionNote = Effect.fn('Study.saveQuestionNote')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-  text: QuestionNoteText,
-) {
+import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
+import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly questionId: WrittenQuestionId
+  readonly text: QuestionNoteText
+}
+
+export const execute = Effect.fn('SaveQuestionNoteCommand.execute')(function* ({
+  userId,
+  pathId,
+  questionId,
+  text,
+}: Input) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const studyReader = yield* StudyReader
-  const studyRepository = yield* StudyRepository
+  const studyMaterialReader = yield* StudyMaterialReader
+  const personalQuestionRepository = yield* PersonalQuestionRepository
 
-  if (!(yield* studyReader.isPathQuestion(pathId, questionId))) {
+  if (!(yield* studyMaterialReader.isPathQuestion(pathId, questionId))) {
     return yield* new QuestionNotOnPath()
   }
 
-  const note = yield* studyRepository.saveNote(userId, questionId, text)
+  const note = yield* personalQuestionRepository.saveNote(userId, questionId, text)
 
   return { questionId, note: Option.some(note) }
 })

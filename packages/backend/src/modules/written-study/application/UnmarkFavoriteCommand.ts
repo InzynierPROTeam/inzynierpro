@@ -3,18 +3,25 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
 
-export const unmarkFavorite = Effect.fn('Study.unmarkFavorite')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  questionId: WrittenQuestionId,
-) {
+import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly questionId: WrittenQuestionId
+}
+
+export const execute = Effect.fn('UnmarkFavoriteCommand.execute')(function* ({
+  userId,
+  pathId,
+  questionId,
+}: Input) {
   yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-  const studyRepository = yield* StudyRepository
+  const personalQuestionRepository = yield* PersonalQuestionRepository
 
-  yield* studyRepository.unmarkFavorite(userId, questionId)
+  yield* personalQuestionRepository.unmarkFavorite(userId, questionId)
 
   return { questionId, isFavorite: false }
 })

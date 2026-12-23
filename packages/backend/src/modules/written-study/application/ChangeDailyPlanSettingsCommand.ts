@@ -3,24 +3,30 @@ import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/prepara
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { type DailyPlanSettingsChange, DailyPlans } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
+import { UserLockService } from '~backend/modules/identity/public.js'
+import { DailyPlans, type DailyPlanSettingsChange } from '~backend/modules/learning/public.js'
+import { requirePathAccess } from '~backend/modules/preparation/public.js'
 
-export const changeDailyPlanSettings = Effect.fn('Study.changeDailyPlanSettings')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  change: DailyPlanSettingsChange,
-) {
-  const studyReader = yield* StudyReader
+import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
+
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly change: DailyPlanSettingsChange
+}
+
+export const execute = Effect.fn('ChangeDailyPlanSettingsCommand.execute')(function* ({
+  userId,
+  pathId,
+  change,
+}: Input) {
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
+  const studyMaterialReader = yield* StudyMaterialReader
+  const dailyPlans = yield* DailyPlans
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const dailyPlans = yield* DailyPlans
-
       yield* userLockService.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
 
@@ -36,7 +42,7 @@ export const changeDailyPlanSettings = Effect.fn('Study.changeDailyPlanSettings'
 
       yield* dailyPlans.changeSettings({ ...today, change })
 
-      const progress = yield* studyReader.learningRound(userId, pathId)
+      const progress = yield* studyMaterialReader.learningRound(userId, pathId)
 
       return yield* dailyPlans.open({ ...today, progress })
     }),
