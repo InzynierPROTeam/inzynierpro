@@ -3,11 +3,10 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { XpDataService } from '~backend/modules/learning-xp/public.js'
-import { LearnerMockExamData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
+import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { AssignmentService } from '~backend/modules/preparation/public.js'
-import { ChecklistDataService } from '~backend/modules/qualification-process/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
@@ -17,10 +16,9 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
   const assignmentService = yield* AssignmentService
-  const learnerMockExamData = yield* LearnerMockExamData
+  const pathLearningStateService = yield* PathLearningStateService
   const learnerWrittenData = yield* LearnerWrittenData
   const oralStudyDataService = yield* OralStudyDataService
-  const checklistDataService = yield* ChecklistDataService
   const xpDataService = yield* XpDataService
   const streakDataService = yield* StreakDataService
   const submissionsDataService = yield* SubmissionsDataService
@@ -36,10 +34,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
       const pathIds = yield* assignmentService.lockAssignedPaths(userId)
 
       for (const pathId of pathIds) {
-        yield* learnerMockExamData.resetPath(userId, pathId)
-        yield* learnerWrittenData.resetPath(userId, pathId)
-        yield* oralStudyDataService.resetPath(userId, pathId)
-        yield* checklistDataService.resetPath(userId, pathId)
+        yield* pathLearningStateService.deletePathLearningState(userId, pathId)
       }
 
       yield* learnerWrittenData.forgetAccount(userId)

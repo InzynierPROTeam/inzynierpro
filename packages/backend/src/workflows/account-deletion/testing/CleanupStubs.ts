@@ -2,11 +2,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Effect, Layer } from 'effect'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { XpDataService } from '~backend/modules/learning-xp/public.js'
-import { LearnerMockExamData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
+import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { AssignmentService } from '~backend/modules/preparation/public.js'
-import { ChecklistDataService } from '~backend/modules/qualification-process/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
@@ -24,9 +23,6 @@ export const cleanupStubs = () => {
 
   const forgetting = (owner: string) => () => journal.note(`forget ${owner}`)
 
-  const resetting = (owner: string) => (_userId: string, pathId: string) =>
-    journal.note(`reset ${owner} of ${pathId}`)
-
   const layer = Layer.mergeAll(
     journal.transaction,
     Layer.mock(AccountDeletion)({
@@ -42,16 +38,11 @@ export const cleanupStubs = () => {
       lockAssignedPaths: () => journal.note('lock paths').pipe(Effect.as(assignedPaths)),
       forgetAccount: forgetting('preparation'),
     }),
-    Layer.mock(LearnerMockExamData)({ resetPath: resetting('mock exams') }),
-    Layer.mock(LearnerWrittenData)({
-      resetPath: resetting('written study'),
-      forgetAccount: forgetting('written study'),
+    Layer.mock(PathLearningStateService)({
+      deletePathLearningState: (_userId, pathId) => journal.note(`delete path state of ${pathId}`),
     }),
-    Layer.mock(OralStudyDataService)({
-      resetPath: resetting('oral study'),
-      forgetAccount: forgetting('oral study'),
-    }),
-    Layer.mock(ChecklistDataService)({ resetPath: resetting('checklists') }),
+    Layer.mock(LearnerWrittenData)({ forgetAccount: forgetting('written study') }),
+    Layer.mock(OralStudyDataService)({ forgetAccount: forgetting('oral study') }),
     Layer.mock(XpDataService)({ forgetAccount: forgetting('XP') }),
     Layer.mock(StreakDataService)({ forgetAccount: forgetting('streak') }),
     Layer.mock(SubmissionsDataService)({ forgetAccount: forgetting('submissions') }),

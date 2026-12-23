@@ -238,7 +238,7 @@ export const workflowDependencies = {
     'editorial-work',
     'learning-xp',
     'streak',
-    'qualification-process',
+    'path-reset',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 

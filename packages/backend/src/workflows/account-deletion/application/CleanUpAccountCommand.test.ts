@@ -19,12 +19,7 @@ describe('CleanUpAccountCommand', () => {
           'begin',
           'lock account',
           'lock paths',
-          ...assignedPaths.flatMap(pathId => [
-            `reset mock exams of ${pathId}`,
-            `reset written study of ${pathId}`,
-            `reset oral study of ${pathId}`,
-            `reset checklists of ${pathId}`,
-          ]),
+          ...assignedPaths.map(pathId => `delete path state of ${pathId}`),
           'forget written study',
           'forget oral study',
           'forget XP',
