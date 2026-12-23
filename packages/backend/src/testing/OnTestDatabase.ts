@@ -7,13 +7,15 @@ import { TestDatabase } from './TestDatabase.js'
 const connections = 3
 
 export const onTestDatabase = <A, E, R>(moduleLayer: Layer.Layer<A, E, R>) =>
-  Layer.unwrap(
-    Effect.gen(function* () {
-      const testDatabase = yield* TestDatabase
+  Layer.fresh(
+    Layer.unwrap(
+      Effect.gen(function* () {
+        const testDatabase = yield* TestDatabase
 
-      return moduleLayer.pipe(
-        Layer.provideMerge(Transaction.layer),
-        Layer.provideMerge(databaseLayer({ url: testDatabase.url, maxConnections: connections })),
-      )
-    }),
+        return moduleLayer.pipe(
+          Layer.provideMerge(Transaction.layer),
+          Layer.provideMerge(databaseLayer({ url: testDatabase.url, maxConnections: connections })),
+        )
+      }),
+    ),
   )
