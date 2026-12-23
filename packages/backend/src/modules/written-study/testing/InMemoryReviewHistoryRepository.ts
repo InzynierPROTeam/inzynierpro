@@ -103,6 +103,11 @@ export const layer = ({
               states
                 .filter(onPath(userId, pathId))
                 .filter(state => questionIds.includes(state.questionId))
+                .filter(
+                  state =>
+                    revisions.get(state.substantiveRevisionId)?.currentSubstantiveRevisionId ===
+                    state.substantiveRevisionId,
+                )
                 .map(state => [state.questionId, state.card]),
             ),
         ),

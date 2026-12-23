@@ -27,6 +27,7 @@ export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
   it: Vitest.MethodsNonLive<R | ReviewHistoryRepository>,
   given: Effect.Effect<Sheet, E, R | ReviewHistoryRepository>,
   neighboursOf: (given: Sheet) => Effect.Effect<Neighbours, E, R | ReviewHistoryRepository>,
+  changeContent: (given: Sheet) => Effect.Effect<void, E, R | ReviewHistoryRepository>,
 ) => {
   const record = Effect.fnUntraced(function* ({ learner, evidence }: Given) {
     const reviewHistoryRepository = yield* ReviewHistoryRepository
@@ -106,6 +107,18 @@ export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
           reviewHistoryRepository.cards(userId, pathId, [unasked]),
         ]),
       ).toEqual([new Map(), new Map(), new Map()])
+    }),
+  )
+
+  it.effect('answers with no card rated on content that changed since', () =>
+    Effect.gen(function* () {
+      const sheet = yield* given
+      const { reviewHistoryRepository, userId, pathId, questionId, state } = yield* record(sheet)
+
+      yield* reviewHistoryRepository.storeStates([state])
+      yield* changeContent(sheet)
+
+      expect(yield* reviewHistoryRepository.cards(userId, pathId, [questionId])).toEqual(new Map())
     }),
   )
 

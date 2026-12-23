@@ -1,6 +1,6 @@
 import { expect } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { studyMomentAt } from '~backend/modules/learning/public.js'
 import { addExamDocument, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -71,6 +71,58 @@ integration('SqlReviewQueueReader', shared => {
             studyMomentAt(daysIn(30)),
           ),
         ).toEqual({ dueCount: 0, nextDueAt: Option.none() })
+      }),
+    )
+
+    it.effect('counts and draws a question from the very instant it is due', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, pathId } = yield* studyLearner(1)
+        const reviewQueueReader = yield* ReviewQueueReader
+        const session = yield* learner.start(documentId)
+        const inDocument = Option.some(documentId)
+
+        yield* learner.answer(session.id, 1)
+
+        const queueAt = (at: DateTime.Utc) =>
+          reviewQueueReader.queue(learner.userId, pathId, inDocument, studyMomentAt(at))
+
+        const dueAt = Option.getOrThrow((yield* queueAt(daysIn(0))).nextDueAt)
+
+        expect(yield* queueAt(dueAt)).toMatchObject({ dueCount: 1 })
+        expect(yield* queueAt(DateTime.subtractDuration(dueAt, '1 millis'))).toMatchObject({
+          dueCount: 0,
+        })
+        expect(
+          yield* reviewQueueReader.candidates(
+            learner.userId,
+            pathId,
+            inDocument,
+            studyMomentAt(dueAt),
+            count(1),
+          ),
+        ).toHaveLength(1)
+      }),
+    )
+
+    it.effect('holds back a question answered today until the next study day', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, pathId } = yield* studyLearner(1)
+        const reviewQueueReader = yield* ReviewQueueReader
+        const session = yield* learner.start(documentId)
+
+        yield* learner.answer(session.id, 1, false)
+
+        const { today } = studyMomentAt(daysIn(0))
+        const laterToday = DateTime.subtractDuration(today.end, '1 millis')
+
+        expect(
+          yield* reviewQueueReader.queue(
+            learner.userId,
+            pathId,
+            Option.some(documentId),
+            studyMomentAt(laterToday),
+          ),
+        ).toEqual({ dueCount: 0, nextDueAt: Option.some(today.end) })
       }),
     )
   })

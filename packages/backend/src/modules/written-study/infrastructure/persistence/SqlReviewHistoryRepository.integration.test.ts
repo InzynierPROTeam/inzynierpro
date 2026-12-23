@@ -1,6 +1,10 @@
 import { expect } from '@effect/vitest'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
+  cosmeticChange,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import {
   QuestionCount,
   type ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -112,13 +116,53 @@ integration('SqlReviewHistoryRepository', shared => {
       }
     })
 
-    reviewHistoryRepositoryContract(it, answeredSheet, neighboursOf)
+    reviewHistoryRepositoryContract(it, answeredSheet, neighboursOf, ({ evidence }) =>
+      Effect.asVoid(publishExamRevision(evidence.questionId, substantiveChange)),
+    )
+
+    it.effect('keeps the card through a cosmetic change of the question', () =>
+      Effect.gen(function* () {
+        const { reviewHistoryRepository, learner, evidence } = yield* answeredSheet
+        const { userId, qualificationPathId } = learner
+        const { questionId, questionRevisionId } = evidence
+        const eventIds = yield* reviewHistoryRepository.addEvents(learner, [evidence])
+
+        yield* reviewHistoryRepository.storeStates([
+          {
+            userId,
+            qualificationPathId,
+            questionId,
+            substantiveRevisionId: questionRevisionId,
+            learningEventId: eventIds.get(questionId)!,
+            rulesVersion: WrittenReviewPolicy.writtenReviewRulesVersion,
+            card: {
+              dueAt: daysIn(1),
+              lastReviewAt: Option.some(daysIn(0)),
+              stability: 1,
+              stabilityFast: 1,
+              difficulty: 5,
+              state: 1,
+              scheduleStatus: 'learning',
+              reps: 1,
+              lapses: 0,
+              scheduledDays: 1,
+              learningStep: 0,
+            },
+          },
+        ])
+        yield* publishExamRevision(questionId, cosmeticChange)
+
+        expect(
+          yield* reviewHistoryRepository.cards(userId, qualificationPathId, [questionId]),
+        ).toHaveProperty('size', 1)
+      }),
+    )
 
     it.effect('tells an answered wording from the one asked now', () =>
       Effect.gen(function* () {
         const { reviewHistoryRepository, evidence } = yield* answeredSheet
         const { questionId, questionRevisionId } = evidence
-        const revision = yield* publishExamRevision(questionId, 'substantive')
+        const revision = yield* publishExamRevision(questionId, substantiveChange)
 
         expect(yield* reviewHistoryRepository.contents([questionRevisionId])).toEqual([
           {
