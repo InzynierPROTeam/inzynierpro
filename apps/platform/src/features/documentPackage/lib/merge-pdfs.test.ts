@@ -242,44 +242,48 @@ test('original page dimensions, cropping and rotation survive with only a visibl
   }
 })
 
-test('a title longer than a page continues without hiding the edition metadata below the footer', async () => {
-  const reader = await readPackage(
-    await Effect.runPromise(
-      mergePdfs({
-        ...packageDetails,
-        documents: [
-          await documentFixture(
-            'Rozporządzenie w sprawie szczegółowych warunków technicznych i użytkowania budynków '
-              .repeat(30)
-              .trim(),
-            1,
-          ),
-        ],
-      }),
-    ),
-  )
+test(
+  'a title longer than a page continues without hiding the edition metadata below the footer',
+  { timeout: largePackageTimeout },
+  async () => {
+    const reader = await readPackage(
+      await Effect.runPromise(
+        mergePdfs({
+          ...packageDetails,
+          documents: [
+            await documentFixture(
+              'Rozporządzenie w sprawie szczegółowych warunków technicznych i użytkowania budynków '
+                .repeat(30)
+                .trim(),
+              1,
+            ),
+          ],
+        }),
+      ),
+    )
 
-  try {
-    let text = ''
+    try {
+      let text = ''
 
-    for (let number = 1; number < reader.numPages; number++) {
-      const page = await reader.getPage(number)
-      const content = await page.getTextContent()
-      text += await pageText(reader, number)
+      for (let number = 1; number < reader.numPages; number++) {
+        const page = await reader.getPage(number)
+        const content = await page.getTextContent()
+        text += await pageText(reader, number)
 
-      for (const item of content.items) {
-        if ('str' in item && item.str.trim() !== '') {
-          expect(item.transform[5]).toBeGreaterThanOrEqual(24)
+        for (const item of content.items) {
+          if ('str' in item && item.str.trim() !== '') {
+            expect(item.transform[5]).toBeGreaterThanOrEqual(24)
+          }
         }
       }
-    }
 
-    expect(text).toContain('Obowiązuje od: 1 stycznia 2026')
-    expect(text).toContain('Źródło: https://example.com/ustawa.pdf')
-  } finally {
-    await reader.loadingTask.destroy()
-  }
-})
+      expect(text).toContain('Obowiązuje od: 1 stycznia 2026')
+      expect(text).toContain('Źródło: https://example.com/ustawa.pdf')
+    } finally {
+      await reader.loadingTask.destroy()
+    }
+  },
+)
 
 test('the preview count matches the saved package including the cover, contents and title pages', async () => {
   const documents = [

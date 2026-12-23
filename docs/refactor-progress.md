@@ -66,6 +66,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 6, tests:** the old HTTP tests still start an API each. New tests use [the shared one](backend.md#tests). `testing/legacy/MockExamFixtures.ts` stays for the legacy tests of other modules that need a finished exam; the last of their rewrites removes it.
+- **Flaky E2E, cause unknown:** `admin/content/knowledge-checks.spec.ts` once failed on CI after withdrawing a check at 375 px. The reason was on screen within a second, yet a role query found nothing for five more. It did not reproduce locally.
 
 ### Schema fixes left to the module steps
 
