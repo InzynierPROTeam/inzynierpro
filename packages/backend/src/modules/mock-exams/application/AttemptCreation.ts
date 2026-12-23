@@ -49,6 +49,7 @@ export const createAttempt = Effect.fn('AttemptCreation.createAttempt')(function
   yield* attemptDeadlineScheduler.schedule({
     attemptId,
     userId: attempt.userId,
+    pathId: attempt.pathId,
     deadline: DateTime.addDuration(startedAt, duration),
   })
 

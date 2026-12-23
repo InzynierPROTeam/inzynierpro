@@ -23,10 +23,6 @@ import type { AnswerSheet, MockExamResult } from '../../domain/ExamScoringPolicy
 import type { AttemptKey, FinishedAttempt, MockExamAttempt } from '../../domain/MockExamAttempt.js'
 import type { TransitionEvent } from '../../domain/MockExamAttemptDecider.js'
 
-export type LockedAttemptKey = Pick<AttemptKey, 'userId' | 'attemptId'> & {
-  readonly pathId?: QualificationPathId
-}
-
 export type NewMockExamAttempt = {
   readonly userId: UserId
   readonly pathId: QualificationPathId
@@ -60,7 +56,7 @@ export class MockExamAttemptRepository extends Context.Service<
   MockExamAttemptRepository,
   {
     readonly lock: (
-      key: LockedAttemptKey,
+      key: AttemptKey,
     ) => Effect.Effect<Option.Option<MockExamAttempt>, InfrastructureError>
     readonly create: (
       attempt: NewMockExamAttempt,

@@ -58,8 +58,7 @@ type AttemptKey = StartedExam['key']
 
 const runDeadlineJob = ({ key }: StartedExam, deadlineMinute = 10) =>
   FinishAttemptAtDeadlineCommand.execute({
-    attemptId: key.attemptId,
-    userId: key.userId,
+    ...key,
     deadline: ExamLearner.minutesIn(deadlineMinute),
   })
 
@@ -93,7 +92,12 @@ integration('the clock of a mock exam', shared => {
         )
 
         expect(deadlines).toEqual([
-          { attemptId: result, userId: learner.userId, deadline: ExamLearner.minutesIn(10) },
+          {
+            attemptId: result,
+            userId: learner.userId,
+            pathId: exam.pathId,
+            deadline: ExamLearner.minutesIn(10),
+          },
         ])
         expect(yield* learner.read(result)).toMatchObject({
           startedAt: ExamLearner.isoMinutesIn(0),
@@ -305,8 +309,7 @@ integration('the clock of a mock exam', shared => {
         const attemptDeadlineQueue = yield* AttemptDeadlineQueue
 
         yield* attemptDeadlineQueue.offer({
-          attemptId: key.attemptId,
-          userId: key.userId,
+          ...key,
           deadline: ExamLearner.minutesIn(10),
         })
         yield* ExamLearner.atMinute(11)
@@ -346,9 +349,7 @@ integration('the clock of a mock exam', shared => {
 
         const resumed = yield* recordingDeadlines(ResumeAttemptCommand.execute(key))
 
-        expect(resumed.deadlines).toEqual([
-          { attemptId: attempt.id, userId: key.userId, deadline: ExamLearner.minutesIn(13) },
-        ])
+        expect(resumed.deadlines).toEqual([{ ...key, deadline: ExamLearner.minutesIn(13) }])
 
         yield* ExamLearner.atMinute(7)
 

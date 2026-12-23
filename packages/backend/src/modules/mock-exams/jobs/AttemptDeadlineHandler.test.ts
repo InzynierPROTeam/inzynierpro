@@ -34,6 +34,7 @@ const runJobAt = (attempt: MockExamAttempt, now: DateTime.Utc) =>
       AttemptDeadlineHandler.handle({
         attemptId: attempt.id,
         userId: attempt.userId,
+        pathId: attempt.pathId,
         deadline: AttemptFixtures.minutesIn(10),
       }),
     ),
