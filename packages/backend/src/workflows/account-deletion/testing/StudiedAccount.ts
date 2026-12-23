@@ -107,7 +107,7 @@ export const answerWrittenQuestion = Effect.fnUntraced(function* ({ client }: Vi
     params,
     payload: {
       questionRevisionId: question.questionRevisionId,
-      answerId: question.answers[0]!.id,
+      answerId: question.answers.find(answer => answer.isCorrect)!.id,
     },
   })
 

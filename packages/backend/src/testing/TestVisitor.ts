@@ -15,9 +15,8 @@ export const platformOrigin = 'http://localhost:8001'
 const addressParts = 3
 const addressPartSize = 256
 
-export const signedInVisitor = Effect.gen(function* () {
+export const signedOutDevice = Effect.gen(function* () {
   const httpServer = yield* HttpServer.HttpServer
-  const testMailbox = yield* TestMailbox
   const secureRandom = yield* SecureRandom.SecureRandom
   const baseUrl = HttpServer.formatAddress(httpServer.address)
 
@@ -31,13 +30,27 @@ export const signedInVisitor = Effect.gen(function* () {
     'x-forwarded-for': `10.${address.join('.')}`,
   })
 
-  const email = Email.make(`visitor-${yield* secureRandom.uuidV7()}@example.com`)
   const auth = getAuthClient({ baseURL: baseUrl, fetchOptions: { customFetchImpl: jar.fetch } })
 
-  yield* Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }))
+  const sendSignInCode = (email: Email) =>
+    Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }))
+
+  const signIn = (email: Email, otp: string) =>
+    Effect.promise(() => auth.signIn.emailOtp({ email, otp }))
+
+  return { sendSignInCode, signIn, jar, baseUrl }
+})
+
+export const signedInVisitor = Effect.gen(function* () {
+  const testMailbox = yield* TestMailbox
+  const secureRandom = yield* SecureRandom.SecureRandom
+  const { sendSignInCode, signIn, jar, baseUrl } = yield* signedOutDevice
+  const email = Email.make(`visitor-${yield* secureRandom.uuidV7()}@example.com`)
+
+  yield* sendSignInCode(email)
 
   const code = Option.getOrThrow(yield* testMailbox.lastSignInCode(email))
-  const signedIn = yield* Effect.promise(() => auth.signIn.emailOtp({ email, otp: code }))
+  const signedIn = yield* signIn(email, code)
 
   if (signedIn.error !== null) {
     return yield* Effect.die(new Error(`Sign-in failed with ${signedIn.error.status}`))
