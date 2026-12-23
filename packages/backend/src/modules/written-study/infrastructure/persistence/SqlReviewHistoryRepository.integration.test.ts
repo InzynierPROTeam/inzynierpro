@@ -23,13 +23,7 @@ import { type AnswerEvidence, EvidenceSource } from '../../domain/AnswerEvidence
 import * as WrittenReviewPolicy from '../../domain/WrittenReviewPolicy.js'
 import { SessionEvent } from '../../domain/WrittenStudySessionEvent.js'
 import { reviewHistoryRepositoryContract } from '../../testing/ReviewHistoryRepositoryContract.js'
-import {
-  daysIn,
-  learnerOn,
-  material,
-  otherPathConfiguration,
-  studyLearner,
-} from '../../testing/StudyLearner.js'
+import { daysIn, studyNeighbours } from '../../testing/StudyLearner.js'
 
 integration('SqlReviewHistoryRepository', shared => {
   shared.layer(examRuntime)(it => {
@@ -99,29 +93,22 @@ integration('SqlReviewHistoryRepository', shared => {
     })
 
     const answeredSheet = Effect.gen(function* () {
-      const { learner, documentId, pathId } = yield* studyLearner(1)
-      const sheet = yield* answerOn(learner.userId, pathId, documentId)
+      const neighbours = yield* studyNeighbours(1)
+      const { userId, pathId, documentId } = neighbours.mine
 
-      return { ...sheet, client: learner.client, documentId }
+      return { ...(yield* answerOn(userId, pathId, documentId)), neighbours }
     })
 
     const neighboursOf = Effect.fnUntraced(function* ({
-      learner,
-      client,
-      documentId,
+      neighbours: { myOtherPath, stranger },
     }: Effect.Success<typeof answeredSheet>) {
-      const elsewhere = yield* material(1, otherPathConfiguration)
-      const stranger = yield* learnerOn(learner.qualificationPathId)
-
-      yield* client.Preparation.CompleteOnboarding({ payload: otherPathConfiguration })
-
       return {
         sameLearnerElsewhere: yield* answerOn(
-          learner.userId,
-          elsewhere.pathId,
-          elsewhere.documentId,
+          myOtherPath.userId,
+          myOtherPath.pathId,
+          myOtherPath.documentId,
         ),
-        otherLearnerHere: yield* answerOn(stranger.userId, learner.qualificationPathId, documentId),
+        otherLearnerHere: yield* answerOn(stranger.userId, stranger.pathId, stranger.documentId),
       }
     })
 
