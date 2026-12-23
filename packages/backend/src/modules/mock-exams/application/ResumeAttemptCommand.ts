@@ -17,8 +17,7 @@ export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key:
 
     if (Option.isSome(resumed)) {
       yield* attemptDeadlineScheduler.schedule({
-        attemptId: key.attemptId,
-        userId: key.userId,
+        ...key,
         deadline: AttemptClockPolicy.deadlineOf(resumed.value, yield* DateTime.now),
       })
     }

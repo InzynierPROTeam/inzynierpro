@@ -1,13 +1,36 @@
-import { Cause, Duration, Effect, Layer, Option, Schedule, Schema, Tracer } from 'effect'
+import {
+  Cause,
+  DateTime,
+  Duration,
+  Effect,
+  Exit,
+  Layer,
+  Metric,
+  Option,
+  Schedule,
+  Schema,
+  Tracer,
+} from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { SqlClient } from 'effect/sql'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
+
+import { ConsumedQueues } from './ConsumedQueues.js'
+import { makeJobQueueStatements } from './JobQueueStatements.js'
 
 const retryBaseDelay = Duration.seconds(5)
 const retryMaxDelay = Duration.minutes(5)
 
 export const jobLockExpiration = Duration.minutes(2)
 export const jobSkipped = 'skipped'
+
+const attemptDuration = Metric.timer('app.background_jobs.duration', {
+  description: 'Time a worker spent on one attempt of a job.',
+})
+
+const takenDelay = Metric.timer('app.background_jobs.delay', {
+  description: 'Time a ready job waited before a worker took it.',
+})
 
 // EXTERNAL: Effect PersistedQueue delivers at least once; handlers must be idempotent across crash redelivery.
 
@@ -28,6 +51,7 @@ export const jobQueueStoreLayer = (options: JobQueueStoreOptions = {}) =>
         lockExpiration: options.lockExpiration ?? jobLockExpiration,
       }),
     ),
+    Layer.merge(ConsumedQueues.layer),
   )
 
 const TraceParent = Schema.Struct({ traceId: Schema.String, spanId: Schema.String })
@@ -51,6 +75,8 @@ export type JobQueueOptions<A> = {
 
 export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOptions<A>) {
   const sql = yield* SqlClient.SqlClient
+  const consumedQueues = yield* ConsumedQueues
+  const statements = makeJobQueueStatements(sql, jobQueueTable)
 
   const queue: PersistedQueue.PersistedQueue<JobEnvelope<A>> = yield* PersistedQueue.make({
     name: options.name,
@@ -66,6 +92,50 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
     'app.job.id': job.id,
     'app.job.attempt': job.attempts,
   })
+
+  const outcomeOf = (exit: Exit.Exit<unknown, unknown>, job: JobMetadata) => {
+    if (Exit.isSuccess(exit)) {
+      return exit.value === jobSkipped ? jobSkipped : 'completed'
+    }
+
+    if (Cause.hasInterruptsOnly(exit.cause)) {
+      return 'released'
+    }
+
+    return job.attempts >= options.maxAttempts ? 'failed' : 'retried'
+  }
+
+  const measureAttempt = <A, E, R>(attempt: Effect.Effect<A, E, R>, job: JobMetadata) =>
+    Effect.flatMap(DateTime.now, startedAt =>
+      Effect.onExit(attempt, exit =>
+        Effect.flatMap(DateTime.now, finishedAt =>
+          Metric.update(
+            Metric.withAttributes(attemptDuration, {
+              'app.job.queue': options.name,
+              'app.job.outcome': outcomeOf(exit, job),
+            }),
+            DateTime.distance(startedAt, finishedAt),
+          ),
+        ),
+      ),
+    )
+
+  const measureTakenDelay = (id: string) =>
+    statements.findTakenDelay({ queue: options.name, id }).pipe(
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.void,
+          onSome: ({ delaySeconds }) =>
+            Metric.update(
+              Metric.withAttributes(takenDelay, { 'app.job.queue': options.name }),
+              Duration.seconds(delaySeconds),
+            ),
+        }),
+      ),
+      Effect.catch(error =>
+        Effect.logWarning('Could not read how long a job waited', redactCause(Cause.fail(error))),
+      ),
+    )
 
   return {
     name: options.name,
@@ -95,58 +165,62 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
     process: <Outcome, E, R>(
       handler: (payload: A, job: JobMetadata) => Effect.Effect<Outcome, E, R>,
     ) =>
-      Effect.suspend(() => {
-        let handlerFailed = false
+      consumedQueues.register(options.name).pipe(
+        Effect.andThen(
+          Effect.suspend(() => {
+            let handlerReasons: ReadonlyArray<Cause.Reason<unknown>> = []
 
-        return queue
-          .take(({ payload, trace }, job) => {
-            const run = handler(payload, job).pipe(
-              Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
-              Effect.tap(outcome =>
-                outcome === jobSkipped
-                  ? Effect.logInfo('Background job skipped').pipe(
-                      Effect.andThen(Effect.annotateCurrentSpan('app.job.outcome', jobSkipped)),
-                    )
-                  : Effect.logInfo('Background job completed'),
-              ),
-              Effect.tapCause(cause => {
-                handlerFailed = true
+            return queue
+              .take(({ payload, trace }, job) => {
+                const run = measureTakenDelay(job.id).pipe(
+                  Effect.andThen(handler(payload, job)),
+                  Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
+                  Effect.tap(outcome =>
+                    outcome === jobSkipped
+                      ? Effect.logInfo('Background job skipped').pipe(
+                          Effect.andThen(Effect.annotateCurrentSpan('app.job.outcome', jobSkipped)),
+                        )
+                      : Effect.logInfo('Background job completed'),
+                  ),
+                  Effect.tapCause(cause => {
+                    if (Cause.hasInterruptsOnly(cause)) {
+                      return Effect.logInfo('Background job released by a stopping worker')
+                    }
 
-                if (Cause.hasInterruptsOnly(cause)) {
-                  return Effect.logInfo('Background job released by a stopping worker')
-                }
+                    return job.attempts >= options.maxAttempts
+                      ? Effect.logError('Background job failed permanently', cause)
+                      : Effect.logWarning('Background job failed and will be retried', cause)
+                  }),
+                  Effect.annotateLogs(annotations(job)),
+                  Effect.withSpan('JobQueue.process', {
+                    kind: 'consumer',
+                    attributes: annotations(job),
+                  }),
+                )
 
-                return job.attempts >= options.maxAttempts
-                  ? Effect.logError('Background job failed permanently', cause)
-                  : Effect.logWarning('Background job failed and will be retried', cause)
-              }),
-              Effect.annotateLogs(annotations(job)),
-              Effect.withSpan('JobQueue.process', {
-                kind: 'consumer',
-                attributes: annotations(job),
-              }),
-            )
+                const traced = Option.match(trace, {
+                  onNone: () => run,
+                  onSome: parent => Effect.withParentSpan(run, Tracer.externalSpan(parent)),
+                })
 
-            return Option.match(trace, {
-              onNone: () => run,
-              onSome: parent => Effect.withParentSpan(run, Tracer.externalSpan(parent)),
-            })
-          })
-          .pipe(
-            Effect.catchCauseIf(
-              cause => !Cause.hasInterruptsOnly(cause),
-              cause =>
-                handlerFailed
-                  ? Effect.void
-                  : Effect.logWarning(
-                      'Background job queue is unavailable',
-                      redactCause(cause),
-                    ).pipe(
-                      Effect.annotateLogs('app.job.queue', options.name),
-                      Effect.andThen(Effect.sleep(Duration.seconds(1))),
-                    ),
-            ),
-          )
-      }).pipe(Effect.forever),
+                return measureAttempt(traced, job).pipe(
+                  Effect.tapCause(cause =>
+                    Effect.sync(() => {
+                      handlerReasons = cause.reasons
+                    }),
+                  ),
+                )
+              })
+              .pipe(
+                Effect.catchCauseIf(
+                  cause =>
+                    !Cause.hasInterruptsOnly(cause) &&
+                    cause.reasons.every(reason => handlerReasons.includes(reason)),
+                  () => Effect.void,
+                ),
+              )
+          }).pipe(Effect.forever),
+        ),
+      ),
   }
 })

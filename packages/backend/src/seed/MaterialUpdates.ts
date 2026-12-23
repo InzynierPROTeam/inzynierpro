@@ -33,7 +33,7 @@ export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpda
     const sql = yield* SqlClient.SqlClient
 
     const [notice] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND content->>'kind'=${materialUpdateNotification}) AS present`.pipe(
+      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${materialUpdateNotification}) AS present`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
       )
 
@@ -100,7 +100,7 @@ export const seedMaterialUpdateNoticesForEmailDomain = Effect.fn(
   const recipients =
     yield* sql`SELECT up.user_id FROM user_qualification_paths up JOIN users u ON u.id=up.user_id
  WHERE up.qualification_path_id=${pathId} AND up.archived_at IS NULL AND u.email LIKE ${addresses}
- AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=up.user_id AND n.content->>'kind'=${materialUpdateNotification})`.pipe(
+ AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=up.user_id AND n.kind=${materialUpdateNotification})`.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(NoticeRecipient))),
     )
 

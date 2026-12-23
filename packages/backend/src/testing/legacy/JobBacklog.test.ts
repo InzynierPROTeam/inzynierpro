@@ -49,7 +49,7 @@ test('a job failing every attempt is listed as failed', { timeout: 20_000 }, asy
     }),
   )
 
-  expect(backlog).toMatchObject({ waiting: 0, running: 0, completed: 0, failed: 1 })
+  expect(backlog).toMatchObject({ ready: 0, running: 0, completed: 0, failed: 1 })
   expect(failed).toEqual([
     { queue: name, id, attempts: 2, lastFailure: expect.stringContaining('ControlledFailure') },
   ])
@@ -70,6 +70,6 @@ test('a job offered twice under one id is a single waiting job', async () => {
     }),
   )
 
-  expect(backlog).toMatchObject({ queue: name, waiting: 1, running: 0, completed: 0, failed: 0 })
-  expect(backlog?.oldestWaitingAge.pipe(Option.isSome)).toBe(true)
+  expect(backlog).toMatchObject({ queue: name, ready: 1, running: 0, completed: 0, failed: 0 })
+  expect(backlog?.oldestReadyAge.pipe(Option.isSome)).toBe(true)
 })

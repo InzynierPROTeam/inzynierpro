@@ -174,6 +174,7 @@ integration('what a mock exam teaches the review schedule', shared => {
         yield* FinishAttemptAtDeadlineCommand.execute({
           attemptId: attempt.id,
           userId: fixture.learner.userId,
+          pathId: fixture.exam.pathId,
           deadline: ExamLearner.minutesIn(10),
         })
 
@@ -269,6 +270,7 @@ integration('what a mock exam teaches the review schedule', shared => {
         yield* FinishAttemptAtDeadlineCommand.execute({
           attemptId: attempt.id,
           userId: fixture.learner.userId,
+          pathId: fixture.exam.pathId,
           deadline: ExamLearner.minutesIn(10),
         })
 

@@ -4,58 +4,70 @@ import {
   NotificationId,
   UnreadNotificationCount,
 } from '@inzpro/domain/modules/notifications/notification'
-import { Schema } from 'effect'
+import { Schema, SchemaGetter } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { cursorQuery, type KeysetWindow } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { notifications } from '~backend/database/tables/notifications.js'
 
-const notification = Table.select(notifications.pick('id', 'content', 'createdAt', 'readAt'))
+import { Notification } from '../../domain/Notification.js'
+
+const notification = Table.select({
+  ...notifications.pick('id', 'kind', 'payload', 'createdAt', 'readAt'),
+  isRead: Table.expression(Schema.Boolean)`${notifications.readAt} IS NOT NULL`,
+})
+
+const NotificationRecord = notification.Result.pipe(
+  Schema.decodeTo(Schema.Struct({ ...Notification.fields, isRead: Schema.Boolean }), {
+    decode: SchemaGetter.transform(({ kind, payload, ...record }) => ({
+      ...record,
+      content: { ...payload, kind },
+    })),
+    encode: SchemaGetter.forbidden(() => 'Notification rows are only read.'),
+  }),
+)
 
 const unreadTotal = Table.select({
   unreadCount: Table.expression(UnreadNotificationCount)`COUNT(*)::integer`,
 })
 
-const newNotification = notifications.insertSchema('userId', 'content', 'createdAt')
+const markedNotification = Table.select(notifications.pick('id'))
+
+const newNotification = notifications.insertSchema('userId', 'kind', 'payload', 'createdAt')
 
 export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
-  const isRead = sql`(${notifications.readAt} IS NOT NULL)`
+  const readRank = sql`(${notifications.readAt} IS NOT NULL)`
+
+  const notificationPage = {
+    Request: Schema.Struct({ userId: UserId }),
+    Result: NotificationRecord,
+    rows: ({ userId }: { readonly userId: string }, window: KeysetWindow) => sql`
+      SELECT ${notification.columns}
+      FROM ${notifications}
+      WHERE ${notifications.userId} = ${userId}
+        AND ${window.after}
+      ORDER BY ${window.orderBy}
+      LIMIT ${window.limit}
+    `,
+  }
 
   return {
     paginateNewestFirst: cursorQuery(sql, {
-      Request: Schema.Struct({ userId: UserId }),
-      Result: notification.Result,
+      ...notificationPage,
       key: Schema.Struct({ createdAt: DateTimeUtc, id: NotificationId }),
       order: [
         ['createdAt', notifications.createdAt, 'desc'],
         ['id', notifications.id, 'desc'],
       ],
-      rows: ({ userId }, window: KeysetWindow) => sql`
-        SELECT ${notification.columns}
-        FROM ${notifications}
-        WHERE ${notifications.userId} = ${userId}
-          AND ${window.after}
-        ORDER BY ${window.orderBy}
-        LIMIT ${window.limit}
-      `,
     }),
     paginateUnreadFirst: cursorQuery(sql, {
-      Request: Schema.Struct({ userId: UserId }),
-      Result: Schema.Struct({ ...notification.Result.fields, isRead: Schema.Boolean }),
+      ...notificationPage,
       key: Schema.Struct({ isRead: Schema.Boolean, createdAt: DateTimeUtc, id: NotificationId }),
       order: [
-        ['isRead', isRead, 'asc'],
+        ['isRead', readRank, 'asc'],
         ['createdAt', notifications.createdAt, 'desc'],
         ['id', notifications.id, 'desc'],
       ],
-      rows: ({ userId }, window: KeysetWindow) => sql`
-        SELECT ${notification.columns}, ${isRead} AS is_read
-        FROM ${notifications}
-        WHERE ${notifications.userId} = ${userId}
-          AND ${window.after}
-        ORDER BY ${window.orderBy}
-        LIMIT ${window.limit}
-      `,
     }),
     countUnread: SqlSchema.findOne({
       Request: UserId,
@@ -77,23 +89,13 @@ export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
         notificationId: NotificationId,
         readAt: DateTimeUtc,
       }),
-      Result: unreadTotal.Result,
+      Result: markedNotification.Result,
       execute: ({ userId, notificationId, readAt }) => sql`
-        WITH marked AS (
-          UPDATE ${notifications}
-          SET ${Table.names(notifications.readAt)} = COALESCE(${notifications.readAt}, ${readAt})
-          WHERE ${notifications.id} = ${notificationId}
-            AND ${notifications.userId} = ${userId}
-          RETURNING ${notifications.id}
-        )
-        SELECT (
-          SELECT COUNT(*)::integer
-          FROM ${notifications}
-          WHERE ${notifications.userId} = ${userId}
-            AND ${notifications.readAt} IS NULL
-            AND ${notifications.id} <> marked.id
-        ) AS unread_count
-        FROM marked
+        UPDATE ${notifications}
+        SET ${Table.names(notifications.readAt)} = COALESCE(${notifications.readAt}, ${readAt})
+        WHERE ${notifications.id} = ${notificationId}
+          AND ${notifications.userId} = ${userId}
+        RETURNING ${markedNotification.columns}
       `,
     }),
     markAllRead: SqlSchema.void({

@@ -1,6 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { NotificationId } from '@inzpro/domain/modules/notifications/notification'
-import { DateTime, Effect, Option } from 'effect'
+import { DateTime, Effect } from 'effect'
 
 import { NotificationNotFound } from './NotificationErrors.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
@@ -14,15 +14,9 @@ export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function
   const notificationRepository = yield* NotificationRepository
   const readAt = yield* DateTime.now
 
-  const unreadCount = yield* notificationRepository.markRead(
-    input.actorId,
-    input.notificationId,
-    readAt,
-  )
+  const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
 
-  if (Option.isNone(unreadCount)) {
+  if (!marked) {
     return yield* new NotificationNotFound()
   }
-
-  return unreadCount.value
 })

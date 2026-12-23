@@ -86,7 +86,7 @@ export const seedDemoReportResolvedNotifications = Effect.fn(
   const sql = yield* SqlClient.SqlClient
 
   const [notifications] =
-    yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND content->>'kind'=${reportResolvedNotification}) AS present`.pipe(
+    yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${reportResolvedNotification}) AS present`.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
     )
 

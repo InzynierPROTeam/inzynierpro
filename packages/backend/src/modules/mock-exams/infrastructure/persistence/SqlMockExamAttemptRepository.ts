@@ -16,22 +16,14 @@ export const layer = Layer.effect(
     const records = makeAttemptRecordStatements(sql)
 
     return MockExamAttemptRepository.of({
-      lock: Effect.fn('SqlMockExamAttemptRepository.lock')(function* ({
-        userId,
-        attemptId,
-        pathId,
-      }) {
-        const record = yield* statements.lockAttempt({
-          userId,
-          attemptId,
-          pathId: pathId ?? null,
-        })
+      lock: Effect.fn('SqlMockExamAttemptRepository.lock')(function* (key) {
+        const record = yield* statements.lockAttempt(key)
 
         if (Option.isNone(record)) {
           return Option.none()
         }
 
-        const pauses = yield* records.findPauses([attemptId])
+        const pauses = yield* records.findPauses([key.attemptId])
 
         return Option.some(yield* toAttempt(record.value, pauses))
       }, InfrastructureError.wrap('MockExamAttemptRepository')),

@@ -11,7 +11,7 @@ const legacyFiles = [
   'src/testing/legacy/**/*.test.ts',
 ]
 
-process.loadEnvFile(new URL('./test.env', import.meta.url))
+process.loadEnvFile(new URL('./.env.test', import.meta.url))
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },

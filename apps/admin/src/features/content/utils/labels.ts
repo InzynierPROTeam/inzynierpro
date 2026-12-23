@@ -3,6 +3,7 @@ import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { documentSectionLabel } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   manualQuestionOrigin,
+  mcpQuestionOrigin,
   publishedQuestionState,
   type QuestionOrigin,
   type QuestionState,
@@ -35,6 +36,7 @@ export const questionStateNames = {
 export const originNames = {
   [manualQuestionOrigin]: m['content.originManual'],
   [recalledQuestionOrigin]: m['content.originRecalled'],
+  [mcpQuestionOrigin]: m['content.originMcp'],
 } satisfies Record<QuestionOrigin, () => string>
 
 const changeKindNames = {

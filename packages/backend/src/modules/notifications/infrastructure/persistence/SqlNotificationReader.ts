@@ -15,11 +15,12 @@ export const layer = Layer.effect(
 
     return NotificationReader.of({
       findPage: Effect.fn('SqlNotificationReader.findPage')(function* (userId, request) {
-        if (request.priority !== unreadNotificationPriority) {
-          return yield* statements.paginateNewestFirst({ userId }, request)
-        }
+        const paginate =
+          request.priority === unreadNotificationPriority
+            ? statements.paginateUnreadFirst
+            : statements.paginateNewestFirst
 
-        const page = yield* statements.paginateUnreadFirst({ userId }, request)
+        const page = yield* paginate({ userId }, request)
 
         return mapCursorPage(page, ({ isRead: _isRead, ...notification }) => notification)
       }, InfrastructureError.wrap('NotificationReader')),

@@ -36,7 +36,10 @@ import {
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
 import type { XpPeriod } from '~backend/modules/learning-xp/public.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
-import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
+import {
+  type ExamBlueprintDraft,
+  ExamBlueprintPublication,
+} from '~backend/modules/mock-exams/public.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
@@ -139,6 +142,26 @@ export const addExamQuestion = Effect.fnUntraced(function* (
   yield* transaction.run(learningContentRepository.createQuestion(question, initialRevision))
 
   return question
+})
+
+export const publishBlueprintVersion = Effect.fnUntraced(function* (
+  blueprintId: ExamBlueprintId,
+  draft: ExamBlueprintDraft,
+) {
+  const transaction = yield* Transaction
+  const examBlueprintPublication = yield* ExamBlueprintPublication
+
+  return yield* transaction.run(examBlueprintPublication.publishVersion(blueprintId, draft))
+})
+
+export const assignBlueprint = Effect.fnUntraced(function* (
+  blueprintId: ExamBlueprintId,
+  pathId: QualificationPathId,
+) {
+  const transaction = yield* Transaction
+  const examBlueprintPublication = yield* ExamBlueprintPublication
+
+  yield* transaction.run(examBlueprintPublication.assign(blueprintId, pathId))
 })
 
 export const publishExam = Effect.fnUntraced(function* (exam: {

@@ -8,7 +8,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Effect, Layer } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
-import { assignBlueprint, publishBlueprintVersion } from '~backend/modules/mock-exams/public.js'
+import { ExamBlueprintPublication } from '~backend/modules/mock-exams/public.js'
 
 import { catalogueId } from './CatalogueId.js'
 import { buildingLaw, technicalConditions } from './WrittenContent.js'
@@ -32,16 +32,28 @@ const demonstrativeDraft = {
   ],
 }
 
-const assignDemonstrativeBlueprint = assignBlueprint(
-  demonstrativeBlueprint,
-  QualificationPathId.make(catalogueId('10', 1)),
-)
+const demonstrativePath = QualificationPathId.make(catalogueId('10', 1))
 
-export const seedMockExamCatalogue = assignDemonstrativeBlueprint.pipe(
-  Effect.catchTag('ExamBlueprintNotFound', () =>
-    publishBlueprintVersion(demonstrativeBlueprint, demonstrativeDraft).pipe(
-      Effect.andThen(assignDemonstrativeBlueprint),
-    ),
+const publishDemonstrativeBlueprint = Effect.gen(function* () {
+  const examBlueprintPublication = yield* ExamBlueprintPublication
+
+  yield* examBlueprintPublication.publishVersion(demonstrativeBlueprint, demonstrativeDraft)
+  yield* examBlueprintPublication.assign(demonstrativeBlueprint, demonstrativePath)
+})
+
+export const seedMockExamCatalogue = Effect.gen(function* () {
+  const transaction = yield* Transaction
+  const examBlueprintPublication = yield* ExamBlueprintPublication
+
+  yield* transaction
+    .run(examBlueprintPublication.assign(demonstrativeBlueprint, demonstrativePath))
+    .pipe(
+      Effect.catchTag('ExamBlueprintNotFound', () =>
+        transaction.run(publishDemonstrativeBlueprint),
+      ),
+    )
+}).pipe(
+  Effect.provide(
+    Layer.mergeAll(MockExams.services.pipe(Layer.provide(MockExams.adapters)), Transaction.layer),
   ),
-  Effect.provide(Layer.mergeAll(MockExams.adapters, Transaction.layer)),
 )

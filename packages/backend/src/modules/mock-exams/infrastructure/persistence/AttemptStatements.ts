@@ -89,7 +89,7 @@ export const makeAttemptStatements = (sql: SqlClient.SqlClient) => ({
     Request: Schema.Struct({
       userId: UserId,
       attemptId: MockExamAttemptId,
-      pathId: Schema.NullOr(QualificationPathId),
+      pathId: QualificationPathId,
     }),
     Result: attemptRecord.Result,
     execute: ({ userId, attemptId, pathId }) => sql`
@@ -99,8 +99,8 @@ export const makeAttemptStatements = (sql: SqlClient.SqlClient) => ({
         AND ${versions.version} = ${attempts.blueprintVersion}
       WHERE ${attempts.id} = ${attemptId}
         AND ${attempts.userId} = ${userId}
-        AND (${pathId}::uuid IS NULL OR ${attempts.qualificationPathId} = ${pathId})
-      FOR UPDATE OF a
+        AND ${attempts.qualificationPathId} = ${pathId}
+      FOR NO KEY UPDATE OF a
     `,
   }),
   add: SqlSchema.findOne({
