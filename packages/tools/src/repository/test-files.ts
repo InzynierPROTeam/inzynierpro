@@ -1,0 +1,184 @@
+import { posix } from 'node:path'
+
+import { Predicate } from 'effect'
+import { parseSync, Visitor } from 'oxc-parser'
+
+import { testFilePattern } from '../oxlint/architecture-policy.ts'
+import { backendSource, importedBackendPath } from '../oxlint/backend-source.ts'
+
+const backend = 'packages/backend/src/'
+const unit = `${backend}(?:modules|workflows)/[^/]+/`
+
+const composition = [
+  new RegExp(`^${unit}(?:layers|public)\\.ts$`),
+  new RegExp(`^${backend}(?:layers|http|worker|database|telemetry)\\.ts$`),
+  new RegExp(`^${backend}runtime/email/PrintSignInCode\\.ts$`),
+  /^apps\/(?:api|worker)\/src\/(?:layers|main|migrate|server|status|worker)\.ts$/,
+]
+
+const outsideTheStandard = [
+  new RegExp(`^${backend}database/migrations/`),
+  new RegExp(`^${backend}seed/`),
+  new RegExp(`^${backend}testing/`),
+  new RegExp(`^${unit}testing/(?!InMemory)`),
+]
+
+const testFile = new RegExp(testFilePattern)
+const statements = /Statements\.ts$/
+const unitTested = new RegExp(`^${unit}(?:domain|application)/`)
+
+const databaseTested = new RegExp(
+  `^${unit}(?:infrastructure/persistence/Sql\\w+|http/\\w+Handlers)\\.ts$`,
+)
+
+const inMemory = new RegExp(`^(${unit})testing/InMemory(\\w+)\\.ts$`)
+
+type Sources = ReadonlyMap<string, string>
+
+const factsOf = (path: string, source: string) => {
+  const { program, errors } = parseSync(path, source)
+
+  if (errors.length > 0) {
+    throw new Error(`${path} ${errors[0]?.message}`)
+  }
+
+  let functions = 0
+  let branches = 0
+  const imports: string[] = []
+
+  const countFunction = () => {
+    functions += 1
+  }
+
+  const countBranch = () => {
+    branches += 1
+  }
+
+  new Visitor({
+    ArrowFunctionExpression: countFunction,
+    FunctionDeclaration: countFunction,
+    FunctionExpression: countFunction,
+    IfStatement: countBranch,
+    ConditionalExpression: countBranch,
+    LogicalExpression: countBranch,
+    SwitchStatement: countBranch,
+    ForStatement: countBranch,
+    ForOfStatement: countBranch,
+    ForInStatement: countBranch,
+    WhileStatement: countBranch,
+    DoWhileStatement: countBranch,
+    ImportDeclaration(node) {
+      imports.push(node.source.value)
+    },
+  }).visit(program)
+
+  return { hasLogic: functions > 0 || branches > 0, branches: branches > 0, imports }
+}
+
+const importsOf = (sources: Sources, path: string) =>
+  factsOf(path, sources.get(path) ?? '').imports.map(specifier => {
+    const aliased = importedBackendPath(path, specifier)
+
+    if (aliased !== undefined && specifier.startsWith('~')) {
+      return `${backend}${aliased}`
+    }
+
+    return posix.join(posix.dirname(path), specifier).replace(/\.js$/, '.ts')
+  })
+
+const beside = (path: string, suffix: string) => path.replace(/\.ts$/, suffix)
+
+const isRunByTestedAdapter = (
+  sources: Sources,
+  path: string,
+  seen: ReadonlySet<string> = new Set(),
+): boolean =>
+  [...sources.keys()]
+    .filter(
+      importer =>
+        posix.dirname(importer) === posix.dirname(path) &&
+        !testFile.test(importer) &&
+        !seen.has(importer) &&
+        importsOf(sources, importer).includes(path),
+    )
+    .some(
+      importer =>
+        sources.has(beside(importer, '.integration.test.ts')) ||
+        isRunByTestedAdapter(sources, importer, new Set([...seen, path])),
+    )
+
+const missingTest = (sources: Sources, path: string) => {
+  const unitTest = beside(path, '.test.ts')
+  const integrationTest = beside(path, '.integration.test.ts')
+  const name = posix.basename(path, '.ts')
+
+  if (statements.test(path)) {
+    return isRunByTestedAdapter(sources, path)
+      ? undefined
+      : `${path} is run by no adapter with an integration test`
+  }
+
+  if (databaseTested.test(path)) {
+    return sources.has(integrationTest)
+      ? undefined
+      : `${path} has logic and needs ${name}.integration.test.ts`
+  }
+
+  const tested = unitTested.test(path)
+    ? sources.has(unitTest)
+    : sources.has(unitTest) || sources.has(integrationTest)
+
+  return tested ? undefined : `${path} has logic and needs ${name}.test.ts`
+}
+
+const contractProblems = (sources: Sources, path: string) => {
+  const match = inMemory.exec(path)
+
+  if (match === null) {
+    return []
+  }
+
+  const [, folder = '', port = ''] = match
+  const contract = `${folder}testing/${port}Contract.ts`
+  const onDouble = `${folder}testing/InMemory${port}.test.ts`
+  const onSql = `${folder}infrastructure/persistence/Sql${port}.integration.test.ts`
+
+  const runsContract = (test: string) =>
+    sources.has(test) && importsOf(sources, test).includes(contract)
+
+  return [
+    sources.has(contract) && runsContract(onDouble)
+      ? undefined
+      : `${path} must pass ${port}Contract.ts in InMemory${port}.test.ts`,
+    sources.has(contract) && runsContract(onSql)
+      ? undefined
+      : `${path} must share ${port}Contract.ts with Sql${port}.integration.test.ts`,
+  ].filter(Predicate.isNotUndefined)
+}
+
+const fileProblems = (sources: Sources, path: string) => {
+  if (
+    testFile.test(path) ||
+    backendSource(`/${path}`)?.legacy !== false ||
+    outsideTheStandard.some(pattern => pattern.test(path))
+  ) {
+    return []
+  }
+
+  if (inMemory.test(path)) {
+    return contractProblems(sources, path)
+  }
+
+  const facts = factsOf(path, sources.get(path) ?? '')
+
+  if (composition.some(pattern => pattern.test(path))) {
+    return facts.branches ? [`${path} only composes, so it must not branch`] : []
+  }
+
+  const missing = facts.hasLogic ? missingTest(sources, path) : undefined
+
+  return missing === undefined ? [] : [missing]
+}
+
+export const testFileProblems = (sources: Sources) =>
+  [...sources.keys()].flatMap(path => fileProblems(sources, path))
