@@ -29,7 +29,7 @@ tester.run('conventions/no-promises-in-core', noPromisesInCoreRule, {
   invalid: [
     { filename: file('http/SessionHandlers.ts'), code: asyncArrow, errors: [error] },
     { filename: file('jobs/SessionHandler.ts'), code: asyncArrow, errors: [error] },
-    { filename: file('responses.ts'), code: 'Promise.resolve(1)', errors: [error] },
+    { filename: file('http/SharedResponseMapper.ts'), code: 'Promise.resolve(1)', errors: [error] },
     {
       filename: file('application/ports/SessionReader.ts'),
       code: 'type Load = () => Promise<number>',

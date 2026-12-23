@@ -8,7 +8,7 @@ const effectLayers: ReadonlyArray<BackendLayer> = [
   'ports',
   'http',
   'jobs',
-  'responses',
+  'shared-mapper',
 ]
 
 const promiseTypes = new Set(['Promise', 'PromiseLike'])
