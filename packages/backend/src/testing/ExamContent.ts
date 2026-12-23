@@ -1,14 +1,20 @@
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  initialRevision,
+  type RevisionChangeKind,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import {
   QuestionCount,
   ReferenceDocumentCode,
   ReferenceDocumentId,
   statuteDocument,
 } from '@inzpro/domain/modules/learning-content/reference-document'
-import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type {
+  QuestionRevisionId,
+  WrittenQuestionId,
+} from '@inzpro/domain/modules/learning-content/written-question'
 import {
   ExamBlueprintId,
   ExamDurationMinutes,
@@ -29,6 +35,7 @@ import { WrittenEditingService } from '~backend/modules/learning-content/applica
 import {
   NewQuestion,
   type NewQuestionReference,
+  NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
@@ -214,6 +221,38 @@ export const withdrawExamQuestion = Effect.fnUntraced(function* (revisionId: Que
   })
 
   yield* learningContentRepository.withdrawRevision(withdrawal)
+})
+
+export const publishExamRevision = Effect.fnUntraced(function* (
+  questionId: WrittenQuestionId,
+  changeKind: RevisionChangeKind,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+  const transaction = yield* Transaction
+  const revisionId = yield* uuid
+
+  const answers = yield* Effect.forEach(['D', 'E', 'F'], text =>
+    Effect.map(uuid, id => ({
+      id,
+      questionRevisionId: revisionId,
+      text,
+      isCorrect: text === 'D',
+    })),
+  )
+
+  const revision = yield* Schema.decodeEffect(NewQuestionRevision)({
+    questionId,
+    revisionId,
+    changeKind,
+    body: 'Revised exam question',
+    answers,
+    explanation: paragraphs('Because D'),
+    references: [],
+  })
+
+  yield* transaction.run(learningContentRepository.publishRevision(revision))
+
+  return revision
 })
 
 export const takeQuestionOffPaths = Effect.fnUntraced(function* (

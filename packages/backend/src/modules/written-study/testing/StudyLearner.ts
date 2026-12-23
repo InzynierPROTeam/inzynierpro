@@ -7,21 +7,27 @@ import {
   type StudySessionId,
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DateTime, Effect } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
 import {
   addExamDocument,
   addExamQuestion,
   examConfiguration,
+  otherExamConfiguration,
   pathOf,
 } from '~backend/testing/ExamContent.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+
+import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
+import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
 
 export const daysIn = (days: number) => DateTime.add(catalogueTestTime, { days })
 
 export const atDay = (days: number) =>
   BusinessClock.use(businessClock => businessClock.set(daysIn(days)))
+
+export const otherPathConfiguration = otherExamConfiguration
 
 export const material = Effect.fnUntraced(function* (
   questionCount: number,
@@ -121,6 +127,28 @@ export const learnerOn = Effect.fnUntraced(function* (
     })
   })
 
+  const answerBeyondRateLimit = Effect.fnUntraced(function* (
+    sessionId: StudySessionId,
+    count: number,
+  ) {
+    for (let index = 1; index <= count; index += 1) {
+      const input = {
+        userId: visitor.userId,
+        pathId,
+        sessionId,
+        position: SessionQuestionPosition.make(index),
+      }
+
+      const found = Option.getOrThrow(yield* GetSessionQuestionQuery.execute(input))
+
+      yield* SubmitAnswerCommand.execute({
+        ...input,
+        questionRevisionId: found.questionRevisionId,
+        answerId: found.answers.find(option => option.isCorrect)!.id,
+      })
+    }
+  })
+
   const onQuestion = (questionId: WrittenQuestionId) => ({ params: { ...path, questionId } })
 
   return {
@@ -138,6 +166,7 @@ export const learnerOn = Effect.fnUntraced(function* (
       ),
     submit,
     answer,
+    answerBeyondRateLimit,
     answerAll: (sessionId: StudySessionId, count: number) =>
       Effect.forEach(
         Array.from({ length: count }, (_, index) => index + 1),

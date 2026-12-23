@@ -1,0 +1,317 @@
+import { expect } from '@effect/vitest'
+import {
+  cosmeticChange,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import { Effect } from 'effect'
+import {
+  examRuntime,
+  publishExamRevision,
+  withdrawExamQuestion,
+} from '~backend/testing/ExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import * as StudyLearner from './StudyLearner.js'
+
+const { studyLearner, material, atDay } = StudyLearner
+
+const longAfter = 60
+
+const oneQuestion = QuestionCount.make(1)
+
+const studied = Effect.fnUntraced(function* (questionCount: number) {
+  const fixture = yield* studyLearner(questionCount)
+  const session = yield* fixture.learner.start(fixture.documentId)
+
+  yield* fixture.learner.answerBeyondRateLimit(session.id, questionCount)
+  yield* fixture.learner.end(session.id)
+
+  return { ...fixture, session }
+})
+
+type Studied = Effect.Success<ReturnType<typeof studied>>
+
+const reviewOne = Effect.fnUntraced(function* ({ learner, documentId }: Studied) {
+  const session = yield* learner.study.StartReviewSession({
+    params: learner.path,
+    payload: { documentId, questionCount: oneQuestion },
+  })
+
+  yield* learner.answer(session.id, 1)
+  yield* learner.end(session.id)
+
+  return session
+})
+
+integration('written reviews', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('has nothing due and nothing scheduled for a new learner', () =>
+      Effect.gen(function* () {
+        const { learner, documentId } = yield* studyLearner(1)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({
+          document: null,
+          dueQuestionCount: 0,
+          nextDueAt: null,
+          settings: null,
+        })
+        expect(
+          yield* StudyLearner.refusalOf(
+            learner.study.StartReviewSession({
+              params: learner.path,
+              payload: { documentId, questionCount: oneQuestion },
+            }),
+          ),
+        ).toBe('StaleSessionPreview')
+      }),
+    )
+
+    it.effect('waits for the next study day and then names the next due time', () =>
+      Effect.gen(function* () {
+        const { learner } = yield* studied(1)
+        const sameDay = (yield* learner.reviewPreview())!
+
+        expect(sameDay).toMatchObject({ dueQuestionCount: 0, settings: null })
+        expect(sameDay.nextDueAt).not.toBeNull()
+
+        yield* atDay(longAfter)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({
+          dueQuestionCount: 1,
+          settings: { defaultQuestionCount: 1 },
+        })
+      }),
+    )
+
+    it.effect('takes the most overdue questions first and is never padded', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, questions } = yield* studyLearner(3)
+        const session = yield* learner.start(documentId)
+
+        yield* learner.answer(session.id, 1)
+        yield* learner.answer(session.id, 2, false)
+
+        yield* atDay(longAfter)
+
+        const review = yield* learner.startReview()
+        const drawn = yield* learner.questions(review.id, 2)
+
+        expect(review).toMatchObject({ kind: 'review', progress: { total: 2 } })
+        expect(drawn.map(({ questionId }) => questionId)).toEqual([
+          questions[1]!.id,
+          questions[0]!.id,
+        ])
+      }),
+    )
+
+    it.effect('leaves out withdrawn questions and replaced content, not a cosmetic change', () =>
+      Effect.gen(function* () {
+        const { learner, questions } = yield* studied(3)
+
+        yield* atDay(longAfter)
+        yield* withdrawExamQuestion(questions[0]!.revisionId)
+        yield* publishExamRevision(questions[1]!.id, substantiveChange)
+        yield* publishExamRevision(questions[2]!.id, cosmeticChange)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({ dueQuestionCount: 1 })
+
+        const review = yield* learner.startReview()
+
+        expect(yield* learner.question(review.id, 1)).toMatchObject({
+          questionId: questions[2]!.id,
+        })
+      }),
+    )
+
+    it.effect('draws only the due questions of the chosen document', () =>
+      Effect.gen(function* () {
+        const { learner, documentId } = yield* studied(1)
+        const other = yield* material(1)
+        const second = yield* learner.start(other.documentId)
+
+        yield* learner.answer(second.id, 1)
+        yield* atDay(longAfter)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({ dueQuestionCount: 2 })
+        expect(yield* learner.reviewPreview(documentId)).toMatchObject({
+          document: { id: documentId },
+          dueQuestionCount: 1,
+        })
+
+        const review = yield* learner.startReview(other.documentId)
+
+        expect(yield* learner.question(review.id, 1)).toMatchObject({
+          questionId: other.questions[0]!.id,
+        })
+      }),
+    )
+
+    it.effect('has no preview and starts nothing for a document outside the path', () =>
+      Effect.gen(function* () {
+        const { learner } = yield* studied(1)
+        const elsewhere = yield* material(1, StudyLearner.otherPathConfiguration)
+
+        yield* atDay(longAfter)
+
+        expect(yield* learner.reviewPreview(elsewhere.documentId)).toBeNull()
+        expect(
+          yield* StudyLearner.refusalOf(
+            learner.study.StartReviewSession({
+              params: learner.path,
+              payload: { documentId: elsewhere.documentId, questionCount: oneQuestion },
+            }),
+          ),
+        ).toBe('DocumentNotFound')
+      }),
+    )
+
+    it.effect('keeps one unfinished review per scope, apart from regular study', () =>
+      Effect.gen(function* () {
+        const { learner, documentId } = yield* studied(2)
+
+        yield* atDay(longAfter)
+
+        const whole = yield* learner.startReview()
+        const scoped = yield* learner.startReview(documentId)
+        const regular = yield* learner.start(documentId)
+
+        const read = (query: { documentId?: typeof documentId }) =>
+          learner.study.GetReviewSession({ params: learner.path, query })
+
+        expect((yield* read({}))!.id).toBe(whole.id)
+        expect((yield* read({ documentId }))!.id).toBe(scoped.id)
+        expect(regular.kind).toBe('study')
+        expect(yield* Effect.flip(learner.startReview())).toMatchObject({
+          _tag: expect.stringContaining('AlreadyStarted'),
+          sessionId: whole.id,
+        })
+      }),
+    )
+
+    it.effect('schedules a review answer without covering the question in the round', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, questions } = yield* studyLearner(1)
+
+        yield* learner.mark(questions[0]!.id)
+
+        const favorites = yield* learner.startFavorites()
+
+        yield* learner.answer(favorites.id, 1)
+        yield* atDay(longAfter)
+
+        const review = yield* learner.startReview()
+
+        yield* learner.answer(review.id, 1)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({ dueQuestionCount: 0 })
+        expect(yield* learner.preview({ documentId })).toMatchObject({
+          document: { completedQuestionCount: 0 },
+        })
+      }),
+    )
+
+    it.effect('skips a question withdrawn during a review session and sums up its scope', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, questions } = yield* studied(2)
+
+        yield* atDay(longAfter)
+
+        const review = yield* learner.startReview(documentId)
+        const first = (yield* learner.question(review.id, 1))!
+
+        yield* withdrawExamQuestion(questions.find(({ id }) => id !== first.questionId)!.revisionId)
+
+        const answered = yield* learner.answer(review.id, 1)
+
+        expect(answered.session.progress).toMatchObject({ answered: 1, skipped: 1, percent: 100 })
+
+        yield* learner.end(review.id)
+
+        expect(yield* learner.summary(review.id)).toMatchObject({
+          kind: 'review',
+          document: { id: documentId },
+          result: { correct: 1, correctPercent: 100 },
+        })
+      }),
+    )
+
+    it.effect('suggests reviews while questions are due, then regular study again', () =>
+      Effect.gen(function* () {
+        const fixture = yield* studied(2)
+
+        yield* atDay(longAfter)
+
+        const first = yield* reviewOne(fixture)
+
+        expect(yield* fixture.learner.nextStep(first.id)).toMatchObject({
+          type: 'review',
+          document: { id: fixture.documentId },
+          dueQuestionCount: 1,
+        })
+
+        const last = yield* reviewOne(fixture)
+
+        expect(yield* fixture.learner.nextStep(last.id)).toMatchObject({
+          type: 'start-study',
+        })
+      }),
+    )
+
+    it.effect('moves from a finished document review to the rest of the path', () =>
+      Effect.gen(function* () {
+        const fixture = yield* studied(1)
+        const other = yield* material(1)
+        const second = yield* fixture.learner.start(other.documentId)
+
+        yield* fixture.learner.answer(second.id, 1)
+        yield* fixture.learner.end(second.id)
+        yield* atDay(longAfter)
+
+        const review = yield* reviewOne(fixture)
+
+        expect(yield* fixture.learner.nextStep(review.id)).toMatchObject({
+          type: 'review',
+          document: null,
+          dueQuestionCount: 1,
+        })
+      }),
+    )
+
+    it.effect('continues an unfinished regular session once nothing is left to review', () =>
+      Effect.gen(function* () {
+        const fixture = yield* studied(1)
+        const other = yield* material(1)
+        const unfinished = yield* fixture.learner.start(other.documentId)
+
+        yield* atDay(longAfter)
+
+        const review = yield* reviewOne(fixture)
+
+        expect(yield* fixture.learner.nextStep(review.id)).toMatchObject({
+          type: 'continue-study',
+          session: { id: unfinished.id },
+        })
+      }),
+    )
+
+    it.effect.each([
+      [25, 'review'],
+      [2, 'start-study'],
+    ] as const)('follows regular study with %i questions due by %s', ([due, type]) =>
+      Effect.gen(function* () {
+        const { learner } = yield* studied(due)
+        const other = yield* material(1)
+
+        yield* atDay(longAfter)
+
+        const session = yield* learner.start(other.documentId)
+
+        yield* learner.answer(session.id, 1)
+        yield* learner.end(session.id)
+
+        expect(yield* learner.nextStep(session.id)).toMatchObject({ type })
+      }),
+    )
+  })
+})
