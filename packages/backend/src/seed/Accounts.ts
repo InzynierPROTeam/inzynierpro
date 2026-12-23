@@ -1,8 +1,6 @@
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { StaffAccessService } from '~backend/modules/staff/application/SaveStaffAccessService.js'
-import * as StaffReaderPostgres from '~backend/modules/staff/infrastructure/SqlStaffReader.js'
-import * as StaffRepositoryPostgres from '~backend/modules/staff/infrastructure/SqlStaffRepository.js'
+import * as Staff from '~backend/modules/staff/layers.js'
 
 import { seedAdmin } from './Admin.js'
 import type { SeedArguments } from './Arguments.js'
@@ -21,17 +19,7 @@ export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
   }
 
   if (admin !== undefined) {
-    yield* transaction.run(
-      seedAdmin(admin).pipe(
-        Effect.provide(
-          StaffAccessService.layer.pipe(
-            Layer.provideMerge(
-              Layer.merge(StaffReaderPostgres.layer, StaffRepositoryPostgres.layer),
-            ),
-          ),
-        ),
-      ),
-    )
+    yield* transaction.run(seedAdmin(admin).pipe(Effect.provide(Staff.adapters)))
     yield* Effect.logInfo('Made the --admin account an admin')
   }
 })

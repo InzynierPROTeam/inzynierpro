@@ -36,10 +36,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, DateTime, Duration } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
-import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
-import { StaffReader } from '~backend/modules/staff/application/StaffReader.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { RedactionService } from '~backend/modules/submissions/application/RedactionService.js'
 import { SubmissionStatusService } from '~backend/modules/submissions/application/SubmissionStatusService.js'
 import type { SubmissionField } from '~backend/modules/submissions/domain/RedactionModel.js'
@@ -58,10 +55,10 @@ import { PurgeQueue } from './RedactionQueue.js'
 import { WorkRepository, type LockedItem, type Task, type Evaluation } from './WorkRepository.js'
 
 const authorize = Effect.fn('WorkItems.authorize')(function* (actor: UserId) {
-  const staffAccountService = yield* StaffAccountService
+  const staffChanges = yield* StaffChanges
 
-  yield* staffAccountService.lockManagement
-  yield* requirePermission(actor, workItemsHandlePermission)
+  yield* staffChanges.lockAccess
+  yield* StaffAccess.use(staffAccess => staffAccess.require(actor, workItemsHandlePermission))
 })
 
 const lock = Effect.fn('WorkItems.lock')(function* (id: WorkItemId) {
@@ -87,13 +84,13 @@ const edit = <E, R>(
   Transaction.use(tx =>
     tx.run(
       Effect.gen(function* () {
-        const staffActivityService = yield* StaffActivityService
+        const staffChanges = yield* StaffChanges
 
         yield* authorize(actor)
         yield* WorkRepository.use(repo => repo.lockIdentities(id))
         const item = yield* lock(id)
         yield* operation(yield* WorkRepository, item)
-        yield* staffActivityService.record({ actorId: actor, operation: activity, resourceId: id })
+        yield* staffChanges.record({ actorId: actor, operation: activity, resourceId: id })
 
         return { id }
       }),
@@ -107,7 +104,7 @@ export const assignWork = Effect.fn('WorkItems.assignWork')(
         if (
           Option.isSome(assigneeId) &&
           !hasPermission(
-            yield* StaffReader.use(reader => reader.accessOf(assigneeId.value)),
+            yield* StaffAccess.use(staffAccess => staffAccess.accessOf(assigneeId.value)),
             workItemsHandlePermission,
           )
         ) {
@@ -209,7 +206,7 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
   Transaction.use(tx =>
     tx.run(
       Effect.gen(function* () {
-        const staffActivityService = yield* StaffActivityService
+        const staffChanges = yield* StaffChanges
 
         yield* authorize(actor)
 
@@ -226,7 +223,7 @@ export const createTask = Effect.fn('WorkItems.createTask')((actor: UserId, task
         }
 
         yield* workRepository.record(Option.some(actor), id, { kind: 'status', value: 'open' })
-        yield* staffActivityService.record({
+        yield* staffChanges.record({
           actorId: actor,
           operation: createTaskOperation,
           resourceId: id,

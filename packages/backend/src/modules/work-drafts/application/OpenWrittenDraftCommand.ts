@@ -8,7 +8,7 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
 import { WrittenDraftService } from '~backend/modules/learning-content/application/WrittenDraftService.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(function* (
@@ -27,7 +27,9 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
       () => questionId,
       Effect.gen(function* () {
         if (Option.isSome(itemId)) {
-          yield* requirePermission(userId, workItemsHandlePermission)
+          yield* StaffAccess.use(staffAccess =>
+            staffAccess.require(userId, workItemsHandlePermission),
+          )
         }
 
         const writtenDraftService = yield* WrittenDraftService

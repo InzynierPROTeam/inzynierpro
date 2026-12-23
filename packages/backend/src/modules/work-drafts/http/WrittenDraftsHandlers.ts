@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { discardWrittenDraft } from '~backend/modules/learning-content/application/DiscardWrittenDraftCommand.js'
@@ -23,7 +24,6 @@ import {
   writtenRevisionNotWithdrawable,
 } from '~backend/modules/learning-content/http/WrittenDraftsErrors.js'
 import { toDraftContent } from '~backend/modules/learning-content/http/WrittenDraftsMappers.js'
-import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { createWrittenQuestion } from '~backend/modules/work-drafts/application/CreateWrittenQuestionCommand.js'
 import { openWrittenDraft } from '~backend/modules/work-drafts/application/OpenWrittenDraftCommand.js'
 import { publishWrittenDraft } from '~backend/modules/work-drafts/application/PublishWrittenDraftCommand.js'
@@ -43,7 +43,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
         ),
         Effect.catchTags({
           InvalidWorkChange: () => workConflict,
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownQuestionDocument: () => questionDocumentNotFound,
           UnavailableQuestionPath: () => questionPathUnavailable,
           UnknownContentAsset: () => questionImageUnknown,
@@ -58,7 +58,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
         ),
         Effect.catchTags({
           InvalidWorkChange: () => workConflict,
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
         }),
       ),
@@ -73,7 +73,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           StaleWrittenDraft: () => writtenDraftConflict,
           UnknownContentAsset: () => questionImageUnknown,
@@ -91,7 +91,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           StaleWrittenDraft: () => writtenDraftConflict,
           DraftVerificationMismatch: () => writtenDraftVerificationMismatch,
@@ -111,7 +111,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
         ),
         Effect.map(item => ({ workItemId: Option.getOrNull(item) })),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           StaleWrittenDraft: () => writtenDraftConflict,
           UnverifiedWrittenDraft: () => writtenDraftNotVerified,
@@ -123,7 +123,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user => withdrawWrittenRevision(user.id, params, payload.reason)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           UnwithdrawableRevision: () => writtenRevisionNotWithdrawable,
         }),
@@ -133,7 +133,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user => discardWrittenDraft(user.id, { ...params, version: query.version })),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           StaleWrittenDraft: () => writtenDraftConflict,
         }),
@@ -145,7 +145,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           setWrittenQuestionPaths(user.id, params.questionId, payload.pathIds),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownWrittenQuestion: () => writtenQuestionNotFound,
           UnavailableQuestionPath: () => questionPathUnavailable,
         }),

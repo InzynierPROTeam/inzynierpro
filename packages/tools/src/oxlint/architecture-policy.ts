@@ -164,7 +164,6 @@ export const legacyModules: ReadonlyArray<string> = [
   'qualification-process',
   'rankings',
   'source-editorial',
-  'staff',
   'streak',
   'submission-processing',
   'submissions',
@@ -287,5 +286,33 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['learning-content'],
     reason:
       'A retry takes the current published revisions of the questions answered wrong that are still on the path.',
+  },
+  {
+    reader: 'modules/staff/infrastructure/persistence/StaffAccessReadStatements.ts',
+    owners: ['identity'],
+    reason: 'Access is the role of an account that is not pending deletion, found by id or e-mail.',
+  },
+  {
+    reader: 'modules/staff/infrastructure/persistence/TeamReadStatements.ts',
+    owners: ['identity'],
+    reason: 'Team members, access history and activity name accounts and drop deleted ones.',
+  },
+]
+
+export type CrossOwnerWrite = {
+  readonly writer: string
+  readonly owner: string
+  readonly table: string
+  readonly column: string
+  readonly reason: string
+}
+
+export const crossOwnerWrites: ReadonlyArray<CrossOwnerWrite> = [
+  {
+    writer: 'modules/staff/infrastructure/persistence/StaffWriteStatements.ts',
+    owner: 'identity',
+    table: 'users',
+    column: 'role',
+    reason: 'The staff role stays in users.role and only staff changes it (ADR-0028).',
   },
 ]

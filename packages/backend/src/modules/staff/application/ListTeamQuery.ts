@@ -2,16 +2,19 @@ import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 
-import { requirePermission } from './StaffAccessPolicy.js'
-import { TeamReader, type TeamPageRequest } from './TeamReader.js'
+import { TeamReader, type TeamPageRequest } from './ports/TeamReader.js'
+import { StaffAccess } from './StaffAccess.js'
 
-export const listTeam = Effect.fn('Staff.listTeam')(function* (
-  actorId: UserId,
-  request: TeamPageRequest,
-) {
-  yield* requirePermission(actorId, teamManagePermission)
+type Input = {
+  readonly actorId: UserId
+  readonly page: TeamPageRequest
+}
 
+export const execute = Effect.fn('ListTeamQuery.execute')(function* ({ actorId, page }: Input) {
+  const staffAccess = yield* StaffAccess
   const teamReader = yield* TeamReader
 
-  return yield* teamReader.members(request)
+  yield* staffAccess.require(actorId, teamManagePermission)
+
+  return yield* teamReader.findMemberPage(page)
 })

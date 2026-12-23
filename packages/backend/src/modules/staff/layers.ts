@@ -1,25 +1,25 @@
-import { Layer } from 'effect'
+import { Layer, type Option, type Redacted } from 'effect'
 
-import { TeamAccessService } from './application/ReplaceTeamMemberAccessService.js'
-import { TeamMemberService } from './application/RequireTeamMemberService.js'
-import { StaffAccessService } from './application/SaveStaffAccessService.js'
-import { StaffAccountService } from './application/StaffAccountService.js'
-import { StaffActivityService } from './application/StaffActivityService.js'
-import * as StaffReaderPostgres from './infrastructure/SqlStaffReader.js'
-import * as StaffRepositoryPostgres from './infrastructure/SqlStaffRepository.js'
-import * as TeamReaderPostgres from './infrastructure/SqlTeamReader.js'
+import { StaffAccess } from './application/StaffAccess.js'
+import { StaffAccountData } from './application/StaffAccountData.js'
+import { StaffChanges } from './application/StaffChanges.js'
+import * as BootstrapHandlers from './http/BootstrapHandlers.js'
+import * as StaffHandlers from './http/StaffHandlers.js'
+import * as SqlStaffAccessReader from './infrastructure/persistence/SqlStaffAccessReader.js'
+import * as SqlStaffRepository from './infrastructure/persistence/SqlStaffRepository.js'
+import * as SqlTeamReader from './infrastructure/persistence/SqlTeamReader.js'
 
 export const adapters = Layer.mergeAll(
-  StaffReaderPostgres.layer,
-  StaffRepositoryPostgres.layer,
-  TeamReaderPostgres.layer,
+  SqlStaffAccessReader.layer,
+  SqlStaffRepository.layer,
+  SqlTeamReader.layer,
 )
 
-export const services = Layer.mergeAll(
-  StaffAccessService.layer,
-  StaffAccountService.layer,
-  StaffActivityService.layer,
-  TeamMemberService.layer,
+export const services = Layer.mergeAll(StaffAccountData.layer, StaffChanges.layer).pipe(
+  Layer.provideMerge(StaffAccess.layer),
 )
 
-export const workflows = TeamAccessService.layer
+export const handlers = Layer.mergeAll(StaffHandlers.layer, BootstrapHandlers.layer)
+
+export const bootstrapToken = (token: Option.Option<Redacted.Redacted>) =>
+  Layer.succeed(BootstrapHandlers.AdminBootstrapToken, token)

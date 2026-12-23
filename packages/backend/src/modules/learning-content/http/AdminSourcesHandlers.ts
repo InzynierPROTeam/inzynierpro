@@ -1,9 +1,9 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -45,7 +45,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
     .handle('StartEliBuild', ({ payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => startEliBuild(user.id, payload.identifier, payload.amendments)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetEliBuild', ({ params }) =>
@@ -53,7 +55,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user => getEliBuild(user.id, params.buildId)),
         Effect.map(toEliBuildDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownEliBuild: () => eliBuildNotFound,
         }),
       ),
@@ -64,14 +66,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           requestContentUpload(user.id, { ...payload, mediaType: pdfMediaType }),
         ),
         Effect.map(toContentUploadDto),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ConfirmSourcePdf', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => confirmSourcePdf(user.id, params.assetId)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ContentUploadMissing: () => contentUploadNotFound,
           ContentUploadRejected: ({ reason }) => contentUploadRejected(reason),
         }),
@@ -81,7 +85,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => listRelocations(user.id, params.editionId, query)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -91,7 +95,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user => listEditions(user.id, params.documentId, query)),
         Effect.map(page => mapOffsetPage(page, toEditionSummary)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -101,7 +105,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user => getEdition(user.id, params.editionId)),
         Effect.map(toEditionDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -117,7 +121,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -128,7 +132,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           createEdition(user.id, params.documentId, toEditionDetails(payload)),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -138,7 +142,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => editEdition(user.id, params.editionId, toEditionDetails(payload))),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -148,7 +152,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => saveUnit(user.id, params.editionId, toUnitEdit(payload))),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -158,7 +162,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => removeUnit(user.id, params.editionId, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -168,7 +172,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => recordRelocation(user.id, params.editionId, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -178,7 +182,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => publishEdition(user.id, params.editionId)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -188,7 +192,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => changeEditionSharing(user.id, params.editionId, payload)),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
@@ -198,7 +202,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => listDocuments(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toSourceDocumentDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetDocument', ({ params }) =>
@@ -206,7 +212,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user => getDocument(user.id, params.documentId)),
         Effect.map(toSourceDocumentDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -215,7 +221,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => createDocument(user.id, toDocumentDetails(payload))),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => sourceConflict,
         }),
       ),
@@ -226,7 +232,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           editDocument(user.id, params.documentId, toDocumentDetails(payload)),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => sourceConflict,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),

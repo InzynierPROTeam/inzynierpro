@@ -6,7 +6,7 @@ import { NotificationAccountData } from '~backend/modules/notifications/public.j
 import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/application/PathLearningStateService.js'
 import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
-import { StaffAccountService } from '~backend/modules/staff/application/StaffAccountService.js'
+import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/application/LearnerDataService.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/application/LearnerDataService.js'
 import { WrittenStudyDataService } from '~backend/modules/written-study/application/LearnerDataService.js'
@@ -22,7 +22,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
   const notificationAccountData = yield* NotificationAccountData
   const oralStudyDataService = yield* OralStudyDataService
   const assignmentService = yield* AssignmentService
-  const staffAccountService = yield* StaffAccountService
+  const staffAccountData = yield* StaffAccountData
   const streakDataService = yield* StreakDataService
   const submissionsDataService = yield* SubmissionsDataService
   const writtenStudyDataService = yield* WrittenStudyDataService
@@ -51,7 +51,7 @@ export const cleanUpAccount = Effect.fn('AccountDeletion.cleanUpAccount')(functi
       yield* streakDataService.forgetAccount(userId)
       yield* submissionsDataService.forgetAccount(userId)
       yield* notificationAccountData.forgetAccount(userId)
-      yield* staffAccountService.forgetAccount(userId)
+      yield* staffAccountData.forgetAccount(userId)
       yield* assignmentService.forgetAccount(userId)
       yield* accountDeletionRepository.deleteUser(userId)
     }),

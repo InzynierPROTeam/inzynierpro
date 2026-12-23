@@ -4,45 +4,42 @@ import { bootstrapStaffOperation } from '@inzpro/domain/modules/staff/staff-acti
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 
-import { StaffAccountMissing, StaffAlreadyBootstrapped } from '../domain/Errors.js'
-import { AccessActor } from '../domain/StaffModel.js'
-import { StaffAccessService } from './SaveStaffAccessService.js'
-import { StaffActivityService } from './StaffActivityService.js'
-import { StaffReader } from './StaffReader.js'
-import { StaffRepository } from './StaffRepository.js'
+import { AccessActor } from '../domain/AccessChange.js'
+import { StaffAccessReader } from './ports/StaffAccessReader.js'
+import { StaffRepository } from './ports/StaffRepository.js'
+import * as StaffAccessSaving from './StaffAccessSaving.js'
+import { StaffAccountMissing, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
+import { StaffChanges } from './StaffChanges.js'
 
-export const bootstrapStaff = Effect.fn('Staff.bootstrapStaff')(function* (email: Email) {
-  const transaction = yield* Transaction
-  const staffReader = yield* StaffReader
+export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (email: Email) {
+  const staffAccessReader = yield* StaffAccessReader
+  const staffChanges = yield* StaffChanges
   const staffRepository = yield* StaffRepository
-  const staffActivityService = yield* StaffActivityService
+  const transaction = yield* Transaction
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const staffAccessService = yield* StaffAccessService
+      yield* staffChanges.lockAccess
 
-      yield* staffRepository.lockStaffManagement
-
-      if (yield* staffReader.hasAdmin) {
+      if (yield* staffAccessReader.hasAdmin) {
         return yield* new StaffAlreadyBootstrapped()
       }
 
-      const account = yield* staffReader.accountIdByEmail(email)
+      const account = yield* staffAccessReader.findAccountIdByEmail(email)
 
       if (Option.isNone(account)) {
         return yield* new StaffAccountMissing()
       }
 
-      yield* staffAccessService.saveStaffAccess(
-        account.value,
-        { role: adminRole, permissions: [] },
-        AccessActor.Bootstrap(),
+      yield* StaffAccessSaving.save(
+        { staffAccessReader, staffRepository },
+        {
+          userId: account.value,
+          access: { role: adminRole, permissions: [] },
+          actor: AccessActor.Bootstrap(),
+        },
       )
-
-      yield* staffActivityService.record({
-        operation: bootstrapStaffOperation,
-        targetId: account.value,
-      })
+      yield* staffChanges.record({ operation: bootstrapStaffOperation, targetId: account.value })
 
       return { userId: account.value }
     }),

@@ -1,22 +1,31 @@
 import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { TeamMemberService } from './RequireTeamMemberService.js'
-import { requirePermission } from './StaffAccessPolicy.js'
-import { type AccessHistoryPageRequest, TeamReader } from './TeamReader.js'
+import * as StaffActorPolicy from '../domain/StaffActorPolicy.js'
+import { type AccessHistoryPageRequest, TeamReader } from './ports/TeamReader.js'
+import { StaffAccess } from './StaffAccess.js'
+import * as TeamMemberLookup from './TeamMemberLookup.js'
 
-export const listAccessHistory = Effect.fn('Staff.listAccessHistory')(function* (
-  actorId: UserId,
-  userId: UserId,
-  request: AccessHistoryPageRequest,
-) {
-  const teamMemberService = yield* TeamMemberService
+type Input = {
+  readonly actorId: UserId
+  readonly userId: UserId
+  readonly page: AccessHistoryPageRequest
+}
 
-  yield* requirePermission(actorId, teamManagePermission)
-  yield* teamMemberService.requireTeamMember(userId)
-
+export const execute = Effect.fn('ListAccessHistoryQuery.execute')(function* ({
+  actorId,
+  userId,
+  page,
+}: Input) {
+  const staffAccess = yield* StaffAccess
   const teamReader = yield* TeamReader
 
-  return yield* teamReader.accessHistory(userId, request)
+  yield* staffAccess.require(actorId, teamManagePermission)
+  yield* TeamMemberLookup.requireTeamMember(userId)
+
+  const history = yield* teamReader.findAccessHistoryPage(userId, page)
+
+  return mapOffsetPage(history, StaffActorPolicy.toAccessHistoryEntry)
 })

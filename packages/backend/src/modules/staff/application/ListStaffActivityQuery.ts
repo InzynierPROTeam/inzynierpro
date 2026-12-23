@@ -1,16 +1,27 @@
 import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 
-import { requirePermission } from './StaffAccessPolicy.js'
-import { type StaffActivityRequest, TeamReader } from './TeamReader.js'
+import * as StaffActorPolicy from '../domain/StaffActorPolicy.js'
+import { type StaffActivityPageRequest, TeamReader } from './ports/TeamReader.js'
+import { StaffAccess } from './StaffAccess.js'
 
-export const listStaffActivity = Effect.fn('Staff.listStaffActivity')(function* (
-  actorId: UserId,
-  request: StaffActivityRequest,
-) {
-  yield* requirePermission(actorId, teamManagePermission)
+type Input = {
+  readonly actorId: UserId
+  readonly page: StaffActivityPageRequest
+}
+
+export const execute = Effect.fn('ListStaffActivityQuery.execute')(function* ({
+  actorId,
+  page,
+}: Input) {
+  const staffAccess = yield* StaffAccess
   const teamReader = yield* TeamReader
 
-  return yield* teamReader.activity(request)
+  yield* staffAccess.require(actorId, teamManagePermission)
+
+  const activity = yield* teamReader.findActivityPage(page)
+
+  return mapOffsetPage(activity, StaffActorPolicy.toActivityEntry)
 })

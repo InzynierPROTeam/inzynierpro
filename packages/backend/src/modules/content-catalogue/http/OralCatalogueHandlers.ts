@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import { staffPermissionRequired } from '~backend/modules/staff/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -33,7 +33,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user => listOralQuestions(user.id, query)),
         Effect.map(page => mapOffsetPage(page, toOralQuestionSummaryDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetOralQuestion', ({ params }) =>
@@ -41,7 +43,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
         Effect.flatMap(user => getOralQuestion(user.id, params.questionId)),
         Effect.map(toOralQuestionDetailsDto),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
         }),
       ),
@@ -50,7 +52,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user => listOralRevisions(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('GetOralRevision', ({ params }) =>
@@ -63,7 +67,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
           ),
         ),
         Effect.catchTags({
-          StaffPermissionMissing: () => staffPermissionRequired,
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
         }),
       ),
@@ -72,33 +76,43 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user => listOralStructureChanges(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralStructureChangeDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListOralWorkItems', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listOralWorkItems(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListOralRegionalLinks', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listOralRegionalLinks(user.id, params.questionId, query)),
         Effect.map(page => mapOffsetPage(page, toOralRegionalLinkDto)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListOralChambers', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listOralChambers(user.id, query)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     )
     .handle('ListOralCategories', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => listOralCategories(user.id, query)),
-        Effect.catchTags({ StaffPermissionMissing: () => staffPermissionRequired }),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
       ),
     ),
 )

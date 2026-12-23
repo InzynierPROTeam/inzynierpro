@@ -5,7 +5,7 @@ import { type EliBuildId, EliWarningIndex } from '@inzpro/domain/modules/learnin
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option, Stream } from 'effect'
 import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
@@ -32,7 +32,7 @@ export const listEditions = Effect.fn('LearningContent.listEditions')(function* 
   documentId: ReferenceDocumentId,
   request: OffsetPageRequest<never>,
 ) {
-  yield* requirePermission(userId, sourcesManagePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, sourcesManagePermission))
   const sourceReader = yield* SourceReader
 
   if (Option.isNone(yield* sourceReader.find(documentId))) {
@@ -46,7 +46,7 @@ export const getEdition = Effect.fn('LearningContent.getEdition')(function* (
   userId: UserId,
   id: DocumentEditionId,
 ) {
-  yield* requirePermission(userId, sourcesManagePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, sourcesManagePermission))
   const edition = yield* requireEdition(id)
 
   const sourceReader = yield* SourceReader
@@ -82,7 +82,7 @@ export const listRelocations = Effect.fn('LearningContent.listRelocations')(func
   id: DocumentEditionId,
   request: OffsetPageRequest<never>,
 ) {
-  yield* requirePermission(userId, sourcesManagePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, sourcesManagePermission))
   yield* requireEdition(id)
 
   return yield* (yield* SourceReader).relocations(id, request)
@@ -134,7 +134,7 @@ export const getEditionSections = Effect.fn('LearningContent.getEditionSections'
   userId: UserId,
   id: DocumentEditionId,
 ) {
-  yield* requirePermission(userId, sourcesManagePermission)
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, sourcesManagePermission))
   const edition = yield* requireEdition(id)
   const sourceReader = yield* SourceReader
 

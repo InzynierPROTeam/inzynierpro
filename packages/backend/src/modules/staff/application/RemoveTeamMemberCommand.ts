@@ -4,31 +4,27 @@ import { removeTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-ac
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 
-import { TeamAccessService } from './ReplaceTeamMemberAccessService.js'
-import { requirePermission } from './StaffAccessPolicy.js'
-import { StaffActivityService } from './StaffActivityService.js'
-import { StaffRepository } from './StaffRepository.js'
+import { StaffChanges } from './StaffChanges.js'
+import * as TeamAccessReplacement from './TeamAccessReplacement.js'
 
-export const removeTeamMember = Effect.fn('Staff.removeTeamMember')(function* (
-  actorId: UserId,
-  userId: UserId,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly userId: UserId
+}
+
+export const execute = Effect.fn('RemoveTeamMemberCommand.execute')(function* ({
+  actorId,
+  userId,
+}: Input) {
+  const staffChanges = yield* StaffChanges
   const transaction = yield* Transaction
-  const staffRepository = yield* StaffRepository
-  const staffActivityService = yield* StaffActivityService
 
   yield* transaction.run(
-    Effect.gen(function* () {
-      const teamAccessService = yield* TeamAccessService
-
-      yield* staffRepository.lockStaffManagement
-      yield* requirePermission(actorId, teamManagePermission)
-      yield* teamAccessService.replaceTeamMemberAccess(actorId, userId, noTeamAccess)
-      yield* staffActivityService.record({
-        actorId,
-        operation: removeTeamMemberOperation,
-        targetId: userId,
-      })
-    }),
+    staffChanges.perform(
+      actorId,
+      teamManagePermission,
+      TeamAccessReplacement.replace({ actorId, userId, access: noTeamAccess }),
+      () => ({ operation: removeTeamMemberOperation, targetId: userId }),
+    ),
   )
 })

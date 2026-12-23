@@ -11,7 +11,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
 import { WrittenDraftService } from '~backend/modules/learning-content/application/WrittenDraftService.js'
 import type { NewWrittenQuestionDraft } from '~backend/modules/learning-content/domain/WrittenDraftModel.js'
-import { requirePermission } from '~backend/modules/staff/application/StaffAccessPolicy.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 import type { RecallSource } from '~backend/modules/work-items/domain/WorkDraftModel.js'
 
@@ -31,7 +31,9 @@ export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion
       draft => draft.questionId,
       Effect.gen(function* () {
         if (Option.isSome(recall)) {
-          yield* requirePermission(userId, workItemsHandlePermission)
+          yield* StaffAccess.use(staffAccess =>
+            staffAccess.require(userId, workItemsHandlePermission),
+          )
         }
 
         const writtenDraftService = yield* WrittenDraftService

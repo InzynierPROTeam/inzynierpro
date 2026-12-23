@@ -12,7 +12,7 @@ import {
   publishReviewedEditionOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { Context, Effect, Layer, Option } from 'effect'
-import type { StaffPermissionMissing } from '~backend/modules/staff/domain/Errors.js'
+import { type StaffPermissionMissing } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 

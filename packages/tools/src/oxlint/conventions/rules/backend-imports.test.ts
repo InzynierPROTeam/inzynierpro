@@ -168,6 +168,18 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     failing(`${module}/application/AwardCommand.ts`, '../testing/StreakFixtures.js', 'testOnly'),
     failing(`${module}/layers.ts`, './testing/InMemoryStreakRepository.js', 'testOnly'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/seed/Accounts.js', 'testOnly'),
+    failing(`${module}/application/AwardCommand.ts`, './SeedStreakCommand.js', 'seedCommand'),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '../application/SeedStreakCommand.js',
+      'seedCommand',
+    ),
+    failing(`${module}/layers.ts`, './application/SeedStreakCommand.js', 'seedCommand'),
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/modules/gamification/application/SeedXpCommand.js',
+      'seedCommand',
+    ),
     {
       filename: `${module}/domain/Streak.ts`,
       code: "import type { Command } from '../application/AwardCommand.js'",
@@ -221,6 +233,11 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     from(`${source}/layers.ts`, './modules/gamification/layers.js'),
     from(`${source}/layers.ts`, './workflows/path-reset/layers.js'),
     from(`${source}/seed/Catalogue.ts`, '~backend/modules/gamification/public.js'),
+    from(
+      `${source}/seed/Catalogue.ts`,
+      '~backend/modules/gamification/application/SeedXpCommand.js',
+    ),
+    from(`${module}/testing/StreakFixtures.ts`, '../application/SeedStreakCommand.js'),
     from(
       `${source}/testing/SharedFixtures.ts`,
       '~backend/modules/gamification/infrastructure/persistence/SqlStreakReader.js',

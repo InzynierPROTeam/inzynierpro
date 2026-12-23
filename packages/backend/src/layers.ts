@@ -47,9 +47,6 @@ import * as RankingsHandlers from '~backend/modules/rankings/http/Handlers.js'
 import * as Rankings from '~backend/modules/rankings/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
-import * as BootstrapHandlers from '~backend/modules/staff/http/BootstrapHandlers.js'
-import { AdminBootstrapToken } from '~backend/modules/staff/http/BootstrapHandlers.js'
-import * as StaffHandlers from '~backend/modules/staff/http/Handlers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
 import * as StreakHandlers from '~backend/modules/streak/http/Handlers.js'
 import * as Streak from '~backend/modules/streak/layers.js'
@@ -124,7 +121,7 @@ export const services = Layer.mergeAll(
   Staff.services,
   Streak.services,
   Submissions.services,
-  WorkItems.services,
+  WorkItems.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
@@ -134,7 +131,6 @@ const dependentServices = Layer.mergeAll(
   OralStudy.workflows,
   PathReset.workflows,
   QualificationProcess.workflows,
-  Staff.workflows,
   Submissions.workflows,
   WrittenStudy.workflows,
 )
@@ -203,8 +199,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       MaterialUpdatesHandlers.layer,
       AccountDeletionHandlers.layer,
       WorkItemsHandlers.layer,
-      StaffHandlers.layer,
-      BootstrapHandlers.layer,
+      Staff.handlers,
     ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer, RateLimit.layer])),
   ),
   HttpRouter.provideRequest(application),
@@ -215,7 +210,7 @@ export const httpRoutes = Layer.mergeAll(api, AuthHttp)
 export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE_STORAGE)
 
 export const adminBootstrapToken = (config: Env) =>
-  Layer.succeed(AdminBootstrapToken, config.ADMIN_BOOTSTRAP_TOKEN)
+  Staff.bootstrapToken(config.ADMIN_BOOTSTRAP_TOKEN)
 
 const recoverReviews = recoverEditionReviews().pipe(
   Effect.tapError(error =>

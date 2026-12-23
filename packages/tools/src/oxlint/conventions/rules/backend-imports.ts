@@ -90,6 +90,8 @@ const persistenceImports = [/^database\//, /^runtime\//]
 const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
   target.path.endsWith('/layers.ts') || target.path.endsWith('/public.ts')
 
+const seedCommandName = /^Seed[A-Z]\w*Command$/
+
 const isPublic = (target: ReturnType<typeof classifyBackendPath>) =>
   target.layer === 'entry' && target.name === 'public'
 
@@ -124,6 +126,8 @@ export const backendImportsRule = defineRule({
       shared:
         '{{area}}/ is shared by all modules and must not import {{target}}. Only layers.ts and testing/ compose modules.',
       testOnly: 'Production code must not import testing/, seed/ or tests.',
+      seedCommand:
+        'Only seed/ and tests may import {{specifier}}. A seed command checks no permission.',
       composition:
         'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
     },
@@ -221,6 +225,14 @@ export const backendImportsRule = defineRule({
       const target = { root: source.root, ...classifyBackendPath(path) }
       const targetInUnit = target.unit.kind === 'module' || target.unit.kind === 'workflow'
       const targetScript = target.unit.kind === 'area' && target.unit.name === 'seed'
+
+      if (!testCode && target.layer === 'application' && seedCommandName.test(target.name)) {
+        if (!script) {
+          report(node, 'seedCommand', { specifier: target.name })
+        }
+
+        return
+      }
 
       if (!exempt && !testCode && !script && (target.testing || target.test || targetScript)) {
         report(node, 'testOnly')

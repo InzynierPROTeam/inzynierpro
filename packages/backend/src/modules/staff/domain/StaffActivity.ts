@@ -1,0 +1,80 @@
+import type { Uuid } from '@inzpro/domain/common/id'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { accountActor, bootstrapActor } from '@inzpro/domain/modules/staff/staff-access-change'
+import type {
+  assetOperations,
+  bootstrapStaffOperation,
+  documentOperations,
+  editionOperations,
+  questionOperations,
+  StaffOperation,
+  startEliBuildOperation,
+  teamOperations,
+  workOperations,
+} from '@inzpro/domain/modules/staff/staff-activity'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { type DateTime, Option } from 'effect'
+
+export type SourceActivity =
+  | { readonly operation: typeof startEliBuildOperation; readonly resourceId: EliBuildId }
+  | {
+      readonly operation: (typeof documentOperations)[number]
+      readonly resourceId: ReferenceDocumentId
+    }
+  | {
+      readonly operation: (typeof editionOperations)[number]
+      readonly resourceId: DocumentEditionId
+    }
+
+export type QuestionActivity = {
+  readonly operation: (typeof questionOperations)[number]
+  readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
+}
+
+type TeamActivity = {
+  readonly operation: Exclude<(typeof teamOperations)[number], typeof bootstrapStaffOperation>
+  readonly targetId: UserId
+}
+
+export type StaffChange =
+  | TeamActivity
+  | SourceActivity
+  | QuestionActivity
+  | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
+  | { readonly operation: (typeof assetOperations)[number]; readonly resourceId: ContentAssetId }
+
+export type StaffActivity =
+  | { readonly operation: typeof bootstrapStaffOperation; readonly targetId: UserId }
+  | ({ readonly actorId: UserId } & StaffChange)
+
+export type StaffActivityRecord = {
+  readonly actorKind: typeof accountActor | typeof bootstrapActor
+  readonly actorUserId: Option.Option<UserId>
+  readonly operation: StaffOperation
+  readonly targetUserId: Option.Option<UserId>
+  readonly resourceId: Option.Option<Uuid>
+  readonly occurredAt: DateTime.Utc
+}
+
+export const activityRecord = (
+  activity: StaffActivity,
+  occurredAt: DateTime.Utc,
+): StaffActivityRecord => {
+  const actorUserId = Option.fromNullishOr('actorId' in activity ? activity.actorId : null)
+
+  return {
+    actorKind: Option.isSome(actorUserId) ? accountActor : bootstrapActor,
+    actorUserId,
+    operation: activity.operation,
+    targetUserId: Option.fromNullishOr('targetId' in activity ? activity.targetId : null),
+    resourceId: Option.fromNullishOr('resourceId' in activity ? activity.resourceId : null),
+    occurredAt,
+  }
+}

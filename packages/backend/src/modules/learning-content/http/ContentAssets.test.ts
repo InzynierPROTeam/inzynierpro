@@ -1,3 +1,4 @@
+import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import { UploadedImage } from '@inzpro/api-contracts/modules/learning-content/responses'
 import {
   contentEditPermission,
@@ -12,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { jpegBytes, pngBytes, webpBytes } from '~backend/testing/ImageFixtures.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { contentAssetsClient, signedInAccount } from '~backend/testing/legacy/ContentAssets.js'
+import { activityOf } from '~backend/testing/legacy/WrittenQuestionEditing.js'
 
 const adminOrigin = 'http://localhost:8102'
 
@@ -98,6 +100,27 @@ describe('image upload', () => {
       width: 10,
       height: 20,
       size: first.size,
+    })
+  })
+
+  test('each upload request and confirmation is recorded as activity without signed URLs', async () => {
+    const visitor = await editor()
+    const session = await visitor.session()
+    const { user } = Schema.decodeUnknownSync(CurrentSessionResponse)(await session.json())
+    const { assetId } = await upload(visitor, 'image/png', pngBytes(10, 20))
+
+    await confirmed(visitor, assetId)
+    await confirmed(visitor, assetId)
+
+    const activity = await activityOf(api, user.id)
+
+    expect(activity).not.toContain('http')
+    expect(JSON.parse(activity)).toMatchObject({
+      data: [
+        { operation: 'confirm_content_upload', targetId: assetId },
+        { operation: 'confirm_content_upload', targetId: assetId },
+        { operation: 'request_content_upload', targetId: assetId },
+      ],
     })
   })
 

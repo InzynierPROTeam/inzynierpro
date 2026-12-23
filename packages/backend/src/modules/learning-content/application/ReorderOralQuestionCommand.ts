@@ -7,7 +7,7 @@ import type {
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { StaffActivityService } from '~backend/modules/staff/application/StaffActivityService.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
 import { InvalidOralStructure, UnknownOralQuestion } from '../domain/OralDraftErrors.js'
 import { oralQuestionMove } from '../domain/OralQuestionOrderRules.js'
@@ -34,7 +34,7 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
         const oralEditingService = yield* OralEditingService
 
         const oralDraftRepository = yield* OralDraftRepository
-        const staffActivityService = yield* StaffActivityService
+        const staffChanges = yield* StaffChanges
 
         if (!(yield* oralDraftRepository.lockQuestionCategory(questionId))) {
           return yield* new UnknownOralQuestion()
@@ -70,7 +70,7 @@ export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestio
           })
 
           if (id !== questionId) {
-            yield* staffActivityService.record({
+            yield* staffChanges.record({
               actorId: userId,
               operation: reorderOralQuestionOperation,
               resourceId: id,

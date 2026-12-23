@@ -27,6 +27,7 @@ import {
   contentPublishPermission,
   contentVerifyPermission,
   type UserAccess,
+  teamManagePermission,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
@@ -122,6 +123,21 @@ export const decodeBody =
 export const expectRefusal = async (response: Response, status: number, type: string) => {
   expect(response.status, await response.clone().text()).toBe(status)
   expect(await response.json()).toMatchObject({ type })
+}
+
+export const activityOf = async (api: TestApi, actorId: string) => {
+  const reader = await staffAccount(api, {
+    role: staffRole,
+    permissions: [teamManagePermission],
+  })
+
+  const response = await reader.jar.fetch(
+    new URL(`/api/v1/admin/activity?actorId=${actorId}`, api.baseUrl),
+  )
+
+  expect(response.status, await response.clone().text()).toBe(200)
+
+  return response.text()
 }
 
 export const writtenQuestionsClient = (api: TestApi) => {
