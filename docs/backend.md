@@ -404,7 +404,7 @@ A test says something no other test of the module says. Scenarios call over HTTP
 
 ### Doubles
 
-A double may not claim more than the database does. An in-memory port is `testing/InMemory<Port>.ts`, its contract is `testing/<Port>Contract.ts`, and both `testing/InMemory<Port>.test.ts` and `infrastructure/persistence/Sql<Port>.integration.test.ts` run that contract. See `testing/MockExamAttemptRepositoryContract.ts`. A double holds only what its contract asks of it, and dies on input the database would read back differently. A double that has to answer later calls with what earlier ones wrote is such a port. `Layer.mock` is for fixed answers, a note in a journal or a single value flipped by one call; it dies on any other call of the port.
+A double may not claim more than the database does. An in-memory port is `testing/InMemory<Port>.ts`, its contract is `testing/<Port>Contract.ts`, and both `testing/InMemory<Port>.test.ts` and `infrastructure/persistence/Sql<Port>.integration.test.ts` run that contract. See `testing/MockExamAttemptRepositoryContract.ts`. A double holds only what its contract asks of it, and dies rather than keep a state the database would not keep. A double that has to answer later calls with what earlier ones wrote is such a port, unless one call only flips a single value. `Layer.mock` is for fixed answers, a note in a journal or such a flip; it dies on any other call of the port.
 
 ### test-files
 
