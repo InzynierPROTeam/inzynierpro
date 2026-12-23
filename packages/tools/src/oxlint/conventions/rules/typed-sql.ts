@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
@@ -35,6 +36,8 @@ const sharedTables = new Set([
   'qualificationPaths',
   'specializations',
 ])
+
+const transactionHook = 'afterCommit'
 
 const singleRow = new Set(['SqlSchema.findOne', 'SqlSchema.findOneOption'])
 
@@ -110,17 +113,29 @@ export const typedSqlRule = defineRule({
   },
   create(context) {
     const match = normalizedPath(context.filename).match(adapterFile)
+    const runtime = sqlRuntimeSource(context.filename)
 
-    if (match === null) {
+    if (match === null && runtime === undefined) {
       return {}
     }
 
-    const inStatements = match[1] !== undefined
+    const inStatements = match?.[1] !== undefined || runtime?.name.endsWith('Statements') === true
 
     const tables = new Set(sharedTables)
 
-    const passedOn = (identifier: ESTree.Node) =>
-      identifier.parent?.type === 'CallExpression' && identifier.parent.callee !== identifier
+    const passedOn = (identifier: ESTree.Node) => {
+      const parent = identifier.parent
+
+      if (parent?.type === 'CallExpression') {
+        return parent.callee !== identifier
+      }
+
+      return (
+        parent?.type === 'MemberExpression' &&
+        parent.property.type === 'Identifier' &&
+        parent.property.name === transactionHook
+      )
+    }
 
     return {
       ImportDeclaration(node) {
