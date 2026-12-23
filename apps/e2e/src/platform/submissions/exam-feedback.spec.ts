@@ -3,6 +3,7 @@ import { expect } from '@playwright/test'
 import { Schema } from 'effect'
 import { apiUrl } from '~e2e/environment'
 import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 import { reportUnclearQuestion } from '~e2e/support/question-reports'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
@@ -91,7 +92,7 @@ test('after the written exam a learner reports an error, fills part of the surve
     .fill('Jaka jest minimalna szerokość użytkowa schodów w budynku mieszkalnym?')
   await page.getByRole('radio', { name: 'Pamiętam sens' }).click()
   await page.getByRole('button', { name: 'Wyślij pytania' }).click()
-  await expect(page.getByText('Dziękujemy za przesłanie pytań.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Dziękujemy za przesłanie pytań.')).toBeVisible()
 
   await expect(page).toHaveURL(/\/profil\/zgloszenia/)
   const recalledSet = reports.getByRole('listitem').filter({ hasText: 'Pytania z egzaminu' })

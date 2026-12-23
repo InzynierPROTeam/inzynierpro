@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { materialUpdateEmailDomain, test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 import { finishMockExam } from '~e2e/support/mock-exam'
 import { downloadPoster, withoutFileSharing } from '~e2e/support/posters'
 
@@ -54,7 +55,7 @@ test('a learner reviews a material update, shares a mock exam result and deletes
   await expect(deletion).toContainText('notatki, ulubione pytania')
   await deletion.getByRole('button', { name: 'Usuń konto' }).click()
 
-  await expect(page.getByText('Konto zostało usunięte.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Konto zostało usunięte.')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
 
   await page.goto('/logowanie')
