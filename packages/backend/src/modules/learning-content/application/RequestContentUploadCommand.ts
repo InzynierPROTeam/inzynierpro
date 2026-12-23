@@ -1,17 +1,17 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   ByteSize,
-  ContentAssetMediaType,
+  ImageMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
-import { uploadPolicy } from '../domain/ContentUploadRules.js'
+import { imageUploadPolicy } from '../domain/ContentUploadRules.js'
 
 export type ContentUploadRequest = {
-  readonly mediaType: ContentAssetMediaType
+  readonly mediaType: ImageMediaType
   readonly size: ByteSize
 }
 
@@ -19,7 +19,7 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   userId: UserId,
   { mediaType, size }: ContentUploadRequest,
 ) {
-  const { purpose, permission, request } = uploadPolicy(mediaType)
+  const { purpose, permission, request } = imageUploadPolicy
   const staffChanges = yield* StaffChanges
 
   yield* StaffAccess.use(staffAccess => staffAccess.require(userId, permission))

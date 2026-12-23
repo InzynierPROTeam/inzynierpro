@@ -1,15 +1,12 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
-import { pdfMediaType } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import { confirmSourcePdf } from '../application/ConfirmContentUploadCommand.js'
 import { getEliBuild } from '../application/EliBuildQuery.js'
-import { requestContentUpload } from '../application/RequestContentUploadCommand.js'
 import { createDocument, editDocument } from '../application/SourceDocumentCommand.js'
 import { listDocuments, getDocument } from '../application/SourceDocumentQuery.js'
 import {
@@ -28,9 +25,8 @@ import {
   listRelocations,
 } from '../application/SourceEditionQuery.js'
 import { startEliBuild } from '../application/StartEliBuildCommand.js'
-import { contentUploadNotFound, contentUploadRejected } from './ContentAssetsErrors.js'
 import { sourceConflict, eliBuildNotFound, referenceDocumentNotFound } from './Errors.js'
-import { toEliBuildDto, toContentUploadDto } from './Mappers.js'
+import { toEliBuildDto } from './Mappers.js'
 import {
   toUnitEdit,
   toEditionTreeDto,
@@ -57,27 +53,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           UnknownEliBuild: () => eliBuildNotFound,
-        }),
-      ),
-    )
-    .handle('RequestSourcePdf', ({ payload }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          requestContentUpload(user.id, { ...payload, mediaType: pdfMediaType }),
-        ),
-        Effect.map(toContentUploadDto),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-        }),
-      ),
-    )
-    .handle('ConfirmSourcePdf', ({ params }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user => confirmSourcePdf(user.id, params.assetId)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ContentUploadMissing: () => contentUploadNotFound,
-          ContentUploadRejected: ({ reason }) => contentUploadRejected(reason),
         }),
       ),
     )

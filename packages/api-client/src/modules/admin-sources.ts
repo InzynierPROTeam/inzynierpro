@@ -143,7 +143,7 @@ export type ChangeEditionSharingRes = Effect.Success<ReturnType<typeof changeEdi
 export type ChangeEditionSharingError = Effect.Error<ReturnType<typeof changeEditionSharing>>
 
 export const requestSourcePdf = (req: RequestSourcePdfRequest) =>
-  apiAction(api => api.AdminSources.RequestSourcePdf(req))
+  apiAction(api => api.AdminSourcePdfs.RequestSourcePdf(req))
 
 export type RequestSourcePdfRequest = InferEndpointRequest<typeof RequestSourcePdfEndpoint>
 
@@ -152,7 +152,7 @@ export type RequestSourcePdfRes = Effect.Success<ReturnType<typeof requestSource
 export type RequestSourcePdfError = Effect.Error<ReturnType<typeof requestSourcePdf>>
 
 export const confirmSourcePdf = (req: ConfirmSourcePdfRequest) =>
-  apiAction(api => api.AdminSources.ConfirmSourcePdf(req))
+  apiAction(api => api.AdminSourcePdfs.ConfirmSourcePdf(req))
 
 export type ConfirmSourcePdfRequest = InferEndpointRequest<typeof ConfirmSourcePdfEndpoint>
 
