@@ -1,3 +1,4 @@
+import { bytesPerMebibyte } from '@inzpro/domain/common/bytes'
 import { maxPdfUploadSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
   officialConsolidatedText,
@@ -11,12 +12,7 @@ import {
   statuteDocument,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Duration, Effect, Layer, Option, Predicate, Schedule, Schema, Stream } from 'effect'
-import {
-  HttpClient,
-  HttpClientError,
-  HttpClientRequest,
-  type HttpClientResponse,
-} from 'effect/http'
+import { FetchHttpClient, HttpClient, HttpClientError, HttpClientResponse } from 'effect/http'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EliClient } from '../../application/ports/EliClient.js'
@@ -24,9 +20,15 @@ import { EliUnavailable } from '../../domain/EliErrors.js'
 import type { EliPublication } from '../../domain/EliPublication.js'
 
 const service = 'EliClient'
-const origin = 'https://api.sejm.gov.pl/eli/acts'
+const eliOrigin = 'https://api.sejm.gov.pl'
+const actsAddress = `${eliOrigin}/eli/acts`
 const requestTimeout = Duration.seconds(45)
-const retries = 2
+const retries = 1
+const maxRedirects = 3
+const firstRedirectStatus = 300
+const firstClientErrorStatus = 400
+const maxMetadataSize = 2 * bytesPerMebibyte
+const maxHtmlSize = 20 * bytesPerMebibyte
 const firstRetryDelay = Duration.millis(500)
 const consolidatedReference = 'Tekst jednolity dla aktu'
 const amendingActs = 'Akty zmieniające'
@@ -128,26 +130,53 @@ const rejected = <E>(cause: E) => new InfrastructureError({ service, cause })
 
 type BodyFailure = HttpClientError.HttpClientError | InfrastructureError
 
-const exceededLimit = (): Stream.Stream<Uint8Array, BodyFailure> =>
-  Stream.fail(rejected('Official ELI PDF exceeds the upload limit'))
-
-const readPdf = (response: HttpClientResponse.HttpClientResponse) => {
+const readBytes = (limit: number) => (response: HttpClientResponse.HttpClientResponse) => {
   const body: Stream.Stream<Uint8Array, BodyFailure> = response.stream
 
-  return body.pipe(Stream.limitBytes(maxPdfUploadSize, exceededLimit), Stream.mkUint8Array)
+  const exceeded = (): Stream.Stream<Uint8Array, BodyFailure> =>
+    Stream.fail(rejected(`ELI response exceeds ${limit} bytes`))
+
+  return body.pipe(Stream.limitBytes(limit, exceeded), Stream.mkUint8Array)
 }
+
+const readText = (limit: number) => (response: HttpClientResponse.HttpClientResponse) =>
+  readBytes(limit)(response).pipe(Effect.map(bytes => new TextDecoder().decode(bytes)))
+
+const redirectTarget = (url: string, { status, headers }: HttpClientResponse.HttpClientResponse) =>
+  Option.fromNullishOr(headers.location).pipe(
+    Option.filter(() => status >= firstRedirectStatus && status < firstClientErrorStatus),
+    Option.filter(location => URL.canParse(location, url)),
+    Option.map(location => new URL(location, url)),
+    Option.filter(target => target.origin === eliOrigin),
+    Option.map(String),
+  )
 
 export const layer = Layer.effect(
   EliClient,
   Effect.gen(function* () {
-    const httpClient = HttpClient.filterStatusOk(yield* HttpClient.HttpClient)
+    const httpClient = yield* HttpClient.HttpClient
+
+    const getWithinEli = (
+      url: string,
+      redirects: number,
+    ): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> =>
+      httpClient.get(url).pipe(
+        Effect.provideService(FetchHttpClient.RequestInit, { redirect: 'manual' }),
+        Effect.flatMap(response => {
+          const target = redirectTarget(url, response)
+
+          return Option.isSome(target) && redirects < maxRedirects
+            ? getWithinEli(target.value, redirects + 1)
+            : HttpClientResponse.filterStatusOk(response)
+        }),
+      )
 
     const fetchAct = <A, E>(
       identifier: EliIdentifier,
       path: string,
       consume: (response: HttpClientResponse.HttpClientResponse) => Effect.Effect<A, E>,
     ) =>
-      httpClient.execute(HttpClientRequest.get(`${origin}/${identifier}${path}`)).pipe(
+      getWithinEli(`${actsAddress}/${identifier}${path}`, 0).pipe(
         Effect.flatMap(consume),
         Effect.timeout(requestTimeout),
         Effect.retry({
@@ -162,7 +191,7 @@ export const layer = Layer.effect(
 
     return EliClient.of({
       publication: Effect.fn('HttpEliClient.publication')(function* (identifier) {
-        const body = yield* fetchAct(identifier, '', response => response.text)
+        const body = yield* fetchAct(identifier, '', readText(maxMetadataSize))
 
         const act = yield* Schema.decodeEffect(ActResponse)(body).pipe(
           InfrastructureError.wrap(service),
@@ -175,10 +204,14 @@ export const layer = Layer.effect(
         return toPublication(act)
       }),
       html: Effect.fn('HttpEliClient.html')(function* (identifier) {
-        return yield* fetchAct(identifier, '/text.html', response => response.text)
+        return yield* fetchAct(identifier, '/text.html', readText(maxHtmlSize))
       }),
       pdf: Effect.fn('HttpEliClient.pdf')(function* (identifier, reference) {
-        return yield* fetchAct(identifier, `/text/${reference.category}/${reference.name}`, readPdf)
+        return yield* fetchAct(
+          identifier,
+          `/text/${reference.category}/${reference.name}`,
+          readBytes(maxPdfUploadSize),
+        )
       }),
     })
   }),

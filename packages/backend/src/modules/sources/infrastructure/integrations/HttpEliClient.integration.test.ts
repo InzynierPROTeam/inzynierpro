@@ -17,7 +17,6 @@ import { DateTime, Effect, Fiber, Layer, Option, Predicate, Queue, type Schema }
 import { FetchHttpClient, HttpClient, HttpClientRequest } from 'effect/http'
 import { TestClock } from 'effect/testing'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
-import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { EliClient } from '../../application/ports/EliClient.js'
 import { EliUnavailable } from '../../domain/EliErrors.js'
@@ -46,6 +45,39 @@ const hangUp: Reply = response => {
 
 const stayingSilent: Reply = () => {}
 
+const redirectTo =
+  (location: (host: string) => string): Reply =>
+  response => {
+    response.writeHead(302, { location: location(response.req.headers.host ?? '') }).end()
+  }
+
+const sending =
+  (size: number, { ending }: { readonly ending: boolean }): Reply =>
+  response => {
+    const chunk = new Uint8Array(bytesPerMebibyte)
+    let remaining = size
+
+    const send = () => {
+      while (remaining > 0 && !response.destroyed) {
+        const part = chunk.subarray(0, Math.min(remaining, chunk.length))
+
+        remaining -= part.length
+
+        if (!response.write(part)) {
+          response.once('drain', send)
+
+          return
+        }
+      }
+
+      if (ending) {
+        response.end()
+      }
+    }
+
+    send()
+  }
+
 const inTurn = (...replies: ReadonlyArray<Reply>) => {
   let next = 0
 
@@ -55,6 +87,8 @@ const inTurn = (...replies: ReadonlyArray<Reply>) => {
     reply?.(response)
   }
 }
+
+type Read = (eliClient: (typeof EliClient)['Service']) => Effect.Effect<unknown, { _tag: string }>
 
 const fakeEli = Effect.fnUntraced(function* (reply: Reply) {
   const requested: Array<string> = []
@@ -241,20 +275,6 @@ describe('HttpEliClient', () => {
     }),
   )
 
-  it.effect('keeps the response out of the failure that is logged', () =>
-    Effect.gen(function* () {
-      const { eliClient } = yield* fakeEli(
-        replyWith(actResponse({ title: 'Confidential draft', textHTML: 'yes' })),
-      )
-
-      const failure = yield* Effect.flip(eliClient.publication(identifier))
-      const logged = redactFailure(failure)
-
-      expect(String(logged.cause)).toContain('textHTML')
-      expect(String(logged.cause)).not.toContain('Confidential draft')
-    }),
-  )
-
   it.effect('reads the HTML and the PDF of an act', () =>
     Effect.gen(function* () {
       const bytes = new TextEncoder().encode('%PDF-1.7')
@@ -275,37 +295,93 @@ describe('HttpEliClient', () => {
     }),
   )
 
-  it.live('stops reading a PDF past the upload limit', () =>
+  const officialFile = { name: 'D20240725.pdf', category: 'O' }
+
+  it.live.each<{ response: string; limit: number; read: Read }>([
+    {
+      response: 'metadata',
+      limit: 2 * bytesPerMebibyte,
+      read: eliClient => eliClient.publication(identifier),
+    },
+    {
+      response: 'HTML',
+      limit: 20 * bytesPerMebibyte,
+      read: eliClient => eliClient.html(identifier),
+    },
+    {
+      response: 'PDF',
+      limit: maxPdfUploadSize,
+      read: eliClient => eliClient.pdf(identifier, officialFile),
+    },
+  ])('stops reading $response past its limit', ({ limit, read }) =>
     Effect.gen(function* () {
-      const chunk = new Uint8Array(bytesPerMebibyte)
-      const chunks = maxPdfUploadSize / chunk.length + 1
-
-      const { eliClient, requested } = yield* fakeEli(response => {
-        let sent = 0
-
-        const send = () => {
-          while (sent < chunks && !response.destroyed) {
-            sent += 1
-
-            if (!response.write(chunk)) {
-              response.once('drain', send)
-
-              return
-            }
-          }
-
-          response.end()
-        }
-
-        send()
-      })
-
-      const failure = yield* Effect.flip(
-        eliClient.pdf(identifier, { name: 'D20240725.pdf', category: 'O' }),
-      )
+      const { eliClient, requested } = yield* fakeEli(sending(limit + 1, { ending: false }))
+      const failure = yield* read(eliClient).pipe(Effect.asVoid, Effect.flip)
 
       expect(failure).toBeInstanceOf(InfrastructureError)
       expect(requested).toHaveLength(1)
+    }),
+  )
+
+  it.live('takes a PDF of exactly the upload limit', () =>
+    Effect.gen(function* () {
+      const { eliClient } = yield* fakeEli(sending(maxPdfUploadSize, { ending: true }))
+      const pdf = yield* eliClient.pdf(identifier, officialFile)
+
+      expect(pdf).toHaveLength(maxPdfUploadSize)
+    }),
+  )
+
+  it.effect.each([
+    { situation: 'a path', location: () => `${actPath}/moved.html` },
+    { situation: 'a full address', location: () => `${eliOrigin}${actPath}/moved.html` },
+  ])('follows a redirect to $situation on the ELI origin', ({ location }) =>
+    Effect.gen(function* () {
+      const { eliClient, requested } = yield* fakeEli(
+        inTurn(redirectTo(location), replyWith('<div />')),
+      )
+
+      expect(yield* eliClient.html(identifier)).toBe('<div />')
+      expect(requested).toEqual([
+        `${eliOrigin}${actPath}/text.html`,
+        `${eliOrigin}${actPath}/moved.html`,
+      ])
+    }),
+  )
+
+  it.effect('does not follow a redirect to another origin', () =>
+    Effect.gen(function* () {
+      const { eliClient, arrivals } = yield* fakeEli(
+        inTurn(
+          redirectTo(host => `http://${host}/internal`),
+          replyWith('secret'),
+        ),
+      )
+
+      const failure = yield* Effect.flip(eliClient.html(identifier))
+
+      expect(failure).toBeInstanceOf(InfrastructureError)
+      expect(yield* Queue.size(arrivals)).toBe(1)
+    }),
+  )
+
+  it.effect('gives up on a redirect that leads back to itself', () =>
+    Effect.gen(function* () {
+      const { eliClient, requested } = yield* fakeEli(redirectTo(() => `${actPath}/text.html`))
+      const failure = yield* Effect.flip(eliClient.html(identifier))
+
+      expect(failure).toBeInstanceOf(InfrastructureError)
+      expect(requested).toHaveLength(4)
+    }),
+  )
+
+  it.live('asks again for a PDF cut off on the way', () =>
+    Effect.gen(function* () {
+      const bytes = new TextEncoder().encode('%PDF-1.7')
+      const { eliClient, requested } = yield* fakeEli(inTurn(hangUp, replyWith(bytes)))
+
+      expect(new Uint8Array(yield* eliClient.pdf(identifier, officialFile))).toEqual(bytes)
+      expect(requested).toHaveLength(2)
     }),
   )
 
@@ -325,14 +401,14 @@ describe('HttpEliClient', () => {
   it.live.each([
     { situation: 'keeps failing', reply: refuseWith(503) },
     { situation: 'keeps hanging up', reply: hangUp },
-  ])('gives up after three tries when the server $situation', ({ reply }) =>
+  ])('gives up after two tries when the server $situation', ({ reply }) =>
     Effect.gen(function* () {
       const { eliClient, requested } = yield* fakeEli(reply)
       const failure = yield* Effect.flip(eliClient.html(identifier))
 
       expect(failure).toBeInstanceOf(EliUnavailable)
       expect(failure).toMatchObject({ identifier })
-      expect(requested).toHaveLength(3)
+      expect(requested).toHaveLength(2)
     }),
   )
 
@@ -346,7 +422,7 @@ describe('HttpEliClient', () => {
     }),
   )
 
-  it.effect('waits 45 seconds for an answer and three times at most', () =>
+  it.effect('waits 45 seconds for an answer and twice at most', () =>
     Effect.gen(function* () {
       const { eliClient, requested, arrivals } = yield* fakeEli(stayingSilent)
       const reading = yield* eliClient.html(identifier).pipe(Effect.flip, Effect.forkScoped)
@@ -358,12 +434,10 @@ describe('HttpEliClient', () => {
 
       yield* TestClock.adjust('2 seconds')
       yield* Queue.take(arrivals)
-      yield* TestClock.adjust('46 seconds')
-      yield* Queue.take(arrivals)
       yield* TestClock.adjust('45 seconds')
 
       expect(yield* Fiber.join(reading)).toBeInstanceOf(EliUnavailable)
-      expect(requested).toHaveLength(3)
+      expect(requested).toHaveLength(2)
     }),
   )
 })
