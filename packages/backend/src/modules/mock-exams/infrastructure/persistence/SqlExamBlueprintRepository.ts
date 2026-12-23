@@ -4,33 +4,35 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ExamBlueprintRepository } from '../../application/ports/ExamBlueprintRepository.js'
-import { makeBlueprintStatements, readBlueprint } from './BlueprintStatements.js'
+import { makeBlueprintReadStatements, readBlueprint } from './BlueprintReadStatements.js'
+import { makeBlueprintWriteStatements } from './BlueprintWriteStatements.js'
 
 export const layer = Layer.effect(
   ExamBlueprintRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeBlueprintStatements(sql)
+    const reads = makeBlueprintReadStatements(sql)
+    const writes = makeBlueprintWriteStatements(sql)
 
     return ExamBlueprintRepository.of({
       createIfMissing: Effect.fn('SqlExamBlueprintRepository.createIfMissing')(
-        blueprintId => statements.createBlueprint({ id: blueprintId }),
+        blueprintId => writes.createBlueprint({ id: blueprintId }),
         InfrastructureError.wrap('ExamBlueprintRepository'),
       ),
       lock: Effect.fn('SqlExamBlueprintRepository.lock')(
-        blueprintId => statements.lockBlueprint(blueprintId),
+        blueprintId => writes.lockBlueprint(blueprintId),
         InfrastructureError.wrap('ExamBlueprintRepository'),
       ),
       latest: Effect.fn('SqlExamBlueprintRepository.latest')(function* (blueprintId) {
-        return yield* readBlueprint(statements, yield* statements.findLatestVersion(blueprintId))
+        return yield* readBlueprint(reads, yield* reads.findLatestVersion(blueprintId))
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
       assignedPaths: Effect.fn('SqlExamBlueprintRepository.assignedPaths')(function* (blueprintId) {
-        const paths = yield* statements.findAssignedPaths(blueprintId)
+        const paths = yield* reads.findAssignedPaths(blueprintId)
 
         return paths.map(path => path.qualificationPathId)
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
       pathDocumentIds: Effect.fn('SqlExamBlueprintRepository.pathDocumentIds')(function* (pathId) {
-        const documents = yield* statements.findPathDocuments(pathId)
+        const documents = yield* reads.findPathDocuments(pathId)
 
         return documents.map(document => document.documentId)
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
@@ -39,7 +41,7 @@ export const layer = Layer.effect(
         version,
         draft,
       ) {
-        yield* statements.addVersion({
+        yield* writes.addVersion({
           blueprintId,
           version,
           durationMinutes: draft.durationMinutes,
@@ -64,16 +66,16 @@ export const layer = Layer.effect(
         )
 
         if (Arr.isArrayNonEmpty(sections)) {
-          yield* statements.addSections(sections)
+          yield* writes.addSections(sections)
         }
 
         if (Arr.isArrayNonEmpty(documents)) {
-          yield* statements.addSectionDocuments(documents)
+          yield* writes.addSectionDocuments(documents)
         }
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
       assign: Effect.fn('SqlExamBlueprintRepository.assign')(
         (pathId, blueprintId) =>
-          statements.assignBlueprint({ qualificationPathId: pathId, blueprintId }),
+          writes.assignBlueprint({ qualificationPathId: pathId, blueprintId }),
         InfrastructureError.wrap('ExamBlueprintRepository'),
       ),
     })

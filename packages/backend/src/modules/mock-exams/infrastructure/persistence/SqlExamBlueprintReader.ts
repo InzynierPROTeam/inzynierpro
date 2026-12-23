@@ -3,13 +3,13 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ExamBlueprintReader } from '../../application/ports/ExamBlueprintReader.js'
-import { makeBlueprintStatements, readBlueprint } from './BlueprintStatements.js'
+import { makeBlueprintReadStatements, readBlueprint } from './BlueprintReadStatements.js'
 
 export const layer = Layer.effect(
   ExamBlueprintReader,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeBlueprintStatements(sql)
+    const statements = makeBlueprintReadStatements(sql)
 
     return ExamBlueprintReader.of({
       assignedTo: Effect.fn('SqlExamBlueprintReader.assignedTo')(function* (pathId) {

@@ -31,11 +31,7 @@ const unreadTotal = Table.select({
   unreadCount: Table.expression(UnreadNotificationCount)`COUNT(*)::integer`,
 })
 
-const markedNotification = Table.select(notifications.pick('id'))
-
-const newNotification = notifications.insertSchema('userId', 'kind', 'payload', 'createdAt')
-
-export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
+export const makeNotificationReadStatements = (sql: SqlClient.SqlClient) => {
   const readRank = sql`(${notifications.readAt} IS NOT NULL)`
 
   const notificationPage = {
@@ -77,41 +73,6 @@ export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
         FROM ${notifications}
         WHERE ${notifications.userId} = ${userId}
           AND ${notifications.readAt} IS NULL
-      `,
-    }),
-    add: SqlSchema.void({
-      Request: Schema.NonEmptyArray(newNotification),
-      execute: rows => sql`INSERT INTO ${notifications} ${sql.insert(rows)}`,
-    }),
-    markRead: SqlSchema.findOneOption({
-      Request: Schema.Struct({
-        userId: UserId,
-        notificationId: NotificationId,
-        readAt: DateTimeUtc,
-      }),
-      Result: markedNotification.Result,
-      execute: ({ userId, notificationId, readAt }) => sql`
-        UPDATE ${notifications}
-        SET ${Table.names(notifications.readAt)} = COALESCE(${notifications.readAt}, ${readAt})
-        WHERE ${notifications.id} = ${notificationId}
-          AND ${notifications.userId} = ${userId}
-        RETURNING ${markedNotification.columns}
-      `,
-    }),
-    markAllRead: SqlSchema.void({
-      Request: Schema.Struct({ userId: UserId, readAt: DateTimeUtc }),
-      execute: ({ userId, readAt }) => sql`
-        UPDATE ${notifications}
-        SET ${Table.names(notifications.readAt)} = ${readAt}
-        WHERE ${notifications.userId} = ${userId}
-          AND ${notifications.readAt} IS NULL
-      `,
-    }),
-    deleteByRecipient: SqlSchema.void({
-      Request: UserId,
-      execute: userId => sql`
-        DELETE FROM ${notifications}
-        WHERE ${notifications.userId} = ${userId}
       `,
     }),
   }
