@@ -23,9 +23,11 @@ export const useDeleteAccount = () => {
       await router.invalidate()
     },
     onError: async (_, __, ___, context) => {
-      const session = await context.client
-        .query({ ...sessionOptions, staleTime: 0 })
-        .catch(constUndefined)
+      await context.client.invalidateQueries({
+        queryKey: sessionOptions.queryKey,
+        refetchType: 'none',
+      })
+      const session = await context.client.query(sessionOptions).catch(constUndefined)
 
       if (session !== null) {
         return

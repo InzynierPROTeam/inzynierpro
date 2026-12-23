@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -10,7 +11,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { Schema } from 'effect'
+import { DateTime, Schema } from 'effect'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -186,6 +187,9 @@ it('sends a user signed out by a failed deletion to the sign-in page', async () 
   respond = failure
   readSession = () => Response.json(null)
   queryClient.setQueryData(['profile'], { name: 'Learner' })
+  queryClient.setQueryData(identityKeys.getCurrentSession({}), signedInSession, {
+    updatedAt: DateTime.toEpochMillis(DateTime.add(DateTime.nowUnsafe(), { minutes: 5 })),
+  })
   await renderAccountDeletion()
   await click('button', 'Usuń konto')
 
