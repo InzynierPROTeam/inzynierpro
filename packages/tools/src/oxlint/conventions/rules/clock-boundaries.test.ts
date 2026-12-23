@@ -25,6 +25,7 @@ tester.run('conventions/clock-boundaries', clockBoundariesRule, {
     },
   ],
   invalid: [
+    { filename: statements, code: 'const late = DateTime.isPast(at)', errors: [error] },
     {
       filename: statements,
       code: "import { nowUnsafe } from 'effect/DateTime'",

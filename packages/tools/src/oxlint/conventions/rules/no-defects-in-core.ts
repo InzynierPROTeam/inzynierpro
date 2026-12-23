@@ -4,6 +4,7 @@ import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
 import { effectBindings } from './effect-bindings.ts'
 import { memberPath } from './member-path.ts'
 
+const defectingMembers = new Set(['Layer.orDie', 'Stream.die', 'Stream.orDie'])
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
 
 const legacyLayers: ReadonlyArray<BackendLayer> = [
@@ -43,15 +44,15 @@ export const noDefectsInCoreRule = defineRule({
 
     return {
       ImportDeclaration(node) {
-        if (node.source.value === 'effect/Layer') {
-          for (const specifier of node.specifiers) {
-            if (
-              specifier.type === 'ImportSpecifier' &&
-              specifier.imported.type === 'Identifier' &&
-              specifier.imported.name === 'orDie'
-            ) {
-              report(specifier)
-            }
+        const module = /^effect\/(Layer|Stream)$/.exec(node.source.value)?.[1]
+
+        for (const specifier of module === undefined ? [] : node.specifiers) {
+          if (
+            specifier.type === 'ImportSpecifier' &&
+            specifier.imported.type === 'Identifier' &&
+            defectingMembers.has(`${module}.${specifier.imported.name}`)
+          ) {
+            report(specifier)
           }
         }
 
@@ -65,7 +66,7 @@ export const noDefectsInCoreRule = defineRule({
         const member = effect.member(node)
 
         if (
-          memberPath(node) === 'Layer.orDie' ||
+          defectingMembers.has(memberPath(node) ?? '') ||
           (member !== undefined && defectFunctions.has(member))
         ) {
           report(node)

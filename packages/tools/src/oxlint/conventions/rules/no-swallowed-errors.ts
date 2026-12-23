@@ -116,11 +116,12 @@ export const noSwallowedErrorsRule = defineRule({
         node.callee.property.type === 'Identifier' &&
         node.callee.property.name === 'pipe'
 
-      return (piped ? node.arguments : [node.callee]).some(part => {
-        const member = part.type === 'SpreadElement' ? undefined : effectMember(part)
+      const last = piped ? node.arguments.at(-1) : node.callee
 
-        return member !== undefined && reifying.has(member)
-      })
+      const member =
+        last === undefined || last.type === 'SpreadElement' ? undefined : effectMember(last)
+
+      return member !== undefined && reifying.has(member)
     }
 
     const discards = (handler: ESTree.Node) => {

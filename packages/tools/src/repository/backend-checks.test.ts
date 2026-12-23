@@ -37,11 +37,16 @@ const [preset, project] = [
   '.oxlintrc.json',
 ].map(path => Schema.decodeSync(Config)(read(path)))
 
-const backendFiles = [
+const sample = (file: string) => `packages/backend/src/modules/sample/${file}`
+
+const productionFiles = [
   'application/SampleCommand.ts',
+  'domain/SampleDecider.ts',
   'infrastructure/persistence/SqlSample.ts',
-  'application/SampleCommand.test.ts',
-].map(file => `packages/backend/src/modules/sample/${file}`)
+].map(sample)
+
+const testSample = sample('application/SampleCommand.test.ts')
+const offInTests = new Set(['conventions/no-magic-numbers', 'conventions/no-magic-strings'])
 
 const matches = (file: string, globs: ReadonlyArray<string>) =>
   globs.some(glob => matchesGlob(file, glob))
@@ -58,20 +63,21 @@ const levelsFor = (file: string): typeof Levels.Type =>
       .map(override => override.rules),
   )
 
-const effective = backendFiles.map(levelsFor)
+const failsOn = (rule: string) => (file: string) => {
+  const rules = levelsFor(file)
+  const value = rules[rule.replace(/^eslint\//, '')] ?? rules[rule]
+
+  if (value === undefined) {
+    return false
+  }
+
+  const level = Predicate.isString(value) ? value : value[0]
+
+  return level === 'error' || level === 'warn'
+}
 
 const failsLint = (rule: string) =>
-  effective.some(rules => {
-    const value = rules[rule.replace(/^eslint\//, '')] ?? rules[rule]
-
-    if (value === undefined) {
-      return false
-    }
-
-    const level = Predicate.isString(value) ? value : value[0]
-
-    return level === 'error' || level === 'warn'
-  })
+  [...productionFiles, ...(offInTests.has(rule) ? [] : [testSample])].every(failsOn(rule))
 
 const named = [...read('docs/backend-checks.md').matchAll(/`([^`\n]+)`/g)].map(
   ([, name = '']) => name,
