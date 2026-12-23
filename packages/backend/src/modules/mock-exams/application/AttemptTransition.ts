@@ -8,7 +8,9 @@ import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 export const transitionAttempt = Effect.fn('AttemptTransition.transitionAttempt')(function* (
   key: AttemptKey,
-  commandAt: (at: DateTime.Utc) => MockExamAttemptDecider.CommandOf<'Pause' | 'Resume' | 'Abandon'>,
+  commandAt: (
+    at: DateTime.Utc,
+  ) => Extract<MockExamAttemptDecider.AttemptCommand, { _tag: 'Pause' | 'Resume' | 'Abandon' }>,
 ) {
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 

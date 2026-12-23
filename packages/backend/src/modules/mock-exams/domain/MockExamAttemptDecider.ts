@@ -29,43 +29,28 @@ export const AttemptEvent = Schema.TaggedUnion({
 
 export type AttemptEvent = typeof AttemptEvent.Type
 
-type CommandByTag = {
-  readonly Pause: typeof AttemptCommand.cases.Pause.Type
-  readonly Resume: typeof AttemptCommand.cases.Resume.Type
-  readonly Submit: typeof AttemptCommand.cases.Submit.Type
-  readonly Expire: typeof AttemptCommand.cases.Expire.Type
-  readonly Abandon: typeof AttemptCommand.cases.Abandon.Type
+export type TransitionEvent = Exclude<AttemptEvent, { readonly _tag: 'AttemptFinished' }>
+
+type Transition = {
+  readonly event: TransitionEvent
+  readonly refusal: MockExamAttemptNotInProgress | AttemptExpired
 }
 
-type EventByTag = {
-  readonly Pause: typeof AttemptEvent.cases.AttemptPaused.Type
-  readonly Resume: typeof AttemptEvent.cases.AttemptResumed.Type
-  readonly Submit: typeof AttemptEvent.cases.AttemptFinished.Type
-  readonly Expire: typeof AttemptEvent.cases.AttemptFinished.Type
-  readonly Abandon: typeof AttemptEvent.cases.AttemptAbandoned.Type
+type Outcomes = {
+  readonly Pause: Transition
+  readonly Resume: Transition
+  readonly Submit: { readonly event: AttemptEvent; readonly refusal: MockExamAttemptNotInProgress }
+  readonly Expire: { readonly event: AttemptEvent; readonly refusal: never }
+  readonly Abandon: Transition
 }
 
-type RefusalByTag = {
-  readonly Pause: MockExamAttemptNotInProgress | AttemptExpired
-  readonly Resume: MockExamAttemptNotInProgress | AttemptExpired
-  readonly Submit: MockExamAttemptNotInProgress
-  readonly Expire: never
-  readonly Abandon: MockExamAttemptNotInProgress | AttemptExpired
-}
-
-type CommandTag = keyof CommandByTag
-
-export type CommandOf<Tag extends CommandTag> = CommandByTag[Tag] & { readonly _tag: Tag }
-
-export type TransitionEvent = EventByTag['Pause' | 'Resume' | 'Abandon']
-
-type Decision<Tag extends CommandTag> = Effect.Effect<
-  ReadonlyArray<EventByTag[Tag]>,
-  RefusalByTag[Tag]
+type Decision<Tag extends keyof Outcomes> = Effect.Effect<
+  ReadonlyArray<Outcomes[Tag]['event']>,
+  Outcomes[Tag]['refusal']
 >
 
 type Deciders = {
-  readonly [Tag in CommandTag]: (attempt: MockExamAttempt, command: CommandOf<Tag>) => Decision<Tag>
+  readonly [Tag in keyof Outcomes]: (attempt: MockExamAttempt, at: DateTime.Utc) => Decision<Tag>
 }
 
 type RunningAttempt = typeof MockExamAttempt.cases.InProgress.Type
@@ -100,21 +85,21 @@ const notBeforePause = (attempt: PausedAttempt, at: DateTime.Utc) =>
   DateTime.max(at, attempt.pausedAt)
 
 const deciders: Deciders = {
-  Pause: (attempt, { at }) =>
+  Pause: (attempt, at) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, paused(at)),
       Paused: () => unchanged,
       Finished: refuse,
       Abandoned: refuse,
     }),
-  Resume: (attempt, { at }) =>
+  Resume: (attempt, at) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, unchanged),
       Paused: stopped => resumed(notBeforePause(stopped, at)),
       Finished: refuse,
       Abandoned: refuse,
     }),
-  Submit: (attempt, { at }) =>
+  Submit: (attempt, at) =>
     MockExamAttempt.match(attempt, {
       InProgress: running =>
         AttemptClockPolicy.isDue(running, at)
@@ -124,11 +109,11 @@ const deciders: Deciders = {
       Finished: () => unchanged,
       Abandoned: refuse,
     }),
-  Expire: (attempt, { at }) =>
+  Expire: (attempt, at) =>
     MockExamAttempt.guards.InProgress(attempt) && AttemptClockPolicy.isDue(attempt, at)
       ? timedOut(attempt, at)
       : unchanged,
-  Abandon: (attempt, { at }) =>
+  Abandon: (attempt, at) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, abandoned(at)),
       Paused: stopped => abandoned(notBeforePause(stopped, at)),
@@ -137,11 +122,11 @@ const deciders: Deciders = {
     }),
 }
 
-export const decide = <Tag extends CommandTag>(
+export const decide = <Tag extends keyof Outcomes>(
   attempt: MockExamAttempt,
-  command: CommandOf<Tag>,
+  command: { readonly _tag: Tag; readonly at: DateTime.Utc },
 ): Decision<Tag> =>
-  deciders[command._tag](attempt, command).pipe(Effect.withSpan('MockExamAttemptDecider.decide'))
+  deciders[command._tag](attempt, command.at).pipe(Effect.withSpan('MockExamAttemptDecider.decide'))
 
 const closedPausesAt = (attempt: MockExamAttempt, endedAt: DateTime.Utc) =>
   MockExamAttempt.guards.Paused(attempt)
