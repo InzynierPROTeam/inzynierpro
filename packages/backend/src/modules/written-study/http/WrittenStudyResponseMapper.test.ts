@@ -210,10 +210,12 @@ describe('WrittenStudyResponseMapper', () => {
   })
 
   const nextSteps: ReadonlyArray<{
+    readonly name: string
     readonly step: SessionNextStep
-    readonly response: { readonly type: string }
+    readonly response: object
   }> = [
     {
+      name: 'review',
       step: {
         type: reviewNextStep,
         document: Option.none(),
@@ -222,16 +224,18 @@ describe('WrittenStudyResponseMapper', () => {
       response: { type: reviewNextStep, document: null, dueQuestionCount: 3 },
     },
     {
+      name: 'continue',
       step: { type: continueStudyNextStep, session },
       response: { type: continueStudyNextStep, session: { id: session.id, document } },
     },
     {
+      name: 'start',
       step: { type: startStudyNextStep, preview },
       response: { type: startStudyNextStep, preview },
     },
   ]
 
-  it.each(nextSteps)('writes the $response.type next step', ({ step, response }) => {
+  it.each(nextSteps)('writes the $name next step', ({ step, response }) => {
     const written = Option.getOrThrow(WrittenStudyResponseMapper.toSessionNextStepResponse(step))
 
     expect(conforming(contracts.SessionNextStep, written)).toMatchObject(response)
