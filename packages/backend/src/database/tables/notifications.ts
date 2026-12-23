@@ -1,15 +1,25 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { NotificationId } from '@inzpro/domain/modules/notifications/notification'
+import {
+  badgeEarnedNotification,
+  materialUpdateNotification,
+  NotificationId,
+  reportResolvedNotification,
+} from '@inzpro/domain/modules/notifications/notification'
+import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
-import { NotificationContent } from '~backend/modules/notifications/domain/Notification.js'
 
 class NotificationsRow extends Model.Class<NotificationsRow>('api/database/NotificationsRow')({
   id: Model.GeneratedByDb(NotificationId),
   userId: UserId,
-  content: jsonColumn(NotificationContent),
+  kind: Schema.Literals([
+    badgeEarnedNotification,
+    materialUpdateNotification,
+    reportResolvedNotification,
+  ]),
+  payload: jsonColumn(Schema.Any),
   readAt: Model.FieldOption(DateTimeUtc),
   createdAt: DateTimeUtc,
   updatedAt: Model.GeneratedByDb(DateTimeUtc),

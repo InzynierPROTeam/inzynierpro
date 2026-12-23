@@ -1,9 +1,12 @@
-import { Array as Arr, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { NotificationRepository } from '../../application/ports/NotificationRepository.js'
+import { NotificationContent } from '../../domain/Notification.js'
 import { makeNotificationStatements } from './NotificationStatements.js'
+
+const encodeContent = Schema.encodeEffect(NotificationContent)
 
 export const layer = Layer.effect(
   NotificationRepository,
@@ -13,7 +16,11 @@ export const layer = Layer.effect(
 
     return NotificationRepository.of({
       add: Effect.fn('SqlNotificationRepository.add')(function* (recipientIds, content, createdAt) {
-        yield* statements.add(Arr.map(recipientIds, userId => ({ userId, content, createdAt })))
+        const { kind, ...payload } = yield* encodeContent(content)
+
+        yield* statements.add(
+          Arr.map(recipientIds, userId => ({ userId, kind, payload, createdAt })),
+        )
       }, InfrastructureError.wrap('NotificationRepository')),
       markRead: Effect.fn('SqlNotificationRepository.markRead')(function* (
         userId,
