@@ -40,10 +40,6 @@ export const execute = Effect.fn('FinishAttemptAtDeadlineCommand.execute')(funct
       const events = yield* MockExamAttemptDecider.decide(
         running.value,
         MockExamAttemptDecider.AttemptCommand.cases.Expire.make({ at: now }),
-      ).pipe(
-        Effect.catchTag(['MockExamAttemptNotInProgress', 'AttemptExpired'], () =>
-          Effect.succeed([]),
-        ),
       )
 
       if (events.length === 0) {

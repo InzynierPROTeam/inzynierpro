@@ -1,11 +1,11 @@
 import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Array as Arr, Duration, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Duration, Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { MockExamAttemptRepository } from '../../application/ports/MockExamAttemptRepository.js'
 import * as AttemptClockPolicy from '../../domain/AttemptClockPolicy.js'
-import { MockExamAttempt, statusOf } from '../../domain/MockExamAttempt.js'
+import { statusOf } from '../../domain/MockExamAttempt.js'
 import { makeAttemptRecordStatements, toAttempt, toQuestions } from './AttemptRecordStatements.js'
 import { makeAttemptStatements } from './AttemptStatements.js'
 
@@ -30,7 +30,7 @@ export const layer = Layer.effect(
 
         const pauses = yield* records.findPauses([attemptId])
 
-        return Option.some(toAttempt(record.value, pauses))
+        return Option.some(yield* toAttempt(record.value, pauses))
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       create: Effect.fn('MockExamAttemptRepository.create')(function* (attempt) {
         const created = yield* statements.add({
@@ -75,37 +75,35 @@ export const layer = Layer.effect(
 
         return created.id
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
-      save: Effect.fn('MockExamAttemptRepository.save')(function* (attempt) {
+      save: Effect.fn('MockExamAttemptRepository.save')(function* (attempt, event) {
+        const id = attempt.id
         const status = statusOf(attempt)
 
-        if (MockExamAttempt.guards.Abandoned(attempt)) {
-          const { pauseCount, pauseSeconds } = AttemptClockPolicy.pausesOf(attempt)
+        yield* Match.valueTags(event, {
+          AttemptPaused: ({ pausedAt }) =>
+            statements
+              .changeStatus({ id, status })
+              .pipe(Effect.andThen(statements.addPause({ attemptId: id, pausedAt }))),
+          AttemptResumed: ({ resumedAt }) =>
+            statements
+              .changeStatus({ id, status })
+              .pipe(Effect.andThen(statements.endOpenPause({ attemptId: id, endedAt: resumedAt }))),
+          AttemptAbandoned: ({ abandonedAt }) => {
+            const { pauseCount, pauseSeconds } = AttemptClockPolicy.pausesOf(attempt)
 
-          yield* statements.abandon({
-            id: attempt.id,
-            status,
-            finishedAt: Option.some(attempt.abandonedAt),
-            pauseCount: Option.some(pauseCount),
-            pauseSeconds: Option.some(pauseSeconds),
-          })
-          yield* statements.endOpenPause({ attemptId: attempt.id, endedAt: attempt.abandonedAt })
-
-          return
-        }
-
-        yield* statements.changeStatus({ id: attempt.id, status })
-
-        if (MockExamAttempt.guards.Paused(attempt)) {
-          yield* statements.addPause({ attemptId: attempt.id, pausedAt: attempt.pausedAt })
-
-          return
-        }
-
-        const resumed = attempt.closedPauses.at(-1)
-
-        if (resumed !== undefined) {
-          yield* statements.endOpenPause({ attemptId: attempt.id, endedAt: resumed.endedAt })
-        }
+            return statements
+              .abandon({
+                id,
+                status,
+                finishedAt: Option.some(abandonedAt),
+                pauseCount: Option.some(pauseCount),
+                pauseSeconds: Option.some(pauseSeconds),
+              })
+              .pipe(
+                Effect.andThen(statements.endOpenPause({ attemptId: id, endedAt: abandonedAt })),
+              )
+          },
+        })
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       question: Effect.fn('MockExamAttemptRepository.question')(function* (attemptId, position) {
         const rows = yield* records.findQuestions({ attemptId, positions: [position] })

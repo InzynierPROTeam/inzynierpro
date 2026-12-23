@@ -134,23 +134,25 @@ describe('MockExamAttemptDecider', () => {
     })
   })
 
-  it.each([
-    MockExamAttemptDecider.AttemptEvent.cases.AttemptResumed.make({
-      resumedAt: AttemptFixtures.minutesIn(1),
-    }),
-    MockExamAttemptDecider.AttemptEvent.cases.AttemptFinished.make({
-      finishedAt: AttemptFixtures.minutesIn(1),
-      endReason: submittedAttempt,
-    }),
-    MockExamAttemptDecider.AttemptEvent.cases.AttemptAbandoned.make({
-      abandonedAt: AttemptFixtures.minutesIn(1),
-    }),
-  ])('never closes a pause before it opened on $_tag from a slower clock', event => {
-    const next = MockExamAttemptDecider.evolve(AttemptFixtures.pausedAt(2), event)
+  it.effect.each(['Resume', 'Submit', 'Abandon'] as const)(
+    'never closes a pause before it opened on $0 from a slower clock',
+    command =>
+      Effect.gen(function* () {
+        const attempt = AttemptFixtures.pausedAt(2)
 
-    expect(next.closedPauses).toEqual([
-      { pausedAt: AttemptFixtures.minutesIn(2), endedAt: AttemptFixtures.minutesIn(2) },
-    ])
-    expect(MockExamAttempt.guards.Paused(next)).toBe(false)
-  })
+        const events = yield* MockExamAttemptDecider.decide(
+          attempt,
+          MockExamAttemptDecider.AttemptCommand.cases[command].make({
+            at: AttemptFixtures.minutesIn(1),
+          }),
+        )
+
+        const next = events.reduce(MockExamAttemptDecider.evolve, attempt)
+
+        expect(next.closedPauses).toEqual([
+          { pausedAt: AttemptFixtures.minutesIn(2), endedAt: AttemptFixtures.minutesIn(2) },
+        ])
+        expect(MockExamAttempt.guards.Paused(next)).toBe(false)
+      }),
+  )
 })

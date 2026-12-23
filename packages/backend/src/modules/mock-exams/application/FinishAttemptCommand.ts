@@ -5,7 +5,6 @@ import { UserLockService } from '~backend/modules/identity/public.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
-import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
 import { finishAttempt } from './AttemptFinalization.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptNotFound } from './MockExamApplicationErrors.js'
@@ -30,8 +29,6 @@ export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key:
       const events = yield* MockExamAttemptDecider.decide(
         locked.value,
         AttemptCommand.cases.Submit.make({ at: yield* DateTime.now }),
-      ).pipe(
-        Effect.catchTag('AttemptExpired', () => Effect.fail(new MockExamAttemptNotInProgress())),
       )
 
       return yield* finishAttempt(locked.value, events)

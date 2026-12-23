@@ -10,7 +10,7 @@ import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { MockExamRetryUnavailable } from '../domain/MockExamErrors.js'
 import * as RetryPolicy from '../domain/RetryPolicy.js'
 import { createAttempt } from './AttemptCreation.js'
-import { expireAttempt, findDueAttempt } from './AttemptFinalization.js'
+import { expireDueAttempt } from './AttemptExpiry.js'
 import { requireExamAccess } from './ExamAccess.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
@@ -25,11 +25,7 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
 
   yield* requireExamAccess(userId, pathId)
 
-  const due = yield* findDueAttempt(userId, pathId)
-
-  if (Option.isSome(due)) {
-    yield* transaction.run(expireAttempt({ userId, pathId, attemptId: due.value.id }))
-  }
+  const due = yield* expireDueAttempt(transaction, userId, pathId)
 
   return yield* transaction.run(
     Effect.gen(function* () {

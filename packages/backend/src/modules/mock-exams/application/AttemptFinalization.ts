@@ -1,13 +1,10 @@
-import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
-import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
-import { Array as Arr, DateTime, Effect, Option, Order } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { Array as Arr, Effect, Option, Order } from 'effect'
 import {
   LearningAchievement,
   LearningRewardsService,
@@ -24,17 +21,12 @@ import {
   WrittenReviewService,
 } from '~backend/modules/written-study/public.js'
 
-import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
 import * as ExamScoringPolicy from '../domain/ExamScoringPolicy.js'
 import { type FinishedAttempt, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
 import { ExamStatisticsRepository } from './ports/ExamStatisticsRepository.js'
-import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
-import {
-  type LockedAttemptKey,
-  MockExamAttemptRepository,
-} from './ports/MockExamAttemptRepository.js'
+import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
@@ -76,8 +68,10 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const recipient = { userId, pathId, examSessionId: goal.examSessionId }
 
   const answerXp = yield* learningRewardsService.awardXpBatch(
+    userId,
     answers.map(answer => ({
-      ...recipient,
+      pathId,
+      examSessionId: goal.examSessionId,
       reason: examAnswerXpReason,
       amount: answer.xp,
       awardKey: writtenAnswerXpKey(answer.questionId, answer.answeredAt),
@@ -150,40 +144,4 @@ export const finishAttempt = Effect.fn('AttemptFinalization.finishAttempt')(func
   return events.length > 0 && MockExamAttempt.guards.Finished(next)
     ? yield* settle(next)
     : noLearningRewards
-})
-
-export const findDueAttempt = Effect.fn('AttemptFinalization.findDueAttempt')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
-  const mockExamAttemptReader = yield* MockExamAttemptReader
-  const unfinished = yield* mockExamAttemptReader.unfinished(userId, pathId)
-  const now = yield* DateTime.now
-
-  return unfinished.pipe(
-    Option.map(({ attempt }) => attempt),
-    Option.filter(attempt => AttemptClockPolicy.isDue(attempt, now)),
-  )
-})
-
-export const expireAttempt = Effect.fn('AttemptFinalization.expireAttempt')(function* (
-  key: LockedAttemptKey,
-) {
-  const userLockService = yield* UserLockService
-  const mockExamAttemptRepository = yield* MockExamAttemptRepository
-
-  yield* userLockService.lockUser(key.userId)
-
-  const locked = yield* mockExamAttemptRepository.lock(key)
-
-  if (Option.isSome(locked)) {
-    const events = yield* MockExamAttemptDecider.decide(
-      locked.value,
-      MockExamAttemptDecider.AttemptCommand.cases.Expire.make({ at: yield* DateTime.now }),
-    ).pipe(
-      Effect.catchTag(['MockExamAttemptNotInProgress', 'AttemptExpired'], () => Effect.succeed([])),
-    )
-
-    yield* finishAttempt(locked.value, events)
-  }
 })

@@ -8,7 +8,7 @@ import { UserLockService } from '~backend/modules/identity/public.js'
 import * as ExamDrawPolicy from '../domain/ExamDrawPolicy.js'
 import { MockExamUnavailable } from '../domain/MockExamErrors.js'
 import { createAttempt } from './AttemptCreation.js'
-import { expireAttempt, findDueAttempt } from './AttemptFinalization.js'
+import { expireDueAttempt } from './AttemptExpiry.js'
 import { requireExamAccess } from './ExamAccess.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { ExamBlueprintReader } from './ports/ExamBlueprintReader.js'
@@ -25,11 +25,7 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
 
   yield* requireExamAccess(userId, pathId)
 
-  const due = yield* findDueAttempt(userId, pathId)
-
-  if (Option.isSome(due)) {
-    yield* transaction.run(expireAttempt({ userId, pathId, attemptId: due.value.id }))
-  }
+  yield* expireDueAttempt(transaction, userId, pathId)
 
   return yield* transaction.run(
     Effect.gen(function* () {

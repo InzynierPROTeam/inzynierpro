@@ -21,6 +21,7 @@ import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'
 import type { DrawnQuestion, ExamCandidate } from '../../domain/ExamDrawPolicy.js'
 import type { AnswerSheet, MockExamResult } from '../../domain/ExamScoringPolicy.js'
 import type { AttemptKey, FinishedAttempt, MockExamAttempt } from '../../domain/MockExamAttempt.js'
+import type { TransitionEvent } from '../../domain/MockExamAttemptDecider.js'
 
 export type LockedAttemptKey = Pick<AttemptKey, 'userId' | 'attemptId'> & {
   readonly pathId?: QualificationPathId
@@ -65,7 +66,8 @@ export class MockExamAttemptRepository extends Context.Service<
       attempt: NewMockExamAttempt,
     ) => Effect.Effect<MockExamAttemptId, InfrastructureError>
     readonly save: (
-      attempt: Exclude<MockExamAttempt, FinishedAttempt>,
+      attempt: MockExamAttempt,
+      event: TransitionEvent,
     ) => Effect.Effect<void, InfrastructureError>
     readonly question: (
       attemptId: MockExamAttemptId,

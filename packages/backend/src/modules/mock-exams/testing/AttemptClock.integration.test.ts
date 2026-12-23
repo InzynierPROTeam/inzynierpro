@@ -14,9 +14,12 @@ import {
   publishExam,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import * as AbandonAttemptCommand from '../application/AbandonAttemptCommand.js'
 import * as FinishAttemptAtDeadlineCommand from '../application/FinishAttemptAtDeadlineCommand.js'
+import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import {
   type AttemptDeadline,
   AttemptDeadlineScheduler,
@@ -216,6 +219,48 @@ integration('the clock of a mock exam', shared => {
         expect(yield* runDeadlineJob(exam)).toBe(true)
         expect(yield* runDeadlineJob(exam)).toBe(false)
         expect(yield* exam.learner.read(exam.attempt.id)).toMatchObject(expiredResult)
+      }),
+    )
+
+    it.effect('finishes once when a submission, the deadline job and a read overlap', () =>
+      Effect.gen(function* () {
+        const exam = yield* startedExam
+        const { learner, attempt, key } = exam
+
+        yield* ExamLearner.atMinute(11)
+
+        const [, [isFinishedByJob, read]] = yield* overlap(
+          FinishAttemptCommand.execute(key),
+          Effect.all([runDeadlineJob(exam), learner.read(attempt.id)], {
+            concurrency: 'unbounded',
+          }),
+          { waiters: 2 },
+        )
+
+        const finished = read!
+
+        const badgeXp = finished.badges.reduce((total, badge) => total + badge.xp, 0)
+
+        expect(isFinishedByJob).toBe(false)
+        expect(finished).toMatchObject(expiredResult)
+        expect((yield* learner.history()).data).toMatchObject([
+          { id: attempt.id, earnedXp: finished.earnedXp },
+        ])
+        expect((yield* learner.client.LearningXp.GetLearningXp()).total).toBe(
+          finished.earnedXp + badgeXp,
+        )
+      }),
+    )
+
+    it.effect('starts a new exam when the unfinished one is being abandoned', () =>
+      Effect.gen(function* () {
+        const { learner, attempt, key } = yield* startedExam
+
+        const [, started] = yield* overlap(AbandonAttemptCommand.execute(key), learner.start())
+
+        expect(started.id).not.toBe(attempt.id)
+        expect(started.status).toBe('in-progress')
+        expect(yield* learner.read(attempt.id)).toMatchObject({ status: 'abandoned' })
       }),
     )
 

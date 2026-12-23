@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { MockExamAttemptNotInProgress } from '@inzpro/api-contracts/modules/mock-exams/errors'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { Cursor, PageLimit } from '@inzpro/domain/common/pagination'
+import { fivePassedMockExamsBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { Effect } from 'effect'
 import { LearningRewardsService } from '~backend/modules/learning-xp/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
@@ -277,6 +278,26 @@ integration('finishing a mock exam', shared => {
           expect(finished.earnedXp).toBe(earnedXp)
           expect(yield* totalXp(learner)).toBe(before + earnedXp + badgeXp)
         }
+      }),
+    )
+
+    it.effect('awards the badge of five passed exams with the fifth', () =>
+      Effect.gen(function* () {
+        const { learner } = yield* examLearner([{ drawn: 1 }], 1)
+
+        const badges = yield* Effect.forEach(Array.from({ length: 5 }), () =>
+          finishWith(learner, ['A']).pipe(
+            Effect.map(finished => finished.badges.map(badge => badge.code)),
+          ),
+        )
+
+        expect(badges.map(codes => codes.includes(fivePassedMockExamsBadge))).toEqual([
+          false,
+          false,
+          false,
+          false,
+          true,
+        ])
       }),
     )
 

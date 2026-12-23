@@ -3,8 +3,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
-import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
-import { expireAttempt } from './AttemptFinalization.js'
+import { refuseExpired } from './AttemptExpiry.js'
 import { transitionAttempt } from './AttemptTransition.js'
 
 export const execute = Effect.fn('PauseAttemptCommand.execute')(function* (key: AttemptKey) {
@@ -12,11 +11,5 @@ export const execute = Effect.fn('PauseAttemptCommand.execute')(function* (key: 
 
   yield* transaction
     .run(transitionAttempt(key, at => AttemptCommand.cases.Pause.make({ at })))
-    .pipe(
-      Effect.catchTag('AttemptExpired', () =>
-        transaction
-          .run(expireAttempt(key))
-          .pipe(Effect.andThen(Effect.fail(new MockExamAttemptNotInProgress()))),
-      ),
-    )
+    .pipe(refuseExpired(transaction, key))
 })

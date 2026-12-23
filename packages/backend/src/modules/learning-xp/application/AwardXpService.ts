@@ -30,7 +30,8 @@ export class LearningRewardsService extends Context.Service<
       dailyLimit?: DailyXpAwardLimit,
     ) => Effect.Effect<LearningXp, InfrastructureError>
     readonly awardXpBatch: (
-      awards: ReadonlyArray<XpAward>,
+      userId: XpAward['userId'],
+      awards: ReadonlyArray<Omit<XpAward, 'userId'>>,
     ) => Effect.Effect<LearningXp, InfrastructureError>
     readonly grantLearningRewards: (
       trigger: RewardTrigger,
@@ -71,15 +72,18 @@ export class LearningRewardsService extends Context.Service<
       })
 
       const awardXpBatch = Effect.fn('LearningRewardsService.awardXpBatch')(function* (
-        awards: ReadonlyArray<XpAward>,
+        userId: XpAward['userId'],
+        awards: ReadonlyArray<Omit<XpAward, 'userId'>>,
       ) {
         if (!Arr.isReadonlyArrayNonEmpty(awards)) {
           return LearningXp.make(0)
         }
 
-        const recorded = yield* xpRepository.recordAwards(awards)
+        const recorded = yield* xpRepository.recordAwards(
+          Arr.map(awards, award => ({ ...award, userId })),
+        )
 
-        yield* addToPeriodTotals(awards[0].userId, recorded)
+        yield* addToPeriodTotals(userId, recorded)
 
         return LearningXp.make(recorded.reduce((total, { amount }) => total + amount, 0))
       })

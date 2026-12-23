@@ -197,14 +197,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('FinishMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
         Effect.flatMap(key =>
-          Effect.all({
-            rewards: FinishAttemptCommand.execute(key).pipe(
-              Effect.map(({ roundReward, badges }) => ({
-                roundReward: Option.getOrNull(roundReward),
-                badges,
-              })),
-            ),
-            attempt: writtenAttempt(key),
+          Effect.gen(function* () {
+            const { roundReward, badges } = yield* FinishAttemptCommand.execute(key)
+            const attempt = yield* writtenAttempt(key)
+
+            return { rewards: { roundReward: Option.getOrNull(roundReward), badges }, attempt }
           }),
         ),
         Effect.catchTags(transitionErrors),

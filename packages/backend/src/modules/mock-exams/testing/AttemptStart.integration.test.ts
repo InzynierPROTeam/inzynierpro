@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import {
+  MockExamAttemptNotFound,
   MockExamRetryUnavailable,
   MockExamUnavailable,
 } from '@inzpro/api-contracts/modules/mock-exams/errors'
@@ -31,7 +32,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { ExamBlueprintNotFound } from '../application/MockExamApplicationErrors.js'
 import { examDocumentOutsidePath } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
-import { assignBlueprint, publishBlueprintVersion } from '../public.js'
+import { assignBlueprint, LearnerMockExamData, publishBlueprintVersion } from '../public.js'
 import * as ExamLearner from './ExamLearner.js'
 
 const startedExam = Effect.fnUntraced(function* (
@@ -280,6 +281,37 @@ integration('starting a mock exam', shared => {
         expect(yield* other.latest()).toBeNull()
         expect((yield* other.review(attempt.id)).data).toEqual([])
         expect((yield* other.history()).data).toEqual([])
+      }),
+    )
+
+    it.effect('does not show an attempt under another path of its owner', () =>
+      Effect.gen(function* () {
+        const { learner, attempt } = yield* startedExam(1)
+        const otherPath = yield* pathOf(otherExamConfiguration)
+
+        yield* learner.client.Preparation.CompleteOnboarding({ payload: otherExamConfiguration })
+
+        const onOtherPath = ExamLearner.onPath(learner, otherPath)
+
+        expect(yield* onOtherPath.read(attempt.id)).toBeNull()
+        expect(yield* Effect.flip(onOtherPath.abandon(attempt.id))).toEqual(
+          new MockExamAttemptNotFound(),
+        )
+      }),
+    )
+
+    it.effect('forgets the attempts of one learner on a path reset and keeps those of others', () =>
+      Effect.gen(function* () {
+        const { exam, learner, attempt } = yield* startedExam(1)
+        const other = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
+        const kept = yield* other.start()
+
+        yield* LearnerMockExamData.use(learnerMockExamData =>
+          learnerMockExamData.resetPath(learner.userId, exam.pathId),
+        )
+
+        expect(yield* learner.read(attempt.id)).toBeNull()
+        expect(yield* other.read(kept.id)).toEqual(kept)
       }),
     )
 

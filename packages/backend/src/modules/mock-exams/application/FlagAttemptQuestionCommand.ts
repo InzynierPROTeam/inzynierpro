@@ -4,8 +4,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 
 import * as AttemptDraftPolicy from '../domain/AttemptDraftPolicy.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
-import { MockExamAttemptNotInProgress } from '../domain/MockExamErrors.js'
-import { expireAttempt } from './AttemptFinalization.js'
+import { refuseExpired } from './AttemptExpiry.js'
 import { lockEditableQuestion } from './EditableAttemptQuestion.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
@@ -30,13 +29,5 @@ export const execute = Effect.fn('FlagAttemptQuestionCommand.execute')(function*
     return changed.value
   })
 
-  return yield* transaction
-    .run(flag)
-    .pipe(
-      Effect.catchTag('AttemptExpired', () =>
-        transaction
-          .run(expireAttempt(key))
-          .pipe(Effect.andThen(Effect.fail(new MockExamAttemptNotInProgress()))),
-      ),
-    )
+  return yield* transaction.run(flag).pipe(refuseExpired(transaction, key))
 })

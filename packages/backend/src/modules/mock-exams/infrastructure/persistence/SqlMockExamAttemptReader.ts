@@ -28,11 +28,15 @@ export const layer = Layer.effect(
       const pauses = yield* records.findPauses(ids)
       const sections = yield* statements.findResultSections(ids)
 
-      return rows.map((row): AttemptSummary => ({
-        attempt: toAttempt(
+      const attempts = yield* Effect.forEach(rows, row =>
+        toAttempt(
           row,
           pauses.filter(pause => pause.attemptId === row.id),
-        ),
+        ).pipe(Effect.map(attempt => ({ row, attempt }))),
+      )
+
+      return attempts.map(({ row, attempt }): AttemptSummary => ({
+        attempt,
         earnedXp: row.earnedXp,
         badges: Option.getOrElse(row.grantedBadges, () => []),
         result: Option.map(

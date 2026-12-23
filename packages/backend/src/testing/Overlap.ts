@@ -6,6 +6,7 @@ import { overlapStatements } from './OverlapStatements.js'
 export const overlap = <A, E, R, B, E2, R2>(
   first: Effect.Effect<A, E, R>,
   second: Effect.Effect<B, E2, R2>,
+  { waiters = 1 } = {},
 ) =>
   Effect.gen(function* () {
     const transaction = yield* Transaction
@@ -33,7 +34,7 @@ export const overlap = <A, E, R, B, E2, R2>(
 
     const waiting = yield* Effect.forkScoped(second)
 
-    yield* statements.findBlocked(pid).pipe(
+    yield* statements.findBlocked({ holder: pid, waiters }).pipe(
       Effect.repeat({
         until: ({ blocked }) => blocked,
         schedule: Schedule.spaced('10 millis'),
