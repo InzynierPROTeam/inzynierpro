@@ -60,20 +60,71 @@ const statementsSource = scratchBackend({
 
     export const clearWorks = (sql) => sql\`DELETE FROM \${works}\`
   `,
+  'modules/work/infrastructure/persistence/SharedStatements.ts': `
+    export const upsertWork = (sql) => sql\`INSERT INTO \${works} VALUES (1)\`
+    export const selectWork = (sql) => sql\`SELECT 1 FROM \${works}\`
+  `,
+  'modules/work/infrastructure/persistence/PauseStatements.ts': `
+    import { Effect } from 'effect'
+
+    import { selectWork, upsertWork } from './SharedStatements.js'
+
+    export const pauseStatements = Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient
+      const pauses = sql(pauseTable)
+
+      return {
+        find: query(() => sql\`SELECT 1 FROM \${pauses}\`),
+        findShared: query(() => selectWork(sql)),
+        pauses: query(() => sql\`INSERT INTO \${pauses} VALUES (1)\`),
+        save: query(() => upsertWork(sql)),
+      }
+    })
+
+    export const lookupStatements = Effect.fnUntraced(function* () {
+      const sql = yield* SqlClient.SqlClient
+
+      return {
+        find: query(() => sql\`SELECT 1 FROM \${works}\`),
+        add: query(() => sql\`INSERT INTO \${works} VALUES (1)\`),
+      }
+    })
+  `,
 })
 
 const workReader = statementsSource('modules/work/infrastructure/persistence/SqlWorkReader.ts')
 const factory = "import { makeWorkStatements } from './WorkStatements.js'\n"
 const bound = factory + 'const statements = makeWorkStatements(sql)\n'
 const readerError = { messageId: 'reader' }
+const pauses = "import { pauseStatements } from './PauseStatements.js'\n"
+const lookups = "import { lookupStatements } from './PauseStatements.js'\n"
+const namespace = "import * as WorkStatements from './WorkStatements.js'\n"
+
+const generated = (imports: string, factory: string, use: string) =>
+  `${imports}function* read() { const statements = yield* ${factory}\n ${use} }`
 
 const workflowQuery = source('workflows/publishing/application/StatusQuery.ts')
 const indirect = { messageId: 'indirect' }
 
 tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
+    {
+      filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
+      code: "import { SessionCommand } from '../domain/SessionCommand.js'",
+    },
     { filename: workReader, code: bound + 'statements.findWork(id)' },
     { filename: workReader, code: factory + 'makeWorkStatements(sql).findWork(id)' },
+    { filename: workReader, code: generated(pauses, 'pauseStatements', 'statements.find(id)') },
+    {
+      filename: workReader,
+      code: generated(pauses, 'pauseStatements', 'statements.findShared(id)'),
+    },
+    { filename: workReader, code: generated(lookups, 'lookupStatements()', 'statements.find(id)') },
+    {
+      filename: workReader,
+      code: namespace + 'WorkStatements.makeWorkStatements(sql).findWork(id)',
+    },
+    { filename: workReader, code: "import { selectWork } from './SharedStatements.js'" },
     {
       filename: workReader,
       code: "import { WorkReader } from '../../application/ports/WorkReader.js'",
@@ -125,6 +176,16 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       code: "import { clearWorks } from './WorkStatements.js'",
       errors: [readerError],
     },
+    ...[
+      generated(pauses, 'pauseStatements', 'statements.pauses(id)'),
+      generated(pauses, 'pauseStatements', 'statements.save(id)'),
+      generated(lookups, 'lookupStatements()', 'statements.add(id)'),
+      namespace + 'WorkStatements.makeWorkStatements(sql).add(id)',
+      namespace + 'const statements = WorkStatements.makeWorkStatements(sql)\nstatements.add(id)',
+      namespace + 'const { add } = WorkStatements.makeWorkStatements(sql)',
+      namespace + 'WorkStatements.clearWorks(sql)',
+      "import { upsertWork } from './SharedStatements.js'",
+    ].map(code => ({ filename: workReader, code, errors: [readerError] })),
     {
       filename: workReader,
       code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",
@@ -205,7 +266,11 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       code: "import * as write from '../study/infrastructure/SqlStudyRepository.ts'",
       errors: [error],
     },
-    { filename, code: "const write = import('./RecordActivityCommand.js')", errors: [error] },
+    {
+      filename: filename.replace('DocumentsQuery', 'application/DocumentsQuery'),
+      code: "const write = import('./RecordActivityCommand.js')",
+      errors: [error],
+    },
     { filename, code: "const write = require('./StudyRepository.js')", errors: [error] },
   ],
 })

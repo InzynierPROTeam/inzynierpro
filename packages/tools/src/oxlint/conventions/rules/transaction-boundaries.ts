@@ -5,7 +5,7 @@ import { backendSource, backendUnitSource, productionUnitSource } from '../../ba
 import { apiFileRole } from '../../source-role-policy.ts'
 import { isTypeOnlyImport } from './imports.ts'
 import { normalizedPath } from './path.ts'
-import { importedNames, reachedSources } from './write-dependencies.ts'
+import { importedNames, isCommand, reachedSources } from './write-dependencies.ts'
 
 const transactionModule = /\/Transaction(?:\.[cm]?[jt]s)?$/
 const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
@@ -44,8 +44,8 @@ export const transactionBoundariesRule = defineRule({
     const core = coreLayers.has(productionUnitSource(file)?.layer ?? '')
     const callsNoCommand = inModule && (command || core || role === 'service' || role === 'queue')
 
-    const checkCommand = (node: ESTree.Node, sources: ReadonlyArray<string>) => {
-      if (callsNoCommand && sources.some(source => apiFileRole(source).role === 'command')) {
+    const checkCommand = (node: ESTree.Node, sources: ReturnType<typeof reachedSources>) => {
+      if (callsNoCommand && sources.some(({ importer, source }) => isCommand(importer, source))) {
         context.report({ node, messageId: 'command' })
       }
     }
@@ -84,7 +84,7 @@ export const transactionBoundariesRule = defineRule({
         checkCommand(
           node,
           isTypeOnlyImport(node)
-            ? [source]
+            ? [{ importer: file, source }]
             : reachedSources(file, source, importedNames(node.specifiers)),
         )
 

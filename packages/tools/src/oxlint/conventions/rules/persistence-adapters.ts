@@ -110,8 +110,8 @@ export const persistenceAdaptersRule = defineRule({
     const refuseBehaviour = (node: ESTree.ImportDeclaration) => {
       if (
         !isTypeOnlyImport(node) &&
-        reachedSources(path, node.source.value, importedNames(node.specifiers)).some(source =>
-          behaviour.test(source),
+        reachedSources(path, node.source.value, importedNames(node.specifiers)).some(reached =>
+          behaviour.test(reached.source),
         )
       ) {
         context.report({ node, messageId: 'behaviour' })

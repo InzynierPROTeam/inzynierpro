@@ -7,16 +7,23 @@ import { apiFileRole } from '../../source-role-policy.ts'
 import { importedFile } from './imported-file.ts'
 
 const scheduler = /Scheduler(?:\.[cm]?[jt]s)?$/
+const followed = /^(?:\.|~backend\/(?:modules|workflows)\/)/
 
-export const writes = (path: string) => {
-  const { role } = apiFileRole(path)
+const target = (importer: string, source: string) =>
+  followed.test(source) ? importedFile(importer, source) : source
+
+export const isCommand = (importer: string, source: string) =>
+  apiFileRole(source).role === 'command' && target(importer, source).includes('/application/')
+
+export const writes = (importer: string, source: string) => {
+  const { role } = apiFileRole(source)
 
   return (
     role === 'repository' ||
-    role === 'command' ||
     role === 'queue' ||
     role === 'job' ||
-    scheduler.test(path)
+    isCommand(importer, source) ||
+    scheduler.test(source)
   )
 }
 
@@ -79,8 +86,6 @@ export const storageWrite = (program: Program) => {
   return write
 }
 
-const followed = /^(?:\.|~backend\/(?:modules|workflows)\/)/
-
 type Imported = ReadonlyArray<string> | undefined
 
 export const importedNames = (
@@ -101,30 +106,71 @@ export const importedNames = (
   return names.length === values.length && names.length > 0 ? names : undefined
 }
 
-const reexports = (program: Program, names: Imported) =>
-  program.body.flatMap(statement => {
-    if (
-      statement.type !== 'ExportNamedDeclaration' ||
-      statement.source === null ||
-      statement.exportKind === 'type'
-    ) {
+type Reached = { readonly path: string; readonly names: Imported }
+
+const importedBindings = (program: Program) => {
+  const bindings = new Map<string, Reached>()
+
+  for (const statement of program.body) {
+    if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') {
+      continue
+    }
+
+    const path = statement.source.value
+
+    for (const specifier of statement.specifiers) {
+      const names =
+        specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier'
+          ? [specifier.imported.name]
+          : undefined
+
+      bindings.set(specifier.local.name, { path, names })
+    }
+  }
+
+  return bindings
+}
+
+const reexports = (program: Program, names: Imported): ReadonlyArray<Reached> => {
+  const bindings = importedBindings(program)
+  const wanted = (name: string) => names === undefined || names.includes(name)
+
+  return program.body.flatMap(statement => {
+    if (statement.type === 'ExportAllDeclaration' && statement.exportKind !== 'type') {
+      const path = statement.source.value
+      const namespace = statement.exported?.type === 'Identifier' ? statement.exported.name : ''
+
+      if (namespace === '') {
+        return [{ path, names }]
+      }
+
+      return wanted(namespace) ? [{ path, names: undefined }] : []
+    }
+
+    if (statement.type !== 'ExportNamedDeclaration' || statement.exportKind === 'type') {
       return []
     }
 
-    const { value } = statement.source
+    return statement.specifiers.flatMap(({ exportKind, exported, local }) => {
+      if (
+        exportKind === 'type' ||
+        exported.type !== 'Identifier' ||
+        !wanted(exported.name) ||
+        local.type !== 'Identifier'
+      ) {
+        return []
+      }
 
-    const reached = statement.specifiers.filter(
-      specifier =>
-        specifier.exportKind !== 'type' &&
-        (names === undefined ||
-          (specifier.exported.type === 'Identifier' && names.includes(specifier.exported.name))),
-    )
+      if (statement.source !== null) {
+        return [{ path: statement.source.value, names: [local.name] }]
+      }
 
-    return reached.map(specifier => ({
-      path: value,
-      names: specifier.local.type === 'Identifier' ? [specifier.local.name] : undefined,
-    }))
+      const binding = bindings.get(local.name)
+
+      return binding === undefined ? [] : [binding]
+    })
   })
+}
 
 const dependencies = (file: string) => {
   const paths = new Map<string, Imported>()
@@ -180,11 +226,11 @@ export const reachedSources = (
   filename: string,
   source: string,
   names?: Imported,
-): ReadonlyArray<string> => {
+): ReadonlyArray<{ readonly importer: string; readonly source: string }> => {
   const file = followed.test(source) ? importedFile(filename, source) : ''
 
   if (!file.endsWith('/public.ts') || !existsSync(file)) {
-    return [source]
+    return [{ importer: filename, source }]
   }
 
   const { program } = parseSync(file, readFileSync(file, 'utf8'))
@@ -200,7 +246,7 @@ export const writeDependency = (
   names?: Imported,
   seen = new Set<string>(),
 ): string[] | undefined => {
-  if (writes(source)) {
+  if (writes(filename, source)) {
     return [source]
   }
 

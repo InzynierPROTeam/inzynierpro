@@ -1,33 +1,48 @@
-import { existsSync } from 'node:fs'
-
 import type { Context, ESTree, Visitor } from '@oxlint/plugins'
 
 import { importedFile } from './imported-file.ts'
+import { memberPath } from './member-path.ts'
 import { writes } from './write-dependencies.ts'
-import { writingNames } from './writing-statements.ts'
+import {
+  type Entity,
+  namespaceOf,
+  statementExports,
+  statementsModule,
+  writesTo,
+} from './writing-statements.ts'
 
-const statementsModule = /Statements\.js$/
+const keyName = (node: ESTree.Node, computed: boolean) => {
+  if (node.type === 'Literal') {
+    return String(node.value)
+  }
+
+  return node.type === 'Identifier' && !computed ? node.name : undefined
+}
 
 export const statementCalls = (context: Context, filename: string): Visitor => {
-  const factories = new Map<string, ReadonlySet<string>>()
-  const bindings = new Map<string, ReadonlySet<string>>()
+  const bindings = new Map<string, Entity>()
 
   const report = (node: ESTree.Node, name: string) => {
     context.report({ node, messageId: 'reader', data: { name } })
   }
 
-  const writingOf = (node: ESTree.Node | null | undefined): ReadonlySet<string> | undefined => {
-    if (node?.type === 'YieldExpression') {
-      return writingOf(node.argument)
-    }
+  const entityOf = (node: ESTree.Node | null | undefined): Entity | undefined => {
+    switch (node?.type) {
+      case 'Identifier':
+        return bindings.get(node.name)
+      case 'YieldExpression':
+        return entityOf(node.argument)
+      case 'CallExpression':
+        return entityOf(memberPath(node.callee) === 'Effect.map' ? node.arguments[1] : node.callee)
+      case 'MemberExpression': {
+        const name = keyName(node.property, node.computed)
 
-    if (node?.type === 'CallExpression') {
-      return writingOf(node.callee)
-    }
+        return name === undefined ? undefined : entityOf(node.object)?.member?.(name)
+      }
 
-    return node?.type === 'Identifier'
-      ? (bindings.get(node.name) ?? factories.get(node.name))
-      : undefined
+      default:
+        return undefined
+    }
   }
 
   return {
@@ -38,21 +53,23 @@ export const statementCalls = (context: Context, filename: string): Visitor => {
         return
       }
 
-      if (writes(source)) {
+      if (writes(filename, source)) {
         context.report({ node, messageId: 'write' })
 
         return
       }
 
-      const file = statementsModule.test(source) ? importedFile(filename, source) : ''
-
-      if (!existsSync(file)) {
+      if (!statementsModule.test(source)) {
         return
       }
 
-      const writing = writingNames(file)
+      const exports = statementExports(importedFile(filename, source))
 
       for (const specifier of node.specifiers) {
+        if (specifier.type === 'ImportNamespaceSpecifier') {
+          bindings.set(specifier.local.name, namespaceOf(exports))
+        }
+
         if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') {
           continue
         }
@@ -62,42 +79,61 @@ export const statementCalls = (context: Context, filename: string): Visitor => {
             ? specifier.imported.name
             : specifier.imported.value
 
-        if (writing.has(name)) {
+        const entity = exports.get(name)?.()
+
+        if (entity === undefined) {
+          continue
+        }
+
+        if (writesTo(entity)) {
           report(specifier, name)
         }
 
-        factories.set(specifier.local.name, writing)
+        bindings.set(specifier.local.name, entity)
       }
     },
     VariableDeclarator(node) {
-      const writing = writingOf(node.init)
+      const entity = entityOf(node.init)
 
-      if (writing === undefined) {
+      if (entity === undefined) {
         return
       }
 
       if (node.id.type === 'Identifier') {
-        bindings.set(node.id.name, writing)
+        bindings.set(node.id.name, entity)
       }
 
-      if (node.id.type === 'ObjectPattern') {
-        for (const property of node.id.properties) {
-          if (
-            property.type === 'Property' &&
-            property.key.type === 'Identifier' &&
-            writing.has(property.key.name)
-          ) {
-            report(property, property.key.name)
-          }
+      if (node.id.type !== 'ObjectPattern') {
+        return
+      }
+
+      for (const property of node.id.properties) {
+        if (property.type !== 'Property') {
+          continue
+        }
+
+        const name = keyName(property.key, property.computed)
+        const member = name === undefined ? undefined : entity.member?.(name)
+
+        if (name === undefined || member === undefined) {
+          continue
+        }
+
+        if (writesTo(member)) {
+          report(property, name)
+        }
+
+        if (property.value.type === 'Identifier') {
+          bindings.set(property.value.name, member)
         }
       }
     },
     MemberExpression(node) {
-      const { object, property } = node
-      const writing = writingOf(object)
+      const name = keyName(node.property, node.computed)
+      const member = name === undefined ? undefined : entityOf(node.object)?.member?.(name)
 
-      if (property.type === 'Identifier' && writing?.has(property.name)) {
-        report(node, property.name)
+      if (name !== undefined && member !== undefined && writesTo(member)) {
+        report(node, name)
       }
     },
   }

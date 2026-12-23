@@ -45,7 +45,7 @@ export const queriesReadOnlyRule = defineRule({
       typeOnly = false,
       names?: ReadonlyArray<string>,
     ) => {
-      if (writes(source)) {
+      if (writes(file, source)) {
         context.report({ node, messageId: 'write' })
 
         return
