@@ -1,7 +1,10 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  QuestionNotFound,
+  StaleSessionPreview,
+} from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { questionNotFound, staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getFavoriteQuestions } from '~backend/modules/written-study/application/FavoriteQuestionsQuery.js'
 import { getFavoritesPreview } from '~backend/modules/written-study/application/FavoritesPreviewQuery.js'
@@ -27,7 +30,7 @@ export const favoritesHandlers = {
     ).pipe(
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        QuestionNotOnPath: () => questionNotFound,
+        QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),
   UnmarkFavoriteQuestion: ({ params }) =>
@@ -85,7 +88,7 @@ export const favoritesHandlers = {
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         StudyDocumentNotFound: () => documentNotFound,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         UnfinishedSessionExists: studySessionAlreadyStarted,
       }),
     ),

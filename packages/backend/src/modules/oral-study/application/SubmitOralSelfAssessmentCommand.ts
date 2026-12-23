@@ -14,7 +14,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { closesPlannedRound } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
@@ -24,12 +23,13 @@ import {
 import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
 import { xpStudyDate } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
 import {
+  DailyPlans,
+  closesPlannedRound,
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
   SessionQuestionMissing,
-} from '~backend/modules/learning/domain/Errors.js'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import { OralDailyPlanService } from '~backend/modules/oral-study/application/OralDailyPlanService.js'
+  currentLearningRound,
+} from '~backend/modules/learning/public.js'
 import { OralReviewService } from '~backend/modules/oral-study/application/OralReviewStateService.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
@@ -77,7 +77,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
     Effect.gen(function* () {
       const learningRewardsService = yield* LearningRewardsService
       const oralReviewService = yield* OralReviewService
-      const oralDailyPlanService = yield* OralDailyPlanService
+      const dailyPlans = yield* DailyPlans
       const streakActivityService = yield* StreakActivityService
 
       yield* userLockService.lockUser(userId)
@@ -162,13 +162,14 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       if (session.kind === regularStudySession) {
         const round = yield* syncOralLearningRound(userId, pathId)
         const before = yield* oralStudyReader.learningRound(userId, pathId)
-        yield* oralDailyPlanService.prepareOralDailyPlan(
+        yield* dailyPlans.freeze({
           userId,
           pathId,
-          oralExamAt(goal),
-          before,
-          answeredAt,
-        )
+          part: oralExamAccess,
+          examAt: oralExamAt(goal),
+          progress: before,
+          now: answeredAt,
+        })
         yield* oralStudyRepository.recordCoverage(
           userId,
           pathId,
@@ -179,9 +180,12 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
         const after = yield* oralStudyReader.learningRound(userId, pathId)
 
         if (
-          yield* oralDailyPlanService.recordOralDailyPlanAnswer(userId, pathId, answeredAt, {
-            before,
-            after,
+          yield* dailyPlans.recordAnswer({
+            userId,
+            pathId,
+            part: oralExamAccess,
+            now: answeredAt,
+            coverage: { before, after },
           })
         ) {
           badges.push(firstDailyPlanBadge)

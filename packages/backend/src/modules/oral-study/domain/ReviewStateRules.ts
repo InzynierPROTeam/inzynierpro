@@ -1,15 +1,15 @@
 import {
+  againRating,
+  goodRating,
+  hardRating,
+  type ReviewRating,
+} from '@inzpro/domain/modules/learning/review'
+import {
   type OralSelfAssessment,
   hardSelfAssessment,
   mediumSelfAssessment,
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Option } from 'effect'
-import {
-  againRating,
-  goodRating,
-  hardRating,
-  type ReviewRating,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 export const oralReviewRating = (answer: {
   readonly selfAssessment: OralSelfAssessment

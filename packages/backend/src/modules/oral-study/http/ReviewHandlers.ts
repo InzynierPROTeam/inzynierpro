@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaleSessionPreview } from '@inzpro/api-contracts/modules/learning/errors'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import {
   getOralReviewPreview,
   getOralReviewSession,
@@ -64,7 +64,7 @@ export const reviewHandlers = {
         PathPermissionDenied: () => pathAccessDenied,
         DistrictChamberNotChosen: () => districtChamberNotChosen,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
       }),
     ),

@@ -1,6 +1,6 @@
 import { DateTime, Option } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { oralReviewRating } from '~backend/modules/oral-study/domain/ReviewStateRules.js'
 import {
   explanationAssistance,

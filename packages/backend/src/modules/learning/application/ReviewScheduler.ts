@@ -1,15 +1,15 @@
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { Context, DateTime, Effect, Layer, Option } from 'effect'
-import { DefaultScheduler, Rating } from 'ts-fsrs'
-
 import {
   againRating,
   goodRating,
   hardRating,
-  type ReviewCard,
   type ReviewRating,
-} from '../domain/ReviewStateModel.js'
+} from '@inzpro/domain/modules/learning/review'
+import { Context, DateTime, Effect, Layer, Option } from 'effect'
+import { DefaultScheduler, Rating } from 'ts-fsrs'
+
+import type { ReviewCard } from '../domain/ReviewCard.js'
 
 const desiredRetention = 0.9
 
@@ -29,7 +29,7 @@ export class ReviewScheduler extends Context.Service<
       at: DateTime.Utc,
     ) => ReviewCard
   }
->()('api/modules/learning/ReviewScheduler') {
+>()('backend/learning/ReviewScheduler') {
   static readonly layer = Layer.effect(
     ReviewScheduler,
     Effect.promise(() => DefaultScheduler({ desiredRetention, enableFuzz: false })).pipe(

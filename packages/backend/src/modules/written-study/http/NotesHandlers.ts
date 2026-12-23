@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { questionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { clearQuestionNote } from '~backend/modules/written-study/application/ClearQuestionNoteCommand.js'
 import { getQuestionNotes } from '~backend/modules/written-study/application/QuestionNotesQuery.js'
@@ -37,7 +37,7 @@ export const notesHandlers = {
       Effect.map(toQuestionNoteResultDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        QuestionNotOnPath: () => questionNotFound,
+        QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),
   ClearQuestionNote: ({ params }) =>

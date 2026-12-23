@@ -1,4 +1,3 @@
-import type { DailyPlanSettingsVersion } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
@@ -10,26 +9,20 @@ import type { QuestionCount } from '@inzpro/domain/modules/learning-content/refe
 import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Context, type DateTime, type Effect, type Option } from 'effect'
+import { Context, type Effect, type Option } from 'effect'
 import type {
   CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
 import type {
-  DailyPlanRecord,
-  DailyPlanSettings,
-} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import type {
   LearningRoundNumber,
   LearningRoundProgress,
-} from '~backend/modules/learning/domain/LearningRoundModel.js'
-import type { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
-import type {
+  ReviewQueue,
   ReviewCard,
   StudyDay,
   StudyMoment,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
+} from '~backend/modules/learning/public.js'
 import type {
   OralCategoryQuestion,
   OralCategoryQuestionPool,
@@ -125,21 +118,6 @@ export class OralStudyReader extends Context.Service<
       oralRevisionId: OralRevisionId,
       day: StudyDay,
     ) => Effect.Effect<boolean, InfrastructureError>
-    readonly dailyPlan: (
-      userId: UserId,
-      pathId: QualificationPathId,
-      studyDay: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
-    readonly firstDailyPlanOfPace: (
-      userId: UserId,
-      pathId: QualificationPathId,
-      round: LearningRoundNumber,
-      settingsVersion: DailyPlanSettingsVersion,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
-    readonly dailyPlanSettings: (
-      userId: UserId,
-      pathId: QualificationPathId,
-    ) => Effect.Effect<DailyPlanSettings, InfrastructureError>
     readonly learningRound: (
       userId: UserId,
       pathId: QualificationPathId,

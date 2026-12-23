@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 
@@ -33,12 +34,12 @@ test('a learner reports an error after answering, is told about a repeat and see
   }
 
   const dialog = await report()
-  await expect(page.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
   await expect(dialog).toBeHidden()
 
   const repeated = await report()
   await expect(
-    page.getByText('Ten problem z pytaniem został już przez Ciebie zgłoszony.'),
+    toastsOn(page).getByText('Ten problem z pytaniem został już przez Ciebie zgłoszony.'),
   ).toBeVisible()
   await expect(repeated).toBeVisible()
 

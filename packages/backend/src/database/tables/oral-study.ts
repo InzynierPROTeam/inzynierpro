@@ -12,6 +12,13 @@ import {
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import {
+  LearningEventId,
+  LearningMode,
+  cardStates,
+  scheduleStatuses,
+} from '@inzpro/domain/modules/learning/review'
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
+import {
   SessionQuestionPosition,
   StudySessionKind,
 } from '@inzpro/domain/modules/learning/study-session'
@@ -25,13 +32,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
-import {
-  LearningEventId,
-  LearningMode,
-  cardStates,
-  scheduleStatuses,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
 
 class OralStudySessionsRow extends Model.Class<OralStudySessionsRow>(
   'api/database/OralStudySessionsRow',

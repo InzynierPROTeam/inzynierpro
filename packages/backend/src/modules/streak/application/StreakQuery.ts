@@ -1,6 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { StreakReader } from '~backend/modules/streak/application/StreakReader.js'
 import { streakOf } from '~backend/modules/streak/domain/StreakRules.js'
 

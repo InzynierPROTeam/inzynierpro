@@ -37,6 +37,11 @@ tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
   ],
   invalid: [
     {
+      filename: file('infrastructure/SqlStudyRepository.ts'),
+      code: 'const rows = stream.pipe(Stream.orDie)',
+      errors: [error],
+    },
+    {
       filename: file('layers.ts'),
       code: 'const layer = adapters.pipe(Layer.orDie)',
       errors: [error],

@@ -1,4 +1,4 @@
-import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 
 export type SessionCountSettings = {
   readonly defaultQuestionCount: QuestionCount

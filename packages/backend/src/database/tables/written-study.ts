@@ -9,6 +9,13 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import {
+  LearningEventId,
+  LearningMode,
+  cardStates,
+  scheduleStatuses,
+} from '@inzpro/domain/modules/learning/review'
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
+import {
   SessionQuestionPosition,
   StudySessionId,
   StudySessionKind,
@@ -19,13 +26,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
-import {
-  LearningEventId,
-  LearningMode,
-  cardStates,
-  scheduleStatuses,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
 import { AssistanceLevel } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
 class WrittenStudySessionsRow extends Model.Class<WrittenStudySessionsRow>(

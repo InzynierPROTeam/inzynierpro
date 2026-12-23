@@ -13,6 +13,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
 import {
   ExamBlueprintId,
   ExamBlueprintVersion,
@@ -35,7 +36,6 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { nullableJsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
-import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 
 class ExamBlueprintsRow extends Model.Class<ExamBlueprintsRow>('api/database/ExamBlueprintsRow')({
   id: ExamBlueprintId,

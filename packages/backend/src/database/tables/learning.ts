@@ -6,31 +6,33 @@ import {
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Model } from 'effect/schema'
+import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
 import * as Table from '~backend/database/Table.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRound.js'
 
-class WrittenDailyPlanSettingsRow extends Model.Class<WrittenDailyPlanSettingsRow>(
-  'api/database/WrittenDailyPlanSettingsRow',
+class DailyPlanSettingsRow extends Model.Class<DailyPlanSettingsRow>(
+  'api/database/DailyPlanSettingsRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
+  examPart: ExamPart,
   version: DailyPlanSettingsVersion,
   mode: PlanPreferenceMode,
-  targetDate: Model.FieldOption(DateTimeUtc),
+  targetDate: Model.FieldOption(studyDayColumn),
   dailyQuestionCount: Model.FieldOption(DailyQuestionCount),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class WrittenDailyPlansRow extends Model.Class<WrittenDailyPlansRow>(
-  'api/database/WrittenDailyPlansRow',
-)({
+class DailyPlanRow extends Model.Class<DailyPlanRow>('api/database/DailyPlanRow')({
   userId: UserId,
   qualificationPathId: QualificationPathId,
-  studyDay: DateTimeUtc,
+  examPart: ExamPart,
+  studyDay: studyDayColumn,
   roundNumber: LearningRoundNumber,
-  targetDate: DateTimeUtc,
+  targetDate: studyDayColumn,
   remainingQuestionCount: QuestionCount,
   targetQuestionCount: QuestionCount,
   completedQuestionCount: QuestionCount,
@@ -40,43 +42,6 @@ class WrittenDailyPlansRow extends Model.Class<WrittenDailyPlansRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-export const writtenDailyPlanSettings = Table.make(
-  'written_daily_plan_settings',
-  WrittenDailyPlanSettingsRow,
-)
+export const dailyPlanSettings = Table.make('daily_plan_settings', DailyPlanSettingsRow)
 
-export const writtenDailyPlans = Table.make('written_daily_plans', WrittenDailyPlansRow)
-
-class OralDailyPlanSettingsRow extends Model.Class<OralDailyPlanSettingsRow>(
-  'api/database/OralDailyPlanSettingsRow',
-)({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  version: DailyPlanSettingsVersion,
-  mode: PlanPreferenceMode,
-  targetDate: Model.FieldOption(DateTimeUtc),
-  dailyQuestionCount: Model.FieldOption(DailyQuestionCount),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
-class OralDailyPlansRow extends Model.Class<OralDailyPlansRow>('api/database/OralDailyPlansRow')({
-  userId: UserId,
-  qualificationPathId: QualificationPathId,
-  studyDay: DateTimeUtc,
-  roundNumber: LearningRoundNumber,
-  targetDate: DateTimeUtc,
-  remainingQuestionCount: QuestionCount,
-  targetQuestionCount: QuestionCount,
-  completedQuestionCount: QuestionCount,
-  planSettingsVersion: DailyPlanSettingsVersion,
-  roundCompletedAt: Model.FieldOption(DateTimeUtc),
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
-  updatedAt: Model.GeneratedByDb(DateTimeUtc),
-}) {}
-
-export const oralDailyPlanSettings = Table.make(
-  'oral_daily_plan_settings',
-  OralDailyPlanSettingsRow,
-)
-
-export const oralDailyPlans = Table.make('oral_daily_plans', OralDailyPlansRow)
+export const dailyPlans = Table.make('daily_plans', DailyPlanRow)

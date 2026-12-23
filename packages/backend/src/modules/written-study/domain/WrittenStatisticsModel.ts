@@ -1,9 +1,9 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { LearningMode } from '@inzpro/domain/modules/learning/review'
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
 import { Schema } from 'effect'
-import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
-import { LearningMode } from '~backend/modules/learning/domain/ReviewStateModel.js'
 import { AssistanceLevel } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 
 export type WrittenStatisticAnswer = {

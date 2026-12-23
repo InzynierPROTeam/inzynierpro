@@ -1,7 +1,7 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StaleSessionPreview } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { staleSessionPreview } from '~backend/modules/learning/http/Errors.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { getReviewPreview } from '~backend/modules/written-study/application/ReviewPreviewQuery.js'
 import { getReviewSession } from '~backend/modules/written-study/application/ReviewSessionQuery.js'
@@ -46,7 +46,7 @@ export const reviewHandlers = {
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         StudyDocumentNotFound: () => documentNotFound,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         UnfinishedSessionExists: studySessionAlreadyStarted,
       }),
     ),

@@ -9,6 +9,10 @@ const command = file('modules/study/application/StartSessionCommand.ts')
 
 tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
   valid: [
+    {
+      filename: command,
+      code: 'function* run() { yield* load.pipe(Effect.exit, Effect.flatMap(record)) }',
+    },
     { filename: command, code: 'function* run() { const found = yield* Effect.option(load) }' },
     {
       filename: command,

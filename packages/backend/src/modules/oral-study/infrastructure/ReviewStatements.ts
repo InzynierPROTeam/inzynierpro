@@ -17,7 +17,7 @@ import {
   pathOralQuestions,
 } from '~backend/database/tables/learning-content.js'
 import { oralLearningEvents, oralReviewStates } from '~backend/database/tables/oral-study.js'
-import { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
+import { ReviewQueue } from '~backend/modules/learning/public.js'
 
 import { reportedInChamber } from './MaterialStatements.js'
 

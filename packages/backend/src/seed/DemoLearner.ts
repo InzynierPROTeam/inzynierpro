@@ -5,14 +5,18 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { firstWrittenSessionBadge } from '@inzpro/domain/modules/learning-xp/badge'
+import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
+import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { defaultDailyPlanSettings } from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import { draftDailyPlan } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import {
+  defaultDailyPlanSettings,
+  draftDailyPlan,
+  LearningRoundNumber,
+  studyDayOf,
+} from '~backend/modules/learning/public.js'
 import { qualifiesStudyDay, streakRecordOf } from '~backend/modules/streak/domain/StreakRules.js'
 
 import { seedDemoAppReports } from './AppReports.js'
@@ -65,7 +69,7 @@ const seedWrittenHistory = (userId: UserId, now: DateTime.Utc, writtenAt: DateTi
     const sql = yield* SqlClient.SqlClient
 
     const [history] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM written_daily_plans WHERE user_id=${userId}) AS present`.pipe(
+      yield* sql`SELECT EXISTS (SELECT 1 FROM daily_plans WHERE user_id=${userId} AND exam_part=${writtenExamAccess}) AS present`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
       )
 
@@ -95,8 +99,8 @@ const seedWrittenHistory = (userId: UserId, now: DateTime.Utc, writtenAt: DateTi
         const { studyDay, round, targetDate, remainingQuestionCount, targetQuestionCount } =
           plan.value
 
-        yield* sql`INSERT INTO written_daily_plans (user_id,qualification_path_id,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
- VALUES (${userId},${demoPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
+        yield* sql`INSERT INTO daily_plans (user_id,qualification_path_id,exam_part,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
+ VALUES (${userId},${demoPath},${writtenExamAccess},${formatWarsawIsoDate(studyDay)},${round},${formatWarsawIsoDate(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
       }
 
       for (const question of pool.slice(
@@ -114,7 +118,7 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
     const sql = yield* SqlClient.SqlClient
 
     const [history] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM oral_daily_plans WHERE user_id=${userId} AND qualification_path_id=${demoPath}) AS present`.pipe(
+      yield* sql`SELECT EXISTS (SELECT 1 FROM daily_plans WHERE user_id=${userId} AND exam_part=${oralExamAccess} AND qualification_path_id=${demoPath}) AS present`.pipe(
         Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
       )
 
@@ -144,8 +148,8 @@ const seedOralHistory = (userId: UserId, now: DateTime.Utc, oralPlanningAt: Date
         const { studyDay, round, targetDate, remainingQuestionCount, targetQuestionCount } =
           plan.value
 
-        yield* sql`INSERT INTO oral_daily_plans (user_id,qualification_path_id,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
- VALUES (${userId},${demoPath},${DateTime.formatIso(studyDay)},${round},${DateTime.formatIso(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
+        yield* sql`INSERT INTO daily_plans (user_id,qualification_path_id,exam_part,study_day,round_number,target_date,remaining_question_count,target_question_count,completed_question_count,plan_settings_version)
+ VALUES (${userId},${demoPath},${oralExamAccess},${formatWarsawIsoDate(studyDay)},${round},${formatWarsawIsoDate(targetDate)},${remainingQuestionCount},${targetQuestionCount},${answers},${plan.value.settingsVersion})`
       }
 
       for (const question of pool.slice(

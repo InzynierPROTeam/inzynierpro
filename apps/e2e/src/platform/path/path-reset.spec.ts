@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 import { checkWrittenAnswer } from '~e2e/support/written-answers'
 
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
@@ -69,7 +70,7 @@ test('a learner meets the daily target, sees XP, streak and ranking, then resets
   await expect(dialog).toContainText('zebrane cegiełki, odznaki i miejsce w rankingu')
   await dialog.getByLabel('Wpisz RESETUJ, aby potwierdzić').fill('RESETUJ')
   await dialog.getByRole('button', { name: 'Resetuj postęp' }).click()
-  await expect(page.getByText('Postęp ścieżki został zresetowany.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Postęp ścieżki został zresetowany.')).toBeVisible()
   await expect(dialog).toBeHidden()
 
   await page.goto('/cel-dzienny')

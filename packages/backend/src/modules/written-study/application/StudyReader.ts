@@ -1,4 +1,3 @@
-import type { DailyPlanSettingsVersion } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   QuestionCount,
@@ -15,26 +14,20 @@ import type {
   StudySessionKind,
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { type Array as Arr, Context, type DateTime, type Effect, type Option } from 'effect'
+import { type Array as Arr, Context, type Effect, type Option } from 'effect'
 import type {
   CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
 import type {
-  DailyPlanRecord,
-  DailyPlanSettings,
-} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
-import type {
   LearningRoundNumber,
   LearningRoundProgress,
-} from '~backend/modules/learning/domain/LearningRoundModel.js'
-import type { ReviewQueue } from '~backend/modules/learning/domain/ReviewQueueModel.js'
-import type {
+  ReviewQueue,
   ReviewCard,
   StudyDay,
   StudyMoment,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
+} from '~backend/modules/learning/public.js'
 import type {
   FavoriteQuestionItem,
   QuestionNoteItem,
@@ -67,21 +60,6 @@ export class StudyReader extends Context.Service<
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<LearningRoundProgress, InfrastructureError>
-    readonly dailyPlan: (
-      userId: UserId,
-      pathId: QualificationPathId,
-      studyDay: DateTime.Utc,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
-    readonly firstDailyPlanOfPace: (
-      userId: UserId,
-      pathId: QualificationPathId,
-      round: LearningRoundNumber,
-      settingsVersion: DailyPlanSettingsVersion,
-    ) => Effect.Effect<Option.Option<DailyPlanRecord>, InfrastructureError>
-    readonly dailyPlanSettings: (
-      userId: UserId,
-      pathId: QualificationPathId,
-    ) => Effect.Effect<DailyPlanSettings, InfrastructureError>
     readonly documents: (
       userId: UserId,
       pathId: QualificationPathId,

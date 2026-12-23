@@ -1,5 +1,12 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import {
+  SessionQuestionNotFound,
+  SessionQuestionWithdrawn,
+  StaleSessionPreview,
+  StudySessionEnded,
+  StudySessionNotFound,
+} from '@inzpro/api-contracts/modules/learning/errors'
+import {
   explanationAssistanceKind,
   noteAssistanceKind,
   type SessionAssistanceKind,
@@ -14,13 +21,6 @@ import {
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
-import {
-  sessionQuestionNotFound,
-  sessionQuestionWithdrawn,
-  staleSessionPreview,
-  studySessionEnded,
-  studySessionNotFound,
-} from '~backend/modules/learning/http/Errors.js'
 import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { endSession } from '~backend/modules/written-study/application/EndSessionCommand.js'
 import { getLatestSession } from '~backend/modules/written-study/application/LatestSessionQuery.js'
@@ -85,7 +85,7 @@ export const sessionHandlers = {
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
         StudyDocumentNotFound: () => documentNotFound,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         UnfinishedSessionExists: studySessionAlreadyStarted,
       }),
     ),
@@ -141,7 +141,7 @@ export const sessionHandlers = {
       })),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StudySessionMissing: () => studySessionNotFound,
+        StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
       }),
     ),
   GetSessionQuestion: ({ params }) =>
@@ -168,7 +168,7 @@ export const sessionHandlers = {
       Effect.flatMap(sessionQuestionDto(params.qualificationPathId)),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        SessionQuestionMissing: () => sessionQuestionNotFound,
+        SessionQuestionMissing: () => Effect.fail(new SessionQuestionNotFound()),
       }),
     ),
   SubmitSessionAnswer: ({ params, payload }) =>
@@ -192,9 +192,9 @@ export const sessionHandlers = {
       ),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        SessionQuestionMissing: () => sessionQuestionNotFound,
-        SessionAlreadyEnded: () => studySessionEnded,
-        QuestionRevisionWithdrawn: () => sessionQuestionWithdrawn,
+        SessionQuestionMissing: () => Effect.fail(new SessionQuestionNotFound()),
+        SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
+        QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),
         AnswerNotInQuestion: () => invalidSessionAnswer,
         QuestionAlreadyAnswered: () => sessionAnswerAlreadySubmitted,
       }),

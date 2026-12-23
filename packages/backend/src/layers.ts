@@ -87,6 +87,7 @@ export const adapters = Layer.mergeAll(
   ContentCatalogue.adapters,
   ExamCalendar.adapters,
   Identity.adapters,
+  Learning.adapters,
   LearningContent.adapters,
   LearningXp.adapters,
   MaterialUpdates.adapters,
@@ -113,7 +114,7 @@ export const services = Layer.mergeAll(
   LearningXp.services,
   MockExams.services,
   Notifications.services.pipe(Layer.provide(Identity.services)),
-  OralStudy.services,
+  OralStudy.services.pipe(Layer.provide(Learning.services)),
   Preparation.services,
   QualificationPaths.services,
   QualificationProcess.services,
@@ -121,7 +122,7 @@ export const services = Layer.mergeAll(
   Streak.services,
   Submissions.services,
   WorkItems.services.pipe(Layer.provide(Staff.services)),
-  WrittenStudy.services,
+  WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
 const dependentServices = Layer.mergeAll(

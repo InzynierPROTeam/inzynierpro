@@ -72,7 +72,6 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 The clean migrations keep the shape the old modules read. The step that rewrites an owner edits its migration file and ticks its line off.
 
 - **Step 6a, `qualifications`:** `checklist_items` get `published`, `source_url` and `checked_at`.
-- **Step 6a, `learning`:** study days as `date`; one `daily_plans` and one `daily_plan_settings` table, keyed by exam part.
 - **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
 - **Step 6b, `gamification`:** study days as `date`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.

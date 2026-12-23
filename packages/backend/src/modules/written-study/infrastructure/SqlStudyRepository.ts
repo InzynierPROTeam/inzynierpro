@@ -1,17 +1,12 @@
-import {
-  dailyCountPlanPreference,
-  targetDatePlanPreference,
-} from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import { StatisticCount } from '@inzpro/domain/modules/learning/statistics'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { Array as Arr, Effect, Layer, Option, Order, Predicate } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { StatisticCount } from '~backend/modules/learning/domain/LearningStatisticsModel.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { WrittenEvidenceSource } from '~backend/modules/written-study/domain/ReviewStateModel.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { makeDailyPlanStatements } from './DailyPlanStatements.js'
 import { makeFavoriteStatements } from './FavoritesStatements.js'
 import { makeMaterialStatements } from './MaterialStatements.js'
 import { makeNoteStatements } from './NotesStatements.js'
@@ -23,7 +18,6 @@ export const layer = Layer.effect(
   StudyRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const dailyPlans = makeDailyPlanStatements(sql)
     const favorites = makeFavoriteStatements(sql)
     const material = makeMaterialStatements(sql)
     const notes = makeNoteStatements(sql)
@@ -203,68 +197,6 @@ export const layer = Layer.effect(
           }),
         InfrastructureError.wrap('StudyRepository'),
       ),
-      createDailyPlan: Effect.fn('StudyRepository.createDailyPlan')(
-        (userId, pathId, plan) =>
-          dailyPlans.createPlan({
-            userId,
-            qualificationPathId: pathId,
-            studyDay: plan.studyDay,
-            roundNumber: plan.round,
-            targetDate: plan.targetDate,
-            remainingQuestionCount: plan.remainingQuestionCount,
-            targetQuestionCount: plan.targetQuestionCount,
-            planSettingsVersion: plan.settingsVersion,
-          }),
-        InfrastructureError.wrap('StudyRepository'),
-      ),
-      replanDailyPlan: Effect.fn('StudyRepository.replanDailyPlan')(
-        (userId, pathId, plan) =>
-          dailyPlans.replan({
-            userId,
-            pathId,
-            studyDay: plan.studyDay,
-            targetDate: plan.targetDate,
-            targetQuestionCount: plan.targetQuestionCount,
-            planSettingsVersion: plan.settingsVersion,
-          }),
-        InfrastructureError.wrap('StudyRepository'),
-      ),
-      appendDailyPlanSettings: Effect.fn('StudyRepository.appendDailyPlanSettings')(
-        (userId, pathId, { version, preference }) =>
-          dailyPlans.addSettings({
-            userId,
-            qualificationPathId: pathId,
-            version,
-            mode: preference.mode,
-            targetDate:
-              preference.mode === targetDatePlanPreference
-                ? Option.some(preference.targetDate)
-                : Option.none(),
-            dailyQuestionCount:
-              preference.mode === dailyCountPlanPreference
-                ? Option.some(preference.dailyQuestionCount)
-                : Option.none(),
-          }),
-        InfrastructureError.wrap('StudyRepository'),
-      ),
-      countDailyPlanAnswer: Effect.fn('StudyRepository.countDailyPlanAnswer')(function* (
-        userId,
-        pathId,
-        studyDay,
-      ) {
-        const plan = yield* dailyPlans.countAnswer({ userId, pathId, studyDay })
-
-        return Option.exists(plan, ({ completed }) => completed)
-      }, InfrastructureError.wrap('StudyRepository')),
-      completeDailyPlanRound: Effect.fn('StudyRepository.completeDailyPlanRound')(function* (
-        userId,
-        pathId,
-        studyDay,
-      ) {
-        const plan = yield* dailyPlans.completeRound({ userId, pathId, studyDay })
-
-        return Option.exists(plan, ({ completed }) => completed)
-      }, InfrastructureError.wrap('StudyRepository')),
       resetPath: Effect.fn('StudyRepository.resetPath')(function* (userId, pathId) {
         const path = { userId, pathId }
 
@@ -273,8 +205,6 @@ export const layer = Layer.effect(
         yield* sessions.deletePathSessions(path)
         yield* material.deletePathCoverage(path)
         yield* material.deletePathLearningRounds(path)
-        yield* dailyPlans.deletePathPlans(path)
-        yield* dailyPlans.deletePathSettings(path)
       }, InfrastructureError.wrap('StudyRepository')),
       deleteNotesAndFavorites: Effect.fn('StudyRepository.deleteNotesAndFavorites')(function* (
         userId,

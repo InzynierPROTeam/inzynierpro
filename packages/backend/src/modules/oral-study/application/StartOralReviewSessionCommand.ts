@@ -8,10 +8,12 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { StaleSessionScope } from '~backend/modules/learning/domain/Errors.js'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import { isAllowedQuestionCount } from '~backend/modules/learning/domain/SessionCountRules.js'
-import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import {
+  StaleSessionScope,
+  currentLearningRound,
+  isAllowedQuestionCount,
+  studyMomentAt,
+} from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import {

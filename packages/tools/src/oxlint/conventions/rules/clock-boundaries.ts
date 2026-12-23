@@ -4,12 +4,24 @@ import { productionBackendSource, type BackendSource } from '../../backend-sourc
 import { memberPath } from './member-path.ts'
 
 const reads =
-  /^(?:DateTime\.(?:now|nowAsDate|nowInCurrentZone|nowUnsafe)|Effect\.clockWith|Clock\.[a-z]\w*)$/
+  /^(?:DateTime\.(?:isFuture|isFutureUnsafe|isPast|isPastUnsafe|now|nowAsDate|nowInCurrentZone|nowUnsafe)|Effect\.clockWith|Clock\.[a-z]\w*)$/
 
 const clockModule = /^effect\/Clock$/
 
 const readImports: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ['effect/DateTime', new Set(['now', 'nowAsDate', 'nowInCurrentZone', 'nowUnsafe'])],
+  [
+    'effect/DateTime',
+    new Set([
+      'isFuture',
+      'isFutureUnsafe',
+      'isPast',
+      'isPastUnsafe',
+      'now',
+      'nowAsDate',
+      'nowInCurrentZone',
+      'nowUnsafe',
+    ]),
+  ],
   ['effect/Effect', new Set(['clockWith'])],
 ])
 

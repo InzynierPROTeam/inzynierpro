@@ -23,8 +23,7 @@ import {
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
-import { studyDayOf } from '~backend/modules/learning/public.js'
+import { LearningRoundNumber, studyDayOf } from '~backend/modules/learning/public.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
