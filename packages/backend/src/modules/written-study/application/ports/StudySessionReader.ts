@@ -28,7 +28,6 @@ export class StudySessionReader extends Context.Service<
     readonly find: (
       key: SessionKey,
     ) => Effect.Effect<Option.Option<StudySession>, InfrastructureError>
-    readonly stored: (sessionId: StudySessionId) => Effect.Effect<StudySession, InfrastructureError>
     readonly unfinished: (
       userId: UserId,
       pathId: QualificationPathId,

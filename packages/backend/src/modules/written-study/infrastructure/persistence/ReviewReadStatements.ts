@@ -56,6 +56,23 @@ const revisionContent = Table.select({
   )`${currentRevisions.substantiveRevisionId}`,
 })
 
+const storedCard = Table.select(
+  states.pick(
+    'questionId',
+    'dueAt',
+    'lastReviewAt',
+    'stability',
+    'stabilityFast',
+    'difficulty',
+    'state',
+    'scheduleStatus',
+    'reps',
+    'lapses',
+    'scheduledDays',
+    'learningStep',
+  ),
+)
+
 const reviewEvent = Table.select({
   ...events.pick('id', 'questionId', 'answeredAt', 'isCorrect', 'assistance'),
   substantiveRevisionId: Table.expression(
@@ -154,6 +171,20 @@ export const makeReviewReadStatements = (sql: SqlClient.SqlClient) => {
         JOIN ${questions} ON ${questions.id} = ${revisions.questionId}
         JOIN ${currentRevisions} ON ${currentRevisions.id} = ${questions.currentRevisionId}
         WHERE ${revisions.id} IN ${sql.in(questionRevisionIds)}
+      `,
+    }),
+    findCards: SqlSchema.findAll({
+      Request: Schema.Struct({
+        ...PathLearner.fields,
+        questionIds: Schema.NonEmptyArray(WrittenQuestionId),
+      }),
+      Result: storedCard.Result,
+      execute: ({ userId, pathId, questionIds }) => sql`
+        SELECT ${storedCard.columns}
+        FROM ${states}
+        WHERE ${states.userId} = ${userId}
+          AND ${states.qualificationPathId} = ${pathId}
+          AND ${states.questionId} IN ${sql.in(questionIds)}
       `,
     }),
     findEvents: SqlSchema.findAll({

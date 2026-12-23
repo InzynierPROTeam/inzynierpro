@@ -8,7 +8,7 @@ Written and oral study have separate rounds, study sessions, review sessions and
 
 SRS uses submitted answers from regular study, favourites and reviews, and the final answers of a finished mock exam. Draft selections and answer changes during an exam do not update SRS. Mode, assistance and exam pauses are kept as context.
 
-An exam answer counts at the time it was given, not at the time the exam is finished: an exam can be finished much later, after a pause or by timing out. Its study day, its statistics, its XP and streak and its place in the review schedule follow that time. The review state is rebuilt from the question's LearningEvents in the order the answers were given, so it does not depend on the order in which they were processed: study done in the meantime rates the question after the exam answer, under the same first-answer-of-the-study-day rule. A wrong exam answer therefore keeps the question due when the later study fell on the same study day.
+An exam answer counts at the time it was given, not at the time the exam is finished: an exam can be finished much later, after a pause or by timing out. Its study day, its statistics, its XP and streak and its place in the review schedule follow that time. When the question was studied in the meantime, a correct exam answer changes nothing in the schedule, and a wrong one still returns the question for review.
 
 Only regular-study answers move the current round. Exams, favourites and reviews never complete questions in the round, even though they feed SRS. Regular study keeps a predictable pass through the material while the review schedule benefits from activity in every mode. Both states are per path, and result history is kept.
 

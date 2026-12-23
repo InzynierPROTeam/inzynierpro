@@ -50,10 +50,6 @@ export const layer = Layer.effect(
         key => statements.findSession(key),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      stored: Effect.fn('SqlStudySessionReader.stored')(
-        sessionId => statements.findStored(sessionId),
-        InfrastructureError.wrap('StudySessionReader'),
-      ),
       unfinished: Effect.fn('SqlStudySessionReader.unfinished')(
         (userId, pathId, kind, documentId) =>
           statements.findUnfinished({ userId, pathId, kind, documentId }),

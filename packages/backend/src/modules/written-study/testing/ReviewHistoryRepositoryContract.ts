@@ -1,0 +1,131 @@
+import { expect, type Vitest } from '@effect/vitest'
+import { UserId } from '@inzpro/domain/modules/identity/user'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { DateTime, Effect, Option } from 'effect'
+
+import { ReviewHistoryRepository } from '../application/ports/ReviewHistoryRepository.js'
+import type { AnswerEvidence, WrittenLearner } from '../domain/AnswerEvidence.js'
+import * as WrittenReviewPolicy from '../domain/WrittenReviewPolicy.js'
+import * as StudyFixtures from './StudyFixtures.js'
+
+export type Given = {
+  readonly learner: WrittenLearner
+  readonly evidence: AnswerEvidence
+}
+
+const stranger = UserId.make(StudyFixtures.uuid(999))
+const elsewhere = QualificationPathId.make(StudyFixtures.uuid(998))
+const unasked = WrittenQuestionId.make(StudyFixtures.uuid(997))
+
+export const reviewHistoryRepositoryContract = <E, R>(
+  it: Vitest.MethodsNonLive<R | ReviewHistoryRepository>,
+  given: Effect.Effect<Given, E, R | ReviewHistoryRepository>,
+) => {
+  const answered = Effect.gen(function* () {
+    const reviewHistoryRepository = yield* ReviewHistoryRepository
+    const { learner, evidence } = yield* given
+    const { userId, qualificationPathId: pathId } = learner
+    const { questionId } = evidence
+    const eventIds = yield* reviewHistoryRepository.addEvents(learner, [evidence])
+
+    const state = {
+      userId,
+      qualificationPathId: pathId,
+      questionId,
+      substantiveRevisionId: evidence.questionRevisionId,
+      learningEventId: eventIds.get(questionId)!,
+      rulesVersion: WrittenReviewPolicy.writtenReviewRulesVersion,
+      card: {
+        dueAt: DateTime.add(evidence.answeredAt, { days: 1 }),
+        lastReviewAt: Option.some(evidence.answeredAt),
+        stability: 1,
+        stabilityFast: 1,
+        difficulty: 5,
+        state: 1 as const,
+        scheduleStatus: 'learning' as const,
+        reps: 1,
+        lapses: 0,
+        scheduledDays: 1,
+        learningStep: 0,
+      },
+    }
+
+    return { reviewHistoryRepository, userId, pathId, questionId, evidence, state }
+  })
+
+  it.effect('keeps the answers of a learner for the questions asked about', () =>
+    Effect.gen(function* () {
+      const { reviewHistoryRepository, userId, pathId, questionId, evidence, state } =
+        yield* answered
+
+      expect(yield* reviewHistoryRepository.events(userId, pathId, [questionId])).toEqual([
+        {
+          id: state.learningEventId,
+          questionId,
+          substantiveRevisionId: evidence.questionRevisionId,
+          answeredAt: evidence.answeredAt,
+          isCorrect: evidence.isCorrect,
+          assistance: evidence.assistance,
+        },
+      ])
+      expect(
+        yield* Effect.all([
+          reviewHistoryRepository.events(stranger, pathId, [questionId]),
+          reviewHistoryRepository.events(userId, elsewhere, [questionId]),
+          reviewHistoryRepository.events(userId, pathId, [unasked]),
+        ]),
+      ).toEqual([[], [], []])
+    }),
+  )
+
+  it.effect('answers with the card stored last for each question of the learner', () =>
+    Effect.gen(function* () {
+      const { reviewHistoryRepository, userId, pathId, questionId, state } = yield* answered
+      const rated = { ...state.card, reps: 2 }
+
+      expect(yield* reviewHistoryRepository.cards(userId, pathId, [questionId])).toEqual(new Map())
+
+      yield* reviewHistoryRepository.storeStates([state])
+      yield* reviewHistoryRepository.storeStates([{ ...state, card: rated }])
+
+      expect(yield* reviewHistoryRepository.cards(userId, pathId, [questionId])).toEqual(
+        new Map([[questionId, rated]]),
+      )
+      expect(
+        yield* Effect.all([
+          reviewHistoryRepository.cards(stranger, pathId, [questionId]),
+          reviewHistoryRepository.cards(userId, elsewhere, [questionId]),
+          reviewHistoryRepository.cards(userId, pathId, [unasked]),
+        ]),
+      ).toEqual([new Map(), new Map(), new Map()])
+    }),
+  )
+
+  it.effect('forgets the answers and cards of a path', () =>
+    Effect.gen(function* () {
+      const { reviewHistoryRepository, userId, pathId, questionId, state } = yield* answered
+
+      yield* reviewHistoryRepository.storeStates([state])
+      yield* reviewHistoryRepository.deletePath(userId, pathId)
+
+      expect(yield* reviewHistoryRepository.events(userId, pathId, [questionId])).toEqual([])
+      expect(yield* reviewHistoryRepository.cards(userId, pathId, [questionId])).toEqual(new Map())
+    }),
+  )
+
+  it.effect('tells the substantive content of an answered revision', () =>
+    Effect.gen(function* () {
+      const reviewHistoryRepository = yield* ReviewHistoryRepository
+      const { questionRevisionId } = (yield* given).evidence
+
+      expect(yield* reviewHistoryRepository.contents([questionRevisionId])).toEqual([
+        {
+          questionRevisionId,
+          substantiveRevisionId: questionRevisionId,
+          currentSubstantiveRevisionId: questionRevisionId,
+        },
+      ])
+    }),
+  )
+}

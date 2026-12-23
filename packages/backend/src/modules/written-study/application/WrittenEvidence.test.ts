@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { LearningEventId, studyMode } from '@inzpro/domain/modules/learning/review'
+import { studyMode } from '@inzpro/domain/modules/learning/review'
 import {
   AttemptQuestionPosition,
   MockExamAttemptId,
@@ -10,13 +10,10 @@ import { ReviewScheduler } from '~backend/modules/learning/public.js'
 
 import { type AnswerEvidence, EvidenceSource } from '../domain/AnswerEvidence.js'
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
+import * as InMemoryReviewHistoryRepository from '../testing/InMemoryReviewHistoryRepository.js'
 import * as StudyFixtures from '../testing/StudyFixtures.js'
 import { AnswerStatisticsRepository } from './ports/AnswerStatisticsRepository.js'
-import {
-  type NewReviewState,
-  ReviewHistoryRepository,
-  type StoredReviewEvent,
-} from './ports/ReviewHistoryRepository.js'
+import { ReviewHistoryRepository } from './ports/ReviewHistoryRepository.js'
 import { WrittenEvidence } from './WrittenEvidence.js'
 
 const { pathId, userId } = ApplicationFixtures
@@ -65,37 +62,26 @@ describe('WrittenEvidence', () => {
   })
 
   const history = ({ currentRevisionId = revisionId } = {}) => {
-    const events: Array<StoredReviewEvent> = []
-    const states: Array<NewReviewState> = []
     const statistics: Array<string> = []
 
+    const repository = InMemoryReviewHistoryRepository.layer({
+      revisions: new Map([
+        [
+          revisionId,
+          {
+            questionRevisionId: revisionId,
+            substantiveRevisionId: revisionId,
+            currentSubstantiveRevisionId: currentRevisionId,
+          },
+        ],
+      ]),
+    })
+
     const layer = WrittenEvidence.layer.pipe(
-      Layer.provide(
+      Layer.provideMerge(
         Layer.mergeAll(
+          repository,
           ReviewScheduler.layer,
-          Layer.mock(ReviewHistoryRepository)({
-            contents: () =>
-              Effect.succeed([
-                {
-                  questionRevisionId: revisionId,
-                  substantiveRevisionId: revisionId,
-                  currentSubstantiveRevisionId: currentRevisionId,
-                },
-              ]),
-            events: () => Effect.sync(() => [...events]),
-            addEvents: (_, [evidence]) =>
-              Effect.sync(() => {
-                const id = LearningEventId.make(StudyFixtures.uuid(500 + events.length))
-
-                events.push({ ...evidence, id, substantiveRevisionId: revisionId })
-
-                return new Map([[evidence.questionId, id]])
-              }),
-            storeStates: stored =>
-              Effect.sync(() => {
-                states.push(...stored)
-              }),
-          }),
           Layer.mock(AnswerStatisticsRepository)({
             record: answers =>
               Effect.sync(() => {
@@ -106,74 +92,84 @@ describe('WrittenEvidence', () => {
       ),
     )
 
-    return { states, statistics, layer }
+    return { statistics, layer }
   }
 
-  it.effect('counts a late exam answer at the time it was given', () =>
+  const storedCard = ReviewHistoryRepository.use(reviewHistory =>
+    reviewHistory.cards(userId, pathId, [questionId]),
+  ).pipe(Effect.map(cards => cards.get(questionId)))
+
+  it.effect('returns a late wrong exam answer for review after the study it missed', () =>
     Effect.gen(function* () {
-      const inOrder = history()
-      const late = history()
+      const { statistics, layer } = history()
 
-      yield* WrittenEvidence.use(evidence =>
-        Effect.andThen(
-          evidence.recordExamAnswers(examBatch(StudyFixtures.openedAt)),
-          evidence.record(learner, [studied(later)]),
-        ),
-      ).pipe(Effect.provide(inOrder.layer))
+      const card = yield* Effect.gen(function* () {
+        const writtenEvidence = yield* WrittenEvidence
 
-      yield* WrittenEvidence.use(evidence =>
-        Effect.andThen(
-          evidence.record(learner, [studied(later)]),
-          evidence.recordExamAnswers(examBatch(StudyFixtures.openedAt)),
-        ),
-      ).pipe(Effect.provide(late.layer))
+        yield* writtenEvidence.record(learner, [studied(later)])
+        yield* writtenEvidence.recordExamAnswers(examBatch(StudyFixtures.openedAt))
 
-      expect(late.states.at(-1)?.card).toEqual(inOrder.states.at(-1)?.card)
-      expect(late.states.at(-1)?.card.lastReviewAt).toEqual(Option.some(later))
-      expect(late.statistics).toEqual(['study', 'exam'])
+        return yield* storedCard
+      }).pipe(Effect.provide(layer))
+
+      expect(card).toMatchObject({ reps: 2, lapses: 1, lastReviewAt: Option.some(later) })
+      expect(statistics).toEqual(['study', 'exam'])
     }),
   )
 
-  it.effect('answers with the card each question had before the answer', () =>
+  it.effect('answers with the card each question had stored before the answer', () =>
     Effect.gen(function* () {
-      const { states, layer } = history()
+      const { layer } = history()
 
-      const [first, second] = yield* WrittenEvidence.use(evidence =>
-        Effect.all([
-          evidence.record(learner, [studied(StudyFixtures.openedAt)]),
-          evidence.record(learner, [studied(later)]),
-        ]),
-      ).pipe(Effect.provide(layer))
+      const [first, stored, second] = yield* Effect.gen(function* () {
+        const writtenEvidence = yield* WrittenEvidence
+        const before = yield* writtenEvidence.record(learner, [studied(StudyFixtures.openedAt)])
+        const rated = yield* storedCard
+
+        const after = yield* writtenEvidence.record(learner, [
+          {
+            ...studied(later),
+            source: EvidenceSource.StudySessionAnswer({
+              sessionId: StudyFixtures.sessionId,
+              position: StudyFixtures.sheetQuestion(2).position,
+            }),
+          },
+        ])
+
+        return [before, rated, after] as const
+      }).pipe(Effect.provide(layer))
 
       expect(first.size).toBe(0)
-      expect(second.get(questionId)).toEqual(states[0]?.card)
+      expect(second.get(questionId)).toEqual(stored)
     }),
   )
 
   it.effect('keeps the review state when the answered wording was replaced', () =>
     Effect.gen(function* () {
-      const { states, statistics, layer } = history({
-        currentRevisionId: StudyFixtures.revisionIdOf(2),
-      })
+      const { statistics, layer } = history({ currentRevisionId: StudyFixtures.revisionIdOf(2) })
 
-      yield* WrittenEvidence.use(evidence =>
-        evidence.record(learner, [studied(StudyFixtures.openedAt)]),
-      ).pipe(Effect.provide(layer))
+      const card = yield* Effect.gen(function* () {
+        const writtenEvidence = yield* WrittenEvidence
 
-      expect(states).toEqual([])
+        yield* writtenEvidence.record(learner, [studied(StudyFixtures.openedAt)])
+
+        return yield* storedCard
+      }).pipe(Effect.provide(layer))
+
+      expect(card).toBeUndefined()
       expect(statistics).toEqual(['study'])
     }),
   )
 
   it.effect('reads and writes nothing without answers', () =>
     Effect.gen(function* () {
-      const { states, statistics, layer } = history()
+      const { statistics, layer } = history()
 
-      yield* WrittenEvidence.use(evidence => evidence.record(learner, [])).pipe(
+      const previous = yield* WrittenEvidence.use(evidence => evidence.record(learner, [])).pipe(
         Effect.provide(layer),
       )
 
-      expect([states, statistics]).toEqual([[], []])
+      expect([previous.size, statistics]).toEqual([0, []])
     }),
   )
 })

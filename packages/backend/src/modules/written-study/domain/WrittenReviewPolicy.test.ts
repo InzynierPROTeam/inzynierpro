@@ -46,21 +46,55 @@ const history = [
   event(6, '2027-01-20T09:00:00.000Z', true, 'explanation'),
 ]
 
+const firstOfTheDay = {
+  assistance: 'none',
+  isNewCard: false,
+  isFirstAnswerOfStudyDay: true,
+  isOlderThanReview: false,
+} as const
+
 const ratingCases = [
-  ['an independent correct answer', true, 'none', false, true, Option.some(goodRating)],
-  ['a correct answer after the note', true, 'note', false, true, Option.some(hardRating)],
-  ['a new card after the explanation', true, 'explanation', true, true, Option.some(againRating)],
-  ['a known card after the explanation', true, 'explanation', false, true, Option.none()],
+  ['an independent correct answer', { isCorrect: true }, Option.some(goodRating)],
   [
-    'a wrong answer after the explanation',
-    false,
-    'explanation',
-    false,
-    true,
+    'a correct answer after the note',
+    { isCorrect: true, assistance: 'note' },
+    Option.some(hardRating),
+  ],
+  [
+    'a new card after the explanation',
+    { isCorrect: true, assistance: 'explanation', isNewCard: true },
     Option.some(againRating),
   ],
-  ['a later correct answer of the day', true, 'none', false, false, Option.none()],
-  ['a later wrong answer of the day', false, 'none', false, false, Option.some(againRating)],
+  [
+    'a known card after the explanation',
+    { isCorrect: true, assistance: 'explanation' },
+    Option.none(),
+  ],
+  [
+    'a wrong answer after the explanation',
+    { isCorrect: false, assistance: 'explanation' },
+    Option.some(againRating),
+  ],
+  [
+    'a later correct answer of the day',
+    { isCorrect: true, isFirstAnswerOfStudyDay: false },
+    Option.none(),
+  ],
+  [
+    'a later wrong answer of the day',
+    { isCorrect: false, isFirstAnswerOfStudyDay: false },
+    Option.some(againRating),
+  ],
+  [
+    'a correct answer older than the last review',
+    { isCorrect: true, isOlderThanReview: true },
+    Option.none(),
+  ],
+  [
+    'a wrong answer older than the last review',
+    { isCorrect: false, isOlderThanReview: true },
+    Option.some(againRating),
+  ],
 ] as const
 
 const Answer = Schema.Struct({
@@ -91,19 +125,9 @@ describe('WrittenReviewPolicy', () => {
     },
   )
 
-  it.each(ratingCases)(
-    'rates %s',
-    (_, isCorrect, assistance, isNewCard, isFirstAnswerOfStudyDay, rating) => {
-      expect(
-        WrittenReviewPolicy.writtenReviewRating({
-          isCorrect,
-          assistance,
-          isNewCard,
-          isFirstAnswerOfStudyDay,
-        }),
-      ).toEqual(rating)
-    },
-  )
+  it.each(ratingCases)('rates %s', (_, answer, rating) => {
+    expect(WrittenReviewPolicy.writtenReviewRating({ ...firstOfTheDay, ...answer })).toEqual(rating)
+  })
 
   it.layer(ReviewScheduler.layer)('replaying a history', replayed => {
     replayed.effect('gives the golden review card', () =>
@@ -149,14 +173,60 @@ describe('WrittenReviewPolicy', () => {
       }),
     )
 
+    replayed.effect.each([
+      { studied: 'the same day', studiedAt: '2027-01-04T12:00:00.000Z' },
+      { studied: 'the next day', studiedAt: '2027-01-05T12:00:00.000Z' },
+    ])(
+      'returns a late wrong answer for review after the study of $studied it missed',
+      ({ studiedAt }) =>
+        Effect.gen(function* () {
+          const study = event(1, studiedAt)
+          const late = event(2, '2027-01-04T09:00:00.000Z', false)
+          const studied = Option.getOrThrow(yield* replay([study]))
+          const returned = Option.getOrThrow(yield* replay([study, late]))
+
+          expect(returned).toMatchObject({
+            learningEventId: late.id,
+            card: { reps: 2, lapses: 1, lastReviewAt: Option.some(study.answeredAt) },
+          })
+          expect(DateTime.isLessThan(returned.card.dueAt, studied.card.dueAt)).toBe(true)
+        }),
+    )
+
+    replayed.effect('keeps what newer study scheduled after a late right answer', () =>
+      Effect.gen(function* () {
+        const study = event(1, '2027-01-05T12:00:00.000Z')
+        const late = event(2, '2027-01-04T09:00:00.000Z')
+
+        expect(yield* replay([study, late])).toEqual(yield* replay([study]))
+      }),
+    )
+
+    replayed.effect('lets later study rate a returned question by the normal rules', () =>
+      Effect.gen(function* () {
+        const study = event(1, '2027-01-04T12:00:00.000Z')
+        const late = event(2, '2027-01-04T09:00:00.000Z', false)
+        const sameDay = event(3, '2027-01-04T15:00:00.000Z')
+        const nextDay = event(4, '2027-01-05T12:00:00.000Z')
+        const returned = yield* replay([study, late])
+
+        expect(yield* replay([study, late, sameDay])).toEqual(returned)
+        expect(yield* replay([study, late, sameDay, nextDay])).toMatchObject(
+          Option.some({ learningEventId: nextDay.id, card: { reps: 3, lapses: 1 } }),
+        )
+      }),
+    )
+
     replayed.effect.prop(
-      'gives the same card whatever order the answers were recorded in',
+      'gives the same card whatever order the events are read in, late answers included',
       [Schema.Array(Answer)],
       ([answers]) =>
         Effect.gen(function* () {
           const events = eventsOf(answers)
+          const projection = yield* replay(events)
 
-          expect(yield* replay(events.toReversed())).toEqual(yield* replay(events))
+          expect(yield* replay(events.toReversed())).toEqual(projection)
+          expect(yield* replay(events)).toEqual(projection)
         }),
     )
   })

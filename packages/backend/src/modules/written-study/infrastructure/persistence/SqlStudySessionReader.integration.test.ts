@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   favoritesStudySession,
   regularStudySession,
@@ -25,10 +26,12 @@ integration('SqlStudySessionReader', shared => {
 
         yield* learner.answer(id, 1)
 
-        const open = yield* studySessionReader.stored(id)
+        const open = Option.getOrThrow(yield* studySessionReader.find(key))
 
         expect(open).toMatchObject({ questionCount: 2, answeredCount: 1, currentPosition: 2 })
-        expect(yield* studySessionReader.find(key)).toEqual(Option.some(open))
+        expect(yield* studySessionReader.find({ ...key, userId: UserId.make(pathId) })).toEqual(
+          Option.none(),
+        )
         expect(
           yield* studySessionReader.unfinished(userId, pathId, regularStudySession, inDocument),
         ).toEqual(Option.some(open))

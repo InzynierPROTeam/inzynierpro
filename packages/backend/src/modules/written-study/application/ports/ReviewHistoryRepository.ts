@@ -48,6 +48,11 @@ export class ReviewHistoryRepository extends Context.Service<
       learner: WrittenLearner,
       evidence: Arr.NonEmptyReadonlyArray<AnswerEvidence>,
     ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, LearningEventId>, InfrastructureError>
+    readonly cards: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      questionIds: Arr.NonEmptyReadonlyArray<WrittenQuestionId>,
+    ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, ReviewCard>, InfrastructureError>
     readonly storeStates: (
       states: Arr.NonEmptyReadonlyArray<NewReviewState>,
     ) => Effect.Effect<void, InfrastructureError>
