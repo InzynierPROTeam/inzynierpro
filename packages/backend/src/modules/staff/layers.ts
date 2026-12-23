@@ -3,7 +3,6 @@ import { Layer, type Option, type Redacted } from 'effect'
 import { StaffAccess } from './application/StaffAccess.js'
 import { StaffAccountData } from './application/StaffAccountData.js'
 import { StaffChanges } from './application/StaffChanges.js'
-import { StaffSeedAccess } from './application/StaffSeedAccess.js'
 import * as BootstrapHandlers from './http/BootstrapHandlers.js'
 import * as StaffHandlers from './http/StaffHandlers.js'
 import * as SqlStaffAccessReader from './infrastructure/persistence/SqlStaffAccessReader.js'
@@ -16,11 +15,9 @@ export const adapters = Layer.mergeAll(
   SqlTeamReader.layer,
 )
 
-export const services = Layer.mergeAll(
-  StaffAccountData.layer,
-  StaffChanges.layer,
-  StaffSeedAccess.layer,
-).pipe(Layer.provideMerge(StaffAccess.layer))
+export const services = Layer.mergeAll(StaffAccountData.layer, StaffChanges.layer).pipe(
+  Layer.provideMerge(StaffAccess.layer),
+)
 
 export const handlers = Layer.mergeAll(StaffHandlers.layer, BootstrapHandlers.layer)
 

@@ -15,7 +15,6 @@ import { StaffRepository } from '../application/ports/StaffRepository.js'
 import { StaffAccess } from '../application/StaffAccess.js'
 import { StaffAccountData } from '../application/StaffAccountData.js'
 import { StaffChanges } from '../application/StaffChanges.js'
-import { StaffSeedAccess } from '../application/StaffSeedAccess.js'
 
 const userId = (suffix: number) => UserId.make(`0190a000-0000-7000-8000-00000000000${suffix}`)
 
@@ -65,7 +64,10 @@ export const staffPorts = (
         ),
       findAccountIdByEmail: email =>
         Effect.succeed(
-          Option.fromUndefinedOr(accounts.find(({ name }) => emailOf(name) === email)?.id),
+          Option.fromUndefinedOr(
+            accounts.find(({ name, access }) => Option.isSome(access) && emailOf(name) === email)
+              ?.id,
+          ),
         ),
       hasAdmin: Effect.succeed(hasAdmin),
       hasOtherAdmin: () => Effect.succeed(hasOtherAdmin),
@@ -86,7 +88,7 @@ export const staffPorts = (
   )
 
 export const staffServices = (journal: Journal, options?: Options) =>
-  Layer.mergeAll(StaffAccountData.layer, StaffChanges.layer, StaffSeedAccess.layer).pipe(
+  Layer.mergeAll(StaffAccountData.layer, StaffChanges.layer).pipe(
     Layer.provideMerge(StaffAccess.layer),
     Layer.provideMerge(staffPorts(journal, options)),
   )

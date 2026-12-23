@@ -239,7 +239,7 @@ export const execute = Effect.fn('FinishSessionCommand.execute')(function* (inpu
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
 - A check of a permission that can be revoked concurrently belongs in the transaction of the write it guards.
-- A worker or seed operation has its own command. There is no flag that skips authorization.
+- A worker or seed operation has its own command. There is no flag that skips authorization. A seed command that checks no permission is named `Seed*Command`, stays out of `public.ts` and the application's services, and only `seed/` and tests may import it.
 - Repeating an operation is safe through business keys, versions and conditional writes, not a client idempotency key. The same intent returns the stored result without a second effect; a conflicting one is a business error.
 
 ### Staff authorisation

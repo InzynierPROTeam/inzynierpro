@@ -1,4 +1,4 @@
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import * as Staff from '~backend/modules/staff/layers.js'
 
@@ -19,9 +19,7 @@ export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
   }
 
   if (admin !== undefined) {
-    yield* transaction.run(
-      seedAdmin(admin).pipe(Effect.provide(Staff.services.pipe(Layer.provide(Staff.adapters)))),
-    )
+    yield* transaction.run(seedAdmin(admin).pipe(Effect.provide(Staff.adapters)))
     yield* Effect.logInfo('Made the --admin account an admin')
   }
 })

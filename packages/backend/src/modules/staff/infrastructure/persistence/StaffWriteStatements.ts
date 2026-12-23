@@ -1,7 +1,7 @@
 import { Permission } from '@inzpro/domain/common/permission'
 import { UserRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Schema } from 'effect'
+import { Effect, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import * as Table from '~backend/database/Table.js'
@@ -11,13 +11,22 @@ import {
   staffActivity,
   staffPermissions,
 } from '~backend/database/tables/staff.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+const outsideTransaction = () =>
+  new InfrastructureError({
+    service: 'StaffRepository',
+    cause: 'Staff access can be locked only in a transaction',
+  })
 
 export const makeStaffWriteStatements = (sql: SqlClient.SqlClient) => ({
-  lockAccess: SqlSchema.void({
-    Request: Schema.Void,
-    execute: () =>
-      sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('staff-management')}, 0))`,
-  }),
+  lockAccess: () =>
+    Effect.serviceOption(sql.transactionService).pipe(
+      Effect.filterOrFail(Option.isSome, outsideTransaction),
+      Effect.andThen(
+        sql`SELECT pg_advisory_xact_lock(hashtextextended(${advisoryLockKey('staff-management')}, 0))`,
+      ),
+    ),
   changeRole: SqlSchema.void({
     Request: Schema.Struct({ userId: UserId, role: UserRole }),
     execute: ({ userId, role }) => sql`

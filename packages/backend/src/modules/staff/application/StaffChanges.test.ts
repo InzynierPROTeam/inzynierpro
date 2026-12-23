@@ -1,13 +1,24 @@
 import { describe, expect, it } from '@effect/vitest'
 import { teamManagePermission } from '@inzpro/domain/common/permission'
-import { Effect } from 'effect'
-import { makeJournal } from '~backend/testing/Journal.js'
+import { Effect, Layer } from 'effect'
+import { type Journal, makeJournal } from '~backend/testing/Journal.js'
 
 import { StaffPermissionMissing } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
+import { StaffAccess } from './StaffAccess.js'
 import { StaffChanges } from './StaffChanges.js'
 
 const change = { operation: 'add_team_member', targetId: StaffPorts.learner } as const
+
+const notingChecks = (journal: Journal) =>
+  StaffChanges.layer.pipe(
+    Layer.provide(
+      Layer.mock(StaffAccess)({
+        require: (_userId, permission) => journal.note(`check ${permission}`),
+      }),
+    ),
+    Layer.provide(StaffPorts.staffPorts(journal)),
+  )
 
 describe('StaffChanges', () => {
   it.effect('locks, checks the permission, changes and records, in that order', () => {
@@ -24,8 +35,13 @@ describe('StaffChanges', () => {
       )
 
       expect(result).toBe('done')
-      expect(journal.entries).toEqual(['lock', 'change', 'activity add_team_member by account'])
-    }).pipe(Effect.provide(StaffPorts.staffServices(journal)))
+      expect(journal.entries).toEqual([
+        'lock',
+        'check team:manage',
+        'change',
+        'activity add_team_member by account',
+      ])
+    }).pipe(Effect.provide(notingChecks(journal)))
   })
 
   it.effect('neither changes nor records without the permission', () => {

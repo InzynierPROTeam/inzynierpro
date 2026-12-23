@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { teamManagePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -10,6 +11,7 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 import { StaffAccessReader } from '../../application/ports/StaffAccessReader.js'
 import { StaffRepository } from '../../application/ports/StaffRepository.js'
 import { TeamReader } from '../../application/ports/TeamReader.js'
+import { StaffChanges } from '../../application/StaffChanges.js'
 import type { AccessChangeRecord, PermissionGrant } from '../../domain/AccessChange.js'
 import * as StaffMembers from '../../testing/StaffMembers.js'
 
@@ -98,15 +100,38 @@ integration('the SQL staff repository', shared => {
       }),
     )
 
+    it.effect('refuses a change outside a transaction, where the lock would not hold', () =>
+      Effect.gen(function* () {
+        const staffChanges = yield* StaffChanges
+        const userId = yield* newAccount
+        let ran = false
+
+        const refusal = yield* Effect.flip(
+          staffChanges.perform(
+            userId,
+            teamManagePermission,
+            Effect.sync(() => {
+              ran = true
+            }),
+            () => ({ operation: 'add_team_member', targetId: userId }),
+          ),
+        )
+
+        expect(refusal).toMatchObject({ service: 'StaffRepository' })
+        expect(ran).toBe(false)
+      }),
+    )
+
     it.effect('lets one change of access wait for another', () =>
       Effect.gen(function* () {
         const staffRepository = yield* StaffRepository
+        const transaction = yield* Transaction
         const order: Array<string> = []
         const note = (step: string) => Effect.sync(() => order.push(step))
 
         yield* overlap(
           staffRepository.lockAccess.pipe(Effect.andThen(note('first'))),
-          staffRepository.lockAccess.pipe(Effect.andThen(note('second'))),
+          transaction.run(staffRepository.lockAccess.pipe(Effect.andThen(note('second')))),
         )
 
         expect(order).toEqual(['first', 'second'])
