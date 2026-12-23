@@ -16,6 +16,7 @@ import { SqlClient } from 'effect/sql'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { ConsumedQueues } from './ConsumedQueues.js'
+import { makeJobQueueStatements } from './JobQueueStatements.js'
 
 const retryBaseDelay = Duration.seconds(5)
 const retryMaxDelay = Duration.minutes(5)
@@ -25,6 +26,10 @@ export const jobSkipped = 'skipped'
 
 const attemptDuration = Metric.timer('app.background_jobs.duration', {
   description: 'Time a worker spent on one attempt of a job.',
+})
+
+const takenDelay = Metric.timer('app.background_jobs.delay', {
+  description: 'Time a ready job waited before a worker took it.',
 })
 
 // EXTERNAL: Effect PersistedQueue delivers at least once; handlers must be idempotent across crash redelivery.
@@ -71,6 +76,7 @@ export type JobQueueOptions<A> = {
 export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOptions<A>) {
   const sql = yield* SqlClient.SqlClient
   const consumedQueues = yield* ConsumedQueues
+  const statements = makeJobQueueStatements(sql, jobQueueTable)
 
   const queue: PersistedQueue.PersistedQueue<JobEnvelope<A>> = yield* PersistedQueue.make({
     name: options.name,
@@ -114,6 +120,23 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
       ),
     )
 
+  const measureTakenDelay = (id: string) =>
+    statements.findTakenDelay({ queue: options.name, id }).pipe(
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.void,
+          onSome: ({ delaySeconds }) =>
+            Metric.update(
+              Metric.withAttributes(takenDelay, { 'app.job.queue': options.name }),
+              Duration.seconds(delaySeconds),
+            ),
+        }),
+      ),
+      Effect.catch(error =>
+        Effect.logWarning('Could not read how long a job waited', redactCause(Cause.fail(error))),
+      ),
+    )
+
   return {
     name: options.name,
     offer: Effect.fn('JobQueue.offer', { attributes: { 'app.job.queue': options.name } })(
@@ -149,7 +172,8 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
 
             return queue
               .take(({ payload, trace }, job) => {
-                const run = handler(payload, job).pipe(
+                const run = measureTakenDelay(job.id).pipe(
+                  Effect.andThen(handler(payload, job)),
                   Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
                   Effect.tap(outcome =>
                     outcome === jobSkipped

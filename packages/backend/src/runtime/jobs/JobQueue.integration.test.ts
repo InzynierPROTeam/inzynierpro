@@ -321,6 +321,60 @@ const attemptsMeasured = (queue: string, outcome: string) =>
     ),
   ).pipe(Effect.map(({ count }) => count))
 
+const delayMeasured = (queue: string) =>
+  Metric.value(
+    Metric.withAttributes(
+      Metric.timer('app.background_jobs.delay', {
+        description: 'Time a ready job waited before a worker took it.',
+      }),
+      { 'app.job.queue': queue },
+    ),
+  )
+
+integration('the delay of a job', it => {
+  it.effect('is the time it waited, ready, for a worker to take it', () =>
+    Effect.gen(function* () {
+      const queue = yield* makeJobQueue(yield* probeQueue('delay'))
+      const waited = Duration.millis(200)
+      const id = yield* queue.offer({})
+
+      yield* backlogOf(queue.name).pipe(
+        Effect.filterOrFail(entry =>
+          Option.exists(entry.oldestReadyAge, age => Duration.isGreaterThan(age, waited)),
+        ),
+        Effect.retry(Schedule.spaced(pollInterval)),
+      )
+
+      const worker = yield* Effect.forkChild(queue.process(() => Effect.void))
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(worker)
+
+      const measured = yield* delayMeasured(queue.name)
+
+      expect(measured.count).toBe(1)
+      expect(measured.sum).toBeGreaterThan(Duration.toMillis(waited))
+    }).pipe(Effect.provide(queueing)),
+  )
+
+  it.effect('leaves out the time for which it was scheduled', () =>
+    Effect.gen(function* () {
+      const queue = yield* makeJobQueue(yield* probeQueue('scheduled-delay'))
+      const scheduledFor = Duration.seconds(2)
+      const worker = yield* Effect.forkChild(queue.process(() => Effect.void))
+      const id = yield* queue.offer({}, { delay: scheduledFor })
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(worker)
+
+      const measured = yield* delayMeasured(queue.name)
+
+      expect(measured.count).toBe(1)
+      expect(measured.sum).toBeLessThan(Duration.toMillis(scheduledFor))
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
 integration('a consumer of a queue', it => {
   it.effect('registers the queue it consumes', () =>
     Effect.gen(function* () {
