@@ -25,34 +25,39 @@ const inMemoryFiles = Layer.sync(FileSystem.FileSystem, () => {
   })
 })
 
+const workerReading = (reachable: Ref.Ref<boolean>) => {
+  const backlog = Effect.flatMap(Ref.get(reachable), isReachable =>
+    isReachable
+      ? Effect.succeed([])
+      : Effect.fail(new InfrastructureError({ service: 'JobBacklogReader', cause: 'down' })),
+  )
+
+  const reader = Layer.succeed(JobBacklogReader, {
+    isPending: () => Effect.succeed(false),
+    backlog,
+    failedJobs: Effect.succeed([]),
+    recentFailures: Effect.succeed([]),
+  })
+
+  return WorkerApplication.layer(() => Effect.void, {
+    heartbeatFile,
+    release: 'release',
+  }).pipe(Layer.provide([reader, PersistedQueue.layerStoreMemory]))
+}
+
+const heartbeat = readHeartbeat(heartbeatFile)
+
+const alive = Effect.map(heartbeat, found => found['app.worker.alive'])
+
 describe('worker health', () => {
   it.effect('stops the heartbeat while the job backlog cannot be read', () =>
     Effect.gen(function* () {
       const reachable = yield* Ref.make(true)
 
-      const backlog = Effect.flatMap(Ref.get(reachable), isReachable =>
-        isReachable
-          ? Effect.succeed([])
-          : Effect.fail(new InfrastructureError({ service: 'JobBacklogReader', cause: 'down' })),
-      )
-
-      const reader = Layer.succeed(JobBacklogReader, {
-        isPending: () => Effect.succeed(false),
-        backlog,
-        failedJobs: Effect.succeed([]),
-        recentFailures: Effect.succeed([]),
-      })
-
-      const worker = WorkerApplication.layer(() => Effect.void, {
-        heartbeatFile,
-        release: 'release',
-      }).pipe(Layer.provide([reader, PersistedQueue.layerStoreMemory]))
-
       yield* Effect.gen(function* () {
-        const alive = Effect.map(
-          readHeartbeat(heartbeatFile),
-          heartbeat => heartbeat['app.worker.alive'],
-        )
+        yield* TestClock.adjust('1 second')
+
+        expect(yield* alive).toBe(true)
 
         yield* TestClock.adjust('5 minutes')
 
@@ -67,7 +72,24 @@ describe('worker health', () => {
         yield* TestClock.adjust('2 minutes')
 
         expect(yield* alive).toBe(true)
-      }).pipe(Effect.provide(worker))
+      }).pipe(Effect.provide(workerReading(reachable)))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('writes its first heartbeat only after the job backlog has been read', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(false)
+
+      yield* Effect.gen(function* () {
+        yield* TestClock.adjust('30 seconds')
+
+        expect(yield* heartbeat).toStrictEqual({ 'app.worker.alive': false })
+
+        yield* Ref.set(reachable, true)
+        yield* TestClock.adjust('30 seconds')
+
+        expect(yield* alive).toBe(true)
+      }).pipe(Effect.provide(workerReading(reachable)))
     }).pipe(Effect.provide(inMemoryFiles)),
   )
 })

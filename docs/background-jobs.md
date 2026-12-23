@@ -50,7 +50,7 @@ The worker supervises the backlog reading and every consumer started by `startJo
 
 The worker writes a heartbeat every 15 seconds to `WORKER_HEARTBEAT_FILE` (default `/tmp/inzpro-worker-heartbeat.json`) while both hold:
 
-- The backlog was read successfully in the last three minutes. It is read every minute, so consumers that loop against an unreachable database stop the heartbeat.
+- The backlog was read successfully in the last three minutes. It is read every minute, so consumers that loop against an unreachable database stop the heartbeat. The first heartbeat follows the first successful read, so a worker that never reaches the database writes none.
 - No consumer keeps failing, that is, failed three times with less than two minutes between failures.
 
 A single failure leaves the worker healthy: the consumer has already restarted, and replacing the container would interrupt the jobs of all the other consumers without repairing anything. A consumer that keeps failing does not recover by itself, so the container reports it.
