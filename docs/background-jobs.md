@@ -28,7 +28,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 - `account-cleanups` (`account-deletion`): removes a deleted account's private data and then the account itself ([architecture.md](architecture.md#api-modules)). The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
 - `material-update-runs` (`material-updates`): collects each path's MaterialUpdate and notifies its learners once a day. The worker offers the day's run every hour with the job ID `material-update-run-<Warsaw date>`, delayed until 06:00 Europe/Warsaw, so restarts and several workers offer it once.
 
-- `content-upload-purges` (`runtime/storage`): removes objects that have been pending for 24 hours: staged uploads ([rich-content.md](rich-content.md#image-upload)) and files written by an operation that never recorded them. A file that cannot be removed is logged, keeps its pending entry for the next run and does not stop the others. The worker offers the purge every hour with the job ID `content-upload-purge-<hour since the epoch>`, and running it again changes nothing.
+- `content-upload-purges` (`runtime/storage`): removes objects that have been pending for 24 hours: staged uploads ([rich-content.md](rich-content.md#image-upload)) and files written by an operation that never recorded them. A file that cannot be removed is logged, keeps its pending entry for the next run and does not stop the others; after the last file the job fails, so it is retried and a storage outage leaves a failed job. The worker offers the purge every hour with the job ID `content-upload-purge-<hour since the epoch>`, and running it again changes nothing.
 - `work-redactions` (`work-items`): each redaction schedules deletion of its original after 30 days. The job carries only the redaction ID. Restoring before expiry makes delivery a no-op.
 
 - `eli-base-text-builds` (`learning-content`): imports a base text from ELI, stores its official PDF, and records the draft edition and validation report. Jobs carry a build ID. Repeated delivery reuses a committed edition, and the content upload purge removes a PDF left behind by a worker that stopped before committing.
@@ -50,7 +50,7 @@ The worker supervises the backlog reading and every consumer started by `startJo
 
 The worker writes a heartbeat every 15 seconds to `WORKER_HEARTBEAT_FILE` (default `/tmp/inzpro-worker-heartbeat.json`) while both hold:
 
-- The backlog was read successfully in the last three minutes. It is read every minute, so consumers that loop against an unreachable database stop the heartbeat.
+- The backlog was read successfully in the last three minutes. It is read every minute, so consumers that loop against an unreachable database stop the heartbeat. The first heartbeat follows the first successful read, so a worker that never reaches the database writes none.
 - No consumer keeps failing, that is, failed three times with less than two minutes between failures.
 
 A single failure leaves the worker healthy: the consumer has already restarted, and replacing the container would interrupt the jobs of all the other consumers without repairing anything. A consumer that keeps failing does not recover by itself, so the container reports it.

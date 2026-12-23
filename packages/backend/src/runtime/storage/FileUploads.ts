@@ -110,7 +110,7 @@ export class FileUploads extends Context.Service<
       const purge = ({ storageKey }: PendingFile) =>
         fileStorage.remove(storageKey).pipe(
           Effect.andThen(storedFiles.removePending(storageKey)),
-          Effect.catch(error =>
+          Effect.tapError(error =>
             Effect.logWarning(
               'Could not purge a stale upload, which stays for the next run',
               redactFailure(error),
@@ -224,15 +224,23 @@ export class FileUploads extends Context.Service<
 
           let after = { createdAt: DateTime.makeUnsafe(0), storageKey: '' }
           let found = 0
+          let kept = 0
 
           do {
             const files = yield* storedFiles.pendingUntil({ until, after, limit: purgeBatchSize })
+            const [, failures] = yield* Effect.partition(files, purge)
 
-            yield* Effect.forEach(files, purge, { discard: true })
-
+            kept += failures.length
             found = files.length
             after = files.at(-1) ?? after
           } while (found === purgeBatchSize)
+
+          if (kept > 0) {
+            return yield* new InfrastructureError({
+              service: 'FileUploads',
+              cause: `Could not purge ${kept} stale uploads`,
+            })
+          }
         }).pipe(Effect.withSpan('FileUploads.purgeStale')),
       })
     }),

@@ -1,10 +1,11 @@
 import { Effect, Schema } from 'effect'
-import { SqlClient, SqlSchema } from 'effect/sql'
+import { SqlClient, SqlSchema, type Statement } from 'effect/sql'
 
 export const overlapStatements = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
 
   return {
+    lockTable: (table: Statement.Fragment) => sql`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`,
     findBackend: SqlSchema.findOne({
       Request: Schema.Void,
       Result: Schema.Struct({ pid: Schema.Int }),

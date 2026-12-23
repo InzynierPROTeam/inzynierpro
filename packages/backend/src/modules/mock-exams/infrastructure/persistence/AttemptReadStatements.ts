@@ -16,6 +16,7 @@ import { questionAnswers, questionRevisions } from '~backend/database/tables/lea
 import {
   examBlueprintSections,
   examBlueprintVersions,
+  mockExamAttemptPauses,
   mockExamAttemptQuestions,
   mockExamAttemptSectionResults,
   mockExamAttempts,
@@ -29,6 +30,8 @@ const attempts = mockExamAttempts.as('a')
 const retries = mockExamAttempts.as('retry')
 
 const attemptQuestions = mockExamAttemptQuestions.as('q')
+
+const pauses = mockExamAttemptPauses.as('p')
 
 const sectionResults = mockExamAttemptSectionResults.as('sr')
 
@@ -58,8 +61,13 @@ const summaryColumns = {
 
 const summaryRecord = Table.select(summaryColumns)
 
-const detailRecord = Table.select({
+const joinedPause = { pausedAt: Table.nullable(pauses.pausedAt), endedAt: pauses.endedAt }
+
+const pausedSummaryRecord = Table.select({ ...summaryColumns, ...joinedPause })
+
+const pausedDetailRecord = Table.select({
   ...summaryColumns,
+  ...joinedPause,
   blueprintPassThreshold: versions.passThreshold,
   hasFinishedRetry: Table.expression(Schema.Boolean)`EXISTS (
     SELECT 1
@@ -114,16 +122,22 @@ export const makeAttemptReadStatements = (sql: SqlClient.SqlClient) => {
       AND ${versions.version} = ${attempts.blueprintVersion}
   `
 
+  const attemptsWithPauses = sql`
+    ${attemptsWithVersion}
+    LEFT JOIN ${pauses} ON ${pauses.attemptId} = ${attempts.id}
+  `
+
   return {
-    findUnfinished: SqlSchema.findOneOption({
+    findUnfinished: SqlSchema.findAll({
       Request: PathAttempts,
-      Result: summaryRecord.Result,
+      Result: pausedSummaryRecord.Result,
       execute: ({ userId, pathId }) => sql`
-        SELECT ${summaryRecord.columns}
-        FROM ${attemptsWithVersion}
+        SELECT ${pausedSummaryRecord.columns}
+        FROM ${attemptsWithPauses}
         WHERE ${attempts.userId} = ${userId}
           AND ${attempts.qualificationPathId} = ${pathId}
           AND ${attempts.status} IN ${sql.in(unfinishedAttemptStatuses)}
+        ORDER BY ${pauses.pausedAt}, ${pauses.id}
       `,
     }),
     findLatest: SqlSchema.findOneOption({
@@ -138,15 +152,16 @@ export const makeAttemptReadStatements = (sql: SqlClient.SqlClient) => {
         LIMIT 1
       `,
     }),
-    findDetails: SqlSchema.findOneOption({
+    findDetails: SqlSchema.findAll({
       Request: PathAttempt,
-      Result: detailRecord.Result,
+      Result: pausedDetailRecord.Result,
       execute: ({ userId, pathId, attemptId }) => sql`
-        SELECT ${detailRecord.columns}
-        FROM ${attemptsWithVersion}
+        SELECT ${pausedDetailRecord.columns}
+        FROM ${attemptsWithPauses}
         WHERE ${attempts.id} = ${attemptId}
           AND ${attempts.userId} = ${userId}
           AND ${attempts.qualificationPathId} = ${pathId}
+        ORDER BY ${pauses.pausedAt}, ${pauses.id}
       `,
     }),
     findResultSections: SqlSchema.findAll({

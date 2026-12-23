@@ -32,7 +32,10 @@ export const layer = <A, E, R>(
         (settled, recent) => settled && recent,
       )
 
-      yield* Effect.forkScoped(writeHeartbeats(heartbeatFile, release, isHealthy))
+      yield* backlogWatch.firstRead.pipe(
+        Effect.andThen(writeHeartbeats(heartbeatFile, release, isHealthy)),
+        Effect.forkScoped,
+      )
 
       yield* Effect.logInfo('Worker started')
       yield* Effect.addFinalizer(() => Effect.logInfo('Worker stopped'))
