@@ -25,6 +25,15 @@ const contract = (owner: string, method: string) =>
   `export class ${owner} extends Context.Service<${owner}, {readonly check: () => Effect.Effect<void>}>()('backend/x/${owner}') {static readonly layer = Layer.succeed(${owner}, ${owner}.of({check: ${method}}))}`
 
 const untraced = { messageId: 'untraced' }
+const construction = { messageId: 'construction' }
+const transition = `${module}/application/AttemptTransition.ts`
+const policy = `${module}/domain/AttemptClockPolicy.ts`
+const importPort = "import { AttemptReader } from '../../application/ports/AttemptReader.js'\n"
+const find = "{ find: Effect.fn('SqlAttemptReader.find')(fn) }"
+
+const implemented = (value: string) =>
+  `${importPort}export const layer = Layer.effect(AttemptReader, Effect.gen(function* () { ${value} }))`
+
 const misnamed = { messageId: 'misnamed' }
 
 tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule, {
@@ -66,6 +75,22 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       code: 'export const requirePathAccess = () => Effect.void',
       filename: '/repo/packages/backend/src/modules/preparation/application/PathAccessPolicy.ts',
     },
+    { filename: adapter, code: implemented(`return AttemptReader.of(${find})`) },
+    {
+      filename: adapter,
+      code: `${importPort}const make = Effect.sync(() => AttemptReader.of(${find}))\nexport const layer = Layer.effect(AttemptReader, make)`,
+    },
+    {
+      filename: adapter,
+      code: `${importPort}export const layer = Layer.succeed(AttemptReader, AttemptReader.of(${find}))`,
+    },
+    {
+      filename: transition,
+      code: "export const transitionAttempt = Effect.fn('AttemptTransition.transitionAttempt')(run)",
+    },
+    { filename: transition, code: "const expire = Effect.fn('expire')(run)" },
+    { filename: policy, code: 'export const changeAnswer = Effect.fnUntraced(run)' },
+    { filename: policy, code: 'export const deadlineOf = (attempt) => attempt.deadline' },
   ],
   invalid: [
     { filename: finish, code: 'export const execute = () => Effect.void', errors: [untraced] },
@@ -156,6 +181,29 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
           data: { name: 'documents', span: 'StudyReader.documents' },
         },
       ],
+    },
+    ...[
+      implemented(`return ${find}`),
+      implemented(`if (flag) { return ${find} } return AttemptReader.of(${find})`),
+      `${importPort}export const layer = Layer.succeed(AttemptReader, ${find})`,
+      `${importPort}export const layer = Layer.effect(AttemptReader, Effect.succeed(${find}))`,
+    ].map(code => ({ filename: adapter, code, errors: [construction] })),
+    {
+      filename: transition,
+      code: "export const transitionAttempt = Effect.fn('Attempt.transition')(run)",
+      errors: [misnamed],
+    },
+    {
+      filename: policy,
+      code: "const changeAnswer = Effect.fn('changeAnswer')(run)\nexport { changeAnswer }",
+      errors: [misnamed],
+    },
+    {
+      filename: service,
+      code:
+        contract('LearnerData', "Effect.fn('LearnerData.check')(fn)") +
+        "\nexport const forget = Effect.fn('forget')(run)",
+      errors: [misnamed],
     },
   ],
 })

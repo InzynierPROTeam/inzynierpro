@@ -24,6 +24,8 @@ export const tracedBackendOperationsRule = defineRule({
     messages: {
       untraced: "Build `{{name}}` with `Effect.fn('{{span}}')` so the operation gets a span.",
       misnamed: 'Name the span of `{{name}}` after its owner, for example `{{span}}`.',
+      construction:
+        'Construct {{tag}} with `{{tag}}.of(...)`, so its methods are traced and checked.',
     },
   },
   create(context) {

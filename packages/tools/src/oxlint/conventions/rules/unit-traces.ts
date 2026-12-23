@@ -1,6 +1,7 @@
 import type { Context, ESTree, Visitor } from '@oxlint/plugins'
 
 import type { BackendSource } from '../../backend-source.ts'
+import { constructsWith, enclosingFunction, implementationOf } from './adapter-construction.ts'
 import { memberPath } from './member-path.ts'
 import { serviceTraces } from './service-traces.ts'
 import { effectFnSpanName, traceCheck } from './trace-check.ts'
@@ -49,6 +50,47 @@ const operationTraces = (context: Context, file: string, operation: string): Vis
   }
 }
 
+const exportTraces = (context: Context, file: string): Visitor => ({
+  Program(node) {
+    const bindings = new Map<string, ESTree.Node>()
+    const exported: Array<{ node: ESTree.Node; local: string; name: string }> = []
+
+    for (const statement of node.body) {
+      const exporting = statement.type === 'ExportNamedDeclaration'
+      const declaration = exporting ? statement.declaration : statement
+
+      if (declaration?.type === 'VariableDeclaration') {
+        for (const { id, init } of declaration.declarations) {
+          if (id.type === 'Identifier' && init) {
+            bindings.set(id.name, init)
+
+            if (exporting) {
+              exported.push({ node: statement, local: id.name, name: id.name })
+            }
+          }
+        }
+      }
+
+      if (statement.type === 'ExportNamedDeclaration' && statement.source === null) {
+        for (const { local, exported: alias } of statement.specifiers) {
+          if (local.type === 'Identifier' && alias.type === 'Identifier') {
+            exported.push({ node: statement, local: local.name, name: alias.name })
+          }
+        }
+      }
+    }
+
+    for (const { node: at, local, name } of exported) {
+      const actual = effectFnSpanName(bindings.get(local))
+      const span = `${file}.${name}`
+
+      if (actual !== undefined && actual !== span) {
+        context.report({ node: at, messageId: 'misnamed', data: { name, span } })
+      }
+    }
+  },
+})
+
 const spanOfPipe = (node: ESTree.Node) => {
   if (node.type !== 'CallExpression' || !memberPath(node.callee)?.endsWith('.pipe')) {
     return undefined
@@ -68,14 +110,33 @@ const spanOfPipe = (node: ESTree.Node) => {
 const adapterTraces = (context: Context, file: string): Visitor => {
   const bindings = new Map<string, ESTree.Node>()
   const libraries = new Set<string>()
+  const imported = new Set<string>()
+  const returns = new Map<ESTree.Node, Array<ESTree.Node>>()
+  const services: Array<{ tag: string; value: ESTree.Node }> = []
   const implementations: Array<ESTree.ObjectExpression> = []
 
   return {
     ImportDeclaration(node) {
-      if (node.source.value === 'effect' || node.source.value.startsWith('effect/')) {
-        for (const specifier of node.specifiers) {
+      const library = node.source.value === 'effect' || node.source.value.startsWith('effect/')
+
+      for (const specifier of node.specifiers) {
+        imported.add(specifier.local.name)
+
+        if (library) {
           libraries.add(specifier.local.name)
         }
+      }
+    },
+    FunctionDeclaration(node) {
+      if (node.id) {
+        bindings.set(node.id.name, node)
+      }
+    },
+    ReturnStatement(node) {
+      const owner = enclosingFunction(node)
+
+      if (owner && node.argument) {
+        returns.set(owner, [...(returns.get(owner) ?? []), node.argument])
       }
     },
     VariableDeclarator(node) {
@@ -100,8 +161,20 @@ const adapterTraces = (context: Context, file: string): Visitor => {
       if (implementation && implementation.type === 'ObjectExpression') {
         implementations.push(implementation)
       }
+
+      const service = implementationOf(node)
+
+      if (service !== undefined) {
+        services.push(service)
+      }
     },
     'Program:exit'() {
+      for (const { tag, value } of services) {
+        if (imported.has(tag) && !constructsWith(value, tag, { bindings, returns })) {
+          context.report({ node: value, messageId: 'construction', data: { tag } })
+        }
+      }
+
       for (const property of implementations.flatMap(({ properties }) => properties)) {
         if (property.type !== 'Property' || property.key.type !== 'Identifier') {
           continue
@@ -140,7 +213,15 @@ export const unitTraces = (context: Context, source: BackendSource): Visitor => 
     return adapterTraces(context, name)
   }
 
+  if (inUnit && layer === 'domain') {
+    return exportTraces(context, name)
+  }
+
+  if (inUnit && layer === 'application') {
+    return { ...serviceTraces(context, true), ...exportTraces(context, name) }
+  }
+
   const runtimeService = unit.kind === 'area' && path.startsWith('runtime/')
 
-  return (inUnit && layer === 'application') || runtimeService ? serviceTraces(context, true) : {}
+  return runtimeService ? serviceTraces(context, true) : {}
 }
