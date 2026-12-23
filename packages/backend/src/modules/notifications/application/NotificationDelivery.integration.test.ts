@@ -9,6 +9,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as NotificationFixtures from '../testing/NotificationFixtures.js'
+import { NotificationAccountData } from './NotificationAccountData.js'
 import { NotificationDelivery } from './NotificationDelivery.js'
 import { NotificationReader } from './ports/NotificationReader.js'
 
@@ -45,15 +46,33 @@ integration('the notification delivery', shared => {
       }),
     )
 
-    it.effect('creates nothing for an account pending deletion', () =>
+    it.effect('notifies every recipient whose account is not pending deletion', () =>
       Effect.gen(function* () {
         const leaving = yield* signedInVisitor
         const staying = yield* signedInVisitor
+        const another = yield* signedInVisitor
 
         yield* leaving.client.AccountDeletion.DeleteAccount()
-        yield* deliver([leaving.userId, staying.userId])
+        yield* deliver([leaving.userId])
+        yield* deliver([staying.userId, leaving.userId, another.userId])
 
-        expect(yield* Effect.forEach([leaving.userId, staying.userId], countUnread)).toEqual([0, 1])
+        expect(
+          yield* Effect.forEach([leaving.userId, staying.userId, another.userId], countUnread),
+        ).toEqual([0, 1, 1])
+      }),
+    )
+
+    it.effect('forgets the notifications of one account only', () =>
+      Effect.gen(function* () {
+        const forgotten = yield* signedInVisitor
+        const kept = yield* signedInVisitor
+
+        yield* deliver([forgotten.userId, kept.userId])
+        yield* NotificationAccountData.use(notificationAccountData =>
+          notificationAccountData.forgetAccount(forgotten.userId),
+        )
+
+        expect(yield* Effect.forEach([forgotten.userId, kept.userId], countUnread)).toEqual([0, 1])
       }),
     )
   })
