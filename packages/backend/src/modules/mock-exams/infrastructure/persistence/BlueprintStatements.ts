@@ -209,7 +209,7 @@ export const makeBlueprintStatements = (sql: SqlClient.SqlClient) => {
         FROM ${examBlueprints}
         WHERE ${examBlueprints.id} = ${blueprintId}
         LIMIT 1
-        FOR UPDATE
+        FOR NO KEY UPDATE
       `,
     }),
     addVersion: SqlSchema.void({

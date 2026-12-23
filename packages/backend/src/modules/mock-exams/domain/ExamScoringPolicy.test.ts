@@ -100,6 +100,9 @@ describe('ExamScoringPolicy', () => {
 
     expect(result.correct + result.incorrect).toBe(scored.length)
     expect(result.scored).toBe(scored.length)
+    expect(result.unanswered).toBeLessThanOrEqual(result.incorrect)
+    expect(result.percent).toBeGreaterThanOrEqual(0)
+    expect(result.percent).toBeLessThanOrEqual(100)
     expect(result.sections.reduce((total, section) => total + section.correct, 0)).toBe(
       result.correct,
     )

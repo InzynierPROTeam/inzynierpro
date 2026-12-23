@@ -11,9 +11,8 @@ import type { AttemptDeadline } from './ports/AttemptDeadlineScheduler.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 export const execute = Effect.fn('FinishAttemptAtDeadlineCommand.execute')(function* ({
-  attemptId,
-  userId,
   deadline,
+  ...key
 }: AttemptDeadline) {
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
@@ -21,9 +20,9 @@ export const execute = Effect.fn('FinishAttemptAtDeadlineCommand.execute')(funct
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLockService.lockUser(key.userId)
 
-      const locked = yield* mockExamAttemptRepository.lock({ userId, attemptId })
+      const locked = yield* mockExamAttemptRepository.lock(key)
       const now = yield* DateTime.now
 
       const running = Option.filter(
