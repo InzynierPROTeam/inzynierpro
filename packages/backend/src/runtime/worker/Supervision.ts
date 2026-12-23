@@ -18,6 +18,9 @@ const crashLoopFailures = 3
 
 type Streak = { readonly failures: number; readonly lastFailure: DateTime.Utc }
 
+const restartDelay = (failures: number) =>
+  Duration.min(Duration.times(restartBaseDelay, 2 ** (failures - 1)), restartMaxDelay)
+
 export type Supervise = <A, E, R>(
   name: string,
   consumer: Effect.Effect<A, E, R>,
@@ -37,12 +40,12 @@ export class Supervision extends Context.Service<
 
       const recordFailure = (name: string) =>
         Effect.flatMap(DateTime.now, now =>
-          Ref.update(streaks, current => {
+          Ref.modify(streaks, current => {
             const streak = current.get(name)
 
             const failures = streak !== undefined && isRecent(streak, now) ? streak.failures + 1 : 1
 
-            return new Map([...current, [name, { failures, lastFailure: now }]])
+            return [failures, new Map([...current, [name, { failures, lastFailure: now }]])]
           }),
         )
 
@@ -54,15 +57,11 @@ export class Supervision extends Context.Service<
               Effect.logError('Worker consumer failed and will restart', redactCause(cause)).pipe(
                 Effect.annotateLogs('app.worker.consumer', name),
                 Effect.andThen(recordFailure(name)),
+                Effect.flatMap(failures => Effect.sleep(restartDelay(failures))),
                 Effect.andThen(Effect.fail('restart' as const)),
               ),
           ),
-          Effect.retry(
-            Schedule.min([
-              Schedule.exponential(restartBaseDelay),
-              Schedule.spaced(restartMaxDelay),
-            ]),
-          ),
+          Effect.retry(Schedule.forever),
           Effect.forkScoped,
           Effect.asVoid,
         )
