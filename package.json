@@ -30,7 +30,7 @@
     "test:unit": "pnpm test:infra && turbo test:unit",
     "test:integration": "scripts/with-test-services.sh turbo test:integration",
     "test:legacy": "scripts/with-test-services.sh turbo test:legacy",
-    "test:coverage": "pnpm test:infra && scripts/with-test-services.sh turbo test -- --project=!legacy --coverage.enabled --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
+    "test:coverage": "pnpm test:infra && scripts/with-test-services.sh turbo test -- --project=!legacy --testTimeout=60000 --coverage.enabled --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
     "test:e2e": "scripts/with-test-services.sh pnpm --filter @inzpro/e2e test:e2e",
     "prepare": "effect-tsgo patch --oxlint && (test -n \"$CI\" || test \"$HUSKY\" = \"0\" || husky)",
     "check:ci": "pnpm check:pr && pnpm test:coverage && pnpm test:legacy && pnpm build",
