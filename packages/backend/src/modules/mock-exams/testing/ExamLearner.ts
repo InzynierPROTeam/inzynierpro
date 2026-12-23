@@ -26,6 +26,8 @@ export const onboardedLearner = Effect.fnUntraced(function* (
 
 type Learner = Effect.Success<ReturnType<typeof onboardedLearner>>
 
+export type Client = Learner['client']
+
 export const onPath = (learner: Learner, pathId: QualificationPathId) => {
   const mockExams = learner.client.MockExams
   const path = { qualificationPathId: pathId }

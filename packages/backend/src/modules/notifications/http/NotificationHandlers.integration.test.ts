@@ -11,6 +11,7 @@ import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/materi
 import {
   badgeEarnedNotification,
   materialUpdateNotification,
+  NotificationId,
   reportResolvedNotification,
   unreadNotificationPriority,
 } from '@inzpro/domain/modules/notifications/notification'
@@ -309,7 +310,7 @@ integration('the notification centre', shared => {
       }),
     )
 
-    it.effect('refuses a visitor who is not signed in', () =>
+    it.effect('refuses a visitor who is not signed in on every endpoint', () =>
       Effect.gen(function* () {
         const httpServer = yield* HttpServer.HttpServer
 
@@ -317,9 +318,16 @@ integration('the notification centre', shared => {
           baseUrl: HttpServer.formatAddress(httpServer.address),
         }).pipe(Effect.provide(FetchHttpClient.layer))
 
-        const refused = yield* Effect.flip(client.Notifications.GetNotifications({ query: {} }))
+        const params = { notificationId: NotificationId.make(uuid(9)) }
 
-        expect(refused).toEqual(new Unauthenticated())
+        const refusals = yield* Effect.all([
+          Effect.flip(client.Notifications.GetNotifications({ query: {} })),
+          Effect.flip(client.Notifications.GetUnreadNotificationCount()),
+          Effect.flip(client.Notifications.MarkNotificationRead({ params })),
+          Effect.flip(client.Notifications.MarkAllNotificationsRead()),
+        ])
+
+        expect(refusals).toEqual(refusals.map(() => new Unauthenticated()))
       }),
     )
   })

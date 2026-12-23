@@ -32,8 +32,8 @@ import {
   assignFixtureOralQuestion,
 } from '~backend/testing/legacy/OralLearningFixtures.js'
 import {
+  createMaterialUpdateFixture,
   createStudyFixture,
-  studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
 import {
   decodeBody,
@@ -95,7 +95,7 @@ test('creates one oral draft, rejects a stale save and discards an unpublished q
 })
 
 const questionFixture = async () => {
-  const fixture = await createStudyFixture(studySessionSpecialization)
+  const fixture = await createMaterialUpdateFixture('oralDrafts')
   const categoryId = await addFixtureOralCategory()
   const question = await addFixtureOralQuestion(fixture.pathId, categoryId, 1)
 

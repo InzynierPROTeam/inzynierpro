@@ -12,7 +12,7 @@ import {
   noExamBlueprint,
   tooFewExamQuestions,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
-import { Option } from 'effect'
+import { Option, Schema } from 'effect'
 
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import {
@@ -59,7 +59,58 @@ const available = (...counts: ReadonlyArray<number>) =>
     availableQuestionCount: QuestionCount.make(count),
   }))
 
+const Count = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 20 }))
+
+const Sections = Schema.NonEmptyArray(Schema.Struct({ drawn: Count, available: Count }))
+
+const sectionDocument = (index: number) =>
+  ReferenceDocumentId.make(AttemptFixtures.uuid(100 + index))
+
 describe('ExamBlueprintPolicy', () => {
+  it.prop(
+    'accepts exactly the thresholds that the questions of the sections can reach',
+    [Sections, Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))],
+    ([sections, passThreshold]) => {
+      const drawn = sections.map((entry, index) => section(entry.drawn, [sectionDocument(index)]))
+      const total = sections.reduce((sum, entry) => sum + entry.drawn, 0)
+      const documents = sections.map((_, index) => sectionDocument(index))
+
+      expect(ExamBlueprintPolicy.questionCountOf(drawn)).toBe(total)
+      expect(ExamBlueprintPolicy.violationOf(draft(passThreshold, drawn), [documents])).toEqual(
+        passThreshold >= 1 && passThreshold <= total
+          ? Option.none()
+          : Option.some(examThresholdOutOfRange),
+      )
+    },
+  )
+
+  it.prop(
+    'withholds the exam exactly when some section has fewer questions than it draws',
+    [Sections],
+    ([sections]) => {
+      const assigned = {
+        ...blueprint,
+        sections: sections.map((entry, index) => ({
+          position: ExamSectionPosition.make(index + 1),
+          name: ExamSectionName.make('Section'),
+          questionCount: QuestionCount.make(entry.drawn),
+          documents: [],
+        })),
+      }
+
+      const reason = ExamBlueprintPolicy.unavailableReasonOf(
+        Option.some(assigned),
+        available(...sections.map(entry => entry.available)),
+      )
+
+      expect(reason).toEqual(
+        sections.some(entry => entry.available < entry.drawn)
+          ? Option.some(tooFewExamQuestions)
+          : Option.none(),
+      )
+    },
+  )
+
   it.each([
     { threshold: 1, verdict: Option.none() },
     { threshold: 10, verdict: Option.none() },

@@ -57,6 +57,22 @@ describe('ExamDrawPolicy', () => {
       }),
   )
 
+  it.effect('takes the first eligible candidates of each section in the shuffled order', () =>
+    Effect.gen(function* () {
+      const [first, second, third, fourth, fifth] = candidatesOf([{ eligible: 3 }, { eligible: 2 }])
+
+      const taken = yield* ExamDrawPolicy.takeFromSections(sectionsDrawing([2, 1]), [
+        fifth!,
+        third!,
+        first!,
+        fourth!,
+        second!,
+      ])
+
+      expect(taken).toEqual([third, first, fifth])
+    }),
+  )
+
   it.effect('refuses the draw when a section has too few eligible questions', () =>
     Effect.gen(function* () {
       const failure = yield* Effect.flip(

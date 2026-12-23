@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { nextAttemptQuestionVersion } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { Effect, Option, Result } from 'effect'
+import { Effect, Option, Result, Schema } from 'effect'
 
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import * as AttemptDraftPolicy from './AttemptDraftPolicy.js'
@@ -24,7 +24,50 @@ const answered = {
   version: nextVersion,
 }
 
+const Choices = Schema.Array(
+  Schema.Struct({ choice: Schema.Literals([1, 2]), isStale: Schema.Boolean }),
+)
+
 describe('AttemptDraftPolicy', () => {
+  it.effect.prop(
+    'moves the version once for each change of choice and never over a newer one',
+    [Choices],
+    ([choices]) =>
+      Effect.gen(function* () {
+        let question = AttemptFixtures.unansweredQuestion
+        let expectedVersion: number = version
+        let selected = Option.none<number>()
+
+        for (const { choice, isStale } of choices) {
+          const outcome = yield* Effect.result(
+            AttemptDraftPolicy.changeAnswer(question, {
+              answerId: AttemptFixtures.answerId(choice),
+              expectedVersion: isStale ? version : question.version,
+              at,
+            }),
+          )
+
+          const isRepeat = Option.contains(selected, choice)
+          const isRefused = !isRepeat && isStale && question.version !== version
+
+          expect(Result.isFailure(outcome)).toBe(isRefused)
+
+          if (!isRepeat && !isRefused) {
+            expectedVersion += 1
+            selected = Option.some(choice)
+          }
+
+          question = Result.match(outcome, {
+            onFailure: () => question,
+            onSuccess: Option.getOrElse(() => question),
+          })
+        }
+
+        expect(question.version).toBe(expectedVersion)
+        expect(question.selectedAnswerId).toEqual(Option.map(selected, AttemptFixtures.answerId))
+      }),
+  )
+
   it.effect.each([
     { state: 'running', attempt: AttemptFixtures.inProgress, now: at, expected: Result.void },
     {
