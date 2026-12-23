@@ -40,6 +40,10 @@ Agreed by the owner on 2026-12-23:
 - Streak bridges stay as they are for now: answers of an exam finished late count on the earlier day, but a bridge already spent is not returned. Revisit when rewriting `gamification`.
 - The limit of 30 submission attempts a minute stays.
 - The Docker images keep `npm install --global pnpm@latest turbo@latest`, an earlier deliberate decision of the owner. pnpm and Turbo are not pinned there.
+- Step 5.5 rewrites the whole reference set at once: `staff`, `learning` with `daily-plan`, `written-study`, `account-deletion`, and the slice of `sources` that uploads a source PDF and calls ELI. This is not approval for step 6.
+- A round completed by withdrawing a question grants its reward with the next regular answer. The quiz stays as it is.
+- A favourites session takes the most recently added favourites first in both study modes, also when the learner asks for fewer than are marked. This changes ADR-0002; the oral mode changes to match the written one.
+- Session summaries show no earned XP, because the learner sees it right after each answer. The written mode gets none, the oral summary (`OralSessionResultCard`) loses it, and the API field goes if nothing else uses it. The animations after an answer and the mock exam result stay.
 
 ## Way of working
 
@@ -75,7 +79,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6b, `gamification`:** study days as `date`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
-- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events; the XP of a session on the session.
+- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events.
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
 
