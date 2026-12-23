@@ -14,7 +14,7 @@ Shared development dependencies live in the root package. Run `pnpm check` to ap
 
 Commit finished work locally in logical steps, on a branch other than `dev` or `main`; create the branch first when needed. Push or open a pull request only when explicitly requested.
 
-A pre-commit hook lints and formats only the staged files. Pull requests, except those into the architecture refactor branches, run `pnpm check:pr`: formatting, followed by lint with the architecture and naming rules and type checking in parallel on the same runner. Pushes to `dev` and `main` run `pnpm check:ci` (including tests with coverage against real PostgreSQL and Redis and builds), alongside the separate E2E job. All gates must pass before deployment; a merge can temporarily leave the branch red. Changes confined to `docs/` skip CI and deployment; files outside `docs/`, including README files, run the normal checks. See [deployment.md](docs/deployment.md#ci-work-selection) for filtering and cancellation rules.
+A pre-commit hook lints and formats only the staged files. Pull requests, except those into the architecture refactor branches, run `pnpm check:pr`: formatting, followed by lint with the architecture and naming rules and type checking in parallel on the same runner, followed by the unit tests. Pushes to `dev` and `main` run `pnpm check:ci` (including tests with coverage against real PostgreSQL and Redis and builds), alongside the separate E2E job. All gates must pass before deployment; a merge can temporarily leave the branch red. Changes confined to `docs/` skip CI and deployment; files outside `docs/`, including README files, run the normal checks. See [deployment.md](docs/deployment.md#ci-work-selection) for filtering and cancellation rules.
 
 Every change gets two separate reviews before it merges to `dev`: **standards** (CODING_STANDARDS.md and the ADRs it links) and **spec** (the originating issue and its parent specification). The `code-review` agent skill runs both side by side against a base branch; reviewers read the issue itself rather than a copy of it.
 
@@ -25,10 +25,12 @@ Requires Node 26, pnpm 12.16.1, and Docker with Compose. From a fresh checkout:
 ```sh
 pnpm install --frozen-lockfile
 pnpm setup:worktree
-pnpm --filter @inzpro/api services:up
+pnpm services:up
 pnpm db:migrate
-pnpm dev
+pnpm dev:api
 ```
+
+Each application starts on its own, in its own terminal: `pnpm dev:api`, `pnpm dev:platform`, `pnpm dev:admin` and `pnpm dev:worker`. There is no command that starts them all. `pnpm services:telemetry:up` adds the optional telemetry stack and `pnpm worker:status` prints the state of the queues.
 
 `pnpm db:reset` drops everything in the development database, migrates it and seeds it again; it takes the options of `pnpm seed` and refuses to run unless `NODE_ENV=development`. Use it when a pull changes an existing migration, which the migrator never applies a second time. Redis and MinIO keep their contents, so sign in again afterwards.
 
@@ -52,13 +54,24 @@ Automated Google checks cover our authorization URL configuration and callback a
 
 Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. The other test settings are in the tracked `packages/backend/.env.test` and `apps/worker/.env.test`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
 
+| Command                 | Runs                                                               | Needs Docker |
+| ----------------------- | ------------------------------------------------------------------ | ------------ |
+| `pnpm test:unit`        | the unit tests of every workspace and of the deployment code       | no           |
+| `pnpm test:integration` | the integration tests                                              | yes          |
+| `pnpm test:legacy`      | the HTTP tests of backend modules not rewritten yet                | yes          |
+| `pnpm test`             | all of the above                                                   | yes          |
+| `pnpm test:e2e`         | Playwright against built applications                              | yes          |
+| `pnpm test:coverage`    | unit and integration tests with coverage, without the legacy tests | yes          |
+
+A workspace with tests has a `test:unit` or a `test:integration` script, so that none is left out. Turbo passes a task only the environment variables `turbo.json` names for it: add a new one there.
+
 `pnpm test` (and so `pnpm check`) starts fresh test PostgreSQL, Redis and MinIO, applies migrations, runs the tests and removes the services, even when a test fails. Test data lives only in memory, so every run starts from an empty database. To run a single file, wrap the command the same way:
 
 ```sh
 scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/http/Sessions.test.ts
 ```
 
-Stop applications with Ctrl+C. Stop development services with `pnpm --filter @inzpro/api services:down`; it preserves volumes.
+Stop applications with Ctrl+C. Stop development services with `pnpm services:down`; it preserves volumes.
 
 ## Background jobs
 

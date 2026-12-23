@@ -1,6 +1,6 @@
 # Backend standards
 
-How the backend is laid out and written. The decision and its trade-offs are in [ADR-0037](adr/0037-target-backend-architecture.md). Names, language, comments and the other rules shared by the whole repository stay in [CODING_STANDARDS.md](../CODING_STANDARDS.md).
+How the backend is laid out and written. The decision and its trade-offs are in [ADR-0037](adr/0037-target-backend-architecture.md). Names, language, comments and the other rules shared by the whole repository stay in [CODING_STANDARDS.md](../CODING_STANDARDS.md). [Backend checks](backend-checks.md) lists which check enforces each rule category.
 
 ## Scope
 
@@ -163,7 +163,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - A named operation is `Effect.fn`; an internal helper that needs no span is `Effect.fnUntraced`. Use `Effect.gen` for several steps and `pipe` for short transformations.
 - A dependency is a `Context.Service` provided by a `Layer`. A plain function that needs neither injection nor hidden dependencies stays a plain function.
 - `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge. Domain and application code has no `async`, `await` or `new Promise`.
-- Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in domain and application code, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
+- Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in a module or workflow, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
 - Fibers are forked only in `runtime/`, `jobs/` and the root `layers.ts`, which starts the worker's consumers.
 - Configuration is read with `Config`, secrets as `Redacted`. Only the applications load environment files; the backend never reads `process.env`.
 
@@ -387,6 +387,8 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 
 Until their modules are rewritten, the old HTTP tests run as a third project, `legacy`, over the tests of legacy modules and `testing/legacy/`. `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
 
+`pnpm test:unit`, `pnpm test:integration` and `pnpm test:legacy` run one kind each across the repository. `pnpm test:coverage` measures the first two and leaves legacy modules out.
+
 Every file with logic has its own test beside it, and scenario tests over several files come on top. `notifications` and `mock-exams` are the examples to copy; the paths below are inside `modules/mock-exams` unless they name another folder.
 
 | File                             | Its test                                                                                                       | Example                                                                                                                                        |
@@ -424,7 +426,7 @@ The list of composition files is in the test. A file gets on it only if it wires
 - A test of concurrent writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the others blocked; `waiters` says how many.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
-- Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.
+- Replace a dependency with a layer. No `vi.mock`, `vi.spyOn`, stubbed globals or environment, or fake timers.
 - Each test creates its own accounts and data. No `TRUNCATE`, no unfiltered `DELETE`, no dependence on order.
 - Synchronize concurrent operations with `Deferred`, never with sleeps.
 - Every test asserts. No `.only`; a `.skip` names its issue.

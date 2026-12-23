@@ -11,6 +11,15 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
   valid: [
     {
       filename: command,
+      code: 'function* run() { yield* load.pipe(Effect.exit, Effect.flatMap(record)) }',
+    },
+    { filename: command, code: 'function* run() { const found = yield* Effect.option(load) }' },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.catch(() => Effect.sync(() => restore())))',
+    },
+    {
+      filename: command,
       code: "const value = load.pipe(Effect.catchTag('SessionNotFound', () => Effect.void))",
     },
     {
@@ -51,6 +60,26 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
     },
   ],
   invalid: [
+    {
+      filename: command,
+      code: 'function* run() { yield* Effect.option(load) }',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'function* run() { yield* load.pipe(Effect.exit) }',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.catch(() => Effect.gen(function* () {})))',
+      errors: [error],
+    },
+    {
+      filename: command,
+      code: 'const value = load.pipe(Effect.catch(() => Effect.sync(() => null)))',
+      errors: [error],
+    },
     { filename: command, code: 'const value = load.pipe(Effect.ignore)', errors: [error] },
     {
       filename: file('runtime/jobs/JobQueue.ts'),

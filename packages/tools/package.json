@@ -9,7 +9,8 @@
   },
   "scripts": {
     "type-check": "effect-tsgo tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run"
   },
   "devDependencies": {
     "effect": "catalog:",

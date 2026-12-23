@@ -30,6 +30,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:legacy": "vitest run --project legacy",
     "db:seed": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=../../apps/api/.env src/seed/main.ts",
     "db:reset": "pnpm db:seed --reset",
     "e2e:serve": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --env-file-if-exists=.env.test src/testing/e2e/server.ts",

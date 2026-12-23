@@ -67,6 +67,10 @@
     "conventions/no-defects-in-core": "error",
     "conventions/no-runtime-outside-boundaries": "error",
     "conventions/no-promises-in-core": "error",
+    "conventions/no-retries-outside-boundaries": "error",
+    "conventions/no-manual-scopes": "error",
+    "conventions/clock-boundaries": "error",
+    "conventions/schema-derived-types": "error",
     "conventions/no-swallowed-errors": "error",
     "conventions/no-unchecked-values": "error",
     "conventions/no-forks-outside-boundaries": "error",
@@ -348,7 +352,8 @@
       "rules": { "conventions/no-uuid-v4": "off" }
     },
     {
-      "files": ["apps/api/src/**", "apps/worker/src/**", "packages/backend/src/**"],
+      "files": ["apps/*/src/**", "packages/*/src/**"],
+      "excludeFiles": ["packages/tools/src/**"],
       "rules": { "no-console": "error" }
     },
     {

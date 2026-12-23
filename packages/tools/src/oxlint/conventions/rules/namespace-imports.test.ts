@@ -2,6 +2,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 
 import { legacyModules } from '../../architecture-policy.ts'
 import { namespaceImportsRule } from './namespace-imports.ts'
+import { scratchBackend } from './scratch-backend.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const [legacy = ''] = legacyModules
@@ -11,10 +12,23 @@ const filename = `${module}/application/AwardAnswerCommand.ts`
 const namespace = { messageId: 'namespace' }
 const named = { messageId: 'named' }
 
+const source = scratchBackend({
+  'modules/gamification/domain/Streak.ts': 'export const Streak = Schema.Struct({})',
+  'modules/gamification/application/XpService.ts': 'export class XpService {}',
+  'runtime/http/Boundary.ts': 'export class Boundary {}\nexport const layer = 1',
+  'modules/gamification/domain/StreakRules.ts': 'export const extend = 1',
+})
+
+const scratched = source('modules/gamification/application/AwardAnswerCommand.ts')
+
 const fixed = (code: string, output: string) => ({ filename, code, output, errors: [namespace] })
 
 tester.run('conventions/namespace-imports', namespaceImportsRule, {
   valid: [
+    { filename: scratched, code: "import * as StreakRules from '../domain/StreakRules.js'" },
+    { filename: scratched, code: "import { Streak } from '../domain/Streak.js'" },
+    { filename: scratched, code: "import type * as Streak from '../domain/Streak.js'" },
+    { filename: scratched, code: "import * as Boundary from '../../../runtime/http/Boundary.js'" },
     { filename, code: "import * as StreakPolicy from '../domain/StreakPolicy.js'" },
     { filename, code: "import { StreakNotFound, Input } from '../domain/StreakPolicy.js'" },
     { filename, code: "import type { decide } from '../domain/StreakDecider.js'" },
@@ -38,6 +52,16 @@ tester.run('conventions/namespace-imports', namespaceImportsRule, {
     },
   ],
   invalid: [
+    {
+      filename: scratched,
+      code: "import * as Streak from '../domain/Streak.js'",
+      errors: [named],
+    },
+    {
+      filename: scratched,
+      code: "import * as XpService from './XpService.js'",
+      errors: [named],
+    },
     fixed(
       "import { execute } from './PublishCommand.js'\nexecute(1)",
       "import * as PublishCommand from './PublishCommand.js'\nPublishCommand.execute(1)",

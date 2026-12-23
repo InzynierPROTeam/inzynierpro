@@ -16,10 +16,10 @@ const isStorageFailure = <E>(error: E): error is Extract<E, StorageFailure> =>
   Cause.isUnknownError(error) ||
   error instanceof PersistedQueue.PersistedQueueError
 
-export class InfrastructureError extends Schema.TaggedError<InfrastructureError>()(
-  'InfrastructureError',
-  { service: Schema.String, cause: Schema.Defect() },
-) {
+export class InfrastructureError extends Schema.TaggedError<
+  InfrastructureError,
+  { readonly brand: unique symbol }
+>()('InfrastructureError', { service: Schema.String, cause: Schema.Defect() }) {
   static readonly wrap =
     (service: string) =>
     <A, E, R>(effect: Effect.Effect<A, E, R>) =>

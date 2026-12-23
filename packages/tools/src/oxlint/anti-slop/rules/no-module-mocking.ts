@@ -6,7 +6,14 @@ import { rewrittenBackendSource } from '../../backend-source.ts'
 import { resolveVariable } from '../shared/scope.ts'
 
 const moduleMockMethods = new Set(['doMock', 'mock', 'unstable_mockModule'])
-const globalDoubleMethods = new Set(['spyOn', 'stubGlobal'])
+
+const globalDoubleMethods = new Set([
+  'setSystemTime',
+  'spyOn',
+  'stubEnv',
+  'stubGlobal',
+  'useFakeTimers',
+])
 
 function importedName(node: ESTree.Node): string | null {
   if (node.type !== 'ImportSpecifier') {
@@ -78,7 +85,7 @@ export const noModuleMockingRule = defineRule({
       moduleMock:
         'Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.',
       globalDouble:
-        'Do not spy on or stub globals in backend tests. Supply a test implementation through a Layer.',
+        'Do not spy on, stub or fake globals in backend tests. Supply a test implementation through a Layer; TestClock controls time.',
     },
   },
   createOnce(context) {

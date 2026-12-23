@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs'
+
 import { defineRule, type ESTree, type Fixer } from '@oxlint/plugins'
+import { parseSync } from 'oxc-parser'
 
 import {
   importedBackendPath,
@@ -6,6 +9,7 @@ import {
   classifyBackendPath,
 } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
+import { importedFile } from './imported-file.ts'
 
 const operationFile =
   /(?:Command|Query|Workflow|Decider|Policy|Mapper|Handlers?|Fixtures)$|^(?:Sql|InMemory)[A-Z]/
@@ -16,6 +20,31 @@ const operationName = /^[a-z]/
 
 const importedName = (name: ESTree.ModuleExportName) =>
   name.type === 'Identifier' ? name.name : name.value
+
+const exportedNames = (file: string) =>
+  existsSync(file)
+    ? parseSync(file, readFileSync(file, 'utf8')).program.body.flatMap(statement => {
+        if (statement.type !== 'ExportNamedDeclaration') {
+          return []
+        }
+
+        const { declaration } = statement
+
+        if (declaration?.type === 'ClassDeclaration') {
+          return declaration.id?.name ?? []
+        }
+
+        return declaration?.type === 'VariableDeclaration'
+          ? declaration.declarations.flatMap(({ id }) => (id.type === 'Identifier' ? id.name : []))
+          : []
+      })
+    : []
+
+const declaresOnlyItself = (file: string, name: string) => {
+  const names = exportedNames(file)
+
+  return names.includes(name) && !names.includes('layer')
+}
 
 type ValueImport = ESTree.ImportSpecifier | ESTree.ImportNamespaceSpecifier
 
@@ -30,7 +59,8 @@ export const namespaceImportsRule = defineRule({
     schema: [],
     messages: {
       namespace: 'Import the operations of {{file}} as `import * as {{file}}`.',
-      named: 'Import from {{file}} by name: it declares a contract or errors, not operations.',
+      named:
+        'Import from {{file}} by name: it declares a service, a schema or errors, not operations.',
     },
   },
   create(context) {
@@ -128,11 +158,21 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        if (layer === 'ports' || errorFile.test(file)) {
-          const namespace = node.specifiers.find(
-            specifier => specifier.type === 'ImportNamespaceSpecifier',
-          )
+        const namespace = node.specifiers.find(
+          specifier => specifier.type === 'ImportNamespaceSpecifier',
+        )
 
+        const adapter = layer === 'infrastructure' && !statementsFile.test(file)
+        const operations = adapter || operationFile.test(file)
+
+        const contract =
+          layer === 'ports' ||
+          errorFile.test(file) ||
+          (!operations &&
+            namespace !== undefined &&
+            declaresOnlyItself(importedFile(context.filename, node.source.value), file))
+
+        if (contract) {
           if (namespace !== undefined && node.importKind !== 'type') {
             context.report({ node: namespace, messageId: 'named', data: { file } })
           }
@@ -140,9 +180,7 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        const adapter = layer === 'infrastructure' && !statementsFile.test(file)
-
-        if (!(adapter || operationFile.test(file)) || node.importKind === 'type') {
+        if (!operations || node.importKind === 'type') {
           return
         }
 

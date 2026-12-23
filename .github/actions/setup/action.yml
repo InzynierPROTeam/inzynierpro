@@ -1,0 +1,26 @@
+name: Set up the workspace
+description: Installs pnpm, Node and the dependencies, creates the env files from their examples and restores the Turbo cache.
+inputs:
+  cache-key:
+    description: The name of the job in the Turbo cache key.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: scripts/setup-worktree.sh
+      shell: bash
+    - name: Restore Turbo cache
+      uses: actions/cache@v4
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.cache-key }}-${{ github.sha }}
+        restore-keys: |
+          turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.cache-key }}-
+          turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-

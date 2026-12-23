@@ -2,10 +2,12 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
 import { effectBindings } from './effect-bindings.ts'
+import { memberPath } from './member-path.ts'
 
+const defectingMembers = new Set(['Layer.orDie', 'Stream.die', 'Stream.orDie'])
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
 
-const coreLayers: ReadonlyArray<BackendLayer> = [
+const legacyLayers: ReadonlyArray<BackendLayer> = [
   'domain',
   'application',
   'ports',
@@ -29,11 +31,11 @@ export const noDefectsInCoreRule = defineRule({
   create(context) {
     const source = backendUnitSource(context.filename)
 
-    if (source?.layer === undefined || source.test !== undefined) {
+    if (source?.layer === undefined || source.test !== undefined || source.testing) {
       return {}
     }
 
-    if (!coreLayers.includes(source.layer)) {
+    if (source.legacy && !legacyLayers.includes(source.layer)) {
       return {}
     }
 
@@ -42,6 +44,18 @@ export const noDefectsInCoreRule = defineRule({
 
     return {
       ImportDeclaration(node) {
+        const module = /^effect\/(Layer|Stream)$/.exec(node.source.value)?.[1]
+
+        for (const specifier of module === undefined ? [] : node.specifiers) {
+          if (
+            specifier.type === 'ImportSpecifier' &&
+            specifier.imported.type === 'Identifier' &&
+            defectingMembers.has(`${module}.${specifier.imported.name}`)
+          ) {
+            report(specifier)
+          }
+        }
+
         for (const imported of effect.collect(node)) {
           if (defectFunctions.has(imported.name)) {
             report(imported.node)
@@ -51,7 +65,10 @@ export const noDefectsInCoreRule = defineRule({
       MemberExpression(node) {
         const member = effect.member(node)
 
-        if (member !== undefined && defectFunctions.has(member)) {
+        if (
+          defectingMembers.has(memberPath(node) ?? '') ||
+          (member !== undefined && defectFunctions.has(member))
+        ) {
           report(node)
         }
       },

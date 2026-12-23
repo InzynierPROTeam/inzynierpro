@@ -2,7 +2,6 @@ import {
   type AnyRichContentNode,
   boldMark,
   italicMark,
-  subscriptMark,
   superscriptMark,
   type Text,
 } from '@inzpro/rich-content/rich-content'
@@ -67,12 +66,6 @@ export const sup = (text: string): Text => ({
   type: 'text',
   text,
   marks: [{ type: superscriptMark }],
-})
-
-export const sub = (text: string): Text => ({
-  type: 'text',
-  text,
-  marks: [{ type: subscriptMark }],
 })
 
 type InlinePart = string | Text

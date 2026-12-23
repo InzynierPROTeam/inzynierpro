@@ -2,12 +2,21 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { productionBackendSource, type BackendLayer } from '../../backend-source.ts'
 
-const coreLayers: ReadonlyArray<BackendLayer> = ['domain', 'application', 'ports']
+const effectLayers: ReadonlyArray<BackendLayer> = [
+  'domain',
+  'application',
+  'ports',
+  'http',
+  'jobs',
+  'shared-mapper',
+]
+
+const promiseTypes = new Set(['Promise', 'PromiseLike'])
 
 export const noPromisesInCoreRule = defineRule({
   meta: {
     type: 'problem',
-    docs: { description: 'Domain and application code composes Effects, not Promises.' },
+    docs: { description: 'Module code outside its adapters composes Effects, not Promises.' },
     schema: [],
     messages: {
       promise:
@@ -17,7 +26,7 @@ export const noPromisesInCoreRule = defineRule({
   create(context) {
     const layer = productionBackendSource(context.filename)?.layer
 
-    if (layer === undefined || !coreLayers.includes(layer)) {
+    if (layer === undefined || !effectLayers.includes(layer)) {
       return {}
     }
 
@@ -41,6 +50,16 @@ export const noPromisesInCoreRule = defineRule({
       },
       NewExpression(node) {
         if (node.callee.type === 'Identifier' && node.callee.name === 'Promise') {
+          report(node)
+        }
+      },
+      MemberExpression(node) {
+        if (node.object.type === 'Identifier' && node.object.name === 'Promise') {
+          report(node)
+        }
+      },
+      TSTypeReference(node) {
+        if (node.typeName.type === 'Identifier' && promiseTypes.has(node.typeName.name)) {
           report(node)
         }
       },

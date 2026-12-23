@@ -11,6 +11,8 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
   valid: [
     { filename: file('domain/StudyErrors.ts'), code: tagged },
     { filename: file('domain/StudyErrors.test.ts'), code: 'class Boom extends Error {}' },
+    { filename: file('testing/StudyFixtures.ts'), code: "const failure = new Error('refused')" },
+    { filename: file('domain/StudyErrors.ts'), code: 'const failure = new StudyError()' },
     {
       filename: '/repo/packages/backend/src/modules/preparation/domain/Errors.ts',
       code: "class Missing extends Data.TaggedError('Missing') {}",
@@ -21,6 +23,21 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
     },
   ],
   invalid: [
+    {
+      filename: file('infrastructure/HttpContentClient.ts'),
+      code: "const failure = new Error('failed')",
+      errors: [{ messageId: 'generic' }],
+    },
+    {
+      filename: file('domain/StudySessionDecider.ts'),
+      code: "const failure = TypeError('failed')",
+      errors: [{ messageId: 'generic' }],
+    },
+    {
+      filename: contract.replace('errors.ts', 'errors/sessions.ts'),
+      code: "class Ended extends Schema.TaggedError<Ended>()('Ended', { cause: Schema.Unknown }) {}",
+      errors: [{ messageId: 'cause' }],
+    },
     {
       filename: file('domain/StudyErrors.ts'),
       code: "class Ended extends Data.TaggedError('Ended') {}",

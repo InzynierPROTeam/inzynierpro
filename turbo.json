@@ -1,43 +1,32 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [
-    "**/.env*",
-    ".oxlintrc.json",
-    ".oxfmtrc.json",
-    "packages/tools/tsconfig/*.json"
-  ],
-  "envMode": "loose",
+  "globalDependencies": ["**/.env*", "packages/tools/tsconfig/*.json"],
+  "envMode": "strict",
   "tasks": {
     "dev": {
       "dependsOn": ["^build"],
       "inputs": [".env*"],
+      "passThroughEnv": ["*"],
       "cache": false,
       "persistent": true
     },
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!README.md", ".env*"],
-      "outputs": ["dist/**", ".next/**", "build/**", ".output/**", ".vinxi/**"],
+      "outputs": ["dist/**"],
       "cache": true
     },
     "dev:worker": {
       "dependsOn": ["^build"],
       "inputs": [".env*"],
+      "passThroughEnv": ["*"],
       "cache": false,
       "persistent": true
     },
     "start": {
       "dependsOn": ["build"],
+      "passThroughEnv": ["*"],
       "cache": false
-    },
-    "format": {
-      "cache": true
-    },
-    "lint": {
-      "cache": true
-    },
-    "lint:fix": {
-      "cache": true
     },
     "type-check": {
       "dependsOn": ["^build"],
@@ -45,28 +34,65 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "cache": true,
-      "outputs": ["coverage/**"]
+      "passThroughEnv": ["VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": true
+    },
+    "test:unit": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": true
+    },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "REDIS_URL",
+        "FILE_STORAGE_ENDPOINT",
+        "WORKER_TEST_DATABASE_URL",
+        "VITEST_*"
+      ],
+      "cache": false
+    },
+    "test:legacy": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "FILE_STORAGE_ENDPOINT", "VITEST_*"],
+      "cache": false
     },
     "@inzpro/tools#test": {
       "dependsOn": ["^build"],
-      "cache": false,
-      "outputs": ["coverage/**"]
+      "passThroughEnv": ["VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": false
+    },
+    "@inzpro/tools#test:unit": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_*"],
+      "cache": false
     },
     "@inzpro/backend#test": {
       "dependsOn": ["^build"],
-      "cache": false,
-      "outputs": ["coverage/**"]
+      "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "FILE_STORAGE_ENDPOINT", "VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": false
     },
     "@inzpro/worker#test": {
       "dependsOn": ["^build"],
-      "cache": false,
-      "outputs": ["coverage/**"]
+      "passThroughEnv": ["WORKER_TEST_DATABASE_URL", "FILE_STORAGE_ENDPOINT", "VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": false
     },
     "@inzpro/db#test": {
       "dependsOn": ["build"],
-      "cache": false,
-      "outputs": ["coverage/**"]
+      "passThroughEnv": ["DATABASE_URL", "VITEST_*"],
+      "outputs": ["coverage/**"],
+      "cache": false
+    },
+    "@inzpro/db#test:integration": {
+      "dependsOn": ["build"],
+      "passThroughEnv": ["DATABASE_URL", "VITEST_*"],
+      "cache": false
     }
   }
 }

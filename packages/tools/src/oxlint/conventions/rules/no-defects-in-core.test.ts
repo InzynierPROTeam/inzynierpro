@@ -14,7 +14,7 @@ tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
       code: 'const run = Effect.gen(function* () { return yield* new StudySessionMissing() })',
     },
     {
-      filename: file('infrastructure/SqlStudyRepository.ts'),
+      filename: legacy('infrastructure/study.repository.postgres.ts'),
       code: 'const row = query.pipe(Effect.orDie)',
     },
     {
@@ -31,11 +31,41 @@ tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
       code: "const check = () => { throw new Error('legacy code keeps its throw') }",
     },
     {
-      filename: file('infrastructure/SqlStudyReader.ts'),
-      code: "const fail = () => { throw new Error('foreign call') }",
+      filename: file('testing/StudyFixtures.ts'),
+      code: "const fail = () => { throw new Error('a fixture that cannot be built') }",
     },
   ],
   invalid: [
+    {
+      filename: file('infrastructure/SqlStudyRepository.ts'),
+      code: 'const rows = stream.pipe(Stream.orDie)',
+      errors: [error],
+    },
+    {
+      filename: file('layers.ts'),
+      code: 'const layer = adapters.pipe(Layer.orDie)',
+      errors: [error],
+    },
+    {
+      filename: file('layers.ts'),
+      code: "import { orDie } from 'effect/Layer'",
+      errors: [error],
+    },
+    {
+      filename: file('infrastructure/SqlStudyRepository.ts'),
+      code: 'const row = query.pipe(Effect.orDie)',
+      errors: [error],
+    },
+    {
+      filename: file('jobs/SweepHandler.ts'),
+      code: "const fail = () => { throw new Error('sweep') }",
+      errors: [error],
+    },
+    {
+      filename: file('layers.ts'),
+      code: 'const layer = build.pipe(Effect.orDie)',
+      errors: [error],
+    },
     {
       filename: file('application/StartSessionCommand.ts'),
       code: "import { die } from 'effect/Effect'; const failed = die(error)",

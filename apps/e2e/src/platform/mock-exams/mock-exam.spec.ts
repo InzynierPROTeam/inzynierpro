@@ -343,7 +343,9 @@ test('failed exam answer and flag writes restore the saved question and navigato
   )
   await page.getByRole('radio').first().click()
   await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
-  await expect(page.getByText('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.')).toBeVisible()
+  await expect(
+    toastsOn(page).getByText('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.'),
+  ).toBeVisible()
   await (
     await openQuestionMap(page)
   )
@@ -360,7 +362,9 @@ test('failed exam answer and flag writes restore the saved question and navigato
   )
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
   await flag.click()
-  await expect(page.getByText('Nie udało się oznaczyć pytania. Spróbuj ponownie.')).toBeVisible()
+  await expect(
+    toastsOn(page).getByText('Nie udało się oznaczyć pytania. Spróbuj ponownie.'),
+  ).toBeVisible()
   await expect(flag).toHaveAttribute('aria-pressed', 'false')
   await expect(
     (await openQuestionMap(page)).getByRole('link', {

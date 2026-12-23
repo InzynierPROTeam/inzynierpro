@@ -601,6 +601,31 @@ it('reads', () => {
 `,
     rules: [],
   },
+  {
+    path: `${gamification}/application/${probeName}Repeating.ts`,
+    code: "import { Effect, Scope } from 'effect'\n\nexport const run = Effect.retry(Scope.make(), { times: 2 })\n",
+    rules: ['no-retries-outside-boundaries', 'no-manual-scopes'],
+  },
+  {
+    path: `${gamification}/infrastructure/persistence/${probeName}ClockStatements.ts`,
+    code: "import { DateTime } from 'effect'\n\nexport const stamp = DateTime.now\n",
+    rules: ['clock-boundaries'],
+  },
+  {
+    path: `${gamification}/domain/${probeName}Shape.ts`,
+    code: "import { Schema } from 'effect'\n\nexport const Shape = Schema.Struct({ userId: Schema.String })\n\nexport type Shape = { readonly userId: string }\n",
+    rules: ['schema-derived-types', 'domain-identifiers'],
+  },
+  {
+    path: `${gamification}/http/${probeName}Handlers.ts`,
+    code: "export const load = async () => new Error('failed')\n",
+    rules: ['no-promises-in-core', 'error-declarations'],
+  },
+  {
+    path: `${featurePath}/components/${probeName}Console.tsx`,
+    code: "export const report = () => console.log('value')\n",
+    rules: ['no-console'],
+  },
 ]
 
 const deprecatedApi = {

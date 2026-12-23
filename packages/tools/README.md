@@ -1,6 +1,6 @@
 # @inzpro/tools
 
-Repository development checks and their regression tests: repository-wide checks in `src/repository` (acyclic features, documentation links and decision records), the Oxlint `architecture`, `conventions` and `anti-slop` plugins, the workspace dependency policy and the shared TypeScript configs.
+Repository development checks and their regression tests: repository-wide checks in `src/repository` (acyclic features, backend layout, dead exports, documentation links, decision records and the [backend check table](../../docs/backend-checks.md)), the Oxlint `architecture`, `conventions` and `anti-slop` plugins, the workspace dependency policy and the shared TypeScript configs.
 
 **Runtime:** Node.js development tooling and CI. Not application runtime code.
 

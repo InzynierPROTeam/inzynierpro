@@ -7,6 +7,7 @@ import { backendFileRolesRule } from './rules/backend-file-roles.ts'
 import { backendImportPathsRule } from './rules/backend-import-paths.ts'
 import { backendImportsRule } from './rules/backend-imports.ts'
 import { buttonSizePropRule } from './rules/button-size-prop.ts'
+import { clockBoundariesRule } from './rules/clock-boundaries.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
 import { dateBoundariesRule } from './rules/date-boundaries.ts'
 import { directoryNamesRule } from './rules/directory-names.ts'
@@ -39,7 +40,9 @@ import { noForksOutsideBoundariesRule } from './rules/no-forks-outside-boundarie
 import { noGlobalCleanupRule } from './rules/no-global-cleanup.ts'
 import { noMagicNumbersRule } from './rules/no-magic-numbers.ts'
 import { noMagicStringsRule } from './rules/no-magic-strings.ts'
+import { noManualScopesRule } from './rules/no-manual-scopes.ts'
 import { noPromisesInCoreRule } from './rules/no-promises-in-core.ts'
+import { noRetriesOutsideBoundariesRule } from './rules/no-retries-outside-boundaries.ts'
 import { noRuntimeOutsideBoundariesRule } from './rules/no-runtime-outside-boundaries.ts'
 import { noSpreadRouteHooksRule } from './rules/no-spread-route-hooks.ts'
 import { noSwallowedErrorsRule } from './rules/no-swallowed-errors.ts'
@@ -62,6 +65,7 @@ import { queriesWrapActionsRule } from './rules/queries-wrap-actions.ts'
 import { queryKeysRule } from './rules/query-keys.ts'
 import { requestSchemasRule } from './rules/request-schemas.ts'
 import { routeHeadRule } from './rules/route-head.ts'
+import { schemaDerivedTypesRule } from './rules/schema-derived-types.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { skippedTestIssueRule } from './rules/skipped-test-issue.ts'
@@ -148,6 +152,10 @@ const conventionsPlugin = eslintCompatPlugin({
     'test-placement': testPlacementRule,
     'no-runtime-outside-boundaries': noRuntimeOutsideBoundariesRule,
     'no-promises-in-core': noPromisesInCoreRule,
+    'no-retries-outside-boundaries': noRetriesOutsideBoundariesRule,
+    'no-manual-scopes': noManualScopesRule,
+    'clock-boundaries': clockBoundariesRule,
+    'schema-derived-types': schemaDerivedTypesRule,
     'no-swallowed-errors': noSwallowedErrorsRule,
     'no-unchecked-values': noUncheckedValuesRule,
     'no-forks-outside-boundaries': noForksOutsideBoundariesRule,

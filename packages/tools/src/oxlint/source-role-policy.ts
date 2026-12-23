@@ -168,9 +168,9 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
     root: 'packages/backend',
     folder: inside(`${unit}/application(?:/(?!ports(?:/|$))${segment})*`),
     files:
-      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Statements|Handlers?|Fixtures)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
+      /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Statements|Handlers?|Fixtures|Decider|Policy)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
     description:
-      'PascalCase application files; ports belong in application/ports/, adapters in infrastructure/, handlers in http/ or jobs/',
+      'PascalCase application files; Deciders and Policies belong in domain/, ports in application/ports/, adapters in infrastructure/, handlers in http/ or jobs/',
   },
   {
     root: 'packages/backend',

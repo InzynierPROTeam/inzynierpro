@@ -16,6 +16,9 @@ process.loadEnvFile(new URL('./.env.test', import.meta.url))
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
+    coverage: {
+      exclude: [`src/modules/{${legacyModules.join(',')}}/**`, 'src/testing/**'],
+    },
     projects: [
       {
         extends: true,

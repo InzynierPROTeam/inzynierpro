@@ -4,6 +4,7 @@ import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { technicalConfiguration, test } from '~e2e/fixtures/platform/test'
 import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
+import { toastsOn } from '~e2e/support/live-regions'
 
 const technicalConditions = 'Warunki techniczne'
 const pathName = 'Konstrukcyjno-budowlana — projektowanie w ograniczonym zakresie'
@@ -40,7 +41,7 @@ test('an editor takes a question issue and the learner receives the reply', asyn
   const comment = 'Proszę o sprawdzenie rysunku ' + SecureRandom.uuidV7Unsafe()
   await dialog.getByRole('textbox', { name: 'Komentarz' }).fill(comment)
   await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()
-  await expect(page.getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Dziękujemy za zgłoszenie.')).toBeVisible()
   const editor = await createStaffAccount('staff', 'work_items:handle')
   const context = await browser.newContext({ baseURL: adminUrl })
   const admin = await context.newPage()
