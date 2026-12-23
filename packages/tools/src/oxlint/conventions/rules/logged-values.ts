@@ -25,7 +25,8 @@ const spanCalls = new Set([
   'Effect.withSpanScoped',
 ])
 
-const privateName = /^(?:body|payload|request)$|email$/i
+const privateName =
+  /^(?:authorization|body|cookie|otp|payload|request|user)$|(?:email|password|secret|token)$/i
 
 const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
   if (node.type === 'ObjectExpression') {
@@ -60,7 +61,7 @@ export const loggedValuesRule = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: 'Log identifiers, not whole requests, payloads or e-mail addresses.',
+      description: 'Log identifiers, not whole requests, users, e-mail addresses or secrets.',
     },
     schema: [],
     messages: {

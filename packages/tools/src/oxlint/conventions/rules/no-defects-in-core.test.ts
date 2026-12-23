@@ -37,6 +37,16 @@ tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
   ],
   invalid: [
     {
+      filename: file('layers.ts'),
+      code: 'const layer = adapters.pipe(Layer.orDie)',
+      errors: [error],
+    },
+    {
+      filename: file('layers.ts'),
+      code: "import { orDie } from 'effect/Layer'",
+      errors: [error],
+    },
+    {
       filename: file('infrastructure/SqlStudyRepository.ts'),
       code: 'const row = query.pipe(Effect.orDie)',
       errors: [error],

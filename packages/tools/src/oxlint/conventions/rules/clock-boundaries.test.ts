@@ -25,6 +25,11 @@ tester.run('conventions/clock-boundaries', clockBoundariesRule, {
     },
   ],
   invalid: [
+    {
+      filename: statements,
+      code: "import { nowUnsafe } from 'effect/DateTime'",
+      errors: [error],
+    },
     { filename: statements, code: read, errors: [error] },
     { filename: file('application/ports/SessionReader.ts'), code: read, errors: [error] },
     {

@@ -4,6 +4,7 @@ import { productionUnitSource, type BackendLayer } from '../../backend-source.ts
 import { memberPath } from './member-path.ts'
 
 const repeating = new Set([
+  'Effect.eventually',
   'Effect.forever',
   'Effect.repeat',
   'Effect.repeatOrElse',
@@ -11,6 +12,7 @@ const repeating = new Set([
   'Effect.retryOrElse',
   'Effect.schedule',
   'Effect.scheduleFrom',
+  'Stream.forever',
   'Stream.repeat',
   'Stream.retry',
   'Stream.schedule',

@@ -8,6 +8,11 @@ const reads =
 
 const clockModule = /^effect\/Clock$/
 
+const readImports: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['effect/DateTime', new Set(['now', 'nowAsDate', 'nowInCurrentZone', 'nowUnsafe'])],
+  ['effect/Effect', new Set(['clockWith'])],
+])
+
 const receivesTime = (source: BackendSource) =>
   source.layer === 'ports' ||
   source.layer === 'http' ||
@@ -42,7 +47,20 @@ export const clockBoundariesRule = defineRule({
         }
       },
       ImportDeclaration(node) {
-        if (node.importKind !== 'type' && clockModule.test(node.source.value)) {
+        if (node.importKind === 'type') {
+          return
+        }
+
+        const read = readImports.get(node.source.value)
+
+        const readsClock = node.specifiers.some(
+          specifier =>
+            specifier.type === 'ImportSpecifier' &&
+            specifier.imported.type === 'Identifier' &&
+            read?.has(specifier.imported.name),
+        )
+
+        if (readsClock || clockModule.test(node.source.value)) {
           report(node)
         }
       },

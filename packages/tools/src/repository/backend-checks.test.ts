@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { matchesGlob } from 'node:path'
 
 import { Predicate, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
@@ -20,20 +21,48 @@ const Config = Schema.fromJsonString(
   Schema.Struct({
     rules: Schema.optionalKey(Levels),
     overrides: Schema.optionalKey(
-      Schema.Array(Schema.Struct({ rules: Schema.optionalKey(Levels) })),
+      Schema.Array(
+        Schema.Struct({
+          files: Schema.Array(Schema.String),
+          excludeFiles: Schema.optionalKey(Schema.Array(Schema.String)),
+          rules: Schema.optionalKey(Levels),
+        }),
+      ),
     ),
   }),
 )
 
-const configured = ['node_modules/@effect/tsgo/oxlint-presets/recommended.json', '.oxlintrc.json']
-  .map(path => Schema.decodeSync(Config)(read(path)))
-  .flatMap(config => [config.rules, ...(config.overrides ?? []).map(override => override.rules)])
+const [preset, project] = [
+  'node_modules/@effect/tsgo/oxlint-presets/recommended.json',
+  '.oxlintrc.json',
+].map(path => Schema.decodeSync(Config)(read(path)))
 
-const failsLint = (rule: string) => {
-  const key = rule.replace(/^eslint\//, '')
+const backendFiles = [
+  'application/SampleCommand.ts',
+  'infrastructure/persistence/SqlSample.ts',
+  'application/SampleCommand.test.ts',
+].map(file => `packages/backend/src/modules/sample/${file}`)
 
-  return configured.some(rules => {
-    const value = rules?.[key] ?? rules?.[rule]
+const matches = (file: string, globs: ReadonlyArray<string>) =>
+  globs.some(glob => matchesGlob(file, glob))
+
+const levelsFor = (file: string): typeof Levels.Type =>
+  Object.assign(
+    {},
+    preset?.rules,
+    project?.rules,
+    ...(project?.overrides ?? [])
+      .filter(
+        ({ files, excludeFiles }) => matches(file, files) && !matches(file, excludeFiles ?? []),
+      )
+      .map(override => override.rules),
+  )
+
+const effective = backendFiles.map(levelsFor)
+
+const failsLint = (rule: string) =>
+  effective.some(rules => {
+    const value = rules[rule.replace(/^eslint\//, '')] ?? rules[rule]
 
     if (value === undefined) {
       return false
@@ -43,14 +72,13 @@ const failsLint = (rule: string) => {
 
     return level === 'error' || level === 'warn'
   })
-}
 
 const named = [...read('docs/backend-checks.md').matchAll(/`([^`\n]+)`/g)].map(
   ([, name = '']) => name,
 )
 
 describe('backend checks table', () => {
-  it('names only rules that fail lint', () => {
+  it('names only rules that fail lint on backend code', () => {
     const rules = named.filter(name => ruleName.test(name))
 
     expect(rules).not.toEqual([])

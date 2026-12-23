@@ -158,16 +158,17 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 
 A rule for these would be wrong too often to fail a build. Review covers them.
 
-| Property                                                  | Why no reliable check exists                                                                                                           |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| An adapter returns a private model                        | Imports show which types a port may name, not whether an inferred structural type repeats a row.                                       |
-| Needless abstractions and wrappers                        | Whether an indirection earns its place depends on its callers and on what is expected to change. Only fixed Effect forms are reported. |
-| Accidentally duplicated models                            | Two equal structures can be two concepts. Only a type written beside its own schema is reported.                                       |
-| Vague variable and error names                            | Meaning is not visible in syntax. Service variables are the one name with a single right answer.                                       |
-| A Policy that hides a write behind a function argument    | The function's effect is known only where it is supplied.                                                                              |
-| Order of locks                                            | It is a property of the statements that run together. Concurrency tests cover it.                                                      |
-| A catch-all that turns every failure into one typed error | Whether the callers need to tell the failures apart is a design choice.                                                                |
-| Invalid values built without a cast or a disabled check   | TypeScript and Schema reject the rest; an unchecked rule between fields is a domain test.                                              |
-| Non-null assertions in tests                              | A wrong one fails the test that holds it, so only production code is checked.                                                          |
+| Property                                                  | Why no reliable check exists                                                                                                             |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| An adapter returns a private model                        | Imports show which types a port may name, not whether an inferred structural type repeats a row.                                         |
+| Needless abstractions and wrappers                        | Whether an indirection earns its place depends on its callers and on what is expected to change. Only fixed Effect forms are reported.   |
+| Accidentally duplicated models                            | Two equal structures can be two concepts. Only a type written beside its own schema is reported.                                         |
+| Vague variable and error names                            | Meaning is not visible in syntax. Service variables are the one name with a single right answer.                                         |
+| A Policy that hides a write behind a function argument    | The function's effect is known only where it is supplied.                                                                                |
+| Order of locks                                            | It is a property of the statements that run together. Concurrency tests cover it.                                                        |
+| A catch-all that turns every failure into one typed error | Whether the callers need to tell the failures apart is a design choice.                                                                  |
+| Invalid values built without a cast or a disabled check   | TypeScript and Schema reject the rest; an unchecked rule between fields is a domain test.                                                |
+| Non-null assertions in tests                              | A wrong one fails the test that holds it, so only production code is checked.                                                            |
+| A secret logged under an unremarkable name                | `conventions/logged-values` matches names such as `password`, `token` or `email`; a `value` or `code` cannot be told from an identifier. |
 
 Unfinished work is allowed only as a marked `TODO:` or `TODO(#issue):` comment; `FIXME` and unmarked notes fail `conventions/comment-policy`.

@@ -26,6 +26,7 @@ tester.run('conventions/no-retries-outside-boundaries', noRetriesOutsideBoundari
     { filename: command, code: 'const value = repository.retry(session)' },
   ],
   invalid: [
+    { filename: command, code: 'const value = Effect.eventually(start)', errors: [error] },
     { filename: command, code: retried, errors: [error] },
     { filename: file('http/SessionHandlers.ts'), code: retried, errors: [error] },
     { filename: file('jobs/SweepHandler.ts'), code: retried, errors: [error] },

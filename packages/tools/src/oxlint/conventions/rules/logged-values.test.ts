@@ -18,6 +18,11 @@ tester.run('conventions/logged-values', loggedValuesRule, {
     },
   ],
   invalid: [
+    {
+      filename: file,
+      code: "const log = Effect.logInfo('Signed in', { password, sessionToken, user })",
+      errors: [error, error, error],
+    },
     { filename: file, code: "const log = Effect.logInfo('Sent', userEmail)", errors: [error] },
     {
       filename: file,
