@@ -84,7 +84,6 @@ A workflow owns a process that crosses modules and has no natural owner among th
 written-study/
   public.ts
   layers.ts
-  responses.ts        only when other modules return its wire shapes
   domain/             StudySession.ts StudySessionDecider.ts WrittenReviewPolicy.ts StudySessionErrors.ts
   application/        StartSessionCommand.ts GetSessionQuery.ts
     submit-answer/    SubmitAnswerCommand.ts and its tests
@@ -92,23 +91,24 @@ written-study/
   infrastructure/
     persistence/      SqlStudySessionRepository.ts StudySessionStatements.ts
   http/               SessionHandlers.ts SessionResponseMapper.ts
+                      SharedResponseMapper.ts, only when other modules return its wire shapes
   jobs/
   testing/            StudySessionFixtures.ts SessionSubmission.integration.test.ts
 ```
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                                                           |
-| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                                                            |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                            |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                               |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                      |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                                                   |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `responses.ts` |
-| `responses.ts`                | Shared wire shapes                                          | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                    |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                                                      |
-| `testing/`                    | Fixtures and scenario tests                                 | What it tests                                                                                                                                |
+| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                                                                     |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                                     |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                                        |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                               |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                                                            |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
+| `http/Shared*ResponseMapper`  | Shared wire shapes                                          | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
+| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
+| `testing/`                    | Fixtures and scenario tests                                 | What it tests                                                                                                                                         |
 
 The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
@@ -126,11 +126,11 @@ export type { PreparationContext } from './domain/PreparationContext.js'
 
 Export business capabilities (`PreparationAccess`, `StaffAccess`, `LearningRewards`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
 
-`http/` is private without exception. The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
+`http/` is private except its [shared response mappers](#shared-response-mappers). The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
 
-### responses.ts
+### Shared response mappers
 
-A contract shape that other modules return inside their own responses, such as resolved rich content or a question's source reference, has one mapper in its owner's `responses.ts`. It takes domain values, declares the `@inzpro/api-contracts` type it returns and holds no decision. Only `http/` imports it, of its own module or of another the module may depend on, so `application/` never sees a wire shape. `public.ts` does not re-export it. A shape only its own endpoints return stays in `http/`.
+A contract shape that other modules return inside their own responses, such as resolved rich content or a question's source reference, has one mapper in its owner's `http/SharedResponseMapper.ts`; a module that needs several names each `Shared<Topic>ResponseMapper.ts`. It only converts domain values to `@inzpro/api-contracts` types, declares the type it returns and holds no decision. It is the one kind of file that the `http/` of another module, one that may depend on the owner, can import from the owner's `http/`. `application/` never sees a wire shape and `public.ts` does not export it. A shape only its own endpoints return stays in an ordinary mapper.
 
 ### layers.ts
 
@@ -139,7 +139,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 ## Naming
 
 - Files are PascalCase and say their role: `SubmitAnswerCommand.ts`, `SqlStudySessionRepository.ts`. Directories are kebab-case. No dot suffixes such as `.command.ts`.
-- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, `responses`, the package entries, tables, migrations and tool configuration.
+- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, the package entries, tables, migrations and tool configuration.
 - A test is `X.test.ts` or `X.integration.test.ts` beside `X.ts`. A scenario over several files lives in `testing/`.
 
 | File        | Exports                     |

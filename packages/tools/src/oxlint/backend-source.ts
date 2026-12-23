@@ -3,7 +3,7 @@ import { posix } from 'node:path'
 import type { ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 
-import { backendRoots, legacyModules } from './architecture-policy.ts'
+import { backendRoots, legacyModules, sharedResponseMapperPattern } from './architecture-policy.ts'
 
 export type BackendUnit = {
   readonly kind: 'module' | 'workflow' | 'area' | 'entry'
@@ -18,7 +18,7 @@ export type BackendLayer =
   | 'http'
   | 'jobs'
   | 'testing'
-  | 'responses'
+  | 'shared-mapper'
   | 'entry'
 
 const layerFolders: ReadonlyArray<BackendLayer> = [
@@ -31,7 +31,6 @@ const layerFolders: ReadonlyArray<BackendLayer> = [
 ]
 
 const unitFileDepth = 3
-const responsesFile = 'responses.ts'
 const legacyTestFolder = 'testing/legacy/'
 const testName = /(\.integration)?\.(?:test|spec)\.[cm]?[jt]sx?$/
 
@@ -46,13 +45,18 @@ export const classifyBackendPath = (path: string) => {
   const unit: BackendUnit = inUnit ? { kind: moduleKind, name: second } : looseUnit
   const folderLayer = layerFolders.find(layer => layer === third)
 
-  const rootLayer: BackendLayer = third === responsesFile ? 'responses' : 'entry'
-
   const moduleLayer: BackendLayer | undefined =
-    parts.length === unitFileDepth ? rootLayer : folderLayer
+    parts.length === unitFileDepth ? 'entry' : folderLayer
 
-  const layer: BackendLayer | undefined =
-    moduleLayer === 'application' && parts[3] === 'ports' ? 'ports' : moduleLayer
+  const ports = moduleLayer === 'application' && parts[3] === 'ports'
+
+  const sharedMapper =
+    moduleLayer === 'http' &&
+    parts.length === unitFileDepth + 1 &&
+    sharedResponseMapperPattern.test(parts[3] ?? '')
+
+  const nestedLayer: BackendLayer | undefined = sharedMapper ? 'shared-mapper' : moduleLayer
+  const layer: BackendLayer | undefined = ports ? 'ports' : nestedLayer
 
   const test = testName.exec(path)
   const testKind = test?.[1] === undefined ? 'unit' : 'integration'

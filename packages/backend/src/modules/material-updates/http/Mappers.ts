@@ -3,7 +3,7 @@ import type {
   ChangedWrittenQuestion as ChangedWrittenQuestionDto,
 } from '@inzpro/api-contracts/modules/material-updates/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/responses.js'
+import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { ChangedOralQuestion, ChangedWrittenQuestion } from '../domain/ChangedQuestionModel.js'
