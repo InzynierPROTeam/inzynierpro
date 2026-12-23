@@ -144,8 +144,8 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   {
     root: 'packages/backend',
     folder: inside(unit),
-    files: /^(?:public|layers)\.ts$/,
-    description: 'public.ts and layers.ts',
+    files: /^(?:public|layers|responses)\.ts$/,
+    description: 'public.ts, layers.ts and responses.ts',
   },
   {
     root: 'packages/backend',

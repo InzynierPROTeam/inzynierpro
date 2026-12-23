@@ -23,7 +23,7 @@ import {
   withPageContentAssetAddresses,
 } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import { toDocumentSectionDtos } from '../application/ContentDtoProjection.js'
+import { toDocumentSectionDtos } from '../responses.js'
 import { documentDownloadNotAllowed, referenceDocumentNotFound } from './Errors.js'
 import {
   toDocumentPackageCandidateDto,

@@ -127,3 +127,14 @@ export const withExcerpt = ({
       : Option.none(),
   ),
 })
+
+export const questionReferenceContents = (references: ReadonlyArray<QuestionReference>) =>
+  references.flatMap(reference =>
+    Option.match(reference.excerpt, {
+      onNone: () => [],
+      onSome: ({ items }) =>
+        items.flatMap(item =>
+          item.kind === excerptUnit ? Option.toArray(item.section.content) : [],
+        ),
+    }),
+  )

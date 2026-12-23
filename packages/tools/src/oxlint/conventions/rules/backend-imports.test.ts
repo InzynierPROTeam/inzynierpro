@@ -52,6 +52,10 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
     from(`${module}/infrastructure/jobs/RankingQueue.ts`, '~backend/runtime/jobs/JobQueue.js'),
     from(`${module}/layers.ts`, './infrastructure/persistence/SqlStreakReader.js'),
+    from(`${module}/responses.ts`, './domain/Streak.js'),
+    from(`${module}/responses.ts`, '@inzpro/api-contracts'),
+    from(`${module}/responses.ts`, '~backend/runtime/storage/ContentAssetService.js'),
+    from(`${module}/http/RankingHandlers.ts`, '../responses.js'),
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/testing/StreakFixtures.ts`, 'effect/sql'),
@@ -97,6 +101,9 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
     failing(`${module}/application/AwardCommand.ts`, '../http/RankingHandlers.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '../public.js', 'layer'),
+    failing(`${module}/application/AwardCommand.ts`, '../responses.js', 'layer'),
+    failing(`${module}/responses.ts`, './application/AwardCommand.js', 'layer'),
+    failing(`${module}/responses.ts`, 'effect/sql', 'library'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/layers.js', 'layer'),
     failing(
       `${module}/application/AwardCommand.ts`,
@@ -168,6 +175,7 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
 tester.run('conventions/backend-imports modules', backendImportsRule, {
   valid: [
     from(`${module}/application/AwardCommand.ts`, '~backend/modules/notifications/public.js'),
+    from(`${module}/http/RankingHandlers.ts`, '~backend/modules/notifications/responses.js'),
     from(`${module}/application/AwardCommand.ts`, '../../identity/public.js'),
     from(`${module}/domain/Streak.ts`, '~backend/modules/learning/public.js'),
     from(`${workflow}/application/PublishCommand.ts`, '~backend/modules/sources/public.js'),
@@ -198,6 +206,11 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     ),
   ],
   invalid: [
+    failing(
+      `${module}/application/AwardCommand.ts`,
+      '~backend/modules/notifications/responses.js',
+      'private',
+    ),
     failing(
       `${module}/application/AwardCommand.ts`,
       '~backend/modules/notifications/application/NotificationDelivery.js',

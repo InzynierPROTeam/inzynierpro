@@ -1,15 +1,21 @@
+import type {
+  DocumentSection as DocumentSectionDto,
+  QuestionReference as QuestionReferenceDto,
+  ReferenceExcerpt as ReferenceExcerptDto,
+  ResolvedRichContent,
+} from '@inzpro/api-contracts/modules/learning-content/responses'
 import { excerptUnit } from '@inzpro/domain/modules/learning-content/question-reference'
 import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
-import type { QuestionReference, ReferenceExcerpt } from '../domain/QuestionReferenceModel.js'
-import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
+import type { QuestionReference, ReferenceExcerpt } from './domain/QuestionReferenceModel.js'
+import type { DocumentSection } from './domain/ReferenceDocumentModel.js'
 
 export const toResolvedRichContentDto = (
   content: AnyRichContent,
   addresses: ContentAssetAddresses,
-) => ({
+): ResolvedRichContent => ({
   content,
   assets: imageAssetIds(content).map(id => ({ id, url: addresses.get(id) ?? null })),
 })
@@ -17,12 +23,13 @@ export const toResolvedRichContentDto = (
 export const toDocumentSectionDtos = (
   sections: ReadonlyArray<DocumentSection>,
   addresses: ContentAssetAddresses,
-) => sections.map(section => toDocumentSectionDto(section, addresses))
+): ReadonlyArray<DocumentSectionDto> =>
+  sections.map(section => toDocumentSectionDto(section, addresses))
 
 export const toDocumentSectionDto = (
   section: DocumentSection,
   addresses: ContentAssetAddresses,
-) => ({
+): DocumentSectionDto => ({
   address: section.address,
   parentAddress: Option.getOrNull(section.parentAddress),
   title: Option.getOrNull(section.title),
@@ -34,18 +41,10 @@ export const toDocumentSectionDto = (
   }),
 })
 
-export const questionReferenceContents = (references: ReadonlyArray<QuestionReference>) =>
-  references.flatMap(reference =>
-    Option.match(reference.excerpt, {
-      onNone: () => [],
-      onSome: ({ items }) =>
-        items.flatMap(item =>
-          item.kind === excerptUnit ? Option.toArray(item.section.content) : [],
-        ),
-    }),
-  )
-
-const toReferenceExcerptDto = (excerpt: ReferenceExcerpt, addresses: ContentAssetAddresses) => ({
+const toReferenceExcerptDto = (
+  excerpt: ReferenceExcerpt,
+  addresses: ContentAssetAddresses,
+): ReferenceExcerptDto => ({
   items: excerpt.items.map(item =>
     item.kind === excerptUnit
       ? { ...item, section: toDocumentSectionDto(item.section, addresses) }
@@ -57,8 +56,8 @@ const toReferenceExcerptDto = (excerpt: ReferenceExcerpt, addresses: ContentAsse
 export const toQuestionReferenceDto = (
   reference: QuestionReference,
   addresses: ContentAssetAddresses,
-) => {
-  const dto = {
+): QuestionReferenceDto => {
+  const dto: QuestionReferenceDto = {
     document: {
       code: reference.documentCode,
       abbreviation: reference.documentAbbreviation,

@@ -24,15 +24,12 @@ import type { PublishedReferenceDocument } from '~backend/modules/learning-conte
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 import type { IssuedContentUpload } from '~backend/runtime/storage/StoredFileModel.js'
 
-import {
-  toResolvedRichContentDto,
-  toDocumentSectionDtos,
-} from '../application/ContentDtoProjection.js'
 import type { getEditionSections } from '../application/SourceEditionQuery.js'
 import type { EliAmendmentChange } from '../domain/EliBuildModel.js'
 import type { EliBuildWarning } from '../domain/EliBuildModel.js'
 import type { EliBuildProgress } from '../domain/EliBuildModel.js'
 import type { SourceEdition, SourceDocument } from '../domain/SourceModel.js'
+import { toResolvedRichContentDto, toDocumentSectionDtos } from '../responses.js'
 
 export const toContentUploadDto = ({
   assetId,

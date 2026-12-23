@@ -13,6 +13,7 @@ const accepted = [
   'packages/backend/src/layers.test.ts',
   'packages/backend/src/modules/gamification/public.ts',
   'packages/backend/src/modules/gamification/layers.ts',
+  'packages/backend/src/modules/gamification/responses.ts',
   'packages/backend/src/modules/gamification/domain/Streak.ts',
   'packages/backend/src/modules/gamification/domain/Streak.test.ts',
   'packages/backend/src/modules/gamification/application/LearningRewards.ts',

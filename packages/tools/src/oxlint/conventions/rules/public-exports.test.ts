@@ -37,6 +37,7 @@ tester.run('conventions/public-exports', publicExportsRule, {
     failing("export { Identity } from '../identity/public.js'", 'foreign'),
     failing("export { layer } from './infrastructure/persistence/SqlStreakReader.js'", 'private'),
     failing("export { RankingHandlers } from './http/RankingHandlers.js'", 'private'),
+    failing("export { toRankingDto } from './responses.js'", 'private'),
     failing("export { StreakFixtures } from './testing/StreakFixtures.js'", 'private'),
     failing(
       "export { StreakRepository } from './application/ports/StreakRepository.js'",

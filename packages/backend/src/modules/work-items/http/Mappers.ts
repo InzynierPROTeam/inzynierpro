@@ -15,8 +15,10 @@ import {
   toEliAmendmentChangeDto,
   toEditionWarningDto,
 } from '~backend/modules/learning-content/http/Mappers.js'
-import { toDocumentSectionDto } from '~backend/modules/learning-content/public.js'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/public.js'
+import {
+  toDocumentSectionDto,
+  toResolvedRichContentDto,
+} from '~backend/modules/learning-content/responses.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'
