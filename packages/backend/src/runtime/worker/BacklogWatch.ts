@@ -1,4 +1,5 @@
 import { Context, DateTime, Deferred, Duration, Effect, Layer, Option, Ref, Schedule } from 'effect'
+import { ConsumedQueues } from '~backend/runtime/jobs/ConsumedQueues.js'
 import { isAwaitingWorker, type JobBacklog } from '~backend/runtime/jobs/JobBacklogModel.js'
 import type { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { makeJobBacklogRecorder } from '~backend/runtime/jobs/RecordJobBacklog.js'
@@ -19,14 +20,19 @@ export class BacklogWatch extends Context.Service<
     BacklogWatch,
     Effect.gen(function* () {
       const record = yield* makeJobBacklogRecorder
+      const consumedQueues = yield* ConsumedQueues
       const lastRead = yield* Ref.make(Option.none<DateTime.Utc>())
       const hasRead = yield* Deferred.make<void>()
       const awaiting = yield* Ref.make<ReadonlySet<string>>(new Set())
       const isStalled = yield* Ref.make(false)
 
       const findStalledQueues = Effect.fnUntraced(function* (backlog: ReadonlyArray<JobBacklog>) {
+        const consumed = yield* consumedQueues.names
+
         const current = new Set(
-          backlog.flatMap(entry => (isAwaitingWorker(entry) ? [entry.queue] : [])),
+          backlog.flatMap(entry =>
+            consumed.has(entry.queue) && isAwaitingWorker(entry) ? [entry.queue] : [],
+          ),
         )
 
         const previous = yield* Ref.getAndSet(awaiting, current)

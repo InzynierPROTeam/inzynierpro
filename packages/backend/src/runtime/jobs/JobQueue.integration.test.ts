@@ -21,6 +21,7 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { jobEffectProbe, transactionProbe } from '~backend/testing/TransactionProbeStatements.js'
 
+import { ConsumedQueues } from './ConsumedQueues.js'
 import { JobBacklogReader } from './JobBacklogReader.js'
 import { jobQueueStoreLayer, makeJobQueue } from './JobQueue.js'
 
@@ -320,6 +321,25 @@ const attemptsMeasured = (queue: string, outcome: string) =>
     ),
   ).pipe(Effect.map(({ count }) => count))
 
+integration('a consumer of a queue', it => {
+  it.effect('registers the queue it consumes', () =>
+    Effect.gen(function* () {
+      const consumedQueues = yield* ConsumedQueues
+      const queue = yield* makeJobQueue(yield* probeQueue('registered'))
+
+      expect(yield* consumedQueues.names).not.toContain(queue.name)
+
+      const worker = yield* Effect.forkChild(queue.process(() => Effect.void))
+      const id = yield* queue.offer({})
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(worker)
+
+      expect(yield* consumedQueues.names).toContain(queue.name)
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
 const firstRetryDelay = Duration.millis(300)
 
 integration('a failed job', it => {
@@ -421,6 +441,7 @@ integration('a worker that stops during a job', it => {
 
 const storeThatTakes = (take: PersistedQueue.PersistedQueueStore['Service']['take']) =>
   Layer.fresh(PersistedQueue.layer).pipe(
+    Layer.merge(ConsumedQueues.layer),
     Layer.provide(
       Layer.succeed(PersistedQueue.PersistedQueueStore, {
         offer: () => Effect.void,

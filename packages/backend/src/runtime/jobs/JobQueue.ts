@@ -15,6 +15,8 @@ import { PersistedQueue } from 'effect/persistence'
 import { SqlClient } from 'effect/sql'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
+import { ConsumedQueues } from './ConsumedQueues.js'
+
 const retryBaseDelay = Duration.seconds(5)
 const retryMaxDelay = Duration.minutes(5)
 
@@ -44,6 +46,7 @@ export const jobQueueStoreLayer = (options: JobQueueStoreOptions = {}) =>
         lockExpiration: options.lockExpiration ?? jobLockExpiration,
       }),
     ),
+    Layer.merge(ConsumedQueues.layer),
   )
 
 const TraceParent = Schema.Struct({ traceId: Schema.String, spanId: Schema.String })
@@ -67,6 +70,7 @@ export type JobQueueOptions<A> = {
 
 export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOptions<A>) {
   const sql = yield* SqlClient.SqlClient
+  const consumedQueues = yield* ConsumedQueues
 
   const queue: PersistedQueue.PersistedQueue<JobEnvelope<A>> = yield* PersistedQueue.make({
     name: options.name,
@@ -138,57 +142,61 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
     process: <Outcome, E, R>(
       handler: (payload: A, job: JobMetadata) => Effect.Effect<Outcome, E, R>,
     ) =>
-      Effect.suspend(() => {
-        let handlerReasons: ReadonlyArray<Cause.Reason<unknown>> = []
+      consumedQueues.register(options.name).pipe(
+        Effect.andThen(
+          Effect.suspend(() => {
+            let handlerReasons: ReadonlyArray<Cause.Reason<unknown>> = []
 
-        return queue
-          .take(({ payload, trace }, job) => {
-            const run = handler(payload, job).pipe(
-              Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
-              Effect.tap(outcome =>
-                outcome === jobSkipped
-                  ? Effect.logInfo('Background job skipped').pipe(
-                      Effect.andThen(Effect.annotateCurrentSpan('app.job.outcome', jobSkipped)),
-                    )
-                  : Effect.logInfo('Background job completed'),
-              ),
-              Effect.tapCause(cause => {
-                if (Cause.hasInterruptsOnly(cause)) {
-                  return Effect.logInfo('Background job released by a stopping worker')
-                }
+            return queue
+              .take(({ payload, trace }, job) => {
+                const run = handler(payload, job).pipe(
+                  Effect.catchCause(cause => Effect.failCause(redactCause(cause))),
+                  Effect.tap(outcome =>
+                    outcome === jobSkipped
+                      ? Effect.logInfo('Background job skipped').pipe(
+                          Effect.andThen(Effect.annotateCurrentSpan('app.job.outcome', jobSkipped)),
+                        )
+                      : Effect.logInfo('Background job completed'),
+                  ),
+                  Effect.tapCause(cause => {
+                    if (Cause.hasInterruptsOnly(cause)) {
+                      return Effect.logInfo('Background job released by a stopping worker')
+                    }
 
-                return job.attempts >= options.maxAttempts
-                  ? Effect.logError('Background job failed permanently', cause)
-                  : Effect.logWarning('Background job failed and will be retried', cause)
-              }),
-              Effect.annotateLogs(annotations(job)),
-              Effect.withSpan('JobQueue.process', {
-                kind: 'consumer',
-                attributes: annotations(job),
-              }),
-            )
+                    return job.attempts >= options.maxAttempts
+                      ? Effect.logError('Background job failed permanently', cause)
+                      : Effect.logWarning('Background job failed and will be retried', cause)
+                  }),
+                  Effect.annotateLogs(annotations(job)),
+                  Effect.withSpan('JobQueue.process', {
+                    kind: 'consumer',
+                    attributes: annotations(job),
+                  }),
+                )
 
-            const traced = Option.match(trace, {
-              onNone: () => run,
-              onSome: parent => Effect.withParentSpan(run, Tracer.externalSpan(parent)),
-            })
+                const traced = Option.match(trace, {
+                  onNone: () => run,
+                  onSome: parent => Effect.withParentSpan(run, Tracer.externalSpan(parent)),
+                })
 
-            return measureAttempt(traced, job).pipe(
-              Effect.tapCause(cause =>
-                Effect.sync(() => {
-                  handlerReasons = cause.reasons
-                }),
-              ),
-            )
-          })
-          .pipe(
-            Effect.catchCauseIf(
-              cause =>
-                !Cause.hasInterruptsOnly(cause) &&
-                cause.reasons.every(reason => handlerReasons.includes(reason)),
-              () => Effect.void,
-            ),
-          )
-      }).pipe(Effect.forever),
+                return measureAttempt(traced, job).pipe(
+                  Effect.tapCause(cause =>
+                    Effect.sync(() => {
+                      handlerReasons = cause.reasons
+                    }),
+                  ),
+                )
+              })
+              .pipe(
+                Effect.catchCauseIf(
+                  cause =>
+                    !Cause.hasInterruptsOnly(cause) &&
+                    cause.reasons.every(reason => handlerReasons.includes(reason)),
+                  () => Effect.void,
+                ),
+              )
+          }).pipe(Effect.forever),
+        ),
+      ),
   }
 })

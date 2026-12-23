@@ -3,6 +3,7 @@ import { Duration, Effect, FileSystem, Layer, Option, PlatformError, Ref } from 
 import { PersistedQueue } from 'effect/persistence'
 import { TestClock } from 'effect/testing'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { ConsumedQueues } from '~backend/runtime/jobs/ConsumedQueues.js'
 import type { JobBacklog } from '~backend/runtime/jobs/JobBacklogModel.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
@@ -26,8 +27,10 @@ const inMemoryFiles = Layer.sync(FileSystem.FileSystem, () => {
   })
 })
 
-const queuedFor = (minutes: number, running = 0): JobBacklog => ({
-  queue: 'watched-queue',
+const consumedQueue = 'consumed-queue'
+
+const queuedFor = (minutes: number, running = 0, queue = consumedQueue): JobBacklog => ({
+  queue,
   ready: 1,
   scheduled: 0,
   running,
@@ -51,10 +54,10 @@ const workerReading = (reachable: Ref.Ref<boolean>, queues: Ref.Ref<ReadonlyArra
     recentFailures: Effect.succeed([]),
   })
 
-  return WorkerApplication.layer(() => Effect.void, {
-    heartbeatFile,
-    release: 'release',
-  }).pipe(Layer.provide([reader, PersistedQueue.layerStoreMemory]))
+  return WorkerApplication.layer(
+    () => ConsumedQueues.use(consumedQueues => consumedQueues.register(consumedQueue)),
+    { heartbeatFile, release: 'release' },
+  ).pipe(Layer.provide([reader, ConsumedQueues.layer, PersistedQueue.layerStoreMemory]))
 }
 
 const heartbeat = readHeartbeat(heartbeatFile)
@@ -129,6 +132,19 @@ describe('worker health', () => {
         yield* Ref.set(queues, [
           { ...queuedFor(5), lastSettledAge: Option.some(Duration.seconds(1)) },
         ])
+        yield* TestClock.adjust('5 minutes')
+
+        expect(yield* alive).toBe(true)
+      }).pipe(Effect.provide(workerReading(reachable, queues)))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('stays healthy while jobs wait in a queue it does not consume', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([queuedFor(5, 0, 'removed-queue')])
+
+      yield* Effect.gen(function* () {
         yield* TestClock.adjust('5 minutes')
 
         expect(yield* alive).toBe(true)
