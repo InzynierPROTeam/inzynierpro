@@ -29,7 +29,7 @@ export const layer = Layer.effect(
       ) {
         const marked = yield* statements.markRead({ userId, notificationId, readAt })
 
-        return Option.map(marked, ({ unreadCount }) => unreadCount)
+        return Option.isSome(marked)
       }, InfrastructureError.wrap('NotificationRepository')),
       markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
         yield* statements.markAllRead({ userId, readAt })

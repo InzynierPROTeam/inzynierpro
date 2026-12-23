@@ -31,6 +31,8 @@ const unreadTotal = Table.select({
   unreadCount: Table.expression(UnreadNotificationCount)`COUNT(*)::integer`,
 })
 
+const markedNotification = Table.select(notifications.pick('id'))
+
 const newNotification = notifications.insertSchema('userId', 'kind', 'payload', 'createdAt')
 
 export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
@@ -87,23 +89,13 @@ export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
         notificationId: NotificationId,
         readAt: DateTimeUtc,
       }),
-      Result: unreadTotal.Result,
+      Result: markedNotification.Result,
       execute: ({ userId, notificationId, readAt }) => sql`
-        WITH marked AS (
-          UPDATE ${notifications}
-          SET ${Table.names(notifications.readAt)} = COALESCE(${notifications.readAt}, ${readAt})
-          WHERE ${notifications.id} = ${notificationId}
-            AND ${notifications.userId} = ${userId}
-          RETURNING ${notifications.id}
-        )
-        SELECT (
-          SELECT COUNT(*)::integer
-          FROM ${notifications}
-          WHERE ${notifications.userId} = ${userId}
-            AND ${notifications.readAt} IS NULL
-            AND ${notifications.id} <> marked.id
-        ) AS unread_count
-        FROM marked
+        UPDATE ${notifications}
+        SET ${Table.names(notifications.readAt)} = COALESCE(${notifications.readAt}, ${readAt})
+        WHERE ${notifications.id} = ${notificationId}
+          AND ${notifications.userId} = ${userId}
+        RETURNING ${markedNotification.columns}
       `,
     }),
     markAllRead: SqlSchema.void({

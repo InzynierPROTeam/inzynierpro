@@ -7,6 +7,7 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
+import * as MarkNotificationReadCommand from '../../application/MarkNotificationReadCommand.js'
 import { NotificationReader } from '../../application/ports/NotificationReader.js'
 import { NotificationRepository } from '../../application/ports/NotificationRepository.js'
 import * as Notifications from '../../layers.js'
@@ -39,8 +40,35 @@ integration('the SQL notification adapters', shared => {
 
         const [stored] = (yield* notificationReader.findPage(userId, {})).data
 
-        expect(marks).toEqual([Option.some(0), Option.some(0)])
+        expect(marks).toEqual([true, true])
         expect(stored?.readAt).toEqual(Option.some(firstReading))
+      }),
+    )
+
+    it.effect('counts a notification that was read while another mark was waiting', () =>
+      Effect.gen(function* () {
+        const notificationRepository = yield* NotificationRepository
+        const notificationReader = yield* NotificationReader
+        const userId = yield* newAccount
+
+        for (const code of ['streak_7', 'xp_1000'] as const) {
+          yield* notificationRepository.add(
+            [userId],
+            { kind: badgeEarnedNotification, badgeCode: BadgeCode.make(code) },
+            firstReading,
+          )
+        }
+
+        const [contested, other] = (yield* notificationReader.findPage(userId, {})).data
+
+        const [, unreadCount] = yield* overlap(
+          Effect.forEach([contested!, other!], notification =>
+            notificationRepository.markRead(userId, notification.id, firstReading),
+          ),
+          MarkNotificationReadCommand.execute({ actorId: userId, notificationId: contested!.id }),
+        )
+
+        expect(unreadCount).toBe(0)
       }),
     )
   })
