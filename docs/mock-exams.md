@@ -16,7 +16,7 @@ The `mock-exams` API module owns ExamBlueprints. A blueprint has a stable identi
 
 ## Starting an attempt
 
-`POST /attempts` first finishes an expired attempt in a transaction of its own, so a refused start still leaves that exam finished. It then runs under the account lock. It returns the unfinished attempt when one exists; a partial unique index keeps at most one per learner and path. Otherwise it draws a new attempt from the latest version:
+`POST /attempts` first finishes an expired attempt in a transaction of its own, so a refused start still leaves that exam finished. It then runs under the account lock, and when the unfinished attempt ran out while it waited for that lock, it finishes it the same way and starts again. It returns the unfinished attempt when one exists; a partial unique index keeps at most one per learner and path. Otherwise it draws a new attempt from the latest version:
 
 - Each section takes its required count at random (`Random.shuffle`) from its eligible questions. The combined draw is then shuffled across all sections before question positions are stored. Sections share no document, so no question is drawn twice and the preview's per-section counts decide exactly whether a draw succeeds. There is no weighting by SRS or history.
 - When a section has too few eligible questions left, start is refused with `MockExamUnavailable` (409) and the `reason` the preview reports. A path without a blueprint is refused the same way with `no-blueprint`.

@@ -41,7 +41,7 @@ export const makeNotificationStatements = (sql: SqlClient.SqlClient) => {
   const notificationPage = {
     Request: Schema.Struct({ userId: UserId }),
     Result: NotificationRecord,
-    rows: ({ userId }: { readonly userId: string }, window: KeysetWindow) => sql`
+    rows: ({ userId }: { readonly userId: UserId }, window: KeysetWindow) => sql`
       SELECT ${notification.columns}
       FROM ${notifications}
       WHERE ${notifications.userId} = ${userId}

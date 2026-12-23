@@ -6,8 +6,6 @@ import { NotificationRepository } from '../../application/ports/NotificationRepo
 import { NotificationContent } from '../../domain/Notification.js'
 import { makeNotificationStatements } from './NotificationStatements.js'
 
-const encodeContent = Schema.encodeEffect(NotificationContent)
-
 export const layer = Layer.effect(
   NotificationRepository,
   Effect.gen(function* () {
@@ -16,7 +14,7 @@ export const layer = Layer.effect(
 
     return NotificationRepository.of({
       add: Effect.fn('SqlNotificationRepository.add')(function* (recipientIds, content, createdAt) {
-        const { kind, ...payload } = yield* encodeContent(content)
+        const { kind, ...payload } = yield* Schema.encodeEffect(NotificationContent)(content)
 
         yield* statements.add(
           Arr.map(recipientIds, userId => ({ userId, kind, payload, createdAt })),
