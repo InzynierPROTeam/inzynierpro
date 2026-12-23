@@ -14,8 +14,10 @@ import {
   createStudyFixture,
   studySessionSpecialization,
 } from '~backend/testing/legacy/PreparationFixtures.js'
+import { revokeFixtureStaffAccessBefore } from '~backend/testing/legacy/StaffFixtures.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
 import {
+  activityOf,
   decodeBody,
   documentOnTwoPaths,
   draftContent,
@@ -374,6 +376,20 @@ describe('written question drafts', () => {
 })
 
 describe('written question paths', () => {
+  test('creating a question and changing its paths are recorded as activity', async () => {
+    const visitor = await editor()
+    const { draft } = await newQuestion(visitor)
+
+    expect((await client.setPaths(visitor, draft.questionId, [])).status).toBe(204)
+
+    expect(JSON.parse(await activityOf(api, visitor.userId))).toMatchObject({
+      data: [
+        { operation: 'set_written_question_paths', targetId: draft.questionId },
+        { operation: 'create_written_question', targetId: draft.questionId },
+      ],
+    })
+  })
+
   test('deselecting and reselecting a path is recorded without a new revision', async () => {
     const visitor = await editor()
     const { draft, pathIds } = await newQuestion(visitor)
@@ -422,6 +438,17 @@ describe('written question paths', () => {
 })
 
 describe('written question editing permissions', () => {
+  test('a question change is refused when access is revoked while it waits', async () => {
+    const visitor = await editor()
+    const document = await documentOnTwoPaths()
+
+    const response = await revokeFixtureStaffAccessBefore(visitor.userId, () =>
+      client.create(visitor, { ...document, ...draftContent() }),
+    )
+
+    await expectRefusal(response, 403, 'staff_permission_required')
+  })
+
   test('every change needs the content:edit permission', async () => {
     const visitor = await editor()
 
