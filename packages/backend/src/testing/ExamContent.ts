@@ -28,6 +28,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { WrittenEditingService } from '~backend/modules/learning-content/application/WrittenEditingService.js'
 import {
   NewQuestion,
   type NewQuestionReference,
@@ -217,6 +218,20 @@ export const withdrawExamQuestion = Effect.fnUntraced(function* (revisionId: Que
   })
 
   yield* learningContentRepository.withdrawRevision(withdrawal)
+})
+
+export const takeQuestionOffPaths = Effect.fnUntraced(function* (
+  question: Parameters<
+    WrittenEditingService['Service']['changeWrittenQuestionPaths']
+  >[0]['question'],
+  actorId: UserId,
+) {
+  const transaction = yield* Transaction
+  const writtenEditingService = yield* WrittenEditingService
+
+  yield* transaction.run(
+    writtenEditingService.changeWrittenQuestionPaths({ question, actorId, pathIds: [] }),
+  )
 })
 
 export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>

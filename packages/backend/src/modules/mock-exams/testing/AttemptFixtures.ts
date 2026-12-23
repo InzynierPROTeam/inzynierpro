@@ -1,9 +1,11 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import {
   ExamBlueprintId,
   ExamSectionPosition,
@@ -18,7 +20,9 @@ import {
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Option } from 'effect'
+import { TestClock } from 'effect/testing'
 
+import type { AttemptDetails, AttemptSummary } from '../application/ports/MockExamAttemptReader.js'
 import type { AttemptQuestion } from '../domain/AttemptQuestion.js'
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 
@@ -28,6 +32,9 @@ export const uuid = (suffix: number) =>
 export const startedAt = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
 
 export const minutesIn = (minutes: number) => DateTime.add(startedAt, { minutes })
+
+export const atMinute = (minutes: number) =>
+  TestClock.setTime(DateTime.toEpochMillis(minutesIn(minutes)))
 
 export const attemptFields = {
   id: MockExamAttemptId.make(uuid(1)),
@@ -40,6 +47,12 @@ export const attemptFields = {
   startedAt,
   duration: Duration.minutes(10),
   closedPauses: [],
+}
+
+export const attemptKey = {
+  userId: attemptFields.userId,
+  pathId: attemptFields.pathId,
+  attemptId: attemptFields.id,
 }
 
 export const inProgress = MockExamAttempt.cases.InProgress.make(attemptFields)
@@ -76,3 +89,22 @@ export const unansweredQuestion: AttemptQuestion = {
   isFlagged: false,
   version: initialAttemptQuestionVersion,
 }
+
+export const summaryOf = (attempt: MockExamAttempt): AttemptSummary => ({
+  attempt,
+  earnedXp: LearningXp.make(0),
+  badges: [],
+  result: Option.none(),
+})
+
+export const detailsOf = (attempt: MockExamAttempt): AttemptDetails => ({
+  ...summaryOf(attempt),
+  blueprintPassThreshold: QuestionCount.make(1),
+  sections: [],
+  questions: [1, 2].map(position => ({
+    position: AttemptQuestionPosition.make(position),
+    isAnswered: false,
+    isFlagged: false,
+  })),
+  hasFinishedRetry: false,
+})
