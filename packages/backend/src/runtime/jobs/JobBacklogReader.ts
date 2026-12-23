@@ -4,6 +4,9 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import type { FailedJob, JobBacklog } from './JobBacklogModel.js'
 import { jobBacklogStatements } from './JobBacklogStatements.js'
 
+const age = (seconds: number | null) =>
+  Option.fromNullOr(seconds).pipe(Option.map(Duration.seconds))
+
 export class JobBacklogReader extends Context.Service<
   JobBacklogReader,
   {
@@ -43,13 +46,13 @@ export class JobBacklogReader extends Context.Service<
           Effect.map(rows =>
             rows.map(row => ({
               queue: row.queueName,
-              waiting: row.waiting,
+              ready: row.ready,
+              scheduled: row.scheduled,
               running: row.running,
               completed: row.completed,
               failed: row.failed,
-              oldestWaitingAge: Option.fromNullOr(row.oldestWaitingSeconds).pipe(
-                Option.map(Duration.seconds),
-              ),
+              oldestReadyAge: age(row.oldestReadySeconds),
+              lastSettledAge: age(row.lastSettledSeconds),
             })),
           ),
           wrap,

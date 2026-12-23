@@ -5,11 +5,13 @@ import { jobLockExpiration, jobQueueTable } from './JobQueue.js'
 
 const BacklogRow = Schema.Struct({
   queueName: Schema.String,
-  waiting: Schema.Int,
+  ready: Schema.Int,
+  scheduled: Schema.Int,
   running: Schema.Int,
   completed: Schema.Int,
   failed: Schema.Int,
-  oldestWaitingSeconds: Schema.NullOr(Schema.Finite),
+  oldestReadySeconds: Schema.NullOr(Schema.Finite),
+  lastSettledSeconds: Schema.NullOr(Schema.Finite),
 })
 
 const FailedJobRow = Schema.Struct({
@@ -29,6 +31,9 @@ const makeStatements = (sql: SqlClient.SqlClient) => {
 
   const lockExpiresAt = sql`LOCALTIMESTAMP - make_interval(secs => ${Duration.toSeconds(jobLockExpiration)})`
   const held = sql`(acquired_by IS NOT NULL AND acquired_at >= ${lockExpiresAt})`
+
+  const idle = sql`(state = 'pending' AND NOT COALESCE(${held}, FALSE))`
+  const ready = sql`(${idle} AND visible_at <= LOCALTIMESTAMP)`
 
   const failedRow = sql`queue_name, id, attempts, SPLIT_PART(COALESCE(last_failure, ''), E'\n', 1) AS last_failure`
 
@@ -50,11 +55,13 @@ const makeStatements = (sql: SqlClient.SqlClient) => {
       Result: BacklogRow,
       execute: () => sql`
         SELECT queue_name,
-          COUNT(*) FILTER (WHERE state = 'pending' AND NOT COALESCE(${held}, FALSE))::int AS waiting,
+          COUNT(*) FILTER (WHERE ${ready})::int AS ready,
+          COUNT(*) FILTER (WHERE ${idle} AND visible_at > LOCALTIMESTAMP)::int AS scheduled,
           COUNT(*) FILTER (WHERE state = 'pending' AND ${held})::int AS running,
           COUNT(*) FILTER (WHERE state = 'completed')::int AS completed,
           COUNT(*) FILTER (WHERE state = 'failed')::int AS failed,
-          EXTRACT(epoch FROM LOCALTIMESTAMP - MIN(visible_at) FILTER (WHERE state = 'pending' AND NOT COALESCE(${held}, FALSE) AND visible_at <= LOCALTIMESTAMP))::float8 AS oldest_waiting_seconds
+          EXTRACT(epoch FROM LOCALTIMESTAMP - MIN(visible_at) FILTER (WHERE ${ready}))::float8 AS oldest_ready_seconds,
+          EXTRACT(epoch FROM LOCALTIMESTAMP - MAX(updated_at) FILTER (WHERE attempts > 0))::float8 AS last_settled_seconds
         FROM ${jobs}
         GROUP BY queue_name
         ORDER BY queue_name

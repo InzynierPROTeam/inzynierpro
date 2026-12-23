@@ -19,6 +19,7 @@ import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import { Supervision } from '~backend/runtime/worker/Supervision.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
@@ -61,7 +62,10 @@ const program = Effect.gen(function* () {
 
   yield* Effect.forkDetach(noticeMaterialUpdateLearners)
 
-  const eliWorker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
+  const eliWorker = Layer.effectDiscard(
+    Supervision.use(supervision => supervision.supervise('processEliBuilds', processEliBuilds)),
+  ).pipe(
+    Layer.provide(Supervision.layer),
     Layer.provide(LearningContent.eliBuild),
     Layer.provide([
       workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),

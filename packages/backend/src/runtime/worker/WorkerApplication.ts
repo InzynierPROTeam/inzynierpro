@@ -28,8 +28,8 @@ export const layer = <A, E, R>(
 
       const isHealthy = Effect.zipWith(
         supervision.isHealthy,
-        backlogWatch.isRecent,
-        (settled, recent) => settled && recent,
+        backlogWatch.isHealthy,
+        (consuming, workedOff) => consuming && workedOff,
       )
 
       yield* backlogWatch.firstRead.pipe(

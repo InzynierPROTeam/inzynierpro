@@ -39,7 +39,7 @@ describe('worker', () => {
 
       expect(messages).toContain('Worker started')
       expect(messages).toContain('Worker stopped')
-      expect(messages).not.toContain('Background job queue is unavailable')
+      expect(messages).not.toContain('Worker consumer failed and will restart')
     }),
   )
 })

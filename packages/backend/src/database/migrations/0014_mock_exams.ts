@@ -154,6 +154,8 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE TRIGGER mock_exam_attempt_questions_updated_at BEFORE UPDATE ON mock_exam_attempt_questions FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`ALTER TABLE mock_exam_attempt_questions ADD FOREIGN KEY (attempt_id, position, selected_answer_id) REFERENCES mock_exam_attempt_answer_options(attempt_id, position, question_answer_id)`
+  yield* sql`ALTER TABLE written_learning_events ADD FOREIGN KEY (mock_exam_attempt_id, user_id, qualification_path_id, user_exam_goal_version) REFERENCES mock_exam_attempts(id, user_id, qualification_path_id, user_exam_goal_version) ON DELETE CASCADE`
+  yield* sql`ALTER TABLE written_learning_events ADD FOREIGN KEY (mock_exam_attempt_id, attempt_position) REFERENCES mock_exam_attempt_questions(attempt_id, position) ON DELETE CASCADE`
   yield* sql`CREATE TABLE mock_exam_statistics (
     blueprint_id uuid NOT NULL,
     blueprint_version integer NOT NULL,

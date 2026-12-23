@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect, Layer, Logger, Metric, Option } from 'effect'
+import { Duration, Effect, Layer, Logger, Metric, Option } from 'effect'
 
 import { JobBacklogReader } from './JobBacklogReader.js'
 import { makeJobBacklogRecorder } from './RecordJobBacklog.js'
@@ -13,11 +13,13 @@ describe('recording of the job backlog', () => {
       let pending = [
         {
           queue,
-          waiting: 2,
+          ready: 2,
+          scheduled: 1,
           running: 1,
           completed: 0,
           failed: 1,
-          oldestWaitingAge: Option.none(),
+          oldestReadyAge: Option.some(Duration.seconds(90)),
+          lastSettledAge: Option.none(),
         },
       ]
 
@@ -38,14 +40,24 @@ describe('recording of the job backlog', () => {
         }
       })
 
-      const waiting = Metric.value(
+      const jobsInState = (state: string) =>
+        Metric.value(
+          Metric.withAttributes(
+            Metric.gauge('app.background_jobs', {
+              description: 'Background jobs of a queue in each state.',
+            }),
+            { 'app.job.queue': queue, 'app.job.state': state },
+          ),
+        ).pipe(Effect.map(({ value }) => value))
+
+      const oldestReadyAge = Metric.value(
         Metric.withAttributes(
-          Metric.gauge('app.background_jobs', {
-            description: 'Background jobs of a queue in each state.',
+          Metric.gauge('app.background_jobs.oldest_ready_age', {
+            description: 'Seconds the longest-ready job of a queue has waited for a worker.',
           }),
-          { 'app.job.queue': queue, 'app.job.state': 'waiting' },
+          { 'app.job.queue': queue },
         ),
-      )
+      ).pipe(Effect.map(({ value }) => value))
 
       const run = record.pipe(Effect.provide([reader, Logger.layer([recorder])]))
 
@@ -53,12 +65,16 @@ describe('recording of the job backlog', () => {
       yield* run
 
       expect(errors).toStrictEqual(['Background job is marked as failed'])
-      expect((yield* waiting).value).toBe(2)
+      expect(yield* jobsInState('ready')).toBe(2)
+      expect(yield* jobsInState('scheduled')).toBe(1)
+      expect(yield* oldestReadyAge).toBe(90)
 
       pending = []
       yield* run
 
-      expect((yield* waiting).value).toBe(0)
+      expect(yield* jobsInState('ready')).toBe(0)
+      expect(yield* jobsInState('scheduled')).toBe(0)
+      expect(yield* oldestReadyAge).toBe(0)
     }),
   )
 })
