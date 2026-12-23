@@ -160,6 +160,8 @@ const adapterTraces = (context: Context, file: string): Visitor => {
 
       if (implementation && implementation.type === 'ObjectExpression') {
         implementations.push(implementation)
+      } else if (constructed) {
+        context.report({ node, messageId: 'literal' })
       }
 
       const service = implementationOf(node)
@@ -176,7 +178,13 @@ const adapterTraces = (context: Context, file: string): Visitor => {
       }
 
       for (const property of implementations.flatMap(({ properties }) => properties)) {
-        if (property.type !== 'Property' || property.key.type !== 'Identifier') {
+        if (
+          property.type !== 'Property' ||
+          property.computed ||
+          property.key.type !== 'Identifier'
+        ) {
+          context.report({ node: property, messageId: 'literal' })
+
           continue
         }
 

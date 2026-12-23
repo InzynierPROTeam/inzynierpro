@@ -26,6 +26,7 @@ const contract = (owner: string, method: string) =>
 
 const untraced = { messageId: 'untraced' }
 const construction = { messageId: 'construction' }
+const literal = { messageId: 'literal' }
 const transition = `${module}/application/AttemptTransition.ts`
 const policy = `${module}/domain/AttemptClockPolicy.ts`
 const importPort = "import { AttemptReader } from '../../application/ports/AttemptReader.js'\n"
@@ -94,6 +95,13 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
   ],
   invalid: [
     { filename: finish, code: 'export const execute = () => Effect.void', errors: [untraced] },
+    ...[
+      `const methods = ${find}\nreturn AttemptReader.of(methods)`,
+      'return AttemptReader.of(makeMethods())',
+      'return AttemptReader.of({ ...methods })',
+      `return AttemptReader.of({ [name]: Effect.fn('SqlAttemptReader.find')(fn) })`,
+      `return AttemptReader.of({ 'find': Effect.fn('SqlAttemptReader.find')(fn) })`,
+    ].map(value => ({ filename: adapter, code: implemented(value), errors: [literal] })),
     { filename: finish, code: 'export function execute() {}', errors: [untraced] },
     { filename: finish, code: traced('execute', 'FinishAttempt.execute'), errors: [misnamed] },
     { filename: handler, code: 'export const handle = run', errors: [untraced] },

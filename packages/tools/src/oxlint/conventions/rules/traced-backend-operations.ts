@@ -26,6 +26,8 @@ export const tracedBackendOperationsRule = defineRule({
       misnamed: 'Name the span of `{{name}}` after its owner, for example `{{span}}`.',
       construction:
         'Construct {{tag}} with `{{tag}}.of(...)`, so its methods are traced and checked.',
+      literal:
+        'Write the methods out in the object literal given to `.of`, so the span of each is checked.',
     },
   },
   create(context) {
