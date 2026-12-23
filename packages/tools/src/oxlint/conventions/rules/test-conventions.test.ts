@@ -6,6 +6,7 @@ import { legacyModules } from '../../architecture-policy.ts'
 import { noFocusedTestsRule } from './no-focused-tests.ts'
 import { noGlobalCleanupRule } from './no-global-cleanup.ts'
 import { noTestDelaysRule } from './no-test-delays.ts'
+import { scratchBackend } from './scratch-backend.ts'
 import { skippedTestIssueRule } from './skipped-test-issue.ts'
 import { testAssertionsRule } from './test-assertions.ts'
 import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
@@ -70,8 +71,19 @@ tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
   ],
 })
 
+const helperSource = scratchBackend({
+  'modules/sample/testing/SampleChecks.ts':
+    'export const verifySaved = (value) => expect(value).toBe(1)\nexport const run = () => 1\n',
+})
+
+const usingHelper = (name: string) => ({
+  filename: helperSource('modules/sample/application/SaveCommand.test.ts'),
+  code: `import { ${name} } from '../testing/SampleChecks.js'; it('a', () => ${name}(1))`,
+})
+
 tester.run('conventions/test-assertions', testAssertionsRule, {
   valid: [
+    usingHelper('verifySaved'),
     passing("it('a', () => { expect(value).toBe(1) })"),
     passing("it.effect('a', () => Effect.gen(function* () { assert.strictEqual(a, 1) }))"),
     passing("it('a', () => expectConflict(result))"),
@@ -92,6 +104,7 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
     ...elsewhere("it('a', () => {})"),
   ],
   invalid: [
+    { ...usingHelper('run'), errors: [{ messageId: 'assertion' }] },
     failing("it('a', () => { run() })", 'assertion'),
     failing("it('a', () => { expect(true).toBe(true) })", 'assertion'),
     failing("it('a', () => { expect(run()) })", 'assertion'),

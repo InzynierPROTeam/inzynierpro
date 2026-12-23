@@ -85,6 +85,7 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | No transport or persistence models   | `conventions/backend-imports`                                                                        |
 | A Decider has no infrastructure      | `conventions/backend-imports`, `conventions/pure-domain`, `conventions/backend-file-roles`           |
 | A Policy does not write              | `conventions/queries-read-only`, `conventions/pure-domain`                                           |
+| No global I/O in application code    | `conventions/pure-domain`                                                                            |
 | A Decider is deterministic           | `conventions/pure-domain`                                                                            |
 | Reading the clock in the wrong layer | `conventions/pure-domain`, `conventions/clock-boundaries`, `anti-slop-effect/prefer-effect-datetime` |
 | Constructing invalid models          | `conventions/no-unchecked-values`, `anti-slop/require-safety-comment-for-type-assertion`             |
@@ -93,27 +94,30 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 
 ## CQRS
 
-| Category                          | Enforced by                                                  |
-| --------------------------------- | ------------------------------------------------------------ |
-| A Command does not call a Command | `conventions/transaction-boundaries`                         |
-| A Query does not write            | `conventions/queries-read-only`                              |
-| A Reader does not write           | `conventions/queries-read-only`                              |
-| HTTP does not call infrastructure | `conventions/backend-imports`                                |
-| HTTP does not use a Repository    | `conventions/backend-imports`                                |
-| Location of transactions          | `conventions/transaction-boundaries`, `conventions/sql-text` |
-| Names of exported operations      | `conventions/operation-names`                                |
+| Category                                           | Enforced by                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------ |
+| A Command does not call a Command                  | `conventions/transaction-boundaries`                         |
+| A Query does not write                             | `conventions/queries-read-only`                              |
+| A Reader does not write                            | `conventions/queries-read-only`                              |
+| Shared response mappers do not write               | `conventions/queries-read-only`                              |
+| Application files without a role suffix are listed | `test/repository/backend-layout.test.ts`                     |
+| HTTP does not call infrastructure                  | `conventions/backend-imports`                                |
+| HTTP does not use a Repository                     | `conventions/backend-imports`                                |
+| Location of transactions                           | `conventions/transaction-boundaries`, `conventions/sql-text` |
+| Names of exported operations                       | `conventions/operation-names`                                |
 
 ## Persistence
 
-| Category                     | Enforced by                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| No SQL in domain or commands | `conventions/backend-imports`, `conventions/backend-boundaries`                             |
-| SQL only in persistence      | `conventions/typed-sql`, `conventions/backend-boundaries`                                   |
-| Safe parameters              | `conventions/sql-text`                                                                      |
-| Tables of other owners       | `conventions/table-ownership`                                                               |
-| Locks and Readers            | `conventions/locking-statements`                                                            |
-| Manual transactions          | `conventions/sql-text`, `conventions/transaction-boundaries`                                |
-| Data returned by adapters    | `conventions/typed-sql`, `conventions/flat-sql-selects`, `conventions/persistence-adapters` |
+| Category                                     | Enforced by                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| No SQL in domain or commands                 | `conventions/backend-imports`, `conventions/backend-boundaries`                             |
+| SQL only in persistence                      | `conventions/typed-sql`, `conventions/backend-boundaries`                                   |
+| Safe parameters                              | `conventions/sql-text`                                                                      |
+| Tables of other owners                       | `conventions/table-ownership`                                                               |
+| Written tables are named through definitions | `conventions/table-ownership`                                                               |
+| Locks and Readers                            | `conventions/locking-statements`                                                            |
+| Manual transactions                          | `conventions/sql-text`, `conventions/transaction-boundaries`                                |
+| Data returned by adapters                    | `conventions/typed-sql`, `conventions/flat-sql-selects`, `conventions/persistence-adapters` |
 
 ## Errors
 
@@ -125,23 +129,25 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | Empty `catch`                        | `conventions/no-try-catch`, `conventions/no-swallowed-errors`                 |
 | Unjustified ignoring of errors       | `conventions/no-swallowed-errors`                                             |
 | Uninformative generic errors         | `conventions/error-declarations`, `effecttsgo/global-error-in-effect-failure` |
+| Failures are not plain strings       | `conventions/error-declarations`                                              |
 | Logging of errors and sensitive data | `conventions/logged-values`                                                   |
 
 ## Tests
 
-| Category                                | Enforced by                                                      |
-| --------------------------------------- | ---------------------------------------------------------------- |
-| Location and names                      | `conventions/test-placement`                                     |
-| Unit and integration tests are separate | `conventions/test-placement`, `conventions/unit-test-boundaries` |
-| No infrastructure in unit tests         | `conventions/unit-test-boundaries`                               |
-| No module mocks, spies or faked globals | `anti-slop/no-module-mocking`                                    |
-| No `.only`                              | `conventions/no-focused-tests`                                   |
-| `.skip` names an issue                  | `conventions/skipped-test-issue`                                 |
-| No delays as synchronisation            | `conventions/no-test-delays`                                     |
-| No clearing of shared data              | `conventions/no-global-cleanup`                                  |
-| Wrong test doubles                      | `anti-slop/no-module-mocking`, `conventions/layer-registration`  |
-| Tests without assertions                | `conventions/test-assertions`                                    |
-| Tests do not bypass the architecture    | `conventions/backend-imports`                                    |
+| Category                                  | Enforced by                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| Location and names                        | `conventions/test-placement`                                     |
+| Unit and integration tests are separate   | `conventions/test-placement`, `conventions/unit-test-boundaries` |
+| No infrastructure in unit tests           | `conventions/unit-test-boundaries`                               |
+| No module mocks, spies or faked globals   | `anti-slop/no-module-mocking`                                    |
+| No `.only`                                | `conventions/no-focused-tests`                                   |
+| `.skip` names an issue                    | `conventions/skipped-test-issue`                                 |
+| No delays as synchronisation              | `conventions/no-test-delays`                                     |
+| No clearing of shared data                | `conventions/no-global-cleanup`                                  |
+| Wrong test doubles                        | `anti-slop/no-module-mocking`, `conventions/layer-registration`  |
+| Tests without assertions                  | `conventions/test-assertions`                                    |
+| Doubles of ports are named InMemory<Port> | `test/repository/test-files.test.ts`                             |
+| Tests do not bypass the architecture      | `conventions/backend-imports`                                    |
 
 ## General code quality
 
@@ -171,17 +177,24 @@ Each of these tests states the accepted value, so a new exception is a visible e
 
 A rule for these would be wrong too often to fail a build. Review covers them.
 
-| Property                                                  | Why no reliable check exists                                                                                                             |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| An adapter returns a private model                        | Imports show which types a port may name, not whether an inferred structural type repeats a row.                                         |
-| Needless abstractions and wrappers                        | Whether an indirection earns its place depends on its callers and on what is expected to change. Only fixed Effect forms are reported.   |
-| Accidentally duplicated models                            | Two equal structures can be two concepts. Only a type written beside its own schema is reported.                                         |
-| Vague variable and error names                            | Meaning is not visible in syntax. Service variables are the one name with a single right answer.                                         |
-| A Policy that hides a write behind a function argument    | The function's effect is known only where it is supplied.                                                                                |
-| Order of locks                                            | It is a property of the statements that run together. Concurrency tests cover it.                                                        |
-| A catch-all that turns every failure into one typed error | Whether the callers need to tell the failures apart is a design choice.                                                                  |
-| Invalid values built without a cast or a disabled check   | TypeScript and Schema reject the rest; an unchecked rule between fields is a domain test.                                                |
-| Non-null assertions in tests                              | A wrong one fails the test that holds it, so only production code is checked.                                                            |
-| A secret logged under an unremarkable name                | `conventions/logged-values` matches names such as `password`, `token` or `email`; a `value` or `code` cannot be told from an identifier. |
+| Property                                                   | Why no reliable check exists                                                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| An adapter returns a private model                         | Imports show which types a port may name, not whether an inferred structural type repeats a row.                                         |
+| Needless abstractions and wrappers                         | Whether an indirection earns its place depends on its callers and on what is expected to change. Only fixed Effect forms are reported.   |
+| Accidentally duplicated models                             | Two equal structures can be two concepts. Only a type written beside its own schema is reported.                                         |
+| Vague variable and error names                             | Meaning is not visible in syntax. Service variables are the one name with a single right answer.                                         |
+| A Policy that hides a write behind a function argument     | The function's effect is known only where it is supplied.                                                                                |
+| Order of locks                                             | It is a property of the statements that run together. Concurrency tests cover it.                                                        |
+| A catch-all that turns every failure into one typed error  | Whether the callers need to tell the failures apart is a design choice.                                                                  |
+| Invalid values built without a cast or a disabled check    | TypeScript and Schema reject the rest; an unchecked rule between fields is a domain test.                                                |
+| Non-null assertions in tests                               | A wrong one fails the test that holds it, so only production code is checked.                                                            |
+| A secret logged under an unremarkable name                 | `conventions/logged-values` matches names such as `password`, `token` or `email`; a `value` or `code` cannot be told from an identifier. |
+| A value logged through a function call or a computed key   | Only names and member paths say what a value is.                                                                                         |
+| An error dropped by a handler declared elsewhere           | Only a handler written where it is used shows that it does nothing.                                                                      |
+| A port returned by an Effect after `yield*`                | Whether a returned value is the service or a result of calling it needs types.                                                           |
+| A dynamically built table name or statement outside `sql`  | Its text is known only at run time.                                                                                                      |
+| A global reached through a value passed around             | Only imports, aliases and member access are followed.                                                                                    |
+| An assertion that cannot fail on a computed value          | Whether `expect(value).toBeDefined()` says anything depends on the test.                                                                 |
+| A double of a port defined inside a test or under `XStubs` | A partial stub and a second implementation have the same shape; only file names are checked.                                             |
 
 Unfinished work is allowed only as a marked `TODO:` or `TODO(#issue):` comment; `FIXME` and unmarked notes fail `conventions/comment-policy`.
