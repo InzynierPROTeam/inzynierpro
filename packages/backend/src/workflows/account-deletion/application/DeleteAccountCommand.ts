@@ -20,5 +20,11 @@ export const execute = Effect.fn('DeleteAccountCommand.execute')(function* (user
       yield* accountCleanupScheduler.schedule(userId)
     }),
   )
-  yield* endSessionsStartedWhileTheRequestWasSaved
+  yield* endSessionsStartedWhileTheRequestWasSaved.pipe(
+    Effect.catch(error =>
+      Effect.logError('Could not end sessions after saving an account deletion').pipe(
+        Effect.annotateLogs({ 'error.type': error.service, 'user.id': userId }),
+      ),
+    ),
+  )
 })

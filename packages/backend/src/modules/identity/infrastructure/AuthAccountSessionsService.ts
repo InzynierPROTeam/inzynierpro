@@ -1,8 +1,10 @@
 import { Auth } from '@inzpro/auth'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Schedule } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { AccountSessions } from '../application/AccountSessionsService.js'
+
+const briefRetries = { times: 2, schedule: Schedule.spaced('100 millis') }
 
 export const layer = Layer.effect(
   AccountSessions,
@@ -14,7 +16,7 @@ export const layer = Layer.effect(
         Effect.tryPromise({
           try: async () => (await auth.$context).internalAdapter.deleteUserSessions(userId),
           catch: cause => new InfrastructureError({ service: 'AccountSessions', cause }),
-        }),
+        }).pipe(Effect.retry(briefRetries)),
       ),
     })
   }),

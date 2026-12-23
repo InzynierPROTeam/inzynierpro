@@ -52,6 +52,29 @@ describe('DeleteAccountCommand', () => {
     }).pipe(Effect.provide(layer))
   })
 
+  it.effect('succeeds when the sessions cannot be ended again after the request is saved', () => {
+    let revocations = 0
+
+    const { journal, layer } = stubs({
+      revoking: Effect.suspend(() =>
+        ++revocations === 1 ? Effect.void : Effect.fail(unavailable),
+      ),
+    })
+
+    return Effect.gen(function* () {
+      yield* DeleteAccountCommand.execute(userId)
+
+      expect(journal.entries).toEqual([
+        'end sessions',
+        'begin',
+        'mark account',
+        'schedule cleanup',
+        'commit',
+        'end sessions',
+      ])
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect('saves nothing when the sessions cannot be ended', () => {
     const { journal, layer } = stubs({ revoking: Effect.fail(unavailable) })
 
