@@ -2,10 +2,6 @@
   "name": "inzpro",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "type": "module",
   "scripts": {
     "dev:api": "turbo dev --filter=@inzpro/api",
@@ -45,7 +41,6 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
-    "@babel/preset-typescript": "catalog:",
     "@cloudflare/vite-plugin": "catalog:",
     "@effect/tsgo": "catalog:",
     "@inzpro/tools": "workspace:*",
@@ -63,7 +58,6 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "alchemy": "catalog:",
-    "drizzle-kit": "catalog:",
     "effect": "catalog:",
     "husky": "catalog:",
     "jsdom": "catalog:",

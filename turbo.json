@@ -1,11 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [
-    "**/.env*",
-    ".oxlintrc.json",
-    ".oxfmtrc.json",
-    "packages/tools/tsconfig/*.json"
-  ],
+  "globalDependencies": ["**/.env*", "packages/tools/tsconfig/*.json"],
   "envMode": "strict",
   "tasks": {
     "dev": {
