@@ -47,6 +47,7 @@ import * as RankingsHandlers from '~backend/modules/rankings/http/Handlers.js'
 import * as Rankings from '~backend/modules/rankings/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
+import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
 import * as StreakHandlers from '~backend/modules/streak/http/Handlers.js'
 import * as Streak from '~backend/modules/streak/layers.js'
@@ -182,6 +183,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       PathResetHandlers.layer,
       SourcesHandlers.layer,
       AdminSourcesHandlers.layer,
+      Sources.handlers,
       SourceEditorialHandlers.layer,
       ContentAssetsHandlers.layer,
       WrittenDraftsHandlers.layer,
@@ -236,7 +238,7 @@ export const eliBuildSources = Layer.mergeAll(
   FileUploads.layer.pipe(Layer.provideMerge(S3FileStorage.layer)),
   LearningContent.eliBaseText.pipe(
     Layer.provideMerge([
-      LearningContent.eli.pipe(Layer.provide(FetchHttpClient.layer)),
+      Sources.eliClient.pipe(Layer.provide(FetchHttpClient.layer)),
       LearningContent.eliDocumentParser,
     ]),
   ),

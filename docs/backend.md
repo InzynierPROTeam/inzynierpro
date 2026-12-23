@@ -98,17 +98,17 @@ written-study/
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                                                                     |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                                     |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                                        |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                               |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                                                            |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
-| `http/Shared*ResponseMapper`  | Shared wire shapes                                          | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
-| `testing/`                    | Fixtures, doubles, their contracts and scenario tests       | What it tests                                                                                                                                         |
+| Place                         | Files                                                                  | May import, besides libraries and `@inzpro/domain`                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`                        | Own `domain/`; pure values and rules from a permitted `public.ts`                                                                                     |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services                  | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                                     |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Client`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                                        |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`                          | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                               |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`, `integrations/Http*Client`      | Ports, their errors, `domain/`, `runtime/`                                                                                                            |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                                         | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
+| `http/Shared*ResponseMapper`  | Shared wire shapes                                                     | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
+| `jobs/`                       | `*Handler`                                                             | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
+| `testing/`                    | Fixtures, doubles, their contracts and scenario tests                  | What it tests                                                                                                                                         |
 
 The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
@@ -265,6 +265,8 @@ export class StudySessionRepository extends Context.Service<
 
 A repository serves commands: locking reads and writes. A reader serves reads: projections, joins, aggregates and pages, without writes or locks. A statement that locks is named `lock…`. Split them by business responsibility, not one per module or per method. A scheduler asks for work to happen later.
 
+A client is an external service the application calls, such as [ELI](../packages/backend/src/modules/sources/application/ports/EliClient.ts). Its [adapter](../packages/backend/src/modules/sources/infrastructure/integrations/HttpEliClient.ts) in `infrastructure/integrations/` decodes every response by Schema, gives each attempt a timeout, repeats only a failure that can pass on its own and only a fixed number of times, limits what it reads, follows a redirect only within the service's origin, and keeps secrets and payloads out of its errors.
+
 A reader reaches no SQL that writes. A statements file that reads for a reader contains no `INSERT`, `UPDATE`, `DELETE`, `MERGE` or `TRUNCATE`, and neither does anything it imports, so writes live in their own file: `<Topic>ReadStatements.ts` and `<Topic>WriteStatements.ts`. A repository may use both. A row lock is not a write, but it is the repository's.
 
 ## Persistence
@@ -369,12 +371,12 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 - A command offers a job inside its transaction, so the job exists only if the change commits.
 - Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect and returns `jobSkipped`, so it can be told from a completed one.
 - A payload holds identifiers and versions, no secrets or private content. The handler loads current data.
-- One level owns retries: the queue. Do not add a retry around it.
+- One level owns retries of a job: the queue. Do not add a retry around it. A client adapter repeats its own request.
 - Calendar work is planned as a local time in Europe/Warsaw.
 
 ## File storage
 
-`runtime/storage` owns stored and pending files, the storage adapter, the upload lifecycle and the purge of abandoned uploads. It knows no permission and keeps no activity record: the module that owns the content has the command, checks the permission through `staff` and calls storage. An object is written before the transaction, under a new key recorded as pending first; the transaction only records the stored file and removes the pending row.
+`runtime/storage` owns stored and pending files, the storage adapter, the upload lifecycle and the purge of abandoned uploads. It knows no permission and keeps no activity record: the module that owns the content has the command, checks the permission through `staff` and calls storage. An object is written before the transaction, under a new key recorded as pending first; the transaction only records the stored file and removes the pending row. The [upload of a source PDF](../packages/backend/src/modules/sources/application/ConfirmSourcePdfCommand.ts) is the example to copy.
 
 ## Logs and telemetry
 
@@ -403,6 +405,7 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | `Sql*Repository`, `Sql*Reader`   | `X.integration.test.ts` against the database, which also covers its `*Statements`                              | `infrastructure/persistence/SqlMockExamAttemptReader.integration.test.ts`                                                                      |
 | `*Handlers`                      | `X.integration.test.ts` over HTTP, for what no scenario reaches: authentication, permissions, missing, invalid | `http/MockExamHandlers.integration.test.ts`                                                                                                    |
 | Job handler, queue               | A test of what it does and of a redelivered job                                                                | `jobs/AttemptDeadlineHandler.test.ts`, `infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts`                                          |
+| Client adapter                   | `X.integration.test.ts` against a local fake server, never the real service                                    | `sources/infrastructure/integrations/HttpEliClient.integration.test.ts`                                                                        |
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |
 | `runtime/`, `database/`          | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
 

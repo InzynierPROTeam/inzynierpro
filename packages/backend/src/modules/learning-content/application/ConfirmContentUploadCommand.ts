@@ -3,140 +3,80 @@ import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/con
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
-import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
-import type { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { ContentUploadMissing } from '~backend/runtime/storage/UploadErrors.js'
 import { isConfirmable } from '~backend/runtime/storage/UploadRules.js'
 
-import { pdfUploadPolicy, imageUploadPolicy } from '../domain/ContentUploadRules.js'
-
-type Policy = typeof pdfUploadPolicy | typeof imageUploadPolicy
-
-type StagedAsset<A extends ContentAsset> = {
-  readonly body: Uint8Array
-  readonly mediaType: A['mediaType']
-  readonly storedAt: (storageKey: string) => A
-}
-
-const confirmAsset = Effect.fn('LearningContent.confirmAsset')(function* <
-  A extends ContentAsset,
-  E,
-  R,
->(
-  userId: UserId,
-  assetId: ContentAssetId,
-  policy: Policy,
-  existingAsset: Effect.Effect<Option.Option<A>, InfrastructureError>,
-  read: Effect.Effect<StagedAsset<A>, E, R>,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const fileUploads = yield* FileUploads
-
-  const recordConfirmation = Effect.gen(function* () {
-    yield* staffChanges.lockAccess
-    yield* StaffAccess.use(staffAccess => staffAccess.require(userId, policy.permission))
-    yield* staffChanges.record({
-      actorId: userId,
-      operation: policy.confirm,
-      resourceId: assetId,
-    })
-  })
-
-  const existing = yield* existingAsset
-
-  if (Option.isSome(existing)) {
-    yield* transaction.run(recordConfirmation)
-
-    return existing.value
-  }
-
-  const upload = yield* fileUploads.find(assetId)
-
-  if (
-    Option.isNone(upload) ||
-    upload.value.purpose !== policy.purpose ||
-    !isConfirmable(upload.value, yield* DateTime.now)
-  ) {
-    return yield* new ContentUploadMissing()
-  }
-
-  const { body, mediaType, storedAt } = yield* read
-
-  const storageKey = yield* fileUploads.write({
-    assetId,
-    purpose: policy.purpose,
-    ownerId: Option.some(userId),
-    mediaType,
-    body,
-  })
-
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      yield* recordConfirmation
-
-      const recorded = yield* existingAsset
-
-      if (Option.isSome(recorded)) {
-        return recorded.value
-      }
-
-      const written = storedAt(storageKey)
-
-      yield* fileUploads.record(written)
-
-      return written
-    }),
-  )
-})
+import { imageUploadPolicy } from '../domain/ContentUploadRules.js'
 
 export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpload')(function* (
   userId: UserId,
   assetId: ContentAssetId,
 ) {
-  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, imageUploadPolicy.permission))
-
+  const { purpose, permission, confirm } = imageUploadPolicy
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const storedFiles = yield* StoredFiles
+  const fileUploads = yield* FileUploads
   const fileStorage = yield* FileStorage
 
-  const { storageKey, ...asset } = yield* confirmAsset(
-    userId,
-    assetId,
-    imageUploadPolicy,
-    (yield* StoredFiles).image(assetId),
-    (yield* FileUploads).readImage(assetId).pipe(
-      Effect.map(({ body, asset }) => ({
-        body,
-        mediaType: asset.mediaType,
-        storedAt: (storageKey: string) => ({ ...asset, storageKey }),
+  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, permission))
+
+  const confirmAs = <A, E, R>(confirmation: Effect.Effect<A, E, R>) =>
+    transaction.run(
+      staffChanges.perform(userId, permission, confirmation, () => ({
+        operation: confirm,
+        resourceId: assetId,
       })),
-    ),
-  )
+    )
+
+  const confirmedImage = Effect.gen(function* () {
+    const existing = yield* storedFiles.image(assetId)
+
+    if (Option.isSome(existing)) {
+      return yield* confirmAs(Effect.succeed(existing.value))
+    }
+
+    const upload = yield* fileUploads.find(assetId)
+
+    if (
+      Option.isNone(upload) ||
+      upload.value.purpose !== purpose ||
+      !isConfirmable(upload.value, yield* DateTime.now)
+    ) {
+      return yield* new ContentUploadMissing()
+    }
+
+    const { body, asset } = yield* fileUploads.readImage(assetId)
+
+    const storageKey = yield* fileUploads.write({
+      assetId,
+      purpose,
+      ownerId: Option.some(userId),
+      mediaType: asset.mediaType,
+      body,
+    })
+
+    return yield* confirmAs(
+      Effect.gen(function* () {
+        const recorded = yield* storedFiles.image(assetId)
+
+        if (Option.isSome(recorded)) {
+          return recorded.value
+        }
+
+        const written = { ...asset, storageKey }
+
+        yield* fileUploads.record(written)
+
+        return written
+      }),
+    )
+  })
+
+  const { storageKey, ...asset } = yield* confirmedImage
 
   return { ...asset, url: yield* fileStorage.signedGetUrl(storageKey, signedReadLifetime) }
-})
-
-export const confirmSourcePdf = Effect.fn('LearningContent.confirmSourcePdf')(function* (
-  userId: UserId,
-  assetId: ContentAssetId,
-) {
-  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, pdfUploadPolicy.permission))
-
-  const asset = yield* confirmAsset(
-    userId,
-    assetId,
-    pdfUploadPolicy,
-    (yield* StoredFiles).pdf(assetId),
-    (yield* FileUploads).readPdf(assetId).pipe(
-      Effect.map(({ body, asset }) => ({
-        body,
-        mediaType: asset.mediaType,
-        storedAt: (storageKey: string) => ({ ...asset, storageKey }),
-      })),
-    ),
-  )
-
-  return { id: asset.id, pageCount: asset.pageCount }
 })
