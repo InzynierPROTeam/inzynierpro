@@ -1,6 +1,5 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import { ReviewScheduler } from '~backend/modules/learning/application/ReviewSchedulerService.js'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { ReviewScheduler, studyDayOf } from '~backend/modules/learning/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {

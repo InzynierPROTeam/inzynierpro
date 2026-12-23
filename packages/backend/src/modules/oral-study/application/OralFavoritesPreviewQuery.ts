@@ -3,7 +3,7 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type { OralFavoritesPreview } from '~backend/modules/oral-study/domain/OralFavoritesSessionModel.js'
 import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'

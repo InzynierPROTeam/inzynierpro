@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { StudySessionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
-import { studySessionNotFound } from '~backend/modules/learning/http/Errors.js'
 import { answerOralQuizCheck } from '~backend/modules/oral-study/application/AnswerOralQuizCheckCommand.js'
 import {
   getOralQuizChecks,
@@ -73,7 +73,7 @@ export const quizHandlers = {
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StudySessionMissing: () => studySessionNotFound,
+        StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
         OralQuizNotOffered: () => oralQuizUnavailable,
         OralQuizFormatNotSupported: () => oralQuizFormatUnsupported,
       }),

@@ -25,13 +25,13 @@ import {
   toQuestionReferenceDto,
   toResolvedRichContentDto,
 } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
-import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import {
+  type QuestionNote,
   answeredPercent,
   correctPercent,
   studySessionStatus,
-} from '~backend/modules/learning/domain/SessionProgressRules.js'
-import { toQuestionNoteDto } from '~backend/modules/learning/http/Mappers.js'
+} from '~backend/modules/learning/public.js'
 import type { FavoritesPreview as FavoritesPreviewModel } from '~backend/modules/written-study/domain/FavoritesSessionModel.js'
 import type { QuestionNoteItem } from '~backend/modules/written-study/domain/PersonalQuestionModel.js'
 import type { QuestionDetails } from '~backend/modules/written-study/domain/QuestionDetailsModel.js'
@@ -92,7 +92,10 @@ export const toSessionQuestionDto = (
     onNone: () => null,
     onSome: dateTimeUtcToUtcIsoDateTime,
   }),
-  note: Option.match(note, { onNone: () => null, onSome: toQuestionNoteDto }),
+  note: Option.match(note, {
+    onNone: () => null,
+    onSome: SharedQuestionNoteResponseMapper.toResponse,
+  }),
   answer: Option.match(answer, {
     onNone: () => null,
     onSome: ({ answeredAt, ...submitted }) => ({
@@ -127,7 +130,10 @@ export const toQuestionDetailsDto = (
   },
   explanation: toResolvedRichContentDto(explanation, addresses),
   references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
-  note: Option.match(note, { onNone: () => null, onSome: toQuestionNoteDto }),
+  note: Option.match(note, {
+    onNone: () => null,
+    onSome: SharedQuestionNoteResponseMapper.toResponse,
+  }),
 })
 
 export const toStudySessionSummaryDto = ({
@@ -195,7 +201,10 @@ export const toQuestionNoteResultDto = (result: {
   note: Option.Option<QuestionNote>
 }): QuestionNoteResult => ({
   questionId: result.questionId,
-  note: Option.match(result.note, { onNone: () => null, onSome: toQuestionNoteDto }),
+  note: Option.match(result.note, {
+    onNone: () => null,
+    onSome: SharedQuestionNoteResponseMapper.toResponse,
+  }),
 })
 
 export const toQuestionNoteItemDto = ({
@@ -203,5 +212,5 @@ export const toQuestionNoteItemDto = ({
   ...item
 }: QuestionNoteItem): QuestionNoteItemDto => ({
   ...item,
-  note: toQuestionNoteDto(note),
+  note: SharedQuestionNoteResponseMapper.toResponse(note),
 })

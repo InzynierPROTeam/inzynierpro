@@ -1,4 +1,11 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  SessionQuestionNotFound,
+  SessionQuestionWithdrawn,
+  StaleSessionPreview,
+  StudySessionEnded,
+  StudySessionNotFound,
+} from '@inzpro/api-contracts/modules/learning/errors'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
@@ -10,13 +17,6 @@ import {
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
-import {
-  sessionQuestionNotFound,
-  sessionQuestionWithdrawn,
-  staleSessionPreview,
-  studySessionEnded,
-  studySessionNotFound,
-} from '~backend/modules/learning/http/Errors.js'
 import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
 import { getOralSessionNextStep } from '~backend/modules/oral-study/application/OralSessionNextStepQuery.js'
 import {
@@ -76,7 +76,7 @@ export const sessionHandlers = {
         PathPermissionDenied: () => pathAccessDenied,
         DistrictChamberNotChosen: () => districtChamberNotChosen,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
-        StaleSessionScope: () => staleSessionPreview,
+        StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,
       }),
     ),
@@ -136,7 +136,7 @@ export const sessionHandlers = {
       })),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StudySessionMissing: () => studySessionNotFound,
+        StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
       }),
     ),
   GetOralSessionQuestion: ({ params }) =>
@@ -177,9 +177,9 @@ export const sessionHandlers = {
       ),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        SessionQuestionMissing: () => sessionQuestionNotFound,
-        SessionAlreadyEnded: () => studySessionEnded,
-        QuestionRevisionWithdrawn: () => sessionQuestionWithdrawn,
+        SessionQuestionMissing: () => Effect.fail(new SessionQuestionNotFound()),
+        SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
+        QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),
         OralRevisionNotInSession: () => invalidOralSelfAssessment,
         OralQuestionAlreadyAssessed: () => oralSelfAssessmentAlreadySubmitted,
       }),

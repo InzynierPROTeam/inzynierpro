@@ -3,6 +3,7 @@ import {
   examAnswerXpReason,
   finishedExamXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
+import { examMode } from '@inzpro/domain/modules/learning/review'
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, Effect, Option, Order } from 'effect'
 import {
@@ -11,7 +12,7 @@ import {
   noLearningRewards,
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
-import { examMode, studyDayOf } from '~backend/modules/learning/public.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
 import {

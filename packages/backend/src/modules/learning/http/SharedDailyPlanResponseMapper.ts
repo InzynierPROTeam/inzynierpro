@@ -1,32 +1,20 @@
-import type { PlanPreference as PlanPreferenceDto } from '@inzpro/api-contracts/modules/daily-plan/requests'
 import type {
-  DailyPlan as DailyPlanDto,
-  DailyPlanSettings as DailyPlanSettingsDto,
+  DailyPlan as DailyPlanResponse,
+  DailyPlanSettings as DailyPlanSettingsResponse,
 } from '@inzpro/api-contracts/modules/daily-plan/responses'
-import {
-  dateTimeUtcToUtcIsoDateTime,
-  utcIsoDateTimeToDateTimeUtc,
-} from '@inzpro/domain/common/date-time'
+import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   examPassedDailyPlan,
   noMaterialDailyPlan,
   targetDatePlanPreference,
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
-import type {
-  DailyPlan,
-  DailyPlanSettings,
-  PlanPreference,
-} from '~backend/modules/daily-plan/domain/DailyPlanModel.js'
 
-export const toPlanPreference = (preference: PlanPreferenceDto): PlanPreference =>
-  preference.mode === targetDatePlanPreference
-    ? { mode: preference.mode, targetDate: utcIsoDateTimeToDateTimeUtc(preference.targetDate) }
-    : preference
+import type { DailyPlan, DailyPlanSettings } from '../domain/DailyPlan.js'
 
-const toDailyPlanSettingsDto = ({
+const toSettingsResponse = ({
   version,
   preference,
-}: DailyPlanSettings): DailyPlanSettingsDto => ({
+}: DailyPlanSettings): DailyPlanSettingsResponse => ({
   version,
   preference:
     preference.mode === targetDatePlanPreference
@@ -34,8 +22,8 @@ const toDailyPlanSettingsDto = ({
       : preference,
 })
 
-export const toDailyPlanDto = (plan: DailyPlan): DailyPlanDto => {
-  const settings = toDailyPlanSettingsDto(plan.settings)
+export const toResponse = (plan: DailyPlan): DailyPlanResponse => {
+  const settings = toSettingsResponse(plan.settings)
 
   if (plan.status === noMaterialDailyPlan) {
     return { status: plan.status, settings }

@@ -9,6 +9,12 @@ import {
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { writtenAnswerXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import {
+  favoritesMode,
+  type LearningMode,
+  reviewMode,
+  studyMode,
+} from '@inzpro/domain/modules/learning/review'
+import {
   favoritesStudySession,
   regularStudySession,
   reviewStudySession,
@@ -21,7 +27,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { closesPlannedRound } from '~backend/modules/daily-plan/domain/DailyPlanRules.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
@@ -30,21 +35,16 @@ import {
 } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
 import {
+  DailyPlans,
+  closesPlannedRound,
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
   SessionQuestionMissing,
-} from '~backend/modules/learning/domain/Errors.js'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
-import {
-  favoritesMode,
-  type LearningMode,
-  reviewMode,
-  studyMode,
-} from '~backend/modules/learning/domain/ReviewStateModel.js'
+  currentLearningRound,
+} from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 import { completedRoundBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
-import { WrittenDailyPlanService } from '~backend/modules/written-study/application/DailyPlanService.js'
 import { WrittenReviewService } from '~backend/modules/written-study/application/ReviewStateService.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
@@ -101,7 +101,7 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
     Effect.gen(function* () {
       const learningRewardsService = yield* LearningRewardsService
       const writtenReviewService = yield* WrittenReviewService
-      const writtenDailyPlanService = yield* WrittenDailyPlanService
+      const dailyPlans = yield* DailyPlans
       const streakActivityService = yield* StreakActivityService
 
       yield* userLockService.lockUser(userId)
@@ -207,13 +207,14 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
       if (isRegularStudy) {
         const round = yield* syncLearningRound(userId, pathId)
         const before = yield* studyReader.learningRound(userId, pathId)
-        yield* writtenDailyPlanService.prepareDailyPlan(
+        yield* dailyPlans.freeze({
           userId,
           pathId,
-          goal.writtenAt,
-          before,
-          answeredAt,
-        )
+          part: writtenExamAccess,
+          examAt: goal.writtenAt,
+          progress: before,
+          now: answeredAt,
+        })
         yield* studyRepository.recordCoverage(
           userId,
           pathId,
@@ -224,9 +225,12 @@ export const submitAnswer = Effect.fn('Study.submitAnswer')(function* (
         const after = yield* studyReader.learningRound(userId, pathId)
 
         if (
-          yield* writtenDailyPlanService.recordDailyPlanAnswer(userId, pathId, answeredAt, {
-            before,
-            after,
+          yield* dailyPlans.recordAnswer({
+            userId,
+            pathId,
+            part: writtenExamAccess,
+            now: answeredAt,
+            coverage: { before, after },
           })
         ) {
           badges.push(firstDailyPlanBadge)

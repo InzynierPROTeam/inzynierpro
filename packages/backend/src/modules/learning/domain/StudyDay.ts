@@ -1,6 +1,15 @@
 import { addWarsawDays, warsawStartOfDay } from '@inzpro/utils/date'
-import { type DateTime } from 'effect'
-import type { StudyDay, StudyMoment } from '~backend/modules/learning/domain/ReviewStateModel.js'
+import type { DateTime } from 'effect'
+
+export type StudyDay = {
+  readonly start: DateTime.Utc
+  readonly end: DateTime.Utc
+}
+
+export type StudyMoment = {
+  readonly at: DateTime.Utc
+  readonly today: StudyDay
+}
 
 export const studyDayOf = (at: DateTime.Utc): StudyDay => ({
   start: warsawStartOfDay(at),

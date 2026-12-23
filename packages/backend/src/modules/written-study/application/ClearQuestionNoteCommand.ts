@@ -3,7 +3,7 @@ import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import type { QuestionNote } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyRepository } from '~backend/modules/written-study/application/StudyRepository.js'
 

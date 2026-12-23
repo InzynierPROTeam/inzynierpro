@@ -4,9 +4,9 @@ import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { privatePathTables } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
 
 const resetTables = [
+  'daily_plan_settings',
+  'daily_plans',
   'mock_exam_attempts',
-  'oral_daily_plan_settings',
-  'oral_daily_plans',
   'oral_learning_events',
   'oral_learning_rounds',
   'oral_question_coverage',
@@ -14,8 +14,6 @@ const resetTables = [
   'oral_study_sessions',
   'user_qualification_checklist_marks',
   'user_qualification_checklists',
-  'written_daily_plan_settings',
-  'written_daily_plans',
   'written_learning_events',
   'written_learning_rounds',
   'written_question_coverage',

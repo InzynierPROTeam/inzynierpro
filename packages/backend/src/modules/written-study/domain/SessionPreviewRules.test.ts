@@ -1,7 +1,7 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
-import { isAllowedQuestionCount } from '~backend/modules/learning/domain/SessionCountRules.js'
+import { isAllowedQuestionCount } from '~backend/modules/learning/public.js'
 import {
   sessionQuestionPool,
   writtenStudySettings,

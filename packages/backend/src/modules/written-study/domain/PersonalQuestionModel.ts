@@ -5,7 +5,7 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import type { Option } from 'effect'
-import type { QuestionNote } from '~backend/modules/learning/domain/QuestionNoteModel.js'
+import type { QuestionNote } from '~backend/modules/learning/public.js'
 import type { SessionDocument } from '~backend/modules/written-study/domain/StudyDocumentModel.js'
 
 type ListedQuestion = {

@@ -6,7 +6,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
-import type { SessionCountSettings } from '~backend/modules/learning/domain/SessionCountRules.js'
+import type { SessionCountSettings } from '~backend/modules/learning/public.js'
 import type { DocumentQuestionPool } from '~backend/modules/written-study/domain/StudyDocumentModel.js'
 
 export type SessionPreview = {

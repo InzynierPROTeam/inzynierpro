@@ -5,7 +5,7 @@ import {
   type StreakLength,
 } from '@inzpro/domain/modules/streak/streak'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { StreakBridgeGrant } from '../domain/StreakModel.js'

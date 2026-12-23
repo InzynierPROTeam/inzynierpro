@@ -31,10 +31,7 @@ import {
   writtenQuestionCoverage,
   writtenQuestionNotes,
 } from '~backend/database/tables/written-study.js'
-import {
-  LearningRoundNumber,
-  LearningRoundProgress,
-} from '~backend/modules/learning/domain/LearningRoundModel.js'
+import { LearningRoundNumber, LearningRoundProgress } from '~backend/modules/learning/public.js'
 import {
   DocumentQuestion,
   DocumentQuestionPool,

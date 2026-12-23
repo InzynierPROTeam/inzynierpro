@@ -5,7 +5,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { DateTime, Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyDayOf } from '~backend/modules/learning/public.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'

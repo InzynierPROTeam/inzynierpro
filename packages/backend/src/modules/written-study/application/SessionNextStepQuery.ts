@@ -10,7 +10,7 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { studyMomentAt } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { studyMomentAt } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { getSessionPreview } from '~backend/modules/written-study/application/SessionPreviewQuery.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'

@@ -3,7 +3,7 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { currentLearningRound } from '~backend/modules/learning/domain/LearningRoundRules.js'
+import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'
 import { StudyDocumentNotFound } from '~backend/modules/written-study/domain/Errors.js'

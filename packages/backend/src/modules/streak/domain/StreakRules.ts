@@ -2,8 +2,7 @@ import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, DateTime, Option, Order } from 'effect'
-import type { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRoundModel.js'
-import { studyDayOf } from '~backend/modules/learning/domain/StudyDayRules.js'
+import { type LearningRoundNumber, studyDayOf } from '~backend/modules/learning/public.js'
 import {
   completedRoundBridge,
   missedDayBridge,
