@@ -153,8 +153,11 @@ integration('the staff endpoints', shared => {
           }),
         ).toMatchObject(asStaff)
 
+        expect(yield* person.client.Identity.GetCurrentSession()).toMatchObject(asStaff)
+
         yield* lead.client.Staff.RemoveTeamMember({ params })
 
+        expect(yield* person.client.Identity.GetCurrentSession()).toMatchObject(noTeamAccess)
         expect(yield* lead.client.Staff.GetTeamMember({ params })).toMatchObject({
           role: 'user',
           permissions: [],
