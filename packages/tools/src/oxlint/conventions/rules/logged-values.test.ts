@@ -8,6 +8,10 @@ const error = { messageId: 'private' }
 
 tester.run('conventions/logged-values', loggedValuesRule, {
   valid: [
+    {
+      filename: file,
+      code: "const log = Effect.logInfo('Purged', { count, queueKind, ids, attemptId: attempt.id, cause })",
+    },
     { filename: file, code: "const log = Effect.logInfo('Started', sessionId)" },
     { filename: file, code: "const log = Effect.annotateLogs({ 'app.user.id': user.id })" },
     { filename: file, code: 'const log = Effect.logInfo(payload.id, redact(email))' },
@@ -18,6 +22,12 @@ tester.run('conventions/logged-values', loggedValuesRule, {
     },
   ],
   invalid: [
+    { filename: file, code: 'const log = Effect.logInfo(draft)', errors: [{ messageId: 'data' }] },
+    {
+      filename: file,
+      code: "const log = Effect.logInfo('Saved', { note: input.note })",
+      errors: [{ messageId: 'data' }],
+    },
     {
       filename: file,
       code: "const log = Effect.logInfo('Signed in', { password, sessionToken, user })",

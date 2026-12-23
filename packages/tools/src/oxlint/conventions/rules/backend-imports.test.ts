@@ -89,6 +89,7 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     failing(`${module}/domain/Streak.ts`, '~backend/database/Transaction.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/runtime/InfrastructureError.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, 'redis', 'library'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/runtime/jobs/JobQueue.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/database/Migrator.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/database/Table.js', 'layer'),

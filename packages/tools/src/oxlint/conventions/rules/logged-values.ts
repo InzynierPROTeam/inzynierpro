@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { productionBackendSource } from '../../backend-source.ts'
+import { productionBackendSource, productionUnitSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
 
 const logCalls = new Set([
@@ -27,6 +27,9 @@ const spanCalls = new Set([
 
 const privateName =
   /^(?:authorization|body|cookie|otp|payload|request|user)$|(?:email|password|secret|token)$/i
+
+const locator =
+  /^(?:_tag|cause|count|error|kind|length|service|size|status|type)$|(?:[a-z]Ids?|^ids?|Count|Kind|Status|Type)$/
 
 const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
   if (node.type === 'ObjectExpression') {
@@ -65,6 +68,7 @@ export const loggedValuesRule = defineRule({
     },
     schema: [],
     messages: {
+      data: 'Log identifiers, counts and kinds in a module or workflow, not `{{name}}`.',
       private:
         'Do not log `{{name}}`. Log the identifiers that locate the record; logs outlive the data.',
     },
@@ -73,6 +77,8 @@ export const loggedValuesRule = defineRule({
     if (productionBackendSource(context.filename) === undefined) {
       return {}
     }
+
+    const inUnit = productionUnitSource(context.filename) !== undefined
 
     return {
       CallExpression(node) {
@@ -85,6 +91,8 @@ export const loggedValuesRule = defineRule({
 
           if (name !== undefined && privateName.test(name)) {
             context.report({ node: value, messageId: 'private', data: { name } })
+          } else if (inUnit && name !== undefined && !locator.test(name)) {
+            context.report({ node: value, messageId: 'data', data: { name } })
           }
         }
       },

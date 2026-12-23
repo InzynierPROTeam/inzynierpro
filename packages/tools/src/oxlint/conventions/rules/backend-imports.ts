@@ -41,7 +41,7 @@ const libraries = {
   sql: /^(?:effect\/sql|@effect\/sql-[a-z]+|@inzpro\/db|pg)(?:\/|$)/,
   persistence: /^effect\/persistence(?:\/|$)/,
   transport: /^(?:effect\/(?:http|http-api)|@effect\/platform-[a-z]+)(?:\/|$)/,
-  services: /^@inzpro\/(?:auth|redis|email)(?:\/|$)/,
+  services: /^(?:@inzpro\/(?:auth|redis|email)|redis|ioredis)(?:\/|$)/,
   platform: /^node:/,
 }
 

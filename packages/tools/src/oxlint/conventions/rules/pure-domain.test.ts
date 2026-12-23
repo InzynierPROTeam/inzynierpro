@@ -6,6 +6,23 @@ const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' }
 const error = { messageId: 'impure' }
 const file = (path: string) => `/repo/packages/backend/src/modules/study/${path}`
 
+const impure = [
+  'const sent = fetch(url)',
+  'const bytes = crypto.getRandomValues(new Uint8Array(8))',
+  'const now = globalThis.Date.now()',
+  "import { DateTime as Time } from 'effect'; const now = Time.now",
+  "import * as Time from 'effect/DateTime'; const now = Time.now",
+  "import { now } from 'effect/DateTime'",
+  "import { DateTime } from 'effect'; const Time = DateTime; const now = Time.now",
+  "import { DateTime } from 'effect'; const { now } = DateTime",
+].map(code => ({ filename: file('domain/StudyClockPolicy.ts'), code, errors: [error] }))
+
+const reachingOut = [
+  'const url = process.env.URL',
+  'const sent = fetch(url)',
+  'const id = crypto.randomUUID()',
+].map(code => ({ filename: file('application/StartSessionCommand.ts'), code, errors: [error] }))
+
 tester.run('conventions/pure-domain', pureDomainRule, {
   valid: [
     {
@@ -34,6 +51,8 @@ tester.run('conventions/pure-domain', pureDomainRule, {
     },
   ],
   invalid: [
+    ...impure,
+    ...reachingOut,
     {
       filename: file('domain/StudyClockPolicy.ts'),
       code: "import { Config } from 'effect'",

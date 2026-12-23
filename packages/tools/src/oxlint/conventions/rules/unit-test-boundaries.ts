@@ -11,10 +11,13 @@ import {
 } from '../../backend-source.ts'
 
 const infrastructureLibrary =
-  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:db|redis|testing))(?:\/|$)|pg$|redis$|aws4fetch$|node:http$)/
+  /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:auth|db|redis|testing))(?:\/|$)|effect\/http\/FetchHttpClient$|pg$|redis$|aws4fetch$|node:http$)/
 
 const infrastructurePath =
-  /^(?:database\/(?!(?:AdvisoryLock|Transaction|CursorPagination|OffsetPagination|JsonColumn|StudyDayColumn)\.ts$)|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication|storage\/S3FileStorage)\.ts$|(?:(?:modules|workflows)\/[^/]+\/)?layers\.ts$|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|(?:http|worker|database)\.ts$)/
+  /^(?:database\/(?!(?:AdvisoryLock|Transaction|CursorPagination|OffsetPagination|JsonColumn|StudyDayColumn)\.ts$)|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication|storage\/S3FileStorage)\.ts$|(?:modules|workflows)\/[^/]+\/http\/[A-Za-z0-9]*Handlers\.ts$|(?:(?:modules|workflows)\/[^/]+\/)?layers\.ts$|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|(?:http|worker|database)\.ts$)/
+
+const jobQueue = /^runtime\/jobs\/JobQueue\.ts$/
+const queueConstants = new Set(['jobLockExpiration', 'jobQueueTable', 'jobSkipped'])
 
 const adapterName = /^Sql[A-Z]|Statements$/
 
@@ -89,8 +92,24 @@ export const unitTestBoundariesRule = defineRule({
       return {}
     }
 
+    const filename = context.filename.replaceAll('\\', '/')
+
     return importVisitor((node, specifier) => {
-      if (needsInfrastructure(context.filename.replaceAll('\\', '/'), specifier)) {
+      const startsQueue =
+        node.type === 'ImportDeclaration' &&
+        jobQueue.test(importedBackendPath(filename, specifier) ?? '') &&
+        node.importKind !== 'type' &&
+        node.specifiers.some(
+          imported =>
+            imported.type !== 'ImportSpecifier' ||
+            (imported.importKind !== 'type' &&
+              !(
+                imported.imported.type === 'Identifier' &&
+                queueConstants.has(imported.imported.name)
+              )),
+        )
+
+      if (startsQueue || needsInfrastructure(filename, specifier)) {
         context.report({ node, messageId: 'infrastructure', data: { specifier } })
       }
     })
