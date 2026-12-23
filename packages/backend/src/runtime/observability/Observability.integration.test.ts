@@ -1,8 +1,8 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { ConfigProvider, Effect, Layer } from 'effect'
-import { HttpServer } from 'effect/http'
+import { ConfigProvider, Effect, Layer, References } from 'effect'
+import { HttpMiddleware, HttpServer, HttpServerRequest } from 'effect/http'
 import {
   HttpApi,
   HttpApiBuilder,
@@ -13,10 +13,13 @@ import {
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
 import {
   isSensitiveAttribute,
   observabilityLayer,
-} from '~backend/runtime/observability/Observability.js'
+  processTelemetryLayer,
+  untracedRequestsLayer,
+} from './Observability.js'
 
 const ProbeApi = HttpApi.make('probe')
   .add(HttpApiGroup.make('Probe').add(HttpApiEndpoint.get('Read', '/probe')))
@@ -54,6 +57,32 @@ test('sensitive attribute names are recognised without catching ordinary ones', 
   expect(isSensitiveAttribute('user.id')).toBe(false)
   expect(isSensitiveAttribute('http.response.status_code')).toBe(false)
   expect(isSensitiveAttribute('server.address')).toBe(false)
+})
+
+test.each([
+  { method: 'OPTIONS', path: '/api/v1/preparation', untraced: true },
+  { method: 'GET', path: '/api/v1/health-check', untraced: true },
+  { method: 'GET', path: '/api/v1/preparation', untraced: false },
+])('$method $path is left out of the traces: $untraced', async ({ method, path, untraced }) => {
+  const isUntraced = await Effect.runPromise(
+    HttpMiddleware.TracerDisabledWhen.pipe(Effect.provide(untracedRequestsLayer)),
+  )
+
+  const request = new Request(`http://localhost${path}`, { method })
+
+  expect(isUntraced(HttpServerRequest.fromWeb(request).modify({ url: path }))).toBe(untraced)
+})
+
+test('a process logs from the level it is configured with', async () => {
+  const level = await Effect.runPromise(
+    Effect.service(References.MinimumLogLevel).pipe(
+      Effect.provide(
+        processTelemetryLayer('inzpro-worker', { NODE_ENV: 'test', LOG_LEVEL: 'Warn' }),
+      ),
+    ),
+  )
+
+  expect(level).toBe('Warn')
 })
 
 test('an infrastructure failure exports a failed span and an error log without sensitive data', async () => {
