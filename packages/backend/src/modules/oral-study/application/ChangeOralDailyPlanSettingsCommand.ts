@@ -24,7 +24,7 @@ export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanS
 
         const part: ExamPart = oralExamAccess
 
-        const plan = {
+        const today = {
           userId,
           pathId,
           part,
@@ -32,11 +32,11 @@ export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanS
           now: yield* DateTime.now,
         }
 
-        yield* dailyPlans.changeSettings({ ...plan, change })
+        yield* dailyPlans.changeSettings({ ...today, change })
 
         const progress = yield* oralStudyReader.learningRound(userId, pathId)
 
-        return yield* dailyPlans.open({ ...plan, progress })
+        return yield* dailyPlans.open({ ...today, progress })
       }),
     )
   },

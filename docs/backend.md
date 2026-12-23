@@ -45,7 +45,7 @@ A module owns a business area and the writes to its data.
 | `preparation`       | A learner's paths, goals, dates, checklist and access to learning on a path.            | `preparation`, `qualification-process`                          |
 | `sources`           | Source documents, editions, units, syllabi, edition comparison, ELI import, PDFs.       | `learning-content`                                              |
 | `learning-content`  | Questions, knowledge checks, revisions, references, verification and publication.       | `learning-content`                                              |
-| `learning`          | What the study modes share: review scheduling, session and round rules, the daily plan. | `learning`, `daily-plan`                                        |
+| `learning`          | What the study modes share: review scheduling, session and round rules, the daily plan. | `learning`                                                      |
 | `written-study`     | Written sessions, answers, reviews, evidence, progress, coverage, notes, favourites.    | `written-study`                                                 |
 | `oral-study`        | Oral sessions, self-assessment, mini-quizzes, reviews, evidence, progress.              | `oral-study`                                                    |
 | `mock-exams`        | Blueprints, attempts, drafts, deadlines and scoring.                                    | `mock-exams`                                                    |
