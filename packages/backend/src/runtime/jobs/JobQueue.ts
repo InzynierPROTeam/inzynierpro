@@ -1,4 +1,16 @@
-import { Cause, Duration, Effect, Layer, Option, Schedule, Schema, Tracer } from 'effect'
+import {
+  Cause,
+  DateTime,
+  Duration,
+  Effect,
+  Exit,
+  Layer,
+  Metric,
+  Option,
+  Schedule,
+  Schema,
+  Tracer,
+} from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { SqlClient } from 'effect/sql'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
@@ -8,6 +20,10 @@ const retryMaxDelay = Duration.minutes(5)
 
 export const jobLockExpiration = Duration.minutes(2)
 export const jobSkipped = 'skipped'
+
+const attemptDuration = Metric.timer('app.background_jobs.duration', {
+  description: 'Time a worker spent on one attempt of a job.',
+})
 
 // EXTERNAL: Effect PersistedQueue delivers at least once; handlers must be idempotent across crash redelivery.
 
@@ -67,6 +83,33 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
     'app.job.attempt': job.attempts,
   })
 
+  const outcomeOf = (exit: Exit.Exit<unknown, unknown>, job: JobMetadata) => {
+    if (Exit.isSuccess(exit)) {
+      return exit.value === jobSkipped ? jobSkipped : 'completed'
+    }
+
+    if (Cause.hasInterruptsOnly(exit.cause)) {
+      return 'released'
+    }
+
+    return job.attempts >= options.maxAttempts ? 'failed' : 'retried'
+  }
+
+  const measureAttempt = <A, E, R>(attempt: Effect.Effect<A, E, R>, job: JobMetadata) =>
+    Effect.flatMap(DateTime.now, startedAt =>
+      Effect.onExit(attempt, exit =>
+        Effect.flatMap(DateTime.now, finishedAt =>
+          Metric.update(
+            Metric.withAttributes(attemptDuration, {
+              'app.job.queue': options.name,
+              'app.job.outcome': outcomeOf(exit, job),
+            }),
+            DateTime.distance(startedAt, finishedAt),
+          ),
+        ),
+      ),
+    )
+
   return {
     name: options.name,
     offer: Effect.fn('JobQueue.offer', { attributes: { 'app.job.queue': options.name } })(
@@ -96,7 +139,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
       handler: (payload: A, job: JobMetadata) => Effect.Effect<Outcome, E, R>,
     ) =>
       Effect.suspend(() => {
-        let handlerFailed = false
+        let handlerReasons: ReadonlyArray<Cause.Reason<unknown>> = []
 
         return queue
           .take(({ payload, trace }, job) => {
@@ -110,8 +153,6 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
                   : Effect.logInfo('Background job completed'),
               ),
               Effect.tapCause(cause => {
-                handlerFailed = true
-
                 if (Cause.hasInterruptsOnly(cause)) {
                   return Effect.logInfo('Background job released by a stopping worker')
                 }
@@ -127,24 +168,25 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
               }),
             )
 
-            return Option.match(trace, {
+            const traced = Option.match(trace, {
               onNone: () => run,
               onSome: parent => Effect.withParentSpan(run, Tracer.externalSpan(parent)),
             })
+
+            return measureAttempt(traced, job).pipe(
+              Effect.tapCause(cause =>
+                Effect.sync(() => {
+                  handlerReasons = cause.reasons
+                }),
+              ),
+            )
           })
           .pipe(
             Effect.catchCauseIf(
-              cause => !Cause.hasInterruptsOnly(cause),
               cause =>
-                handlerFailed
-                  ? Effect.void
-                  : Effect.logWarning(
-                      'Background job queue is unavailable',
-                      redactCause(cause),
-                    ).pipe(
-                      Effect.annotateLogs('app.job.queue', options.name),
-                      Effect.andThen(Effect.sleep(Duration.seconds(1))),
-                    ),
+                !Cause.hasInterruptsOnly(cause) &&
+                cause.reasons.every(reason => handlerReasons.includes(reason)),
+              () => Effect.void,
             ),
           )
       }).pipe(Effect.forever),

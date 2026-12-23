@@ -1,6 +1,21 @@
 import { expect } from '@effect/vitest'
-import { Data, Deferred, Effect, Fiber, Layer, Logger, Schedule, Schema } from 'effect'
+import {
+  Cause,
+  Data,
+  Deferred,
+  Duration,
+  Effect,
+  Exit,
+  Fiber,
+  Layer,
+  Logger,
+  Metric,
+  Option,
+  Schedule,
+  Schema,
+} from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { PersistedQueue } from 'effect/persistence'
 import { Transaction } from '~backend/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -285,5 +300,168 @@ integration('a job delivered to workers', it => {
         new Set(['first', 'second']),
       )
     }).pipe(Effect.provide(queueing)),
+  )
+})
+
+const backlogOf = Effect.fnUntraced(function* (queue: string) {
+  const jobBacklogReader = yield* JobBacklogReader
+  const backlog = yield* jobBacklogReader.backlog
+
+  return yield* Effect.fromNullishOr(backlog.find(entry => entry.queue === queue))
+})
+
+const attemptsMeasured = (queue: string, outcome: string) =>
+  Metric.value(
+    Metric.withAttributes(
+      Metric.timer('app.background_jobs.duration', {
+        description: 'Time a worker spent on one attempt of a job.',
+      }),
+      { 'app.job.queue': queue, 'app.job.outcome': outcome },
+    ),
+  ).pipe(Effect.map(({ count }) => count))
+
+const firstRetryDelay = Duration.millis(300)
+
+integration('a failed job', it => {
+  it.effect('is retried after growing delays until its handler succeeds', () =>
+    Effect.gen(function* () {
+      const queue = yield* makeJobQueue({
+        ...(yield* probeQueue('backoff')),
+        retrySchedule: Schedule.exponential(firstRetryDelay),
+      })
+
+      const deliveries: Array<{ readonly attempts: number; readonly at: number }> = []
+
+      const worker = yield* Effect.forkChild(
+        queue.process((_, job) =>
+          Effect.suspend(() => {
+            deliveries.push({ attempts: job.attempts, at: performance.now() })
+
+            return job.attempts < 3 ? Effect.fail(new Refused()) : Effect.void
+          }),
+        ),
+      )
+
+      const id = yield* queue.offer({})
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(worker)
+
+      expect(deliveries.map(delivery => delivery.attempts)).toEqual([1, 2, 3])
+
+      const [first = 0, second = 0, third = 0] = deliveries.map(delivery => delivery.at)
+
+      expect(second - first).toBeGreaterThanOrEqual(Duration.toMillis(firstRetryDelay))
+      expect(third - second).toBeGreaterThanOrEqual(2 * Duration.toMillis(firstRetryDelay))
+      expect(yield* attemptsMeasured(queue.name, 'retried')).toBe(2)
+      expect(yield* attemptsMeasured(queue.name, 'completed')).toBe(1)
+    }).pipe(Effect.provide(queueing)),
+  )
+
+  it.effect('is scheduled for later rather than ready while it waits for its retry', () =>
+    Effect.gen(function* () {
+      const queue = yield* makeJobQueue(yield* probeQueue('default-backoff'))
+      const worker = yield* Effect.forkChild(queue.process(() => Effect.fail(new Refused())))
+
+      yield* queue.offer({})
+
+      const backlog = yield* backlogOf(queue.name).pipe(
+        Effect.filterOrFail(entry => entry.scheduled === 1),
+        Effect.retry(Schedule.spaced(pollInterval)),
+      )
+
+      yield* Fiber.interrupt(worker)
+
+      expect(backlog).toMatchObject({ ready: 0, scheduled: 1, running: 0, failed: 0 })
+      expect(backlog.oldestReadyAge).toEqual(Option.none())
+      expect(Option.isSome(backlog.lastSettledAge)).toBe(true)
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
+integration('a worker that stops during a job', it => {
+  it.effect('releases it without counting the attempt', () =>
+    Effect.gen(function* () {
+      const queue = yield* makeJobQueue({ ...(yield* probeQueue('release')), maxAttempts: 1 })
+      const started = yield* Deferred.make<void>()
+      const redelivered = yield* Deferred.make<number>()
+
+      const stopping = yield* Effect.forkChild(
+        queue.process(() =>
+          Deferred.succeed(started, undefined).pipe(Effect.andThen(Effect.never)),
+        ),
+      )
+
+      const id = yield* queue.offer({})
+
+      yield* Deferred.await(started)
+
+      expect(yield* backlogOf(queue.name)).toMatchObject({ ready: 0, running: 1 })
+
+      yield* Fiber.interrupt(stopping)
+
+      const released = yield* backlogOf(queue.name)
+
+      expect(released).toMatchObject({ ready: 1, running: 0, failed: 0 })
+      expect(Option.isSome(released.oldestReadyAge)).toBe(true)
+
+      const next = yield* Effect.forkChild(
+        queue.process((_, job) => Deferred.succeed(redelivered, job.attempts)),
+      )
+
+      expect(yield* Deferred.await(redelivered)).toBe(1)
+
+      yield* untilSettled(queue.name, id)
+      yield* Fiber.interrupt(next)
+
+      expect(yield* attemptsMeasured(queue.name, 'released')).toBe(1)
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
+const storeThatTakes = (take: PersistedQueue.PersistedQueueStore['Service']['take']) =>
+  Layer.fresh(PersistedQueue.layer).pipe(
+    Layer.provide(
+      Layer.succeed(PersistedQueue.PersistedQueueStore, {
+        offer: () => Effect.void,
+        take,
+        cleanup: () => Effect.void,
+      }),
+    ),
+  )
+
+const unavailable = new PersistedQueue.PersistedQueueError({ message: 'The store is unavailable' })
+
+const failedAcknowledgement = new Error('acknowledgement failed')
+
+const processOnce = (take: PersistedQueue.PersistedQueueStore['Service']['take']) =>
+  Effect.gen(function* () {
+    const queue = yield* makeJobQueue(yield* probeQueue('unavailable'))
+
+    return yield* Effect.exit(queue.process(() => Effect.fail(new Refused())))
+  }).pipe(
+    Effect.provide(Layer.mergeAll(storeThatTakes(take), SecureRandom.layerWebCrypto)),
+    Effect.map(exit => (Exit.isFailure(exit) ? Cause.pretty(exit.cause) : '')),
+  )
+
+integration('a consumer of a queue that fails', it => {
+  it.effect('fails when it cannot take a job', () =>
+    Effect.gen(function* () {
+      expect(yield* processOnce(() => Effect.fail(unavailable))).toContain(
+        'The store is unavailable',
+      )
+    }),
+  )
+
+  it.effect('fails when a failed job cannot be acknowledged', () =>
+    Effect.gen(function* () {
+      const failure = yield* processOnce(() =>
+        Effect.addFinalizer(() => Effect.die(failedAcknowledgement)).pipe(
+          Effect.as({ id: 'job', attempts: 1, element: { payload: {}, trace: null } }),
+        ),
+      )
+
+      expect(failure).toContain('acknowledgement failed')
+    }),
   )
 })

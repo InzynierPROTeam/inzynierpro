@@ -1,29 +1,53 @@
-import { Effect, Metric } from 'effect'
+import { Duration, Effect, Metric, Option } from 'effect'
 
-import { failedJobAnnotations, jobBacklogAnnotations } from './JobBacklogModel.js'
+import { failedJobAnnotations, type JobBacklog, jobBacklogAnnotations } from './JobBacklogModel.js'
 import { JobBacklogReader } from './JobBacklogReader.js'
 
 const backgroundJobs = Metric.gauge('app.background_jobs', {
   description: 'Background jobs of a queue in each state.',
 })
 
-const states = ['waiting', 'running', 'completed', 'failed'] as const
+const oldestReadyAge = Metric.gauge('app.background_jobs.oldest_ready_age', {
+  description: 'Seconds the longest-ready job of a queue has waited for a worker.',
+})
 
-const measure = (queue: string, counts: Record<(typeof states)[number], number>) =>
+const states = ['ready', 'scheduled', 'running', 'completed', 'failed'] as const
+
+type Measurement = Pick<JobBacklog, 'queue' | 'oldestReadyAge' | (typeof states)[number]>
+
+const noJobs = (queue: string): Measurement => ({
+  queue,
+  ready: 0,
+  scheduled: 0,
+  running: 0,
+  completed: 0,
+  failed: 0,
+  oldestReadyAge: Option.none(),
+})
+
+const measure = (backlog: Measurement) =>
   Effect.forEach(
     states,
     state =>
       Metric.update(
         Metric.withAttributes(backgroundJobs, {
-          'app.job.queue': queue,
+          'app.job.queue': backlog.queue,
           'app.job.state': state,
         }),
-        counts[state],
+        backlog[state],
       ),
     { discard: true },
+  ).pipe(
+    Effect.andThen(
+      Metric.update(
+        Metric.withAttributes(oldestReadyAge, { 'app.job.queue': backlog.queue }),
+        backlog.oldestReadyAge.pipe(
+          Option.map(Duration.toSeconds),
+          Option.getOrElse(() => 0),
+        ),
+      ),
+    ),
   )
-
-const noJobs = { waiting: 0, running: 0, completed: 0, failed: 0 }
 
 export const makeJobBacklogRecorder = Effect.sync(() => {
   const measuredQueues = new Set<string>()
@@ -37,7 +61,7 @@ export const makeJobBacklogRecorder = Effect.sync(() => {
     yield* Effect.forEach(
       backlog,
       queue =>
-        measure(queue.queue, queue).pipe(
+        measure(queue).pipe(
           Effect.andThen(
             Effect.logDebug('Background job backlog').pipe(
               Effect.annotateLogs(jobBacklogAnnotations(queue)),
@@ -48,7 +72,7 @@ export const makeJobBacklogRecorder = Effect.sync(() => {
     )
     yield* Effect.forEach(
       [...measuredQueues].filter(queue => !present.has(queue)),
-      queue => measure(queue, noJobs),
+      queue => measure(noJobs(queue)),
       { discard: true },
     )
 
@@ -69,5 +93,7 @@ export const makeJobBacklogRecorder = Effect.sync(() => {
     )
 
     reportedFailures = new Set(failures.map(keyOf))
+
+    return backlog
   }).pipe(Effect.withSpan('BackgroundJobs.recordJobBacklog'))
 })

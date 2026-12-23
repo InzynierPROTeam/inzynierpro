@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Effect, FileSystem, Layer, PlatformError, Ref } from 'effect'
+import { Duration, Effect, FileSystem, Layer, Option, PlatformError, Ref } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { TestClock } from 'effect/testing'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import type { JobBacklog } from '~backend/runtime/jobs/JobBacklogModel.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
 import { readHeartbeat } from './Heartbeat.js'
@@ -25,10 +26,21 @@ const inMemoryFiles = Layer.sync(FileSystem.FileSystem, () => {
   })
 })
 
-const workerReading = (reachable: Ref.Ref<boolean>) => {
+const queuedFor = (minutes: number, running = 0): JobBacklog => ({
+  queue: 'watched-queue',
+  ready: 1,
+  scheduled: 0,
+  running,
+  completed: 0,
+  failed: 0,
+  oldestReadyAge: Option.some(Duration.minutes(minutes)),
+  lastSettledAge: Option.none(),
+})
+
+const workerReading = (reachable: Ref.Ref<boolean>, queues: Ref.Ref<ReadonlyArray<JobBacklog>>) => {
   const backlog = Effect.flatMap(Ref.get(reachable), isReachable =>
     isReachable
-      ? Effect.succeed([])
+      ? Ref.get(queues)
       : Effect.fail(new InfrastructureError({ service: 'JobBacklogReader', cause: 'down' })),
   )
 
@@ -53,6 +65,7 @@ describe('worker health', () => {
   it.effect('stops the heartbeat while the job backlog cannot be read', () =>
     Effect.gen(function* () {
       const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
 
       yield* Effect.gen(function* () {
         yield* TestClock.adjust('1 second')
@@ -72,13 +85,14 @@ describe('worker health', () => {
         yield* TestClock.adjust('2 minutes')
 
         expect(yield* alive).toBe(true)
-      }).pipe(Effect.provide(workerReading(reachable)))
+      }).pipe(Effect.provide(workerReading(reachable, queues)))
     }).pipe(Effect.provide(inMemoryFiles)),
   )
 
   it.effect('writes its first heartbeat only after the job backlog has been read', () =>
     Effect.gen(function* () {
       const reachable = yield* Ref.make(false)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
 
       yield* Effect.gen(function* () {
         yield* TestClock.adjust('30 seconds')
@@ -89,7 +103,36 @@ describe('worker health', () => {
         yield* TestClock.adjust('30 seconds')
 
         expect(yield* alive).toBe(true)
-      }).pipe(Effect.provide(workerReading(reachable)))
+      }).pipe(Effect.provide(workerReading(reachable, queues)))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('stops the heartbeat while ready jobs stay untaken', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([queuedFor(5)])
+
+      yield* Effect.gen(function* () {
+        yield* TestClock.adjust('30 seconds')
+
+        expect(yield* alive).toBe(true)
+
+        yield* TestClock.adjust('5 minutes')
+
+        expect(yield* alive).toBe(false)
+
+        yield* Ref.set(queues, [queuedFor(5, 1)])
+        yield* TestClock.adjust('2 minutes')
+
+        expect(yield* alive).toBe(true)
+
+        yield* Ref.set(queues, [
+          { ...queuedFor(5), lastSettledAge: Option.some(Duration.seconds(1)) },
+        ])
+        yield* TestClock.adjust('5 minutes')
+
+        expect(yield* alive).toBe(true)
+      }).pipe(Effect.provide(workerReading(reachable, queues)))
     }).pipe(Effect.provide(inMemoryFiles)),
   )
 })
