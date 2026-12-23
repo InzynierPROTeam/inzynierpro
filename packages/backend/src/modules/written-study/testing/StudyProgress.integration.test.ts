@@ -161,6 +161,28 @@ integration('progress from written study', shared => {
       }),
     )
 
+    it.effect('marks the day done when the round closes and plans the new round the next day', () =>
+      Effect.gen(function* () {
+        const { learner, documentId } = yield* roundLearner(2)
+        const session = yield* learner.start(documentId)
+
+        yield* learner.plan()
+        yield* learner.answerAll(session.id, 2)
+
+        expect(yield* learner.plan()).toMatchObject({
+          status: 'round_completed',
+          targetQuestionCount: 0,
+        })
+
+        yield* atDay(1)
+
+        const next = (yield* learner.plan())!
+
+        expect(next).toMatchObject({ completedQuestionCount: 0, questionsBehindPace: 0 })
+        expect(next.status).not.toBe('round_completed')
+      }),
+    )
+
     it.effect('counts a question added in the round and ignores a withdrawn one', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* roundLearner(2)
