@@ -242,6 +242,10 @@ export const execute = Effect.fn('FinishSessionCommand.execute')(function* (inpu
 - A worker or seed operation has its own command. There is no flag that skips authorization.
 - Repeating an operation is safe through business keys, versions and conditional writes, not a client idempotency key. The same intent returns the stored result without a second effect; a conflicting one is a business error.
 
+### Staff authorisation
+
+Every admin operation asks the public surface of `staff`. A read calls `StaffAccess.require` with the actor and the permission it needs. A change wraps its work in `StaffChanges.perform` inside its own transaction: it takes the access lock, so revoked access cannot be used by a request already waiting, checks the permission, runs the operation and records the activity. The `staff` module is the example to copy, including for a list paged by offset: [the query](../packages/backend/src/modules/staff/application/ListTeamQuery.ts), [its reader](../packages/backend/src/modules/staff/infrastructure/persistence/SqlTeamReader.ts) and [the handlers](../packages/backend/src/modules/staff/http/StaffHandlers.ts).
+
 ### Ports
 
 A port is a `Context.Service` in `application/ports/`, described by what the application needs, not by the technology. Identify it as `backend/<module>/<Name>`.
