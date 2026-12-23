@@ -201,7 +201,7 @@ describe('HttpEliClient', () => {
     }),
   )
 
-  it.effect.each([
+  it.effect.each<{ situation: string; overrides: Record<string, Schema.Json> }>([
     { situation: 'an act ELI has no PDF of', overrides: { textPDF: false } },
     {
       situation: 'a file with an unexpected name',

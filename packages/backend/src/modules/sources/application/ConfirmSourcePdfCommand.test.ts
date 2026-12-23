@@ -8,7 +8,7 @@ import {
   unsupportedTypeRejection,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
-import { DateTime, Effect, Layer, Option } from 'effect'
+import { DateTime, type Duration, Effect, Layer, Option } from 'effect'
 import { TestClock } from 'effect/testing'
 import { StaffPermissionMissing } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -30,7 +30,7 @@ const input = { actorId: manager, assetId }
 
 const body = new TextEncoder().encode('%PDF-1.7')
 
-const asset = {
+const asset: Omit<typeof PdfAsset.Type, 'storageKey'> = {
   id: assetId,
   mediaType: pdfMediaType,
   size: ByteSize.make(body.byteLength),
@@ -155,15 +155,15 @@ describe('ConfirmSourcePdfCommand', () => {
     )
   })
 
-  it.effect.each([
-    { situation: 'was never requested', staged: Option.none<PendingFile>(), after: '0 millis' },
+  it.effect.each<{ situation: string; staged: Option.Option<PendingFile>; after: Duration.Input }>([
+    { situation: 'was never requested', staged: Option.none(), after: '0 millis' },
     {
       situation: 'was requested for an image',
       staged: Option.some({ ...pending, purpose: contentImageUpload }),
       after: '0 millis',
     },
     { situation: 'is an hour old', staged: Option.some(pending), after: '1 hour' },
-  ] as const)('refuses an upload that $situation', ({ staged, after }) => {
+  ])('refuses an upload that $situation', ({ staged, after }) => {
     const journal = makeJournal()
 
     return Effect.gen(function* () {
