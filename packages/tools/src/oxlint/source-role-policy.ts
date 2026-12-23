@@ -69,8 +69,11 @@ export const apiLayerRoles = {
       '<Sql|Http|Redis|File|Auth|S3><Concept><Reader|Repository|Service|Client>.ts and <Concept>Statements.ts',
   },
   http: {
-    pattern: new RegExp(`^(?:${named})?(?:Handlers|Mappers|Errors)\\.ts$`),
-    description: '[<Topic>]Handlers.ts, [<Topic>]Mappers.ts and [<Topic>]Errors.ts',
+    pattern: new RegExp(
+      `^(?:(?:${named})?(?:Handlers|Mappers|Errors)|Shared(?:${named})?ResponseMapper)\\.ts$`,
+    ),
+    description:
+      '[<Topic>]Handlers.ts, [<Topic>]Mappers.ts, [<Topic>]Errors.ts and Shared[<Topic>]ResponseMapper.ts',
   },
 }
 
@@ -144,8 +147,8 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   {
     root: 'packages/backend',
     folder: inside(unit),
-    files: /^(?:public|layers|responses)\.ts$/,
-    description: 'public.ts, layers.ts and responses.ts',
+    files: /^(?:public|layers)\.ts$/,
+    description: 'public.ts and layers.ts',
   },
   {
     root: 'packages/backend',

@@ -52,10 +52,14 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
     from(`${module}/infrastructure/jobs/RankingQueue.ts`, '~backend/runtime/jobs/JobQueue.js'),
     from(`${module}/layers.ts`, './infrastructure/persistence/SqlStreakReader.js'),
-    from(`${module}/responses.ts`, './domain/Streak.js'),
-    from(`${module}/responses.ts`, '@inzpro/api-contracts'),
-    from(`${module}/responses.ts`, '~backend/runtime/storage/ContentAssetService.js'),
-    from(`${module}/http/RankingHandlers.ts`, '../responses.js'),
+    from(`${module}/http/SharedResponseMapper.ts`, '../domain/Streak.js'),
+    from(`${module}/http/SharedResponseMapper.ts`, '@inzpro/api-contracts'),
+    from(
+      `${module}/http/SharedResponseMapper.ts`,
+      '~backend/runtime/storage/ContentAssetService.js',
+    ),
+    from(`${module}/http/RankingHandlers.ts`, './SharedResponseMapper.js'),
+    from(`${source}/modules/${legacy}/http/SharedResponseMapper.ts`, '../domain/old.model.js'),
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/testing/StreakFixtures.ts`, 'effect/sql'),
@@ -101,9 +105,24 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
     failing(`${module}/application/AwardCommand.ts`, '../http/RankingHandlers.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '../public.js', 'layer'),
-    failing(`${module}/application/AwardCommand.ts`, '../responses.js', 'layer'),
-    failing(`${module}/responses.ts`, './application/AwardCommand.js', 'layer'),
-    failing(`${module}/responses.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, '../http/SharedResponseMapper.js', 'layer'),
+    failing(`${module}/jobs/RankingHandler.ts`, '../http/SharedResponseMapper.js', 'layer'),
+    failing(`${module}/layers.ts`, './testing/StreakFixtures.js', 'testOnly'),
+    failing(`${module}/http/SharedResponseMapper.ts`, '../application/AwardCommand.js', 'layer'),
+    failing(`${module}/http/SharedResponseMapper.ts`, './RankingResponseMapper.js', 'layer'),
+    failing(`${module}/http/SharedResponseMapper.ts`, 'effect/sql', 'library'),
+    failing(`${module}/http/SharedResponseMapper.ts`, 'effect/http', 'library'),
+    failing(
+      `${module}/http/SharedResponseMapper.ts`,
+      '~backend/runtime/http/RateLimit.js',
+      'layer',
+    ),
+    failing(
+      `${source}/modules/${legacy}/http/SharedResponseMapper.ts`,
+      '../application/old.command.js',
+      'layer',
+    ),
+    failing(`${source}/modules/${legacy}/http/SharedResponseMapper.ts`, 'effect/sql', 'library'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/layers.js', 'layer'),
     failing(
       `${module}/application/AwardCommand.ts`,
@@ -175,7 +194,22 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
 tester.run('conventions/backend-imports modules', backendImportsRule, {
   valid: [
     from(`${module}/application/AwardCommand.ts`, '~backend/modules/notifications/public.js'),
-    from(`${module}/http/RankingHandlers.ts`, '~backend/modules/notifications/responses.js'),
+    from(
+      `${module}/http/RankingHandlers.ts`,
+      '~backend/modules/notifications/http/SharedResponseMapper.js',
+    ),
+    from(
+      `${module}/http/RankingHandlers.ts`,
+      '~backend/modules/notifications/http/SharedNotificationResponseMapper.js',
+    ),
+    from(
+      `${module}/http/SharedResponseMapper.ts`,
+      '~backend/modules/notifications/http/SharedResponseMapper.js',
+    ),
+    from(
+      `${source}/modules/${legacy}/http/Mappers.ts`,
+      '~backend/modules/gamification/http/SharedResponseMapper.js',
+    ),
     from(`${module}/application/AwardCommand.ts`, '../../identity/public.js'),
     from(`${module}/domain/Streak.ts`, '~backend/modules/learning/public.js'),
     from(`${workflow}/application/PublishCommand.ts`, '~backend/modules/sources/public.js'),
@@ -208,7 +242,32 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
   invalid: [
     failing(
       `${module}/application/AwardCommand.ts`,
-      '~backend/modules/notifications/responses.js',
+      '~backend/modules/notifications/http/SharedResponseMapper.js',
+      'private',
+    ),
+    failing(
+      `${module}/jobs/RankingHandler.ts`,
+      '~backend/modules/notifications/http/SharedResponseMapper.js',
+      'private',
+    ),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '~backend/modules/notifications/http/NotificationResponseMapper.js',
+      'private',
+    ),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '~backend/modules/notifications/http/Errors.js',
+      'private',
+    ),
+    failing(
+      `${module}/http/RankingHandlers.ts`,
+      '~backend/modules/sources/http/SharedResponseMapper.js',
+      'dependency',
+    ),
+    failing(
+      `${source}/modules/${legacy}/http/Mappers.ts`,
+      '~backend/modules/gamification/http/RankingResponseMapper.js',
       'private',
     ),
     failing(

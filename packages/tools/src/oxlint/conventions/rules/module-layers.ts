@@ -180,10 +180,6 @@ export const moduleLayersRule = defineRule({
       }
     }
 
-    if (match[2] === 'responses.ts') {
-      return {}
-    }
-
     const [folder, ...rest] = (match[2] ?? '').split('/')
     const test = /\.(?:test|spec)\.ts$/.test(filename)
 

@@ -9,8 +9,8 @@ import { imageAssetIds, type AnyRichContent } from '@inzpro/rich-content/rich-co
 import { Option } from 'effect'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
-import type { QuestionReference, ReferenceExcerpt } from './domain/QuestionReferenceModel.js'
-import type { DocumentSection } from './domain/ReferenceDocumentModel.js'
+import type { QuestionReference, ReferenceExcerpt } from '../domain/QuestionReferenceModel.js'
+import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
 
 export const toResolvedRichContentDto = (
   content: AnyRichContent,

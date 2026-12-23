@@ -435,6 +435,26 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     rules: ['layer-registration'],
   },
   {
+    path: `${gamification}/http/Shared${probeName}ResponseMapper.ts`,
+    code: "import { rewardValue } from '~backend/modules/notifications/public.js'\n\nexport const value = rewardValue\n",
+    rules: [],
+  },
+  {
+    path: `${gamification}/http/${probeName}SharingResponseMapper.ts`,
+    code: `import * as Shared${probeName}ResponseMapper from '~backend/modules/notifications/http/Shared${probeName}ResponseMapper.js'\n\nexport const shared = Shared${probeName}ResponseMapper.value\n`,
+    rules: [],
+  },
+  {
+    path: `${gamification}/http/${probeName}ReachingResponseMapper.ts`,
+    code: `import * as ${probeName}ResponseMapper from '~backend/modules/notifications/http/${probeName}ResponseMapper.js'\n\nexport const own = ${probeName}ResponseMapper.value\n`,
+    rules: ['backend-imports'],
+  },
+  {
+    path: `${gamification}/application/${probeName}WireQuery.ts`,
+    code: `import * as Shared${probeName}ResponseMapper from '~backend/modules/notifications/http/Shared${probeName}ResponseMapper.js'\n\nexport const shared = Shared${probeName}ResponseMapper.value\n`,
+    rules: ['backend-imports'],
+  },
+  {
     path: `apps/worker/src/layers.ts`,
     code: 'export const rows = sql`SELECT id FROM users`\n',
     rules: ['backend-boundaries'],
@@ -601,6 +621,14 @@ const supportingFiles = [
     code: 'export const awardReward = 1\n',
   },
   { path: `${notifications}/domain/${probeName}Value.ts`, code: 'export const rewardValue = 1\n' },
+  {
+    path: `${notifications}/http/Shared${probeName}ResponseMapper.ts`,
+    code: 'export const value = 1\n',
+  },
+  {
+    path: `${notifications}/http/${probeName}ResponseMapper.ts`,
+    code: 'export const value = 1\n',
+  },
   { path: `${notifications}/${sweep}.ts`, code: 'export const handle = 1\n' },
   {
     path: `${notifications}/layers.ts`,

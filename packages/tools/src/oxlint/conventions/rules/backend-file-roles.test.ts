@@ -13,7 +13,6 @@ const accepted = [
   'packages/backend/src/layers.test.ts',
   'packages/backend/src/modules/gamification/public.ts',
   'packages/backend/src/modules/gamification/layers.ts',
-  'packages/backend/src/modules/gamification/responses.ts',
   'packages/backend/src/modules/gamification/domain/Streak.ts',
   'packages/backend/src/modules/gamification/domain/Streak.test.ts',
   'packages/backend/src/modules/gamification/application/LearningRewards.ts',
@@ -26,6 +25,7 @@ const accepted = [
   'packages/backend/src/modules/gamification/infrastructure/jobs/QueueRankingScheduler.ts',
   'packages/backend/src/modules/gamification/http/RankingHandlers.ts',
   'packages/backend/src/modules/gamification/http/RankingResponseMapper.ts',
+  'packages/backend/src/modules/gamification/http/SharedResponseMapper.ts',
   'packages/backend/src/modules/gamification/jobs/RankingHandler.ts',
   'packages/backend/src/modules/gamification/testing/StreakFixtures.ts',
   'packages/backend/src/modules/gamification/testing/StreakLifecycle.integration.test.ts',
@@ -53,6 +53,7 @@ const accepted = [
 const misnamed = [
   'packages/backend/src/index.ts',
   'packages/backend/src/modules/gamification/index.ts',
+  'packages/backend/src/modules/gamification/responses.ts',
   'packages/backend/src/modules/gamification/domain/streak.ts',
   'packages/backend/src/modules/gamification/domain/streak.model.ts',
   'packages/backend/src/modules/gamification/domain/StreakRepository.ts',

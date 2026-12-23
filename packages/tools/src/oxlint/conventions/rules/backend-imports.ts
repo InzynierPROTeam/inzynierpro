@@ -18,7 +18,7 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
   ports: ['domain', 'ports'],
   application: ['domain', 'ports', 'application'],
   infrastructure: ['domain', 'ports', 'infrastructure'],
-  http: ['domain', 'application', 'http', 'responses'],
+  http: ['domain', 'application', 'http', 'shared-mapper'],
   jobs: ['domain', 'application', 'jobs'],
   testing: [
     'domain',
@@ -28,10 +28,10 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
     'http',
     'jobs',
     'testing',
-    'responses',
+    'shared-mapper',
     'entry',
   ],
-  responses: ['domain'],
+  'shared-mapper': ['domain'],
   entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'entry'],
 }
 
@@ -63,7 +63,7 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
   http: ['sql', 'persistence'],
   jobs: ['contracts', 'sql', 'transport'],
   testing: [],
-  responses: ['sql', 'persistence', 'transport', 'services', 'platform'],
+  'shared-mapper': ['sql', 'persistence', 'transport', 'services', 'platform'],
   entry: [],
 }
 
@@ -82,7 +82,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   infrastructure: [/^runtime\//],
   http: [/^runtime\/http\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
-  responses: [storage],
+  'shared-mapper': [storage],
 }
 
 const persistenceImports = [/^database\//, /^runtime\//]
@@ -96,7 +96,11 @@ const isPublic = (target: ReturnType<typeof classifyBackendPath>) =>
 const isReachable = (
   from: BackendLayer | undefined,
   target: ReturnType<typeof classifyBackendPath>,
-) => isPublic(target) || (from === 'http' && target.layer === 'responses')
+) => {
+  const fromHttp = from === 'http' || from === 'shared-mapper'
+
+  return isPublic(target) || (fromHttp && target.layer === 'shared-mapper')
+}
 
 export const backendImportsRule = defineRule({
   meta: {
@@ -134,6 +138,7 @@ export const backendImportsRule = defineRule({
     const { unit, layer, legacy, test, testing } = source
     const inUnit = unit.kind === 'module' || unit.kind === 'workflow'
     const testCode = test !== undefined || testing
+    const exempt = legacy && layer !== 'shared-mapper'
     const script = unit.kind === 'area' && unit.name === 'seed'
     const graph = unit.kind === 'workflow' ? workflowGraph : moduleGraph
     const dependencies = inUnit ? graph[unit.name] : undefined
@@ -197,7 +202,7 @@ export const backendImportsRule = defineRule({
     }
 
     const sameUnit = (node: ESTree.Node, target: BackendSource) => {
-      if (legacy || test !== undefined || layer === undefined || target.layer === undefined) {
+      if (exempt || test !== undefined || layer === undefined || target.layer === undefined) {
         return
       }
 
@@ -217,7 +222,7 @@ export const backendImportsRule = defineRule({
       const targetInUnit = target.unit.kind === 'module' || target.unit.kind === 'workflow'
       const targetScript = target.unit.kind === 'area' && target.unit.name === 'seed'
 
-      if (!legacy && !testCode && !script && (target.testing || target.test || targetScript)) {
+      if (!exempt && !testCode && !script && (target.testing || target.test || targetScript)) {
         report(node, 'testOnly')
 
         return
@@ -235,7 +240,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!inUnit || legacy || testCode || layer === undefined) {
+      if (!inUnit || exempt || testCode || layer === undefined) {
         return
       }
 
@@ -267,7 +272,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!inUnit || legacy || testCode || layer === undefined) {
+      if (!inUnit || exempt || testCode || layer === undefined) {
         return
       }
 
