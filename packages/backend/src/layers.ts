@@ -2,9 +2,6 @@ import { Duration, Effect, Layer, Schedule } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { Transaction } from '~backend/database/Transaction.js'
-import { processAccountCleanups } from '~backend/modules/account-deletion/application/AccountCleanupJob.js'
-import * as AccountDeletionHandlers from '~backend/modules/account-deletion/http/Handlers.js'
-import * as AccountDeletion from '~backend/modules/account-deletion/layers.js'
 import * as KnowledgeCheckCatalogueHandlers from '~backend/modules/content-catalogue/http/KnowledgeCheckCatalogueHandlers.js'
 import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/OralCatalogueHandlers.js'
 import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
@@ -78,12 +75,12 @@ import {
 } from '~backend/runtime/storage/UploadPurgeJob.js'
 import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
 import type { Supervise } from '~backend/runtime/worker/Supervision.js'
+import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
   StoredFiles.layer,
   JobBacklogReader.layer,
-  AccountDeletion.adapters,
   ContentCatalogue.adapters,
   ExamCalendar.adapters,
   Identity.adapters,
@@ -159,7 +156,7 @@ export const workerApplication = Layer.mergeAll(
 
 export const application = Layer.mergeAll(
   commands,
-  AccountDeletion.auth,
+  Identity.auth,
   Profiles.auth,
   requestQueues,
   Layer.mergeAll(ContentAssetService.layer, FileUploads.layer).pipe(Layer.provide(adapters)),
@@ -197,7 +194,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       SubmissionsHandlers.layer,
       Notifications.handlers,
       MaterialUpdatesHandlers.layer,
-      AccountDeletionHandlers.layer,
+      AccountDeletion.handlers,
       WorkItemsHandlers.layer,
       Staff.handlers,
     ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer, RateLimit.layer])),
@@ -224,7 +221,7 @@ export const startJobConsumers = (supervise: Supervise) =>
     supervise('processAttemptDeadlines', MockExams.consumeAttemptDeadlines),
     supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
     supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),
-    supervise('processAccountCleanups', processAccountCleanups),
+    supervise('processAccountCleanups', AccountDeletion.consumeAccountCleanups),
     supervise('processRedactions', processRedactions),
     supervise('scheduleUploadPurges', scheduleUploadPurges),
     supervise('processUploadPurges', processUploadPurges),

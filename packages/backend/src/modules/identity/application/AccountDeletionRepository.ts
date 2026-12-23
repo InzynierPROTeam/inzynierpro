@@ -14,4 +14,4 @@ export class AccountDeletionRepository extends Context.Service<
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly deleteUser: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
->()('api/modules/account-deletion/AccountDeletionRepository') {}
+>()('api/modules/identity/AccountDeletionRepository') {}

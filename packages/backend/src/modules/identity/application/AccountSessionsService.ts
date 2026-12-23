@@ -7,4 +7,4 @@ export class AccountSessions extends Context.Service<
   {
     readonly revokeAll: (userId: UserId) => Effect.Effect<void, InfrastructureError>
   }
->()('api/modules/account-deletion/AccountSessions') {}
+>()('api/modules/identity/AccountSessions') {}

@@ -119,17 +119,6 @@ export const apiModuleDependencies = {
     'mock-exams',
     'qualification-process',
   ],
-  'account-deletion': [
-    'path-reset',
-    'preparation',
-    'written-study',
-    'oral-study',
-    'learning-xp',
-    'streak',
-    'submissions',
-    'notifications',
-    'staff',
-  ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
 export const universalPackages = [
@@ -149,7 +138,6 @@ export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
 
 export const legacyModules: ReadonlyArray<string> = [
-  'account-deletion',
   'content-catalogue',
   'exam-calendar',
   'identity',
@@ -248,6 +236,9 @@ export const workflowDependencies = {
     'notifications',
     'submissions',
     'editorial-work',
+    'learning-xp',
+    'streak',
+    'qualification-process',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
