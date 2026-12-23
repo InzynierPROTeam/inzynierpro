@@ -84,6 +84,7 @@ A workflow owns a process that crosses modules and has no natural owner among th
 written-study/
   public.ts
   layers.ts
+  responses.ts        only when other modules return its wire shapes
   domain/             StudySession.ts StudySessionDecider.ts WrittenReviewPolicy.ts StudySessionErrors.ts
   application/        StartSessionCommand.ts GetSessionQuery.ts
     submit-answer/    SubmitAnswerCommand.ts and its tests
@@ -92,21 +93,22 @@ written-study/
     persistence/      SqlStudySessionRepository.ts StudySessionStatements.ts
   http/               SessionHandlers.ts SessionResponseMapper.ts
   jobs/
-  testing/            StudySessionFixtures.ts InMemoryStudySessionRepository.ts
+  testing/            StudySessionFixtures.ts SessionSubmission.integration.test.ts
 ```
 
 Create a folder only when it has content. A workflow has the same shape.
 
-| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                             |
-| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                              |
-| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                              |
-| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                 |
-| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                        |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                     |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types |
-| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                        |
-| `testing/`                    | Fixtures, in-memory ports, contract and scenario tests      | What it tests                                                                                                  |
+| Place                         | Files                                                       | May import, besides libraries and `@inzpro/domain`                                                                                           |
+| ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/`                     | Models, `*Decider`, `*Policy`, rules, `*Errors`             | Own `domain/`; pure values and rules from a permitted `public.ts`                                                                            |
+| `application/`                | `*Command`, `*Query`, `*Errors`, application services       | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                            |
+| `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                               |
+| `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`               | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                      |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`                       | Ports, their errors, `domain/`, `runtime/`                                                                                                   |
+| `http/`                       | `*Handlers`, `*ResponseMapper`                              | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `responses.ts` |
+| `responses.ts`                | Shared wire shapes                                          | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                    |
+| `jobs/`                       | `*Handler`                                                  | `application/` without ports, `domain/`, `runtime/jobs`                                                                                      |
+| `testing/`                    | Fixtures and scenario tests                                 | What it tests                                                                                                                                |
 
 The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
@@ -124,7 +126,11 @@ export type { PreparationContext } from './domain/PreparationContext.js'
 
 Export business capabilities (`PreparationAccess`, `StaffAccess`, `LearningRewards`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
 
-`http/` is private without exception. The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner.
+`http/` is private without exception. The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
+
+### responses.ts
+
+A contract shape that other modules return inside their own responses, such as resolved rich content or a question's source reference, has one mapper in its owner's `responses.ts`. It takes domain values, declares the `@inzpro/api-contracts` type it returns and holds no decision. Only `http/` imports it, of its own module or of another the module may depend on, so `application/` never sees a wire shape. `public.ts` does not re-export it. A shape only its own endpoints return stays in `http/`.
 
 ### layers.ts
 
@@ -133,7 +139,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 ## Naming
 
 - Files are PascalCase and say their role: `SubmitAnswerCommand.ts`, `SqlStudySessionRepository.ts`. Directories are kebab-case. No dot suffixes such as `.command.ts`.
-- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, the package entries, tables, migrations and tool configuration.
+- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, `responses`, the package entries, tables, migrations and tool configuration.
 - A test is `X.test.ts` or `X.integration.test.ts` beside `X.ts`. A scenario over several files lives in `testing/`.
 
 | File        | Exports                     |
@@ -227,8 +233,8 @@ export const execute = Effect.fn('FinishSessionCommand.execute')(function* (inpu
 })
 ```
 
-- A command never calls another command. Shared writes are an application service: a `Context.Service` named after what it does, with a `static readonly layer`, which runs inside the caller's transaction and never opens its own.
-- A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start.
+- A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
+- A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start. A shared function that has to commit that way takes the command's `Transaction` service as an argument, because only a command obtains it.
 - A command does not build the response. It returns what it decided or the identifier of what it created, and the handler reads the view after the commit.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
@@ -311,6 +317,8 @@ export class StudySessionNotFound extends Schema.TaggedError<StudySessionNotFoun
 
 A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation (a command, a query, an application service or a reader), maps each business error to a contract error and shapes the response. It holds no business logic.
 
+A handler whose command does not return the view reads it afterwards, in a later step of the same `Effect.gen`. A GET handler may also run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
+
 ```ts
 export const layer = HttpApiBuilder.group(ServerApi, 'Sessions', handlers =>
   handlers.handle('FinishSession', ({ params }) =>
@@ -377,15 +385,14 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 
 Until their modules are rewritten, the old HTTP tests run as a third project, `legacy`, over the tests of legacy modules and `testing/legacy/`. `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
 
-| What                       | How                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| Decider, policy            | Plain values; `it.effect.prop` with the domain Schemas for invariants.                |
-| Command, query             | In-memory ports and a `Transaction` double, provided as layers.                       |
-| Adapter                    | The real database. The same contract test runs against the in-memory port.            |
-| Handler mapping and status | `HttpApiTest.groups(ServerApi, [...])`, a typed client without a server.              |
-| A whole use case           | The shared API of the test helpers.                                                   |
-| Rollback, concurrency      | Integration only: a double cannot roll back.                                          |
-| Queue behaviour            | Once, in `runtime/jobs`. A module tests its handler and the offer in its transaction. |
+Two kinds of test are the base of every module: decider and policy tables, and scenario tests against the database, which call the endpoints or the public services the way a caller does. Add another test only for behaviour that these cannot reach or cannot set up.
+
+| What                                                | How                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Decider, policy                                     | A table of state, command and expected events or error; `it.effect.prop` with the domain Schemas.       |
+| Use cases, SQL, status codes, rollback, concurrency | A scenario against the database: the shared API, or the module's layers through `onTestDatabase`.       |
+| A branch of a command or job no scenario can set up | A unit test with layers for the ports it reaches: `Layer.mock`, or an in-memory port if it needs state. |
+| Queue behaviour                                     | Once, in `runtime/jobs`. A module tests its handler and the offer in its transaction.                   |
 
 ```ts
 describe('StudySessionDecider', () => {
@@ -403,12 +410,10 @@ describe('StudySessionDecider', () => {
 })
 ```
 
-- An in-memory reader builds its pages with the cursor helpers of `database/CursorPagination.ts`, which production code leaves to `cursorQuery`.
 - A scenario test of a module sits in its `testing/` and reaches other modules only through `public.ts` and `layers.ts`. A fixture that needs the inside of another module goes in `src/testing/`.
-- A Decider is tested as a table of state, command and expected events or error.
-- A contract test is a function in `testing/` that takes `it` and the way to create an account. The unit test runs it over the in-memory ports, the integration test of the adapter over the database.
-- `testing/HandlerTest.ts` runs a module's handlers over its in-memory ports for a signed-in user. `testing/OnTestDatabase.ts` gives an adapter or service test the module's layers over the worker's database.
-- A test of two writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the second one blocked.
+- An in-memory port or a port contract test exists only where a command or job test needs it. No test double has tests of its own.
+- `testing/OnTestDatabase.ts` gives a service test the module's layers over the worker's database.
+- A test of concurrent writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the others blocked; `waiters` says how many.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn` or `vi.stubGlobal`.

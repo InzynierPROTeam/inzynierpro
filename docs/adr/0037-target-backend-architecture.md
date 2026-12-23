@@ -4,7 +4,7 @@ The backend grew to 28 modules whose boundaries were only partly real. Modules i
 
 One package, `packages/backend`, holds all backend code over one PostgreSQL database. Two thin applications run it: `apps/api` and `apps/worker`, each with its own image and lifecycle. The package is organized into business modules and into workflows for processes that no single module owns.
 
-Each module has one public entry, `public.ts`. Everything else, transport included, is private. The permitted dependencies are an explicit acyclic graph, checked together with the file roles and layer directions, so a file that fits no role fails.
+Each module has one public entry, `public.ts`. Everything else, transport included, is private, except a `responses.ts` that gives other modules' HTTP handlers the one mapper of a wire shape they return. The permitted dependencies are an explicit acyclic graph, checked together with the file roles and layer directions, so a file that fits no role fails.
 
 The core is functional: domain code is pure data and functions, application operations own transactions, and infrastructure sits behind ports. A Decider is used only where a lifecycle is complex: study sessions, mock exam attempts, work items and the editorial workflow. History that the product needs, such as learning evidence, the XP ledger and projections rebuilt from them, stays in the owning module's tables. There is no event store, no event bus and no engine that dispatches operations or workflows.
 
@@ -13,7 +13,7 @@ The standards that follow from this are in [docs/backend.md](../backend.md). The
 ## Trade-offs
 
 - One public entry costs small duplications: an endpoint's owner maps its own response instead of reusing another module's mapper.
-- A port for every external need and an in-memory implementation for unit tests are more code than calling SQL directly. They are kept honest by running the same contract test against both.
+- A port for every external need is more code than calling SQL directly. Tests do not pay for it twice: behaviour is tested against the database, and a port has an in-memory implementation only where a command or job test needs one.
 - A rule that rejects unknown files makes every new kind of file a change to the lint policy.
 - Without an event store, only the histories we designed for can be replayed or recalculated; a new question about the past cannot be answered from state alone.
 - Legacy and rewritten modules live side by side under two sets of rules until the last one moves.
