@@ -60,7 +60,7 @@ export const applicationDependencies = {
 export const apiModuleDependencies = {
   'exam-calendar': [],
   identity: ['staff'],
-  'learning-content': ['preparation', 'qualification-paths', 'staff'],
+  'learning-content': ['preparation', 'qualification-paths', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
   preparation: ['identity', 'exam-calendar', 'qualification-paths'],
   'qualification-paths': [],
@@ -251,6 +251,15 @@ export const workflowDependencies = {
     'editorial-work',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
+
+export type TemporaryPublicPort = { readonly port: string; readonly reason: string }
+
+export const temporaryPublicPorts: ReadonlyArray<TemporaryPublicPort> = [
+  {
+    port: 'modules/sources/application/ports/EliClient.ts',
+    reason: 'The ELI build is still in learning-content and calls ELI itself until step 6b.',
+  },
+]
 
 export type CrossOwnerRead = {
   readonly reader: string
