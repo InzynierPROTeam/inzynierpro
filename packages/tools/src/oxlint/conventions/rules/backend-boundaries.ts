@@ -20,7 +20,7 @@ export const testSqlFiles = [
   {
     file: 'DatabaseCatalogue.ts',
     reason:
-      'Reads the PostgreSQL catalogue for the path reset and account deletion inventories and the timestamp, updated_at trigger and table definition schema tests; repositories cannot describe the schema or count rows across every table that references a user.',
+      'Reads the PostgreSQL catalogue for the path reset inventory and the timestamp, updated_at trigger and table definition schema tests; repositories cannot describe the schema.',
   },
 ] as const satisfies ReadonlyArray<{ readonly file: string; readonly reason: string }>
 

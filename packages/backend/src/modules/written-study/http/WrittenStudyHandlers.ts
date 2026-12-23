@@ -89,11 +89,24 @@ const pathAccessDenied = () => Effect.fail(new PathAccessDenied())
 const documentNotFound = () => Effect.fail(new DocumentNotFound())
 const questionNotFound = () => Effect.fail(new QuestionNotFound())
 const sessionQuestionNotFound = () => Effect.fail(new SessionQuestionNotFound())
+const studySessionNotFound = () => Effect.fail(new StudySessionNotFound())
 
 const studySessionAlreadyStarted = ({ sessionId, currentPosition }: UnfinishedSessionExists) =>
   Effect.fail(new StudySessionAlreadyStarted({ sessionId, currentPosition }))
 
-const startedSession = (key: Effect.Success<ReturnType<typeof sessionKey>>) =>
+type WrittenSessionKey = Effect.Success<ReturnType<typeof sessionKey>>
+
+const currentSession = <E>(key: WrittenSessionKey, whenRemoved: () => Effect.Effect<never, E>) =>
+  GetSessionQuery.execute(key).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: whenRemoved,
+        onSome: session => Effect.succeed(WrittenStudyResponseMapper.toSessionResponse(session)),
+      }),
+    ),
+  )
+
+const startedSession = (key: WrittenSessionKey) =>
   StoredStudySession.readStoredStudySession(key).pipe(
     Effect.map(WrittenStudyResponseMapper.toSessionResponse),
   )
@@ -260,14 +273,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(key =>
           Effect.gen(function* () {
             const rewards = yield* EndStudySessionCommand.execute(key)
-            const session = yield* startedSession(key)
+            const session = yield* currentSession(key, studySessionNotFound)
 
             return { session, rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards) }
           }),
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
+          StudySessionMissing: studySessionNotFound,
         }),
       ),
     )
@@ -325,7 +338,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             }
 
             const question = yield* sessionQuestionResponse(params.qualificationPathId)(found.value)
-            const session = yield* startedSession(key)
+            const session = yield* currentSession(key, sessionQuestionNotFound)
 
             return {
               awardedXp,

@@ -1,7 +1,5 @@
-import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import {
-  appReportSubmission,
   EditorReply,
   questionReportSubmission,
   type SubmissionStatus,
@@ -11,8 +9,6 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
 import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 import { changeSubmissionStatus } from '~backend/modules/submissions/application/ChangeSubmissionStatusCommand.js'
-import { SubmissionsRepository } from '~backend/modules/submissions/application/SubmissionsRepository.js'
-import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
 import { engineersGeneralChamber } from '~backend/testing/legacy/QualificationProcessFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
@@ -27,24 +23,6 @@ export const changeFixtureQuestionReportStatus = (
       status,
       Option.map(Option.fromNullOr(editorReply), reply => EditorReply.make(reply)),
     ),
-  )
-
-export const changeFixtureAppReportStatus = (id: string, status: SubmissionStatus) =>
-  runFixture(
-    changeSubmissionStatus(
-      { type: appReportSubmission, id: AppReportId.make(id) },
-      status,
-      Option.none(),
-    ),
-  )
-
-export const submissionAuthor = (submission: SubmissionReference) =>
-  runFixture(
-    Transaction.use(transaction =>
-      transaction.run(
-        SubmissionsRepository.use(submissionsRepository => submissionsRepository.lock(submission)),
-      ),
-    ).pipe(Effect.map(Option.map(locked => locked.authorId))),
   )
 
 type ExamFeedbackSessionFixture = {

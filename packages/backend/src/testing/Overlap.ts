@@ -7,10 +7,16 @@ import { overlapStatements } from './OverlapStatements.js'
 export const lockTable = (table: Statement.Fragment) =>
   overlapStatements.pipe(Effect.flatMap(statements => statements.lockTable(table)))
 
-export const overlap = <A, E, R, B, E2, R2>(
+export const overlap = <A, E, R, B, E2, R2, E3 = never, R3 = never>(
   first: Effect.Effect<A, E, R>,
   second: Effect.Effect<B, E2, R2>,
-  { waiters = 1 } = {},
+  {
+    waiters = 1,
+    whileWaiting = Effect.void,
+  }: {
+    readonly waiters?: number
+    readonly whileWaiting?: Effect.Effect<unknown, E3, R3>
+  } = {},
 ) =>
   Effect.gen(function* () {
     const transaction = yield* Transaction
@@ -45,6 +51,7 @@ export const overlap = <A, E, R, B, E2, R2>(
       }),
       Effect.timeout('10 seconds'),
     )
+    yield* whileWaiting
     yield* Deferred.succeed(release, undefined)
 
     return [yield* Fiber.join(holding), yield* Fiber.join(waiting)] as const
