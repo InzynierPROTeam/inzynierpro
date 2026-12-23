@@ -2,17 +2,16 @@ import { expect } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option } from 'effect'
 import { studyMomentAt } from '~backend/modules/learning/public.js'
-import { addExamDocument } from '~backend/testing/ExamContent.js'
+import { addExamDocument, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { ReviewQueueReader } from '../../application/ports/ReviewQueueReader.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { atDay, daysIn, studyLearner } from '../../testing/StudyLearner.js'
 
 const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlReviewQueueReader', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('takes due questions by due time, not by their place in the material', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(3)

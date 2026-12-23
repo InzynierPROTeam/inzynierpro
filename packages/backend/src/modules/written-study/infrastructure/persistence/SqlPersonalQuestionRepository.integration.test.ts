@@ -1,15 +1,15 @@
 import { expect } from '@effect/vitest'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { Effect, Option } from 'effect'
+import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { PersonalQuestionReader } from '../../application/ports/PersonalQuestionReader.js'
 import { PersonalQuestionRepository } from '../../application/ports/PersonalQuestionRepository.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlPersonalQuestionRepository', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     const annotated = Effect.gen(function* () {
       const { learner, questions } = yield* studyLearner(1)
       const personalQuestionReader = yield* PersonalQuestionReader

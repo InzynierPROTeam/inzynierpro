@@ -2,7 +2,7 @@ import { expect } from '@effect/vitest'
 import { studyMode } from '@inzpro/domain/modules/learning/review'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
-import { publishExamRevision } from '~backend/testing/ExamContent.js'
+import { publishExamRevision, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
@@ -11,11 +11,10 @@ import { StudySessionRepository } from '../../application/ports/StudySessionRepo
 import { type AnswerEvidence, EvidenceSource } from '../../domain/AnswerEvidence.js'
 import * as WrittenReviewPolicy from '../../domain/WrittenReviewPolicy.js'
 import { SessionEvent } from '../../domain/WrittenStudySessionEvent.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { daysIn, studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlReviewHistoryRepository', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     const answeredSheet = Effect.gen(function* () {
       const { learner, documentId, pathId } = yield* studyLearner(1)
       const reviewHistoryRepository = yield* ReviewHistoryRepository

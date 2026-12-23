@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { type LearningMode, studyMode } from '@inzpro/domain/modules/learning/review'
 import { Effect } from 'effect'
 import { studyDayOf } from '~backend/modules/learning/public.js'
+import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import {
   answerOptionStatisticsOf,
@@ -10,11 +11,10 @@ import {
 
 import { AnswerStatisticsRepository } from '../../application/ports/AnswerStatisticsRepository.js'
 import * as WrittenReviewPolicy from '../../domain/WrittenReviewPolicy.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { daysIn, studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlAnswerStatisticsRepository', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('adds answers up per revision, mode, day and chosen option', () =>
       Effect.gen(function* () {
         const { learner, documentId } = yield* studyLearner(1)

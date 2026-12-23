@@ -3,12 +3,11 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { coveredQuestions, uncoveredQuestions } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Option } from 'effect'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
-import { addExamDocument, addExamQuestion } from '~backend/testing/ExamContent.js'
+import { addExamDocument, addExamQuestion, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudyMaterialReader } from '../../application/ports/StudyMaterialReader.js'
 import { StudyProgressRepository } from '../../application/ports/StudyProgressRepository.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { studyLearner } from '../../testing/StudyLearner.js'
 
 const round = LearningRoundNumber.make(1)
@@ -16,7 +15,7 @@ const round = LearningRoundNumber.make(1)
 const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlStudyMaterialReader', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('selects the questions of a document in the order they were written', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(4)

@@ -1,17 +1,16 @@
 import { expect } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option } from 'effect'
-import { addExamDocument } from '~backend/testing/ExamContent.js'
+import { addExamDocument, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { PersonalQuestionReader } from '../../application/ports/PersonalQuestionReader.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { studyLearner } from '../../testing/StudyLearner.js'
 
 const count = (value: number) => QuestionCount.make(value)
 
 integration('SqlPersonalQuestionReader', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('takes the most recently marked questions first', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(3)

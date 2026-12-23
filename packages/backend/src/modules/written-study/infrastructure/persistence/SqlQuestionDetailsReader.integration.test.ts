@@ -2,14 +2,14 @@ import { expect } from '@effect/vitest'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Option } from 'effect'
 import { studyDayOf } from '~backend/modules/learning/public.js'
+import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { QuestionDetailsReader } from '../../application/ports/QuestionDetailsReader.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { daysIn, studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlQuestionDetailsReader', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('joins the question with what this learner did with it', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId, questions } = yield* studyLearner(1)

@@ -6,14 +6,14 @@ import {
   SessionQuestionPosition,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Option } from 'effect'
+import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudySessionReader } from '../../application/ports/StudySessionReader.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { learnerOn, studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlStudySessionReader', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     it.effect('reads a session, its questions and its results', () =>
       Effect.gen(function* () {
         const { learner, documentId, pathId } = yield* studyLearner(2)

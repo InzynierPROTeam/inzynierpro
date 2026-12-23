@@ -8,17 +8,17 @@ import {
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
+import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudyMaterialReader } from '../../application/ports/StudyMaterialReader.js'
 import { StudySessionRepository } from '../../application/ports/StudySessionRepository.js'
 import * as WrittenReviewPolicy from '../../domain/WrittenReviewPolicy.js'
 import { SessionEvent } from '../../domain/WrittenStudySessionEvent.js'
-import { adaptersRuntime } from '../../testing/StudyAdapters.js'
 import { daysIn, studyLearner } from '../../testing/StudyLearner.js'
 
 integration('SqlStudySessionRepository', shared => {
-  shared.layer(adaptersRuntime)(it => {
+  shared.layer(examRuntime)(it => {
     const created = Effect.gen(function* () {
       const { learner, documentId, pathId } = yield* studyLearner(2)
       const studyMaterialReader = yield* StudyMaterialReader

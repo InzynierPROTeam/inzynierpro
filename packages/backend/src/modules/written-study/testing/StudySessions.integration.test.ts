@@ -3,7 +3,9 @@ import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import type { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
-import { Effect, Option } from 'effect'
+import { Effect, Layer, Option } from 'effect'
+import { StreakActivityService } from '~backend/modules/streak/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import {
   addExamQuestion,
   examRuntime,
@@ -11,8 +13,10 @@ import {
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { questionStatisticsOf, reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import { StudySessionReader } from '../application/ports/StudySessionReader.js'
+import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
 import * as StudyLearner from './StudyLearner.js'
 
 const { studyLearner, learnerOn, refusalOf } = StudyLearner
@@ -532,6 +536,46 @@ integration('a written study session', shared => {
         const session = yield* learner.start(exam.sections[0]!.documentId)
 
         expect(session.progress.total).toBe(1)
+      }),
+    )
+
+    it.effect('keeps nothing of an answer whose transaction fails, and takes a retry', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, pathId, questions } = yield* studyLearner(2)
+        const session = yield* learner.start(documentId)
+        const shown = (yield* learner.question(session.id, 1))!
+        const card = reviewCardOf(learner.userId, pathId, questions[0]!.id)
+
+        const failed = yield* SubmitAnswerCommand.execute({
+          userId: learner.userId,
+          pathId,
+          sessionId: session.id,
+          position: shown.position,
+          questionRevisionId: shown.questionRevisionId,
+          answerId: shown.answers[0]!.id,
+        }).pipe(
+          Effect.provide(
+            Layer.mock(StreakActivityService)({
+              recordStreakAnswers: () =>
+                Effect.fail(new InfrastructureError({ service: 'streak', cause: 'unavailable' })),
+            }),
+          ),
+          Effect.flip,
+        )
+
+        expect(failed._tag).toBe('InfrastructureError')
+        expect(yield* learner.read(session.id)).toEqual(session)
+        expect((yield* learner.question(session.id, 1))!.answer).toBeNull()
+        expect(yield* card).toEqual(Option.none())
+        expect(yield* questionStatisticsOf(shown.questionRevisionId)).toEqual([])
+        expect(yield* learner.client.LearningXp.GetLearningXp()).toMatchObject({ total: 0 })
+
+        yield* learner.answer(session.id, 1)
+
+        expect((yield* learner.read(session.id))!.progress.answered).toBe(1)
+        expect(yield* questionStatisticsOf(shown.questionRevisionId)).toMatchObject([
+          { answerCount: 1 },
+        ])
       }),
     )
   })

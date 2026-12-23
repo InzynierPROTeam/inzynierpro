@@ -4,13 +4,14 @@ import {
   substantiveChange,
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import {
   examRuntime,
   publishExamRevision,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as StudyLearner from './StudyLearner.js'
 
@@ -311,6 +312,51 @@ integration('written reviews', shared => {
         yield* learner.end(session.id)
 
         expect(yield* learner.nextStep(session.id)).toMatchObject({ type })
+      }),
+    )
+
+    it.effect(
+      'keeps the card through a cosmetic revision and starts anew after a substantive one',
+      () =>
+        Effect.gen(function* () {
+          const { learner, pathId, questions } = yield* studied(1)
+          const questionId = questions[0]!.id
+          const card = reviewCardOf(learner.userId, pathId, questionId)
+          const before = yield* card
+
+          yield* publishExamRevision(questionId, cosmeticChange)
+
+          expect(yield* card).toEqual(before)
+
+          yield* publishExamRevision(questionId, substantiveChange)
+
+          expect(yield* card).toEqual(Option.none())
+        }),
+    )
+
+    it.effect('keeps an answer to replaced content away from the card of the new content', () =>
+      Effect.gen(function* () {
+        const { learner, documentId, pathId, questions } = yield* studyLearner(1)
+        const questionId = questions[0]!.id
+        const card = reviewCardOf(learner.userId, pathId, questionId)
+        const session = yield* learner.start(documentId)
+
+        yield* publishExamRevision(questionId, substantiveChange)
+        yield* learner.answer(session.id, 1, false)
+
+        expect(yield* card).toEqual(Option.none())
+
+        yield* learner.end(session.id)
+
+        const next = yield* learner.start(documentId)
+
+        yield* learner.answer(next.id, 1)
+
+        expect(Option.getOrThrow(yield* card)).toMatchObject({
+          scheduleStatus: 'review',
+          reps: 1,
+          lapses: 0,
+        })
       }),
     )
   })
