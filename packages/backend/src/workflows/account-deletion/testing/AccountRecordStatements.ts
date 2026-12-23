@@ -32,7 +32,7 @@ export const accountRecordStatements = Effect.gen(function* () {
         SELECT candidate.table_name::text, candidate.column_name::text, 'no foreign key'
         FROM information_schema.columns AS candidate
         WHERE candidate.table_schema = current_schema()
-          AND candidate.column_name ~ 'user_id$'
+          AND candidate.column_name ~ '((user|owner|actor|author|assignee)_id|verified_by)$'
           AND NOT EXISTS (
             SELECT 1 FROM user_keys
             WHERE user_keys.table_name = candidate.table_name

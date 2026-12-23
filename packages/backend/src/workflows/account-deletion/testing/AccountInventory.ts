@@ -55,3 +55,5 @@ export const anonymizedColumns = [
   'work_redactions.actor_id',
   'written_question_path_changes.actor_id',
 ]
+
+export const leftToUploadPurge = ['pending_files.owner_id']
