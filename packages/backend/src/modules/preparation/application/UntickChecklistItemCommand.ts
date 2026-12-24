@@ -9,10 +9,10 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 
 import * as ChecklistPolicy from '../domain/ChecklistPolicy.js'
-import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/PreparationErrors.js'
 import { openCurrentChecklist } from './CurrentChecklist.js'
 import { ChecklistRepository } from './ports/ChecklistRepository.js'
 import { PreparationAccess } from './PreparationAccess.js'
+import { ChecklistItemNotFound, ChecklistNotCurrent } from './PreparationApplicationErrors.js'
 
 type Input = {
   readonly userId: UserId

@@ -9,11 +9,11 @@ import {
 } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { StalePathConfiguration } from '../domain/PreparationErrors.js'
 import * as LearnerFixtures from '../testing/LearnerFixtures.js'
 import * as ChangeGoalCommand from './ChangeGoalCommand.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
 import { PathReader } from './ports/PathReader.js'
+import { StalePathConfiguration } from './PreparationApplicationErrors.js'
 
 const { goal } = LearnerFixtures.learnerPath
 const nextSession = ExamSessionId.make(LearnerFixtures.uuid(8))

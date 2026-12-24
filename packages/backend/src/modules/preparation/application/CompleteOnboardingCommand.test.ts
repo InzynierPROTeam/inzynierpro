@@ -8,11 +8,11 @@ import {
 } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { StalePathConfiguration, UserPathLimitReached } from '../domain/PreparationErrors.js'
 import * as LearnerFixtures from '../testing/LearnerFixtures.js'
 import * as CompleteOnboardingCommand from './CompleteOnboardingCommand.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
 import { PathReader } from './ports/PathReader.js'
+import { StalePathConfiguration, UserPathLimitReached } from './PreparationApplicationErrors.js'
 
 const configuration = {
   specializationId: LearnerFixtures.learnerPath.specialization.id,

@@ -7,9 +7,9 @@ import {
 } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { DistrictChamberUnavailable } from '../domain/PreparationErrors.js'
 import * as LearnerFixtures from '../testing/LearnerFixtures.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { DistrictChamberUnavailable } from './PreparationApplicationErrors.js'
 import * as SetDistrictChamberCommand from './SetDistrictChamberCommand.js'
 
 const chamber = Option.some(DistrictChamberId.make(LearnerFixtures.uuid(9)))

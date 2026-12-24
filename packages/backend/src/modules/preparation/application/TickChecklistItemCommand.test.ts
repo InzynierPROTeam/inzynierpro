@@ -3,10 +3,10 @@ import { DateTime, Effect, Layer, Option } from 'effect'
 import { OfficialProcess } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { ChecklistItemNotFound, ChecklistNotCurrent } from '../domain/PreparationErrors.js'
 import * as LearnerFixtures from '../testing/LearnerFixtures.js'
 import { ChecklistReader } from './ports/ChecklistReader.js'
 import { ChecklistRepository } from './ports/ChecklistRepository.js'
+import { ChecklistItemNotFound, ChecklistNotCurrent } from './PreparationApplicationErrors.js'
 import * as TickChecklistItemCommand from './TickChecklistItemCommand.js'
 
 const setUp = (ticked: ReadonlyArray<number>) => {

@@ -8,10 +8,10 @@ import { ExamSelection, QualificationPaths } from '~backend/modules/qualificatio
 import * as GoalChangePolicy from '../domain/GoalChangePolicy.js'
 import type { GoalChange } from '../domain/GoalChangePolicy.js'
 import type { PathOutcome } from '../domain/LearnerPath.js'
-import { StalePathConfiguration } from '../domain/PreparationErrors.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
 import { PathReader } from './ports/PathReader.js'
 import { PreparationAccess } from './PreparationAccess.js'
+import { StalePathConfiguration } from './PreparationApplicationErrors.js'
 
 type Input = {
   readonly userId: UserId

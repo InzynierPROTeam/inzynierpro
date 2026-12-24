@@ -7,9 +7,9 @@ import { UserLocks } from '~backend/modules/identity/public.js'
 import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
 
 import type { PathConfiguration, PathOutcome } from '../domain/LearnerPath.js'
-import { StalePathConfiguration, UserPathLimitReached } from '../domain/PreparationErrors.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
 import { PathReader } from './ports/PathReader.js'
+import { StalePathConfiguration, UserPathLimitReached } from './PreparationApplicationErrors.js'
 
 type Input = {
   readonly userId: UserId

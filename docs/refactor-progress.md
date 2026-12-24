@@ -64,8 +64,8 @@ Agreed by the owner on 2026-12-23:
 
 - `preparation` is rewritten and off `legacyModules`, with tests written from scratch. The learner's checklist and process guide moved in from `qualification-process`, which is gone. The endpoints and their contracts are unchanged.
 - It exports `PreparationAccess` (`require`), `LearnerPaths` (active paths), `PathAssignments` (assignment lock and version) and `PreparationAccountData` (what account deletion and PathReset remove).
-- Triggers keep a learner's exam session and district chamber inside the general chamber of the path. `access_scope` on an exam goal is now `access_scope_at_change`; the API field keeps its name.
-- A request that moves a goal to another session and repeats the old oral date stores no date. The platform already sends none.
+- Triggers keep a learner's exam session and district chamber inside the general chamber of the path. The general chamber of a district chamber, exam session and specialization and the specialization of a path cannot change. `access_scope` on an exam goal is now `access_scope_at_change`; the API field keeps its name.
+- A request that moves a goal to another session and repeats the old oral date stores no date. The platform already sends none. Sent again with the same version, it counts as unchanged.
 - The audit's confirmed bugs all belong to other modules.
 
 ## Way of working

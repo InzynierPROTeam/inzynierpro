@@ -7,9 +7,9 @@ import { UserLocks } from '~backend/modules/identity/public.js'
 import { ExamSelection } from '~backend/modules/qualifications/public.js'
 
 import type { PathOutcome } from '../domain/LearnerPath.js'
-import { DistrictChamberUnavailable } from '../domain/PreparationErrors.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
 import { PreparationAccess } from './PreparationAccess.js'
+import { DistrictChamberUnavailable } from './PreparationApplicationErrors.js'
 
 type Input = {
   readonly userId: UserId
