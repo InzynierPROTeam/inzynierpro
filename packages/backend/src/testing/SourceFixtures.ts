@@ -1,8 +1,10 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
 
@@ -31,6 +33,11 @@ export const recordSectionRelocation = (relocation: SectionRelocation) =>
 
 export const makeCurrentEdition = (documentId: ReferenceDocumentId, editionId: DocumentEditionId) =>
   run(statements => statements.makeCurrentEdition({ documentId, editionId }))
+
+export const createEliBuild = (build: { identifier: EliIdentifier; actorId: UserId }) =>
+  run(statements =>
+    statements.addEliBuild({ identifier: build.identifier, actorId: Option.some(build.actorId) }),
+  )
 
 export const findBuildFailure = (buildId: EliBuildId) =>
   run(statements => statements.findBuildFailure(buildId))

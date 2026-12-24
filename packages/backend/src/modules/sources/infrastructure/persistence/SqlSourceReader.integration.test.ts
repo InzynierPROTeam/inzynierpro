@@ -1,5 +1,5 @@
 import { expect } from '@effect/vitest'
-import { PageLimit } from '@inzpro/domain/common/pagination'
+import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Option } from 'effect'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
@@ -56,10 +56,21 @@ integration('the SQL source reader', shared => {
           expect(yield* sourceReader.byCode(found.code)).toEqual(Option.some(found))
           expect(yield* sourceReader.byEliIdentifier(identifier)).toEqual(Option.some(found))
 
-          const listed = yield* sourceReader.list({ limit: PageLimit.make(100) })
+          const listed: Array<typeof found> = []
+          let page = 1
+          let total = 0
 
-          expect(listed.meta.total).toBeGreaterThan(0)
-          expect(listed.data).toContainEqual(found)
+          do {
+            const result = yield* sourceReader.list({
+              page: PageNumber.make(page++),
+              limit: PageLimit.make(100),
+            })
+
+            listed.push(...result.data)
+            total = result.meta.total
+          } while (listed.length < total && listed.every(document => document.id !== documentId))
+
+          expect(listed).toContainEqual(found)
         }),
       ),
     )

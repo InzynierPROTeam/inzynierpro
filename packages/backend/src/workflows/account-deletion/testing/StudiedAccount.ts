@@ -16,12 +16,14 @@ import {
   workItemsHandlePermission,
 } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import { setStaffAccess, staffVisitor } from '~backend/testing/StaffVisitors.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
@@ -299,6 +301,10 @@ const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportI
     },
   })
   yield* authorContent(visitor)
+  yield* SourceFixtures.createEliBuild({
+    identifier: EliIdentifier.make('DU/1903/1'),
+    actorId: userId,
+  })
 
   const sourceId = Uuid.make(appReportId)
   const items = yield* client.WorkItems.ListWorkItems({ query: { sourceId } })

@@ -131,6 +131,10 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${pathDocuments.qualificationPathId} = ${pathId}
     `,
   }),
+  addEliBuild: SqlSchema.void({
+    Request: eliBuilds.insertSchema('identifier', 'actorId'),
+    execute: values => sql`INSERT INTO ${eliBuilds} ${sql.insert(values)}`,
+  }),
   findBuildFailure: SqlSchema.findOne({
     Request: EliBuildId,
     Result: buildFailure.Result,
