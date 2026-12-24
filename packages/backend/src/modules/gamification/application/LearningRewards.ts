@@ -14,7 +14,7 @@ import { allTimeXpPeriod, type XpAward } from '../domain/XpAward.js'
 import * as XpAwardPolicy from '../domain/XpAwardPolicy.js'
 import * as XpPeriodPolicy from '../domain/XpPeriodPolicy.js'
 import { XpLedgerRepository } from './ports/XpLedgerRepository.js'
-import { StreakProgress } from './StreakProgress.js'
+import * as StreakProgress from './StreakProgress.js'
 
 const xpOf = (awards: ReadonlyArray<XpAward>) =>
   LearningXp.make(awards.reduce((total, { amount }) => total + amount, 0))
@@ -32,7 +32,7 @@ export class LearningRewards extends Context.Service<
     Effect.gen(function* () {
       const notificationDelivery = yield* NotificationDelivery
       const xpLedgerRepository = yield* XpLedgerRepository
-      const streakProgress = yield* StreakProgress
+      const advanceStreak = yield* StreakProgress.makeAdvance
 
       const addToTotals = Effect.fnUntraced(function* (
         userId: XpAward['userId'],
@@ -150,7 +150,7 @@ export class LearningRewards extends Context.Service<
           const recordedAt = yield* DateTime.now
           const { earnedXp, roundReward } = yield* grantStudyXp(activity, recordedAt)
 
-          const streaks = yield* streakProgress.advance(activity)
+          const streaks = yield* advanceStreak(activity)
 
           const badges = yield* grantBadges(
             activity,

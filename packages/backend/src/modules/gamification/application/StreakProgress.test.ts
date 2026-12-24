@@ -1,81 +1,27 @@
 import { describe, expect, it } from '@effect/vitest'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
-import { DateTime, Effect, Layer, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 
 import type { LearningActivity } from '../domain/LearningActivity.js'
 import { activityOf, writtenAnswer } from '../testing/Activity.js'
-import { StreakRepository } from './ports/StreakRepository.js'
-import { StreakProgress } from './StreakProgress.js'
+import { type StoredStreak, streakRepositoryStub } from '../testing/StreakRepositoryStub.js'
+import * as StreakProgress from './StreakProgress.js'
 
 const day = (date: string) => DateTime.makeUnsafe(`${date}T23:00:00.000Z`)
 
 const today = day('2026-11-12')
 
-type Stored = {
-  readonly bridges?: number
-  readonly lastQualifyingDay?: DateTime.Utc
-  readonly answeredToday?: number
-  readonly qualified?: boolean
-  readonly qualifyingDays?: ReadonlyArray<DateTime.Utc>
-}
-
-const progressOver = ({
-  bridges = 0,
-  lastQualifyingDay,
-  answeredToday = 5,
-  qualified = false,
-  qualifyingDays = [today],
-}: Stored = {}) => {
-  const events: Array<readonly [string, number]> = []
-  const writes: Array<string> = []
-  let bridgeCount = BridgeCount.make(bridges)
-
-  const note = (write: string) =>
-    Effect.sync(() => {
-      writes.push(write)
-    })
-
-  const layer = StreakProgress.layer.pipe(
-    Layer.provide(
-      Layer.mock(StreakRepository, {
-        bridgeCount: () => Effect.sync(() => bridgeCount),
-        storeBridgeCount: (_userId, count) =>
-          Effect.sync(() => {
-            bridgeCount = count
-          }),
-        recordBridgeEvent: (_userId, { reason, bridgeChange }) =>
-          Effect.sync(() => {
-            events.push([reason, bridgeChange])
-
-            return true
-          }),
-        addDailyAnswers: () =>
-          Effect.succeed({
-            answerCount: DailyAnswerCount.make(answeredToday),
-            isQualifying: qualified,
-          }),
-        findStreak: () =>
-          Effect.succeed(
-            Option.map(Option.fromUndefinedOr(lastQualifyingDay), last => ({
-              currentStreak: StreakLength.make(1),
-              longestStreak: StreakLength.make(1),
-              lastQualifyingDay: last,
-            })),
-          ),
-        markQualifyingDay: () => note('qualified'),
-        qualifyingDays: () => Effect.succeed(qualifyingDays),
-        bridgedDays: () => Effect.succeed([]),
-        storeStreak: (_userId, { currentStreak }) => note(`streak ${currentStreak}`),
-      }),
-    ),
-  )
+const progressOver = ({ qualifyingDays = [today], ...stored }: StoredStreak = {}) => {
+  const { layer, ...stub } = streakRepositoryStub({ ...stored, qualifyingDays })
 
   const advance = (activity: LearningActivity) =>
-    StreakProgress.use(progress => progress.advance(activity)).pipe(Effect.provide(layer))
+    StreakProgress.makeAdvance.pipe(
+      Effect.flatMap(advanceStreak => advanceStreak(activity)),
+      Effect.provide(layer),
+    )
 
-  return { advance, events, writes, bridges: () => bridgeCount }
+  return { advance, ...stub }
 }
 
 const answered = activityOf({ answers: [writtenAnswer(1)] })

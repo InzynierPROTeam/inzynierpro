@@ -1,33 +1,40 @@
 import { describe, expect, it } from '@effect/vitest'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { StreakLength } from '@inzpro/domain/modules/streak/streak'
-import { Effect, Layer, Option } from 'effect'
-import { LearningRoundNumber } from '~backend/modules/learning/public.js'
+import { DateTime, Effect, Layer, Option } from 'effect'
+import { LearningRoundNumber, studyDayOf } from '~backend/modules/learning/public.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 
 import { LearningAchievement } from '../domain/LearningActivity.js'
 import { activityOf, activityTime, writtenAnswer } from '../testing/Activity.js'
+import { streakRepositoryStub } from '../testing/StreakRepositoryStub.js'
 import { LearningRewards } from './LearningRewards.js'
 import { XpLedgerRepository } from './ports/XpLedgerRepository.js'
-import { StreakProgress } from './StreakProgress.js'
 
 type Stored = {
   readonly recorded?: ReadonlyArray<string>
   readonly examLimitReached?: boolean
-  readonly allTimeXp?: number
-  readonly streaks?: ReadonlyArray<number>
+  readonly allTimeXp?: ReadonlyArray<number>
+  readonly streak?: number
 }
 
 const rewardsOver = ({
   recorded = [],
   examLimitReached = false,
-  allTimeXp = 0,
-  streaks = [],
+  allTimeXp = [0],
+  streak = 0,
 }: Stored = {}) => {
   const keys = new Set(recorded)
   const totals: Array<number> = []
   const notified: Array<string> = []
+  let totalReads = 0
+
+  const streakRepository = streakRepositoryStub({
+    answeredToday: streak > 0 ? 5 : 1,
+    qualifyingDays: Array.from({ length: streak }, (_, index) =>
+      DateTime.subtract(studyDayOf(activityTime).start, { days: index }),
+    ),
+  })
 
   const ledger = Layer.mock(XpLedgerRepository, {
     recordAwards: awards =>
@@ -43,15 +50,17 @@ const rewardsOver = ({
         totals.push(amounts.find(({ kind }) => kind === 'all_time')!.total)
       }),
     periodTotal: () =>
-      Effect.succeedSome({ total: LearningXp.make(allTimeXp), reachedAt: activityTime }),
+      Effect.sync(() => {
+        const total = allTimeXp[Math.min(totalReads++, allTimeXp.length - 1)]!
+
+        return Option.some({ total: LearningXp.make(total), reachedAt: activityTime })
+      }),
   })
 
   const layer = LearningRewards.layer.pipe(
     Layer.provide([
       ledger,
-      Layer.mock(StreakProgress, {
-        advance: () => Effect.succeed(streaks.map(length => StreakLength.make(length))),
-      }),
+      streakRepository.layer,
       Layer.mock(NotificationDelivery, {
         deliver: (_recipients, content) =>
           Effect.sync(() => {
@@ -111,35 +120,51 @@ describe('LearningRewards', () => {
     }).pipe(Effect.provide(layer))
   })
 
-  it.effect('earns the XP of a finished exam until the daily limit refuses it', () =>
+  it.effect('earns and adds up the XP of a finished exam until the daily limit refuses it', () =>
     Effect.gen(function* () {
-      const earned = (examLimitReached: boolean) =>
-        record(examFinished).pipe(
-          Effect.map(({ earnedXp }) => earnedXp),
-          Effect.provide(rewardsOver({ examLimitReached }).layer),
-        )
+      const earned = (examLimitReached: boolean) => {
+        const { layer, totals } = rewardsOver({ examLimitReached })
 
-      expect(yield* earned(false)).toBe(10)
-      expect(yield* earned(true)).toBe(0)
+        return record(examFinished).pipe(
+          Effect.map(({ earnedXp }) => ({ earnedXp, totals })),
+          Effect.provide(layer),
+        )
+      }
+
+      expect(yield* earned(false)).toEqual({ earnedXp: 10, totals: [10] })
+      expect(yield* earned(true)).toEqual({ earnedXp: 0, totals: [] })
     }),
   )
 
   it.effect('grants each new badge once with a notification, total XP badges included', () => {
     const { layer, notified } = rewardsOver({
       recorded: ['badge:xp_500'],
-      allTimeXp: 1200,
-      streaks: [7],
+      allTimeXp: [1200],
+      streak: 7,
     })
 
     return Effect.gen(function* () {
       const { rewards } = yield* record(
-        activityOf({ achievements: [LearningAchievement.CompletedTopic()] }),
+        activityOf({
+          answers: [writtenAnswer(1)],
+          achievements: [LearningAchievement.CompletedTopic()],
+        }),
       )
 
       const codes = rewards.badges.map(({ code }) => code)
 
       expect(codes).toEqual(['streak_7', 'first_completed_topic', 'xp_1000'])
       expect(notified).toEqual(codes)
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('grants the badge of a total that the badges themselves pushed it to', () => {
+    const { layer } = rewardsOver({ allTimeXp: [600, 1200] })
+
+    return Effect.gen(function* () {
+      const { rewards } = yield* record(activityOf())
+
+      expect(rewards.badges.map(({ code }) => code)).toEqual(['xp_500', 'xp_1000'])
     }).pipe(Effect.provide(layer))
   })
 })

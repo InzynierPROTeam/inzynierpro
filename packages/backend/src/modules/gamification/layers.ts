@@ -3,7 +3,6 @@ import { Layer } from 'effect'
 import { AccountProgress } from './application/AccountProgress.js'
 import { GamificationAccountData } from './application/GamificationAccountData.js'
 import { LearningRewards } from './application/LearningRewards.js'
-import { StreakProgress } from './application/StreakProgress.js'
 import * as LearningXpHandlers from './http/LearningXpHandlers.js'
 import * as RankingHandlers from './http/RankingHandlers.js'
 import * as StreakHandlers from './http/StreakHandlers.js'
@@ -22,7 +21,7 @@ export const adapters = Layer.mergeAll(
 export const services = Layer.mergeAll(
   AccountProgress.layer,
   GamificationAccountData.layer,
-  LearningRewards.layer.pipe(Layer.provide(StreakProgress.layer)),
+  LearningRewards.layer,
 )
 
 export const handlers = Layer.mergeAll(
