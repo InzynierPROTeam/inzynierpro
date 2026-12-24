@@ -10,7 +10,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { SessionQuestionMissing } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as WrittenStudySessionDecider from '../domain/WrittenStudySessionDecider.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
@@ -33,11 +33,12 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const studySessionRepository = yield* StudySessionRepository
+  const preparationAccessService = yield* PreparationAccessService
 
   yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+      yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
       const found = yield* studySessionRepository.find({ userId, pathId, sessionId }, Option.none())
 

@@ -224,8 +224,15 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
   ],
 })
 
+const named = (filename: string, name: string) => ({
+  filename,
+  code: `import { ${name} } from '~backend/modules/notifications/public.js'`,
+})
+
 tester.run('conventions/backend-imports modules', backendImportsRule, {
   valid: [
+    named(`${module}/application/AwardCommand.ts`, 'NotificationAccess'),
+    named(`${module}/application/AwardCommand.test.ts`, 'NotificationReader'),
     from(`${module}/application/AwardCommand.ts`, '~backend/modules/notifications/public.js'),
     from(
       `${module}/http/RankingHandlers.ts`,
@@ -373,6 +380,14 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       '~backend/modules/gamification/infrastructure/persistence/SqlStreakReader.js',
       'private',
     ),
+    {
+      ...named(`${module}/application/AwardCommand.ts`, 'NotificationReader'),
+      errors: [{ messageId: 'storageAccess' }],
+    },
+    {
+      ...named(`${module}/http/RankingHandlers.ts`, 'NotificationRepository'),
+      errors: [{ messageId: 'storageAccess' }],
+    },
     {
       filename: '/repo/packages/backend/src/modules/unlisted/domain/Value.ts',
       code: 'export const value = 1',

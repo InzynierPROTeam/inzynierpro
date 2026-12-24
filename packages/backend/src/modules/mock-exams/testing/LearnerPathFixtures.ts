@@ -1,11 +1,9 @@
-import {
-  bothExamAccess,
-  type ExamAccessScope,
-} from '@inzpro/domain/modules/preparation/exam-access'
+import { bothExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Layer, Schema } from 'effect'
 import {
   AssignmentService,
-  PreparationReader,
+  PathPermissionDenied,
+  PreparationAccessService,
   UserQualificationPath,
 } from '~backend/modules/preparation/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
@@ -16,10 +14,7 @@ const goalVersion = 3
 
 export const examSessionId = AttemptFixtures.uuid(90)
 
-export const learnerPath = ({
-  accessScope = bothExamAccess,
-  archived = false,
-}: { readonly accessScope?: ExamAccessScope; readonly archived?: boolean } = {}) =>
+export const learnerPath = ({ archived = false }: { readonly archived?: boolean } = {}) =>
   Schema.decodeSync(UserQualificationPath)({
     id: AttemptFixtures.attemptFields.pathId,
     name: 'Path',
@@ -31,7 +26,7 @@ export const learnerPath = ({
     },
     qualificationKind: { id: AttemptFixtures.uuid(92), code: 'kierowanie', name: 'Kind' },
     qualificationScope: { id: AttemptFixtures.uuid(93), code: 'bez-ograniczen', name: 'Scope' },
-    accessScope,
+    accessScope: bothExamAccess,
     version: 1,
     archived,
     generalChamberId: AttemptFixtures.uuid(94),
@@ -44,14 +39,21 @@ export const learnerPath = ({
       writtenAt: '2027-05-21T08:00:00.000Z',
       oralPlanningAt: '2027-06-04T08:00:00.000Z',
       oralExamDate: null,
-      accessScope,
+      accessScope: bothExamAccess,
     },
   })
 
 export const assignedPath = (path: ReturnType<typeof learnerPath> = learnerPath()) =>
-  Layer.mock(PreparationReader)({ path: () => Effect.succeedSome(path) })
+  Layer.mock(PreparationAccessService)({
+    require: (_userId, _pathId, access) =>
+      access?.part === writtenExamAccess || access?.includeArchived === true
+        ? Effect.succeed(path)
+        : Effect.fail(new PathPermissionDenied()),
+  })
 
-export const unassignedPath = Layer.mock(PreparationReader)({ path: () => Effect.succeedNone })
+export const unassignedPath = Layer.mock(PreparationAccessService)({
+  require: () => Effect.fail(new PathPermissionDenied()),
+})
 
 export const lockableAccess = (journal: Journal) =>
   Layer.mergeAll(

@@ -1,10 +1,11 @@
+import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Option } from 'effect'
 import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { QuestionReferencesService } from '~backend/modules/learning-content/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { WrittenQuestionAnnotations } from '~backend/modules/written-study/public.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
-import { requireExamAccess } from './ExamAccess.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
 export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* (
@@ -14,8 +15,9 @@ export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* (
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const writtenQuestionAnnotations = yield* WrittenQuestionAnnotations
   const questionReferencesService = yield* QuestionReferencesService
+  const preparationAccessService = yield* PreparationAccessService
 
-  yield* requireExamAccess(key.userId, key.pathId)
+  yield* preparationAccessService.require(key.userId, key.pathId, { part: writtenExamAccess })
 
   const page = yield* mockExamAttemptReader.review(key, request)
 

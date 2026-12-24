@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 
@@ -21,7 +21,8 @@ export const execute = Effect.fn('GetDocumentQuestionsQuery.execute')(function* 
   documentId,
   page,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
   const studyMaterialReader = yield* StudyMaterialReader
 
   return yield* studyMaterialReader.documentQuestions(userId, pathId, documentId, page)

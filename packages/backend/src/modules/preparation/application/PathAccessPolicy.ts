@@ -6,7 +6,7 @@ import { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors
 
 import { PreparationReader } from './PreparationReader.js'
 
-type PathAccess = {
+export type PathAccess = {
   readonly part?: ExamPart
   readonly includeArchived?: boolean
 }

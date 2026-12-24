@@ -159,6 +159,8 @@ export { StaffPermissionMissing } from './domain/StaffErrors.js'
 
 Export business capabilities (`StaffAccess`, `WrittenEvidence`, `DailyPlans`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
 
+A check another module needs, such as access, is a `require` method of a public `<Name>Access` service, never a function or a reader: [StaffAccess](../packages/backend/src/modules/staff/application/StaffAccess.ts) is the example, and [PreparationAccessService](../packages/backend/src/modules/preparation/application/PreparationAccessService.ts), which opens a learner's path, keeps the `Service` suffix of its module until that is rewritten. No module imports a reader, repository or statements from another's `public.ts`.
+
 `http/` is private except its [shared response mappers](#shared-response-mappers). The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
 
 ### Shared response mappers
@@ -239,6 +241,7 @@ A command that locks, decides and writes opens one transaction around those step
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
 - A check of a permission that can be revoked concurrently belongs in the transaction of the write it guards.
+- A command or query on a learner's path calls [`PreparationAccessService.require`](../packages/backend/src/modules/preparation/application/PreparationAccessService.ts) with the actor, the path and the exam part it needs.
 - A worker or seed operation has its own command. There is no flag that skips authorization. A seed command that checks no permission is named `Seed*Command`, stays out of `public.ts` and the application's services, and only `seed/` and tests may import it.
 - Repeating an operation is safe through business keys, versions and conditional writes, not a client idempotency key. The same intent returns the stored result without a second effect; a conflicting one is a business error.
 
@@ -297,12 +300,12 @@ A single atomic statement needs no transaction. A row lock that only serializes 
 
 Every error is a `Schema.TaggedError`.
 
-| Kind                 | Declared in                      | Example                   |
-| -------------------- | -------------------------------- | ------------------------- |
-| Business rule        | `domain/*Errors.ts`              | `SessionAlreadyFinished`  |
-| Use case             | `application/*Errors.ts`         | `PreparationAccessDenied` |
-| Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`     |
-| Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`    |
+| Kind                 | Declared in                      | Example                  |
+| -------------------- | -------------------------------- | ------------------------ |
+| Business rule        | `domain/*Errors.ts`              | `SessionAlreadyFinished` |
+| Use case             | `application/*Errors.ts`         | `StudyDocumentNotFound`  |
+| Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`    |
+| Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`   |
 
 **Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error.
 

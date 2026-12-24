@@ -7,7 +7,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
 import { StudySessionMissing } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as WrittenRewardPolicy from '../domain/WrittenRewardPolicy.js'
 import * as WrittenStudySessionDecider from '../domain/WrittenStudySessionDecider.js'
@@ -28,11 +28,15 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
   const userLockService = yield* UserLockService
   const studySessionRepository = yield* StudySessionRepository
   const learningRewardsService = yield* LearningRewardsService
+  const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+
+      const { goal } = yield* preparationAccessService.require(userId, pathId, {
+        part: writtenExamAccess,
+      })
 
       const found = yield* studySessionRepository.find({ userId, pathId, sessionId }, Option.none())
 

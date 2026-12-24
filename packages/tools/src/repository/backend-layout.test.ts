@@ -65,7 +65,6 @@ const helpers = {
     'AttemptTransition',
     'AttemptView',
     'EditableAttemptQuestion',
-    'ExamAccess',
     'ExamBlueprintPublication',
     'LearnerMockExamData',
     'LockedExamAccess',

@@ -5,7 +5,7 @@ import {
   regularStudySession,
   SessionQuestionPosition,
 } from '@inzpro/domain/modules/learning/study-session'
-import { bothExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import { bothExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option, Schema } from 'effect'
@@ -14,7 +14,11 @@ import {
   LearningRoundNumber,
   type LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
-import { PreparationReader, UserQualificationPath } from '~backend/modules/preparation/public.js'
+import {
+  PathPermissionDenied,
+  PreparationAccessService,
+  UserQualificationPath,
+} from '~backend/modules/preparation/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
 import type { DocumentQuestionPool, SessionCandidate } from '../domain/StudyMaterial.js'
@@ -53,11 +57,16 @@ export const learnerPath = Schema.decodeSync(UserQualificationPath)({
   },
 })
 
-export const assignedPath = Layer.mock(PreparationReader)({
-  path: () => Effect.succeedSome(learnerPath),
+export const assignedPath = Layer.mock(PreparationAccessService)({
+  require: (_userId, _pathId, access) =>
+    access?.part === writtenExamAccess
+      ? Effect.succeed(learnerPath)
+      : Effect.fail(new PathPermissionDenied()),
 })
 
-export const unassignedPath = Layer.mock(PreparationReader)({ path: () => Effect.succeedNone })
+export const unassignedPath = Layer.mock(PreparationAccessService)({
+  require: () => Effect.fail(new PathPermissionDenied()),
+})
 
 export const lockingLearner = (journal: Journal) =>
   Layer.mergeAll(

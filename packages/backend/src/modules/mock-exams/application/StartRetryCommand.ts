@@ -3,9 +3,11 @@ import {
   type MockExamAttemptId,
   noRetryQuestions,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'
@@ -13,19 +15,19 @@ import { MockExamRetryUnavailable } from '../domain/MockExamErrors.js'
 import * as RetryPolicy from '../domain/RetryPolicy.js'
 import { createAttempt } from './AttemptCreation.js'
 import { expireDueAttempt } from './AttemptExpiry.js'
-import { requireExamAccess } from './ExamAccess.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 export const execute = Effect.fn('StartRetryCommand.execute')(function* (source: AttemptKey) {
+  const preparationAccessService = yield* PreparationAccessService
   const { userId, pathId } = source
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
-  yield* requireExamAccess(userId, pathId)
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
   const startAfter = (due: Option.Option<MockExamAttempt>) =>
     Effect.gen(function* () {

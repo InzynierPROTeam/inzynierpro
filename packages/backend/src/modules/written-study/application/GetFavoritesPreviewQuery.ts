@@ -3,7 +3,7 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import type { FavoritesPreview } from '../domain/SessionPreview.js'
 import * as SessionSettingsPolicy from '../domain/SessionSettingsPolicy.js'
@@ -21,7 +21,8 @@ export const execute = Effect.fn('GetFavoritesPreviewQuery.execute')(function* (
   pathId,
   documentId,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
   const studyMaterialReader = yield* StudyMaterialReader
   const personalQuestionReader = yield* PersonalQuestionReader
 

@@ -11,7 +11,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { studyMomentAt } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import type { SessionNextStep } from '../domain/SessionNextStep.js'
 import * as SessionNextStepPolicy from '../domain/SessionNextStepPolicy.js'
@@ -30,7 +30,8 @@ export const execute = Effect.fn('GetSessionNextStepQuery.execute')(function* ({
   pathId,
   sessionId,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
   const studySessionReader = yield* StudySessionReader
   const reviewQueueReader = yield* ReviewQueueReader
   const found = yield* studySessionReader.find({ userId, pathId, sessionId })
