@@ -1,0 +1,107 @@
+import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Effect, Layer, Option } from 'effect'
+import * as Qualifications from '~backend/modules/qualifications/layers.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
+import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
+
+import { EditionRepository } from '../../application/ports/EditionRepository.js'
+import { ReferenceDocumentReader } from '../../application/ports/ReferenceDocumentReader.js'
+import * as Sources from '../../layers.js'
+import { address, section } from '../../testing/SourceSamples.js'
+import * as SourceWorld from '../../testing/SourceWorld.js'
+
+const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
+
+const sections = [section('art:1'), section('art:1/pkt:1', { parent: 'art:1' }), section('art:2')]
+
+const world = Effect.gen(function* () {
+  const editionRepository = yield* EditionRepository
+  const documentId = yield* SourceWorld.storedDocument('probe-path')
+
+  const editionId = yield* SourceWorld.storedEdition(documentId, {
+    availability: 'full_content',
+    pdfAssetId: Option.some(yield* SourceWorld.storedPdf(3)),
+  })
+
+  yield* SourceWorld.storedSections(editionId, sections)
+  yield* editionRepository.publish(editionId)
+  yield* editionRepository.makeCurrent(documentId, editionId)
+  yield* SourceFixtures.attachPathDocument(pathId, documentId)
+
+  return { documentId, editionId }
+})
+
+const database = onTestDatabase(
+  Layer.mergeAll(
+    Sources.adapters,
+    StoredFiles.layer,
+    Qualifications.services.pipe(Layer.provide(Qualifications.adapters)),
+  ),
+)
+
+integration('the SQL reference document reader', shared => {
+  shared.layer(database)(it => {
+    it.effect('reads the published documents of a path', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const referenceDocumentReader = yield* ReferenceDocumentReader
+          const { documentId, editionId } = yield* world
+
+          const page = yield* referenceDocumentReader.pathDocuments(pathId, {
+            limit: PageLimit.make(100),
+          })
+
+          const summary = page.data.find(document => document.id === documentId)
+
+          expect(summary).toMatchObject({ editionLabel: '2025' })
+
+          const code = summary!.code
+          const found = yield* referenceDocumentReader.pathDocument(pathId, code, Option.none())
+
+          expect(found).toMatchObject(Option.some({ edition: { id: editionId } }))
+          expect(
+            yield* referenceDocumentReader.pathDocument(pathId, code, Option.some(editionId)),
+          ).toEqual(found)
+
+          const packaged = yield* referenceDocumentReader.packageDocuments(pathId)
+
+          expect(packaged.find(document => document.id === documentId)?.pdf).toEqual(
+            Option.some({ pageCount: 3, size: 10 }),
+          )
+        }),
+      ),
+    )
+
+    it.effect('reads sections in their order, or the ones asked for', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const referenceDocumentReader = yield* ReferenceDocumentReader
+          const documentId = yield* SourceWorld.storedDocument('probe-sections')
+          const editionId = yield* SourceWorld.storedEdition(documentId)
+
+          yield* SourceWorld.storedSections(editionId, sections)
+
+          expect(yield* referenceDocumentReader.siblingOrderedEditionSections(editionId)).toEqual(
+            sections,
+          )
+          expect(
+            yield* referenceDocumentReader.editionSectionsAt(editionId, [address('art:2')]),
+          ).toEqual([sections[2]])
+          expect(yield* referenceDocumentReader.documentsExist([documentId])).toBe(true)
+          expect(
+            yield* referenceDocumentReader.documentsExist([
+              documentId,
+              ReferenceDocumentId.make('0198a000-0000-7000-8000-0000000000ff'),
+            ]),
+          ).toBe(false)
+        }),
+      ),
+    )
+  })
+})

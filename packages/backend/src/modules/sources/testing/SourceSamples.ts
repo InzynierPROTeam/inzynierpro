@@ -35,7 +35,7 @@ export const address = (value: string) => DocumentSectionAddress.make(value)
 
 export const sourceDocument = (fields: Partial<SourceDocument> = {}): SourceDocument => ({
   id: documentId,
-  kind: 'act',
+  kind: 'statute',
   code: ReferenceDocumentCode.make('building-law'),
   abbreviation: 'PB',
   title: 'Building law',
@@ -49,7 +49,7 @@ export const sourceEdition = (fields: Partial<SourceEdition> = {}): SourceEditio
   id: editionId,
   documentId,
   label: '2025',
-  textKind: 'consolidated',
+  textKind: 'official_consolidated',
   effectiveFrom: day('2025-01-01'),
   externalUrl: 'https://example.org/act',
   pdfAssetId: Option.none(),
@@ -99,14 +99,14 @@ export const publishedDocument = (
 ): PublishedReferenceDocument => ({
   id: documentId,
   code: ReferenceDocumentCode.make('building-law'),
-  kind: 'act',
+  kind: 'statute',
   abbreviation: 'PB',
   title: 'Building law',
   description: Option.none(),
   edition: {
     id: editionId,
     label: '2025',
-    textKind: 'consolidated',
+    textKind: 'official_consolidated',
     effectiveFrom: day('2025-01-01'),
     externalUrl: ExternalUrl.make('https://example.org/act'),
     availability: 'full_content',

@@ -1,4 +1,5 @@
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
   PathDocumentPosition,
   ReferenceDocumentId,
@@ -10,6 +11,7 @@ import * as Table from '~backend/database/Table.js'
 import {
   documentEditions,
   documentSectionContents,
+  eliBuilds,
   pathDocuments,
   referenceDocuments,
   sectionRelocations,
@@ -19,6 +21,8 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 const nextDocument = Table.select({
   position: Table.expression(PathDocumentPosition)`COALESCE(MAX(${pathDocuments.position}), 0) + 1`,
 })
+
+const buildFailure = Table.select({ failureReason: eliBuilds.failureReason })
 
 const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
   addDocument: SqlSchema.void({
@@ -125,6 +129,15 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${nextDocument.columns}
       FROM ${pathDocuments}
       WHERE ${pathDocuments.qualificationPathId} = ${pathId}
+    `,
+  }),
+  findBuildFailure: SqlSchema.findOne({
+    Request: EliBuildId,
+    Result: buildFailure.Result,
+    execute: id => sql`
+      SELECT ${buildFailure.columns}
+      FROM ${eliBuilds}
+      WHERE ${eliBuilds.id} = ${id}
     `,
   }),
   attachDocument: SqlSchema.void({

@@ -9,7 +9,7 @@ const stateDate = DateTime.makeUnsafe('2025-01-01T00:00:00Z')
 const article = (number: number, inner = `<div data-template="xText">Text ${number}.</div>`) =>
   `<div class="unit unit_arti" data-id="arti_${number}"><h3>Art. ${number}.</h3><div class="unit-inner">${inner}</div></div>`
 
-const read = (html: string, textKind = 'consolidated' as const) =>
+const read = (html: string, textKind = 'official_consolidated' as const) =>
   FileEliStructureClient.importEliStructure(html, textKind, stateDate)
 
 const outline = (html: string) =>

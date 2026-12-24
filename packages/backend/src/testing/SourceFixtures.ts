@@ -1,4 +1,5 @@
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
@@ -30,6 +31,9 @@ export const recordSectionRelocation = (relocation: SectionRelocation) =>
 
 export const makeCurrentEdition = (documentId: ReferenceDocumentId, editionId: DocumentEditionId) =>
   run(statements => statements.makeCurrentEdition({ documentId, editionId }))
+
+export const findBuildFailure = (buildId: EliBuildId) =>
+  run(statements => statements.findBuildFailure(buildId))
 
 export const attachPathDocument = Effect.fn('SourceFixtures.attachPathDocument')(function* (
   pathId: QualificationPathId,

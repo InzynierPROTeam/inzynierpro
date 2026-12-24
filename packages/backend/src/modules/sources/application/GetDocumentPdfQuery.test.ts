@@ -11,7 +11,7 @@ import { ReferenceDocumentReader } from './ports/ReferenceDocumentReader.js'
 
 describe('GetDocumentPdfQuery', () => {
   it.effect.each([
-    { textKind: 'consolidated' as const, result: `signed:${pdfAsset.storageKey}` },
+    { textKind: 'official_consolidated' as const, result: `signed:${pdfAsset.storageKey}` },
     { textKind: 'editorial_consolidation' as const, result: 'ReferenceDocumentPdfUnavailable' },
   ])('signs an official text only: $textKind', ({ textKind, result }) => {
     const journal = makeJournal()
