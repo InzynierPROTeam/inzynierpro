@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE daily_learning_activity (
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    study_day timestamptz(3) NOT NULL,
+    study_day date NOT NULL,
     answer_count integer NOT NULL CHECK (answer_count > 0),
     qualified_at timestamptz(3),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
@@ -17,7 +17,7 @@ export default Effect.gen(function* () {
     user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     current_streak integer NOT NULL CHECK (current_streak > 0),
     longest_streak integer NOT NULL CHECK (longest_streak >= current_streak),
-    last_qualifying_day timestamptz(3) NOT NULL,
+    last_qualifying_day date NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
@@ -26,7 +26,7 @@ export default Effect.gen(function* () {
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     event_key text NOT NULL,
     reason text NOT NULL CHECK (reason IN ('streak_milestone', 'passed_mock_exam', 'completed_round', 'missed_day')),
-    study_day timestamptz(3) NOT NULL,
+    study_day date NOT NULL,
     bridge_change integer NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, event_key),
@@ -52,7 +52,7 @@ export default Effect.gen(function* () {
     awarded_at timestamptz(3) NOT NULL,
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
-    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    recorded_at timestamptz(3) NOT NULL,
     PRIMARY KEY (user_id, award_key),
     CHECK ((reason = 'badge') = (badge_code IS NOT NULL))
   )`

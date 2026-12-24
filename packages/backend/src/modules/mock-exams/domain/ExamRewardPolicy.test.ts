@@ -1,14 +1,10 @@
 import { describe, expect, it } from '@effect/vitest'
 import {
-  fivePassedMockExamsBadge,
-  perfectMockExamBadge,
-  unpausedMockExamPassBadge,
-} from '@inzpro/domain/modules/learning-xp/badge'
-import {
   MockExamAttemptId,
   timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { DateTime, Option, Schema } from 'effect'
+import { Option, Schema } from 'effect'
+import { LearningAchievement } from '~backend/modules/gamification/public.js'
 
 import * as AnswerSheetFixtures from '../testing/AnswerSheetFixtures.js'
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
@@ -17,7 +13,6 @@ import * as ExamScoringPolicy from './ExamScoringPolicy.js'
 import type { AnswerSheet } from './ExamScoringPolicy.js'
 import type { FinishedAttempt } from './MockExamAttempt.js'
 
-const passing = AnswerSheetFixtures.answerSheet(1, ['correct', 'wrong', 'unanswered', 'withdrawn'])
 const perfect = AnswerSheetFixtures.answerSheet(2, ['correct', 'correct'])
 const failing = AnswerSheetFixtures.answerSheet(1, ['wrong'])
 
@@ -52,7 +47,7 @@ const Marks = Schema.Array(Schema.Literals(['correct', 'wrong', 'unanswered', 'w
 
 describe('ExamRewardPolicy', () => {
   it.prop(
-    'pays every scored answer once, and a retry nothing beyond its answers',
+    'counts every scored answer once, and a retry nothing beyond its answers',
     [Marks, Marks, Schema.Boolean],
     ([first, second, isRetry]) => {
       const reward = rewardOf(
@@ -65,12 +60,9 @@ describe('ExamRewardPolicy', () => {
       const answered = correct + marks.filter(mark => mark === 'wrong').length
 
       expect(reward.answers).toHaveLength(answered)
-      expect(reward.answers.reduce((total, answer) => total + answer.xp, 0)).toBe(
-        answered + correct,
-      )
-      expect(reward.studyDays.reduce((total, day) => total + day.answerCount, 0)).toBe(answered)
-      expect(Option.isNone(reward.completion)).toBe(isRetry)
-      expect(isRetry && (reward.passedFullExam || reward.badges.length > 0)).toBe(false)
+      expect(reward.answers.filter(answer => answer.isAnsweredCorrectly)).toHaveLength(correct)
+      expect(Option.isNone(reward.finishedExam)).toBe(isRetry)
+      expect(isRetry && reward.achievements.length > 0).toBe(false)
     },
   )
 
@@ -91,37 +83,34 @@ describe('ExamRewardPolicy', () => {
       percent: 60,
       passed: Option.some(true),
     })
-    expect(reward.answers.map(({ position, xp }) => [position, xp])).toEqual([
-      [1, 2],
-      [2, 2],
-      [3, 1],
-      [4, 2],
+    expect(
+      reward.answers.map(({ position, isAnsweredCorrectly }) => [position, isAnsweredCorrectly]),
+    ).toEqual([
+      [1, true],
+      [2, true],
+      [3, false],
+      [4, true],
     ])
-    expect(reward.studyDays).toEqual([{ answeredAt: AttemptFixtures.minutesIn(1), answerCount: 4 }])
-    expect(reward.completion).toEqual(Option.some({ amount: 20, dailyLimit: 3 }))
-    expect(reward.badges).toEqual([unpausedMockExamPassBadge])
-  })
-
-  it('pays for each answer that counts, more for a correct one', () => {
-    expect(rewardOf(passing).answers.map(answer => answer.xp)).toEqual([2, 1])
+    expect(reward.finishedExam).toEqual(
+      Option.some({ attemptId: AttemptFixtures.finished.id, passed: true }),
+    )
+    expect(reward.achievements).toEqual([LearningAchievement.PassedMockExamWithoutPause()])
   })
 
   it.each([
-    { outcome: 'a failed exam', sheet: failing, amount: 10, passedFullExam: false },
-    { outcome: 'a passed exam', sheet: perfect, amount: 20, passedFullExam: true },
-  ])('pays $amount XP for finishing $outcome', ({ sheet, amount, passedFullExam }) => {
-    const reward = rewardOf(sheet)
-
-    expect(reward.completion).toEqual(Option.some({ amount, dailyLimit: 3 }))
-    expect(reward.passedFullExam).toBe(passedFullExam)
+    { outcome: 'a failed exam', sheet: failing, passed: false },
+    { outcome: 'a passed exam', sheet: perfect, passed: true },
+  ])('reports $outcome as finished', ({ sheet, passed }) => {
+    expect(rewardOf(sheet).finishedExam).toEqual(
+      Option.some({ attemptId: AttemptFixtures.finished.id, passed }),
+    )
   })
 
-  it('pays a retry for its answers only', () => {
+  it('reports only the answers of a retry', () => {
     expect(rewardOf(perfect, retry)).toMatchObject({
-      completion: Option.none(),
-      passedFullExam: false,
-      badges: [],
-      answers: [{ xp: 2 }, { xp: 2 }],
+      finishedExam: Option.none(),
+      achievements: [],
+      answers: [{ isAnsweredCorrectly: true }, { isAnsweredCorrectly: true }],
     })
   })
 
@@ -131,59 +120,43 @@ describe('ExamRewardPolicy', () => {
       sheet: perfect,
       attempt: AttemptFixtures.finished,
       before: 0,
-      badges: [perfectMockExamBadge, unpausedMockExamPassBadge],
+      achievements: [
+        LearningAchievement.PerfectMockExam(),
+        LearningAchievement.PassedMockExamWithoutPause(),
+      ],
     },
     {
       exam: 'the fifth pass, imperfect',
       sheet: AnswerSheetFixtures.answerSheet(1, ['correct', 'wrong']),
       attempt: AttemptFixtures.finished,
       before: 4,
-      badges: [unpausedMockExamPassBadge, fivePassedMockExamsBadge],
+      achievements: [
+        LearningAchievement.PassedMockExamWithoutPause(),
+        LearningAchievement.PassedFiveMockExams(),
+      ],
     },
     {
       exam: 'a pass that ran out of time',
       sheet: perfect,
       attempt: ranOutOfTime,
       before: 0,
-      badges: [perfectMockExamBadge],
+      achievements: [LearningAchievement.PerfectMockExam()],
     },
     {
       exam: 'a paused pass',
       sheet: perfect,
       attempt: oncePaused,
       before: 0,
-      badges: [perfectMockExamBadge],
+      achievements: [LearningAchievement.PerfectMockExam()],
     },
     {
       exam: 'a failed exam',
       sheet: failing,
       attempt: AttemptFixtures.finished,
       before: 4,
-      badges: [],
+      achievements: [],
     },
-  ])('grants the badges of $exam', ({ sheet, attempt, before, badges }) => {
-    expect(rewardOf(sheet, attempt, before).badges).toEqual(badges)
-  })
-
-  it('counts the streak by the study day each answer was given on', () => {
-    const lateEvening = DateTime.makeUnsafe('2026-11-13T22:30:00.000Z')
-    const afterMidnight = DateTime.makeUnsafe('2026-11-13T23:30:00.000Z')
-    const sheet = AnswerSheetFixtures.answerSheet(1, ['correct', 'correct', 'wrong'])
-
-    const spread = {
-      ...sheet,
-      questions: sheet.questions.map((question, index) => ({
-        ...question,
-        answer: Option.map(question.answer, answer => ({
-          ...answer,
-          answeredAt: index === 0 ? lateEvening : afterMidnight,
-        })),
-      })),
-    }
-
-    expect(rewardOf(spread).studyDays).toEqual([
-      { answeredAt: lateEvening, answerCount: 1 },
-      { answeredAt: afterMidnight, answerCount: 2 },
-    ])
+  ])('names the achievements of $exam', ({ sheet, attempt, before, achievements }) => {
+    expect(rewardOf(sheet, attempt, before).achievements).toEqual(achievements)
   })
 })

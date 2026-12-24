@@ -4,22 +4,16 @@ import type {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
-import {
-  type BadgeCode,
-  firstCompletedTopicBadge,
-  firstDailyPlanBadge,
-} from '@inzpro/domain/modules/learning-xp/badge'
 import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { type DateTime, Effect, Option } from 'effect'
-import { LearningAchievement } from '~backend/modules/learning-xp/public.js'
+import { type CompletedRound, LearningAchievement } from '~backend/modules/gamification/public.js'
 import {
   closesPlannedRound,
   currentLearningRound,
   DailyPlans,
   type LearningRoundNumber,
 } from '~backend/modules/learning/public.js'
-import { completedRoundBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
 
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 import { StudyProgressRepository } from './ports/StudyProgressRepository.js'
@@ -45,20 +39,15 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
 }: RegularAnswer) {
   const studyMaterialReader = yield* StudyMaterialReader
   const studyProgressRepository = yield* StudyProgressRepository
-  const streakActivityService = yield* StreakActivityService
   const dailyPlans = yield* DailyPlans
+  const completedRounds: Array<CompletedRound> = []
   const achievements: Array<LearningAchievement> = []
-  const badges: Array<BadgeCode> = []
 
   const closeRound = Effect.fnUntraced(function* (
     round: LearningRoundNumber,
     next: LearningRoundNumber,
   ) {
-    yield* streakActivityService.grantStreakBridges(
-      userId,
-      completedRoundBridgeOf(pathId, writtenExamAccess, round, answeredAt),
-    )
-    achievements.push(LearningAchievement.CompletedRound({ part: writtenExamAccess, round }))
+    completedRounds.push({ part: writtenExamAccess, round })
     yield* studyProgressRepository.storeRound(userId, pathId, next)
   })
 
@@ -78,7 +67,7 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
   const after = yield* studyMaterialReader.learningRound(userId, pathId)
 
   if (yield* dailyPlans.recordAnswer({ ...plan, coverage: { before, after } })) {
-    badges.push(firstDailyPlanBadge)
+    achievements.push(LearningAchievement.CompletedDailyPlan())
   }
 
   if (Option.isSome(documentId)) {
@@ -96,7 +85,7 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
           availableQuestionCount > 0 && availableQuestionCount === completedQuestionCount,
       )
     ) {
-      badges.push(firstCompletedTopicBadge)
+      achievements.push(LearningAchievement.CompletedTopic())
     }
   }
 
@@ -104,5 +93,5 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
     yield* closeRound(after.round, currentLearningRound(after))
   }
 
-  return { achievements, badges }
+  return { completedRounds, achievements }
 })

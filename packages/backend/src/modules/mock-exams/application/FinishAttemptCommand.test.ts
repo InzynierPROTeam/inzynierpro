@@ -4,7 +4,7 @@ import {
   timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Effect, Layer, Option, Result } from 'effect'
-import { noLearningRewards } from '~backend/modules/learning-xp/public.js'
+import { noRewards } from '~backend/modules/gamification/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { MockExamAttempt } from '../domain/MockExamAttempt.js'
@@ -37,9 +37,7 @@ describe('FinishAttemptCommand', () => {
     Effect.gen(function* () {
       const { outcome, entries } = yield* finishing(AttemptFixtures.inProgress, minute)
 
-      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(
-        Result.succeed(noLearningRewards),
-      )
+      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(Result.succeed(noRewards))
       expect(entries).toEqual([...locking, `finish ${endReason}`, 'read view', 'commit'])
     }),
   )
@@ -48,9 +46,7 @@ describe('FinishAttemptCommand', () => {
     Effect.gen(function* () {
       const { outcome, entries } = yield* finishing(AttemptFixtures.finished, 5)
 
-      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(
-        Result.succeed(noLearningRewards),
-      )
+      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(Result.succeed(noRewards))
       expect(entries).toEqual([...locking, 'read view', 'commit'])
     }),
   )

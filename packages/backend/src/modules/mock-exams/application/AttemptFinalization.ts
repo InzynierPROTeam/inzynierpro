@@ -1,20 +1,8 @@
-import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import {
-  examAnswerXpReason,
-  finishedExamXpReason,
-} from '@inzpro/domain/modules/learning-xp/xp-reason'
-import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, Effect, Option, Order } from 'effect'
-import {
-  LearningAchievement,
-  LearningRewardsService,
-  noLearningRewards,
-  reachedStreakAchievements,
-} from '~backend/modules/learning-xp/public.js'
+import { AnswerFact, LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
-import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
-import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
+import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 
 import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
 import * as ExamScoringPolicy from '../domain/ExamScoringPolicy.js'
@@ -28,8 +16,7 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
   const examStatisticsRepository = yield* ExamStatisticsRepository
   const writtenEvidence = yield* WrittenEvidence
-  const learningRewardsService = yield* LearningRewardsService
-  const streakActivityService = yield* StreakActivityService
+  const learningRewards = yield* LearningRewards
   const preparationAccessService = yield* PreparationAccessService
   const { userId, pathId, finishedAt } = attempt
 
@@ -62,59 +49,26 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
     })),
   })
 
-  const recipient = { userId, pathId, examSessionId: goal.examSessionId }
-
-  const answerXp = yield* learningRewardsService.awardXpBatch(
+  const { earnedXp, rewards } = yield* learningRewards.record({
     userId,
-    answers.map(answer => ({
-      pathId,
-      examSessionId: goal.examSessionId,
-      reason: examAnswerXpReason,
-      amount: answer.xp,
-      awardKey: writtenAnswerXpKey(answer.questionId, answer.answeredAt),
-      awardedAt: answer.answeredAt,
-    })),
-  )
-
-  const completionXp = yield* Option.match(reward.completion, {
-    onNone: () => Effect.succeed(LearningXp.make(0)),
-    onSome: ({ amount, dailyLimit }) =>
-      learningRewardsService.awardXp(
-        {
-          ...recipient,
-          reason: finishedExamXpReason,
-          amount,
-          awardKey: `exam-finished:${attempt.id}`,
-          awardedAt: finishedAt,
-        },
-        dailyLimit,
-      ),
-  })
-
-  if (reward.passedFullExam) {
-    yield* streakActivityService.grantStreakBridges(userId, passedMockExamBridgeOf(finishedAt))
-  }
-
-  const streaks = yield* Effect.forEach(reward.studyDays, ({ answeredAt, answerCount }) =>
-    streakActivityService.recordStreakAnswers(
-      userId,
-      answeredAt,
-      DailyAnswerCount.make(answerCount),
+    pathId,
+    examSessionId: goal.examSessionId,
+    occurredAt: finishedAt,
+    answers: answers.map(answer =>
+      AnswerFact.ExamAnswer({
+        questionId: answer.questionId,
+        isCorrect: answer.isAnsweredCorrectly,
+        answeredAt: answer.answeredAt,
+      }),
     ),
-  )
-
-  const rewards = yield* learningRewardsService.grantLearningRewards(
-    { ...recipient, at: finishedAt },
-    [
-      ...(reward.passedFullExam ? [LearningAchievement.PassedMockExam()] : []),
-      ...streaks.flatMap(reachedStreakAchievements),
-    ],
-    reward.badges,
-  )
+    completedRounds: [],
+    finishedExam: reward.finishedExam,
+    achievements: reward.achievements,
+  })
 
   yield* mockExamAttemptRepository.finish(attempt, {
     result,
-    earnedXp: LearningXp.make(answerXp + completionXp),
+    earnedXp,
     badges: rewards.badges,
   })
 
@@ -140,5 +94,5 @@ export const finishAttempt = Effect.fn('AttemptFinalization.finishAttempt')(func
 
   return events.length > 0 && MockExamAttempt.guards.Finished(next)
     ? yield* settle(next)
-    : noLearningRewards
+    : noRewards
 })

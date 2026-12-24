@@ -710,6 +710,34 @@ test('quiz checks earn one XP plus a correct bonus once in each quiz', async () 
     expect(await total()).toMatchObject({ total: totalXp })
     expect(await learner.quizState(session.id)).toMatchObject({ quiz: { earnedXp: quizXp } })
   }
+
+  const streak = await learner.visitor.jar.fetch(new URL('/api/v1/streak', api.baseUrl))
+
+  expect(await streak.json()).toMatchObject({ todayAnswerCount: 4 })
+})
+
+test('a quiz keeps the XP of each of its checks', async () => {
+  const learner = await learnerWithQuestions(2)
+
+  for (const index of [0, 1]) {
+    const question = learner.question(index)
+
+    await addFixtureKnowledgeCheck(question.id, question.revisionId, 'single_choice', singleChoice)
+  }
+
+  const session = await learner.finishedSession()
+  expect((await learner.startQuiz(session.id)).status).toBe(200)
+
+  for (const [position, text] of [
+    [1, 'Right'],
+    [2, 'Wrong one'],
+  ] as const) {
+    const check = await learner.readCheck(session.id, position)
+
+    await learner.answer(session.id, position, optionIdsByText(check, [text]))
+  }
+
+  expect(await learner.quizState(session.id)).toMatchObject({ quiz: { earnedXp: 3 } })
 })
 
 test('concurrent oral answers on different paths share the question daily limit', async () => {

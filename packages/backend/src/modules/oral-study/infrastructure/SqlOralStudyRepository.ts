@@ -123,6 +123,11 @@ export const layer = Layer.effect(
           }),
         InfrastructureError.wrap('OralStudyRepository'),
       ),
+      storeSelfAssessmentXp: Effect.fn('OralStudyRepository.storeSelfAssessmentXp')(
+        (studySessionId, position, earnedXp) =>
+          sessions.storeSelfAssessmentXp({ studySessionId, position, earnedXp }),
+        InfrastructureError.wrap('OralStudyRepository'),
+      ),
       moveSession: Effect.fn('OralStudyRepository.moveSession')(
         (sessionId, currentPosition) => sessions.moveSession({ sessionId, currentPosition }),
         InfrastructureError.wrap('OralStudyRepository'),

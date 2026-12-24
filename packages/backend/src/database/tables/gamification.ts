@@ -8,9 +8,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
+import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
 import * as Table from '~backend/database/Table.js'
-import { xpPeriodKinds } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
-import { StreakBridgeReason } from '~backend/modules/streak/domain/StreakModel.js'
+import { StreakBridgeReason } from '~backend/modules/gamification/domain/Streak.js'
+import { xpPeriodKinds } from '~backend/modules/gamification/domain/XpAward.js'
 
 const timestamps = {
   createdAt: Model.GeneratedByDb(DateTimeUtc),
@@ -23,7 +24,7 @@ class LearningStreakRow extends Model.Class<LearningStreakRow>(
   userId: UserId,
   currentStreak: StreakLength,
   longestStreak: StreakLength,
-  lastQualifyingDay: DateTimeUtc,
+  lastQualifyingDay: studyDayColumn,
   ...timestamps,
 }) {}
 
@@ -31,7 +32,7 @@ class DailyLearningActivityRow extends Model.Class<DailyLearningActivityRow>(
   'backend/database/DailyLearningActivityRow',
 )({
   userId: UserId,
-  studyDay: DateTimeUtc,
+  studyDay: studyDayColumn,
   answerCount: DailyAnswerCount,
   qualifiedAt: Model.FieldOption(DateTimeUtc),
   ...timestamps,
@@ -43,7 +44,7 @@ class StreakBridgeEventRow extends Model.Class<StreakBridgeEventRow>(
   userId: UserId,
   eventKey: Schema.String,
   reason: StreakBridgeReason,
-  studyDay: DateTimeUtc,
+  studyDay: studyDayColumn,
   bridgeChange: Schema.Int,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -73,7 +74,7 @@ class XpEventRow extends Model.Class<XpEventRow>('backend/database/XpEventRow')(
   awardedAt: DateTimeUtc,
   qualificationPathId: QualificationPathId,
   examSessionId: ExamSessionId,
-  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  recordedAt: DateTimeUtc,
 }) {}
 
 class UserPeriodXpRow extends Model.Class<UserPeriodXpRow>('backend/database/UserPeriodXpRow')({
