@@ -1,1 +1,1 @@
-export { OralStudyDataService } from './application/LearnerDataService.js'
+export { OralStudyAccountData } from './application/OralStudyAccountData.js'
