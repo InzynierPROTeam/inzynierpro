@@ -15,7 +15,7 @@ export const execute = Effect.fn('AbandonAttemptCommand.execute')(function* (key
   const abandon = userLockService
     .lockUser(key.userId)
     .pipe(
-      Effect.andThen(transitionAttempt(key, at => AttemptCommand.cases.Abandon.make({ at }))),
+      Effect.andThen(transitionAttempt(key, at => AttemptCommand.Abandon({ at }))),
       Effect.andThen(readStoredAttemptView(key)),
     )
 

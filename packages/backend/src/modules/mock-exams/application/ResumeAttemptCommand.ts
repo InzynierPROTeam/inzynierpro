@@ -14,7 +14,7 @@ export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key:
   const attemptDeadlineScheduler = yield* AttemptDeadlineScheduler
 
   const resume = Effect.gen(function* () {
-    const resumed = yield* transitionAttempt(key, at => AttemptCommand.cases.Resume.make({ at }))
+    const resumed = yield* transitionAttempt(key, at => AttemptCommand.Resume({ at }))
 
     if (Option.isSome(resumed)) {
       yield* attemptDeadlineScheduler.schedule({

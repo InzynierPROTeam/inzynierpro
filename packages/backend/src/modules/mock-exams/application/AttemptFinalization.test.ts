@@ -21,6 +21,7 @@ import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-st
 
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
+import { AttemptEvent } from '../domain/MockExamAttemptEvent.js'
 import * as AnswerSheetFixtures from '../testing/AnswerSheetFixtures.js'
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import * as LearnerPathFixtures from '../testing/LearnerPathFixtures.js'
@@ -95,7 +96,7 @@ const recording = (retryOf: Option.Option<MockExamAttemptId>) => {
 
   const submit = MockExamAttemptDecider.decide(
     attempt,
-    MockExamAttemptDecider.AttemptCommand.cases.Submit.make({ at: finishedAt }),
+    MockExamAttemptDecider.AttemptCommand.Submit({ at: finishedAt }),
   ).pipe(Effect.flatMap(events => finishAttempt(attempt, events)))
 
   return { calls, settle: submit.pipe(Effect.provide(layer)) }
@@ -214,9 +215,7 @@ describe('AttemptFinalization', () => {
     { change: 'no event', events: [] },
     {
       change: 'a pause',
-      events: [
-        MockExamAttemptDecider.AttemptEvent.cases.AttemptPaused.make({ pausedAt: finishedAt }),
-      ],
+      events: [AttemptEvent.AttemptPaused({ pausedAt: finishedAt })],
     },
   ])('grants nothing and settles nothing after $change', ({ events }) =>
     Effect.gen(function* () {

@@ -1,56 +1,45 @@
-import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import {
-  MockExamEndReason,
+  type MockExamEndReason,
   submittedAttempt,
   timeExpiredAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { DateTime, Effect, Schema, Struct } from 'effect'
+import { Data, DateTime, Effect, Struct } from 'effect'
 
 import * as AttemptClockPolicy from './AttemptClockPolicy.js'
 import { MockExamAttempt } from './MockExamAttempt.js'
+import { AttemptEvent, type TransitionEvent } from './MockExamAttemptEvent.js'
 import { AttemptExpired, MockExamAttemptNotInProgress } from './MockExamErrors.js'
 
-export const AttemptCommand = Schema.TaggedUnion({
-  Pause: { at: DateTimeUtc },
-  Resume: { at: DateTimeUtc },
-  Submit: { at: DateTimeUtc },
-  Expire: { at: DateTimeUtc },
-  Abandon: { at: DateTimeUtc },
-})
+export type AttemptCommand = Data.TaggedEnum<{
+  Pause: { readonly at: DateTime.Utc }
+  Resume: { readonly at: DateTime.Utc }
+  Submit: { readonly at: DateTime.Utc }
+  Expire: { readonly at: DateTime.Utc }
+  Abandon: { readonly at: DateTime.Utc }
+}>
 
-export type AttemptCommand = typeof AttemptCommand.Type
+export const AttemptCommand = Data.taggedEnum<AttemptCommand>()
 
-export const AttemptEvent = Schema.TaggedUnion({
-  AttemptPaused: { pausedAt: DateTimeUtc },
-  AttemptResumed: { resumedAt: DateTimeUtc },
-  AttemptFinished: { finishedAt: DateTimeUtc, endReason: MockExamEndReason },
-  AttemptAbandoned: { abandonedAt: DateTimeUtc },
-})
+type CommandOf<Tag extends AttemptCommand['_tag']> = Extract<AttemptCommand, { readonly _tag: Tag }>
 
-export type AttemptEvent = typeof AttemptEvent.Type
+type Transition = Effect.Effect<
+  ReadonlyArray<TransitionEvent>,
+  MockExamAttemptNotInProgress | AttemptExpired
+>
 
-export type TransitionEvent = Exclude<AttemptEvent, { readonly _tag: 'AttemptFinished' }>
-
-type Transition = {
-  readonly event: TransitionEvent
-  readonly refusal: MockExamAttemptNotInProgress | AttemptExpired
-}
-
-type Outcomes = {
+type Decisions = {
   readonly Pause: Transition
   readonly Resume: Transition
-  readonly Submit: { readonly event: AttemptEvent; readonly refusal: MockExamAttemptNotInProgress }
-  readonly Expire: { readonly event: AttemptEvent; readonly refusal: never }
+  readonly Submit: Effect.Effect<ReadonlyArray<AttemptEvent>, MockExamAttemptNotInProgress>
+  readonly Expire: Effect.Effect<ReadonlyArray<AttemptEvent>>
   readonly Abandon: Transition
 }
 
-type Decision<Tag extends keyof Outcomes> = Effect.Effect<
-  ReadonlyArray<Outcomes[Tag]['event']>,
-  Outcomes[Tag]['refusal']
->
-
 type Deciders = {
-  readonly [Tag in keyof Outcomes]: (attempt: MockExamAttempt, at: DateTime.Utc) => Decision<Tag>
+  readonly [Tag in keyof Decisions]: (
+    attempt: MockExamAttempt,
+    command: CommandOf<Tag>,
+  ) => Decisions[Tag]
 }
 
 type RunningAttempt = typeof MockExamAttempt.cases.InProgress.Type
@@ -63,17 +52,15 @@ const refuse = () => Effect.fail(new MockExamAttemptNotInProgress())
 
 const happen = <Event extends AttemptEvent>(event: Event) => Effect.succeed([event])
 
-const paused = (pausedAt: DateTime.Utc) =>
-  happen(AttemptEvent.cases.AttemptPaused.make({ pausedAt }))
+const paused = (pausedAt: DateTime.Utc) => happen(AttemptEvent.AttemptPaused({ pausedAt }))
 
-const resumed = (resumedAt: DateTime.Utc) =>
-  happen(AttemptEvent.cases.AttemptResumed.make({ resumedAt }))
+const resumed = (resumedAt: DateTime.Utc) => happen(AttemptEvent.AttemptResumed({ resumedAt }))
 
 const finished = (finishedAt: DateTime.Utc, endReason: MockExamEndReason) =>
-  happen(AttemptEvent.cases.AttemptFinished.make({ finishedAt, endReason }))
+  happen(AttemptEvent.AttemptFinished({ finishedAt, endReason }))
 
 const abandoned = (abandonedAt: DateTime.Utc) =>
-  happen(AttemptEvent.cases.AttemptAbandoned.make({ abandonedAt }))
+  happen(AttemptEvent.AttemptAbandoned({ abandonedAt }))
 
 const timedOut = (attempt: RunningAttempt, at: DateTime.Utc) =>
   finished(AttemptClockPolicy.deadlineOf(attempt, at), timeExpiredAttempt)
@@ -85,21 +72,21 @@ const notBeforePause = (attempt: PausedAttempt, at: DateTime.Utc) =>
   DateTime.max(at, attempt.pausedAt)
 
 const deciders: Deciders = {
-  Pause: (attempt, at) =>
+  Pause: (attempt, { at }) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, paused(at)),
       Paused: () => unchanged,
       Finished: refuse,
       Abandoned: refuse,
     }),
-  Resume: (attempt, at) =>
+  Resume: (attempt, { at }) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, unchanged),
       Paused: stopped => resumed(notBeforePause(stopped, at)),
       Finished: refuse,
       Abandoned: refuse,
     }),
-  Submit: (attempt, at) =>
+  Submit: (attempt, { at }) =>
     MockExamAttempt.match(attempt, {
       InProgress: running =>
         AttemptClockPolicy.isDue(running, at)
@@ -109,11 +96,11 @@ const deciders: Deciders = {
       Finished: () => unchanged,
       Abandoned: refuse,
     }),
-  Expire: (attempt, at) =>
+  Expire: (attempt, { at }) =>
     MockExamAttempt.guards.InProgress(attempt) && AttemptClockPolicy.isDue(attempt, at)
       ? timedOut(attempt, at)
       : unchanged,
-  Abandon: (attempt, at) =>
+  Abandon: (attempt, { at }) =>
     MockExamAttempt.match(attempt, {
       InProgress: running => unlessDue(running, at, abandoned(at)),
       Paused: stopped => abandoned(notBeforePause(stopped, at)),
@@ -122,11 +109,14 @@ const deciders: Deciders = {
     }),
 }
 
-export const decide = <Tag extends keyof Outcomes>(
+export const decide = <Tag extends keyof Decisions>(
   attempt: MockExamAttempt,
-  command: { readonly _tag: Tag; readonly at: DateTime.Utc },
-): Decision<Tag> =>
-  deciders[command._tag](attempt, command.at).pipe(Effect.withSpan('MockExamAttemptDecider.decide'))
+  command: CommandOf<Tag> & { readonly _tag: Tag },
+): Decisions[Tag] => {
+  const decider: Deciders[Tag] = deciders[command._tag]
+
+  return decider(attempt, command)
+}
 
 const closedPausesAt = (attempt: MockExamAttempt, endedAt: DateTime.Utc) =>
   MockExamAttempt.guards.Paused(attempt)
@@ -136,7 +126,7 @@ const closedPausesAt = (attempt: MockExamAttempt, endedAt: DateTime.Utc) =>
 export const evolve = (attempt: MockExamAttempt, event: AttemptEvent): MockExamAttempt => {
   const fields = Struct.omit(attempt, ['_tag'])
 
-  return AttemptEvent.match(event, {
+  return AttemptEvent.$match(event, {
     AttemptPaused: ({ pausedAt }) => MockExamAttempt.cases.Paused.make({ ...fields, pausedAt }),
     AttemptResumed: ({ resumedAt }) =>
       MockExamAttempt.cases.InProgress.make({

@@ -21,7 +21,7 @@ import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'
 import type { DrawnQuestion, ExamCandidate } from '../../domain/ExamDrawPolicy.js'
 import type { AnswerSheet, MockExamResult } from '../../domain/ExamScoringPolicy.js'
 import type { AttemptKey, FinishedAttempt, MockExamAttempt } from '../../domain/MockExamAttempt.js'
-import type { TransitionEvent } from '../../domain/MockExamAttemptDecider.js'
+import type { TransitionEvent } from '../../domain/MockExamAttemptEvent.js'
 
 export type NewMockExamAttempt = {
   readonly userId: UserId

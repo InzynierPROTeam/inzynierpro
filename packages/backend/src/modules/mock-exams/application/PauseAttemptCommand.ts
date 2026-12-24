@@ -10,7 +10,7 @@ import { readStoredAttemptView } from './AttemptView.js'
 export const execute = Effect.fn('PauseAttemptCommand.execute')(function* (key: AttemptKey) {
   const transaction = yield* Transaction
 
-  const pause = transitionAttempt(key, at => AttemptCommand.cases.Pause.make({ at })).pipe(
+  const pause = transitionAttempt(key, at => AttemptCommand.Pause({ at })).pipe(
     Effect.andThen(readStoredAttemptView(key)),
   )
 

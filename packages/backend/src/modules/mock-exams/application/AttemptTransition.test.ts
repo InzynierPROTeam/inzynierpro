@@ -11,7 +11,7 @@ import { MockExamAttemptNotFound } from './MockExamApplicationErrors.js'
 import { MockExamAttemptRepository, type PauseTotals } from './ports/MockExamAttemptRepository.js'
 
 const resume = transitionAttempt(AttemptFixtures.attemptKey, at =>
-  MockExamAttemptDecider.AttemptCommand.cases.Resume.make({ at }),
+  MockExamAttemptDecider.AttemptCommand.Resume({ at }),
 )
 
 describe('AttemptTransition', () => {

@@ -20,6 +20,7 @@ import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
 import * as ExamScoringPolicy from '../domain/ExamScoringPolicy.js'
 import { type FinishedAttempt, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
+import type { AttemptEvent } from '../domain/MockExamAttemptEvent.js'
 import { ExamStatisticsRepository } from './ports/ExamStatisticsRepository.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
@@ -133,7 +134,7 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
 
 export const finishAttempt = Effect.fn('AttemptFinalization.finishAttempt')(function* (
   attempt: MockExamAttempt,
-  events: ReadonlyArray<MockExamAttemptDecider.AttemptEvent>,
+  events: ReadonlyArray<AttemptEvent>,
 ) {
   const next = events.reduce(MockExamAttemptDecider.evolve, attempt)
 

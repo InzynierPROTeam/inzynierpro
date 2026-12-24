@@ -29,7 +29,7 @@ export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key:
 
       const events = yield* MockExamAttemptDecider.decide(
         locked.value,
-        AttemptCommand.cases.Submit.make({ at: yield* DateTime.now }),
+        AttemptCommand.Submit({ at: yield* DateTime.now }),
       )
 
       const rewards = yield* finishAttempt(locked.value, events)

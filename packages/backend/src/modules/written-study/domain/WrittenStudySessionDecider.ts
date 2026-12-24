@@ -125,22 +125,26 @@ const openAssistance = Effect.fnUntraced(function* (
 
 type CommandOf<Tag extends SessionCommand['_tag']> = Extract<SessionCommand, { readonly _tag: Tag }>
 
-type Refusals = {
-  readonly Answer:
+type Events = ReadonlyArray<SessionEvent>
+
+type Decisions = {
+  readonly Answer: Effect.Effect<
+    Events,
     | SessionQuestionMissing
     | QuestionAlreadyAnswered
     | SessionAlreadyEnded
     | AnswerNotInQuestion
     | QuestionRevisionWithdrawn
-  readonly OpenAssistance: SessionQuestionMissing
-  readonly End: never
+  >
+  readonly OpenAssistance: Effect.Effect<Events, SessionQuestionMissing>
+  readonly End: Effect.Effect<Events>
 }
 
 type Deciders = {
-  readonly [Tag in SessionCommand['_tag']]: (
+  readonly [Tag in keyof Decisions]: (
     session: WrittenStudySession,
     command: CommandOf<Tag>,
-  ) => Effect.Effect<ReadonlyArray<SessionEvent>, Refusals[Tag]>
+  ) => Decisions[Tag]
 }
 
 const endSession = (session: WrittenStudySession, { at }: CommandOf<'End'>) =>
@@ -152,10 +156,10 @@ const deciders: Deciders = {
   End: endSession,
 }
 
-export const decide = <Tag extends SessionCommand['_tag']>(
+export const decide = <Tag extends keyof Decisions>(
   session: WrittenStudySession,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Effect.Effect<ReadonlyArray<SessionEvent>, Refusals[Tag]> => {
+): Decisions[Tag] => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(session, command)
