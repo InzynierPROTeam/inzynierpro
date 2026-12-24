@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { Effect, Layer, Option } from 'effect'
 import { ChamberContacts } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
@@ -12,7 +13,13 @@ const query = GetMyChamberQuery.execute({
   pathId: LearnerFixtures.pathId,
 })
 
-const general = { name: 'General', shortName: 'G', offices: [], websites: [] }
+const general = {
+  id: GeneralChamberId.make(LearnerFixtures.uuid(6)),
+  name: 'General',
+  shortName: 'G',
+  offices: [],
+  websites: [],
+}
 
 const found = { generalChamber: general, districtChamber: Option.none() }
 
