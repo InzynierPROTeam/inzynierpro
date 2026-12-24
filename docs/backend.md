@@ -358,7 +358,7 @@ Every endpoint except the health check declares one rate limit in its contract, 
 
 A request body is limited to 2 MiB, and a larger one is answered with 413 `PayloadTooLarge`. A route that hands the request to a library's own handler uses `fromBoundedWebHandler`, or the library reads the body past the limit.
 
-An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
+An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Handlers may share the function that builds one error, but never an object of mappings, as [MockExamHandlers](../packages/backend/src/modules/mock-exams/http/MockExamHandlers.ts) shows. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
 
 ## Jobs and the worker
 

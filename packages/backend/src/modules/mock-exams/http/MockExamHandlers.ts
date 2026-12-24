@@ -68,12 +68,6 @@ const attemptNotInProgress = () => Effect.fail(new MockExamAttemptNotInProgress(
 const attemptPaused = () => Effect.fail(new MockExamAttemptPaused())
 const questionNotFound = () => Effect.fail(new AttemptQuestionNotFound())
 
-const transitionErrors = {
-  PathPermissionDenied: pathAccessDenied,
-  MockExamAttemptNotFound: attemptNotFound,
-  MockExamAttemptNotInProgress: attemptNotInProgress,
-}
-
 export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
   handlers
     .handle('GetMockExamPreview', ({ params }) =>
@@ -187,14 +181,22 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       attemptKey(params).pipe(
         Effect.flatMap(PauseAttemptCommand.execute),
         Effect.map(MockExamResponseMapper.toAttemptResponse),
-        Effect.catchTags(transitionErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          MockExamAttemptNotFound: attemptNotFound,
+          MockExamAttemptNotInProgress: attemptNotInProgress,
+        }),
       ),
     )
     .handle('ResumeMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
         Effect.flatMap(ResumeAttemptCommand.execute),
         Effect.map(MockExamResponseMapper.toAttemptResponse),
-        Effect.catchTags(transitionErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          MockExamAttemptNotFound: attemptNotFound,
+          MockExamAttemptNotInProgress: attemptNotInProgress,
+        }),
       ),
     )
     .handle('FinishMockExamAttempt', ({ params }) =>
@@ -204,14 +206,22 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
           rewards: { roundReward: Option.getOrNull(roundReward), badges },
           attempt: MockExamResponseMapper.toAttemptResponse(attempt),
         })),
-        Effect.catchTags(transitionErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          MockExamAttemptNotFound: attemptNotFound,
+          MockExamAttemptNotInProgress: attemptNotInProgress,
+        }),
       ),
     )
     .handle('AbandonMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
         Effect.flatMap(AbandonAttemptCommand.execute),
         Effect.map(MockExamResponseMapper.toAttemptResponse),
-        Effect.catchTags(transitionErrors),
+        Effect.catchTags({
+          PathPermissionDenied: pathAccessDenied,
+          MockExamAttemptNotFound: attemptNotFound,
+          MockExamAttemptNotInProgress: attemptNotInProgress,
+        }),
       ),
     )
     .handle('GetMockExamHistory', ({ params, query }) =>
