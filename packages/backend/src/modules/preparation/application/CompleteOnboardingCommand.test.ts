@@ -28,14 +28,22 @@ const setUp = ({
   assigned = Option.none<typeof LearnerFixtures.learnerPath>(),
   count = 0,
   selectable = true,
+  unpublishedMeanwhile = false,
 } = {}) => {
   const journal = makeJournal()
+  let resolutions = 0
 
   const layer = Layer.mergeAll(
     LearnerFixtures.lockingLearner(journal),
     Layer.mock(QualificationPaths)({
       resolve: () =>
-        Effect.succeed(published ? Option.some(LearnerFixtures.learnerPath) : Option.none()),
+        Effect.sync(() => {
+          resolutions += 1
+
+          return published && !(unpublishedMeanwhile && resolutions > 1)
+            ? Option.some(LearnerFixtures.learnerPath)
+            : Option.none()
+        }),
       lockShared: () => journal.note('lock path'),
     }),
     Layer.mock(ExamSelection)({
@@ -100,6 +108,11 @@ describe('CompleteOnboardingCommand', () => {
     {
       refused: 'an unpublished path',
       options: { published: false },
+      error: new StalePathConfiguration(),
+    },
+    {
+      refused: 'a path unpublished while it was being locked',
+      options: { unpublishedMeanwhile: true },
       error: new StalePathConfiguration(),
     },
     { refused: 'a sixth path', options: { count: 5 }, error: new UserPathLimitReached() },

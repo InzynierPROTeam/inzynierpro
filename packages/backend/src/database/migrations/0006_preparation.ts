@@ -72,5 +72,15 @@ export default Effect.gen(function* () {
   $$`
   yield* sql`CREATE TRIGGER user_qualification_paths_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, district_chamber_id ON user_qualification_paths FOR EACH ROW EXECUTE FUNCTION require_district_chamber_of_path()`
   yield* sql`CREATE TRIGGER user_exam_goals_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, exam_session_id ON user_exam_goals FOR EACH ROW EXECUTE FUNCTION require_exam_session_of_path()`
+  yield* sql`CREATE FUNCTION refuse_chamber_move() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = TG_NAME,
+        MESSAGE = 'The general chamber of a catalogue entry cannot change';
+    END
+  $$`
+  yield* sql`CREATE TRIGGER district_chambers_chamber_fixed BEFORE UPDATE OF general_chamber_id ON district_chambers FOR EACH ROW WHEN (OLD.general_chamber_id IS DISTINCT FROM NEW.general_chamber_id) EXECUTE FUNCTION refuse_chamber_move()`
+  yield* sql`CREATE TRIGGER exam_sessions_chamber_fixed BEFORE UPDATE OF general_chamber_id ON exam_sessions FOR EACH ROW WHEN (OLD.general_chamber_id IS DISTINCT FROM NEW.general_chamber_id) EXECUTE FUNCTION refuse_chamber_move()`
+  yield* sql`CREATE TRIGGER specializations_chamber_fixed BEFORE UPDATE OF general_chamber_id ON specializations FOR EACH ROW WHEN (OLD.general_chamber_id IS DISTINCT FROM NEW.general_chamber_id) EXECUTE FUNCTION refuse_chamber_move()`
+  yield* sql`CREATE TRIGGER qualification_paths_chamber_fixed BEFORE UPDATE OF specialization_id ON qualification_paths FOR EACH ROW WHEN (OLD.specialization_id IS DISTINCT FROM NEW.specialization_id) EXECUTE FUNCTION refuse_chamber_move()`
   yield* sql`CREATE TRIGGER user_qualification_checklists_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, exam_session_id ON user_qualification_checklists FOR EACH ROW EXECUTE FUNCTION require_exam_session_of_path()`
 })

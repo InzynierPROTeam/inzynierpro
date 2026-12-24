@@ -49,6 +49,12 @@ integration('SqlChecklistRepository', shared => {
           yield* checklistRepository.addMarks(userId, pathId, [])
           yield* checklistRepository.addMarks(userId, pathId, [mark])
 
+          const elsewhere = { ...mark, checklistId: kept[0]!.id }
+          const theirs = { ...mark, checklistId: kept[1]!.id }
+
+          yield* checklistRepository.addMarks(userId, secondPathId, [elsewhere])
+          yield* checklistRepository.addMarks(other.userId, other.pathId, [theirs])
+
           expect(yield* checklistReader.ticks([opened.id])).toEqual([
             { checklistId: opened.id, itemId, tickedAt: createdAt },
           ])
@@ -61,6 +67,7 @@ integration('SqlChecklistRepository', shared => {
             yield* checklistReader.latest(userId, secondPathId),
             yield* checklistReader.latest(other.userId, other.pathId),
           ]).toEqual(kept.map(Option.some))
+          expect(yield* checklistReader.ticks(kept.map(checklist => checklist.id))).toHaveLength(2)
         }),
       )
 

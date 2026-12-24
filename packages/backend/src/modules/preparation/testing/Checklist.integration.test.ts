@@ -54,6 +54,7 @@ integration('learner checklist', shared => {
 
         expect(next.id).not.toBe(first.id)
         expect(tickedIds(next)).toEqual([carried.id])
+        expect(tickedIds(yield* open)).toEqual([carried.id])
         expect(refused._tag).toBe('ChecklistNotCurrent')
         expect(history.data.map(checklist => checklist.id)).toEqual([first.id])
         expect(tickedIds(history.data[0]!).toSorted()).toEqual([carried.id, bound.id].toSorted())

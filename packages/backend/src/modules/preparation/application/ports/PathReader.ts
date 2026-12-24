@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
 import type {
@@ -30,6 +31,11 @@ export class PathReader extends Context.Service<
       after: Option.Option<UserId>,
       limit: number,
     ) => Effect.Effect<ReadonlyArray<PathLearner>, InfrastructureError>
+    readonly findGoal: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      version: UserExamGoalVersion,
+    ) => Effect.Effect<Option.Option<UserExamGoal>, InfrastructureError>
     readonly goalHistory: (
       userId: UserId,
       pathId: QualificationPathId,

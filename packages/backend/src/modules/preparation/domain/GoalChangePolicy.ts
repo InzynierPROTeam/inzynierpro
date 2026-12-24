@@ -16,11 +16,30 @@ export type GoalChange = {
 
 type CurrentGoal = Pick<UserExamGoal, 'version' | 'examSessionId' | 'oralExamDate'>
 
-export const decideGoalChange = (goal: CurrentGoal, change: GoalChange) => {
+const repeatsSessionMove = (
+  goal: CurrentGoal,
+  change: GoalChange,
+  previous: Option.Option<CurrentGoal>,
+) =>
+  Option.isNone(goal.oralExamDate) &&
+  nextUserExamGoalVersion(change.expectedVersion) === goal.version &&
+  Option.exists(
+    previous,
+    before =>
+      before.version === change.expectedVersion &&
+      before.examSessionId !== goal.examSessionId &&
+      Equal.equals(before.oralExamDate, change.oralExamDate),
+  )
+
+export const decideGoalChange = (
+  goal: CurrentGoal,
+  change: GoalChange,
+  previous: Option.Option<CurrentGoal> = Option.none(),
+) => {
   const isNewSession = change.examSessionId !== goal.examSessionId
   const repeatsOralDate = Equal.equals(change.oralExamDate, goal.oralExamDate)
 
-  if (!isNewSession && repeatsOralDate) {
+  if (!isNewSession && (repeatsOralDate || repeatsSessionMove(goal, change, previous))) {
     return Effect.succeedNone
   }
 

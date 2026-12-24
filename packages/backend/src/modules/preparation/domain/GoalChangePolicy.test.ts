@@ -37,6 +37,59 @@ describe('GoalChangePolicy', () => {
     }),
   )
 
+  const moved = { version, examSessionId: otherSession, oralExamDate: Option.none() }
+  const sent = UserExamGoalVersion.make(2)
+  const before = { version: sent, examSessionId: session, oralExamDate: oralDate }
+
+  const repeat = (
+    oralExamDate: Option.Option<DateTime.Utc>,
+    expectedVersion: UserExamGoalVersion,
+    previous: typeof before,
+    current: Parameters<typeof GoalChangePolicy.decideGoalChange>[0] = moved,
+  ) =>
+    GoalChangePolicy.decideGoalChange(
+      current,
+      { examSessionId: otherSession, oralExamDate, expectedVersion },
+      Option.some(previous),
+    )
+
+  it.effect('treats a repeated move to a new session as already made', () =>
+    Effect.gen(function* () {
+      expect(yield* repeat(oralDate, sent, before)).toEqual(Option.none())
+    }),
+  )
+
+  it.effect.each([
+    { request: 'another date', date: otherDate, expected: sent, previous: before },
+    {
+      request: 'an older version',
+      date: oralDate,
+      expected: UserExamGoalVersion.make(1),
+      previous: { ...before, version: UserExamGoalVersion.make(1) },
+    },
+    {
+      request: 'the date cleared within the same session',
+      date: oralDate,
+      expected: sent,
+      previous: { ...before, examSessionId: otherSession },
+    },
+  ])('refuses a stale change with $request', input =>
+    Effect.gen(function* () {
+      const refused = yield* Effect.flip(repeat(input.date, input.expected, input.previous))
+
+      expect(refused).toEqual(new StaleExamGoal())
+    }),
+  )
+
+  it.effect('refuses a stale date for a session that has its own date', () =>
+    Effect.gen(function* () {
+      const current = { ...moved, oralExamDate: otherDate }
+      const refused = yield* Effect.flip(repeat(oralDate, sent, before, current))
+
+      expect(refused).toEqual(new StaleExamGoal())
+    }),
+  )
+
   it.effect.each([
     { change: 'a new oral date', session, date: otherDate, stored: otherDate },
     { change: 'a cleared oral date', session, date: Option.none(), stored: Option.none() },

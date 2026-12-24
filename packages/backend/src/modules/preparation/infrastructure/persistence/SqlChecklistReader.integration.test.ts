@@ -30,6 +30,16 @@ integration('SqlChecklistReader', shared => {
               createdAt,
             })
 
+          const other = yield* Learners.onboardedLearner()
+
+          const { qualificationPathId: secondPathId } =
+            yield* client.Preparation.CompleteOnboarding({ payload: Learners.configuration(2) })
+
+          yield* client.QualificationProcess.OpenChecklist({
+            params: { qualificationPathId: secondPathId },
+          })
+          yield* other.client.QualificationProcess.OpenChecklist({ params: other.params })
+
           const second = yield* add(2)
           const current = yield* add(3)
 

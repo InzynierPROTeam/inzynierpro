@@ -90,6 +90,11 @@ export const layer = Layer.effect(
         (pathId, after, limit) => statements.findActiveLearners({ pathId, after, limit }),
         wrap,
       ),
+      findGoal: Effect.fn('SqlPathReader.findGoal')(function* (userId, pathId, version) {
+        const found = yield* statements.findGoal({ userId, pathId, version })
+
+        return Option.map(found, goalFromRow)
+      }, wrap),
       goalHistory: Effect.fn('SqlPathReader.goalHistory')(function* (userId, pathId, request) {
         const page = yield* statements.paginateGoals({ userId, pathId }, request)
 

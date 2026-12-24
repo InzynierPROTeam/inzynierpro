@@ -1,9 +1,12 @@
 import { expect } from '@effect/vitest'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
-import { DateTime, Effect, Layer, Option } from 'effect'
+import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import { DateTime, Effect, Layer, Option, Predicate, Result, Schema } from 'effect'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
+import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { AssignmentRepository } from '../../application/ports/AssignmentRepository.js'
@@ -13,6 +16,20 @@ import * as SqlAssignmentRepository from './SqlAssignmentRepository.js'
 import * as SqlPathReader from './SqlPathReader.js'
 
 const architects = DistrictChamberId.make('51000000-0000-7000-8000-000000000023')
+
+const engineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000007')
+const architectsChamber = GeneralChamberId.make('50000000-0000-7000-8000-000000000002')
+const structural = SpecializationId.make('60000000-0000-7000-8000-000000000001')
+const architectural = SpecializationId.make('60000000-0000-7000-8000-000000000002')
+
+const Refusal = Schema.Struct({ constraint: Schema.String })
+
+type MoveError = Effect.Error<ReturnType<typeof QualificationFixtures.movePath>>
+
+const refusedBy = (result: Result.Result<void, MoveError>) =>
+  Result.isFailure(result) && Predicate.isTagged(result.failure, 'SqlError')
+    ? Schema.decodeUnknownSync(Refusal)(result.failure.reason.cause).constraint
+    : 'done'
 
 const goal = {
   version: UserExamGoalVersion.make(2),
@@ -106,6 +123,46 @@ integration('SqlAssignmentRepository', shared => {
           expect([session._tag, chamber._tag]).toEqual([
             'InfrastructureError',
             'InfrastructureError',
+          ])
+        }),
+      )
+
+      it.effect('makes a share lock wait for lockAll', () =>
+        Effect.gen(function* () {
+          const assignmentRepository = yield* AssignmentRepository
+          const { userId, pathId } = yield* Learners.onboardedLearner()
+
+          const [locked] = yield* overlap(
+            assignmentRepository.lockAll(userId),
+            assignmentRepository.lockForShare(userId, pathId),
+          )
+
+          expect(locked).toEqual([pathId])
+        }),
+      )
+
+      it.effect('keeps the chamber links under the rows of learners', () =>
+        Effect.gen(function* () {
+          const { pathId } = yield* Learners.onboardedLearner()
+
+          const moves = (to: GeneralChamberId, specialization: SpecializationId) => [
+            QualificationFixtures.moveDistrictChamber(engineers, to),
+            QualificationFixtures.moveExamSession(Learners.seededSession, to),
+            QualificationFixtures.moveSpecialization(structural, to),
+            QualificationFixtures.movePath(pathId, specialization),
+          ]
+
+          yield* Effect.all(moves(Learners.engineersChamber, structural))
+
+          const refused = yield* Effect.all(moves(architectsChamber, architectural), {
+            mode: 'result',
+          })
+
+          expect(refused.map(refusedBy)).toEqual([
+            'district_chambers_chamber_fixed',
+            'exam_sessions_chamber_fixed',
+            'specializations_chamber_fixed',
+            'qualification_paths_chamber_fixed',
           ])
         }),
       )

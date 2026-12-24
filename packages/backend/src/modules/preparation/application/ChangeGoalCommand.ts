@@ -10,6 +10,7 @@ import type { GoalChange } from '../domain/GoalChangePolicy.js'
 import type { PathOutcome } from '../domain/LearnerPath.js'
 import { StalePathConfiguration } from '../domain/PreparationErrors.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PathReader } from './ports/PathReader.js'
 import { PreparationAccess } from './PreparationAccess.js'
 
 type Input = {
@@ -28,6 +29,7 @@ export const execute = Effect.fn('ChangeGoalCommand.execute')(function* ({
   const preparationAccess = yield* PreparationAccess
   const qualificationPaths = yield* QualificationPaths
   const examSelection = yield* ExamSelection
+  const pathReader = yield* PathReader
   const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
@@ -35,7 +37,13 @@ export const execute = Effect.fn('ChangeGoalCommand.execute')(function* ({
       yield* userLocks.lockUser(userId)
 
       const path = yield* preparationAccess.require(userId, pathId)
-      const decided = yield* GoalChangePolicy.decideGoalChange(path.goal, change)
+
+      const previous =
+        change.expectedVersion === path.goal.version
+          ? Option.none()
+          : yield* pathReader.findGoal(userId, pathId, change.expectedVersion)
+
+      const decided = yield* GoalChangePolicy.decideGoalChange(path.goal, change, previous)
       const outcome: PathOutcome = { qualificationPathId: pathId, existing: true, archived: false }
 
       if (Option.isNone(decided)) {

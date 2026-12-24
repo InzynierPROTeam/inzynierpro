@@ -83,6 +83,7 @@ integration('SqlPathReader', shared => {
         })
 
         yield* client.Preparation.ExtendPath({ params })
+        yield* client.Preparation.CompleteOnboarding({ payload: Learners.configuration(2) })
 
         const history = yield* pathReader.goalHistory(userId, pathId, { limit: PageLimit.make(10) })
 
@@ -90,6 +91,9 @@ integration('SqlPathReader', shared => {
           [2, 'both'],
           [1, 'written'],
         ])
+        expect(yield* pathReader.findGoal(userId, pathId, Learners.firstGoalVersion)).toEqual(
+          Option.fromNullishOr(history.data[1]),
+        )
       }),
     )
   })

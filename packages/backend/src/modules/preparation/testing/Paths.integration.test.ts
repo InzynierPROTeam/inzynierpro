@@ -2,10 +2,12 @@ import { describe, expect } from '@effect/vitest'
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
 import * as Identity from '~backend/modules/identity/layers.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
+import { QualificationPaths } from '~backend/modules/qualifications/public.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -17,8 +19,8 @@ const engineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000007')
 const architects = DistrictChamberId.make('51000000-0000-7000-8000-000000000023')
 
 const database = onTestDatabase(
-  Layer.merge(Identity.services, Qualifications.adapters).pipe(
-    Layer.provideMerge(Identity.adapters),
+  Layer.mergeAll(Identity.services, Qualifications.services).pipe(
+    Layer.provideMerge(Layer.merge(Identity.adapters, Qualifications.adapters)),
   ),
 )
 
@@ -176,7 +178,109 @@ integration('learner paths', shared => {
       )
     })
 
+    describe('the account lock', () => {
+      it.effect.each([
+        'ArchivePath',
+        'RestorePath',
+        'ExtendPath',
+        'SetDistrictChamber',
+        'OpenChecklist',
+        'TickChecklistItem',
+        'UntickChecklistItem',
+      ] as const)('makes %s wait', command =>
+        Effect.gen(function* () {
+          const learner = yield* Learners.onboardedLearner()
+          const { client, params } = learner
+          const { id, entries } = yield* client.QualificationProcess.OpenChecklist({ params })
+          const item = { params: { ...params, checklistId: id, itemId: entries[0]!.id } }
+
+          const requests = {
+            ArchivePath: outcome(client.Preparation.ArchivePath({ params })),
+            RestorePath: outcome(client.Preparation.RestorePath({ params })),
+            ExtendPath: outcome(client.Preparation.ExtendPath({ params })),
+            SetDistrictChamber: outcome(
+              client.Preparation.SetDistrictChamber({
+                params,
+                payload: { districtChamberId: engineers },
+              }),
+            ),
+            OpenChecklist: outcome(client.QualificationProcess.OpenChecklist({ params })),
+            TickChecklistItem: outcome(client.QualificationProcess.TickChecklistItem(item)),
+            UntickChecklistItem: outcome(client.QualificationProcess.UntickChecklistItem(item)),
+          }
+
+          expect(yield* holdingAccount(learner, requests[command])).toBe('done')
+        }),
+      )
+    })
+
+    describe('the path lock', () => {
+      const holdingPath = <A, E, R>(pathId: QualificationPathId, request: Effect.Effect<A, E, R>) =>
+        overlap(
+          QualificationPaths.use(qualificationPaths => qualificationPaths.lockExclusive(pathId)),
+          request,
+        ).pipe(Effect.map(([, answer]) => answer))
+
+      it.effect('makes an onboarding wait for a change of its path', () =>
+        Effect.gen(function* () {
+          const { pathId } = yield* Learners.onboardedLearner()
+          const { client } = yield* signedInVisitor
+
+          const onboarding = outcome(
+            client.Preparation.CompleteOnboarding({ payload: Learners.configuration() }),
+          )
+
+          expect(yield* holdingPath(pathId, onboarding)).toBe('done')
+        }),
+      )
+
+      it.effect('makes a goal change wait for a change of its path', () =>
+        Effect.gen(function* () {
+          const { client, params, pathId } = yield* Learners.onboardedLearner()
+
+          const change = outcome(
+            client.Preparation.ChangeGoal({
+              params,
+              payload: {
+                examSessionId: Learners.seededSession,
+                oralExamDate: UtcIsoDateTime.make('2027-06-10T09:00:00.000Z'),
+                expectedVersion: Learners.firstGoalVersion,
+              },
+            }),
+          )
+
+          expect(yield* holdingPath(pathId, change)).toBe('done')
+        }),
+      )
+    })
+
     describe('goal', () => {
+      it.effect('answers a repeated move to a new session as unchanged', () =>
+        Effect.gen(function* () {
+          const oralExamDate = UtcIsoDateTime.make('2027-06-10T09:00:00.000Z')
+
+          const { client, params } = yield* Learners.onboardedLearner({
+            ...Learners.configuration(),
+            oralExamDate,
+          })
+
+          const examSessionId = yield* Learners.addLaterSession
+
+          const move = outcome(
+            client.Preparation.ChangeGoal({
+              params,
+              payload: { examSessionId, oralExamDate, expectedVersion: Learners.firstGoalVersion },
+            }),
+          )
+
+          const answers = [yield* move, yield* move]
+          const history = yield* client.Preparation.GetGoalHistory({ params, query: {} })
+
+          expect(answers).toEqual(['done', 'done'])
+          expect(history.data.map(goal => goal.version)).toEqual([2, 1])
+        }),
+      )
+
       it.effect('drops the oral date of the previous session and pages the history', () =>
         Effect.gen(function* () {
           const oralExamDate = UtcIsoDateTime.make('2027-06-10T09:00:00.000Z')

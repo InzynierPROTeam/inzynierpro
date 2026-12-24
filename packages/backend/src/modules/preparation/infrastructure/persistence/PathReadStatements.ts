@@ -194,6 +194,19 @@ export const makePathReadStatements = (sql: SqlClient.SqlClient) => {
         LIMIT ${window.limit}
       `,
     }),
+    findGoal: SqlSchema.findOneOption({
+      Request: Schema.Struct({ ...UserPath.fields, version: UserExamGoalVersion }),
+      Result: GoalRow,
+      execute: ({ userId, pathId, version }) => sql`
+        SELECT ${pastGoal.columns}
+        FROM ${goals}
+        JOIN ${sessions} ON ${sessions.id} = ${goals.examSessionId}
+        WHERE ${goals.userId} = ${userId}
+          AND ${goals.qualificationPathId} = ${pathId}
+          AND ${goals.version} = ${version}
+        LIMIT 1
+      `,
+    }),
     countAssignments: SqlSchema.findOne({
       Request: UserId,
       Result: assignmentTotal.Result,
