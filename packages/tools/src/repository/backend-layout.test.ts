@@ -82,6 +82,13 @@ const helpers = {
     'LockedExamAccess',
   ],
   notifications: ['NotificationDelivery'],
+  qualifications: [
+    'ChamberContacts',
+    'ExamCalendar',
+    'ExamSelection',
+    'OfficialProcess',
+    'QualificationPaths',
+  ],
   staff: [
     'StaffAccess',
     'StaffAccessSaving',

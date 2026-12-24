@@ -51,6 +51,16 @@ Agreed by the owner on 2026-12-23:
 - `dev` and `refactor/architecture-vnext` require green checks, for administrators too, without required approvals. `dev` requires `check`, the only check that runs on every pull request to it; the refactor branch requires every job of the full CI.
 - The bootstrap of the first administrator does not open while the only administrator is waiting for deletion, as before the rewrite of `staff`. Account cleanup also removes the unused sign-in code row that names the e-mail. Confirming an uploaded PDF stays as it is.
 
+## Step 6a: `qualifications`
+
+- `qualification-paths`, `exam-calendar` and the official half of `qualification-process` are one module. It exports `QualificationPaths`, `ExamCalendar`, `ExamSelection` (lock and check in one operation, apart from `ExamCalendar` so that queries stay read-only), `ChamberContacts` and `OfficialProcess`.
+- `qualification-process` stays legacy with the learner's checklist and process guide, until step 6b moves them into `preparation`.
+- The session selection rule is `SessionSelectionPolicy`; the clock is read by the application, not by an adapter.
+- Writes only tests used (sessions, contacts, stages) are fixtures in `packages/backend/src/testing`. The catalogue has no writes of its own until the admin editing of #233.
+- A goal change that keeps the session no longer locks the session row, as nothing is checked then.
+- The seed gives each checklist item the source of its process stage and the catalogue check date. Content review should confirm both before #233 shows them.
+- The audit's confirmed bugs all belong to other modules.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
@@ -85,7 +95,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 The clean migrations keep the shape the old modules read. The step that rewrites an owner edits its migration file and ticks its line off.
 
-- **Step 6a, `qualifications`:** `checklist_items` get `published`, `source_url` and `checked_at`.
+- **Step 6a, `qualifications` (done):** `checklist_items` get `published`, `source_url` and `checked_at`.
 - **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
 - **Step 6b, `gamification`:** study days as `date`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
