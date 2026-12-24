@@ -42,7 +42,7 @@ import {
   isCorrectSelection,
   knowledgeCheckReviewRating,
 } from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 
 import { quizCheckXp } from '../domain/OralXpRules.js'
@@ -104,7 +104,11 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
       const streakActivityService = yield* StreakActivityService
 
       yield* userLocks.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+
+      const { goal } = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
+
       const found = yield* oralSessionQuizReader.check(userId, pathId, sessionId, position)
 
       if (Option.isNone(found)) {

@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option, DateTime } from 'effect'
 import { studyMomentAt } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import type { ReviewPreview } from '../domain/SessionPreview.js'
 import * as SessionSettingsPolicy from '../domain/SessionSettingsPolicy.js'
@@ -22,8 +22,8 @@ export const execute = Effect.fn('GetReviewPreviewQuery.execute')(function* ({
   pathId,
   documentId,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const studyMaterialReader = yield* StudyMaterialReader
   const reviewQueueReader = yield* ReviewQueueReader
 

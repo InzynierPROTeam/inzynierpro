@@ -4,35 +4,40 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Equal, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import { DistrictChamberUnavailable } from '~backend/modules/preparation/domain/Errors.js'
 import { ExamSelection } from '~backend/modules/qualifications/public.js'
 
-import { requirePathAccess } from './PathAccessPolicy.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import type { PathOutcome } from '../domain/LearnerPath.js'
+import { DistrictChamberUnavailable } from '../domain/PreparationErrors.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PreparationAccess } from './PreparationAccess.js'
 
-export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  districtChamberId: Option.Option<DistrictChamberId>,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly districtChamberId: Option.Option<DistrictChamberId>
+}
+
+export const execute = Effect.fn('SetDistrictChamberCommand.execute')(function* ({
+  userId,
+  pathId,
+  districtChamberId,
+}: Input) {
   const transaction = yield* Transaction
-  const examSelection = yield* ExamSelection
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const examSelection = yield* ExamSelection
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const path = yield* requirePathAccess(userId, pathId)
-      const result = { qualificationPathId: pathId, existing: true, archived: false }
 
-      if (
-        Equal.equals(
-          districtChamberId,
-          Option.map(path.districtChamber, chamber => chamber.id),
-        )
-      ) {
-        return result
+      const path = yield* preparationAccess.require(userId, pathId)
+      const outcome: PathOutcome = { qualificationPathId: pathId, existing: true, archived: false }
+      const current = Option.map(path.districtChamber, chamber => chamber.id)
+
+      if (Equal.equals(districtChamberId, current)) {
+        return outcome
       }
 
       if (Option.isSome(districtChamberId)) {
@@ -43,9 +48,9 @@ export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(fu
         )
       }
 
-      yield* preparationRepository.setDistrictChamber(userId, pathId, districtChamberId)
+      yield* assignmentRepository.setDistrictChamber(userId, pathId, districtChamberId)
 
-      return result
+      return outcome
     }),
   )
 })

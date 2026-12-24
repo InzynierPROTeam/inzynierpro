@@ -6,14 +6,14 @@ import { Effect, Option } from 'effect'
 import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralCategoryNotOnPath } from '~backend/modules/oral-study/domain/Errors.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralCategory = Effect.fn('Study.getOralCategory')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   categoryId: OralQuestionCategoryId,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
   const round = currentLearningRound(yield* oralStudyReader.learningRound(userId, pathId))
 

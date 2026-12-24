@@ -21,7 +21,7 @@ import {
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
 import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { StreakActivityService } from '~backend/modules/streak/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -58,14 +58,14 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   const learningRewardsService = yield* LearningRewardsService
   const writtenEvidence = yield* WrittenEvidence
   const streakActivityService = yield* StreakActivityService
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
   const key = { userId, pathId, sessionId }
 
   const submit = Effect.gen(function* () {
     yield* userLocks.lockUser(userId)
 
-    const { goal } = yield* preparationAccessService.require(userId, pathId, {
+    const { goal } = yield* preparationAccess.require(userId, pathId, {
       part: writtenExamAccess,
     })
 

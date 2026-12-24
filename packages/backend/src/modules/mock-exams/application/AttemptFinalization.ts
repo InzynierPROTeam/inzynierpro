@@ -12,7 +12,7 @@ import {
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
 import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
 
@@ -30,10 +30,10 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const writtenEvidence = yield* WrittenEvidence
   const learningRewardsService = yield* LearningRewardsService
   const streakActivityService = yield* StreakActivityService
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
   const { userId, pathId, finishedAt } = attempt
 
-  const { goal } = yield* preparationAccessService.require(userId, pathId, {
+  const { goal } = yield* preparationAccess.require(userId, pathId, {
     includeArchived: true,
   })
 

@@ -3,7 +3,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { examFeedbackLookup, requireCurrentExamSession } from './ExamFeedbackLookupQuery.js'
 import { SubmissionsRepository } from './SubmissionsRepository.js'
@@ -14,7 +14,10 @@ export const dismissExamFeedback = Effect.fn('Submissions.dismissExamFeedback')(
   examSessionId: ExamSessionId,
   examPart: ExamPart,
 ) {
-  const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
+  const assignment = yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: examPart }),
+  )
+
   yield* requireCurrentExamSession(assignment, examSessionId)
   const submissionsRepository = yield* SubmissionsRepository
 

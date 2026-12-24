@@ -3,6 +3,7 @@ import {
   DailyPlanSettingsConflict,
   InvalidDailyPlanSettings,
 } from '@inzpro/api-contracts/modules/daily-plan/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { utcIsoDateTimeToDateTimeUtc } from '@inzpro/domain/common/date-time'
 import { targetDatePlanPreference } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { Effect } from 'effect'
@@ -10,7 +11,6 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import * as SharedDailyPlanResponseMapper from '~backend/modules/learning/http/SharedDailyPlanResponseMapper.js'
 import { changeOralDailyPlanSettings } from '~backend/modules/oral-study/application/ChangeOralDailyPlanSettingsCommand.js'
 import { openOralDailyPlan } from '~backend/modules/oral-study/application/OpenOralDailyPlanCommand.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const dailyPlanHandlers = {
@@ -19,7 +19,7 @@ export const dailyPlanHandlers = {
       openOralDailyPlan(user.id, params.qualificationPathId),
     ).pipe(
       Effect.map(SharedDailyPlanResponseMapper.toResponse),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   ChangeOralDailyPlanSettings: ({ params, payload }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -36,7 +36,7 @@ export const dailyPlanHandlers = {
     ).pipe(
       Effect.map(SharedDailyPlanResponseMapper.toResponse),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         StaleDailyPlanSettings: () => Effect.fail(new DailyPlanSettingsConflict()),
         InvalidPlanPreference: () => Effect.fail(new InvalidDailyPlanSettings()),
       }),

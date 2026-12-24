@@ -2,7 +2,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import { Effect, Option } from 'effect'
 import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { QuestionReferencesService } from '~backend/modules/learning-content/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { WrittenQuestionAnnotations } from '~backend/modules/written-study/public.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
@@ -17,9 +17,9 @@ export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* ({
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const writtenQuestionAnnotations = yield* WrittenQuestionAnnotations
   const questionReferencesService = yield* QuestionReferencesService
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
-  yield* preparationAccessService.require(key.userId, key.pathId, { part: writtenExamAccess })
+  yield* preparationAccess.require(key.userId, key.pathId, { part: writtenExamAccess })
 
   const page = yield* mockExamAttemptReader.review(key, request)
 

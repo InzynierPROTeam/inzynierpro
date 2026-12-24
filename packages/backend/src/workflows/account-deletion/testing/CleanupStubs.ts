@@ -5,7 +5,7 @@ import { XpDataService } from '~backend/modules/learning-xp/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
-import { AssignmentService } from '~backend/modules/preparation/public.js'
+import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
@@ -34,7 +34,7 @@ export const cleanupStubs = () => {
           }),
         ),
     }),
-    Layer.mock(AssignmentService)({
+    Layer.mock(PreparationAccountData)({
       lockAssignedPaths: () => journal.note('lock paths').pipe(Effect.as(assignedPaths)),
       forgetAccount: forgetting('preparation'),
     }),

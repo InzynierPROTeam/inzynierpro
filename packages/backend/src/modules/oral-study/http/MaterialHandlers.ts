@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
@@ -14,7 +15,6 @@ import {
   toOralCategoryQuestionItemDto,
   toOralSessionPreviewDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -25,7 +25,7 @@ export const materialHandlers = {
       getOralMaterials(user.id, params.qualificationPathId, query),
     ).pipe(
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -34,7 +34,7 @@ export const materialHandlers = {
       getOralCategory(user.id, params.qualificationPathId, params.categoryId),
     ).pipe(
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         OralCategoryNotOnPath: () => oralCategoryNotFound,
       }),
     ),
@@ -46,7 +46,7 @@ export const materialHandlers = {
         withPageContentAssetAddresses(question => [question.body], toOralCategoryQuestionItemDto),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -63,7 +63,7 @@ export const materialHandlers = {
       Effect.map(Option.map(toOralSessionPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         DistrictChamberNotChosen: () => districtChamberNotChosen,
       }),
     ),

@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
@@ -7,7 +8,6 @@ import { clearOralQuestionNote } from '~backend/modules/oral-study/application/C
 import { getOralQuestionNotes } from '~backend/modules/oral-study/application/OralQuestionNotesQuery.js'
 import { saveOralQuestionNote } from '~backend/modules/oral-study/application/SaveOralQuestionNoteCommand.js'
 import { toOralQuestionNoteItemDto } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -26,7 +26,7 @@ export const notesHandlers = {
         withPageContentAssetAddresses(question => [question.body], toOralQuestionNoteItemDto),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -41,7 +41,7 @@ export const notesHandlers = {
           onSome: SharedQuestionNoteResponseMapper.toResponse,
         }),
       })),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   SaveOralQuestionNote: ({ params, payload }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -55,7 +55,7 @@ export const notesHandlers = {
         }),
       })),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),

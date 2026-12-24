@@ -12,7 +12,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import {
   examFeedbackStepAfter,
@@ -39,7 +39,11 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
       const learningRewardsService = yield* LearningRewardsService
 
       yield* userLocks.lockUser(userId)
-      const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
+
+      const assignment = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: examPart }),
+      )
+
       yield* requireCurrentExamSession(assignment, examSessionId)
 
       const now = yield* DateTime.now

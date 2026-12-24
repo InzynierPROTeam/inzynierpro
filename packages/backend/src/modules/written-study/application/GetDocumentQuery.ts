@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { currentLearningRound } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 import { StudyDocumentNotFound } from './WrittenStudyErrors.js'
@@ -20,8 +20,8 @@ export const execute = Effect.fn('GetDocumentQuery.execute')(function* ({
   pathId,
   documentId,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const studyMaterialReader = yield* StudyMaterialReader
   const round = currentLearningRound(yield* studyMaterialReader.learningRound(userId, pathId))
   const document = yield* studyMaterialReader.document(userId, pathId, round, documentId)

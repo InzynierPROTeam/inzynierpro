@@ -5,7 +5,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralCategoryQuestions = Effect.fn('Study.getOralCategoryQuestions')(function* (
   userId: UserId,
@@ -13,7 +13,7 @@ export const getOralCategoryQuestions = Effect.fn('Study.getOralCategoryQuestion
   categoryId: OralQuestionCategoryId,
   page: CursorPageRequest,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.categoryQuestions(userId, pathId, categoryId, page)

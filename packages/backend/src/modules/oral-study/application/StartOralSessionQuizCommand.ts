@@ -19,7 +19,7 @@ import {
   OralQuizNotOffered,
 } from '~backend/modules/oral-study/domain/Errors.js'
 import { drawKnowledgeChecks } from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const startOralSessionQuiz = Effect.fn('Study.startOralSessionQuiz')(function* (
   userId: UserId,
@@ -37,7 +37,9 @@ export const startOralSessionQuiz = Effect.fn('Study.startOralSessionQuiz')(func
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+      yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
       const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
       if (Option.isNone(session)) {

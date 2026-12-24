@@ -7,14 +7,14 @@ import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type { OralFavoritesPreview } from '~backend/modules/oral-study/domain/OralFavoritesSessionModel.js'
 import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralFavoritesPreview = Effect.fn('Study.getOralFavoritesPreview')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   categoryId: Option.Option<OralQuestionCategoryId>,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   const category = yield* Effect.transposeOption(
@@ -48,7 +48,7 @@ export const getOralFavoritesSession = Effect.fn('Study.getOralFavoritesSession'
   pathId: QualificationPathId,
   categoryId: Option.Option<OralQuestionCategoryId>,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.unfinishedFavoritesSession(userId, pathId, categoryId)

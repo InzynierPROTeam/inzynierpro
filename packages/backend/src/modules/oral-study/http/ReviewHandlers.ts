@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { StaleSessionPreview } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
@@ -17,7 +18,6 @@ import {
   toOralReviewPreviewDto,
   toOralStudySessionDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 export const reviewHandlers = {
@@ -33,7 +33,7 @@ export const reviewHandlers = {
       Effect.map(Option.map(toOralReviewPreviewDto)),
       Effect.map(Option.getOrNull),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         DistrictChamberNotChosen: () => districtChamberNotChosen,
       }),
     ),
@@ -47,7 +47,7 @@ export const reviewHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   StartOralReviewSession: ({ params, payload }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -61,7 +61,7 @@ export const reviewHandlers = {
     ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         DistrictChamberNotChosen: () => districtChamberNotChosen,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),

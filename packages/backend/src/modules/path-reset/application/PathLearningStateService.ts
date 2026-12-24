@@ -3,7 +3,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Context, Layer, Effect } from 'effect'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
-import { ChecklistDataService } from '~backend/modules/qualification-process/application/LearnerDataService.js'
+import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -21,7 +21,7 @@ export class PathLearningStateService extends Context.Service<
     Effect.gen(function* () {
       const mockExamAccountData = yield* MockExamAccountData
       const oralStudyDataService = yield* OralStudyDataService
-      const checklistDataService = yield* ChecklistDataService
+      const preparationAccountData = yield* PreparationAccountData
       const writtenStudyAccountData = yield* WrittenStudyAccountData
 
       const deletePathLearningState = Effect.fn('PathLearningStateService.deletePathLearningState')(
@@ -29,7 +29,7 @@ export class PathLearningStateService extends Context.Service<
           yield* mockExamAccountData.resetPath(userId, pathId)
           yield* writtenStudyAccountData.resetPath(userId, pathId)
           yield* oralStudyDataService.resetPath(userId, pathId)
-          yield* checklistDataService.resetPath(userId, pathId)
+          yield* preparationAccountData.resetPath(userId, pathId)
         },
       )
 

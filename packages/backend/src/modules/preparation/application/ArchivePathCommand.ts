@@ -1,30 +1,38 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 
-import { requirePathAccess } from './PathAccessPolicy.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import type { PathOutcome } from '../domain/LearnerPath.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PreparationAccess } from './PreparationAccess.js'
 
-export const archivePath = Effect.fn('Preparation.archivePath')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('ArchivePathCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const assignment = yield* requirePathAccess(userId, pathId, { includeArchived: true })
 
-      if (!assignment.archived) {
-        yield* preparationRepository.archive(userId, pathId)
+      const path = yield* preparationAccess.require(userId, pathId, { includeArchived: true })
+
+      if (!path.archived) {
+        yield* assignmentRepository.archive(userId, pathId, yield* DateTime.now)
       }
 
-      return { qualificationPathId: pathId, existing: true, archived: true }
+      return { qualificationPathId: pathId, existing: true, archived: true } satisfies PathOutcome
     }),
   )
 })

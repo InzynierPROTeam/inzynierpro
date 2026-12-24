@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { ExamCalendar } from '~backend/modules/qualifications/public.js'
 import { ReportedRecalledSetsService } from '~backend/modules/submissions/application/ReportedRecalledQuestionSetsService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
@@ -19,7 +19,7 @@ export const submitRecalledQuestionSet = Effect.fn(
   const transaction = yield* Transaction
   const workItemIntakeService = yield* WorkItemIntakeService
 
-  yield* requirePathAccess(userId, pathId)
+  yield* PreparationAccess.use(access => access.require(userId, pathId))
   const { examSessionId, districtChamberId } = recalledSet.context
 
   const isChamberOnPath = yield* Option.match(districtChamberId, {

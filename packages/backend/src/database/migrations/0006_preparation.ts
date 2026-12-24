@@ -17,7 +17,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE user_exam_goals (
     user_id uuid NOT NULL, qualification_path_id uuid NOT NULL,
     version integer NOT NULL CHECK (version > 0), exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
-    access_scope text NOT NULL CHECK (access_scope IN ('written', 'oral', 'both')), oral_exam_date timestamptz(3),
+    access_scope_at_change text NOT NULL CHECK (access_scope_at_change IN ('written', 'oral', 'both')), oral_exam_date timestamptz(3),
     created_at timestamptz(3) NOT NULL DEFAULT now(), PRIMARY KEY (user_id, qualification_path_id, version),
     FOREIGN KEY (user_id, qualification_path_id) REFERENCES user_qualification_paths(user_id, qualification_path_id) ON DELETE CASCADE
   )`
@@ -42,4 +42,35 @@ export default Effect.gen(function* () {
     FOREIGN KEY (checklist_id, user_id, qualification_path_id) REFERENCES user_qualification_checklists(id, user_id, qualification_path_id) ON DELETE CASCADE
   )`
   yield* sql`CREATE INDEX user_qualification_checklist_marks_item ON user_qualification_checklist_marks (checklist_id, item_id, id)`
+  yield* sql`CREATE FUNCTION require_district_chamber_of_path() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.district_chamber_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM qualification_paths p
+        JOIN specializations s ON s.id = p.specialization_id
+        JOIN district_chambers d ON d.general_chamber_id = s.general_chamber_id
+        WHERE p.id = NEW.qualification_path_id AND d.id = NEW.district_chamber_id
+      ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = TG_NAME,
+          MESSAGE = 'The district chamber is outside the general chamber of the path';
+      END IF;
+      RETURN NEW;
+    END
+  $$`
+  yield* sql`CREATE FUNCTION require_exam_session_of_path() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM qualification_paths p
+        JOIN specializations s ON s.id = p.specialization_id
+        JOIN exam_sessions e ON e.general_chamber_id = s.general_chamber_id
+        WHERE p.id = NEW.qualification_path_id AND e.id = NEW.exam_session_id
+      ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = TG_NAME,
+          MESSAGE = 'The exam session is outside the general chamber of the path';
+      END IF;
+      RETURN NEW;
+    END
+  $$`
+  yield* sql`CREATE TRIGGER user_qualification_paths_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, district_chamber_id ON user_qualification_paths FOR EACH ROW EXECUTE FUNCTION require_district_chamber_of_path()`
+  yield* sql`CREATE TRIGGER user_exam_goals_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, exam_session_id ON user_exam_goals FOR EACH ROW EXECUTE FUNCTION require_exam_session_of_path()`
+  yield* sql`CREATE TRIGGER user_qualification_checklists_chamber BEFORE INSERT OR UPDATE OF qualification_path_id, exam_session_id ON user_qualification_checklists FOR EACH ROW EXECUTE FUNCTION require_exam_session_of_path()`
 })

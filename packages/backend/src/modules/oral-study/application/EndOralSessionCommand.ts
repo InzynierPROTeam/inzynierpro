@@ -13,7 +13,7 @@ import {
 import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const endOralSession = Effect.fn('Study.endOralSession')(function* (
   userId: UserId,
@@ -30,7 +30,11 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
       const learningRewardsService = yield* LearningRewardsService
 
       yield* userLocks.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+
+      const { goal } = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
+
       const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
       if (Option.isNone(session)) {

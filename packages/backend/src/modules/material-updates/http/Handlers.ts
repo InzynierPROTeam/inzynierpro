@@ -1,8 +1,8 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -27,7 +27,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MaterialUpdates', handlers
       ).pipe(
         Effect.map(page => mapCursorPage(page, toChangedWrittenQuestionDto)),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           MaterialUpdateNotFound: () => materialUpdateNotFound,
           InvalidCursor: () => invalidCursor,
         }),
@@ -46,7 +46,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MaterialUpdates', handlers
           withPageContentAssetAddresses(question => [question.body], toChangedOralQuestionDto),
         ),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           MaterialUpdateNotFound: () => materialUpdateNotFound,
           InvalidCursor: () => invalidCursor,
         }),

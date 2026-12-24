@@ -60,8 +60,6 @@ export const applicationDependencies = {
 export const apiModuleDependencies = {
   'learning-content': ['preparation', 'qualifications', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
-  preparation: ['identity', 'qualifications'],
-  'qualification-process': ['identity', 'qualifications', 'preparation', 'learning-content'],
   learning: [],
   streak: ['learning'],
   staff: [],
@@ -114,7 +112,6 @@ export const apiModuleDependencies = {
     'written-study',
     'oral-study',
     'mock-exams',
-    'qualification-process',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
@@ -141,9 +138,7 @@ export const legacyModules: ReadonlyArray<string> = [
   'material-updates',
   'oral-study',
   'path-reset',
-  'preparation',
   'profiles',
-  'qualification-process',
   'rankings',
   'source-editorial',
   'streak',
@@ -252,6 +247,16 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'modules/preparation/infrastructure/persistence/PathReadStatements.ts',
+    owners: ['qualifications'],
+    reason: 'A learner path is shown with its catalogue names, exam session and district chamber.',
+  },
+  {
+    reader: 'modules/preparation/infrastructure/persistence/ChecklistReadStatements.ts',
+    owners: ['qualifications'],
+    reason: 'A past checklist is shown with the exam session it was prepared for.',
+  },
   {
     reader: 'modules/written-study/infrastructure/persistence/MaterialReadStatements.ts',
     owners: ['learning-content', 'sources'],

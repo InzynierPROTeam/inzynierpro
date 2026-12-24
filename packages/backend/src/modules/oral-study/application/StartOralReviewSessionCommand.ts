@@ -22,7 +22,7 @@ import {
 } from '~backend/modules/oral-study/domain/Errors.js'
 import { oralQuestionFilter } from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
 import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const startOralReviewSession = Effect.fn('Study.startOralReviewSession')(function* (
   userId: UserId,
@@ -39,7 +39,11 @@ export const startOralReviewSession = Effect.fn('Study.startOralReviewSession')(
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+
+      const assignment = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
+
       const { reportedIn } = yield* oralQuestionFilter(questionScope, assignment.districtChamber)
 
       if (Option.isSome(categoryId)) {

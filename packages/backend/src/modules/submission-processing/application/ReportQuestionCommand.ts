@@ -3,7 +3,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { ReportedQuestionsService } from '~backend/modules/submissions/application/ReportedQuestionsService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
 import {
@@ -32,7 +32,9 @@ export const reportQuestion = Effect.fn('SubmissionProcessing.reportQuestion')(f
     return yield* new QuestionReportCommentRequired()
   }
 
-  yield* requirePathAccess(userId, pathId, { part: examPartOfTarget(report.target) })
+  yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: examPartOfTarget(report.target) }),
+  )
 
   if (!(yield* questionContentRevisionReader.isPublishedOnPath(pathId, report.target))) {
     return yield* new QuestionReportTargetNotFound()

@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { QuestionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
@@ -11,7 +12,6 @@ import { questionReferenceContents } from '~backend/modules/learning-content/pub
 import { getOralQuestionDetails } from '~backend/modules/oral-study/application/OralQuestionDetailsQuery.js'
 import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'
 import { toOralQuestionDetailsDto } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
@@ -34,7 +34,7 @@ export const detailsHandlers = {
     ).pipe(
       Effect.flatMap(questionDetailsDto(params.qualificationPathId)),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),

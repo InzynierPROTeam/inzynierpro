@@ -38,7 +38,7 @@ import {
   OralRevisionNotInSession,
 } from '~backend/modules/oral-study/domain/Errors.js'
 import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
 import { completedRoundBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
 
@@ -82,9 +82,11 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
       yield* userLocks.lockUser(userId)
 
-      const { goal, districtChamber } = yield* requirePathAccess(userId, pathId, {
-        part: oralExamAccess,
-      })
+      const { goal, districtChamber } = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, {
+          part: oralExamAccess,
+        }),
+      )
 
       const found = Option.all({
         session: yield* oralStudyReader.session(userId, pathId, sessionId),

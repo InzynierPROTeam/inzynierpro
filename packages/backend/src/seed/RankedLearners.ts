@@ -194,7 +194,7 @@ export const seedRankedLearners = Effect.fn('Seed.seedRankedLearners')(function*
       )
 
     yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope) VALUES (${userId},${rankedPath},'written') ON CONFLICT DO NOTHING`
-    yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope) VALUES (${userId},${rankedPath},1,${learner.examSessionId},'written') ON CONFLICT DO NOTHING`
+    yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope_at_change) VALUES (${userId},${rankedPath},1,${learner.examSessionId},'written') ON CONFLICT DO NOTHING`
 
     yield* seedLearnerXp(now, {
       userId,

@@ -13,7 +13,7 @@ import {
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { ChecklistSequence } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
+import { ChecklistSequence } from '~backend/modules/preparation/domain/QualificationChecklist.js'
 
 class UserChecklistRow extends Model.Class<UserChecklistRow>('backend/database/UserChecklistRow')({
   id: Model.GeneratedByDb(UserQualificationChecklistId),
@@ -62,7 +62,7 @@ class UserExamGoalsRow extends Model.Class<UserExamGoalsRow>('backend/database/U
   qualificationPathId: QualificationPathId,
   version: UserExamGoalVersion,
   examSessionId: ExamSessionId,
-  accessScope: ExamAccessScope,
+  accessScopeAtChange: ExamAccessScope,
   oralExamDate: Model.FieldOption(DateTimeUtc),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}

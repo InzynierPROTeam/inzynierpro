@@ -7,14 +7,14 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getLatestOralSession = Effect.fn('Study.getLatestOralSession')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   categoryId: Option.Option<OralQuestionCategoryId>,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.latestSession(userId, pathId, categoryId)
@@ -25,7 +25,7 @@ export const getOralSession = Effect.fn('Study.getOralSession')(function* (
   pathId: QualificationPathId,
   sessionId: OralStudySessionId,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.session(userId, pathId, sessionId)
@@ -37,7 +37,10 @@ export const getOralSessionQuestion = Effect.fn('Study.getOralSessionQuestion')(
   sessionId: OralStudySessionId,
   position: SessionQuestionPosition,
 ) {
-  const { districtChamber } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  const { districtChamber } = yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: oralExamAccess }),
+  )
+
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.sessionQuestion(
@@ -54,7 +57,7 @@ export const getOralSessionSummary = Effect.fn('Study.getOralSessionSummary')(fu
   pathId: QualificationPathId,
   sessionId: OralStudySessionId,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
   const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
@@ -73,7 +76,7 @@ export const getOralSessionResults = Effect.fn('Study.getOralSessionResults')(fu
   sessionId: OralStudySessionId,
   page: CursorPageRequest,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
   const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 

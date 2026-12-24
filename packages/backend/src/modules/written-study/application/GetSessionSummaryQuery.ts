@@ -3,7 +3,7 @@ import type { StudySessionId } from '@inzpro/domain/modules/learning/study-sessi
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { StudySessionReader } from './ports/StudySessionReader.js'
 
@@ -18,8 +18,8 @@ export const execute = Effect.fn('GetSessionSummaryQuery.execute')(function* ({
   pathId,
   sessionId,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const studySessionReader = yield* StudySessionReader
   const session = yield* studySessionReader.find({ userId, pathId, sessionId })
 

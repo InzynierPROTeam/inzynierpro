@@ -6,6 +6,7 @@ import {
   StudySessionEnded,
   StudySessionNotFound,
 } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
@@ -43,7 +44,6 @@ import {
   toOralStudySessionDto,
   toOralStudySessionSummaryDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -73,7 +73,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         DistrictChamberNotChosen: () => districtChamberNotChosen,
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
@@ -90,7 +90,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralSession: ({ params }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -98,7 +98,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralSessionNextStep: ({ params }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -106,7 +106,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralSessionNextStepDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralSessionSummary: ({ params }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -114,7 +114,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralStudySessionSummaryDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralSessionResults: ({ params, query }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -122,7 +122,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(page => mapCursorPage(page, toOralSessionQuestionResultDto)),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -135,7 +135,7 @@ export const sessionHandlers = {
         rewards: toLearningRewardsDto(rewards),
       })),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         StudySessionNotFound: () => Effect.fail(new StudySessionNotFound()),
       }),
     ),
@@ -154,7 +154,7 @@ export const sessionHandlers = {
           onSome: oralSessionQuestionDto(params.qualificationPathId),
         }),
       ),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   SubmitOralSelfAssessment: ({ params, payload }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -176,7 +176,7 @@ export const sessionHandlers = {
         })),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         SessionQuestionNotFound: () => Effect.fail(new SessionQuestionNotFound()),
         SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
         QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),

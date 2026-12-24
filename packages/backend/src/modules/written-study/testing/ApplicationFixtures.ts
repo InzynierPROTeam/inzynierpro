@@ -17,7 +17,7 @@ import {
 } from '~backend/modules/learning/public.js'
 import {
   PathPermissionDenied,
-  PreparationAccessService,
+  PreparationAccess,
   UserQualificationPath,
 } from '~backend/modules/preparation/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
@@ -56,18 +56,18 @@ export const learnerPath = Schema.decodeSync(UserQualificationPath)({
     writtenAt: '2027-05-21T08:00:00.000Z',
     oralPlanningAt: '2027-06-04T08:00:00.000Z',
     oralExamDate: null,
-    accessScope: bothExamAccess,
+    accessScopeAtChange: bothExamAccess,
   },
 })
 
-export const assignedPath = Layer.mock(PreparationAccessService)({
+export const assignedPath = Layer.mock(PreparationAccess)({
   require: (_userId, _pathId, access) =>
     access?.part === writtenExamAccess
       ? Effect.succeed(learnerPath)
       : Effect.fail(new PathPermissionDenied()),
 })
 
-export const unassignedPath = Layer.mock(PreparationAccessService)({
+export const unassignedPath = Layer.mock(PreparationAccess)({
   require: () => Effect.fail(new PathPermissionDenied()),
 })
 

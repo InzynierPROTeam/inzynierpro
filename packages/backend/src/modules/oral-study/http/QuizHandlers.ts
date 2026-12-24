@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { StudySessionNotFound } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
@@ -22,7 +23,6 @@ import {
   toOralQuizCheckDto,
   toOralSessionQuizDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import {
@@ -49,7 +49,7 @@ export const quizHandlers = {
           }),
         }),
       ),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralQuizChecks: ({ params, query }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -62,7 +62,7 @@ export const quizHandlers = {
         ),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
@@ -72,7 +72,7 @@ export const quizHandlers = {
     ).pipe(
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         StudySessionNotFound: () => Effect.fail(new StudySessionNotFound()),
         OralQuizNotOffered: () => oralQuizUnavailable,
         OralQuizFormatNotSupported: () => oralQuizFormatUnsupported,
@@ -97,7 +97,7 @@ export const quizHandlers = {
         })),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         OralQuizCheckMissing: () => oralQuizCheckNotFound,
         OralQuizCheckAlreadyChecked: () => oralQuizCheckAlreadyAnswered,
         OralQuizCheckRevoked: () => oralQuizCheckWithdrawn,
