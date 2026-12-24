@@ -1,11 +1,12 @@
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
-import { EliArticleCount } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliArticleCount, EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Option } from 'effect'
 
+import type { EliBuild, EliBuildReport } from '../domain/EliBuildModel.js'
 import type { EliBaseText } from '../domain/EliDocumentModel.js'
 import type { EliMetadata } from '../domain/EliPublication.js'
-import { day, section } from './SourceSamples.js'
+import { buildId, day, section } from './SourceSamples.js'
 
 export const actId = EliIdentifier.make('DU/2024/10')
 
@@ -35,5 +36,25 @@ export const baseText = (fields: Partial<EliBaseText> = {}): EliBaseText => ({
     pageCount: DocumentPageCount.make(2),
     articleCount: Option.some(EliArticleCount.make(2)),
   },
+  ...fields,
+})
+
+export const report = (fields: Partial<EliBuildReport> = {}): EliBuildReport => ({
+  stateDate: day('2025-01-01'),
+  unitCount: EliUnitCount.make(2),
+  pdfArticleCount: Option.none(),
+  comparison: Option.none(),
+  amendmentBase: Option.none(),
+  warnings: [],
+  changes: [],
+  ...fields,
+})
+
+export const eliBuild = (fields: Partial<EliBuild> = {}): EliBuild => ({
+  id: buildId,
+  identifier: actId,
+  amendments: Option.none(),
+  editionId: Option.none(),
+  report: Option.none(),
   ...fields,
 })
