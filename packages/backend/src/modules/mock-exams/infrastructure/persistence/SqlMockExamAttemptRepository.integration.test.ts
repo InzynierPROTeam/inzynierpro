@@ -10,6 +10,7 @@ import {
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { MockExamAttemptRepository } from '../../application/ports/MockExamAttemptRepository.js'
+import * as ExamLearner from '../../testing/ExamLearner.js'
 import { mockExamAttemptRepositoryContract } from '../../testing/MockExamAttemptRepositoryContract.js'
 import {
   answer,
@@ -149,13 +150,14 @@ integration('SqlMockExamAttemptRepository', shared => {
     it.effect('deletes the attempts of one learner on one path', () =>
       Effect.gen(function* () {
         const mockExamAttemptRepository = yield* MockExamAttemptRepository
-        const forgotten = yield* publishedExam(1)
+        const learner = yield* ExamLearner.onboardedLearner()
+        const forgotten = yield* publishedExamFor(learner, 1)
 
-        yield* forgotten.learner.client.Preparation.CompleteOnboarding({
+        yield* learner.client.Preparation.CompleteOnboarding({
           payload: otherExamConfiguration,
         })
 
-        const elsewhere = yield* publishedExamFor(forgotten.learner, 1, 1, otherExamConfiguration)
+        const elsewhere = yield* publishedExamFor(learner, 1, 1, otherExamConfiguration)
         const stranger = yield* publishedExam(1)
         const forgottenKey = yield* finishAs(forgotten, true)
         const keptKeys = [yield* finishAs(elsewhere, true), yield* finishAs(stranger, true)]

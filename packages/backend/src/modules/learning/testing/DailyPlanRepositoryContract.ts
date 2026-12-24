@@ -302,7 +302,7 @@ export const dailyPlanRepositoryContract = <E, R>(
       ])
       expect(yield* dailyPlanRepository.findSettings(key)).toEqual(Option.none())
       expect((yield* untouched).slice(1)).toEqual(others)
-      expect(others.every(Option.isSome)).toBe(true)
+      expect(others.every(other => Option.isSome<unknown>(other))).toBe(true)
     }),
   )
 }

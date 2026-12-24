@@ -57,7 +57,6 @@ export const publishedExamFor = Effect.fnUntraced(function* (
   }
 
   return {
-    learner,
     exam,
     documentId,
     questions,

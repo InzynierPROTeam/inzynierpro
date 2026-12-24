@@ -17,7 +17,9 @@ import * as StaffMembers from '../../testing/StaffMembers.js'
 
 const at = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
 
-const grantOfTeam = { permission: teamManagePermission }
+const grantOfTeam: Pick<PermissionGrant, 'permission'> = {
+  permission: teamManagePermission,
+}
 
 const newAccount = signedInVisitor.pipe(Effect.map(visitor => visitor.userId))
 
