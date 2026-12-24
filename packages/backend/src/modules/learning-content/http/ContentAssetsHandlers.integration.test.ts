@@ -41,6 +41,37 @@ integration('ContentAssetsHandlers', shared => {
       }),
     )
 
+    it.effect('takes the media type and size from the stored file', () =>
+      Effect.gen(function* () {
+        const { client } = yield* Editors.editor
+
+        const uploaded = Effect.fnUntraced(function* (bytes: Uint8Array) {
+          const { assetId, uploadUrl } = yield* client.ContentAssets.RequestContentUpload({
+            payload: { mediaType: 'image/png', size: ByteSize.make(bytes.byteLength) },
+          })
+
+          yield* Effect.promise(() =>
+            fetch(uploadUrl, {
+              method: 'PUT',
+              headers: { 'content-type': 'image/png' },
+              body: new Uint8Array(bytes),
+            }),
+          )
+
+          return yield* client.ContentAssets.ConfirmContentUpload({ params: { assetId } })
+        })
+
+        expect(yield* uploaded(ImageFixtures.jpegBytes(320, 200))).toMatchObject({
+          mediaType: 'image/jpeg',
+          width: 320,
+        })
+        expect(yield* uploaded(ImageFixtures.webpBytes(48, 32))).toMatchObject({
+          mediaType: 'image/webp',
+          height: 32,
+        })
+      }),
+    )
+
     it.effect('refuses an unknown upload and a visitor without team access', () =>
       Effect.gen(function* () {
         const editor = yield* Editors.editor
