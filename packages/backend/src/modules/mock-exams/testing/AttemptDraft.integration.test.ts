@@ -177,7 +177,9 @@ integration('the draft answers of a mock exam', shared => {
         const [chosen, other] = question.answers
 
         const save = (answer: NonNullable<typeof chosen>) =>
-          SaveAttemptDraftCommand.execute(key, first, {
+          SaveAttemptDraftCommand.execute({
+            ...key,
+            position: first,
             answerId: answer.id,
             expectedVersion: question.version,
           })
@@ -226,7 +228,9 @@ integration('the draft answers of a mock exam', shared => {
         const { learner, attempt, question, key } = yield* startedExam(1)
 
         yield* overlap(
-          SaveAttemptDraftCommand.execute(key, first, {
+          SaveAttemptDraftCommand.execute({
+            ...key,
+            position: first,
             answerId: question.answers.find(answer => answer.text === 'A')!.id,
             expectedVersion: question.version,
           }),
@@ -244,7 +248,9 @@ integration('the draft answers of a mock exam', shared => {
         const [, saved] = yield* overlap(
           FinishAttemptCommand.execute(key),
           Effect.result(
-            SaveAttemptDraftCommand.execute(key, first, {
+            SaveAttemptDraftCommand.execute({
+              ...key,
+              position: first,
               answerId: question.answers[0]!.id,
               expectedVersion: question.version,
             }),
@@ -263,7 +269,9 @@ integration('the draft answers of a mock exam', shared => {
         const [, saved] = yield* overlap(
           archiveExamPath(learner.userId, key.pathId),
           Effect.result(
-            SaveAttemptDraftCommand.execute(key, first, {
+            SaveAttemptDraftCommand.execute({
+              ...key,
+              position: first,
               answerId: question.answers[0]!.id,
               expectedVersion: question.version,
             }),

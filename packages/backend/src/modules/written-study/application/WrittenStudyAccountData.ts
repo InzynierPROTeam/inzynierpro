@@ -10,8 +10,8 @@ import { ReviewHistoryRepository } from './ports/ReviewHistoryRepository.js'
 import { StudyProgressRepository } from './ports/StudyProgressRepository.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 
-export class LearnerWrittenData extends Context.Service<
-  LearnerWrittenData,
+export class WrittenStudyAccountData extends Context.Service<
+  WrittenStudyAccountData,
   {
     readonly forgetAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
     readonly resetPath: (
@@ -19,9 +19,9 @@ export class LearnerWrittenData extends Context.Service<
       pathId: QualificationPathId,
     ) => Effect.Effect<void, InfrastructureError>
   }
->()('backend/written-study/LearnerWrittenData') {
+>()('backend/written-study/WrittenStudyAccountData') {
   static readonly layer = Layer.effect(
-    LearnerWrittenData,
+    WrittenStudyAccountData,
     Effect.gen(function* () {
       const personalQuestionRepository = yield* PersonalQuestionRepository
       const reviewHistoryRepository = yield* ReviewHistoryRepository
@@ -29,11 +29,11 @@ export class LearnerWrittenData extends Context.Service<
       const studyProgressRepository = yield* StudyProgressRepository
       const dailyPlans = yield* DailyPlans
 
-      return LearnerWrittenData.of({
-        forgetAccount: Effect.fn('LearnerWrittenData.forgetAccount')(userId =>
+      return WrittenStudyAccountData.of({
+        forgetAccount: Effect.fn('WrittenStudyAccountData.forgetAccount')(userId =>
           personalQuestionRepository.deleteAccount(userId),
         ),
-        resetPath: Effect.fn('LearnerWrittenData.resetPath')(function* (userId, pathId) {
+        resetPath: Effect.fn('WrittenStudyAccountData.resetPath')(function* (userId, pathId) {
           yield* reviewHistoryRepository.deletePath(userId, pathId)
           yield* studySessionRepository.deletePath(userId, pathId)
           yield* studyProgressRepository.deletePath(userId, pathId)

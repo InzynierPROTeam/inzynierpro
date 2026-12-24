@@ -22,11 +22,9 @@ describe('UnmarkFavoriteCommand', () => {
     Effect.gen(function* () {
       const journal = makeJournal()
 
-      const result = yield* command.pipe(
+      yield* command.pipe(
         Effect.provide(Layer.mergeAll(ApplicationFixtures.assignedPath, repository(journal))),
       )
-
-      expect(result).toEqual({ questionId, isFavorite: false })
       expect(journal.entries).toEqual(['unmark favourite'])
     }),
   )

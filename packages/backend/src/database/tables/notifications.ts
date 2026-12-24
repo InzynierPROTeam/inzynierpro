@@ -11,7 +11,7 @@ import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 
-class NotificationsRow extends Model.Class<NotificationsRow>('api/database/NotificationsRow')({
+class NotificationsRow extends Model.Class<NotificationsRow>('backend/database/NotificationsRow')({
   id: Model.GeneratedByDb(NotificationId),
   userId: UserId,
   kind: Schema.Literals([

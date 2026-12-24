@@ -80,6 +80,16 @@ const examWith = ({
     journal.transaction,
     settlementServices(journal),
     Layer.mock(MockExamAttemptReader)({
+      details: ({ attemptId }) =>
+        journal
+          .note('read view')
+          .pipe(
+            Effect.as(
+              Option.some(
+                AttemptFixtures.detailsOf({ ...AttemptFixtures.inProgress, id: attemptId }),
+              ),
+            ),
+          ),
       unfinished: () =>
         journal
           .note('look for unfinished')
@@ -109,7 +119,7 @@ const examWith = ({
     Layer.mock(AttemptDeadlineScheduler)({ schedule: () => journal.note('schedule') }),
   )
 
-  const start = StartAttemptCommand.execute(userId, pathId).pipe(Effect.provide(layer))
+  const start = StartAttemptCommand.execute({ userId, pathId }).pipe(Effect.provide(layer))
 
   return { journal, created, start }
 }
@@ -123,12 +133,13 @@ describe('StartAttemptCommand', () => {
 
       yield* AttemptFixtures.atMinute(0)
 
-      expect(yield* start).toBe(drawnId)
+      expect((yield* start).attempt.id).toBe(drawnId)
       expect(journal.entries).toEqual([
         ...opening,
         'look for unfinished',
         'create',
         'schedule',
+        'read view',
         'commit',
       ])
       expect(created).toMatchObject([
@@ -154,7 +165,7 @@ describe('StartAttemptCommand', () => {
 
       yield* AttemptFixtures.atMinute(5)
 
-      expect(yield* start).toBe(attempt.id)
+      expect((yield* start).attempt.id).toBe(attempt.id)
       expect(created).toEqual([])
     }),
   )
@@ -165,7 +176,7 @@ describe('StartAttemptCommand', () => {
 
       yield* AttemptFixtures.atMinute(11)
 
-      expect(yield* start).toBe(drawnId)
+      expect((yield* start).attempt.id).toBe(drawnId)
       expect(journal.entries).toContain(expiry)
       expect(journal.entries.indexOf(expiry)).toBeLessThan(journal.entries.indexOf('create'))
     }),
@@ -183,7 +194,7 @@ describe('StartAttemptCommand', () => {
 
       yield* AttemptFixtures.atMinute(11)
 
-      expect(yield* start).toBe(drawnId)
+      expect((yield* start).attempt.id).toBe(drawnId)
       expect(journal.entries.filter(entry => entry === 'look for unfinished')).toHaveLength(4)
       expect(journal.entries).toContain(expiry)
     }),
@@ -218,7 +229,7 @@ describe('StartAttemptCommand', () => {
       const journal = makeJournal()
 
       const failure = yield* Effect.flip(
-        StartAttemptCommand.execute(userId, pathId).pipe(
+        StartAttemptCommand.execute({ userId, pathId }).pipe(
           Effect.provide(
             Layer.mergeAll(
               journal.transaction,

@@ -8,7 +8,7 @@ import { Effect, Option, Schema } from 'effect'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
-  SessionQuestionMissing,
+  SessionQuestionNotFound,
 } from '~backend/modules/learning/public.js'
 
 import * as StudyFixtures from '../testing/StudyFixtures.js'
@@ -41,7 +41,7 @@ const end = WrittenStudySessionDecider.SessionCommand.End({ at })
 const ended = { endedAt: Option.some(at) }
 
 const refusals = [
-  ['a position the session lacks', studySession(), answer(9), new SessionQuestionMissing()],
+  ['a position the session lacks', studySession(), answer(9), new SessionQuestionNotFound()],
   [
     'a different answer to an answered question',
     studySession([answered(1)]),

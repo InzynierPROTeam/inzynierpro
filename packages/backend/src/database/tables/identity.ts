@@ -13,7 +13,7 @@ const timestamps = {
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }
 
-class UserRow extends Model.Class<UserRow>('api/database/UserRow')({
+class UserRow extends Model.Class<UserRow>('backend/database/UserRow')({
   id: Model.GeneratedByDb(UserId),
   name: Schema.String,
   email: Email,
@@ -25,7 +25,7 @@ class UserRow extends Model.Class<UserRow>('api/database/UserRow')({
   ...timestamps,
 }) {}
 
-class AuthSessionRow extends Model.Class<AuthSessionRow>('api/database/AuthSessionRow')({
+class AuthSessionRow extends Model.Class<AuthSessionRow>('backend/database/AuthSessionRow')({
   id: Model.GeneratedByDb(LoginSessionId),
   userId: UserId,
   token: Schema.NonEmptyString,
@@ -35,7 +35,7 @@ class AuthSessionRow extends Model.Class<AuthSessionRow>('api/database/AuthSessi
   ...timestamps,
 }) {}
 
-class AuthAccountRow extends Model.Class<AuthAccountRow>('api/database/AuthAccountRow')({
+class AuthAccountRow extends Model.Class<AuthAccountRow>('backend/database/AuthAccountRow')({
   id: Model.GeneratedByDb(Uuid),
   userId: UserId,
   accountId: Schema.String,
@@ -51,7 +51,7 @@ class AuthAccountRow extends Model.Class<AuthAccountRow>('api/database/AuthAccou
 }) {}
 
 class AuthVerificationRow extends Model.Class<AuthVerificationRow>(
-  'api/database/AuthVerificationRow',
+  'backend/database/AuthVerificationRow',
 )({
   id: Model.GeneratedByDb(Uuid),
   identifier: Schema.String,

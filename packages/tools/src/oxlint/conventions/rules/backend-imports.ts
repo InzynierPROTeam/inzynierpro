@@ -93,6 +93,8 @@ const isComposable = (target: ReturnType<typeof classifyBackendPath>) =>
 
 const seedCommandName = /^Seed[A-Z]\w*Command$/
 
+const storageAccessName = /(?:Reader|Repository|Statements)$/
+
 const isPublic = (target: ReturnType<typeof classifyBackendPath>) =>
   target.layer === 'entry' && target.name === 'public'
 
@@ -129,6 +131,8 @@ export const backendImportsRule = defineRule({
       testOnly: 'Production code must not import testing/, seed/ or tests.',
       seedCommand:
         'Only seed/ and tests may import {{specifier}}. A seed command checks no permission.',
+      storageAccess:
+        '{{specifier}} is how {{target}} reaches its own data. Ask a public service of {{target}} for what you need.',
       computed: 'Write the path of a dynamic import out, so that the boundaries can be checked.',
       composition:
         'Only layers.ts and testing/ compose modules; this file must not import {{target}}.',
@@ -297,6 +301,29 @@ export const backendImportsRule = defineRule({
 
     return {
       ...imports,
+      ImportDeclaration(node) {
+        const path = importedBackendPath(context.filename, node.source.value)
+
+        if (path !== undefined && !legacy && inUnit && !testCode) {
+          const target = { root: source.root, ...classifyBackendPath(path) }
+
+          if (isPublic(target) && target.unit.name !== unit.name) {
+            for (const imported of node.specifiers) {
+              if (imported.type !== 'ImportSpecifier' || imported.imported.type !== 'Identifier') {
+                continue
+              }
+
+              const { name } = imported.imported
+
+              if (storageAccessName.test(name)) {
+                report(imported, 'storageAccess', { specifier: name, target: target.unit.name })
+              }
+            }
+          }
+        }
+
+        imports.ImportDeclaration(node)
+      },
       ImportExpression(node) {
         if (!legacy && staticSpecifier(node.source) === undefined) {
           report(node, 'computed')

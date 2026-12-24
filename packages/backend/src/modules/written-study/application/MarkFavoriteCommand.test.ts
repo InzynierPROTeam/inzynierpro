@@ -35,7 +35,8 @@ describe('MarkFavoriteCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run(true)
 
-      expect(yield* command).toEqual({ questionId, isFavorite: true })
+      yield* command
+
       expect(journal.entries).toEqual(['mark favourite'])
     }),
   )

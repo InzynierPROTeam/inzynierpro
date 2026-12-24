@@ -1,4 +1,4 @@
-export { LearnerWrittenData } from './application/LearnerWrittenData.js'
+export { WrittenStudyAccountData } from './application/WrittenStudyAccountData.js'
 
 export { WrittenEvidence } from './application/WrittenEvidence.js'
 

@@ -23,7 +23,7 @@ const expireAttempt = Effect.fn('AttemptExpiry.expireAttempt')(function* (key: A
   if (Option.isSome(locked)) {
     const events = yield* MockExamAttemptDecider.decide(
       locked.value,
-      MockExamAttemptDecider.AttemptCommand.cases.Expire.make({ at: yield* DateTime.now }),
+      MockExamAttemptDecider.AttemptCommand.Expire({ at: yield* DateTime.now }),
     )
 
     yield* finishAttempt(locked.value, events)

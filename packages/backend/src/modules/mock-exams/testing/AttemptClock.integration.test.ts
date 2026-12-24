@@ -139,18 +139,18 @@ integration('the clock of a mock exam', shared => {
         const { exam, learner } = yield* examLearner
 
         const { result, deadlines } = yield* recordingDeadlines(
-          StartAttemptCommand.execute(learner.userId, exam.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: exam.pathId }),
         )
 
         expect(deadlines).toEqual([
           {
-            attemptId: result,
+            attemptId: result.attempt.id,
             userId: learner.userId,
             pathId: exam.pathId,
             deadline: ExamLearner.minutesIn(10),
           },
         ])
-        expect(yield* learner.read(result)).toMatchObject({
+        expect(yield* learner.read(result.attempt.id)).toMatchObject({
           startedAt: ExamLearner.isoMinutesIn(0),
           deadline: ExamLearner.isoMinutesIn(10),
           serverTime: ExamLearner.isoMinutesIn(0),
@@ -164,7 +164,7 @@ integration('the clock of a mock exam', shared => {
         const { exam, learner } = yield* examLearner
 
         const { exit, deadlines } = yield* refusingAfterEnqueue(
-          StartAttemptCommand.execute(learner.userId, exam.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: exam.pathId }),
         )
 
         expect(Exit.isFailure(exit)).toBe(true)
@@ -325,7 +325,7 @@ integration('the clock of a mock exam', shared => {
         const { learner, attempt, key } = yield* startedExam
 
         const next = yield* expiringOnUserLock(
-          StartAttemptCommand.execute(learner.userId, key.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: key.pathId }),
         )
 
         expect(next).not.toBe(attempt.id)
@@ -342,7 +342,9 @@ integration('the clock of a mock exam', shared => {
 
         const retry = yield* learner.retry(attempt.id)
 
-        expect(yield* expiringOnUserLock(StartRetryCommand.execute(key))).toBe(retry.id)
+        expect((yield* expiringOnUserLock(StartRetryCommand.execute(key))).attempt.id).toBe(
+          retry.id,
+        )
 
         const mockExamAttemptReader = yield* MockExamAttemptReader
 

@@ -37,13 +37,15 @@ import { Model } from 'effect/schema'
 import { nullableJsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 
-class ExamBlueprintsRow extends Model.Class<ExamBlueprintsRow>('api/database/ExamBlueprintsRow')({
+class ExamBlueprintsRow extends Model.Class<ExamBlueprintsRow>(
+  'backend/database/ExamBlueprintsRow',
+)({
   id: ExamBlueprintId,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
 class ExamBlueprintPathsRow extends Model.Class<ExamBlueprintPathsRow>(
-  'api/database/ExamBlueprintPathsRow',
+  'backend/database/ExamBlueprintPathsRow',
 )({
   qualificationPathId: QualificationPathId,
   blueprintId: ExamBlueprintId,
@@ -52,7 +54,7 @@ class ExamBlueprintPathsRow extends Model.Class<ExamBlueprintPathsRow>(
 }) {}
 
 class ExamBlueprintVersionsRow extends Model.Class<ExamBlueprintVersionsRow>(
-  'api/database/ExamBlueprintVersionsRow',
+  'backend/database/ExamBlueprintVersionsRow',
 )({
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
@@ -62,7 +64,7 @@ class ExamBlueprintVersionsRow extends Model.Class<ExamBlueprintVersionsRow>(
 }) {}
 
 class ExamBlueprintSectionsRow extends Model.Class<ExamBlueprintSectionsRow>(
-  'api/database/ExamBlueprintSectionsRow',
+  'backend/database/ExamBlueprintSectionsRow',
 )({
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
@@ -73,7 +75,7 @@ class ExamBlueprintSectionsRow extends Model.Class<ExamBlueprintSectionsRow>(
 }) {}
 
 class ExamBlueprintSectionDocumentsRow extends Model.Class<ExamBlueprintSectionDocumentsRow>(
-  'api/database/ExamBlueprintSectionDocumentsRow',
+  'backend/database/ExamBlueprintSectionDocumentsRow',
 )({
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
@@ -83,7 +85,7 @@ class ExamBlueprintSectionDocumentsRow extends Model.Class<ExamBlueprintSectionD
 }) {}
 
 class MockExamAttemptsRow extends Model.Class<MockExamAttemptsRow>(
-  'api/database/MockExamAttemptsRow',
+  'backend/database/MockExamAttemptsRow',
 )({
   id: Model.GeneratedByDb(MockExamAttemptId),
   userId: UserId,
@@ -113,7 +115,7 @@ class MockExamAttemptsRow extends Model.Class<MockExamAttemptsRow>(
 }) {}
 
 class MockExamAttemptQuestionsRow extends Model.Class<MockExamAttemptQuestionsRow>(
-  'api/database/MockExamAttemptQuestionsRow',
+  'backend/database/MockExamAttemptQuestionsRow',
 )({
   attemptId: MockExamAttemptId,
   position: AttemptQuestionPosition,
@@ -132,7 +134,7 @@ class MockExamAttemptQuestionsRow extends Model.Class<MockExamAttemptQuestionsRo
 }) {}
 
 class MockExamAttemptAnswerOptionsRow extends Model.Class<MockExamAttemptAnswerOptionsRow>(
-  'api/database/MockExamAttemptAnswerOptionsRow',
+  'backend/database/MockExamAttemptAnswerOptionsRow',
 )({
   attemptId: MockExamAttemptId,
   position: Schema.Int,
@@ -143,7 +145,7 @@ class MockExamAttemptAnswerOptionsRow extends Model.Class<MockExamAttemptAnswerO
 }) {}
 
 class MockExamAttemptPausesRow extends Model.Class<MockExamAttemptPausesRow>(
-  'api/database/MockExamAttemptPausesRow',
+  'backend/database/MockExamAttemptPausesRow',
 )({
   id: Model.GeneratedByDb(Uuid),
   attemptId: MockExamAttemptId,
@@ -154,7 +156,7 @@ class MockExamAttemptPausesRow extends Model.Class<MockExamAttemptPausesRow>(
 }) {}
 
 class MockExamAttemptSectionResultsRow extends Model.Class<MockExamAttemptSectionResultsRow>(
-  'api/database/MockExamAttemptSectionResultsRow',
+  'backend/database/MockExamAttemptSectionResultsRow',
 )({
   attemptId: MockExamAttemptId,
   blueprintId: ExamBlueprintId,
@@ -166,7 +168,7 @@ class MockExamAttemptSectionResultsRow extends Model.Class<MockExamAttemptSectio
 }) {}
 
 class MockExamStatisticsRow extends Model.Class<MockExamStatisticsRow>(
-  'api/database/MockExamStatisticsRow',
+  'backend/database/MockExamStatisticsRow',
 )({
   blueprintId: ExamBlueprintId,
   blueprintVersion: ExamBlueprintVersion,
@@ -179,7 +181,7 @@ class MockExamStatisticsRow extends Model.Class<MockExamStatisticsRow>(
 }) {}
 
 class MockExamScoreStatisticsRow extends Model.Class<MockExamScoreStatisticsRow>(
-  'api/database/MockExamScoreStatisticsRow',
+  'backend/database/MockExamScoreStatisticsRow',
 )({
   blueprintId: ExamBlueprintId,
   blueprintVersion: ExamBlueprintVersion,

@@ -9,6 +9,7 @@ import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import * as AttemptClockPolicy from './AttemptClockPolicy.js'
 import { MockExamAttempt } from './MockExamAttempt.js'
 import * as MockExamAttemptDecider from './MockExamAttemptDecider.js'
+import { AttemptEvent } from './MockExamAttemptEvent.js'
 import { AttemptExpired, MockExamAttemptNotInProgress } from './MockExamErrors.js'
 
 const beforeDeadline = AttemptFixtures.minutesIn(5)
@@ -18,33 +19,27 @@ const notInProgress = Result.fail(new MockExamAttemptNotInProgress())
 const expired = Result.fail(new AttemptExpired())
 const nothing = Result.succeed([])
 
-const happens = (event: MockExamAttemptDecider.AttemptEvent) => Result.succeed([event])
+const happens = (event: AttemptEvent) => Result.succeed([event])
 
 const finishedSubmitted = happens(
-  MockExamAttemptDecider.AttemptEvent.cases.AttemptFinished.make({
+  AttemptEvent.AttemptFinished({
     finishedAt: beforeDeadline,
     endReason: submittedAttempt,
   }),
 )
 
 const finishedByTime = happens(
-  MockExamAttemptDecider.AttemptEvent.cases.AttemptFinished.make({
+  AttemptEvent.AttemptFinished({
     finishedAt: AttemptFixtures.minutesIn(10),
     endReason: timeExpiredAttempt,
   }),
 )
 
-const paused = happens(
-  MockExamAttemptDecider.AttemptEvent.cases.AttemptPaused.make({ pausedAt: beforeDeadline }),
-)
+const paused = happens(AttemptEvent.AttemptPaused({ pausedAt: beforeDeadline }))
 
-const resumed = happens(
-  MockExamAttemptDecider.AttemptEvent.cases.AttemptResumed.make({ resumedAt: beforeDeadline }),
-)
+const resumed = happens(AttemptEvent.AttemptResumed({ resumedAt: beforeDeadline }))
 
-const gaveUp = happens(
-  MockExamAttemptDecider.AttemptEvent.cases.AttemptAbandoned.make({ abandonedAt: beforeDeadline }),
-)
+const gaveUp = happens(AttemptEvent.AttemptAbandoned({ abandonedAt: beforeDeadline }))
 
 const table = [
   {
@@ -114,25 +109,24 @@ const Steps = Schema.Array(
   }),
 )
 
-const decideAt = (attempt: MockExamAttempt, command: typeof Command.Type, at: DateTime.Utc) =>
-  MockExamAttemptDecider.decide(
-    attempt,
-    MockExamAttemptDecider.AttemptCommand.cases[command].make({ at }),
-  )
+const decideAt = (
+  attempt: MockExamAttempt,
+  command: typeof Command.Type,
+  at: DateTime.Utc,
+): Effect.Effect<ReadonlyArray<AttemptEvent>, MockExamAttemptNotInProgress | AttemptExpired> =>
+  MockExamAttemptDecider.decide(attempt, MockExamAttemptDecider.AttemptCommand[command]({ at }))
 
 const replay = Effect.fnUntraced(function* (steps: typeof Steps.Type) {
   let attempt: MockExamAttempt = AttemptFixtures.inProgress
   let at = AttemptFixtures.startedAt
-  const events: Array<MockExamAttemptDecider.AttemptEvent> = []
+  const events: Array<AttemptEvent> = []
 
   for (const { command, minutesLater } of steps) {
     at = DateTime.add(at, { minutes: minutesLater })
 
-    const decided: ReadonlyArray<MockExamAttemptDecider.AttemptEvent> = yield* decideAt(
-      attempt,
-      command,
-      at,
-    ).pipe(Effect.orElseSucceed(() => []))
+    const decided: ReadonlyArray<AttemptEvent> = yield* decideAt(attempt, command, at).pipe(
+      Effect.orElseSucceed(() => []),
+    )
 
     events.push(...decided)
     attempt = decided.reduce(MockExamAttemptDecider.evolve, attempt)
@@ -222,7 +216,9 @@ describe('MockExamAttemptDecider', () => {
         const { attempt, events } = yield* replay(steps)
 
         const ends = events.filter(
-          MockExamAttemptDecider.AttemptEvent.isAnyOf(['AttemptFinished', 'AttemptAbandoned']),
+          event =>
+            AttemptEvent.$is('AttemptFinished')(event) ||
+            AttemptEvent.$is('AttemptAbandoned')(event),
         )
 
         expect(ends).toHaveLength(isOver(attempt) ? 1 : 0)
@@ -256,12 +252,7 @@ describe('MockExamAttemptDecider', () => {
 
   it.effect.each(cases)('$command of an attempt $state', ({ attempt, at, command, expected }) =>
     Effect.gen(function* () {
-      const decision = yield* Effect.result(
-        MockExamAttemptDecider.decide(
-          attempt,
-          MockExamAttemptDecider.AttemptCommand.cases[command].make({ at }),
-        ),
-      )
+      const decision = yield* Effect.result(decideAt(attempt, command, at))
 
       expect(decision).toEqual(expected)
     }),
@@ -270,7 +261,7 @@ describe('MockExamAttemptDecider', () => {
   it('records the pause that a resume closes', () => {
     const next = MockExamAttemptDecider.evolve(
       AttemptFixtures.pausedAt(2),
-      MockExamAttemptDecider.AttemptEvent.cases.AttemptResumed.make({
+      AttemptEvent.AttemptResumed({
         resumedAt: AttemptFixtures.minutesIn(5),
       }),
     )
@@ -291,7 +282,7 @@ describe('MockExamAttemptDecider', () => {
 
         const events = yield* MockExamAttemptDecider.decide(
           attempt,
-          MockExamAttemptDecider.AttemptCommand.cases[command].make({
+          MockExamAttemptDecider.AttemptCommand[command]({
             at: AttemptFixtures.minutesIn(1),
           }),
         )

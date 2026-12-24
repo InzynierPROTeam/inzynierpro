@@ -10,7 +10,7 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { isAllowedQuestionCount, StaleSessionScope } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as SessionSettingsPolicy from '../domain/SessionSettingsPolicy.js'
 import { PersonalQuestionReader } from './ports/PersonalQuestionReader.js'
@@ -36,11 +36,15 @@ export const execute = Effect.fn('StartFavoritesSessionCommand.execute')(functio
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const personalQuestionReader = yield* PersonalQuestionReader
+  const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+
+      const { goal } = yield* preparationAccessService.require(userId, pathId, {
+        part: writtenExamAccess,
+      })
 
       yield* requirePathDocument(pathId, documentId)
       yield* refuseUnfinishedSession(userId, pathId, favoritesStudySession, documentId)

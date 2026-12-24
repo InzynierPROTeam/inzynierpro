@@ -5,7 +5,7 @@ import { makeJournal } from '~backend/testing/Journal.js'
 import { AdminRoleMissing, TeamMemberPresent } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import * as AddTeamMemberCommand from './AddTeamMemberCommand.js'
-import { StaffAccountMissing } from './StaffApplicationErrors.js'
+import { StaffAccountNotFound } from './StaffApplicationErrors.js'
 
 const input = {
   actorId: StaffPorts.manager,
@@ -18,7 +18,9 @@ describe('AddTeamMemberCommand', () => {
     const journal = makeJournal()
 
     return Effect.gen(function* () {
-      expect(yield* AddTeamMemberCommand.execute(input)).toBe(StaffPorts.learner)
+      expect(yield* AddTeamMemberCommand.execute(input)).toEqual(
+        StaffPorts.teamMember(StaffPorts.learner),
+      )
       expect(journal.entries).toEqual([
         'begin',
         'lock',
@@ -27,6 +29,7 @@ describe('AddTeamMemberCommand', () => {
         'grant learner content:edit',
         'added content:edit by account',
         'activity add_team_member by account',
+        'read learner',
         'commit',
       ])
     }).pipe(Effect.provide(StaffPorts.staffServices(journal)))
@@ -36,7 +39,7 @@ describe('AddTeamMemberCommand', () => {
     {
       situation: 'an address no account uses',
       refused: { ...input, email: StaffPorts.emailOf('nobody') },
-      refusal: new StaffAccountMissing(),
+      refusal: new StaffAccountNotFound(),
     },
     {
       situation: 'a current member',

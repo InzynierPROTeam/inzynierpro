@@ -17,7 +17,9 @@ const timestamps = {
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }
 
-class LearningStreakRow extends Model.Class<LearningStreakRow>('api/database/LearningStreakRow')({
+class LearningStreakRow extends Model.Class<LearningStreakRow>(
+  'backend/database/LearningStreakRow',
+)({
   userId: UserId,
   currentStreak: StreakLength,
   longestStreak: StreakLength,
@@ -26,7 +28,7 @@ class LearningStreakRow extends Model.Class<LearningStreakRow>('api/database/Lea
 }) {}
 
 class DailyLearningActivityRow extends Model.Class<DailyLearningActivityRow>(
-  'api/database/DailyLearningActivityRow',
+  'backend/database/DailyLearningActivityRow',
 )({
   userId: UserId,
   studyDay: DateTimeUtc,
@@ -36,7 +38,7 @@ class DailyLearningActivityRow extends Model.Class<DailyLearningActivityRow>(
 }) {}
 
 class StreakBridgeEventRow extends Model.Class<StreakBridgeEventRow>(
-  'api/database/StreakBridgeEventRow',
+  'backend/database/StreakBridgeEventRow',
 )({
   userId: UserId,
   eventKey: Schema.String,
@@ -47,7 +49,7 @@ class StreakBridgeEventRow extends Model.Class<StreakBridgeEventRow>(
 }) {}
 
 class StreakBridgeBalanceRow extends Model.Class<StreakBridgeBalanceRow>(
-  'api/database/StreakBridgeBalanceRow',
+  'backend/database/StreakBridgeBalanceRow',
 )({
   userId: UserId,
   bridgeCount: BridgeCount,
@@ -62,7 +64,7 @@ export const streakBridgeEvents = Table.make('streak_bridge_events', StreakBridg
 
 export const streakBridgeBalances = Table.make('streak_bridge_balances', StreakBridgeBalanceRow)
 
-class XpEventRow extends Model.Class<XpEventRow>('api/database/XpEventRow')({
+class XpEventRow extends Model.Class<XpEventRow>('backend/database/XpEventRow')({
   userId: UserId,
   awardKey: Schema.String,
   amount: LearningXp,
@@ -74,7 +76,7 @@ class XpEventRow extends Model.Class<XpEventRow>('api/database/XpEventRow')({
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class UserPeriodXpRow extends Model.Class<UserPeriodXpRow>('api/database/UserPeriodXpRow')({
+class UserPeriodXpRow extends Model.Class<UserPeriodXpRow>('backend/database/UserPeriodXpRow')({
   userId: UserId,
   periodKind: Schema.Literals(xpPeriodKinds),
   periodKey: Schema.String,

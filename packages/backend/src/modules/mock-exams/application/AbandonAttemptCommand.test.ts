@@ -18,7 +18,7 @@ describe('AbandonAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(3)
       yield* AbandonAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...abandonment, 'AttemptAbandoned', 'commit'])
+      expect(journal.entries).toEqual([...abandonment, 'AttemptAbandoned', 'read view', 'commit'])
     }).pipe(Effect.provide(attemptRuntime(journal, AttemptFixtures.inProgress)))
   })
 
@@ -50,7 +50,7 @@ describe('AbandonAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(5)
       yield* AbandonAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...abandonment, 'commit'])
+      expect(journal.entries).toEqual([...abandonment, 'read view', 'commit'])
     }).pipe(Effect.provide(attemptRuntime(journal, AttemptFixtures.abandoned)))
   })
 })

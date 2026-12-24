@@ -12,6 +12,7 @@ import { Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import {
   addExamDocument,
+  assignBlueprint,
   examConfiguration,
   examRuntime,
   otherExamConfiguration,
@@ -23,14 +24,19 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { ExamBlueprintPublication } from '../../application/ExamBlueprintPublication.js'
 import { ExamBlueprintRepository } from '../../application/ports/ExamBlueprintRepository.js'
+import { examDocumentOutsidePath } from '../../domain/ExamBlueprint.js'
+import { InvalidExamBlueprint } from '../../domain/MockExamErrors.js'
 
 const newBlueprintId = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7()).pipe(
   Effect.map(id => ExamBlueprintId.make(id)),
   Effect.provide(SecureRandom.layerWebCrypto),
 )
 
-const draftOf = Effect.fnUntraced(function* (minutes: number) {
-  const pathId = yield* pathOf(examConfiguration)
+const draftOf = Effect.fnUntraced(function* (
+  minutes: number,
+  configuration: typeof examConfiguration = examConfiguration,
+) {
+  const pathId = yield* pathOf(configuration)
 
   return {
     durationMinutes: ExamDurationMinutes.make(minutes),
@@ -141,6 +147,26 @@ integration('SqlExamBlueprintRepository', shared => {
         )
 
         expect(versions).toEqual([secondVersion, ExamBlueprintVersion.make(3)])
+      }),
+    )
+
+    it.effect('refuses a path that does not fit the version being published meanwhile', () =>
+      Effect.gen(function* () {
+        const examBlueprintPublication = yield* ExamBlueprintPublication
+        const blueprintId = yield* newBlueprintId
+        const pathId = yield* pathOf(examConfiguration)
+
+        yield* publishBlueprintVersion(blueprintId, yield* draftOf(10))
+
+        const [, refusal] = yield* overlap(
+          examBlueprintPublication.publishVersion(
+            blueprintId,
+            yield* draftOf(10, otherExamConfiguration),
+          ),
+          assignBlueprint(blueprintId, pathId).pipe(Effect.flip),
+        )
+
+        expect(refusal).toEqual(new InvalidExamBlueprint({ reason: examDocumentOutsidePath }))
       }),
     )
   })

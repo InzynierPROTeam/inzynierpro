@@ -9,10 +9,12 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
-import { SessionQuestionMissing } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import * as WrittenStudySessionDecider from '../domain/WrittenStudySessionDecider.js'
+import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 
 type Input = {
@@ -33,16 +35,20 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const studySessionRepository = yield* StudySessionRepository
+  const studySessionReader = yield* StudySessionReader
+  const preparationAccessService = yield* PreparationAccessService
 
-  yield* transaction.run(
+  const key = { userId, pathId, sessionId }
+
+  return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+      yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
-      const found = yield* studySessionRepository.find({ userId, pathId, sessionId }, Option.none())
+      const found = yield* studySessionRepository.find(key, Option.none())
 
       if (Option.isNone(found)) {
-        return yield* new SessionQuestionMissing()
+        return yield* new SessionQuestionNotFound()
       }
 
       const events = yield* WrittenStudySessionDecider.decide(
@@ -55,6 +61,8 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
       )
 
       yield* studySessionRepository.save(sessionId, events)
+
+      return yield* Effect.fromOption(yield* studySessionReader.question(key, position))
     }),
   )
-})
+}, InfrastructureError.wrap('OpenAssistanceCommand'))

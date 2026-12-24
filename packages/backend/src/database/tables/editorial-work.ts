@@ -28,7 +28,7 @@ import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 
-class WorkRedactionRow extends Model.Class<WorkRedactionRow>('api/database/WorkRedactionRow')({
+class WorkRedactionRow extends Model.Class<WorkRedactionRow>('backend/database/WorkRedactionRow')({
   id: Model.GeneratedByDb(Uuid),
   itemId: WorkItemId,
   type: WorkSource,
@@ -42,7 +42,7 @@ class WorkRedactionRow extends Model.Class<WorkRedactionRow>('api/database/WorkR
 
 export const workRedactions = Table.make('work_redactions', WorkRedactionRow)
 
-class WorkItemsRow extends Model.Class<WorkItemsRow>('api/database/WorkItemsRow')({
+class WorkItemsRow extends Model.Class<WorkItemsRow>('backend/database/WorkItemsRow')({
   id: Model.GeneratedByDb(WorkItemId),
   kind: WorkKind,
   title: Model.FieldOption(Schema.String),
@@ -57,7 +57,7 @@ class WorkItemsRow extends Model.Class<WorkItemsRow>('api/database/WorkItemsRow'
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class WorkEventsRow extends Model.Class<WorkEventsRow>('api/database/WorkEventsRow')({
+class WorkEventsRow extends Model.Class<WorkEventsRow>('backend/database/WorkEventsRow')({
   id: Model.GeneratedByDb(Uuid),
   itemId: WorkItemId,
   actorId: Model.FieldOption(UserId),
@@ -70,27 +70,27 @@ class WorkEventsRow extends Model.Class<WorkEventsRow>('api/database/WorkEventsR
   position: Model.FieldOption(Schema.Int),
 }) {}
 
-class WorkSourcesRow extends Model.Class<WorkSourcesRow>('api/database/WorkSourcesRow')({
+class WorkSourcesRow extends Model.Class<WorkSourcesRow>('backend/database/WorkSourcesRow')({
   itemId: WorkItemId,
   type: WorkSourceType,
   sourceId: Uuid,
   pathId: Model.FieldOption(QualificationPathId),
 }) {}
 
-class WorkTargetsRow extends Model.Class<WorkTargetsRow>('api/database/WorkTargetsRow')({
+class WorkTargetsRow extends Model.Class<WorkTargetsRow>('backend/database/WorkTargetsRow')({
   itemId: WorkItemId,
   type: WorkTargetType,
   targetId: Uuid,
 }) {}
 
-class WorkAssessmentsRow extends Model.Class<WorkAssessmentsRow>('api/database/WorkAssessmentsRow')(
-  {
-    sourceId: Uuid,
-    position: Schema.Int,
-    assessment: Assessment,
-    questionId: Model.FieldOption(WrittenQuestionId),
-  },
-) {}
+class WorkAssessmentsRow extends Model.Class<WorkAssessmentsRow>(
+  'backend/database/WorkAssessmentsRow',
+)({
+  sourceId: Uuid,
+  position: Schema.Int,
+  assessment: Assessment,
+  questionId: Model.FieldOption(WrittenQuestionId),
+}) {}
 
 export const workItems = Table.make('work_items', WorkItemsRow)
 
@@ -128,27 +128,27 @@ export const workTargets: typeof workTargetsTable & {
 
 export const workAssessments = Table.make('work_assessments', WorkAssessmentsRow)
 
-class ReferenceChecksRow extends Model.Class<ReferenceChecksRow>('api/database/ReferenceChecksRow')(
-  {
-    itemId: WorkItemId,
-    fromEditionId: DocumentEditionId,
-    toEditionId: DocumentEditionId,
-    questionKind: QuestionContentRevisionKind,
-    questionId: Uuid,
-    revisionId: Uuid,
-    fragments: jsonColumn(
-      Schema.Array(
-        Schema.Struct({
-          beforeAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
-          afterAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
-        }),
-      ),
+class ReferenceChecksRow extends Model.Class<ReferenceChecksRow>(
+  'backend/database/ReferenceChecksRow',
+)({
+  itemId: WorkItemId,
+  fromEditionId: DocumentEditionId,
+  toEditionId: DocumentEditionId,
+  questionKind: QuestionContentRevisionKind,
+  questionId: Uuid,
+  revisionId: Uuid,
+  fragments: jsonColumn(
+    Schema.Array(
+      Schema.Struct({
+        beforeAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
+        afterAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
+      }),
     ),
-  },
-) {}
+  ),
+}) {}
 
 class FragmentImpactDecisionsRow extends Model.Class<FragmentImpactDecisionsRow>(
-  'api/database/FragmentImpactDecisionsRow',
+  'backend/database/FragmentImpactDecisionsRow',
 )({
   id: Model.GeneratedByDb(Uuid),
   itemId: WorkItemId,
@@ -162,7 +162,7 @@ class FragmentImpactDecisionsRow extends Model.Class<FragmentImpactDecisionsRow>
 }) {}
 
 class ReferenceCheckVerificationsRow extends Model.Class<ReferenceCheckVerificationsRow>(
-  'api/database/ReferenceCheckVerificationsRow',
+  'backend/database/ReferenceCheckVerificationsRow',
 )({
   itemId: WorkItemId,
   authorId: Model.FieldOption(UserId),

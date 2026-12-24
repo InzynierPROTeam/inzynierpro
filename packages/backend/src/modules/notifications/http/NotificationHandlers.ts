@@ -1,6 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { NotificationNotFound } from '@inzpro/api-contracts/modules/notifications/errors'
-import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { UnreadNotificationCount } from '@inzpro/domain/modules/notifications/notification'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
@@ -12,10 +12,7 @@ import * as MarkNotificationReadCommand from '../application/MarkNotificationRea
 import { NotificationReader } from '../application/ports/NotificationReader.js'
 import * as NotificationResponseMapper from './NotificationResponseMapper.js'
 
-const unreadCountOf = (userId: UserId) =>
-  NotificationReader.use(notificationReader => notificationReader.countUnread(userId)).pipe(
-    Effect.map(unreadCount => ({ unreadCount })),
-  )
+const toUnreadCount = (unreadCount: UnreadNotificationCount) => ({ unreadCount })
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =>
   handlers
@@ -29,26 +26,29 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =
       ),
     )
     .handle('GetUnreadNotificationCount', () =>
-      CurrentUser.pipe(Effect.flatMap(user => unreadCountOf(user.id))),
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          NotificationReader.use(notificationReader => notificationReader.countUnread(user.id)),
+        ),
+        Effect.map(toUnreadCount),
+      ),
     )
     .handle('MarkNotificationRead', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           MarkNotificationReadCommand.execute({
-            actorId: user.id,
+            userId: user.id,
             notificationId: params.notificationId,
-          }).pipe(Effect.andThen(unreadCountOf(user.id))),
+          }),
         ),
+        Effect.map(toUnreadCount),
         Effect.catchTags({ NotificationNotFound: () => Effect.fail(new NotificationNotFound()) }),
       ),
     )
     .handle('MarkAllNotificationsRead', () =>
       CurrentUser.pipe(
-        Effect.flatMap(user =>
-          MarkAllNotificationsReadCommand.execute(user.id).pipe(
-            Effect.andThen(unreadCountOf(user.id)),
-          ),
-        ),
+        Effect.flatMap(user => MarkAllNotificationsReadCommand.execute(user.id)),
+        Effect.map(toUnreadCount),
       ),
     ),
 )

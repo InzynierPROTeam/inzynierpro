@@ -10,7 +10,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option, Random } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { StudySessionMissing } from '~backend/modules/learning/public.js'
+import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
@@ -41,7 +41,7 @@ export const startOralSessionQuiz = Effect.fn('Study.startOralSessionQuiz')(func
       const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
       if (Option.isNone(session)) {
-        return yield* new StudySessionMissing()
+        return yield* new StudySessionNotFound()
       }
 
       const existing = yield* oralSessionQuizReader.quiz(userId, pathId, sessionId)

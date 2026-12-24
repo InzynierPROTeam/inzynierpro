@@ -29,6 +29,7 @@ describe('OpenAssistanceCommand', () => {
         Layer.mergeAll(
           ApplicationFixtures.assignedPath,
           ApplicationFixtures.lockingLearner(journal),
+          ApplicationFixtures.writtenView(journal),
           Layer.mock(StudySessionRepository)({
             find: () => Effect.succeed(found),
             save: (_, events) => journal.note(`save ${events.map(event => event._tag).join()}`),
@@ -48,9 +49,14 @@ describe('OpenAssistanceCommand', () => {
         ),
       )
 
-      yield* command
-
-      expect(journal.entries).toEqual(['begin', 'lock user', 'save AssistanceOpened', 'commit'])
+      expect(yield* command).toEqual(ApplicationFixtures.storedQuestion)
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'save AssistanceOpened',
+        'read question',
+        'commit',
+      ])
     }),
   )
 
@@ -58,7 +64,7 @@ describe('OpenAssistanceCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run(Option.none())
 
-      expect((yield* Effect.flip(command))._tag).toBe('SessionQuestionMissing')
+      expect((yield* Effect.flip(command))._tag).toBe('SessionQuestionNotFound')
       expect(journal.entries).toEqual(['begin', 'lock user', 'rollback'])
     }),
   )

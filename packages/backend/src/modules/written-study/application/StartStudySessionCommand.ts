@@ -17,7 +17,7 @@ import {
   isAllowedQuestionCount,
   StaleSessionScope,
 } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as SessionSettingsPolicy from '../domain/SessionSettingsPolicy.js'
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
@@ -42,11 +42,15 @@ export const execute = Effect.fn('StartStudySessionCommand.execute')(function* (
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const studyMaterialReader = yield* StudyMaterialReader
+  const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+
+      const { goal } = yield* preparationAccessService.require(userId, pathId, {
+        part: writtenExamAccess,
+      })
 
       yield* refuseUnfinishedSession(userId, pathId, regularStudySession, Option.some(documentId))
 

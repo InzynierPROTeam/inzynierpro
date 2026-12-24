@@ -24,6 +24,7 @@ describe('EndStudySessionCommand', () => {
         Layer.mergeAll(
           ApplicationFixtures.assignedPath,
           ApplicationFixtures.lockingLearner(journal),
+          ApplicationFixtures.writtenView(journal),
           Layer.mock(StudySessionRepository)({
             find: () => Effect.succeed(found),
             save: () => journal.note('save'),
@@ -57,6 +58,7 @@ describe('EndStudySessionCommand', () => {
         'lock user',
         'save',
         'grant FinishedSession',
+        'read session',
         'commit',
       ])
     }),
@@ -72,8 +74,11 @@ describe('EndStudySessionCommand', () => {
         ),
       )
 
-      expect(yield* command).toEqual(noLearningRewards)
-      expect(journal.entries).toEqual(['begin', 'lock user', 'commit'])
+      expect(yield* command).toEqual({
+        rewards: noLearningRewards,
+        session: ApplicationFixtures.storedSession(),
+      })
+      expect(journal.entries).toEqual(['begin', 'lock user', 'read session', 'commit'])
     }),
   )
 
@@ -81,7 +86,7 @@ describe('EndStudySessionCommand', () => {
     Effect.gen(function* () {
       const { command } = run(Option.none())
 
-      expect((yield* Effect.flip(command))._tag).toBe('StudySessionMissing')
+      expect((yield* Effect.flip(command))._tag).toBe('StudySessionNotFound')
     }),
   )
 })

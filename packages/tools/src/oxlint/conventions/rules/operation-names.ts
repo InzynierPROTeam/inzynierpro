@@ -47,6 +47,36 @@ const bindingNames = (declaration: ESTree.Declaration): Array<string> => {
   return []
 }
 
+const parameterCount = (value: ESTree.Expression): number => {
+  if (value.type === 'CallExpression') {
+    const [operation] = value.arguments
+
+    return operation === undefined || operation.type === 'SpreadElement'
+      ? 0
+      : parameterCount(operation)
+  }
+
+  return value.type === 'FunctionExpression' || value.type === 'ArrowFunctionExpression'
+    ? value.params.length
+    : 0
+}
+
+const parametersOfExecute = (declaration: ESTree.Declaration): number => {
+  if (declaration.type === 'FunctionDeclaration') {
+    return declaration.id?.name === 'execute' ? declaration.params.length : 0
+  }
+
+  if (declaration.type !== 'VariableDeclaration') {
+    return 0
+  }
+
+  const execute = declaration.declarations.find(
+    ({ id }) => id.type === 'Identifier' && id.name === 'execute',
+  )
+
+  return execute?.init ? parameterCount(execute.init) : 0
+}
+
 const exportedName = (name: ESTree.ModuleExportName) =>
   name.type === 'Identifier' ? name.name : name.value
 
@@ -58,6 +88,8 @@ export const operationNamesRule = defineRule({
     docs: { description: 'Name the operation of a backend file after its role.' },
     schema: [],
     messages: {
+      parameters:
+        '`execute` takes one value. Pass a single obvious argument directly and several as one `Input` object.',
       missing:
         'Export `{{operation}}` from this {{role}}, so it reads as `{{file}}.{{operation}}`.',
       extra:
@@ -98,6 +130,10 @@ export const operationNamesRule = defineRule({
         }
 
         if (node.declaration !== null) {
+          if (required.includes('execute') && parametersOfExecute(node.declaration) > 1) {
+            context.report({ node, messageId: 'parameters' })
+          }
+
           for (const name of bindingNames(node.declaration)) {
             record(node, name)
           }

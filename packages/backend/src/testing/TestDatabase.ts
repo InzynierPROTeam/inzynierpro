@@ -22,7 +22,7 @@ export class TestDatabase extends Context.Service<
     readonly url: Redacted.Redacted
     readonly copiesInWorker: number
   }
->()('api/test/harness/TestDatabase') {
+>()('backend/testing/TestDatabase') {
   static readonly layer = Layer.effect(
     TestDatabase,
     Effect.gen(function* () {

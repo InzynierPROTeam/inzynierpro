@@ -1,6 +1,6 @@
 export { ExamBlueprintPublication } from './application/ExamBlueprintPublication.js'
 
-export { LearnerMockExamData } from './application/LearnerMockExamData.js'
+export { MockExamAccountData } from './application/MockExamAccountData.js'
 
 export { ExamBlueprintNotFound } from './application/MockExamApplicationErrors.js'
 

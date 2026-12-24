@@ -47,6 +47,16 @@ tester.run('conventions/operation-names', operationNamesRule, {
     },
   ],
   invalid: [
+    {
+      filename: command,
+      code: "export const execute = Effect.fn('a')(function* (userId, pathId) {})",
+      errors: [{ messageId: 'parameters' }],
+    },
+    {
+      filename: command,
+      code: 'export function execute(key, position) {}',
+      errors: [{ messageId: 'parameters' }],
+    },
     { filename: command, code: 'export const awardAnswer = () => 1', errors: [extra, missing] },
     {
       filename: command,

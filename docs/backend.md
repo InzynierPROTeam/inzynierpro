@@ -37,7 +37,6 @@ The code to copy for each pattern. There are no example modules: every row is pr
 | Offset pagination                                                     | [ListTeamQuery.ts](../packages/backend/src/modules/staff/application/ListTeamQuery.ts), [SqlTeamReader.ts](../packages/backend/src/modules/staff/infrastructure/persistence/SqlTeamReader.ts)                                                              | [SqlTeamReader.integration.test.ts](../packages/backend/src/modules/staff/infrastructure/persistence/SqlTeamReader.integration.test.ts)                                                                                                                                                                                                                                                                       |
 | File upload guarded by a permission                                   | [RequestSourcePdfCommand.ts](../packages/backend/src/modules/sources/application/RequestSourcePdfCommand.ts), [ConfirmSourcePdfCommand.ts](../packages/backend/src/modules/sources/application/ConfirmSourcePdfCommand.ts)                                 | [ConfirmSourcePdfCommand.test.ts](../packages/backend/src/modules/sources/application/ConfirmSourcePdfCommand.test.ts), [SourcePdfUpload.integration.test.ts](../packages/backend/src/modules/sources/testing/SourcePdfUpload.integration.test.ts)                                                                                                                                                            |
 | External integration                                                  | [HttpEliClient.ts](../packages/backend/src/modules/sources/infrastructure/integrations/HttpEliClient.ts)                                                                                                                                                   | [HttpEliClient.integration.test.ts](../packages/backend/src/modules/sources/infrastructure/integrations/HttpEliClient.integration.test.ts)                                                                                                                                                                                                                                                                    |
-| Daily quota of an account (not yet rewritten)                         | [submission-processing/http/Handlers.ts](../packages/backend/src/modules/submission-processing/http/Handlers.ts)                                                                                                                                           | [QuestionReports.test.ts](../packages/backend/src/modules/submissions/http/QuestionReports.test.ts)                                                                                                                                                                                                                                                                                                           |
 | Daily limit of rewards                                                | [ExamRewardPolicy.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.ts), applied in [AttemptFinalization.ts](../packages/backend/src/modules/mock-exams/application/AttemptFinalization.ts)                                           | [ExamRewardPolicy.test.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.test.ts), [AttemptFinalization.test.ts](../packages/backend/src/modules/mock-exams/application/AttemptFinalization.test.ts)                                                                                                                                                                                     |
 | HTTP handler and error mapping                                        | [NotificationHandlers.ts](../packages/backend/src/modules/notifications/http/NotificationHandlers.ts)                                                                                                                                                      | [NotificationHandlers.integration.test.ts](../packages/backend/src/modules/notifications/http/NotificationHandlers.integration.test.ts)                                                                                                                                                                                                                                                                       |
 | Response mapper                                                       | [MockExamResponseMapper.ts](../packages/backend/src/modules/mock-exams/http/MockExamResponseMapper.ts)                                                                                                                                                     | [MockExamResponseMapper.test.ts](../packages/backend/src/modules/mock-exams/http/MockExamResponseMapper.test.ts)                                                                                                                                                                                                                                                                                              |
@@ -112,6 +111,7 @@ A workflow owns a process that crosses modules and has no natural owner among th
 - `learning-content` may use `sources`, never the reverse.
 - `runtime/` and `database/` import no module and no workflow. The exceptions are the root `layers.ts`, `testing/`, and a table file, which may import its owner's `domain/`.
 - A shared write between two data owners, such as deleting progress for a path reset and for account deletion, is an operation each owner exports and the workflows call.
+- What a module deletes for a learner is its `<Module>AccountData` service in `application/`, public, with `forgetAccount(userId)` for account cleanup and `resetPath(userId, pathId)` for a path reset, each only where the module has such data. It opens no transaction: the workflow's covers every owner. See [WrittenStudyAccountData](../packages/backend/src/modules/written-study/application/WrittenStudyAccountData.ts) and [CleanUpAccountCommand](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.ts), which calls them. `staff` and `notifications` use the same form for data that no path owns.
 
 ## Inside a module
 
@@ -146,6 +146,19 @@ The port types are `InfrastructureError` and the page types: what `database/Curs
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
+### Better Auth, sessions and user locks
+
+Better Auth's instance, options and hooks, with their `Effect.run` bridge, stay in [`packages/auth`](../packages/auth/src/index.ts), and the `Authentication` middleware in [`runtime/http`](../packages/backend/src/runtime/http/Authentication.ts). When `identity` is rewritten, its part goes into the usual folders:
+
+| Concern                               | Files                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| The route that hands requests over    | `http/AuthHandlers.ts`, exporting `layer`                                                                                    |
+| A write Better Auth has to make       | `application/ports/<Concept>Repository.ts`, implemented by `infrastructure/integrations/Auth<Concept>Repository.ts`          |
+| A read of sessions or accounts        | `application/ports/<Concept>Reader.ts`, implemented in `infrastructure/persistence/` like any reader                         |
+| Locking an account for another module | `application/ports/UserLockRepository.ts`, its `Sql` adapter and statements, and a public `application/UserLocks.ts` service |
+
+A write Better Auth does not have to make is an ordinary repository. Better Auth does not run in the caller's transaction, so a command calls such a repository outside it.
+
 ### public.ts
 
 The whole public surface of a module, as named re-exports. It is the one place besides the package entries where re-exporting is allowed, and `export *` is not.
@@ -158,6 +171,8 @@ export { StaffPermissionMissing } from './domain/StaffErrors.js'
 ```
 
 Export business capabilities (`StaffAccess`, `WrittenEvidence`, `DailyPlans`), never one service with everything. A public service hides its dependencies in its layer, declares its errors, and runs inside the caller's transaction. Nothing from `infrastructure/`, `http/` or `jobs/` is exported, and no repository, reader or statements. An error another module or an HTTP handler must handle lives in `domain/` or `application/`, not in `ports/`.
+
+A check another module needs, such as access, is a `require` method of a public `<Name>Access` service, never a function or a reader: [StaffAccess](../packages/backend/src/modules/staff/application/StaffAccess.ts) is the example, and [PreparationAccessService](../packages/backend/src/modules/preparation/application/PreparationAccessService.ts), which opens a learner's path, keeps the `Service` suffix of its module until that is rewritten. No module imports a reader, repository or statements from another's `public.ts`.
 
 `http/` is private except its [shared response mappers](#shared-response-mappers). The owner of an endpoint maps its response; a larger shape that several endpoints share is a read model exported by its owner through `public.ts`.
 
@@ -190,12 +205,13 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
 - A span is named after the file and function: `SubmitAnswerCommand.execute`.
+- The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts). A module not yet rewritten keeps `api/modules/<module>/<Name>`.
 
 ## Effect
 
 - A named operation is `Effect.fn`; an internal helper that needs no span is `Effect.fnUntraced`. Use `Effect.gen` for several steps and `pipe` for short transformations.
 - A dependency is a `Context.Service` provided by a `Layer`. A plain function that needs neither injection nor hidden dependencies stays a plain function.
-- `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge. Domain and application code has no `async`, `await` or `new Promise`.
+- `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge in [`packages/auth`](../packages/auth/src/index.ts). Domain and application code has no `async`, `await` or `new Promise`.
 - Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in a module or workflow, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
 - Fibers are forked only in `runtime/`, `jobs/` and the root `layers.ts`, which starts the worker's consumers.
 - Configuration is read with `Config`, secrets as `Redacted`. Only the applications load environment files; the backend never reads `process.env`.
@@ -212,7 +228,7 @@ A rule is a function in `domain/`: synchronous for a calculation, an `Effect` wh
 
 A Decider is for a model with a complex lifecycle: study sessions, mock exam attempts, work items and the editorial workflow. Marking a notification read or changing a setting does not get one. `decide` turns the current state and a command into events or a domain error; `evolve` applies one event. Events are values between the two. There is no event store; a history the product needs, such as learning evidence or the XP ledger, is that module's own table.
 
-[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy: `decide` returns the events of one command or the errors that command can raise, and `evolve` applies an event with an exhaustive match.
+[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy. The commands are a `Data.taggedEnum` in the Decider's file and the events another in [`<Model>Event.ts`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionEvent.ts) beside it, which an adapter may import. A `Decisions` table gives each command the events it emits and the errors it can raise, `Deciders` holds one function per command and `decide` picks it, without a span of its own; `evolve` applies an event with `$match`.
 
 ## Application
 
@@ -221,24 +237,29 @@ A command owns one intent: access checks, the transaction, lock order, domain de
 ```ts
 export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
   const notificationRepository = yield* NotificationRepository
+  const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
 
-  const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
+  const marked = yield* notificationRepository.markRead(input.userId, input.notificationId, readAt)
 
   if (!marked) {
     return yield* new NotificationNotFound()
   }
+
+  return yield* notificationReader.countUnread(input.userId)
 })
 ```
 
 A command that locks, decides and writes opens one transaction around those steps, as [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts) does.
 
+- A file of `application/` that is no command or query holds a step with logic of its own that several operations share, such as [StudySessionStart](../packages/backend/src/modules/written-study/application/StudySessionStart.ts). One that only forwards a port call or fills in an argument of another module's service is not written; the operation makes the call itself. A public service is the exception, since it is how another module reaches a port.
 - A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
-- A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start. A shared function that has to commit that way takes the command's `Transaction` service as an argument, because only a command obtains it.
-- A command does not build the response. It returns what it decided or the identifier of what it created, and the handler reads the view after the commit.
+- A change that must survive a refusal commits in a transaction of its own: an exam that ran out of time stays finished when the command that found it refuses. [AttemptExpiry](../packages/backend/src/modules/mock-exams/application/AttemptExpiry.ts) shows where that transaction goes. A command that can look before it writes commits the change first (`expireDueAttempt`). A command whose own locked rule discovers it lets the refused transaction roll back, then commits the change and refuses (`refuseExpired`). A shared function that commits takes the command's `Transaction` service as an argument, because only a command obtains it.
+- A command returns everything the handler answers with, apart from what the request already carries, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
-- A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
-- A check of a permission that can be revoked concurrently belongs in the transaction of the write it guards.
+- `execute` takes one value: a single obvious argument directly, such as a key, several as one `Input` object, as [SaveAttemptDraftCommand](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.ts) does. The signed-in user is `userId` in an operation on their own data and `actorId` in one that checks a team permission, where `userId` names the account acted on. Either comes from the session; an identifier in a URL is data, never the actor.
+- A permission that can be revoked while the request runs is checked inside the transaction of the write it guards, after a lock the revocation also takes: [`StaffChanges.perform`](../packages/backend/src/modules/staff/application/StaffChanges.ts) for a team permission, `lockUser` or the assignment share lock for path access, as in [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A check before the transaction only refuses early. The one exception is a learner's note or favourite, a single statement that a path reset keeps and nobody else sees: [MarkFavoriteCommand](../packages/backend/src/modules/written-study/application/MarkFavoriteCommand.ts) checks access right before it.
+- A command or query on a learner's path calls [`PreparationAccessService.require`](../packages/backend/src/modules/preparation/application/PreparationAccessService.ts) with the actor, the path and the exam part it needs.
 - A worker or seed operation has its own command. There is no flag that skips authorization. A seed command that checks no permission is named `Seed*Command`, stays out of `public.ts` and the application's services, and only `seed/` and tests may import it.
 - Repeating an operation is safe through business keys, versions and conditional writes, not a client idempotency key. The same intent returns the stored result without a second effect; a conflicting one is a business error.
 
@@ -297,14 +318,14 @@ A single atomic statement needs no transaction. A row lock that only serializes 
 
 Every error is a `Schema.TaggedError`.
 
-| Kind                 | Declared in                      | Example                   |
-| -------------------- | -------------------------------- | ------------------------- |
-| Business rule        | `domain/*Errors.ts`              | `SessionAlreadyFinished`  |
-| Use case             | `application/*Errors.ts`         | `PreparationAccessDenied` |
-| Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`     |
-| Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`    |
+| Kind                 | Declared in                      | Example                  |
+| -------------------- | -------------------------------- | ------------------------ |
+| Business rule        | `domain/*Errors.ts`              | `SessionAlreadyFinished` |
+| Use case             | `application/*Errors.ts`         | `StudyDocumentNotFound`  |
+| Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`    |
+| Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`   |
 
-**Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error.
+**Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error. Something that does not exist is always `<Thing>NotFound`, declared where it is refused: in [MockExamApplicationErrors](../packages/backend/src/modules/mock-exams/application/MockExamApplicationErrors.ts) for a lookup, in [StaffErrors](../packages/backend/src/modules/staff/domain/StaffErrors.ts) when a policy also refuses it. `Missing` names only a permission or role the actor lacks.
 
 **Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store, a failed foreign call) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
 
@@ -329,17 +350,18 @@ export class NotificationNotFound extends Schema.TaggedError<
 
 A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation (a command, a query, an application service or a reader), maps each business error to a contract error and shapes the response. It holds no business logic.
 
-A handler whose command does not return the view reads it afterwards, in a later step of the same `Effect.gen`. A GET handler may also run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
+A handler reads nothing after a command: it maps what the command returns. Its response mapper may still resolve what other modules own, such as references and asset addresses. A GET handler may run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
 
 ```ts
 .handle('MarkNotificationRead', ({ params }) =>
   CurrentUser.pipe(
     Effect.flatMap(user =>
       MarkNotificationReadCommand.execute({
-        actorId: user.id,
+        userId: user.id,
         notificationId: params.notificationId,
-      }).pipe(Effect.andThen(unreadCountOf(user.id))),
+      }),
     ),
+    Effect.map(toUnreadCount),
     Effect.catchTags({ NotificationNotFound: () => Effect.fail(new NotificationNotFound()) }),
   ),
 )
@@ -349,7 +371,7 @@ Every endpoint except the health check declares one rate limit in its contract, 
 
 A request body is limited to 2 MiB, and a larger one is answered with 413 `PayloadTooLarge`. A route that hands the request to a library's own handler uses `fromBoundedWebHandler`, or the library reads the body past the limit.
 
-An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
+An unmapped business error does not compile. Write each endpoint's mappings out in its handler. Handlers may share the function that builds one error, but never an object of mappings, as [MockExamHandlers](../packages/backend/src/modules/mock-exams/http/MockExamHandlers.ts) shows. Contracts stay organized by product feature in `api-contracts`, which keeps its own file layout; they need not mirror the modules.
 
 ## Jobs and the worker
 
@@ -362,6 +384,10 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 | `jobs/AttemptDeadlineHandler.ts`                | `handle`: takes the decoded payload and calls one application operation. |
 
 `runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
+
+A queue is registered in two places. The `layers.ts` of its owner exports its layer as `queues` and its process loop as `consume<Jobs>`, as in [account-deletion](../packages/backend/src/workflows/account-deletion/layers.ts). The root [`layers.ts`](../packages/backend/src/layers.ts) lists `queues` in `requestQueues` when a request can offer a job, else in `workerApplication`, and supervises the loop in `startJobConsumers`.
+
+A periodic job has no command to offer it. Next to the queue layer, `infrastructure/jobs/<Concept>Queue.ts` exports a `schedule<Jobs>` loop that offers one job per period under an ID naming that period, so restarts and several workers offer it once, and logs a failed offer and carries on. It is exported and supervised like a process loop. The [upload purge](../packages/backend/src/runtime/storage/UploadPurgeJob.ts) is the reference for the loop; being in `runtime/`, outside a module's folders, it shares a file with its consumer.
 
 - A command offers a job inside its transaction, so the job exists only if the change commits.
 - Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect and returns `jobSkipped`, so it can be told from a completed one.
@@ -437,6 +463,7 @@ The list of composition files is in the test. A file gets on it only if it wires
 - `testing/OnTestDatabase.ts` gives a service test the module's layers over the worker's database.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
+- A use case test that fixes the order of a transaction takes `makeJournal` from `testing/Journal.ts`: its `transaction` layer notes `begin` and then `commit` or `rollback`, and its `note` is what the module's doubles call. See [MarkNotificationReadCommand.test.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.test.ts).
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn`, stubbed globals or environment, or fake timers.
 - Each test creates its own accounts and data. No `TRUNCATE`, no unfiltered `DELETE`, no dependence on order.
 - Synchronize concurrent operations with `Deferred`, never with sleeps.

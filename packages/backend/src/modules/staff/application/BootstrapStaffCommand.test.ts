@@ -4,7 +4,7 @@ import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as StaffPorts from '../testing/StaffPorts.js'
 import * as BootstrapStaffCommand from './BootstrapStaffCommand.js'
-import { StaffAccountMissing, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
+import { StaffAccountNotFound, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
 
 describe('BootstrapStaffCommand', () => {
   it.effect('makes the account of the address the first admin', () => {
@@ -36,7 +36,7 @@ describe('BootstrapStaffCommand', () => {
       situation: 'for an address no account uses',
       name: 'nobody',
       hasAdmin: false,
-      refusal: new StaffAccountMissing(),
+      refusal: new StaffAccountNotFound(),
     },
   ])('writes nothing $situation', ({ name, hasAdmin, refusal }) => {
     const journal = makeJournal()

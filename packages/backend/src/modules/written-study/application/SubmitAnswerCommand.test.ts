@@ -54,6 +54,7 @@ describe('SubmitAnswerCommand', () => {
     const layers = Layer.mergeAll(
       ApplicationFixtures.assignedPath,
       ApplicationFixtures.lockingLearner(journal),
+      ApplicationFixtures.writtenView(journal),
       Layer.mock(StudySessionRepository)({
         find: () => Effect.succeed(found),
         save: () => journal.note('save answer'),
@@ -110,6 +111,8 @@ describe('SubmitAnswerCommand', () => {
       expect(yield* command).toEqual({
         awardedXp: LearningXp.make(3),
         rewards: noLearningRewards,
+        question: ApplicationFixtures.storedQuestion,
+        session: ApplicationFixtures.storedSession(),
       })
 
       expect(journal.entries).toEqual([
@@ -121,6 +124,8 @@ describe('SubmitAnswerCommand', () => {
         'award 3',
         'count streak',
         'grant rewards',
+        'read question',
+        'read session',
         'commit',
       ])
     }),
@@ -147,16 +152,24 @@ describe('SubmitAnswerCommand', () => {
       expect(yield* command).toEqual({
         awardedXp: LearningXp.make(0),
         rewards: noLearningRewards,
+        question: ApplicationFixtures.storedQuestion,
+        session: ApplicationFixtures.storedSession(),
       })
 
-      expect(journal.entries).toEqual(['begin', 'lock user', 'commit'])
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'read question',
+        'read session',
+        'commit',
+      ])
     }),
   )
 
   it.effect.each([
     {
       name: 'a session the learner does not have',
-      tag: 'SessionQuestionMissing',
+      tag: 'SessionQuestionNotFound',
       changes: { found: Option.none<WrittenStudySession>() },
     },
     {

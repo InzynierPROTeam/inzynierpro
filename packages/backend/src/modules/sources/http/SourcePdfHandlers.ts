@@ -33,7 +33,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSourcePdfs', handlers
         Effect.map(SourcePdfResponseMapper.toPdfResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ContentUploadMissing: () => Effect.fail(new ContentUploadNotFound()),
+          ContentUploadNotFound: () => Effect.fail(new ContentUploadNotFound()),
           ContentUploadRejected: ({ reason }) => Effect.fail(new ContentUploadRejected({ reason })),
         }),
       ),

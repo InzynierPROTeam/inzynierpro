@@ -5,7 +5,7 @@ import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { DailyPlans, type DailyPlanSettingsChange } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 
@@ -24,11 +24,15 @@ export const execute = Effect.fn('ChangeDailyPlanSettingsCommand.execute')(funct
   const userLockService = yield* UserLockService
   const studyMaterialReader = yield* StudyMaterialReader
   const dailyPlans = yield* DailyPlans
+  const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLockService.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+
+      const { goal } = yield* preparationAccessService.require(userId, pathId, {
+        part: writtenExamAccess,
+      })
 
       const part: ExamPart = writtenExamAccess
 

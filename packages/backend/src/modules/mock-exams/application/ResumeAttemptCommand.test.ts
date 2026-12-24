@@ -24,7 +24,13 @@ describe('ResumeAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(5)
       yield* ResumeAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...resuming, 'AttemptResumed', 'schedule', 'commit'])
+      expect(journal.entries).toEqual([
+        ...resuming,
+        'AttemptResumed',
+        'schedule',
+        'read view',
+        'commit',
+      ])
       expect(scheduled).toEqual([
         { ...AttemptFixtures.attemptKey, deadline: AttemptFixtures.minutesIn(13) },
       ])
@@ -40,7 +46,7 @@ describe('ResumeAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(5)
       yield* ResumeAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...resuming, 'commit'])
+      expect(journal.entries).toEqual([...resuming, 'read view', 'commit'])
     }).pipe(
       Effect.provide(
         Layer.merge(

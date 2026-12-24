@@ -9,7 +9,7 @@ import { AssignmentService } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
-import { LearnerWrittenData } from '~backend/modules/written-study/public.js'
+import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 export const assignedPaths = [
@@ -41,7 +41,7 @@ export const cleanupStubs = () => {
     Layer.mock(PathLearningStateService)({
       deletePathLearningState: (_userId, pathId) => journal.note(`delete path state of ${pathId}`),
     }),
-    Layer.mock(LearnerWrittenData)({ forgetAccount: forgetting('written study') }),
+    Layer.mock(WrittenStudyAccountData)({ forgetAccount: forgetting('written study') }),
     Layer.mock(OralStudyDataService)({ forgetAccount: forgetting('oral study') }),
     Layer.mock(XpDataService)({ forgetAccount: forgetting('XP') }),
     Layer.mock(StreakDataService)({ forgetAccount: forgetting('streak') }),

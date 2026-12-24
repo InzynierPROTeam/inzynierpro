@@ -20,7 +20,7 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
 const { userId, pathId } = AttemptFixtures.attemptKey
 
-const preview = GetMockExamPreviewQuery.execute(userId, pathId)
+const preview = GetMockExamPreviewQuery.execute({ userId, pathId })
 
 const blueprint = {
   id: ExamBlueprintId.make(AttemptFixtures.uuid(4)),

@@ -49,7 +49,7 @@ export const move = Effect.fnUntraced(function* (
 
   const [event] = yield* MockExamAttemptDecider.decide(
     attempt,
-    MockExamAttemptDecider.AttemptCommand.cases[command].make({ at }),
+    MockExamAttemptDecider.AttemptCommand[command]({ at }),
   )
 
   const next = MockExamAttemptDecider.evolve(attempt, event!)

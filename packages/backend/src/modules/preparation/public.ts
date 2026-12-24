@@ -1,8 +1,6 @@
 export { AssignmentService } from './application/AssignmentService.js'
 
-export { checkPathAccess, requirePathAccess } from './application/PathAccessPolicy.js'
-
-export { PreparationReader } from './application/PreparationReader.js'
+export { PreparationAccessService } from './application/PreparationAccessService.js'
 
 export { PathPermissionDenied } from './domain/Errors.js'
 

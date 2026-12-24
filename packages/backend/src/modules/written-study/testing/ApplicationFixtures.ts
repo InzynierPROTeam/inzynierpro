@@ -5,19 +5,26 @@ import {
   regularStudySession,
   SessionQuestionPosition,
 } from '@inzpro/domain/modules/learning/study-session'
-import { bothExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import { bothExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import {
   LearningRoundNumber,
   type LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
-import { PreparationReader, UserQualificationPath } from '~backend/modules/preparation/public.js'
+import {
+  PathPermissionDenied,
+  PreparationAccessService,
+  UserQualificationPath,
+} from '~backend/modules/preparation/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
+import { StudySessionReader } from '../application/ports/StudySessionReader.js'
 import type { DocumentQuestionPool, SessionCandidate } from '../domain/StudyMaterial.js'
+import type { SessionQuestion } from '../domain/StudySession.js'
 import type { StudySession } from '../domain/StudySession.js'
 import * as StudyFixtures from './StudyFixtures.js'
 
@@ -53,11 +60,16 @@ export const learnerPath = Schema.decodeSync(UserQualificationPath)({
   },
 })
 
-export const assignedPath = Layer.mock(PreparationReader)({
-  path: () => Effect.succeedSome(learnerPath),
+export const assignedPath = Layer.mock(PreparationAccessService)({
+  require: (_userId, _pathId, access) =>
+    access?.part === writtenExamAccess
+      ? Effect.succeed(learnerPath)
+      : Effect.fail(new PathPermissionDenied()),
 })
 
-export const unassignedPath = Layer.mock(PreparationReader)({ path: () => Effect.succeedNone })
+export const unassignedPath = Layer.mock(PreparationAccessService)({
+  require: () => Effect.fail(new PathPermissionDenied()),
+})
 
 export const lockingLearner = (journal: Journal) =>
   Layer.mergeAll(
@@ -94,6 +106,28 @@ export const storedSession = (changes: Partial<StudySession> = {}): StudySession
   endedAt: Option.none(),
   ...changes,
 })
+
+export const storedQuestion: SessionQuestion = {
+  sessionId: StudyFixtures.sessionId,
+  position: SessionQuestionPosition.make(1),
+  questionId: StudyFixtures.questionIdOf(1),
+  questionRevisionId: StudyFixtures.revisionIdOf(1),
+  body: 'Question',
+  explanation: paragraphs('Because'),
+  answers: [{ id: StudyFixtures.correctAnswerIdOf(1), text: 'A', isCorrect: true }],
+  isWithdrawn: false,
+  explanationOpenedAt: Option.none(),
+  noteOpenedAt: Option.none(),
+  answer: Option.none(),
+  isFavorite: false,
+  note: Option.none(),
+}
+
+export const writtenView = (journal: Journal) =>
+  Layer.mock(StudySessionReader)({
+    find: () => Effect.as(journal.note('read session'), Option.some(storedSession())),
+    question: () => Effect.as(journal.note('read question'), Option.some(storedQuestion)),
+  })
 
 export const candidate = (index: number): SessionCandidate => ({
   questionId: StudyFixtures.questionIdOf(index),

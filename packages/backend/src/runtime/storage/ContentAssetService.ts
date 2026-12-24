@@ -13,7 +13,7 @@ export class ContentAssetService extends Context.Service<
   {
     readonly sign: (contents: ReadonlyArray<AnyRichContent>) => Effect.Effect<ContentAssetAddresses>
   }
->()('api/runtime/storage/ContentAssetService') {
+>()('backend/runtime/storage/ContentAssetService') {
   static readonly layer = Layer.effect(
     ContentAssetService,
     Effect.gen(function* () {

@@ -5,7 +5,7 @@ import { DateTime, Effect, Exit, Option } from 'effect'
 
 import { MockExamAttemptRepository } from '../application/ports/MockExamAttemptRepository.js'
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
-import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
+import { AttemptEvent } from '../domain/MockExamAttemptEvent.js'
 import * as AttemptFixtures from './AttemptFixtures.js'
 import * as InMemoryMockExamAttemptRepository from './InMemoryMockExamAttemptRepository.js'
 import { mockExamAttemptRepositoryContract } from './MockExamAttemptRepositoryContract.js'
@@ -49,7 +49,7 @@ layer(InMemoryMockExamAttemptRepository.layer({ duration: known.duration, revisi
         const saved = yield* Effect.exit(
           mockExamAttemptRepository.save(
             running,
-            MockExamAttemptDecider.AttemptEvent.cases.AttemptPaused.make({ pausedAt }),
+            AttemptEvent.AttemptPaused({ pausedAt }),
             AttemptClockPolicy.pausesOf(running),
           ),
         )

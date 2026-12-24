@@ -1,31 +1,38 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { noExamBlueprint } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
-import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Effect, Option, Random } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import * as ExamDrawPolicy from '../domain/ExamDrawPolicy.js'
 import { MockExamUnavailable } from '../domain/MockExamErrors.js'
 import { createAttempt } from './AttemptCreation.js'
 import { expireDueAttempt } from './AttemptExpiry.js'
-import { requireExamAccess } from './ExamAccess.js'
+import { type AttemptView, readStoredAttemptView } from './AttemptView.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { ExamBlueprintReader } from './ports/ExamBlueprintReader.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('StartAttemptCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const examBlueprintReader = yield* ExamBlueprintReader
+  const preparationAccessService = yield* PreparationAccessService
 
-  yield* requireExamAccess(userId, pathId)
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
   const start = Effect.gen(function* () {
     yield* userLockService.lockUser(userId)
@@ -38,7 +45,7 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
 
       return AttemptClockPolicy.isDue(attempt, yield* DateTime.now)
         ? Option.none()
-        : Option.some(attempt.id)
+        : Option.some(yield* readStoredAttemptView({ userId, pathId, attemptId: attempt.id }))
     }
 
     const blueprint = yield* examBlueprintReader.assignedTo(pathId).pipe(
@@ -74,12 +81,12 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
       yield* Random.shuffle(taken),
     )
 
-    return Option.some(attemptId)
+    return Option.some(yield* readStoredAttemptView({ userId, pathId, attemptId }))
   })
 
   const started = yield* expireDueAttempt(transaction, userId, pathId).pipe(
     Effect.andThen(transaction.run(start)),
-    Effect.repeat({ until: Option.isSome<MockExamAttemptId> }),
+    Effect.repeat({ until: Option.isSome<AttemptView> }),
   )
 
   return started.value

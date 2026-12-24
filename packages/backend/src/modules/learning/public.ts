@@ -1,5 +1,7 @@
 export { DailyPlans } from './application/DailyPlans.js'
 
+export { StudySessionNotFound } from './application/LearningApplicationErrors.js'
+
 export { ReviewScheduler } from './application/ReviewScheduler.js'
 
 export {
@@ -17,9 +19,8 @@ export {
   QuestionNotOnPath,
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
-  SessionQuestionMissing,
+  SessionQuestionNotFound,
   StaleSessionScope,
-  StudySessionMissing,
 } from './domain/LearningErrors.js'
 
 export { LearningRoundNumber, LearningRoundProgress } from './domain/LearningRound.js'

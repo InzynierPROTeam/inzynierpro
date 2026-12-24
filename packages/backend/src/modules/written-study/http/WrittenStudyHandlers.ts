@@ -67,7 +67,6 @@ import * as SaveQuestionNoteCommand from '../application/SaveQuestionNoteCommand
 import * as StartFavoritesSessionCommand from '../application/StartFavoritesSessionCommand.js'
 import * as StartReviewSessionCommand from '../application/StartReviewSessionCommand.js'
 import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
-import * as StoredStudySession from '../application/StoredStudySession.js'
 import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
 import * as UnmarkFavoriteCommand from '../application/UnmarkFavoriteCommand.js'
 import type { UnfinishedSessionExists } from '../application/WrittenStudyErrors.js'
@@ -93,23 +92,6 @@ const studySessionNotFound = () => Effect.fail(new StudySessionNotFound())
 
 const studySessionAlreadyStarted = ({ sessionId, currentPosition }: UnfinishedSessionExists) =>
   Effect.fail(new StudySessionAlreadyStarted({ sessionId, currentPosition }))
-
-type WrittenSessionKey = Effect.Success<ReturnType<typeof sessionKey>>
-
-const currentSession = <E>(key: WrittenSessionKey, whenRemoved: () => Effect.Effect<never, E>) =>
-  GetSessionQuery.execute(key).pipe(
-    Effect.flatMap(
-      Option.match({
-        onNone: whenRemoved,
-        onSome: session => Effect.succeed(WrittenStudyResponseMapper.toSessionResponse(session)),
-      }),
-    ),
-  )
-
-const startedSession = (key: WrittenSessionKey) =>
-  StoredStudySession.readStoredStudySession(key).pipe(
-    Effect.map(WrittenStudyResponseMapper.toSessionResponse),
-  )
 
 const nullableSession = (found: Option.Option<StudySession>) =>
   Option.getOrNull(Option.map(found, WrittenStudyResponseMapper.toSessionResponse))
@@ -203,7 +185,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             documentId: payload.documentId,
             questionCount: payload.questionCount,
             questionSelection: payload.questionSelection,
-          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
+          }).pipe(Effect.map(WrittenStudyResponseMapper.toSessionResponse)),
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
@@ -270,17 +252,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
     )
     .handle('EndSession', ({ params }) =>
       sessionKey(params).pipe(
-        Effect.flatMap(key =>
-          Effect.gen(function* () {
-            const rewards = yield* EndStudySessionCommand.execute(key)
-            const session = yield* currentSession(key, studySessionNotFound)
-
-            return { session, rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards) }
-          }),
-        ),
+        Effect.flatMap(EndStudySessionCommand.execute),
+        Effect.map(({ rewards, session }) => ({
+          session: WrittenStudyResponseMapper.toSessionResponse(session),
+          rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards),
+        })),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          StudySessionMissing: studySessionNotFound,
+          StudySessionNotFound: studySessionNotFound,
         }),
       ),
     )
@@ -301,56 +280,42 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
     .handle('RecordSessionAssistance', ({ params, payload }) =>
       sessionKey(params).pipe(
         Effect.flatMap(key =>
-          Effect.gen(function* () {
-            const input = { ...key, position: params.position }
-            yield* OpenAssistanceCommand.execute({ ...input, kind: payload.kind })
-            const found = yield* GetSessionQuestionQuery.execute(input)
-
-            if (Option.isNone(found)) {
-              return yield* sessionQuestionNotFound()
-            }
-
-            return yield* sessionQuestionResponse(params.qualificationPathId)(found.value)
+          OpenAssistanceCommand.execute({
+            ...key,
+            position: params.position,
+            kind: payload.kind,
           }),
         ),
+        Effect.flatMap(sessionQuestionResponse(params.qualificationPathId)),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          SessionQuestionMissing: sessionQuestionNotFound,
+          SessionQuestionNotFound: sessionQuestionNotFound,
         }),
       ),
     )
     .handle('SubmitSessionAnswer', ({ params, payload }) =>
       sessionKey(params).pipe(
         Effect.flatMap(key =>
-          Effect.gen(function* () {
-            const input = { ...key, position: params.position }
-
-            const { awardedXp, rewards } = yield* SubmitAnswerCommand.execute({
-              ...input,
-              questionRevisionId: payload.questionRevisionId,
-              answerId: payload.answerId,
-            })
-
-            const found = yield* GetSessionQuestionQuery.execute(input)
-
-            if (Option.isNone(found)) {
-              return yield* sessionQuestionNotFound()
-            }
-
-            const question = yield* sessionQuestionResponse(params.qualificationPathId)(found.value)
-            const session = yield* currentSession(key, sessionQuestionNotFound)
-
-            return {
+          SubmitAnswerCommand.execute({
+            ...key,
+            position: params.position,
+            questionRevisionId: payload.questionRevisionId,
+            answerId: payload.answerId,
+          }),
+        ),
+        Effect.flatMap(({ awardedXp, rewards, question, session }) =>
+          sessionQuestionResponse(params.qualificationPathId)(question).pipe(
+            Effect.map(signed => ({
               awardedXp,
               rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards),
-              question,
-              session,
-            }
-          }),
+              question: signed,
+              session: WrittenStudyResponseMapper.toSessionResponse(session),
+            })),
+          ),
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          SessionQuestionMissing: sessionQuestionNotFound,
+          SessionQuestionNotFound: sessionQuestionNotFound,
           SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
           QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),
           AnswerNotInQuestion: () => Effect.fail(new InvalidSessionAnswer()),
@@ -382,7 +347,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             ...key,
             documentId: Option.fromNullishOr(payload.documentId),
             questionCount: payload.questionCount,
-          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
+          }).pipe(Effect.map(WrittenStudyResponseMapper.toSessionResponse)),
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
@@ -429,6 +394,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(key =>
           MarkFavoriteCommand.execute({ ...key, questionId: params.questionId }),
         ),
+        Effect.as({ questionId: params.questionId, isFavorite: true }),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           QuestionNotOnPath: questionNotFound,
@@ -440,6 +406,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(key =>
           UnmarkFavoriteCommand.execute({ ...key, questionId: params.questionId }),
         ),
+        Effect.as({ questionId: params.questionId, isFavorite: false }),
         Effect.catchTags({ PathPermissionDenied: pathAccessDenied }),
       ),
     )
@@ -484,7 +451,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
             ...key,
             documentId: Option.fromNullishOr(payload.documentId),
             questionCount: payload.questionCount,
-          }).pipe(Effect.flatMap(sessionId => startedSession({ ...key, sessionId }))),
+          }).pipe(Effect.map(WrittenStudyResponseMapper.toSessionResponse)),
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,

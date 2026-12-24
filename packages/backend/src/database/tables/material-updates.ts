@@ -10,19 +10,19 @@ import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 import { MaterialUpdateRunId } from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
 
-class MaterialUpdatesRow extends Model.Class<MaterialUpdatesRow>('api/database/MaterialUpdatesRow')(
-  {
-    id: Model.GeneratedByDb(MaterialUpdateId),
-    qualificationPathId: QualificationPathId,
-    runId: MaterialUpdateRunId,
-    changesFrom: DateTimeUtc,
-    changesUntil: DateTimeUtc,
-    createdAt: Model.GeneratedByDb(DateTimeUtc),
-  },
-) {}
+class MaterialUpdatesRow extends Model.Class<MaterialUpdatesRow>(
+  'backend/database/MaterialUpdatesRow',
+)({
+  id: Model.GeneratedByDb(MaterialUpdateId),
+  qualificationPathId: QualificationPathId,
+  runId: MaterialUpdateRunId,
+  changesFrom: DateTimeUtc,
+  changesUntil: DateTimeUtc,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
 
 class MaterialUpdateWrittenQuestionsRow extends Model.Class<MaterialUpdateWrittenQuestionsRow>(
-  'api/database/MaterialUpdateWrittenQuestionsRow',
+  'backend/database/MaterialUpdateWrittenQuestionsRow',
 )({
   materialUpdateId: MaterialUpdateId,
   questionId: WrittenQuestionId,
@@ -31,7 +31,7 @@ class MaterialUpdateWrittenQuestionsRow extends Model.Class<MaterialUpdateWritte
 }) {}
 
 class MaterialUpdateOralQuestionsRow extends Model.Class<MaterialUpdateOralQuestionsRow>(
-  'api/database/MaterialUpdateOralQuestionsRow',
+  'backend/database/MaterialUpdateOralQuestionsRow',
 )({
   materialUpdateId: MaterialUpdateId,
   questionId: OralQuestionId,

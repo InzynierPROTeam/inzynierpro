@@ -6,7 +6,7 @@ import type {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import { StudySessionReader } from './ports/StudySessionReader.js'
 
@@ -23,7 +23,8 @@ export const execute = Effect.fn('GetSessionQuestionQuery.execute')(function* ({
   sessionId,
   position,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
   const studySessionReader = yield* StudySessionReader
 
   return yield* studySessionReader.question({ userId, pathId, sessionId }, position)

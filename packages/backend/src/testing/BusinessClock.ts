@@ -8,7 +8,7 @@ export class BusinessClock extends Context.Service<
     readonly set: (now: DateTime.Utc) => Effect.Effect<void>
     readonly reset: Effect.Effect<void>
   }
->()('api/test/harness/BusinessClock') {
+>()('backend/testing/BusinessClock') {
   static readonly layer = Layer.effectContext(
     Effect.gen(function* () {
       const clock = yield* Clock.Clock

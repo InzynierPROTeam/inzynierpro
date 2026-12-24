@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
@@ -42,7 +42,8 @@ const withoutRole = (backendRoot: string, paths: ReadonlyArray<string>) =>
     return !classifyBackendPath(source).legacy && !backendFileRole(backendRoot, source).accepted
   })
 
-const applicationRole = /(?:Command|Query|Service|Job|EventHandler|Projection|Errors|Queue)\.ts$/
+const applicationRole =
+  /(?:Command|Query|Service|Job|EventHandler|Projection|Errors|Queue|AccountData)\.ts$/
 
 const applicationFile = /^packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/application\//
 
@@ -56,6 +57,18 @@ const unsuffixedApplicationFiles = (paths: ReadonlyArray<string>) =>
       !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy,
   )
 
+const accountDataContribution = /\breadonly (?:forgetAccount|resetPath):/
+
+const misnamedAccountData = (paths: ReadonlyArray<string>) =>
+  paths.filter(
+    path =>
+      applicationFile.test(path) &&
+      !path.includes('/application/ports/') &&
+      !path.endsWith('AccountData.ts') &&
+      !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
+      accountDataContribution.test(readFileSync(new URL(path, root), 'utf8')),
+  )
+
 const helpers = {
   learning: ['DailyPlans', 'ReviewScheduler'],
   'mock-exams': [
@@ -65,24 +78,19 @@ const helpers = {
     'AttemptTransition',
     'AttemptView',
     'EditableAttemptQuestion',
-    'ExamAccess',
     'ExamBlueprintPublication',
-    'LearnerMockExamData',
     'LockedExamAccess',
   ],
-  notifications: ['NotificationAccountData', 'NotificationDelivery'],
+  notifications: ['NotificationDelivery'],
   staff: [
     'StaffAccess',
     'StaffAccessSaving',
-    'StaffAccountData',
     'StaffChanges',
     'TeamAccessReplacement',
     'TeamMemberLookup',
   ],
   'written-study': [
-    'LearnerWrittenData',
     'SessionPreviewReading',
-    'StoredStudySession',
     'StudyProgress',
     'StudySessionStart',
     'WrittenEvidence',
@@ -99,6 +107,10 @@ describe('application files', () => {
     ]
 
     expect(unsuffixedApplicationFiles(paths)).toEqual([paths[0]])
+  })
+
+  it('names what clears an account or resets a path after its module', () => {
+    expect(misnamedAccountData(sourceFiles('packages/backend'))).toEqual([])
   })
 
   it('has no role suffix only where listed, as such a file is not checked to be read-only', () => {
@@ -139,6 +151,17 @@ describe('backend layout', () => {
 
     expect(files).not.toEqual([])
     expect(withoutRole(backendRoot, files)).toEqual([])
+  })
+
+  it('identifies everything outside legacy modules as part of the backend', () => {
+    expect(
+      sourceFiles('packages/backend').filter(
+        path =>
+          path.endsWith('.ts') &&
+          !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
+          readFileSync(new URL(path, root), 'utf8').includes("'api/"),
+      ),
+    ).toEqual([])
   })
 
   it('lists only legacy modules that still exist', () => {

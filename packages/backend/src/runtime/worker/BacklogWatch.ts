@@ -15,7 +15,7 @@ export class BacklogWatch extends Context.Service<
     readonly firstRead: Effect.Effect<void>
     readonly isHealthy: Effect.Effect<boolean>
   }
->()('api/runtime/worker/BacklogWatch') {
+>()('backend/runtime/worker/BacklogWatch') {
   static readonly layer = Layer.effect(
     BacklogWatch,
     Effect.gen(function* () {

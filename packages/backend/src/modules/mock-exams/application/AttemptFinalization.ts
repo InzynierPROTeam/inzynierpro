@@ -12,7 +12,7 @@ import {
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
 import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
 
@@ -20,6 +20,7 @@ import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
 import * as ExamScoringPolicy from '../domain/ExamScoringPolicy.js'
 import { type FinishedAttempt, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
+import type { AttemptEvent } from '../domain/MockExamAttemptEvent.js'
 import { ExamStatisticsRepository } from './ports/ExamStatisticsRepository.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
@@ -29,9 +30,12 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const writtenEvidence = yield* WrittenEvidence
   const learningRewardsService = yield* LearningRewardsService
   const streakActivityService = yield* StreakActivityService
+  const preparationAccessService = yield* PreparationAccessService
   const { userId, pathId, finishedAt } = attempt
 
-  const { goal } = yield* requirePathAccess(userId, pathId, { includeArchived: true })
+  const { goal } = yield* preparationAccessService.require(userId, pathId, {
+    includeArchived: true,
+  })
 
   const passedFullExamsBefore = yield* mockExamAttemptRepository.countPassedFullExams(
     userId,
@@ -130,7 +134,7 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
 
 export const finishAttempt = Effect.fn('AttemptFinalization.finishAttempt')(function* (
   attempt: MockExamAttempt,
-  events: ReadonlyArray<MockExamAttemptDecider.AttemptEvent>,
+  events: ReadonlyArray<AttemptEvent>,
 ) {
   const next = events.reduce(MockExamAttemptDecider.evolve, attempt)
 

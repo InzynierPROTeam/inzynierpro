@@ -56,7 +56,7 @@ import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 
 class QuestionReferencesRow extends Model.Class<QuestionReferencesRow>(
-  'api/database/QuestionReferencesRow',
+  'backend/database/QuestionReferencesRow',
 )({
   id: Model.GeneratedByDb(Uuid),
   writtenRevisionId: Model.FieldOption(QuestionRevisionId),
@@ -74,7 +74,7 @@ class QuestionReferencesRow extends Model.Class<QuestionReferencesRow>(
 }) {}
 
 class WrittenQuestionsRow extends Model.Class<WrittenQuestionsRow>(
-  'api/database/WrittenQuestionsRow',
+  'backend/database/WrittenQuestionsRow',
 )({
   id: WrittenQuestionId,
   documentId: ReferenceDocumentId,
@@ -84,7 +84,7 @@ class WrittenQuestionsRow extends Model.Class<WrittenQuestionsRow>(
 }) {}
 
 class QuestionRevisionsRow extends Model.Class<QuestionRevisionsRow>(
-  'api/database/QuestionRevisionsRow',
+  'backend/database/QuestionRevisionsRow',
 )({
   id: QuestionRevisionId,
   questionId: WrittenQuestionId,
@@ -105,19 +105,19 @@ class QuestionRevisionsRow extends Model.Class<QuestionRevisionsRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class QuestionAnswersRow extends Model.Class<QuestionAnswersRow>('api/database/QuestionAnswersRow')(
-  {
-    id: QuestionAnswerId,
-    questionRevisionId: QuestionRevisionId,
-    text: QuestionAnswerText,
-    isCorrect: Schema.Boolean,
-    createdAt: Model.GeneratedByDb(DateTimeUtc),
-    updatedAt: Model.GeneratedByDb(DateTimeUtc),
-  },
-) {}
+class QuestionAnswersRow extends Model.Class<QuestionAnswersRow>(
+  'backend/database/QuestionAnswersRow',
+)({
+  id: QuestionAnswerId,
+  questionRevisionId: QuestionRevisionId,
+  text: QuestionAnswerText,
+  isCorrect: Schema.Boolean,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  updatedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
 
 class WrittenQuestionPathChangesRow extends Model.Class<WrittenQuestionPathChangesRow>(
-  'api/database/WrittenQuestionPathChangesRow',
+  'backend/database/WrittenQuestionPathChangesRow',
 )({
   id: Model.GeneratedByDb(QuestionPathChangeId),
   questionId: WrittenQuestionId,
@@ -127,7 +127,7 @@ class WrittenQuestionPathChangesRow extends Model.Class<WrittenQuestionPathChang
   changedAt: DateTimeUtc,
 }) {}
 
-class PathQuestionsRow extends Model.Class<PathQuestionsRow>('api/database/PathQuestionsRow')({
+class PathQuestionsRow extends Model.Class<PathQuestionsRow>('backend/database/PathQuestionsRow')({
   qualificationPathId: QualificationPathId,
   documentId: ReferenceDocumentId,
   questionId: WrittenQuestionId,
@@ -136,7 +136,7 @@ class PathQuestionsRow extends Model.Class<PathQuestionsRow>('api/database/PathQ
 }) {}
 
 class OralQuestionCategoriesRow extends Model.Class<OralQuestionCategoriesRow>(
-  'api/database/OralQuestionCategoriesRow',
+  'backend/database/OralQuestionCategoriesRow',
 )({
   id: OralQuestionCategoryId,
   name: Schema.String,
@@ -145,7 +145,7 @@ class OralQuestionCategoriesRow extends Model.Class<OralQuestionCategoriesRow>(
 }) {}
 
 class PathOralCategoriesRow extends Model.Class<PathOralCategoriesRow>(
-  'api/database/PathOralCategoriesRow',
+  'backend/database/PathOralCategoriesRow',
 )({
   qualificationPathId: QualificationPathId,
   categoryId: OralQuestionCategoryId,
@@ -154,7 +154,7 @@ class PathOralCategoriesRow extends Model.Class<PathOralCategoriesRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class OralQuestionsRow extends Model.Class<OralQuestionsRow>('api/database/OralQuestionsRow')({
+class OralQuestionsRow extends Model.Class<OralQuestionsRow>('backend/database/OralQuestionsRow')({
   id: OralQuestionId,
   categoryId: OralQuestionCategoryId,
   categoryPosition: OralCategoryPosition,
@@ -164,7 +164,7 @@ class OralQuestionsRow extends Model.Class<OralQuestionsRow>('api/database/OralQ
 }) {}
 
 class PathOralQuestionsRow extends Model.Class<PathOralQuestionsRow>(
-  'api/database/PathOralQuestionsRow',
+  'backend/database/PathOralQuestionsRow',
 )({
   qualificationPathId: QualificationPathId,
   categoryId: OralQuestionCategoryId,
@@ -173,7 +173,7 @@ class PathOralQuestionsRow extends Model.Class<PathOralQuestionsRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class OralRevisionsRow extends Model.Class<OralRevisionsRow>('api/database/OralRevisionsRow')({
+class OralRevisionsRow extends Model.Class<OralRevisionsRow>('backend/database/OralRevisionsRow')({
   id: OralRevisionId,
   questionId: OralQuestionId,
   body: jsonColumn(RichContent),
@@ -194,7 +194,7 @@ class OralRevisionsRow extends Model.Class<OralRevisionsRow>('api/database/OralR
 }) {}
 
 class OralQuestionStructureChangesRow extends Model.Class<OralQuestionStructureChangesRow>(
-  'api/database/OralQuestionStructureChangesRow',
+  'backend/database/OralQuestionStructureChangesRow',
 )({
   id: Model.GeneratedByDb(Uuid),
   questionId: OralQuestionId,
@@ -207,7 +207,7 @@ class OralQuestionStructureChangesRow extends Model.Class<OralQuestionStructureC
 }) {}
 
 class OralQuestionRegionalLinksRow extends Model.Class<OralQuestionRegionalLinksRow>(
-  'api/database/OralQuestionRegionalLinksRow',
+  'backend/database/OralQuestionRegionalLinksRow',
 )({
   id: Model.GeneratedByDb(OralRegionalLinkId),
   questionId: OralQuestionId,
@@ -219,7 +219,7 @@ class OralQuestionRegionalLinksRow extends Model.Class<OralQuestionRegionalLinks
 }) {}
 
 class OralKnowledgeChecksRow extends Model.Class<OralKnowledgeChecksRow>(
-  'api/database/OralKnowledgeChecksRow',
+  'backend/database/OralKnowledgeChecksRow',
 )({
   id: OralKnowledgeCheckId,
   questionId: OralQuestionId,
@@ -229,7 +229,7 @@ class OralKnowledgeChecksRow extends Model.Class<OralKnowledgeChecksRow>(
 }) {}
 
 class OralKnowledgeCheckRevisionsRow extends Model.Class<OralKnowledgeCheckRevisionsRow>(
-  'api/database/OralKnowledgeCheckRevisionsRow',
+  'backend/database/OralKnowledgeCheckRevisionsRow',
 )({
   id: OralKnowledgeCheckRevisionId,
   knowledgeCheckId: OralKnowledgeCheckId,
@@ -249,7 +249,7 @@ class OralKnowledgeCheckRevisionsRow extends Model.Class<OralKnowledgeCheckRevis
 }) {}
 
 class OralKnowledgeCheckOptionsRow extends Model.Class<OralKnowledgeCheckOptionsRow>(
-  'api/database/OralKnowledgeCheckOptionsRow',
+  'backend/database/OralKnowledgeCheckOptionsRow',
 )({
   id: OralKnowledgeCheckOptionId,
   knowledgeCheckRevisionId: OralKnowledgeCheckRevisionId,
@@ -261,7 +261,7 @@ class OralKnowledgeCheckOptionsRow extends Model.Class<OralKnowledgeCheckOptions
 }) {}
 
 class EditorialRevisionsRow extends Model.Class<EditorialRevisionsRow>(
-  'api/database/EditorialRevisionsRow',
+  'backend/database/EditorialRevisionsRow',
 )({
   type: QuestionContentRevisionKind,
   questionId: Uuid,

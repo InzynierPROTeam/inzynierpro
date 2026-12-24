@@ -10,10 +10,10 @@ export class StaleSessionScope extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('StaleSessionScope', {}) {}
 
-export class SessionQuestionMissing extends Schema.TaggedError<
-  SessionQuestionMissing,
+export class SessionQuestionNotFound extends Schema.TaggedError<
+  SessionQuestionNotFound,
   { readonly brand: unique symbol }
->()('SessionQuestionMissing', {}) {}
+>()('SessionQuestionNotFound', {}) {}
 
 export class SessionAlreadyEnded extends Schema.TaggedError<
   SessionAlreadyEnded,
@@ -24,8 +24,3 @@ export class QuestionRevisionWithdrawn extends Schema.TaggedError<
   QuestionRevisionWithdrawn,
   { readonly brand: unique symbol }
 >()('QuestionRevisionWithdrawn', {}) {}
-
-export class StudySessionMissing extends Schema.TaggedError<
-  StudySessionMissing,
-  { readonly brand: unique symbol }
->()('StudySessionMissing', {}) {}

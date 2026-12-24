@@ -16,10 +16,10 @@ export class TeamMemberPresent extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('TeamMemberPresent', {}) {}
 
-export class TeamMemberMissing extends Schema.TaggedError<
-  TeamMemberMissing,
+export class TeamMemberNotFound extends Schema.TaggedError<
+  TeamMemberNotFound,
   { readonly brand: unique symbol }
->()('TeamMemberMissing', {}) {}
+>()('TeamMemberNotFound', {}) {}
 
 export class LastAdmin extends Schema.TaggedError<LastAdmin, { readonly brand: unique symbol }>()(
   'LastAdmin',

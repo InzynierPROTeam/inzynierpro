@@ -9,7 +9,7 @@ import { Array as Arr, Data, type DateTime, Effect, Option } from 'effect'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
-  SessionQuestionMissing,
+  SessionQuestionNotFound,
 } from '~backend/modules/learning/public.js'
 
 import * as WrittenReviewPolicy from './WrittenReviewPolicy.js'
@@ -37,7 +37,7 @@ export const SessionCommand = Data.taggedEnum<SessionCommand>()
 const questionAt = (session: WrittenStudySession, position: SessionQuestionPosition) =>
   Effect.fromOption(
     Arr.findFirst(session.questions, question => question.position === position),
-  ).pipe(Effect.mapError(() => new SessionQuestionMissing()))
+  ).pipe(Effect.mapError(() => new SessionQuestionNotFound()))
 
 const continuePosition = (session: WrittenStudySession, answered: SessionQuestionPosition) => {
   const open = session.questions.filter(
@@ -125,22 +125,26 @@ const openAssistance = Effect.fnUntraced(function* (
 
 type CommandOf<Tag extends SessionCommand['_tag']> = Extract<SessionCommand, { readonly _tag: Tag }>
 
-type Refusals = {
-  readonly Answer:
-    | SessionQuestionMissing
+type Events = ReadonlyArray<SessionEvent>
+
+type Decisions = {
+  readonly Answer: Effect.Effect<
+    Events,
+    | SessionQuestionNotFound
     | QuestionAlreadyAnswered
     | SessionAlreadyEnded
     | AnswerNotInQuestion
     | QuestionRevisionWithdrawn
-  readonly OpenAssistance: SessionQuestionMissing
-  readonly End: never
+  >
+  readonly OpenAssistance: Effect.Effect<Events, SessionQuestionNotFound>
+  readonly End: Effect.Effect<Events>
 }
 
 type Deciders = {
-  readonly [Tag in SessionCommand['_tag']]: (
+  readonly [Tag in keyof Decisions]: (
     session: WrittenStudySession,
     command: CommandOf<Tag>,
-  ) => Effect.Effect<ReadonlyArray<SessionEvent>, Refusals[Tag]>
+  ) => Decisions[Tag]
 }
 
 const endSession = (session: WrittenStudySession, { at }: CommandOf<'End'>) =>
@@ -152,10 +156,10 @@ const deciders: Deciders = {
   End: endSession,
 }
 
-export const decide = <Tag extends SessionCommand['_tag']>(
+export const decide = <Tag extends keyof Decisions>(
   session: WrittenStudySession,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Effect.Effect<ReadonlyArray<SessionEvent>, Refusals[Tag]> => {
+): Decisions[Tag] => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(session, command)

@@ -16,7 +16,7 @@ import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import type { PdfAsset, PendingFile } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import {
-  ContentUploadMissing,
+  ContentUploadNotFound,
   ContentUploadRejected,
 } from '~backend/runtime/storage/UploadErrors.js'
 import { type Journal, makeJournal } from '~backend/testing/Journal.js'
@@ -170,7 +170,7 @@ describe('ConfirmSourcePdfCommand', () => {
       yield* TestClock.adjust(after)
 
       expect(yield* Effect.flip(ConfirmSourcePdfCommand.execute(input))).toEqual(
-        new ContentUploadMissing(),
+        new ContentUploadNotFound(),
       )
       expect(journal.entries).toEqual([permitted, 'look up'])
     }).pipe(Effect.provide(services(journal, { staged })))

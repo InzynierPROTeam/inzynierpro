@@ -15,7 +15,7 @@ import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 import { ChecklistSequence } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 
-class UserChecklistRow extends Model.Class<UserChecklistRow>('api/database/UserChecklistRow')({
+class UserChecklistRow extends Model.Class<UserChecklistRow>('backend/database/UserChecklistRow')({
   id: Model.GeneratedByDb(UserQualificationChecklistId),
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -25,7 +25,7 @@ class UserChecklistRow extends Model.Class<UserChecklistRow>('api/database/UserC
 }) {}
 
 class UserChecklistMarkRow extends Model.Class<UserChecklistMarkRow>(
-  'api/database/UserChecklistMarkRow',
+  'backend/database/UserChecklistMarkRow',
 )({
   id: Model.GeneratedByDb(Schema.String),
   checklistId: UserQualificationChecklistId,
@@ -45,7 +45,7 @@ export const userChecklistMarks = Table.make(
 )
 
 class UserQualificationPathsRow extends Model.Class<UserQualificationPathsRow>(
-  'api/database/UserQualificationPathsRow',
+  'backend/database/UserQualificationPathsRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -57,7 +57,7 @@ class UserQualificationPathsRow extends Model.Class<UserQualificationPathsRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class UserExamGoalsRow extends Model.Class<UserExamGoalsRow>('api/database/UserExamGoalsRow')({
+class UserExamGoalsRow extends Model.Class<UserExamGoalsRow>('backend/database/UserExamGoalsRow')({
   userId: UserId,
   qualificationPathId: QualificationPathId,
   version: UserExamGoalVersion,

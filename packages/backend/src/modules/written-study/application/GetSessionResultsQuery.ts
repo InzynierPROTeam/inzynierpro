@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import type { SessionQuestionResult } from '../domain/StudySession.js'
 import { StudySessionReader } from './ports/StudySessionReader.js'
@@ -22,7 +22,8 @@ export const execute = Effect.fn('GetSessionResultsQuery.execute')(function* ({
   sessionId,
   page,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
   const studySessionReader = yield* StudySessionReader
   const key = { userId, pathId, sessionId }
   const session = yield* studySessionReader.find(key)

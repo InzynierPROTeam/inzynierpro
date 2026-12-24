@@ -74,6 +74,16 @@ const retrying = ({
     journal.transaction,
     settlementServices(journal),
     Layer.mock(MockExamAttemptReader)({
+      details: ({ attemptId }) =>
+        journal
+          .note('read view')
+          .pipe(
+            Effect.as(
+              Option.some(
+                AttemptFixtures.detailsOf({ ...AttemptFixtures.inProgress, id: attemptId }),
+              ),
+            ),
+          ),
       unfinished: () =>
         Effect.sync(() =>
           Option.map(Option.fromUndefinedOr(readings.shift()), AttemptFixtures.summaryOf),
@@ -109,7 +119,7 @@ describe('StartRetryCommand', () => {
 
       yield* AttemptFixtures.atMinute(0)
 
-      expect(yield* retry).toBe(createdId)
+      expect((yield* retry).attempt.id).toBe(createdId)
       expect(created).toMatchObject([
         {
           goalVersion: LearnerPathFixtures.learnerPath().goal.version,
@@ -135,7 +145,7 @@ describe('StartRetryCommand', () => {
 
       yield* AttemptFixtures.atMinute(minute)
 
-      expect(yield* retry).toBe(retryOfSource.id)
+      expect((yield* retry).attempt.id).toBe(retryOfSource.id)
       expect(created).toEqual([])
     }),
   )

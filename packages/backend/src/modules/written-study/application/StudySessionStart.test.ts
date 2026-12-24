@@ -5,6 +5,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Layer, Option, Random } from 'effect'
+import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { NewStudySession } from '../domain/StudySession.js'
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
@@ -44,7 +45,9 @@ describe('StudySessionStart', () => {
       const stored: Array<NewStudySession> = []
 
       yield* createStudySession(session, ApplicationFixtures.count(2)).pipe(
-        Effect.provide(storing(stored)),
+        Effect.provide(
+          Layer.mergeAll(storing(stored), ApplicationFixtures.writtenView(makeJournal())),
+        ),
         Random.withSeed('order'),
       )
 
@@ -61,7 +64,9 @@ describe('StudySessionStart', () => {
       const stored: Array<NewStudySession> = []
 
       const error = yield* createStudySession(session, ApplicationFixtures.count(3)).pipe(
-        Effect.provide(storing(stored)),
+        Effect.provide(
+          Layer.mergeAll(storing(stored), ApplicationFixtures.writtenView(makeJournal())),
+        ),
         Effect.flip,
       )
 

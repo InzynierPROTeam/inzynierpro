@@ -35,7 +35,7 @@ export type Supervise = <A, E, R>(
 export class Supervision extends Context.Service<
   Supervision,
   { readonly supervise: Supervise; readonly isHealthy: Effect.Effect<boolean> }
->()('api/runtime/worker/Supervision') {
+>()('backend/runtime/worker/Supervision') {
   static readonly layer = Layer.effect(
     Supervision,
     Effect.gen(function* () {

@@ -1,7 +1,7 @@
 import { Schema, Struct } from 'effect'
 import { Statement } from 'effect/sql'
 
-const definition = Symbol('api/database/Table')
+const definition = Symbol('backend/database/Table')
 
 type Model = {
   readonly fields: Schema.Struct.Fields

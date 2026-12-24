@@ -37,8 +37,10 @@ describe('FinishAttemptCommand', () => {
     Effect.gen(function* () {
       const { outcome, entries } = yield* finishing(AttemptFixtures.inProgress, minute)
 
-      expect(outcome).toEqual(Result.succeed(noLearningRewards))
-      expect(entries).toEqual([...locking, `finish ${endReason}`, 'commit'])
+      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(
+        Result.succeed(noLearningRewards),
+      )
+      expect(entries).toEqual([...locking, `finish ${endReason}`, 'read view', 'commit'])
     }),
   )
 
@@ -46,8 +48,10 @@ describe('FinishAttemptCommand', () => {
     Effect.gen(function* () {
       const { outcome, entries } = yield* finishing(AttemptFixtures.finished, 5)
 
-      expect(outcome).toEqual(Result.succeed(noLearningRewards))
-      expect(entries).toEqual([...locking, 'commit'])
+      expect(Result.map(outcome, ({ rewards }) => rewards)).toEqual(
+        Result.succeed(noLearningRewards),
+      )
+      expect(entries).toEqual([...locking, 'read view', 'commit'])
     }),
   )
 

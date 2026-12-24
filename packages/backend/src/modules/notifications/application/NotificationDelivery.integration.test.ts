@@ -4,7 +4,9 @@ import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
@@ -59,6 +61,22 @@ integration('the notification delivery', shared => {
         expect(
           yield* Effect.forEach([leaving.userId, staying.userId, another.userId], countUnread),
         ).toEqual([0, 1, 1])
+      }),
+    )
+
+    it.effect('reaches the others when a recipient is removed during the delivery', () =>
+      Effect.gen(function* () {
+        const accountDeletion = yield* AccountDeletion
+        const transaction = yield* Transaction
+        const removed = yield* signedInVisitor
+        const staying = yield* signedInVisitor
+
+        yield* overlap(
+          accountDeletion.deleteUser(removed.userId),
+          transaction.run(deliver([removed.userId, staying.userId])),
+        )
+
+        expect(yield* countUnread(staying.userId)).toBe(1)
       }),
     )
 

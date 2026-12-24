@@ -81,6 +81,7 @@ import { translatedTextRule } from './rules/translated-text.ts'
 import { typedEffectFnParametersRule } from './rules/typed-effect-fn-parameters.ts'
 import { typedSqlRule } from './rules/typed-sql.ts'
 import { unitTestBoundariesRule } from './rules/unit-test-boundaries.ts'
+import { writtenErrorMappingsRule } from './rules/written-error-mappings.ts'
 
 const conventionsPlugin = eslintCompatPlugin({
   meta: { name: 'conventions' },
@@ -144,6 +145,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'table-ownership': tableOwnershipRule,
     'backend-import-paths': backendImportPathsRule,
     'operation-names': operationNamesRule,
+    'written-error-mappings': writtenErrorMappingsRule,
     'namespace-imports': namespaceImportsRule,
     'no-focused-tests': noFocusedTestsRule,
     'skipped-test-issue': skippedTestIssueRule,

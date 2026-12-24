@@ -14,7 +14,7 @@ import {
   AdminRoleMissing,
   LastAdmin,
   StaffPermissionMissing,
-  TeamMemberMissing,
+  TeamMemberNotFound,
   TeamMemberPresent,
 } from './StaffErrors.js'
 
@@ -88,7 +88,7 @@ describe('StaffAccessPolicy', () => {
     {
       situation: 'a non-member, before anything about admins',
       replacement: { actor: manager, current: noTeamAccess, next: admin, hasOtherAdmin: false },
-      outcome: new TeamMemberMissing(),
+      outcome: new TeamMemberNotFound(),
     },
     {
       situation: 'a manager making an admin',

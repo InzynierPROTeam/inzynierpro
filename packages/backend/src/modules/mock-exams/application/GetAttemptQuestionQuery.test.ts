@@ -14,10 +14,10 @@ import * as LearnerPathFixtures from '../testing/LearnerPathFixtures.js'
 import * as GetAttemptQuestionQuery from './GetAttemptQuestionQuery.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-const read = GetAttemptQuestionQuery.execute(
-  AttemptFixtures.attemptKey,
-  AttemptQuestionPosition.make(1),
-)
+const read = GetAttemptQuestionQuery.execute({
+  ...AttemptFixtures.attemptKey,
+  position: AttemptQuestionPosition.make(1),
+})
 
 const stored = (found: Option.Option<MockExamAttemptStatus>) =>
   Layer.mergeAll(

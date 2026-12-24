@@ -136,7 +136,7 @@ export const sessionHandlers = {
       })),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
+        StudySessionNotFound: () => Effect.fail(new StudySessionNotFound()),
       }),
     ),
   GetOralSessionQuestion: ({ params }) =>
@@ -177,7 +177,7 @@ export const sessionHandlers = {
       ),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        SessionQuestionMissing: () => Effect.fail(new SessionQuestionNotFound()),
+        SessionQuestionNotFound: () => Effect.fail(new SessionQuestionNotFound()),
         SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
         QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),
         OralRevisionNotInSession: () => invalidOralSelfAssessment,

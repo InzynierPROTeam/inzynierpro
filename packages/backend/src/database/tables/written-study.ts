@@ -29,7 +29,7 @@ import * as Table from '~backend/database/Table.js'
 import { AssistanceLevel } from '~backend/modules/written-study/domain/WrittenReviewPolicy.js'
 
 class WrittenStudySessionsRow extends Model.Class<WrittenStudySessionsRow>(
-  'api/database/WrittenStudySessionsRow',
+  'backend/database/WrittenStudySessionsRow',
 )({
   id: Model.GeneratedByDb(StudySessionId),
   userId: UserId,
@@ -46,7 +46,7 @@ class WrittenStudySessionsRow extends Model.Class<WrittenStudySessionsRow>(
 }) {}
 
 class WrittenStudySessionQuestionsRow extends Model.Class<WrittenStudySessionQuestionsRow>(
-  'api/database/WrittenStudySessionQuestionsRow',
+  'backend/database/WrittenStudySessionQuestionsRow',
 )({
   studySessionId: StudySessionId,
   position: SessionQuestionPosition,
@@ -59,7 +59,7 @@ class WrittenStudySessionQuestionsRow extends Model.Class<WrittenStudySessionQue
 }) {}
 
 class WrittenStudySessionAnswerOptionsRow extends Model.Class<WrittenStudySessionAnswerOptionsRow>(
-  'api/database/WrittenStudySessionAnswerOptionsRow',
+  'backend/database/WrittenStudySessionAnswerOptionsRow',
 )({
   studySessionId: StudySessionId,
   position: Schema.Int,
@@ -70,7 +70,7 @@ class WrittenStudySessionAnswerOptionsRow extends Model.Class<WrittenStudySessio
 }) {}
 
 class WrittenStudyAnswersRow extends Model.Class<WrittenStudyAnswersRow>(
-  'api/database/WrittenStudyAnswersRow',
+  'backend/database/WrittenStudyAnswersRow',
 )({
   studySessionId: StudySessionId,
   position: Schema.Int,
@@ -82,7 +82,7 @@ class WrittenStudyAnswersRow extends Model.Class<WrittenStudyAnswersRow>(
 }) {}
 
 class WrittenLearningEventsRow extends Model.Class<WrittenLearningEventsRow>(
-  'api/database/WrittenLearningEventsRow',
+  'backend/database/WrittenLearningEventsRow',
 )({
   id: Model.GeneratedByDb(LearningEventId),
   userId: UserId,
@@ -102,7 +102,7 @@ class WrittenLearningEventsRow extends Model.Class<WrittenLearningEventsRow>(
 }) {}
 
 class WrittenLearningRoundsRow extends Model.Class<WrittenLearningRoundsRow>(
-  'api/database/WrittenLearningRoundsRow',
+  'backend/database/WrittenLearningRoundsRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -112,7 +112,7 @@ class WrittenLearningRoundsRow extends Model.Class<WrittenLearningRoundsRow>(
 }) {}
 
 class WrittenQuestionCoverageRow extends Model.Class<WrittenQuestionCoverageRow>(
-  'api/database/WrittenQuestionCoverageRow',
+  'backend/database/WrittenQuestionCoverageRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -125,7 +125,7 @@ class WrittenQuestionCoverageRow extends Model.Class<WrittenQuestionCoverageRow>
 }) {}
 
 class WrittenQuestionNotesRow extends Model.Class<WrittenQuestionNotesRow>(
-  'api/database/WrittenQuestionNotesRow',
+  'backend/database/WrittenQuestionNotesRow',
 )({
   userId: UserId,
   questionId: WrittenQuestionId,
@@ -136,7 +136,7 @@ class WrittenQuestionNotesRow extends Model.Class<WrittenQuestionNotesRow>(
 }) {}
 
 class WrittenFavoriteQuestionsRow extends Model.Class<WrittenFavoriteQuestionsRow>(
-  'api/database/WrittenFavoriteQuestionsRow',
+  'backend/database/WrittenFavoriteQuestionsRow',
 )({
   userId: UserId,
   questionId: WrittenQuestionId,
@@ -144,7 +144,7 @@ class WrittenFavoriteQuestionsRow extends Model.Class<WrittenFavoriteQuestionsRo
 }) {}
 
 class WrittenReviewStatesRow extends Model.Class<WrittenReviewStatesRow>(
-  'api/database/WrittenReviewStatesRow',
+  'backend/database/WrittenReviewStatesRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -168,7 +168,7 @@ class WrittenReviewStatesRow extends Model.Class<WrittenReviewStatesRow>(
 }) {}
 
 class WrittenQuestionStatisticsRow extends Model.Class<WrittenQuestionStatisticsRow>(
-  'api/database/WrittenQuestionStatisticsRow',
+  'backend/database/WrittenQuestionStatisticsRow',
 )({
   questionRevisionId: QuestionRevisionId,
   mode: LearningMode,
@@ -181,7 +181,7 @@ class WrittenQuestionStatisticsRow extends Model.Class<WrittenQuestionStatistics
 }) {}
 
 class WrittenAnswerOptionStatisticsRow extends Model.Class<WrittenAnswerOptionStatisticsRow>(
-  'api/database/WrittenAnswerOptionStatisticsRow',
+  'backend/database/WrittenAnswerOptionStatisticsRow',
 )({
   questionRevisionId: QuestionRevisionId,
   questionAnswerId: QuestionAnswerId,

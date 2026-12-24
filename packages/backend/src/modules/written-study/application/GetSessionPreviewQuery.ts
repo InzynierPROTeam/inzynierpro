@@ -3,7 +3,7 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
-import { requirePathAccess } from '~backend/modules/preparation/public.js'
+import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import { readSessionPreview } from './SessionPreviewReading.js'
 
@@ -20,7 +20,8 @@ export const execute = Effect.fn('GetSessionPreviewQuery.execute')(function* ({
   documentId,
   fromDocumentId,
 }: Input) {
-  yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+  const preparationAccessService = yield* PreparationAccessService
+  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
   return yield* readSessionPreview(userId, pathId, documentId, fromDocumentId)
 })

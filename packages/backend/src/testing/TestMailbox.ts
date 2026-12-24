@@ -12,7 +12,7 @@ export class TestMailbox extends Context.Service<
     readonly failNextSend: Effect.Effect<void>
     readonly reset: Effect.Effect<void>
   }
->()('api/test/harness/TestMailbox') {
+>()('backend/testing/TestMailbox') {
   static readonly layer = Layer.effectContext(
     Effect.sync(() => {
       const delivered = memoryAdapter()

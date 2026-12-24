@@ -25,6 +25,7 @@ describe('StartFavoritesSessionCommand', () => {
         Layer.mergeAll(
           ApplicationFixtures.assignedPath,
           ApplicationFixtures.lockingLearner(journal),
+          ApplicationFixtures.writtenView(journal),
           Layer.mock(PersonalQuestionReader)({
             favoriteCount: () => Effect.succeed(ApplicationFixtures.count(favoriteCount)),
             favoriteCandidates: () =>
@@ -47,8 +48,14 @@ describe('StartFavoritesSessionCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run(2)
 
-      expect(yield* command).toBe(StudyFixtures.sessionId)
-      expect(journal.entries).toEqual(['begin', 'lock user', 'create favourites', 'commit'])
+      expect(yield* command).toEqual(ApplicationFixtures.storedSession())
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'create favourites',
+        'read session',
+        'commit',
+      ])
     }),
   )
 

@@ -6,6 +6,7 @@ import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
 import { refuseExpired } from './AttemptExpiry.js'
 import { transitionAttempt } from './AttemptTransition.js'
+import { readStoredAttemptView } from './AttemptView.js'
 import { AttemptDeadlineScheduler } from './ports/AttemptDeadlineScheduler.js'
 
 export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key: AttemptKey) {
@@ -13,7 +14,7 @@ export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key:
   const attemptDeadlineScheduler = yield* AttemptDeadlineScheduler
 
   const resume = Effect.gen(function* () {
-    const resumed = yield* transitionAttempt(key, at => AttemptCommand.cases.Resume.make({ at }))
+    const resumed = yield* transitionAttempt(key, at => AttemptCommand.Resume({ at }))
 
     if (Option.isSome(resumed)) {
       yield* attemptDeadlineScheduler.schedule({
@@ -21,7 +22,9 @@ export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key:
         deadline: AttemptClockPolicy.deadlineOf(resumed.value, yield* DateTime.now),
       })
     }
+
+    return yield* readStoredAttemptView(key)
   })
 
-  yield* transaction.run(resume).pipe(refuseExpired(transaction, key))
+  return yield* transaction.run(resume).pipe(refuseExpired(transaction, key))
 })

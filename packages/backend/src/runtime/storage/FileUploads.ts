@@ -74,7 +74,7 @@ export class FileUploads extends Context.Service<
     readonly record: (asset: ContentAsset) => Effect.Effect<void, InfrastructureError>
     readonly purgeStale: Effect.Effect<void, InfrastructureError>
   }
->()('api/runtime/storage/FileUploads') {
+>()('backend/runtime/storage/FileUploads') {
   static readonly layer = Layer.effect(
     FileUploads,
     Effect.gen(function* () {

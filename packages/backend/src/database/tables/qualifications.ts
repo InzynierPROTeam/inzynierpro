@@ -37,7 +37,9 @@ import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 
-class GeneralChamberRow extends Model.Class<GeneralChamberRow>('api/database/GeneralChamberRow')({
+class GeneralChamberRow extends Model.Class<GeneralChamberRow>(
+  'backend/database/GeneralChamberRow',
+)({
   id: Model.GeneratedByDb(GeneralChamberId),
   code: Schema.NonEmptyString,
   name: Schema.NonEmptyString,
@@ -46,7 +48,7 @@ class GeneralChamberRow extends Model.Class<GeneralChamberRow>('api/database/Gen
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class ExamSessionRow extends Model.Class<ExamSessionRow>('api/database/ExamSessionRow')({
+class ExamSessionRow extends Model.Class<ExamSessionRow>('backend/database/ExamSessionRow')({
   id: Model.GeneratedByDb(ExamSessionId),
   generalChamberId: GeneralChamberId,
   name: Schema.NonEmptyString,
@@ -59,21 +61,21 @@ class ExamSessionRow extends Model.Class<ExamSessionRow>('api/database/ExamSessi
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class DistrictChamberRow extends Model.Class<DistrictChamberRow>('api/database/DistrictChamberRow')(
-  {
-    id: Model.GeneratedByDb(DistrictChamberId),
-    generalChamberId: GeneralChamberId,
-    code: DistrictChamberCode,
-    name: Schema.NonEmptyString,
-    shortName: Schema.NonEmptyString,
-    sortOrder: Schema.Int,
-    published: Schema.Boolean,
-    createdAt: Model.GeneratedByDb(DateTimeUtc),
-    updatedAt: Model.GeneratedByDb(DateTimeUtc),
-  },
-) {}
+class DistrictChamberRow extends Model.Class<DistrictChamberRow>(
+  'backend/database/DistrictChamberRow',
+)({
+  id: Model.GeneratedByDb(DistrictChamberId),
+  generalChamberId: GeneralChamberId,
+  code: DistrictChamberCode,
+  name: Schema.NonEmptyString,
+  shortName: Schema.NonEmptyString,
+  sortOrder: Schema.Int,
+  published: Schema.Boolean,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  updatedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
 
-class ChamberOfficeRow extends Model.Class<ChamberOfficeRow>('api/database/ChamberOfficeRow')({
+class ChamberOfficeRow extends Model.Class<ChamberOfficeRow>('backend/database/ChamberOfficeRow')({
   id: Model.GeneratedByDb(ChamberOfficeId),
   generalChamberId: Model.FieldOption(GeneralChamberId),
   districtChamberId: Model.FieldOption(DistrictChamberId),
@@ -100,14 +102,16 @@ const officeContactFields = {
 }
 
 class ChamberOfficePhoneRow extends Model.Class<ChamberOfficePhoneRow>(
-  'api/database/ChamberOfficePhoneRow',
+  'backend/database/ChamberOfficePhoneRow',
 )(officeContactFields) {}
 
 class ChamberOfficeEmailRow extends Model.Class<ChamberOfficeEmailRow>(
-  'api/database/ChamberOfficeEmailRow',
+  'backend/database/ChamberOfficeEmailRow',
 )(officeContactFields) {}
 
-class ChamberWebsiteRow extends Model.Class<ChamberWebsiteRow>('api/database/ChamberWebsiteRow')({
+class ChamberWebsiteRow extends Model.Class<ChamberWebsiteRow>(
+  'backend/database/ChamberWebsiteRow',
+)({
   id: Model.GeneratedByDb(ChamberWebsiteId),
   generalChamberId: Model.FieldOption(GeneralChamberId),
   districtChamberId: Model.FieldOption(DistrictChamberId),
@@ -136,20 +140,20 @@ export const examSessions = Table.make('exam_sessions', ExamSessionRow)
 
 export const districtChambers = Table.make('district_chambers', DistrictChamberRow)
 
-class SpecializationsRow extends Model.Class<SpecializationsRow>('api/database/SpecializationsRow')(
-  {
-    id: Model.GeneratedByDb(SpecializationId),
-    code: SpecializationCode,
-    name: Schema.String,
-    description: Model.FieldOption(Schema.String),
-    generalChamberId: GeneralChamberId,
-    createdAt: Model.GeneratedByDb(DateTimeUtc),
-    updatedAt: Model.GeneratedByDb(DateTimeUtc),
-  },
-) {}
+class SpecializationsRow extends Model.Class<SpecializationsRow>(
+  'backend/database/SpecializationsRow',
+)({
+  id: Model.GeneratedByDb(SpecializationId),
+  code: SpecializationCode,
+  name: Schema.String,
+  description: Model.FieldOption(Schema.String),
+  generalChamberId: GeneralChamberId,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  updatedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
 
 class QualificationKindsRow extends Model.Class<QualificationKindsRow>(
-  'api/database/QualificationKindsRow',
+  'backend/database/QualificationKindsRow',
 )({
   id: Model.GeneratedByDb(QualificationKindId),
   code: QualificationKindCode,
@@ -159,7 +163,7 @@ class QualificationKindsRow extends Model.Class<QualificationKindsRow>(
 }) {}
 
 class QualificationScopesRow extends Model.Class<QualificationScopesRow>(
-  'api/database/QualificationScopesRow',
+  'backend/database/QualificationScopesRow',
 )({
   id: Model.GeneratedByDb(QualificationScopeId),
   code: QualificationScopeCode,
@@ -169,7 +173,7 @@ class QualificationScopesRow extends Model.Class<QualificationScopesRow>(
 }) {}
 
 class QualificationPathsRow extends Model.Class<QualificationPathsRow>(
-  'api/database/QualificationPathsRow',
+  'backend/database/QualificationPathsRow',
 )({
   id: Model.GeneratedByDb(QualificationPathId),
   name: Schema.NonEmptyString,
@@ -189,7 +193,7 @@ export const qualificationScopes = Table.make('qualification_scopes', Qualificat
 
 export const qualificationPaths = Table.make('qualification_paths', QualificationPathsRow)
 
-class ProcessStageRow extends Model.Class<ProcessStageRow>('api/database/ProcessStageRow')({
+class ProcessStageRow extends Model.Class<ProcessStageRow>('backend/database/ProcessStageRow')({
   id: Model.GeneratedByDb(ProcessStageId),
   generalChamberId: GeneralChamberId,
   code: ProcessStageCode,
@@ -205,7 +209,7 @@ class ProcessStageRow extends Model.Class<ProcessStageRow>('api/database/Process
 }) {}
 
 class ProcessStageDateRow extends Model.Class<ProcessStageDateRow>(
-  'api/database/ProcessStageDateRow',
+  'backend/database/ProcessStageDateRow',
 )({
   id: Model.GeneratedByDb(ProcessStageDateId),
   stageId: ProcessStageId,
@@ -220,7 +224,7 @@ class ProcessStageDateRow extends Model.Class<ProcessStageDateRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class ChecklistItemRow extends Model.Class<ChecklistItemRow>('api/database/ChecklistItemRow')({
+class ChecklistItemRow extends Model.Class<ChecklistItemRow>('backend/database/ChecklistItemRow')({
   id: Model.GeneratedByDb(ChecklistItemId),
   generalChamberId: GeneralChamberId,
   stageId: Model.FieldOption(ProcessStageId),

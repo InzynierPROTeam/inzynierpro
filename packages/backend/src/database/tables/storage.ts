@@ -12,7 +12,7 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 
-class StoredFilesRow extends Model.Class<StoredFilesRow>('api/database/StoredFilesRow')({
+class StoredFilesRow extends Model.Class<StoredFilesRow>('backend/database/StoredFilesRow')({
   id: ContentAssetId,
   storageKey: Schema.NonEmptyString,
   mediaType: ContentAssetMediaType,
@@ -24,7 +24,7 @@ class StoredFilesRow extends Model.Class<StoredFilesRow>('api/database/StoredFil
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class PendingFilesRow extends Model.Class<PendingFilesRow>('api/database/PendingFilesRow')({
+class PendingFilesRow extends Model.Class<PendingFilesRow>('backend/database/PendingFilesRow')({
   storageKey: Schema.NonEmptyString,
   purpose: UploadPurpose,
   ownerId: Model.FieldOption(UserId),

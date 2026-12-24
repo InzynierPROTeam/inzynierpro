@@ -38,7 +38,7 @@ export const execute = Effect.fn('FinishAttemptAtDeadlineCommand.execute')(funct
 
       const events = yield* MockExamAttemptDecider.decide(
         running.value,
-        MockExamAttemptDecider.AttemptCommand.cases.Expire.make({ at: now }),
+        MockExamAttemptDecider.AttemptCommand.Expire({ at: now }),
       )
 
       if (events.length === 0) {

@@ -40,6 +40,6 @@ export class FileStorage extends Context.Service<
       fileName: string,
     ) => Effect.Effect<string, InfrastructureError>
   }
->()('api/runtime/storage/FileStorage') {}
+>()('backend/runtime/storage/FileStorage') {}
 
 export const signedReadLifetime = Duration.hours(1)

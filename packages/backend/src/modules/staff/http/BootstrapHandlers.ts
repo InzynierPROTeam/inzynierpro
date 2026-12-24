@@ -44,7 +44,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'StaffBootstrap', handlers 
       return yield* BootstrapStaffCommand.execute(payload.email)
     }).pipe(
       Effect.catchTags({
-        StaffAccountMissing: () => Effect.fail(new StaffAccountNotFound()),
+        StaffAccountNotFound: () => Effect.fail(new StaffAccountNotFound()),
         StaffAlreadyBootstrapped: () => Effect.fail(new StaffBootstrapClosed()),
       }),
     ),

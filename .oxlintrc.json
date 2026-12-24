@@ -113,6 +113,7 @@
     "conventions/public-exports": "error",
     "conventions/table-ownership": "error",
     "conventions/operation-names": "error",
+    "conventions/written-error-mappings": "error",
     "conventions/namespace-imports": "error",
     "conventions/backend-import-paths": "error",
     "conventions/no-focused-tests": "error",
