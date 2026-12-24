@@ -61,6 +61,13 @@ Agreed by the owner on 2026-12-23:
 - The seed gives each checklist item the source of its process stage and the catalogue check date. Content review should confirm both before #233 shows them.
 - The audit's confirmed bugs all belong to other modules.
 
+## Step 6b: `sources`
+
+- Official documents, editions, their files and sections, the ELI import and the builds are in `sources`; the temporary exception and the `learning-content` dependency on the ELI client are gone. The question endpoints under `/sources` form the `LinkedQuestions` contract group in `learning-content`, on unchanged paths.
+- Other modules use `ReferenceDocuments`, `EditionPublication`, `EditionComparisons`, `EditionReviews`, `EliImportLoading` and `EliImportStoring`. `source-editorial` owns the handling of the ELI build job, as it also registers the review.
+- An ELI build records its actor, its creation time and why it failed. Its warnings and instructions are rows.
+- Fixed bugs from the audit: an imported document takes a numbered code when the plain one is taken; every commencement exception of a line is read, not only the first; relocations follow renamed targets and published editions in between.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
@@ -78,7 +85,8 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 - **Step 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
 - **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
-- **Temporary exception, step 6b `sources`:** `sources` holds only the upload of a source PDF and the ELI client; the rest of it is still in `learning-content`. The ELI build there calls ELI itself, so `sources/public.ts` exports the `EliClient` port, `EliUnavailable` and the `EliMetadata` type, and `temporaryPublicPorts` in the architecture policy permits the port. Moving the build into `sources` removes all of it, and the `learning-content` dependency on the client with it.
+- **Step 6f, `source-editorial`:** the ELI build job and `testing` of the whole pipeline are there (`source-editorial/http/EliBuild.test.ts`, still an old HTTP test); the workflow's rewrite replaces it.
+- **Step 6b, `sources`, product questions:** whether the page count check of a consolidation should apply to the package list, and whether the addresses of a relocation are checked against the sections of the two editions.
 - **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
 - **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
@@ -97,7 +105,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6a, `qualifications` (done):** `checklist_items` get `published`, `source_url` and `checked_at`.
 - **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
 - **Step 6b, `gamification`:** study days as `date`.
-- **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
+- **Step 6b, `sources` (done):** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
 - **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change; both modes are changed together.
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
