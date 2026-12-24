@@ -1,3 +1,4 @@
+import type { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import type { OralSessionQuizId } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import { Context, type Effect } from 'effect'
@@ -16,6 +17,11 @@ export class OralSessionQuizRepository extends Context.Service<
       quizId: OralSessionQuizId,
       position: OralQuizCheckPosition,
       answer: OralQuizAnswer,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly storeAnswerXp: (
+      quizId: OralSessionQuizId,
+      position: OralQuizCheckPosition,
+      earnedXp: LearningXp,
     ) => Effect.Effect<void, InfrastructureError>
     readonly recordCheckStatistic: (
       statistic: KnowledgeCheckStatisticAnswer,

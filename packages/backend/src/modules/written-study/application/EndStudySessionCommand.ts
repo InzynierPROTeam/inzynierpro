@@ -4,8 +4,8 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
-import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
 import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -30,7 +30,7 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
   const userLockService = yield* UserLockService
   const studySessionRepository = yield* StudySessionRepository
   const studySessionReader = yield* StudySessionReader
-  const learningRewardsService = yield* LearningRewardsService
+  const learningRewards = yield* LearningRewards
   const preparationAccessService = yield* PreparationAccessService
 
   const key = { userId, pathId, sessionId }
@@ -56,20 +56,25 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
     )
 
     if (events.length === 0) {
-      return noLearningRewards
+      return noRewards
     }
 
     yield* studySessionRepository.save(sessionId, events)
 
-    const { achievements, badges } = WrittenRewardPolicy.endedSessionRewards(
-      events.reduce(WrittenStudySessionDecider.evolve, found.value),
-    )
+    const { rewards } = yield* learningRewards.record({
+      userId,
+      pathId,
+      examSessionId: goal.examSessionId,
+      occurredAt: at,
+      answers: [],
+      completedRounds: [],
+      finishedExam: Option.none(),
+      achievements: WrittenRewardPolicy.endedSessionAchievements(
+        events.reduce(WrittenStudySessionDecider.evolve, found.value),
+      ),
+    })
 
-    return yield* learningRewardsService.grantLearningRewards(
-      { userId, pathId, examSessionId: goal.examSessionId, at },
-      achievements,
-      badges,
-    )
+    return rewards
   })
 
   return yield* transaction.run(

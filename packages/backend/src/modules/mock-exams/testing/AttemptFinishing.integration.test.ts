@@ -3,7 +3,7 @@ import { MockExamAttemptNotInProgress } from '@inzpro/api-contracts/modules/mock
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { fivePassedMockExamsBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { Effect } from 'effect'
-import { LearningRewardsService } from '~backend/modules/learning-xp/public.js'
+import { LearningRewards } from '~backend/modules/gamification/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
 import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import { stairRiserHeightAssetId } from '~backend/seed/ContentAssets.js'
@@ -229,16 +229,18 @@ integration('finishing a mock exam', shared => {
       Effect.gen(function* () {
         const { exam, learner } = yield* examLearner([{ drawn: 1 }], 1)
         const attempt = yield* startAndAnswer(learner, ['A'])
-        const learningRewardsService = yield* LearningRewardsService
+        const learningRewards = yield* LearningRewards
 
         const exit = yield* FinishAttemptCommand.execute({
           userId: learner.userId,
           pathId: exam.pathId,
           attemptId: attempt.id,
         }).pipe(
-          Effect.provideService(LearningRewardsService, {
-            ...learningRewardsService,
-            grantLearningRewards: () => Effect.die(new Error('Rewards failure')),
+          Effect.provideService(LearningRewards, {
+            record: activity =>
+              learningRewards
+                .record(activity)
+                .pipe(Effect.andThen(Effect.die(new Error('Failure after the reward')))),
           }),
           Effect.exit,
         )

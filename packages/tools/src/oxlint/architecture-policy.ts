@@ -66,28 +66,23 @@ export const apiModuleDependencies = {
   'qualification-paths': [],
   'qualification-process': ['identity', 'exam-calendar', 'preparation', 'learning-content'],
   learning: [],
-  streak: ['learning'],
   staff: [],
-  'learning-xp': ['learning', 'notifications'],
-  profiles: ['learning-xp', 'streak', 'preparation', 'qualification-paths'],
-  rankings: ['learning-xp', 'profiles'],
+  profiles: ['gamification', 'preparation', 'qualification-paths'],
   'written-study': [
     'identity',
     'preparation',
     'learning-content',
     'learning',
-    'streak',
-    'learning-xp',
+    'gamification',
     'notifications',
   ],
   'oral-study': [
     'identity',
-    'learning-xp',
+    'gamification',
     'notifications',
     'preparation',
     'learning-content',
     'learning',
-    'streak',
   ],
   'submission-processing': [
     'submissions',
@@ -96,7 +91,7 @@ export const apiModuleDependencies = {
     'learning-content',
     'exam-calendar',
     'identity',
-    'learning-xp',
+    'gamification',
   ],
   'source-editorial': ['learning-content', 'staff', 'work-items'],
   'work-drafts': ['learning-content', 'staff', 'work-items'],
@@ -107,7 +102,7 @@ export const apiModuleDependencies = {
     'preparation',
     'learning-content',
     'notifications',
-    'learning-xp',
+    'gamification',
   ],
   'material-updates': ['learning-content', 'notifications', 'preparation', 'qualification-paths'],
   'path-reset': [
@@ -142,7 +137,6 @@ export const legacyModules: ReadonlyArray<string> = [
   'exam-calendar',
   'identity',
   'learning-content',
-  'learning-xp',
   'material-updates',
   'oral-study',
   'path-reset',
@@ -150,9 +144,7 @@ export const legacyModules: ReadonlyArray<string> = [
   'profiles',
   'qualification-paths',
   'qualification-process',
-  'rankings',
   'source-editorial',
-  'streak',
   'submission-processing',
   'submissions',
   'work-drafts',
@@ -177,9 +169,9 @@ export const backendModuleDependencies = {
   learning: [],
   notifications: ['identity'],
   gamification: ['identity', 'notifications', 'learning'],
-  'written-study': [...studyModuleDependencies, 'learning-xp', 'streak'],
+  'written-study': studyModuleDependencies,
   'oral-study': studyModuleDependencies,
-  'mock-exams': [...studyModuleDependencies, 'written-study', 'learning-xp', 'streak'],
+  'mock-exams': [...studyModuleDependencies, 'written-study'],
   submissions: [
     'identity',
     'preparation',
@@ -236,8 +228,6 @@ export const workflowDependencies = {
     'notifications',
     'submissions',
     'editorial-work',
-    'learning-xp',
-    'streak',
     'path-reset',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
@@ -258,6 +248,12 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'modules/gamification/infrastructure/persistence/RankingReadStatements.ts',
+    owners: ['identity'],
+    reason:
+      'A ranking shows the name, image and profile visibility of each account and leaves out the ones waiting for deletion.',
+  },
   {
     reader: 'modules/written-study/infrastructure/persistence/MaterialReadStatements.ts',
     owners: ['learning-content', 'sources'],

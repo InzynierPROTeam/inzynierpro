@@ -11,12 +11,12 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import * as SharedRewardsResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
 } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
-import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
 import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
 import { getOralSessionNextStep } from '~backend/modules/oral-study/application/OralSessionNextStepQuery.js'
 import {
@@ -132,7 +132,7 @@ export const sessionHandlers = {
     ).pipe(
       Effect.map(({ session, rewards }) => ({
         session: toOralStudySessionDto(session),
-        rewards: toLearningRewardsDto(rewards),
+        rewards: SharedRewardsResponseMapper.toResponse(rewards),
       })),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
@@ -170,7 +170,7 @@ export const sessionHandlers = {
       Effect.flatMap(({ question, session, awardedXp, rewards }) =>
         Effect.map(oralSessionQuestionDto(params.qualificationPathId)(question), questionDto => ({
           awardedXp,
-          rewards: toLearningRewardsDto(rewards),
+          rewards: SharedRewardsResponseMapper.toResponse(rewards),
           question: questionDto,
           session: toOralStudySessionDto(session),
         })),

@@ -9,6 +9,7 @@ import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/ht
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as ExamCalendarHandlers from '~backend/modules/exam-calendar/http/Handlers.js'
 import * as ExamCalendar from '~backend/modules/exam-calendar/layers.js'
+import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as IdentityHandlers from '~backend/modules/identity/http/Handlers.js'
 import { AuthHttp } from '~backend/modules/identity/http/Handlers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
@@ -17,8 +18,6 @@ import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/C
 import * as SourcesHandlers from '~backend/modules/learning-content/http/Handlers.js'
 import * as KnowledgeCheckDraftsHandlers from '~backend/modules/learning-content/http/KnowledgeCheckDraftsHandlers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
-import * as LearningXpHandlers from '~backend/modules/learning-xp/http/Handlers.js'
-import * as LearningXp from '~backend/modules/learning-xp/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
 import {
   processMaterialUpdateRuns,
@@ -40,14 +39,10 @@ import * as QualificationPathsHandlers from '~backend/modules/qualification-path
 import * as QualificationPaths from '~backend/modules/qualification-paths/layers.js'
 import * as QualificationProcessHandlers from '~backend/modules/qualification-process/http/Handlers.js'
 import * as QualificationProcess from '~backend/modules/qualification-process/layers.js'
-import * as RankingsHandlers from '~backend/modules/rankings/http/Handlers.js'
-import * as Rankings from '~backend/modules/rankings/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
-import * as StreakHandlers from '~backend/modules/streak/http/Handlers.js'
-import * as Streak from '~backend/modules/streak/layers.js'
 import * as SubmissionsHandlers from '~backend/modules/submission-processing/http/Handlers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
 import * as OralDraftsHandlers from '~backend/modules/work-drafts/http/OralDraftsHandlers.js'
@@ -83,10 +78,10 @@ export const adapters = Layer.mergeAll(
   JobBacklogReader.layer,
   ContentCatalogue.adapters,
   ExamCalendar.adapters,
+  Gamification.adapters,
   Identity.adapters,
   Learning.adapters,
   LearningContent.adapters,
-  LearningXp.adapters,
   MaterialUpdates.adapters,
   MockExams.adapters,
   Notifications.adapters,
@@ -95,9 +90,7 @@ export const adapters = Layer.mergeAll(
   Profiles.adapters,
   QualificationPaths.adapters,
   QualificationProcess.adapters,
-  Rankings.adapters,
   Staff.adapters,
-  Streak.adapters,
   Submissions.adapters,
   WorkItems.adapters,
   WrittenStudy.adapters,
@@ -105,10 +98,12 @@ export const adapters = Layer.mergeAll(
 
 export const services = Layer.mergeAll(
   ExamCalendar.services,
+  Gamification.services.pipe(
+    Layer.provide(Notifications.services.pipe(Layer.provide(Identity.services))),
+  ),
   Identity.services,
   Learning.services,
   LearningContent.services,
-  LearningXp.services,
   MockExams.services,
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
@@ -116,7 +111,6 @@ export const services = Layer.mergeAll(
   QualificationPaths.services,
   QualificationProcess.services,
   Staff.services,
-  Streak.services,
   Submissions.services,
   WorkItems.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
@@ -124,7 +118,6 @@ export const services = Layer.mergeAll(
 
 const dependentServices = Layer.mergeAll(
   LearningContent.workflows,
-  LearningXp.workflows,
   OralStudy.workflows,
   PathReset.workflows,
   QualificationProcess.workflows,
@@ -173,10 +166,8 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       MockExams.handlers,
       QualificationPathsHandlers.layer,
       ExamCalendarHandlers.layer,
-      StreakHandlers.layer,
-      LearningXpHandlers.layer,
       ProfilesHandlers.layer,
-      RankingsHandlers.layer,
+      Gamification.handlers,
       PathResetHandlers.layer,
       SourcesHandlers.layer,
       AdminSourcesHandlers.layer,

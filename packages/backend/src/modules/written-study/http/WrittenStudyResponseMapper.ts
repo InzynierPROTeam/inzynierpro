@@ -25,7 +25,6 @@ import {
   toResolvedRichContentDto,
 } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/public.js'
-import type { LearningRewards } from '~backend/modules/learning-xp/public.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import {
   answeredPercent,
@@ -219,9 +218,4 @@ export const toQuestionNoteItemResponse = ({
 }: QuestionNoteItem): QuestionNoteItemDto => ({
   ...item,
   note: SharedQuestionNoteResponseMapper.toResponse(note),
-})
-
-export const toRewardsResponse = ({ roundReward, badges }: LearningRewards) => ({
-  roundReward: Option.getOrNull(roundReward),
-  badges,
 })

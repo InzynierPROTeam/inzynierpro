@@ -29,6 +29,8 @@ import { Effect, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
+import { XpLedgerRepository } from '~backend/modules/gamification/application/ports/XpLedgerRepository.js'
+import type { XpPeriod } from '~backend/modules/gamification/domain/XpAward.js'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { WrittenEditingService } from '~backend/modules/learning-content/application/WrittenEditingService.js'
@@ -38,8 +40,6 @@ import {
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
-import { XpReader } from '~backend/modules/learning-xp/application/LearningXpReader.js'
-import type { XpPeriod } from '~backend/modules/learning-xp/public.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import {
   type ExamBlueprintDraft,
@@ -284,8 +284,8 @@ export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>
   archivePath(userId, pathId)
 
 export const xpTotalsOf = (userId: UserId, periods: ReadonlyArray<XpPeriod>) =>
-  XpReader.use(xpReader =>
+  XpLedgerRepository.use(xpLedgerRepository =>
     Effect.forEach(periods, period =>
-      Effect.map(xpReader.periodTotal(userId, period), Option.getOrThrow),
+      Effect.map(xpLedgerRepository.periodTotal(userId, period), Option.getOrThrow),
     ),
   )

@@ -364,6 +364,15 @@ export const makeSessionQuizStatements = (sql: SqlClient.SqlClient) => {
       ),
       execute: values => sql`INSERT INTO ${oralSessionQuizAnswers} ${sql.insert(values)}`,
     }),
+    storeAnswerXp: SqlSchema.void({
+      Request: oralSessionQuizAnswers.insertSchema('quizId', 'position', 'earnedXp'),
+      execute: ({ quizId, position, earnedXp }) => sql`
+        UPDATE ${oralSessionQuizAnswers}
+        SET ${Table.names(oralSessionQuizAnswers.earnedXp)} = ${earnedXp}
+        WHERE ${oralSessionQuizAnswers.quizId} = ${quizId}
+          AND ${oralSessionQuizAnswers.position} = ${position}
+      `,
+    }),
     addAnswerOptions: SqlSchema.void({
       Request: Schema.NonEmptyArray(
         oralSessionQuizAnswerOptions.insertSchema('quizId', 'position', 'optionId'),

@@ -6,12 +6,12 @@ import {
   writtenAnswerXpReason,
 } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DateTime, Effect, Schema } from 'effect'
+import { Array as Arr, DateTime, Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
 import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
-import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
-import { fixedWallClockLayer } from '~backend/testing/Clock.js'
+import { XpLedgerRepository } from '~backend/modules/gamification/application/ports/XpLedgerRepository.js'
+import { xpPeriodTotalsOf } from '~backend/modules/gamification/domain/XpPeriodPolicy.js'
 import { technicalPathA } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
@@ -49,18 +49,27 @@ const fixtureAward = ({
   awardedAt,
 }: FixtureXpAward) =>
   Effect.gen(function* () {
-    const learningRewardsService = yield* LearningRewardsService
+    const xpLedgerRepository = yield* XpLedgerRepository
+    const at = DateTime.makeUnsafe(awardedAt)
 
-    return yield* learningRewardsService.awardXp({
+    const award = {
       reason,
       userId,
       pathId: yield* Schema.decodeEffect(QualificationPathId)(technicalPathA),
       examSessionId: yield* Schema.decodeEffect(ExamSessionId)(examSessionId),
       amount: LearningXp.make(amount),
       awardKey: `fixture:${SecureRandom.uuidV7Unsafe()}`,
-      awardedAt: DateTime.makeUnsafe(awardedAt),
-    })
-  }).pipe(Effect.provide(fixedWallClockLayer(DateTime.makeUnsafe(awardedAt))))
+      awardedAt: at,
+    }
+
+    yield* xpLedgerRepository.recordAwards([award], at)
+
+    const totals = xpPeriodTotalsOf([award])
+
+    if (Arr.isReadonlyArrayNonEmpty(totals)) {
+      yield* xpLedgerRepository.addPeriodXp(userId, totals, at)
+    }
+  })
 
 export const awardFixtureXp = (awards: ReadonlyArray<FixtureXpAward>) =>
   runFixture(Effect.forEach(awards, fixtureAward))

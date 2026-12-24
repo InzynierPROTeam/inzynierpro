@@ -11,13 +11,13 @@ import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { qualifiesStudyDay, streakRecordOf } from '~backend/modules/gamification/public.js'
 import {
   defaultDailyPlanSettings,
   draftDailyPlan,
   LearningRoundNumber,
   studyDayOf,
 } from '~backend/modules/learning/public.js'
-import { qualifiesStudyDay, streakRecordOf } from '~backend/modules/streak/domain/StreakRules.js'
 
 import { seedDemoAppReports } from './AppReports.js'
 import { catalogueId } from './CatalogueId.js'
@@ -188,6 +188,7 @@ const seedStreakHistory = (userId: UserId, now: DateTime.Utc) =>
 
       const day = earlierDay(now, writtenAnswersOnEarlierDays, index)
       const studyDay = studyDayOf(day).start
+
       const qualifiedAt = qualifiesStudyDay(answerCount) ? DateTime.formatIso(day) : null
 
       if (qualifiedAt !== null) {
@@ -195,7 +196,7 @@ const seedStreakHistory = (userId: UserId, now: DateTime.Utc) =>
       }
 
       yield* sql`INSERT INTO daily_learning_activity (user_id,study_day,answer_count,qualified_at)
- VALUES (${userId},${DateTime.formatIso(studyDay)},${answerCount},${qualifiedAt})`
+ VALUES (${userId},${formatWarsawIsoDate(studyDay)},${answerCount},${qualifiedAt})`
     }
 
     const record = streakRecordOf(qualifyingDays, [])
@@ -204,7 +205,7 @@ const seedStreakHistory = (userId: UserId, now: DateTime.Utc) =>
       const { currentStreak, longestStreak, lastQualifyingDay } = record.value
 
       yield* sql`INSERT INTO learning_streaks (user_id,current_streak,longest_streak,last_qualifying_day)
- VALUES (${userId},${currentStreak},${longestStreak},${DateTime.formatIso(lastQualifyingDay)})`
+ VALUES (${userId},${currentStreak},${longestStreak},${formatWarsawIsoDate(lastQualifyingDay)})`
     }
   })
 

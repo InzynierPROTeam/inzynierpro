@@ -1,9 +1,8 @@
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Layer, Option } from 'effect'
+import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
-import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
-import { StreakActivityService } from '~backend/modules/streak/public.js'
 import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
@@ -34,14 +33,8 @@ export const settlementServices = (journal: Journal) =>
     LearnerPathFixtures.lockableAccess(journal),
     userLocks(journal),
     Layer.mock(WrittenEvidence)({ recordExamAnswers: () => Effect.void }),
-    Layer.mock(LearningRewardsService)({
-      awardXpBatch: () => Effect.succeed(LearningXp.make(0)),
-      awardXp: () => Effect.succeed(LearningXp.make(0)),
-      grantLearningRewards: () => Effect.succeed(noLearningRewards),
-    }),
-    Layer.mock(StreakActivityService)({
-      grantStreakBridges: () => Effect.void,
-      recordStreakAnswers: () => Effect.succeedNone,
+    Layer.mock(LearningRewards)({
+      record: () => Effect.succeed({ earnedXp: LearningXp.make(0), rewards: noRewards }),
     }),
     Layer.mock(ExamStatisticsRepository)({ recordFinishedExam: () => Effect.void }),
   )

@@ -1,8 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { type BadgeCode, firstDailyPlanBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import { oralSelfAssessmentXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import type { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
 import type {
@@ -11,17 +9,16 @@ import type {
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
-import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
+  AnswerFact,
+  type CompletedRound,
   LearningAchievement,
-  noLearningRewards,
-} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
-import { xpStudyDate } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
+  LearningRewards,
+  noRewards,
+} from '~backend/modules/gamification/public.js'
+import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import {
   DailyPlans,
   closesPlannedRound,
@@ -39,10 +36,6 @@ import {
 } from '~backend/modules/oral-study/domain/Errors.js'
 import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
-import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
-import { completedRoundBridgeOf } from '~backend/modules/streak/domain/StreakRules.js'
-
-import { oralSelfAssessmentXp } from '../domain/OralXpRules.js'
 
 const syncOralLearningRound = Effect.fn('Study.syncOralLearningRound')(function* (
   userId: UserId,
@@ -75,10 +68,9 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const learningRewardsService = yield* LearningRewardsService
+      const learningRewards = yield* LearningRewards
       const oralReviewService = yield* OralReviewService
       const dailyPlans = yield* DailyPlans
-      const streakActivityService = yield* StreakActivityService
 
       yield* userLockService.lockUser(userId)
 
@@ -105,7 +97,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
       if (Option.isSome(question.selfAssessment)) {
         if (question.selfAssessment.value.value === selfAssessment) {
-          return { question, session, awardedXp: LearningXp.make(0), rewards: noLearningRewards }
+          return { question, session, awardedXp: LearningXp.make(0), rewards: noRewards }
         }
 
         return yield* new OralQuestionAlreadyAssessed()
@@ -125,22 +117,12 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
 
       const answeredAt = yield* DateTime.now
 
-      const earnedXp = yield* learningRewardsService.awardXp({
-        userId,
-        pathId,
-        examSessionId: goal.examSessionId,
-        reason: oralSelfAssessmentXpReason,
-        amount: oralSelfAssessmentXp,
-        awardKey: `oral:${question.questionId}:${xpStudyDate(answeredAt)}`,
-        awardedAt: answeredAt,
-      })
-
       const stored = yield* oralStudyRepository.recordSelfAssessment(
         sessionId,
         position,
         oralRevisionId,
         selfAssessment,
-        earnedXp,
+        LearningXp.make(0),
       )
 
       yield* oralReviewService.recordOralEvidence({
@@ -156,8 +138,8 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
         answeredAt,
       })
 
+      const completedRounds: Array<CompletedRound> = []
       const achievements: Array<LearningAchievement> = []
-      const badges: Array<BadgeCode> = []
 
       if (session.kind === regularStudySession) {
         const round = yield* syncOralLearningRound(userId, pathId)
@@ -188,33 +170,28 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
             coverage: { before, after },
           })
         ) {
-          badges.push(firstDailyPlanBadge)
+          achievements.push(LearningAchievement.CompletedDailyPlan())
         }
 
         if (closesPlannedRound({ before, after })) {
-          yield* streakActivityService.grantStreakBridges(
-            userId,
-            completedRoundBridgeOf(pathId, oralExamAccess, after.round, answeredAt),
-          )
-          achievements.push(
-            LearningAchievement.CompletedRound({ part: oralExamAccess, round: after.round }),
-          )
+          completedRounds.push({ part: oralExamAccess, round: after.round })
         }
 
         yield* syncOralLearningRound(userId, pathId)
       }
 
-      const streak = yield* streakActivityService.recordStreakAnswers(
+      const { earnedXp, rewards } = yield* learningRewards.record({
         userId,
-        answeredAt,
-        DailyAnswerCount.make(1),
-      )
+        pathId,
+        examSessionId: goal.examSessionId,
+        occurredAt: answeredAt,
+        answers: [AnswerFact.OralSelfAssessment({ questionId: question.questionId, answeredAt })],
+        completedRounds,
+        finishedExam: Option.none(),
+        achievements,
+      })
 
-      const rewards = yield* learningRewardsService.grantLearningRewards(
-        { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
-        [...achievements, ...reachedStreakAchievements(streak)],
-        badges,
-      )
+      yield* oralStudyRepository.storeSelfAssessmentXp(sessionId, position, earnedXp)
 
       const next = yield* oralStudyReader.nextOpenPosition(sessionId, position)
 
@@ -224,7 +201,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       )
 
       return {
-        question: { ...question, selfAssessment: Option.some(stored) },
+        question: { ...question, selfAssessment: Option.some({ ...stored, earnedXp }) },
         session: moved,
         awardedXp: earnedXp,
         rewards,
