@@ -10,7 +10,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudySessionRepository } from '../../application/ports/StudySessionRepository.js'
 import { SessionEvent } from '../../domain/OralStudySessionEvent.js'
-import { studyLearner } from '../../testing/StudyLearner.js'
+import { studied, studyLearner, studyNeighbours } from '../../testing/StudyLearner.js'
 
 integration('SqlStudySessionRepository', shared => {
   shared.layer(examRuntime)(it => {
@@ -73,6 +73,24 @@ integration('SqlStudySessionRepository', shared => {
         yield* studySessionRepository.deletePath(userId, pathId)
 
         expect(yield* studySessionRepository.find(key)).toEqual(Option.none())
+      }),
+    )
+
+    it.effect('deletes the sessions of one learner on one path', () =>
+      Effect.gen(function* () {
+        const { mine, myOtherPath, stranger } = yield* studyNeighbours(1)
+        const studySessionRepository = yield* StudySessionRepository
+        const keys = []
+
+        for (const neighbour of [mine, myOtherPath, stranger]) {
+          keys.push(yield* studied(neighbour))
+        }
+
+        yield* studySessionRepository.deletePath(mine.userId, mine.pathId)
+
+        const found = yield* Effect.forEach(keys, studySessionRepository.find)
+
+        expect(found.map(Option.isSome)).toEqual([false, true, true])
       }),
     )
   })

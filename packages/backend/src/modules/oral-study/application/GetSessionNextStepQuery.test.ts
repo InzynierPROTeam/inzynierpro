@@ -25,10 +25,12 @@ describe('GetSessionNextStepQuery', () => {
     session,
     due = () => 0,
     unfinished = Option.none(),
+    continued = [],
   }: {
     readonly session: Option.Option<StudySession>
     readonly due?: (inCategory: boolean) => number
     readonly unfinished?: Option.Option<StudySession>
+    readonly continued?: Array<unknown>
   }) =>
     GetSessionNextStepQuery.execute({ userId, pathId, sessionId: StudyFixtures.sessionId }).pipe(
       Effect.provide(
@@ -48,7 +50,12 @@ describe('GetSessionNextStepQuery', () => {
           }),
           Layer.mock(StudyMaterialReader)({
             learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
-            nextCategory: () => Effect.succeedSome(ApplicationFixtures.categoryPool()),
+            nextCategory: (_, __, { fromCategoryId }) =>
+              Effect.sync(() => {
+                continued.push(fromCategoryId)
+
+                return Option.some(ApplicationFixtures.categoryPool())
+              }),
           }),
         ),
       ),
@@ -106,6 +113,19 @@ describe('GetSessionNextStepQuery', () => {
       })
 
       expect(Option.getOrThrow(step).type).toBe(startStudyNextStep)
+    }),
+  )
+
+  it.effect.each(finished)('continues from the last studied category after a %s session', kind =>
+    Effect.gen(function* () {
+      const continued: Array<unknown> = []
+
+      yield* run({
+        session: Option.some(ApplicationFixtures.storedSession({ kind })),
+        continued,
+      })
+
+      expect(continued).toEqual([Option.some(StudyFixtures.categoryId)])
     }),
   )
 })

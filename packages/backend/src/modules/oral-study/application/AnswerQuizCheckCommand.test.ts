@@ -32,7 +32,11 @@ describe('AnswerQuizCheckCommand', () => {
     selected = [optionIdOf(1)],
     answeredCount = 0,
     rewardsFail = false,
+    checkCount = 3,
+    hasIncorrectAnswer = false,
   }: {
+    readonly checkCount?: number
+    readonly hasIncorrectAnswer?: boolean
     readonly found?: Option.Option<QuizCheck>
     readonly selected?: ReadonlyArray<ReturnType<typeof optionIdOf>>
     readonly answeredCount?: number
@@ -49,10 +53,11 @@ describe('AnswerQuizCheckCommand', () => {
         quiz: () =>
           Effect.succeedSome(
             ApplicationFixtures.sessionQuiz({
+              answerableCount: ApplicationFixtures.count(checkCount),
               answeredCount: ApplicationFixtures.count(answeredCount),
             }),
           ),
-        hasIncorrectAnswer: () => Effect.succeed(false),
+        hasIncorrectAnswer: () => Effect.succeed(hasIncorrectAnswer),
       }),
       Layer.mock(SessionQuizRepository)({ recordAnswer: () => journal.note('record answer') }),
       Layer.mock(ReviewHistoryRepository)({
@@ -110,6 +115,25 @@ describe('AnswerQuizCheckCommand', () => {
       expect(journal.entries).toContain('reward CompletedOralQuiz')
       expect(journal.entries).toContain('record statistic false')
     }),
+  )
+
+  it.effect.each([
+    { hasIncorrectAnswer: false, reward: 'reward CompletedOralQuiz,PerfectOralQuiz' },
+    { hasIncorrectAnswer: true, reward: 'reward CompletedOralQuiz' },
+  ])(
+    'calls a full quiz perfect only without an earlier wrong answer: $hasIncorrectAnswer',
+    ({ hasIncorrectAnswer, reward }) =>
+      Effect.gen(function* () {
+        const { journal, command } = run({
+          checkCount: 5,
+          answeredCount: 4,
+          hasIncorrectAnswer,
+        })
+
+        yield* command
+
+        expect(journal.entries).toContain(reward)
+      }),
   )
 
   it.effect('changes nothing when the same selection is sent again', () =>

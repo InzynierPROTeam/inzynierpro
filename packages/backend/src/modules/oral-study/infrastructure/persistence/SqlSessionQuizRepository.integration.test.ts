@@ -21,9 +21,12 @@ integration('SqlSessionQuizRepository', shared => {
 
         yield* learner.assess(sessionId, 1)
 
+        const [candidate] = yield* sessionQuizReader.candidates(sessionId, ['single_choice'])
+        const drawn = candidate!.optionIds.toReversed()
+
         yield* sessionQuizRepository.create({
           sessionId,
-          checks: yield* sessionQuizReader.candidates(sessionId, ['single_choice']),
+          checks: [{ ...candidate!, optionIds: drawn }],
         })
 
         const quiz = Option.getOrThrow(yield* sessionQuizReader.quiz(key))
@@ -31,6 +34,8 @@ integration('SqlSessionQuizRepository', shared => {
         expect(quiz).toMatchObject({ checkCount: 1, answeredCount: 0 })
 
         const [first] = (yield* sessionQuizReader.checks(key, {})).data
+
+        expect(first!.options.map(option => option.id)).toEqual(drawn)
 
         yield* sessionQuizRepository.recordAnswer(quiz.id, first!.position, {
           selectedOptionIds: [check.wrongOptionId],

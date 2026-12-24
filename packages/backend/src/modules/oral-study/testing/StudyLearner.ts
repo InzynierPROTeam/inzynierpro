@@ -1,5 +1,6 @@
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import type { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
@@ -21,7 +22,12 @@ import {
 } from '~backend/testing/OralExamContent.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
+import * as AnswerQuizCheckCommand from '../application/AnswerQuizCheckCommand.js'
+import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
 import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
+import { SessionQuizReader } from '../application/ports/SessionQuizReader.js'
+import * as StartSessionQuizCommand from '../application/StartSessionQuizCommand.js'
+import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
 import * as SubmitSelfAssessmentCommand from '../application/SubmitSelfAssessmentCommand.js'
 
 export const daysIn = (days: number) => DateTime.add(catalogueTestTime, { days })
@@ -283,3 +289,45 @@ export type StudyNeighbour = Effect.Success<ReturnType<typeof studyNeighbours>>[
 export const refusalOf = <A, E extends { readonly _tag: string }, R>(
   operation: Effect.Effect<A, E, R>,
 ) => Effect.map(Effect.flip(operation), ({ _tag }) => _tag)
+
+export const studied = Effect.fnUntraced(function* (
+  { userId, pathId, categoryId, questions }: StudyNeighbour,
+  selfAssessment: OralSelfAssessment = 'easy',
+) {
+  const session = yield* StartStudySessionCommand.execute({
+    userId,
+    pathId,
+    categoryId,
+    questionCount: QuestionCount.make(questions.length),
+    questionScope: pathOralQuestionScope,
+  })
+
+  const key = { userId, pathId, sessionId: session.id }
+  const position = SessionQuestionPosition.make(1)
+  const found = Option.getOrThrow(yield* GetSessionQuestionQuery.execute({ ...key, position }))
+
+  yield* SubmitSelfAssessmentCommand.execute({
+    ...key,
+    position,
+    oralRevisionId: found.oralRevisionId,
+    selfAssessment,
+  })
+
+  return key
+})
+
+export const quizzed = Effect.fnUntraced(function* (neighbour: StudyNeighbour, isCorrect: boolean) {
+  const sessionQuizReader = yield* SessionQuizReader
+  const key = yield* studied(neighbour)
+
+  yield* EndStudySessionCommand.execute(key)
+  yield* StartSessionQuizCommand.execute({ ...key, formats: ['single_choice'] })
+
+  const [check] = (yield* sessionQuizReader.checks(key, {})).data
+
+  yield* AnswerQuizCheckCommand.execute({
+    ...key,
+    position: check!.position,
+    optionIds: [check!.options.find(option => option.isCorrect === isCorrect)!.id],
+  })
+})

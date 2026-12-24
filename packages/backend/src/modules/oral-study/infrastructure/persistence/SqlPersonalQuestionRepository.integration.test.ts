@@ -10,23 +10,15 @@ import { studyNeighbours } from '../../testing/StudyLearner.js'
 
 integration('SqlPersonalQuestionRepository', shared => {
   shared.layer(examRuntime)(it => {
-    it.effect('keeps one favourite and one note a question until the account goes', () =>
+    it.effect('keeps one favourite and one note a question until it is removed', () =>
       Effect.gen(function* () {
-        const { mine, stranger } = yield* studyNeighbours(1)
+        const { mine, myOtherPath, stranger } = yield* studyNeighbours(1)
         const personalQuestionRepository = yield* PersonalQuestionRepository
         const personalQuestionReader = yield* PersonalQuestionReader
-        const questionId = mine.questions[0]!.id
 
-        const counts = (userId: typeof mine.userId) =>
-          Effect.all({
-            favorites: personalQuestionReader.favoriteCount(userId, mine.pathId, Option.none()),
-            notes: Effect.map(
-              personalQuestionReader.notes(userId, mine.pathId, Option.none(), {}),
-              page => page.data.length,
-            ),
-          })
+        const mark = Effect.fnUntraced(function* ({ userId, questions }: typeof mine) {
+          const questionId = questions[0]!.id
 
-        for (const userId of [mine.userId, stranger.userId]) {
           yield* personalQuestionRepository.markFavorite(userId, questionId)
           yield* personalQuestionRepository.markFavorite(userId, questionId)
           yield* personalQuestionRepository.saveNote(
@@ -34,25 +26,42 @@ integration('SqlPersonalQuestionRepository', shared => {
             questionId,
             QuestionNoteText.make('first'),
           )
-        }
 
-        expect(
-          yield* personalQuestionRepository.saveNote(
-            mine.userId,
+          return yield* personalQuestionRepository.saveNote(
+            userId,
             questionId,
             QuestionNoteText.make('second'),
-          ),
-        ).toMatchObject({ text: 'second' })
-        expect(yield* counts(mine.userId)).toEqual({ favorites: 1, notes: 1 })
+          )
+        })
 
-        yield* personalQuestionRepository.unmarkFavorite(mine.userId, questionId)
-        yield* personalQuestionRepository.clearNote(mine.userId, questionId)
+        const counts = ({ userId, pathId }: typeof mine) =>
+          Effect.all({
+            favorites: personalQuestionReader.favoriteCount(userId, pathId, Option.none()),
+            notes: Effect.map(
+              personalQuestionReader.notes(userId, pathId, Option.none(), {}),
+              page => page.data.length,
+            ),
+          })
 
-        expect(yield* counts(mine.userId)).toEqual({ favorites: 0, notes: 0 })
+        const one = { favorites: 1, notes: 1 }
+        const none = { favorites: 0, notes: 0 }
 
-        yield* personalQuestionRepository.deleteAccount(stranger.userId)
+        for (const owner of [mine, myOtherPath, stranger]) {
+          expect(yield* mark(owner)).toMatchObject({ text: 'second' })
+          expect(yield* counts(owner)).toEqual(one)
+        }
 
-        expect(yield* counts(stranger.userId)).toEqual({ favorites: 0, notes: 0 })
+        yield* personalQuestionRepository.unmarkFavorite(mine.userId, mine.questions[0]!.id)
+        yield* personalQuestionRepository.clearNote(mine.userId, mine.questions[0]!.id)
+
+        expect(yield* counts(mine)).toEqual(none)
+        expect(yield* counts(myOtherPath)).toEqual(one)
+        expect(yield* counts(stranger)).toEqual(one)
+
+        yield* personalQuestionRepository.deleteAccount(mine.userId)
+
+        expect(yield* counts(myOtherPath)).toEqual(none)
+        expect(yield* counts(stranger)).toEqual(one)
       }),
     )
   })

@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { addOralExamCheck } from '~backend/testing/OralExamContent.js'
@@ -45,9 +46,19 @@ integration('SqlSessionQuizReader', shared => {
         const key = { userId: learner.userId, pathId, sessionId }
         const other = yield* learnerOn(pathId)
 
-        expect(yield* sessionQuizReader.quiz({ ...key, userId: other.userId })).toEqual(
-          Option.none(),
-        )
+        const [first] = (yield* sessionQuizReader.checks(key, {})).data
+
+        expect(Option.isSome(yield* sessionQuizReader.check(key, first!.position))).toBe(true)
+
+        for (const foreign of [
+          { ...key, userId: other.userId },
+          { ...key, pathId: QualificationPathId.make(categoryId) },
+        ]) {
+          expect(yield* sessionQuizReader.quiz(foreign)).toEqual(Option.none())
+          expect(yield* sessionQuizReader.check(foreign, first!.position)).toEqual(Option.none())
+          expect((yield* sessionQuizReader.checks(foreign, {})).data).toEqual([])
+        }
+
         expect(yield* sessionQuizReader.quiz(key)).toMatchObject(
           Option.some({ checkCount: 2, answerableCount: 2 }),
         )

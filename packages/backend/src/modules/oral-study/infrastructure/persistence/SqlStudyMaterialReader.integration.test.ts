@@ -3,6 +3,7 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { Effect, Option } from 'effect'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import { addOralExamCategory, addOralExamQuestion } from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudyMaterialReader } from '../../application/ports/StudyMaterialReader.js'
@@ -58,6 +59,36 @@ integration('SqlStudyMaterialReader', shared => {
           questions[1]!.id,
           questions[0]!.id,
         ])
+      }),
+    )
+
+    it.effect('continues from the category the learner came from', () =>
+      Effect.gen(function* () {
+        const { learner, pathId } = yield* studyLearner(1)
+        const studyMaterialReader = yield* StudyMaterialReader
+        const added = []
+
+        for (const position of [1, 2]) {
+          const categoryId = yield* addOralExamCategory()
+
+          yield* addOralExamQuestion(pathId, categoryId, position)
+          added.push(categoryId)
+        }
+
+        for (const categoryId of added) {
+          expect(
+            yield* studyMaterialReader.nextCategory(
+              learner.userId,
+              pathId,
+              {
+                round: LearningRoundNumber.make(1),
+                fromCategoryId: Option.some(categoryId),
+                skipsStartCategory: false,
+              },
+              Option.none(),
+            ),
+          ).toMatchObject(Option.some({ id: categoryId }))
+        }
       }),
     )
   })

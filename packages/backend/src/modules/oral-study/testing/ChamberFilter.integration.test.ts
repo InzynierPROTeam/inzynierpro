@@ -53,7 +53,13 @@ integration('oral questions reported in my chamber', shared => {
         })
         expect(yield* learner.details(other!.id)).toMatchObject({ myChamberSourceKinds: [] })
 
-        yield* learner.assess(id, 1, 'hard')
+        expect(yield* learner.details(reported!.id)).toMatchObject({
+          myChamberSourceKinds: ['recollection'],
+        })
+        expect((yield* learner.assess(id, 1, 'hard')).question).toMatchObject({
+          myChamberSourceKinds: ['recollection'],
+        })
+
         yield* learner.end(id)
 
         const whole = yield* learner.start(categoryId)

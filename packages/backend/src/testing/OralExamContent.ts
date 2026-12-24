@@ -11,11 +11,13 @@ import {
   type RevisionChangeKind,
   substantiveChange,
 } from '@inzpro/domain/modules/learning-content/question-revision'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { paragraphs } from '@inzpro/rich-content/rich-content'
+import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
+import { assignOralQuestion } from '~backend/modules/learning-content/application/AssignOralQuestionCommand.js'
 import { createOralQuestion } from '~backend/modules/learning-content/application/CreateOralQuestionCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import {
@@ -26,6 +28,9 @@ import {
   OralRevisionWithdrawal,
   RegionalQuestionLink,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
+import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { examConfiguration, otherExamConfiguration } from './ExamContent.js'
 
@@ -56,6 +61,15 @@ export const addOralExamQuestion = Effect.fnUntraced(function* (
   pathId: QualificationPathId,
   categoryId: OralQuestionCategoryId,
   position: number,
+  {
+    body = paragraphs('Oral exam question'),
+    answer = paragraphs('Oral exam answer'),
+    referencedDocumentId,
+  }: {
+    readonly body?: typeof RichContent.Encoded
+    readonly answer?: typeof RichContent.Encoded
+    readonly referencedDocumentId?: ReferenceDocumentId
+  } = {},
 ) {
   const question = yield* Schema.decodeEffect(NewOralQuestion)({
     id: yield* uuid,
@@ -63,9 +77,20 @@ export const addOralExamQuestion = Effect.fnUntraced(function* (
     categoryId,
     position,
     qualificationPathId: pathId,
-    body: paragraphs('Oral exam question'),
-    answer: paragraphs('Oral exam answer'),
-    references: [],
+    body,
+    answer,
+    references:
+      referencedDocumentId === undefined
+        ? []
+        : [
+            {
+              documentId: referencedDocumentId,
+              address: null,
+              page: null,
+              kind: 'direct_basis',
+              isCritical: false,
+            },
+          ],
     published: true,
   })
 
@@ -109,6 +134,7 @@ export const withdrawOralExamQuestion = Effect.fnUntraced(function* (revisionId:
 export const addOralExamCheck = Effect.fnUntraced(function* (
   question: { readonly id: OralQuestionId; readonly revisionId: OralRevisionId },
   format: KnowledgeCheckFormat = 'single_choice',
+  explanation: typeof RichContent.Encoded = paragraphs('Oral exam explanation'),
 ) {
   const learningContentRepository = yield* LearningContentRepository
   const transaction = yield* Transaction
@@ -133,7 +159,7 @@ export const addOralExamCheck = Effect.fnUntraced(function* (
             { id: wrong, text: 'Wrong', isCorrect: false },
             { id: yield* uuid, text: 'Also wrong', isCorrect: false },
           ],
-    explanation: paragraphs('Oral exam explanation'),
+    explanation,
     published: true,
   })
 
@@ -160,4 +186,37 @@ export const reportOralExamQuestion = Effect.fnUntraced(function* (
   })
 
   yield* learningContentRepository.linkOralQuestionToChamber(link)
+})
+
+export const shareOralExamQuestion = (
+  pathId: QualificationPathId,
+  question: { readonly id: OralQuestionId; readonly categoryId: OralQuestionCategoryId },
+) => assignOralQuestion(pathId, question)
+
+export const addOralExamImage = Effect.fnUntraced(function* () {
+  const storedFiles = yield* StoredFiles
+  const fileStorage = yield* FileStorage
+  const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+  const asset = yield* Schema.decodeEffect(ContentAsset)({
+    id: yield* uuid,
+    storageKey: `test/${yield* uuid}.png`,
+    mediaType: 'image/png',
+    width: 640,
+    height: 480,
+    size: bytes.byteLength,
+  })
+
+  yield* fileStorage.put({ key: asset.storageKey, mediaType: asset.mediaType, body: bytes })
+  yield* storedFiles.add(asset)
+
+  const content = {
+    version: 1,
+    doc: {
+      type: 'doc',
+      content: [{ type: 'image', attrs: { assetId: asset.id, alt: 'Schody', caption: null } }],
+    },
+  } as const
+
+  return { id: asset.id, content }
 })

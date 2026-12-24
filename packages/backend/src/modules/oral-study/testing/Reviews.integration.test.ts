@@ -1,8 +1,8 @@
 import { expect } from '@effect/vitest'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { addOralExamCheck, publishOralExamRevision } from '~backend/testing/OralExamContent.js'
-import { checkStatisticsOf } from '~backend/testing/OralStudyStatements.js'
+import { checkStatisticsOf, reviewStateOf } from '~backend/testing/OralStudyStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
@@ -93,6 +93,65 @@ integration('oral reviews and session quizzes', shared => {
           { answerCount: 1, correctCount: 0 },
         ])
         expect(yield* learner.quiz(id)).toMatchObject({ quiz: { answeredCount: 2 } })
+      }),
+    )
+
+    it.effect('replays a wrong quiz answer into the review state, not a right one', () =>
+      Effect.gen(function* () {
+        const { learner, pathId, categoryId, questions } = yield* studyLearner(2)
+
+        const checks = [
+          yield* addOralExamCheck(questions[0]!),
+          yield* addOralExamCheck(questions[1]!),
+        ]
+
+        const { id } = yield* learner.start(categoryId)
+
+        yield* learner.assessAll(id, 2)
+        yield* learner.end(id)
+        yield* learner.startQuiz(id)
+
+        const { data } = yield* learner.checks(id)
+        const repetitions = []
+
+        for (const [index, isCorrect] of [false, true].entries()) {
+          const position = data[index]!.position
+
+          const check = checks.findIndex(({ rightOptionId }) =>
+            data[index]!.options.some(option => option.id === rightOptionId),
+          )
+
+          const { rightOptionId, wrongOptionId } = checks[check]!
+
+          yield* learner.answerCheck(id, position, [isCorrect ? rightOptionId : wrongOptionId])
+
+          const state = yield* reviewStateOf(learner.userId, pathId, questions[check]!.id)
+
+          repetitions.push(Option.getOrThrow(state).reps)
+        }
+
+        expect(repetitions).toEqual([2, 1])
+      }),
+    )
+
+    it.effect('replays the evidence of the current content only', () =>
+      Effect.gen(function* () {
+        const { learner, pathId, categoryId, questions } = yield* studyLearner(1)
+        const questionId = questions[0]!.id
+
+        const assessHard = Effect.gen(function* () {
+          const { id } = yield* learner.start(categoryId)
+
+          yield* learner.assess(id, 1, 'hard')
+          yield* learner.end(id)
+
+          return Option.getOrThrow(yield* reviewStateOf(learner.userId, pathId, questionId))
+        })
+
+        yield* assessHard
+        yield* publishOralExamRevision(questionId)
+
+        expect((yield* assessHard).reps).toBe(1)
       }),
     )
   })
