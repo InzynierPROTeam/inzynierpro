@@ -240,13 +240,13 @@ export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function
   const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
 
-  const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
+  const marked = yield* notificationRepository.markRead(input.userId, input.notificationId, readAt)
 
   if (!marked) {
     return yield* new NotificationNotFound()
   }
 
-  return yield* notificationReader.countUnread(input.actorId)
+  return yield* notificationReader.countUnread(input.userId)
 })
 ```
 
@@ -255,7 +255,7 @@ A command that locks, decides and writes opens one transaction around those step
 - A file of `application/` that is no command or query holds a step with logic of its own that several operations share, such as [StudySessionStart](../packages/backend/src/modules/written-study/application/StudySessionStart.ts). One that only forwards a port call or fills in an argument of another module's service is not written; the operation makes the call itself. A public service is the exception, since it is how another module reaches a port.
 - A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
 - A change that must survive a refusal commits in a transaction of its own: an exam that ran out of time stays finished when the command that found it refuses. [AttemptExpiry](../packages/backend/src/modules/mock-exams/application/AttemptExpiry.ts) shows where that transaction goes. A command that can look before it writes commits the change first (`expireDueAttempt`). A command whose own locked rule discovers it lets the refused transaction roll back, then commits the change and refuses (`refuseExpired`). A shared function that commits takes the command's `Transaction` service as an argument, because only a command obtains it.
-- A command returns everything the handler answers with, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
+- A command returns everything the handler answers with, apart from what the request already carries, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - `execute` takes one value: a single obvious argument directly, such as a key, several as one `Input` object, as [SaveAttemptDraftCommand](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.ts) does. The signed-in user is `userId` in an operation on their own data and `actorId` in one that checks a team permission, where `userId` names the account acted on. Either comes from the session; an identifier in a URL is data, never the actor.
 - A permission that can be revoked while the request runs is checked inside the transaction of the write it guards, after a lock the revocation also takes: [`StaffChanges.perform`](../packages/backend/src/modules/staff/application/StaffChanges.ts) for a team permission, `lockUser` or the assignment share lock for path access, as in [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A check before the transaction only refuses early. The one exception is a learner's note or favourite, a single statement that a path reset keeps and nobody else sees: [MarkFavoriteCommand](../packages/backend/src/modules/written-study/application/MarkFavoriteCommand.ts) checks access right before it.
@@ -357,7 +357,7 @@ A handler reads nothing after a command: it maps what the command returns. Its r
   CurrentUser.pipe(
     Effect.flatMap(user =>
       MarkNotificationReadCommand.execute({
-        actorId: user.id,
+        userId: user.id,
         notificationId: params.notificationId,
       }),
     ),
