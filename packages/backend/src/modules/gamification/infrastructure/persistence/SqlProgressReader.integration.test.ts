@@ -68,7 +68,11 @@ integration('the SQL progress reader', shared => {
         yield* earnBadge(other, 'xp_1000', '2026-11-10T10:00:00.000Z')
         yield* xpLedgerRepository.addPeriodXp(
           learner,
-          [{ ...allTimeXpPeriod, total: LearningXp.make(4) }],
+          [
+            { ...allTimeXpPeriod, total: LearningXp.make(4) },
+            { kind: 'week', key: allTimeXpPeriod.key, total: LearningXp.make(100) },
+            { kind: allTimeXpPeriod.kind, key: 'other', total: LearningXp.make(100) },
+          ],
           at('2026-11-12T10:00:00.000Z'),
         )
 

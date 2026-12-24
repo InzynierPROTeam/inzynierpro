@@ -2,7 +2,10 @@ import { expect } from '@effect/vitest'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import { finishedExamXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
+import {
+  finishedExamXpReason,
+  quizCheckXpReason,
+} from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -74,6 +77,8 @@ integration('the SQL XP ledger', shared => {
         const day = '2026-11-12T23:00:00.000Z'
         const next = '2026-11-13T23:00:00.000Z'
 
+        yield* record({ ...award(learner, 'quiz', day), reason: quizCheckXpReason })
+
         expect(yield* limited(learner, 'a', day, day)).toBe(true)
         expect(yield* limited(learner, 'a', day, day)).toBe(false)
         expect(yield* limited(learner, 'b', '2026-11-13T22:59:59.999Z', day)).toBe(true)
@@ -90,6 +95,16 @@ integration('the SQL XP ledger', shared => {
         expect(yield* totalOf(learner)).toEqual(Option.none())
 
         yield* addXp(learner, 5, '2026-11-13T10:00:00.000Z')
+        yield* XpLedgerRepository.use(xpLedgerRepository =>
+          xpLedgerRepository.addPeriodXp(
+            learner,
+            [
+              { kind: 'week', key: allTimeXpPeriod.key, total: LearningXp.make(100) },
+              { kind: allTimeXpPeriod.kind, key: 'other', total: LearningXp.make(100) },
+            ],
+            at('2026-11-14T10:00:00.000Z'),
+          ),
+        )
         yield* addXp(learner, 7, '2026-11-12T10:00:00.000Z')
 
         expect(yield* totalOf(learner)).toEqual(

@@ -76,6 +76,8 @@ integration('the SQL streak streakRepository', shared => {
         yield* answer(other, secondDay)
         yield* streakRepository.markQualifyingDay(learner, secondDay, secondDay)
 
+        expect(yield* streakRepository.qualifyingDays(learner)).toEqual([secondDay])
+
         expect(yield* answer(learner, secondDay)).toEqual({ answerCount: 6, isQualifying: true })
         expect(yield* answer(learner, firstDay)).toEqual({ answerCount: 6, isQualifying: false })
         expect(yield* answer(other, secondDay)).toEqual({ answerCount: 6, isQualifying: false })

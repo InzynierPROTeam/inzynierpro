@@ -51,6 +51,9 @@ integration('the SQL ranking reader', shared => {
           yield* reach(userId, period, 5)
         }
 
+        yield* reach(unranked, { kind: 'week', key: period.key }, 50)
+        yield* reach(unranked, yield* ownPeriod, 50)
+
         const { top, viewer } = yield* rankingReader.standings(period, late)
 
         expect(top.map(({ userId, position }) => [userId, position])).toEqual(
