@@ -31,7 +31,7 @@ const progress = AccountProgress.layer.pipe(
 )
 
 const current = AccountProgress.use(accountProgress =>
-  accountProgress.of(UserId.make('0190a000-0000-7000-8000-000000000001')),
+  accountProgress.find(UserId.make('0190a000-0000-7000-8000-000000000001')),
 )
 
 describe('AccountProgress', () => {

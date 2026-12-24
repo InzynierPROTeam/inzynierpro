@@ -21,7 +21,7 @@ export const publicProfile = Effect.fn('Profiles.publicProfile')(function* (
     return yield* new ProfileNotFound()
   }
 
-  const progress = yield* accountProgress.of(userId)
+  const progress = yield* accountProgress.find(userId)
   const paths = yield* preparationReader.activePaths(userId)
 
   return {

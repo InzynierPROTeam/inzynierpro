@@ -12,7 +12,7 @@ import { ProgressReader } from './ports/ProgressReader.js'
 export class AccountProgress extends Context.Service<
   AccountProgress,
   {
-    readonly of: (userId: UserId) => Effect.Effect<
+    readonly find: (userId: UserId) => Effect.Effect<
       {
         readonly totalXp: LearningXp
         readonly badges: ReadonlyArray<EarnedBadge>
@@ -28,7 +28,7 @@ export class AccountProgress extends Context.Service<
       const progressReader = yield* ProgressReader
 
       return AccountProgress.of({
-        of: Effect.fn('AccountProgress.of')(function* (userId) {
+        find: Effect.fn('AccountProgress.find')(function* (userId) {
           const now = yield* DateTime.now
           const { total, badges } = yield* progressReader.learningXp(userId)
           const state = yield* progressReader.streakState(userId, studyDayOf(now).start)
