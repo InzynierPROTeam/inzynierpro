@@ -4,18 +4,17 @@ import { DateTime, Effect, Option } from 'effect'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { buildProcessGuide } from '~backend/modules/qualification-process/domain/ProcessGuideRules.js'
 import type { ProcessGuide } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
-
-import { ProcessScheduleReader } from './ProcessScheduleReader.js'
+import { OfficialProcess } from '~backend/modules/qualifications/public.js'
 
 export const getProcessGuide = Effect.fn('QualificationProcess.getProcessGuide')(function* (
   userId: UserId,
   pathId: QualificationPathId,
 ) {
   const assignment = yield* requirePathAccess(userId, pathId)
-  const processScheduleReader = yield* ProcessScheduleReader
+  const officialProcess = yield* OfficialProcess
   const districtChamberId = Option.map(assignment.districtChamber, chamber => chamber.id)
 
-  const schedule = yield* processScheduleReader.schedule(
+  const schedule = yield* officialProcess.scheduleFor(
     assignment.generalChamberId,
     assignment.goal.examSessionId,
     districtChamberId,

@@ -5,7 +5,7 @@ import { Effect, Schema, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
-import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import type { TestApi, TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
@@ -25,9 +25,9 @@ const materialUpdateSpecializations = {
 
 const resolveSeededPath = (configuration: typeof CompleteOnboardingPayload.Encoded) =>
   Effect.gen(function* () {
-    const qualificationPathsReader = yield* QualificationPathsReader
+    const qualificationCatalogueReader = yield* QualificationCatalogueReader
     const config = yield* Schema.decodeEffect(CompleteOnboardingPayload)(configuration)
-    const path = yield* qualificationPathsReader.resolve(config)
+    const path = yield* qualificationCatalogueReader.resolve(config)
 
     const { id: pathId } = yield* Option.match(path, {
       onNone: () => Effect.die(new Error('Missing seeded fixture path')),

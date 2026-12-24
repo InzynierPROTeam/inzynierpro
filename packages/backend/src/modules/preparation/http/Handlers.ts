@@ -2,8 +2,6 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toChamberContactsDto } from '~backend/modules/exam-calendar/http/Mappers.js'
-import { toExamSessionOptionDto } from '~backend/modules/exam-calendar/http/Mappers.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { changeGoal } from '~backend/modules/preparation/application/ChangeGoalCommand.js'
 import { completeOnboarding } from '~backend/modules/preparation/application/CompleteOnboardingCommand.js'
@@ -14,6 +12,8 @@ import { getMyChamber } from '~backend/modules/preparation/application/MyChamber
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import { restorePath } from '~backend/modules/preparation/application/RestorePathCommand.js'
 import { setDistrictChamber } from '~backend/modules/preparation/application/SetDistrictChamberCommand.js'
+import * as SharedChamberContactsResponseMapper from '~backend/modules/qualifications/http/SharedChamberContactsResponseMapper.js'
+import * as SharedExamSessionResponseMapper from '~backend/modules/qualifications/http/SharedExamSessionResponseMapper.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
@@ -36,10 +36,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
     .handle('GetMyChamber', ({ params }) =>
       Effect.flatMap(CurrentUser, user => getMyChamber(user.id, params.qualificationPathId)).pipe(
         Effect.map(result => ({
-          generalChamber: toChamberContactsDto(result.generalChamber),
+          generalChamber: SharedChamberContactsResponseMapper.toResponse(result.generalChamber),
           districtChamber: Option.match(result.districtChamber, {
             onNone: () => null,
-            onSome: toChamberContactsDto,
+            onSome: SharedChamberContactsResponseMapper.toResponse,
           }),
         })),
         Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
@@ -127,7 +127,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Preparation', handlers =>
       Effect.flatMap(CurrentUser, user =>
         getGoalOptions(user.id, params.qualificationPathId, query),
       ).pipe(
-        Effect.map(page => mapCursorPage(page, toExamSessionOptionDto)),
+        Effect.map(page => mapCursorPage(page, SharedExamSessionResponseMapper.toResponse)),
         Effect.catchTags({
           PathPermissionDenied: () => pathAccessDenied,
           InvalidCursor: () => invalidCursor,

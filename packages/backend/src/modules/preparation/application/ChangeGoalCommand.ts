@@ -3,15 +3,13 @@ import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
-import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
 import {
   StaleExamGoal,
   StalePathConfiguration,
 } from '~backend/modules/preparation/domain/Errors.js'
 import type { GoalChange } from '~backend/modules/preparation/domain/PreparationModel.js'
-import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
+import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
 
 import { requirePathAccess } from './PathAccessPolicy.js'
 import { PreparationRepository } from './PreparationRepository.js'
@@ -23,10 +21,9 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
 ) {
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
-  const examCalendarReader = yield* ExamCalendarReader
-  const calendarLockService = yield* CalendarLockService
+  const examSelection = yield* ExamSelection
+  const qualificationPaths = yield* QualificationPaths
   const userLockService = yield* UserLockService
-  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
@@ -45,14 +42,16 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
         return yield* new StaleExamGoal()
       }
 
-      yield* pathLockService.lock(pathId)
-      yield* calendarLockService.lockSession(change.examSessionId)
+      yield* qualificationPaths.lockShared(pathId)
 
-      if (
-        change.examSessionId !== path.goal.examSessionId &&
-        !(yield* examCalendarReader.isEligible(pathId, change.examSessionId, path.accessScope))
-      ) {
-        return yield* new StalePathConfiguration()
+      if (change.examSessionId !== path.goal.examSessionId) {
+        yield* examSelection
+          .lockEligibleSession(pathId, change.examSessionId, path.accessScope)
+          .pipe(
+            Effect.catchTags({
+              ExamSessionNotSelectable: () => Effect.fail(new StalePathConfiguration()),
+            }),
+          )
       }
 
       yield* preparationRepository.appendGoal(

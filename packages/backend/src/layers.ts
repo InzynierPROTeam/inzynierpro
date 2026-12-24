@@ -7,8 +7,6 @@ import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/
 import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
 import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/http/WrittenCatalogueHandlers.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
-import * as ExamCalendarHandlers from '~backend/modules/exam-calendar/http/Handlers.js'
-import * as ExamCalendar from '~backend/modules/exam-calendar/layers.js'
 import * as IdentityHandlers from '~backend/modules/identity/http/Handlers.js'
 import { AuthHttp } from '~backend/modules/identity/http/Handlers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
@@ -36,10 +34,9 @@ import * as PreparationHandlers from '~backend/modules/preparation/http/Handlers
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
 import * as Profiles from '~backend/modules/profiles/layers.js'
-import * as QualificationPathsHandlers from '~backend/modules/qualification-paths/http/Handlers.js'
-import * as QualificationPaths from '~backend/modules/qualification-paths/layers.js'
 import * as QualificationProcessHandlers from '~backend/modules/qualification-process/http/Handlers.js'
 import * as QualificationProcess from '~backend/modules/qualification-process/layers.js'
+import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import * as RankingsHandlers from '~backend/modules/rankings/http/Handlers.js'
 import * as Rankings from '~backend/modules/rankings/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
@@ -82,7 +79,6 @@ export const adapters = Layer.mergeAll(
   StoredFiles.layer,
   JobBacklogReader.layer,
   ContentCatalogue.adapters,
-  ExamCalendar.adapters,
   Identity.adapters,
   Learning.adapters,
   LearningContent.adapters,
@@ -93,8 +89,8 @@ export const adapters = Layer.mergeAll(
   OralStudy.adapters,
   Preparation.adapters,
   Profiles.adapters,
-  QualificationPaths.adapters,
   QualificationProcess.adapters,
+  Qualifications.adapters,
   Rankings.adapters,
   Staff.adapters,
   Streak.adapters,
@@ -104,7 +100,6 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
-  ExamCalendar.services,
   Identity.services,
   Learning.services,
   LearningContent.services,
@@ -113,11 +108,11 @@ export const services = Layer.mergeAll(
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
   Preparation.services,
-  QualificationPaths.services,
-  QualificationProcess.services,
+  QualificationProcess.services.pipe(Layer.provide(Qualifications.services)),
+  Qualifications.services,
   Staff.services,
   Streak.services,
-  Submissions.services,
+  Submissions.services.pipe(Layer.provide(Qualifications.services)),
   WorkItems.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
@@ -171,8 +166,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       WrittenStudy.handlers,
       OralStudyHandlers.layer,
       MockExams.handlers,
-      QualificationPathsHandlers.layer,
-      ExamCalendarHandlers.layer,
+      Qualifications.handlers,
       StreakHandlers.layer,
       LearningXpHandlers.layer,
       ProfilesHandlers.layer,

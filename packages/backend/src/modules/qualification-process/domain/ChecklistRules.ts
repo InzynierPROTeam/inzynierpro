@@ -1,10 +1,10 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { Option } from 'effect'
+import type { ChecklistItem } from '~backend/modules/qualifications/public.js'
 
 import {
   type ChecklistEntry,
   type ChecklistHeader,
-  type ChecklistItem,
   ChecklistSequence,
   type ChecklistTick,
 } from './ChecklistModel.js'

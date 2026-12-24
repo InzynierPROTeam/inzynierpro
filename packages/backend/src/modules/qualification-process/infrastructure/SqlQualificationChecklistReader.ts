@@ -38,9 +38,6 @@ export const layer = Layer.effect(
       ) {
         return yield* statements.findLatestChecklist({ userId, pathId })
       }, InfrastructureError.wrap('QualificationChecklistReader')),
-      items: Effect.fn('QualificationChecklistReader.items')(function* (generalChamberId) {
-        return yield* statements.findItems(generalChamberId)
-      }, InfrastructureError.wrap('QualificationChecklistReader')),
       ticks: Effect.fn('QualificationChecklistReader.ticks')(function* (checklistIds) {
         if (checklistIds.length === 0) {
           return []

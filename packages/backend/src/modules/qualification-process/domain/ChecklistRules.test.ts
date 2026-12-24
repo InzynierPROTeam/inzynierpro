@@ -5,13 +5,9 @@ import {
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
+import type { ChecklistItem } from '~backend/modules/qualifications/public.js'
 
-import {
-  type ChecklistHeader,
-  type ChecklistItem,
-  ChecklistSequence,
-  type ChecklistTick,
-} from './ChecklistModel.js'
+import { type ChecklistHeader, ChecklistSequence, type ChecklistTick } from './ChecklistModel.js'
 import {
   carriedOverTicks,
   checklistEntries,

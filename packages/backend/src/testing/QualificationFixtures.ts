@@ -1,0 +1,120 @@
+import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { Array as Arr, Effect, Schema } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
+
+import {
+  type makeQualificationFixtureStatements,
+  qualificationFixtureStatements as statements,
+} from './QualificationFixtureStatements.js'
+
+type Request<Name extends keyof ReturnType<typeof makeQualificationFixtureStatements>> = Parameters<
+  ReturnType<typeof makeQualificationFixtureStatements>[Name]
+>[0]
+
+type OfficeContact = Pick<Request<'addPhones'>[number], 'value' | 'label'>
+
+export type NewExamSession = Omit<Request<'addExamSession'>, 'published'>
+
+export type NewChamberOffice = Request<'addOffice'> & {
+  readonly phones: ReadonlyArray<OfficeContact>
+  readonly emails: ReadonlyArray<OfficeContact>
+}
+
+export type NewChamberWebsite = Request<'addWebsite'>
+
+export type NewProcessStage = Request<'addStage'>
+
+export type NewProcessStageDate = Request<'addStageDate'>
+
+export type NewChecklistItem = Request<'addChecklistItem'>
+
+export const addExamSession = Effect.fnUntraced(function* (session: NewExamSession) {
+  const { addExamSession } = yield* statements
+  const { id } = yield* addExamSession({ ...session, published: true })
+
+  return id
+})
+
+export const closeSelection = Effect.fnUntraced(function* (
+  id: ExamSessionId,
+  selectionClosesAt: DateTimeUtc,
+) {
+  const { closeSelection } = yield* statements
+
+  yield* closeSelection({ id, selectionClosesAt })
+})
+
+export const addChamberOffice = Effect.fnUntraced(function* ({
+  phones,
+  emails,
+  ...office
+}: NewChamberOffice) {
+  const { addOffice, addPhones, addEmails } = yield* statements
+  const { id } = yield* addOffice(office)
+
+  const rows = (contacts: ReadonlyArray<OfficeContact>) =>
+    contacts.map((contact, index) => ({ officeId: id, sortOrder: index, ...contact }))
+
+  const phoneRows = rows(phones)
+  const emailRows = rows(emails)
+
+  if (Arr.isReadonlyArrayNonEmpty(phoneRows)) {
+    yield* addPhones(phoneRows)
+  }
+
+  if (Arr.isReadonlyArrayNonEmpty(emailRows)) {
+    yield* addEmails(emailRows)
+  }
+
+  return id
+})
+
+export const addChamberWebsite = Effect.fnUntraced(function* (website: NewChamberWebsite) {
+  const { addWebsite } = yield* statements
+  const { id } = yield* addWebsite(website)
+
+  return id
+})
+
+export const addProcessStage = Effect.fnUntraced(function* (stage: NewProcessStage) {
+  const { addStage } = yield* statements
+  const { id } = yield* addStage(stage)
+
+  return id
+})
+
+export const addProcessStageDate = Effect.fnUntraced(function* (date: NewProcessStageDate) {
+  const { addStageDate } = yield* statements
+  const { id } = yield* addStageDate(date)
+
+  return id
+})
+
+export const addChecklistItem = Effect.fnUntraced(function* (item: NewChecklistItem) {
+  const { addChecklistItem } = yield* statements
+  const { id } = yield* addChecklistItem(item)
+
+  return id
+})
+
+export const unpublish = Effect.fnUntraced(function* (
+  table: Parameters<ReturnType<typeof makeQualificationFixtureStatements>['unpublish']>[0],
+  id: string,
+) {
+  const { unpublish } = yield* statements
+
+  yield* unpublish(table, id)
+})
+
+class Rollback extends Schema.TaggedError<Rollback, { readonly brand: unique symbol }>()(
+  'Rollback',
+  {},
+) {}
+
+const isRollback = Schema.is(Rollback)
+
+export const rolledBack = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  Transaction.use(transaction =>
+    transaction.run(effect.pipe(Effect.andThen(Effect.fail(new Rollback())))),
+  ).pipe(Effect.catchIf(isRollback, () => Effect.void))

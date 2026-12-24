@@ -18,7 +18,7 @@ import type {
   UserExamGoal,
   UserQualificationPath,
 } from '~backend/modules/preparation/domain/PreparationModel.js'
-import { toSpecializationDto } from '~backend/modules/qualification-paths/http/Mappers.js'
+import * as SharedSpecializationResponseMapper from '~backend/modules/qualifications/http/SharedSpecializationResponseMapper.js'
 
 const toOptionalDate = (value: UtcIsoDateTime | null): Option.Option<DateTime.Utc> =>
   Option.map(Option.fromNullishOr(value), utcIsoDateTimeToDateTimeUtc)
@@ -47,7 +47,7 @@ export const toUserQualificationPathDto = (
   path: UserQualificationPath,
 ): UserQualificationPathDto => ({
   ...path,
-  specialization: toSpecializationDto(path.specialization),
+  specialization: SharedSpecializationResponseMapper.toResponse(path.specialization),
   districtChamber: Option.getOrNull(path.districtChamber),
   goal: toUserExamGoalDto(path.goal),
 })

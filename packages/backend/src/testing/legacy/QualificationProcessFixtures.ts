@@ -7,17 +7,15 @@ import {
   ProcessStageId,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
-import { DateTime, Effect, Option, Random, Schema } from 'effect'
+import { DateTime, Effect, Option, Random } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
-import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
-import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 import {
-  type ProcessStageDateEntry,
-  type ProcessStagePublication,
-  ProcessScheduleRepository,
-} from '~backend/modules/qualification-process/application/ProcessScheduleRepository.js'
-import type { ProcessStage } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
+  addExamSession,
+  addProcessStage,
+  addProcessStageDate,
+  type NewProcessStageDate,
+} from '~backend/testing/QualificationFixtures.js'
 
 import { runFixture } from './RunFixture.js'
 
@@ -45,8 +43,8 @@ const warsawDay = (day: string) => DateTime.makeUnsafe(`${day}T00:00:00.000+01:0
 const stageDate = (
   examSessionId: ExamSessionId,
   stageId: ProcessStageId,
-  overrides: Partial<ProcessStageDateEntry> = {},
-): ProcessStageDateEntry => ({
+  overrides: Partial<NewProcessStageDate> = {},
+): NewProcessStageDate => ({
   stageId,
   examSessionId,
   districtChamberId: Option.none(),
@@ -63,21 +61,16 @@ export const createProcessGuideFixture = () =>
     Transaction.use(transaction =>
       transaction.run(
         Effect.gen(function* () {
-          const examCalendarRepository = yield* ExamCalendarRepository
-          const processScheduleRepository = yield* ProcessScheduleRepository
-
-          const session = yield* Schema.decodeEffect(NewCalendarSession)({
+          const examSessionId = yield* addExamSession({
             generalChamberId: engineersGeneralChamber,
             name: 'Test-only guide session',
-            writtenAt: fixtureSessionWrittenAt,
-            oralPlanningAt: '2027-03-20T08:00:00.000Z',
-            selectionClosesAt: '2027-03-20T08:00:00.000Z',
+            writtenAt: DateTime.makeUnsafe(fixtureSessionWrittenAt),
+            oralPlanningAt: DateTime.makeUnsafe('2027-03-20T08:00:00.000Z'),
+            selectionClosesAt: DateTime.makeUnsafe('2027-03-20T08:00:00.000Z'),
             isConfirmed: true,
           })
 
-          const examSessionId = yield* examCalendarRepository.create(session)
-
-          const hiddenStage: Omit<ProcessStage, 'id'> & ProcessStagePublication = {
+          const hiddenStageId = yield* addProcessStage({
             generalChamberId: engineersGeneralChamber,
             code: ProcessStageCode.make(`hidden-${SecureRandom.uuidV7Unsafe()}`),
             name: 'Hidden stage',
@@ -87,9 +80,7 @@ export const createProcessGuideFixture = () =>
             checkedAt: DateTime.makeUnsafe('2026-11-20T12:00:00.000Z'),
             sortOrder: yield* Random.nextIntBetween(-2_000_000_000, -1),
             published: false,
-          }
-
-          const hiddenStageId = yield* processScheduleRepository.createStage(hiddenStage)
+          })
 
           const dates = [
             stageDate(examSessionId, seededEngineerStage.application, {
@@ -115,7 +106,7 @@ export const createProcessGuideFixture = () =>
           ]
 
           for (const date of dates) {
-            yield* processScheduleRepository.createStageDate(date)
+            yield* addProcessStageDate(date)
           }
 
           return examSessionId

@@ -14,14 +14,13 @@ import {
 } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { warsawStartOfDay } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Option } from 'effect'
-
 import type {
-  ProcessGuideStage,
   ProcessSchedule,
   ProcessStage,
   PublishedStageDate,
-  StageDate,
-} from './ProcessStageModel.js'
+} from '~backend/modules/qualifications/public.js'
+
+import type { ProcessGuideStage, StageDate } from './ProcessStageModel.js'
 
 export type WrittenExamDate = {
   readonly writtenAt: DateTime.Utc

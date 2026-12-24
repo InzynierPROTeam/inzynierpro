@@ -117,6 +117,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE checklist_items (
     id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
     stage_id uuid, text text NOT NULL, sort_order integer NOT NULL, carries_over boolean NOT NULL,
+    published boolean NOT NULL DEFAULT false, source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(), updated_at timestamptz(3) NOT NULL DEFAULT now(),
     FOREIGN KEY (stage_id, general_chamber_id) REFERENCES process_stages(id, general_chamber_id),
     UNIQUE (general_chamber_id, sort_order)

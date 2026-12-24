@@ -10,6 +10,7 @@ import { checkPathAccess } from '~backend/modules/preparation/application/PathAc
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { OfficialProcess } from '~backend/modules/qualifications/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChecklistHeader } from '../domain/ChecklistModel.js'
@@ -40,6 +41,7 @@ export class ChecklistItemService extends Context.Service<
     Effect.gen(function* () {
       const currentChecklistService = yield* CurrentChecklistService
       const qualificationChecklistReader = yield* QualificationChecklistReader
+      const officialProcess = yield* OfficialProcess
       const userLockService = yield* UserLockService
       const preparationReader = yield* PreparationReader
 
@@ -64,7 +66,7 @@ export class ChecklistItemService extends Context.Service<
           return yield* new ChecklistNotCurrent()
         }
 
-        const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+        const items = yield* officialProcess.checklistItems(assignment.generalChamberId)
 
         if (!items.some(item => item.id === itemId)) {
           return yield* new ChecklistItemNotFound()
