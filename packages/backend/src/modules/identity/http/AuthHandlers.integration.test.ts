@@ -123,6 +123,7 @@ integration('the authentication routes', shared => {
         expect(yield* currentSession(kept)).not.toBeNull()
 
         expect((yield* postAuth(owner, 'revoke-sessions')).status).toBe(200)
+        expect(owner.jar.cookies.has(sessionCookie)).toBe(false)
         expect(yield* currentSession(kept)).toBeNull()
         expect(yield* currentSession(stranger)).not.toBeNull()
       }),
@@ -250,7 +251,14 @@ integration('the authentication routes of a server with Google sign-in', shared 
 
         expect(serverSpan?.attributes.get('user.id')).toBe(session.user.id)
         expect(JSON.stringify([...(serverSpan?.attributes ?? [])])).not.toContain(email)
-        expect(written).toContain('Sign-in code not sent')
+
+        const unsent = logs
+          .filter(line => line.includes('Sign-in code not sent'))
+          .map(line => line.replace(/,"fiberId":"#\d+"\}$/u, '}'))
+
+        expect(unsent).not.toEqual([])
+        expect(unsent.join('\n')).not.toMatch(/\b\d{6}\b/)
+        expect(written).not.toContain(email)
         expect(written.toLowerCase()).not.toMatch(/\[auth\]:[^\n]*schema/)
 
         for (const secret of [code, nextCode, wrongCode, token]) {
@@ -276,6 +284,7 @@ integration('the authentication routes while Redis is down', shared => {
 
         expect(session.status).toBe(500)
         expect(yield* bodyOf(session)).toMatchObject({ type: 'internal_server_error' })
+        expect((yield* postAuth(visitor, 'sign-out')).status).toBe(500)
         expect((yield* sendCode(device, email)).status).toBe(500)
 
         const testMailbox = yield* TestMailbox

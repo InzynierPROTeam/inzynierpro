@@ -28,6 +28,24 @@ integration('SqlUserLockRepository', shared => {
       }),
     )
 
+    it.effect('locks the account it is given and no other', () =>
+      Effect.gen(function* () {
+        const userLockRepository = yield* UserLockRepository
+        const accountDeletionRepository = yield* AccountDeletionRepository
+
+        yield* signedInVisitor
+
+        const { userId } = yield* signedInVisitor
+
+        yield* overlap(
+          userLockRepository.lockUser(userId),
+          accountDeletionRepository.deleteUser(userId),
+        )
+
+        expect(yield* userLockRepository.lockUsersNotPendingDeletion([userId])).toEqual([])
+      }),
+    )
+
     it.effect('lets a row that names the locked account be written', () =>
       Effect.gen(function* () {
         const transaction = yield* Transaction

@@ -86,5 +86,22 @@ integration('SqlAccountDeletionRepository', shared => {
         expect(yield* overlap(lock, lock)).toEqual([true, true])
       }),
     )
+
+    it.effect('keeps new rows off an account while it is cleaned up', () =>
+      Effect.gen(function* () {
+        const accountDeletionRepository = yield* AccountDeletionRepository
+        const statements = yield* accountStatements
+        const leaving = yield* signedInVisitor
+
+        yield* accountDeletionRepository.requestDeletion(leaving.userId, firstRequest)
+
+        yield* overlap(
+          accountDeletionRepository.lockAccountPendingDeletion(leaving.userId),
+          statements.linkProvider(leaving.userId),
+        )
+
+        expect(yield* statements.recordsOf(leaving)).toMatchObject({ providers: 1 })
+      }),
+    )
   })
 })
