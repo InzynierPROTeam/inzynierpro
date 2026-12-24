@@ -3,6 +3,7 @@ import type {
   ReportQuestionPayload,
   SubmitRecalledQuestionSetPayload,
 } from '@inzpro/api-contracts/modules/submissions/requests'
+import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
@@ -28,7 +29,9 @@ const clientVersion = ClientVersion.make('web-test')
 const chamber = (number: number) =>
   DistrictChamberId.make(`51000000-0000-7000-8000-${String(number).padStart(12, '0')}`)
 
-const submissionId = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7())
+const submissionId = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7()).pipe(
+  Effect.map(id => Uuid.make(id)),
+)
 
 const reportingLearner = Effect.gen(function* () {
   const learner = yield* Learners.onboardedLearner(examConfiguration)

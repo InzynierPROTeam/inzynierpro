@@ -18,11 +18,21 @@ integration('SqlSubmissionRepository', shared => {
       Effect.gen(function* () {
         const submissionRepository = yield* SubmissionRepository
         const { pathId, revisionId } = yield* SubmissionFixtures.reportedQuestion
-        const [learner, other] = [yield* SubmissionFixtures.newAccount, yield* SubmissionFixtures.newAccount]
+
+        const [learner, other] = [
+          yield* SubmissionFixtures.newAccount,
+          yield* SubmissionFixtures.newAccount,
+        ]
+
         const report = SubmissionFixtures.questionReportOf(revisionId)
 
         const add = (userId: typeof learner, sent = report) =>
-          submissionRepository.addQuestionReport(userId, pathId, sent, SubmissionFixtures.received(1))
+          submissionRepository.addQuestionReport(
+            userId,
+            pathId,
+            sent,
+            SubmissionFixtures.received(1),
+          )
 
         const first = Option.getOrThrow(yield* add(learner))
 
@@ -36,10 +46,15 @@ integration('SqlSubmissionRepository', shared => {
         expect(yield* add(learner)).toEqual(Option.none())
         expect(Option.isSome(yield* add(other))).toBe(true)
         expect(
-          Option.isSome(yield* add(learner, SubmissionFixtures.questionReportOf(revisionId, 'explanation_error'))),
+          Option.isSome(
+            yield* add(
+              learner,
+              SubmissionFixtures.questionReportOf(revisionId, 'explanation_error'),
+            ),
+          ),
         ).toBe(true)
 
-        const reference = { type: questionReportSubmission, id: first.id }
+        const reference = { type: questionReportSubmission, id: first.id } as const
 
         yield* submissionRepository.changeStatus(
           reference,
@@ -61,12 +76,21 @@ integration('SqlSubmissionRepository', shared => {
       Effect.gen(function* () {
         const submissionRepository = yield* SubmissionRepository
         const { pathId } = yield* SubmissionFixtures.reportedQuestion
-        const [learner, other] = [yield* SubmissionFixtures.newAccount, yield* SubmissionFixtures.newAccount]
+
+        const [learner, other] = [
+          yield* SubmissionFixtures.newAccount,
+          yield* SubmissionFixtures.newAccount,
+        ]
+
         const submissionId = yield* SubmissionFixtures.uuid
         const app = SubmissionFixtures.appReportOf(submissionId)
         const set = SubmissionFixtures.recalledSetOf(submissionId)
 
-        const storedApp = yield* submissionRepository.addAppReport(learner, app, SubmissionFixtures.received(1))
+        const storedApp = yield* submissionRepository.addAppReport(
+          learner,
+          app,
+          SubmissionFixtures.received(1),
+        )
 
         const storedSet = yield* submissionRepository.addRecalledQuestionSet(
           learner,
@@ -81,11 +105,16 @@ integration('SqlSubmissionRepository', shared => {
           context: set.context,
           items: set.items,
         })
-        expect(yield* submissionRepository.addAppReport(learner, app, SubmissionFixtures.received(2))).toEqual(
-          Option.none(),
-        )
         expect(
-          yield* submissionRepository.addRecalledQuestionSet(learner, pathId, set, SubmissionFixtures.received(2)),
+          yield* submissionRepository.addAppReport(learner, app, SubmissionFixtures.received(2)),
+        ).toEqual(Option.none())
+        expect(
+          yield* submissionRepository.addRecalledQuestionSet(
+            learner,
+            pathId,
+            set,
+            SubmissionFixtures.received(2),
+          ),
         ).toEqual(Option.none())
         expect(yield* submissionRepository.findAppReport(learner, submissionId)).toEqual(storedApp)
         expect(yield* submissionRepository.findRecalledQuestionSet(learner, submissionId)).toEqual(
@@ -95,7 +124,9 @@ integration('SqlSubmissionRepository', shared => {
           Option.none(),
         )
         expect(
-          Option.isSome(yield* submissionRepository.addAppReport(other, app, SubmissionFixtures.received(3))),
+          Option.isSome(
+            yield* submissionRepository.addAppReport(other, app, SubmissionFixtures.received(3)),
+          ),
         ).toBe(true)
       }),
     )
@@ -104,7 +135,11 @@ integration('SqlSubmissionRepository', shared => {
       Effect.gen(function* () {
         const submissionRepository = yield* SubmissionRepository
         const { pathId, revisionId } = yield* SubmissionFixtures.reportedQuestion
-        const [learner, other] = [yield* SubmissionFixtures.newAccount, yield* SubmissionFixtures.newAccount]
+
+        const [learner, other] = [
+          yield* SubmissionFixtures.newAccount,
+          yield* SubmissionFixtures.newAccount,
+        ]
 
         const submit = Effect.fnUntraced(function* (userId: typeof learner) {
           const question = yield* submissionRepository.addQuestionReport(

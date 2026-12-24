@@ -2,6 +2,11 @@ import { expect } from '@effect/vitest'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { ExamFeedbackAnswers } from '@inzpro/api-contracts/modules/submissions/requests'
 import { Cursor } from '@inzpro/domain/common/pagination'
+import {
+  ExamDifficulty,
+  ExamFeedbackOpinion,
+  NpsScore,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
@@ -82,7 +87,14 @@ integration('submission endpoints', shared => {
     it.effect('save, dismiss and list the feedback of each exam part', () =>
       Effect.gen(function* () {
         const { client, params, examSessionId } = yield* learnerAfterExam()
-        const answers = { ...unanswered, difficulty: 4, npsScore: 9, opinion: 'Pomogło.' }
+
+        const answers = {
+          ...unanswered,
+          difficulty: ExamDifficulty.make(4),
+          npsScore: NpsScore.make(9),
+          opinion: ExamFeedbackOpinion.make('Pomogło.'),
+        }
+
         const written = { ...params, examPart: 'written' as const }
 
         const { parts } = yield* client.Submissions.GetExamFeedback({ params })

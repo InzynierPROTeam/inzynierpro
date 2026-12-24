@@ -111,7 +111,11 @@ integration('SqlSubmissionReader', shared => {
         const submissionReader = yield* SubmissionReader
         const redactionRepository = yield* RedactionRepository
         const { learner, app, set } = yield* learnerWithThreeSubmissions
-        const [itemId, otherItemId] = [yield* SubmissionFixtures.workItem, yield* SubmissionFixtures.workItem]
+
+        const [itemId, otherItemId] = [
+          yield* SubmissionFixtures.workItem,
+          yield* SubmissionFixtures.workItem,
+        ]
 
         const redact = (
           item: typeof itemId,
@@ -133,25 +137,38 @@ integration('SqlSubmissionReader', shared => {
             })
             .pipe(Effect.map(Option.getOrThrow))
 
-        const setReference = { type: recalledQuestionSetSubmission, id: set.id }
+        const setReference = { type: recalledQuestionSetSubmission, id: set.id } as const
         const id = yield* redact(itemId, 1, SubmissionFixtures.sentAt(30), setReference)
 
         yield* redact(itemId, 2, SubmissionFixtures.sentAt(5), setReference)
-        yield* redact(otherItemId, 0, SubmissionFixtures.sentAt(30), { type: appReportSubmission, id: app.id })
+        yield* redact(otherItemId, 0, SubmissionFixtures.sentAt(30), {
+          type: appReportSubmission,
+          id: app.id,
+        })
 
         const page = yield* submissionReader.redactions(itemId, SubmissionFixtures.sentAt(10), {
           limit: PageLimit.make(10),
         })
 
         expect(page.data).toEqual([
-          { id, sourceId: set.id, position: 1, field: 'text', expiresAt: SubmissionFixtures.sentAt(30) },
+          {
+            id,
+            sourceId: set.id,
+            position: 1,
+            field: 'text',
+            expiresAt: SubmissionFixtures.sentAt(30),
+          },
         ])
         expect(page.meta.total).toBe(1)
         expect(yield* submissionReader.original(itemId, id, SubmissionFixtures.sentAt(10))).toEqual(
           Option.some('Omów odbiór robót.'),
         )
-        expect(yield* submissionReader.original(itemId, id, SubmissionFixtures.sentAt(30))).toEqual(Option.none())
-        expect(yield* submissionReader.original(otherItemId, id, SubmissionFixtures.sentAt(10))).toEqual(Option.none())
+        expect(yield* submissionReader.original(itemId, id, SubmissionFixtures.sentAt(30))).toEqual(
+          Option.none(),
+        )
+        expect(
+          yield* submissionReader.original(otherItemId, id, SubmissionFixtures.sentAt(10)),
+        ).toEqual(Option.none())
       }),
     )
   })
