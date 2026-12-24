@@ -70,6 +70,22 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
   )
 
 const helpers = {
+  'editorial-work': [
+    'EditionReviewItems',
+    'EditionReviewWork',
+    'ReferenceCheckRecords',
+    'ReferenceChecks',
+    'WorkIntake',
+    'WorkItemSources',
+    'WorkItems',
+  ],
+  submissions: [
+    'SubmissionDescription',
+    'SubmissionIntake',
+    'SubmissionOutcomes',
+    'SubmissionRedactions',
+    'SubmissionsForEditors',
+  ],
   gamification: ['AccountProgress', 'LearningRewards', 'StreakProgress'],
   learning: ['DailyPlans', 'ReviewScheduler'],
   'mock-exams': [

@@ -57,6 +57,7 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 | Module                  | Owns                                                                                                                                                                                     |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `content-catalogue`     | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                   |
+| `editorial-work`        | The editorial work item queue: its lifecycle, history, fixes and reference checks (ADR-0029).                                                                                            |
 | `gamification`          | Append-only XP ledger and its period projections, rewards, badges, the account streak with its bridges, and rankings.                                                                    |
 | `identity`              | Mounts authentication, the session and login sessions, the account's name and privacy, profile visibility, user locks, and marking and removing accounts.                                |
 | `learning`              | What both study modes share: session and round rules, review scheduling and the daily plan.                                                                                              |
@@ -75,7 +76,6 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 | `submission-processing` | Coordinates learner submissions and work item intake in one transaction. Owns the Submissions HTTP group.                                                                                |
 | `submissions`           | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                 |
 | `work-drafts`           | Coordinates question creation, draft opening and publication with work items (ADR-0029, ADR-0030).                                                                                       |
-| `work-items`            | The editorial work item queue (ADR-0029).                                                                                                                                                |
 | `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                   |
 
 `packages/backend/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), and the migrations in `database/migrations`.

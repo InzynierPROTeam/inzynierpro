@@ -10,7 +10,6 @@ import type { WorkItem } from '../domain/WorkItem.js'
 import * as WorkItemDecider from '../domain/WorkItemDecider.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
 import type { WorkChangeRefused } from '../domain/WorkItemErrors.js'
-import type { WorkItemEvent } from '../domain/WorkItemEvent.js'
 import { historyOf } from '../domain/WorkItemHistory.js'
 import { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
 import { WorkItemRepository } from './ports/WorkItemRepository.js'
@@ -25,7 +24,7 @@ export class WorkItems extends Context.Service<
       actorId: Option.Option<UserId>,
       item: WorkItem,
       command: Extract<WorkItemCommand, { readonly _tag: Tag }>,
-    ) => Effect.Effect<ReadonlyArray<WorkItemEvent>, InfrastructureError | WorkChangeRefused>
+    ) => Effect.Effect<WorkItem, InfrastructureError | WorkChangeRefused>
     readonly publishFix: (
       actorId: UserId,
       revisionId: Uuid,
@@ -59,7 +58,7 @@ export class WorkItems extends Context.Service<
         yield* workItemRepository.save(events)
         yield* workItemRepository.addHistoryEvents(actorId, events.flatMap(historyOf))
 
-        return events
+        return events.reduce(WorkItemDecider.evolve, item)
       })
 
       return WorkItems.of({

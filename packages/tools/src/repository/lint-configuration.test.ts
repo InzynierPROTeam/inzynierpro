@@ -198,9 +198,7 @@ describe('modules the backend rules skip', () => {
       'profiles',
       'source-editorial',
       'submission-processing',
-      'submissions',
       'work-drafts',
-      'work-items',
     ])
   })
 })
