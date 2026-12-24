@@ -1,5 +1,8 @@
 import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Array as Arr, Effect, Schema } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 
@@ -98,13 +101,28 @@ export const addChecklistItem = Effect.fnUntraced(function* (item: NewChecklistI
   return id
 })
 
-export const unpublish = Effect.fnUntraced(function* (
-  table: Parameters<ReturnType<typeof makeQualificationFixtureStatements>['unpublish']>[0],
-  id: string,
-) {
-  const { unpublish } = yield* statements
+export const unpublishPath = Effect.fnUntraced(function* (id: QualificationPathId) {
+  const { unpublishPath } = yield* statements
 
-  yield* unpublish(table, id)
+  yield* unpublishPath(id)
+})
+
+export const unpublishPathsOf = Effect.fnUntraced(function* (id: SpecializationId) {
+  const { unpublishPathsOf } = yield* statements
+
+  yield* unpublishPathsOf(id)
+})
+
+export const unpublishSession = Effect.fnUntraced(function* (id: ExamSessionId) {
+  const { unpublishSession } = yield* statements
+
+  yield* unpublishSession(id)
+})
+
+export const unpublishDistrictChamber = Effect.fnUntraced(function* (id: DistrictChamberId) {
+  const { unpublishDistrictChamber } = yield* statements
+
+  yield* unpublishDistrictChamber(id)
 })
 
 class Rollback extends Schema.TaggedError<Rollback, { readonly brand: unique symbol }>()(

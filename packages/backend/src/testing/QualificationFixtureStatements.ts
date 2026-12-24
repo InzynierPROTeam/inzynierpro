@@ -1,7 +1,10 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
-import { SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import { SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
 import {
   chamberOfficeEmails,
@@ -9,9 +12,11 @@ import {
   chamberOffices,
   chamberWebsites,
   checklistItems,
+  districtChambers,
   examSessions,
   processStageDates,
   processStages,
+  qualificationPaths,
 } from '~backend/database/tables/qualifications.js'
 
 const insertedOffice = Table.select(chamberOffices.pick('id'))
@@ -147,8 +152,38 @@ export const makeQualificationFixtureStatements = (sql: SqlClient.SqlClient) => 
       RETURNING ${insertedItem.columns}
     `,
   }),
-  unpublish: (table: Statement.Fragment, id: string) =>
-    sql`UPDATE ${table} SET published = false WHERE id = ${id}`,
+  unpublishPath: SqlSchema.void({
+    Request: QualificationPathId,
+    execute: id => sql`
+      UPDATE ${qualificationPaths}
+      SET ${sql.update({ published: false })}
+      WHERE ${qualificationPaths.id} = ${id}
+    `,
+  }),
+  unpublishPathsOf: SqlSchema.void({
+    Request: SpecializationId,
+    execute: id => sql`
+      UPDATE ${qualificationPaths}
+      SET ${sql.update({ published: false })}
+      WHERE ${qualificationPaths.specializationId} = ${id}
+    `,
+  }),
+  unpublishSession: SqlSchema.void({
+    Request: ExamSessionId,
+    execute: id => sql`
+      UPDATE ${examSessions}
+      SET ${sql.update({ published: false })}
+      WHERE ${examSessions.id} = ${id}
+    `,
+  }),
+  unpublishDistrictChamber: SqlSchema.void({
+    Request: DistrictChamberId,
+    execute: id => sql`
+      UPDATE ${districtChambers}
+      SET ${sql.update({ published: false })}
+      WHERE ${districtChambers.id} = ${id}
+    `,
+  }),
 })
 
 export const qualificationFixtureStatements = SqlClient.SqlClient.useSync(

@@ -37,7 +37,11 @@ export class ExamSelection extends Context.Service<
         lockEligibleSession: Effect.fn('ExamSelection.lockEligibleSession')(
           function* (pathId, sessionId, accessScope) {
             yield* examCalendarRepository.lockSession(sessionId)
-            const criteria = SessionSelectionPolicy.selectionCriteria(accessScope, yield* DateTime.now)
+
+            const criteria = SessionSelectionPolicy.selectionCriteria(
+              accessScope,
+              yield* DateTime.now,
+            )
 
             if (!(yield* examCalendarReader.isSelectableSession(pathId, sessionId, criteria))) {
               return yield* new ExamSessionNotSelectable()

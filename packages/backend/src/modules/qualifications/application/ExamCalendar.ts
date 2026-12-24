@@ -47,7 +47,10 @@ export class ExamCalendar extends Context.Service<
       return ExamCalendar.of({
         sessionsForPath: Effect.fn('ExamCalendar.sessionsForPath')(
           function* (pathId, accessScope, page) {
-            const criteria = SessionSelectionPolicy.selectionCriteria(accessScope, yield* DateTime.now)
+            const criteria = SessionSelectionPolicy.selectionCriteria(
+              accessScope,
+              yield* DateTime.now,
+            )
 
             return yield* examCalendarReader.sessionsForPath(pathId, criteria, page)
           },
