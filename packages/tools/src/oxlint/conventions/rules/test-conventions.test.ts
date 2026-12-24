@@ -6,6 +6,7 @@ import { legacyModules } from '../../architecture-policy.ts'
 import { noFocusedTestsRule } from './no-focused-tests.ts'
 import { noGlobalCleanupRule } from './no-global-cleanup.ts'
 import { noTestDelaysRule } from './no-test-delays.ts'
+import { scratchBackend } from './scratch-backend.ts'
 import { skippedTestIssueRule } from './skipped-test-issue.ts'
 import { testAssertionsRule } from './test-assertions.ts'
 import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
@@ -150,8 +151,21 @@ const realUnit = fileURLToPath(
   ),
 )
 
+const queueHelpers = scratchBackend({
+  'modules/sample/testing/StartedQueue.ts':
+    "import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'\n",
+  'modules/sample/testing/SkippedJob.ts':
+    "import { jobSkipped } from '~backend/runtime/jobs/JobQueue.js'\n",
+})
+
+const usingQueueHelper = (name: string) => ({
+  filename: queueHelpers('modules/sample/application/SaveCommand.test.ts'),
+  code: from(`../testing/${name}.js`),
+})
+
 tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
   valid: [
+    usingQueueHelper('SkippedJob'),
     { filename: realUnit, code: from('../testing/AttemptFixtures.js') },
     { filename: realUnit, code: from('~backend/testing/ImageFixtures.js') },
     { filename: realUnit, code: from('~backend/testing/BusinessClock.js') },
@@ -168,6 +182,7 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     { filename: oldApiTest, code: from('effect/sql') },
   ],
   invalid: [
+    { ...usingQueueHelper('StartedQueue'), errors: [{ messageId: 'infrastructure' }] },
     failing(from('effect/sql'), 'infrastructure'),
     failing(from('@inzpro/db'), 'infrastructure'),
     failing(from('@inzpro/redis'), 'infrastructure'),

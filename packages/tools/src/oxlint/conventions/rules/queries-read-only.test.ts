@@ -26,6 +26,10 @@ const storedFiles = "import { StoredFiles } from '~backend/runtime/storage/Store
 const readingRuntime = [
   {
     filename: query,
+    code: `${storedFiles}type Pending = Effect.Success<ReturnType<StoredFiles['Service']['findPending']>>`,
+  },
+  {
+    filename: query,
     code: `${storedFiles}function* read() { const files = yield* StoredFiles; yield* files.pdf(id) }`,
   },
   {

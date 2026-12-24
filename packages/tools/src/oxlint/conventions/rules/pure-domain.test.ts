@@ -24,10 +24,17 @@ const reachingOut = [
   'const id = crypto.randomUUID()',
   'const request = fetch',
   'const { env } = process',
+  'const host = window.location',
+  'const host = self.location',
+  'const host = global.location',
 ].map(code => ({ filename: file('application/StartSessionCommand.ts'), code, errors: [error] }))
 
 tester.run('conventions/pure-domain', pureDomainRule, {
   valid: [
+    {
+      filename: file('domain/StudyClockPolicy.ts'),
+      code: 'const open = (window) => window.start; const self = { id: 1 }; const id = self.id',
+    },
     {
       filename: file('application/StartSessionCommand.ts'),
       code: "import { fetch } from './Catalogue.js'; const value = { process: 1, fetch: fetch() }; type Request = typeof globalThis",

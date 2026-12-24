@@ -7,12 +7,38 @@ const serviceName = /(?:Repository|Reader|Scheduler|Queue|Client)$/
 
 const isType = (identifier: ESTree.Node) => identifier.parent?.type.startsWith('TS') === true
 
-const isMethodObject = (node: ESTree.Node) =>
-  node.parent?.type === 'MemberExpression' && node.parent.object === node && !node.parent.computed
+const isCalled = (node: ESTree.Node) =>
+  node.parent?.type === 'CallExpression' && node.parent.callee === node
 
-const picksMethods = (pattern: ESTree.Node) =>
-  pattern.type === 'ObjectPattern' &&
-  pattern.properties.every(property => property.type !== 'RestElement')
+const isRun = (node: ESTree.Node) => {
+  const { parent } = node
+
+  if (parent?.type === 'YieldExpression') {
+    return parent.delegate
+  }
+
+  if (parent?.type === 'ArrowFunctionExpression') {
+    return parent.body === node
+  }
+
+  return (
+    parent?.type === 'MemberExpression' &&
+    parent.property.type === 'Identifier' &&
+    parent.property.name === 'pipe' &&
+    isCalled(parent)
+  )
+}
+
+const callsMember = (node: ESTree.Node) => {
+  const { parent } = node
+
+  return (
+    parent?.type === 'MemberExpression' &&
+    parent.object === node &&
+    !parent.computed &&
+    (isCalled(parent) || isRun(parent))
+  )
+}
 
 export const portAccessRule = defineRule({
   meta: {
@@ -24,7 +50,7 @@ export const portAccessRule = defineRule({
     schema: [],
     messages: {
       alias:
-        'Take {{name}} with `yield*` or `{{name}}.use` and call its methods. Returning, passing on or wrapping the service hands the port to files that must not reach it.',
+        'Take {{name}} with `yield*` or `{{name}}.use` and call its methods. Returning, passing on or wrapping the service or one of its methods hands the port to files that must not reach it.',
     },
   },
   create(context) {
@@ -36,24 +62,39 @@ export const portAccessRule = defineRule({
       return {}
     }
 
-    const onlyMethods = (declaring: ESTree.Node, name: string) =>
+    const references = (declaring: ESTree.Node, name: string) =>
       (
         context.sourceCode.getDeclaredVariables(declaring).find(v => v.name === name)?.references ??
         []
       )
         .filter(reference => !reference.init)
-        .every(reference => isType(reference.identifier) || isMethodObject(reference.identifier))
+        .map(reference => reference.identifier)
+        .filter(identifier => !isType(identifier))
+
+    const onlyMethods = (declaring: ESTree.Node, name: string) =>
+      references(declaring, name).every(callsMember)
+
+    const picksMethods = (declaring: ESTree.Node, pattern: ESTree.Node) =>
+      pattern.type === 'ObjectPattern' &&
+      pattern.properties.every(
+        property =>
+          property.type === 'Property' &&
+          property.value.type === 'Identifier' &&
+          references(declaring, property.value.name).every(
+            identifier => isCalled(identifier) || isRun(identifier),
+          ),
+      )
 
     const keepsService = (yielded: ESTree.Node) => {
       const holder = yielded.parent
 
       if (holder?.type !== 'VariableDeclarator') {
-        return isMethodObject(yielded)
+        return callsMember(yielded)
       }
 
       return holder.id.type === 'Identifier'
         ? onlyMethods(holder, holder.id.name)
-        : picksMethods(holder.id)
+        : picksMethods(holder, holder.id)
     }
 
     const usesByMethod = (callback: ESTree.Node | ESTree.SpreadElement | undefined) => {
@@ -69,7 +110,7 @@ export const portAccessRule = defineRule({
 
       return service.type === 'Identifier'
         ? onlyMethods(callback, service.name)
-        : picksMethods(service)
+        : picksMethods(callback, service)
     }
 
     const isTakenHere = (identifier: ESTree.Node) => {

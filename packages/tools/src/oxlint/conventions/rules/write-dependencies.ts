@@ -7,6 +7,7 @@ import {
   type MemberExpression,
   parseSync,
   type Program,
+  type Span,
   Visitor,
 } from 'oxc-parser'
 
@@ -87,6 +88,11 @@ export const storageWrite = (program: Program) => {
 
   const declarators: Array<{ readonly id: BindingPattern; readonly init: Expression }> = []
   const members: Array<MemberExpression> = []
+  const types: Array<Span> = []
+
+  const typeOnly = (node: Span) => {
+    types.push(node)
+  }
 
   new Visitor({
     ImportDeclaration(node) {
@@ -117,9 +123,10 @@ export const storageWrite = (program: Program) => {
     Identifier({ name, start }) {
       references.push({ name, start })
     },
-    TSTypeQuery({ exprName }) {
-      allowed.add(exprName.start)
-    },
+    TSTypeAliasDeclaration: typeOnly,
+    TSInterfaceDeclaration: typeOnly,
+    TSTypeReference: typeOnly,
+    TSTypeQuery: typeOnly,
     Property({ key, shorthand }) {
       if (!shorthand) {
         allowed.add(key.start)
@@ -174,7 +181,10 @@ export const storageWrite = (program: Program) => {
     namespace ||
     [...yields.keys()].some(start => !consumed.has(start)) ||
     references.some(
-      ({ name, start }) => (tags.has(name) || instances.has(name)) && !allowed.has(start),
+      ({ name, start }) =>
+        (tags.has(name) || instances.has(name)) &&
+        !allowed.has(start) &&
+        !types.some(type => type.start <= start && start < type.end),
     )
   )
 }

@@ -6,7 +6,7 @@ import { memberPath } from './member-path.ts'
 const effectfulExports = new Set(['Clock', 'Config', 'ConfigProvider', 'Random'])
 const effectfulModules = /^effect\/(?:Clock|Config|ConfigProvider|Random|crypto(?:\/|$))/
 
-const outsideWorld = new Set(['crypto', 'fetch', 'globalThis'])
+const outsideWorld = new Set(['crypto', 'fetch', 'global', 'globalThis', 'self', 'window'])
 const ambient = new Set([...outsideWorld, 'process'])
 
 const effectfulMembers = new Set([
@@ -181,8 +181,13 @@ export const pureDomainRule = defineRule({
       },
       MemberExpression(node) {
         const path = memberPath(node)
+        const shadowed = node.object.type === 'Identifier' && isDeclared(node.object)
 
-        if (path !== undefined && isForbidden(canonical(path))) {
+        const followed =
+          node.object.type === 'Identifier' &&
+          (imported.has(node.object.name) || namespaces.has(node.object.name))
+
+        if (path !== undefined && (!shadowed || followed) && isForbidden(canonical(path))) {
           report(node, path)
         }
       },
