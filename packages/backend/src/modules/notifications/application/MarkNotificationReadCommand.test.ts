@@ -13,7 +13,7 @@ import { NotificationReader } from './ports/NotificationReader.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
 
 const input = {
-  actorId: UserId.make('0190a000-0000-7000-8000-000000000001'),
+  userId: UserId.make('0190a000-0000-7000-8000-000000000001'),
   notificationId: NotificationId.make('0190a000-0000-7000-8000-000000000002'),
 }
 
@@ -45,7 +45,7 @@ describe('MarkNotificationReadCommand', () => {
       expect(unread).toBe(unreadCount)
 
       expect(yield* Ref.get(marked)).toEqual([
-        { userId: input.actorId, notificationId: input.notificationId, readAt: now },
+        { userId: input.userId, notificationId: input.notificationId, readAt: now },
       ])
     }),
   )

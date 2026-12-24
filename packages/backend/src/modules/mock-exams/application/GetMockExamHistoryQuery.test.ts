@@ -12,7 +12,7 @@ const { userId, pathId } = AttemptFixtures.attemptKey
 
 const request = { limit: PageLimit.make(2), cursor: Cursor.make('after') }
 
-const history = GetMockExamHistoryQuery.execute(userId, pathId, request)
+const history = GetMockExamHistoryQuery.execute({ userId, pathId, page: request })
 
 const page = {
   data: [AttemptFixtures.summaryOf(AttemptFixtures.finished)],

@@ -7,10 +7,15 @@ import { PreparationAccessService } from '~backend/modules/preparation/public.js
 
 import { expireDueAttempt } from './AttemptExpiry.js'
 
-export const execute = Effect.fn('FinishExpiredAttemptCommand.execute')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('FinishExpiredAttemptCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const preparationAccessService = yield* PreparationAccessService
 

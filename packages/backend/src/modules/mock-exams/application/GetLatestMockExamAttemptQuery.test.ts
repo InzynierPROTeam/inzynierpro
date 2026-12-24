@@ -9,7 +9,7 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
 const { userId, pathId, attemptId } = AttemptFixtures.attemptKey
 
-const latest = GetLatestMockExamAttemptQuery.execute(userId, pathId)
+const latest = GetLatestMockExamAttemptQuery.execute({ userId, pathId })
 
 describe('GetLatestMockExamAttemptQuery', () => {
   it.effect('shows the attempt started last', () =>

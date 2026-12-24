@@ -7,10 +7,15 @@ import { PreparationAccessService } from '~backend/modules/preparation/public.js
 import { readAttemptView } from './AttemptView.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('GetLatestMockExamAttemptQuery.execute')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('GetLatestMockExamAttemptQuery.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const preparationAccessService = yield* PreparationAccessService
 

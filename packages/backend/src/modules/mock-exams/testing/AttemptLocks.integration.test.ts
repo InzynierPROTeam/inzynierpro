@@ -42,7 +42,7 @@ integration('the locks of mock exam attempts', shared => {
     it.effect('starts one attempt for two starts made at once', () =>
       Effect.gen(function* () {
         const { learner, pathId } = yield* onboarded
-        const start = StartAttemptCommand.execute(learner.userId, pathId)
+        const start = StartAttemptCommand.execute({ userId: learner.userId, pathId })
 
         const [first, second] = yield* overlap(start, start)
 
@@ -93,7 +93,10 @@ integration('the locks of mock exam attempts', shared => {
         const { learner, key, pathId } = yield* running
 
         yield* ExamLearner.atMinute(11)
-        yield* holdingAccount(key.userId, FinishExpiredAttemptCommand.execute(key.userId, pathId))
+        yield* holdingAccount(
+          key.userId,
+          FinishExpiredAttemptCommand.execute({ userId: key.userId, pathId }),
+        )
 
         expect((yield* learner.history()).data).toHaveLength(1)
       }),

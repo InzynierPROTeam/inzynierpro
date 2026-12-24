@@ -40,7 +40,7 @@ const startedExam = Effect.gen(function* () {
     .pipe(Effect.map(Option.getOrThrow))
 
   const choose = (answerId: QuestionAnswerId, expectedVersion = question.version) =>
-    SaveAttemptDraftCommand.execute(key, first, { answerId, expectedVersion })
+    SaveAttemptDraftCommand.execute({ ...key, position: first, answerId, expectedVersion })
 
   return { question, stored, choose }
 })
@@ -110,7 +110,9 @@ describe('SaveAttemptDraftCommand', () => {
       yield* AttemptFixtures.atMinute(10)
 
       const failure = yield* Effect.flip(
-        SaveAttemptDraftCommand.execute(AttemptFixtures.attemptKey, first, {
+        SaveAttemptDraftCommand.execute({
+          ...AttemptFixtures.attemptKey,
+          position: first,
           answerId: chosen!.id,
           expectedVersion: AttemptFixtures.unansweredQuestion.version,
         }),

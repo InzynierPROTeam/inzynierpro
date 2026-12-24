@@ -119,7 +119,7 @@ const examWith = ({
     Layer.mock(AttemptDeadlineScheduler)({ schedule: () => journal.note('schedule') }),
   )
 
-  const start = StartAttemptCommand.execute(userId, pathId).pipe(Effect.provide(layer))
+  const start = StartAttemptCommand.execute({ userId, pathId }).pipe(Effect.provide(layer))
 
   return { journal, created, start }
 }
@@ -229,7 +229,7 @@ describe('StartAttemptCommand', () => {
       const journal = makeJournal()
 
       const failure = yield* Effect.flip(
-        StartAttemptCommand.execute(userId, pathId).pipe(
+        StartAttemptCommand.execute({ userId, pathId }).pipe(
           Effect.provide(
             Layer.mergeAll(
               journal.transaction,

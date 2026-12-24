@@ -17,10 +17,15 @@ import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { ExamBlueprintReader } from './ports/ExamBlueprintReader.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('StartAttemptCommand.execute')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('StartAttemptCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const mockExamAttemptReader = yield* MockExamAttemptReader

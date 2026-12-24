@@ -51,7 +51,9 @@ const attemptKey = ({ qualificationPathId, attemptId }: AttemptParams) =>
   }))
 
 const finishExpiredAttempt = (pathId: QualificationPathId) =>
-  CurrentUser.pipe(Effect.tap(user => FinishExpiredAttemptCommand.execute(user.id, pathId)))
+  CurrentUser.pipe(
+    Effect.tap(user => FinishExpiredAttemptCommand.execute({ userId: user.id, pathId })),
+  )
 
 const nullableAttempt = <E, R>(
   view: Effect.Effect<Effect.Success<ReturnType<typeof GetMockExamAttemptQuery.execute>>, E, R>,
@@ -77,7 +79,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('GetMockExamPreview', ({ params }) =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.flatMap(user =>
-          GetMockExamPreviewQuery.execute(user.id, params.qualificationPathId),
+          GetMockExamPreviewQuery.execute({ userId: user.id, pathId: params.qualificationPathId }),
         ),
         Effect.map(MockExamResponseMapper.toPreviewResponse),
         Effect.catchTags({ PathPermissionDenied: pathAccessDenied }),
@@ -85,7 +87,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     )
     .handle('StartMockExamAttempt', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => StartAttemptCommand.execute(user.id, params.qualificationPathId)),
+        Effect.flatMap(user =>
+          StartAttemptCommand.execute({ userId: user.id, pathId: params.qualificationPathId }),
+        ),
         Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
@@ -115,7 +119,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('GetLatestMockExamAttempt', ({ params }) =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.flatMap(user =>
-          GetLatestMockExamAttemptQuery.execute(user.id, params.qualificationPathId),
+          GetLatestMockExamAttemptQuery.execute({
+            userId: user.id,
+            pathId: params.qualificationPathId,
+          }),
         ),
         nullableAttempt,
         Effect.catchTags({ PathPermissionDenied: pathAccessDenied }),
@@ -124,7 +131,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('GetAttemptQuestion', ({ params }) =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.andThen(attemptKey(params)),
-        Effect.flatMap(key => GetAttemptQuestionQuery.execute(key, params.position)),
+        Effect.flatMap(key =>
+          GetAttemptQuestionQuery.execute({ ...key, position: params.position }),
+        ),
         Effect.map(found =>
           Option.getOrNull(Option.map(found, MockExamResponseMapper.toQuestionResponse)),
         ),
@@ -136,7 +145,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     )
     .handle('SaveAttemptAnswer', ({ params, payload }) =>
       attemptKey(params).pipe(
-        Effect.flatMap(key => SaveAttemptDraftCommand.execute(key, params.position, payload)),
+        Effect.flatMap(key =>
+          SaveAttemptDraftCommand.execute({ ...key, position: params.position, ...payload }),
+        ),
         Effect.map(MockExamResponseMapper.toQuestionResponse),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
@@ -157,7 +168,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('FlagAttemptQuestion', ({ params, payload }) =>
       attemptKey(params).pipe(
         Effect.flatMap(key =>
-          FlagAttemptQuestionCommand.execute(key, params.position, payload.isFlagged),
+          FlagAttemptQuestionCommand.execute({
+            ...key,
+            position: params.position,
+            isFlagged: payload.isFlagged,
+          }),
         ),
         Effect.map(MockExamResponseMapper.toQuestionResponse),
         Effect.catchTags({
@@ -202,7 +217,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('GetMockExamHistory', ({ params, query }) =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.flatMap(user =>
-          GetMockExamHistoryQuery.execute(user.id, params.qualificationPathId, query),
+          GetMockExamHistoryQuery.execute({
+            userId: user.id,
+            pathId: params.qualificationPathId,
+            page: query,
+          }),
         ),
         Effect.map(page =>
           MockExamResponseMapper.toPageResponse(
@@ -218,7 +237,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     .handle('GetAttemptReview', ({ params, query }) =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.andThen(attemptKey(params)),
-        Effect.flatMap(key => GetAttemptReviewQuery.execute(key, query)),
+        Effect.flatMap(key => GetAttemptReviewQuery.execute({ ...key, page: query })),
         Effect.flatMap(
           withPageContentAssetAddresses(
             (question: MockExamResponseMapper.ReviewItem) => [

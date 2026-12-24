@@ -139,7 +139,7 @@ integration('the clock of a mock exam', shared => {
         const { exam, learner } = yield* examLearner
 
         const { result, deadlines } = yield* recordingDeadlines(
-          StartAttemptCommand.execute(learner.userId, exam.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: exam.pathId }),
         )
 
         expect(deadlines).toEqual([
@@ -164,7 +164,7 @@ integration('the clock of a mock exam', shared => {
         const { exam, learner } = yield* examLearner
 
         const { exit, deadlines } = yield* refusingAfterEnqueue(
-          StartAttemptCommand.execute(learner.userId, exam.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: exam.pathId }),
         )
 
         expect(Exit.isFailure(exit)).toBe(true)
@@ -325,7 +325,7 @@ integration('the clock of a mock exam', shared => {
         const { learner, attempt, key } = yield* startedExam
 
         const next = yield* expiringOnUserLock(
-          StartAttemptCommand.execute(learner.userId, key.pathId),
+          StartAttemptCommand.execute({ userId: learner.userId, pathId: key.pathId }),
         )
 
         expect(next).not.toBe(attempt.id)

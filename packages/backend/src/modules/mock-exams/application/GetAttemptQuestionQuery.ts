@@ -10,10 +10,12 @@ import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { MockExamAttemptPaused } from '../domain/MockExamErrors.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('GetAttemptQuestionQuery.execute')(function* (
-  key: AttemptKey,
-  position: AttemptQuestionPosition,
-) {
+type Input = AttemptKey & { readonly position: AttemptQuestionPosition }
+
+export const execute = Effect.fn('GetAttemptQuestionQuery.execute')(function* ({
+  position,
+  ...key
+}: Input) {
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const preparationAccessService = yield* PreparationAccessService
 

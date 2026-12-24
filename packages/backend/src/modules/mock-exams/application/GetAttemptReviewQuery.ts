@@ -8,10 +8,12 @@ import { WrittenQuestionAnnotations } from '~backend/modules/written-study/publi
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* (
-  key: AttemptKey,
-  request: CursorPageRequest,
-) {
+type Input = AttemptKey & { readonly page: CursorPageRequest }
+
+export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* ({
+  page: request,
+  ...key
+}: Input) {
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const writtenQuestionAnnotations = yield* WrittenQuestionAnnotations
   const questionReferencesService = yield* QuestionReferencesService

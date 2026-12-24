@@ -22,7 +22,7 @@ describe('FinishExpiredAttemptCommand', () => {
 
     return Effect.gen(function* () {
       yield* AttemptFixtures.atMinute(11)
-      yield* FinishExpiredAttemptCommand.execute(userId, pathId)
+      yield* FinishExpiredAttemptCommand.execute({ userId, pathId })
 
       expect(journal.entries).toContain(`finish ${timeExpiredAttempt}`)
     }).pipe(
@@ -34,7 +34,7 @@ describe('FinishExpiredAttemptCommand', () => {
     const journal = makeJournal()
 
     return Effect.gen(function* () {
-      const failure = yield* Effect.flip(FinishExpiredAttemptCommand.execute(userId, pathId))
+      const failure = yield* Effect.flip(FinishExpiredAttemptCommand.execute({ userId, pathId }))
 
       expect(failure).toEqual(new PathPermissionDenied())
     }).pipe(

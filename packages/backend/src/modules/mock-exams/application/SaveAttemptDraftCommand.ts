@@ -12,14 +12,18 @@ import { refuseExpired } from './AttemptExpiry.js'
 import { lockEditableQuestion } from './EditableAttemptQuestion.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const execute = Effect.fn('SaveAttemptDraftCommand.execute')(function* (
-  key: AttemptKey,
-  position: AttemptQuestionPosition,
-  draft: {
-    readonly answerId: QuestionAnswerId
-    readonly expectedVersion: AttemptQuestionVersion
-  },
-) {
+type Input = AttemptKey & {
+  readonly position: AttemptQuestionPosition
+  readonly answerId: QuestionAnswerId
+  readonly expectedVersion: AttemptQuestionVersion
+}
+
+export const execute = Effect.fn('SaveAttemptDraftCommand.execute')(function* ({
+  position,
+  answerId,
+  expectedVersion,
+  ...key
+}: Input) {
   const transaction = yield* Transaction
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
@@ -27,7 +31,8 @@ export const execute = Effect.fn('SaveAttemptDraftCommand.execute')(function* (
     const question = yield* lockEditableQuestion(key, position)
 
     const changed = yield* AttemptDraftPolicy.changeAnswer(question, {
-      ...draft,
+      answerId,
+      expectedVersion,
       at: yield* DateTime.now,
     })
 

@@ -8,11 +8,16 @@ import { refuseExpired } from './AttemptExpiry.js'
 import { lockEditableQuestion } from './EditableAttemptQuestion.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const execute = Effect.fn('FlagAttemptQuestionCommand.execute')(function* (
-  key: AttemptKey,
-  position: AttemptQuestionPosition,
-  isFlagged: boolean,
-) {
+type Input = AttemptKey & {
+  readonly position: AttemptQuestionPosition
+  readonly isFlagged: boolean
+}
+
+export const execute = Effect.fn('FlagAttemptQuestionCommand.execute')(function* ({
+  position,
+  isFlagged,
+  ...key
+}: Input) {
   const transaction = yield* Transaction
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 

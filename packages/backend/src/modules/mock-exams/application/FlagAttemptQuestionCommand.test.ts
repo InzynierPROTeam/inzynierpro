@@ -17,11 +17,11 @@ const flagging = Effect.fnUntraced(function* (question: AttemptQuestion, isFlagg
 
   yield* AttemptFixtures.atMinute(3)
 
-  const flagged = yield* FlagAttemptQuestionCommand.execute(
-    AttemptFixtures.attemptKey,
-    first,
+  const flagged = yield* FlagAttemptQuestionCommand.execute({
+    ...AttemptFixtures.attemptKey,
+    position: first,
     isFlagged,
-  ).pipe(
+  }).pipe(
     Effect.provide(
       Layer.mergeAll(
         journal.transaction,

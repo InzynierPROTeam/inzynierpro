@@ -37,7 +37,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =
       CurrentUser.pipe(
         Effect.flatMap(user =>
           MarkNotificationReadCommand.execute({
-            actorId: user.id,
+            userId: user.id,
             notificationId: params.notificationId,
           }),
         ),

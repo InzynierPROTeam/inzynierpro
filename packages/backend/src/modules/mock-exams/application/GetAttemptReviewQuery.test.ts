@@ -78,7 +78,7 @@ const sources = Layer.mergeAll(
 describe('GetAttemptReviewQuery', () => {
   it.effect('adds to each question its sources, favourite mark and note', () =>
     Effect.gen(function* () {
-      const page = yield* GetAttemptReviewQuery.execute(AttemptFixtures.attemptKey, {})
+      const page = yield* GetAttemptReviewQuery.execute({ ...AttemptFixtures.attemptKey, page: {} })
 
       expect(page).toEqual({
         meta,
@@ -104,7 +104,7 @@ describe('GetAttemptReviewQuery', () => {
   it.effect('reviews nothing for a learner without access to the path', () =>
     Effect.gen(function* () {
       const failure = yield* Effect.flip(
-        GetAttemptReviewQuery.execute(AttemptFixtures.attemptKey, {}),
+        GetAttemptReviewQuery.execute({ ...AttemptFixtures.attemptKey, page: {} }),
       )
 
       expect(failure).toEqual(new PathPermissionDenied())

@@ -8,10 +8,15 @@ import * as ExamBlueprintPolicy from '../domain/ExamBlueprintPolicy.js'
 import { ExamBlueprintReader } from './ports/ExamBlueprintReader.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const execute = Effect.fn('GetMockExamPreviewQuery.execute')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('GetMockExamPreviewQuery.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const examBlueprintReader = yield* ExamBlueprintReader
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const preparationAccessService = yield* PreparationAccessService

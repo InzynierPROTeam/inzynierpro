@@ -8,7 +8,7 @@ import * as MarkAllNotificationsReadCommand from './MarkAllNotificationsReadComm
 import { NotificationReader } from './ports/NotificationReader.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
 
-const actorId = UserId.make('0190a000-0000-7000-8000-000000000001')
+const userId = UserId.make('0190a000-0000-7000-8000-000000000001')
 const unreadCount = UnreadNotificationCount.make(1)
 const now = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
 
@@ -19,7 +19,7 @@ describe('MarkAllNotificationsReadCommand', () => {
 
       yield* TestClock.setTime(DateTime.toEpochMillis(now))
 
-      const unread = yield* MarkAllNotificationsReadCommand.execute(actorId).pipe(
+      const unread = yield* MarkAllNotificationsReadCommand.execute(userId).pipe(
         Effect.provide(
           Layer.merge(
             Layer.mock(NotificationRepository)({
@@ -33,7 +33,7 @@ describe('MarkAllNotificationsReadCommand', () => {
 
       expect(unread).toBe(unreadCount)
 
-      expect(yield* Ref.get(marked)).toEqual([{ userId: actorId, readAt: now }])
+      expect(yield* Ref.get(marked)).toEqual([{ userId: userId, readAt: now }])
     }),
   )
 })

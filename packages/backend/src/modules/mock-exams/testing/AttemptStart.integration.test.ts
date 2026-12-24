@@ -220,10 +220,10 @@ integration('starting a mock exam', shared => {
 
         const draws = yield* Effect.forEach(['first', 'second', 'third', 'fourth'], seed =>
           Effect.gen(function* () {
-            const { attempt } = yield* StartAttemptCommand.execute(
-              learner.userId,
-              exam.pathId,
-            ).pipe(Random.withSeed(seed))
+            const { attempt } = yield* StartAttemptCommand.execute({
+              userId: learner.userId,
+              pathId: exam.pathId,
+            }).pipe(Random.withSeed(seed))
 
             const questions = yield* learner.questions(attempt.id, 6)
 
