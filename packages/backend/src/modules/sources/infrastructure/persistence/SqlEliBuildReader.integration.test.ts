@@ -87,6 +87,12 @@ integration('the SQL ELI build reader', shared => {
           expect(
             yield* eliBuildReader.find(EliBuildId.make('0198a000-0000-7000-8000-0000000000ff')),
           ).toEqual(Option.none())
+
+          const [warning] = yield* eliBuildReader.editionWarnings(editionId)
+
+          yield* eliBuildRepository.updateWarnings([{ ...warning!, handled: true }])
+
+          expect(yield* eliBuildReader.hasOpenWarning(editionId, Option.none())).toBe(false)
         }),
       ),
     )

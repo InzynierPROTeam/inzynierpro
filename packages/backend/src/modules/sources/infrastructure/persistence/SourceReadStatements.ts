@@ -50,9 +50,17 @@ const editionIdentity = Table.select(editions.pick('id'))
 
 const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
 
-const editionRelocation = Table.select({
+const recordedRelocation = Table.select({
   editionId: sectionRelocations.editionId,
-  ...sectionRelocations.pick('fromAddress', 'toAddress', 'reason'),
+  ...sectionRelocations.pick('fromEditionId', 'fromAddress', 'toAddress', 'reason'),
+})
+
+const editionRange = Schema.Struct({
+  documentId: ReferenceDocumentId,
+  olderId: DocumentEditionId,
+  olderEffectiveFrom: DateTimeUtc,
+  newerId: DocumentEditionId,
+  newerEffectiveFrom: DateTimeUtc,
 })
 
 export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
@@ -226,27 +234,42 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
       LIMIT 1
     `,
   }),
-  relocationsBetween: SqlSchema.findAll({
-    Request: Schema.Struct({
-      documentId: ReferenceDocumentId,
-      olderId: DocumentEditionId,
-      olderEffectiveFrom: DateTimeUtc,
-      newerId: DocumentEditionId,
-      newerEffectiveFrom: DateTimeUtc,
-    }),
-    Result: editionRelocation.Result,
+  chainEditionsBetween: SqlSchema.findAll({
+    Request: editionRange,
+    Result: editionIdentity.Result,
     execute: request => sql`
-      SELECT ${editionRelocation.columns}
+      SELECT ${editionIdentity.columns}
+      FROM ${editions}
+      WHERE ${editions.documentId} = ${request.documentId}
+        AND (${editions.effectiveFrom}, ${editions.id}) > (${request.olderEffectiveFrom}, ${request.olderId})
+        AND (${editions.effectiveFrom}, ${editions.id}) <= (${request.newerEffectiveFrom}, ${request.newerId})
+        AND (
+          ${editions.id} = ${request.newerId}
+          OR EXISTS (
+            SELECT 1
+            FROM ${documentSectionContents}
+            WHERE ${documentSectionContents.editionId} = ${editions.id}
+          )
+          OR EXISTS (
+            SELECT 1
+            FROM ${sectionRelocations}
+            WHERE ${sectionRelocations.editionId} = ${editions.id}
+          )
+        )
+      ORDER BY ${editions.effectiveFrom}, ${editions.id}
+    `,
+  }),
+  relocationsBetween: SqlSchema.findAll({
+    Request: editionRange,
+    Result: recordedRelocation.Result,
+    execute: request => sql`
+      SELECT ${recordedRelocation.columns}
       FROM ${sectionRelocations}
       JOIN ${editions} ON ${editions.id} = ${sectionRelocations.editionId}
       WHERE ${editions.documentId} = ${request.documentId}
         AND (${editions.effectiveFrom}, ${editions.id}) > (${request.olderEffectiveFrom}, ${request.olderId})
         AND (${editions.effectiveFrom}, ${editions.id}) <= (${request.newerEffectiveFrom}, ${request.newerId})
-        AND (
-          ${editions.publishedAt} IS NOT NULL
-          OR ${editions.id} = ${request.newerId}
-        )
-      ORDER BY ${editions.effectiveFrom}, ${editions.id}, ${sectionRelocations.fromAddress}
+      ORDER BY ${sectionRelocations.fromAddress}
     `,
   }),
   editionRelocations: SqlSchema.findAll({

@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@effect/vitest'
-import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
+import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Effect, Layer, Option } from 'effect'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { amendingId, baseText } from '../testing/EliSamples.js'
+import { amendingId, baseFile, baseText, loadedBuild } from '../testing/EliSamples.js'
 import {
   buildId,
   day,
@@ -27,36 +27,12 @@ import { SourceReader } from './ports/SourceReader.js'
 
 const act = baseText()
 
-const baseFile = {
-  ...act.pdf,
-  id: ContentAssetId.make(buildId),
-  title: 'Base',
-  sourceUrl: 'https://eli.gov.pl/eli/DU/2024/10/ogl',
-  storageKey: 'sources/base',
-}
-
-const loadedBuild = (fields: Partial<LoadedBuild> = {}): LoadedBuild => ({
-  id: buildId,
-  act,
-  original: Option.some(act),
-  files: [baseFile],
-  baseFile,
-  provisions: [],
-  editorial: false,
-  amended: false,
-  sections: act.sections,
-  stateDate: act.stateDate,
-  effectiveFrom: act.effectiveFrom,
-  changes: [],
-  warnings: [],
-  ...fields,
-})
-
 type World = {
   readonly stored?: boolean
   readonly known?: boolean
   readonly takenCodes?: ReadonlyArray<string>
   readonly matching?: 'published' | 'draft'
+  readonly officialFiles?: ReadonlyArray<string>
 }
 
 const storing = (world: World = {}) => {
@@ -82,7 +58,16 @@ const storing = (world: World = {}) => {
               }),
             ),
           hasSections: () => Effect.succeed(true),
-          officialFiles: () => Effect.succeed([]),
+          officialFiles: () =>
+            Effect.succeed(
+              (world.officialFiles ?? []).map((sourceUrl, position) => ({
+                assetId: pdfAssetId,
+                title: sourceUrl,
+                sourceUrl,
+                position,
+                pageCount: DocumentPageCount.make(1),
+              })),
+            ),
           previousStructuredEdition: () => Effect.succeedNone,
         }),
         Layer.mock(ReferenceDocumentRepository, {
@@ -191,6 +176,22 @@ describe('EliImportStoring', () => {
     return Effect.gen(function* () {
       expect(yield* store(loadedBuild())).toEqual(Option.some({ editionId, published }))
       expect(journal.entries).toEqual([`lock ${act.identifier}`, `complete ${editionId}`])
+    })
+  })
+
+  it.effect.each([
+    { situation: 'the same files', officialFiles: [baseFile.sourceUrl], stored: editionId },
+    { situation: 'other files', officialFiles: ['https://example.org/other'], stored: undefined },
+    { situation: 'no files', officialFiles: [], stored: undefined },
+  ])('reuses an amended draft only with $situation', ({ officialFiles, stored }) => {
+    const { store } = storing({ known: true, matching: 'draft', officialFiles })
+
+    return Effect.gen(function* () {
+      const imported = yield* store(
+        loadedBuild({ amended: true, editorial: true, sections: [section('art:1')] }),
+      )
+
+      expect(Option.getOrThrow(imported).editionId).toBe(stored ?? otherEditionId)
     })
   })
 

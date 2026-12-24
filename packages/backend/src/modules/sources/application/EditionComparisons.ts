@@ -3,7 +3,7 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 
 import type { EditionPair, FragmentVersionPair } from '../domain/EditionImpactModel.js'
 import { compareEditionFragments } from '../domain/EditionImpactRules.js'
-import { followRelocations } from '../domain/RelocationRules.js'
+import { followRelocations, relocationChain } from '../domain/RelocationRules.js'
 import { ReferenceDocumentNotFound, SourceConflict } from '../domain/SourceErrors.js'
 import type { SourceEdition } from '../domain/SourceModel.js'
 import { ReferenceDocumentReader } from './ports/ReferenceDocumentReader.js'
@@ -58,7 +58,10 @@ export class EditionComparisons extends Context.Service<
             : [after.value, before.value]
 
           const relocations = followRelocations(
-            yield* sourceReader.relocationsBetween(documentId, older, newer),
+            relocationChain(
+              older.id,
+              yield* sourceReader.relocationsBetween(documentId, older, newer),
+            ),
           )
 
           const fragments = compareEditionFragments(

@@ -101,6 +101,22 @@ integration('the SQL ELI build repository', shared => {
       ),
     )
 
+    it.effect('keeps no failure on a build that already has its edition', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const eliBuildRepository = yield* EliBuildRepository
+          const { editionId, build } = yield* world
+
+          yield* eliBuildRepository.complete(build, editionId, report())
+          yield* eliBuildRepository.recordFailure(build, 'EliUnavailable')
+
+          expect(yield* SourceFixtures.findBuildFailure(build)).toEqual({
+            failureReason: Option.none(),
+          })
+        }),
+      ),
+    )
+
     it.effect('records why one build failed', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {

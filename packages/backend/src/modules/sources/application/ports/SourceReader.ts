@@ -15,6 +15,7 @@ import type {
   EditionOfficialFile,
   EditionPosition,
   EditionRelocation,
+  RecordedEdition,
   SourceDocument,
   SourceEdition,
 } from '../../domain/SourceModel.js'
@@ -34,7 +35,7 @@ export class SourceReader extends Context.Service<
       documentId: ReferenceDocumentId,
       older: EditionPosition,
       newer: EditionPosition,
-    ) => Effect.Effect<ReadonlyArray<ReadonlyArray<EditionRelocation>>, InfrastructureError>
+    ) => Effect.Effect<ReadonlyArray<RecordedEdition>, InfrastructureError>
     readonly editionRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, InfrastructureError>

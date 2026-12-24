@@ -1,7 +1,55 @@
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { Option } from 'effect'
 
 import type { AddressMoves } from './BuildWarningRules.js'
-import type { EditionRelocation } from './SourceModel.js'
+import type { EditionRelocation, RecordedEdition } from './SourceModel.js'
+
+const cameFrom = (
+  earlier: ReadonlyArray<DocumentEditionId>,
+  olderId: DocumentEditionId,
+  relocations: RecordedEdition['relocations'],
+) => {
+  if (relocations.length === 0) {
+    return earlier.length - 1
+  }
+
+  const sources = new Set(relocations.flatMap(row => Option.toArray(row.fromEditionId)))
+
+  return sources.has(olderId) ? 0 : earlier.findLastIndex(id => sources.has(id))
+}
+
+export const relocationChain = (
+  olderId: DocumentEditionId,
+  newerEditions: ReadonlyArray<RecordedEdition>,
+): ReadonlyArray<ReadonlyArray<EditionRelocation>> => {
+  const ids = [olderId, ...newerEditions.map(edition => edition.id)]
+  const chain: Array<ReadonlyArray<EditionRelocation>> = []
+  let current = newerEditions.length
+
+  for (const [index, { relocations }] of [...newerEditions.entries()].toReversed()) {
+    const position = index + 1
+
+    if (position !== current) {
+      continue
+    }
+
+    const previous = cameFrom(ids.slice(0, position), olderId, relocations)
+
+    if (previous < 0) {
+      return []
+    }
+
+    chain.unshift(
+      relocations
+        .filter(row => Option.exists(row.fromEditionId, id => ids.indexOf(id) === previous))
+        .map(({ fromEditionId: _fromEditionId, ...relocation }) => relocation),
+    )
+    current = previous
+  }
+
+  return chain
+}
 
 export const followRelocations = (
   editions: ReadonlyArray<ReadonlyArray<EditionRelocation>>,

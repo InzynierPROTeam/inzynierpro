@@ -24,19 +24,23 @@ export const layer = Layer.effect(
         older,
         newer,
       ) {
-        const rows = yield* statements.relocationsBetween({
+        const range = {
           documentId,
           olderId: older.id,
           olderEffectiveFrom: older.effectiveFrom,
           newerId: newer.id,
           newerEffectiveFrom: newer.effectiveFrom,
-        })
+        }
 
-        const editions = Map.groupBy(rows, row => row.editionId)
+        const editions = yield* statements.chainEditionsBetween(range)
+        const rows = Map.groupBy(yield* statements.relocationsBetween(range), row => row.editionId)
 
-        return [...editions.values()].map(relocations =>
-          relocations.map(({ editionId: _editionId, ...relocation }) => relocation),
-        )
+        return editions.map(({ id }) => ({
+          id,
+          relocations: (rows.get(id) ?? []).map(
+            ({ editionId: _editionId, ...relocation }) => relocation,
+          ),
+        }))
       }, InfrastructureError.wrap('SourceReader')),
       editionRelocations: Effect.fn('SqlSourceReader.editionRelocations')(function* (id) {
         return yield* statements.editionRelocations(id)

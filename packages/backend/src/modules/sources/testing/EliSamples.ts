@@ -1,8 +1,10 @@
+import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliArticleCount, EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Option } from 'effect'
 
+import type { LoadedBuild } from '../application/EliImportLoading.js'
 import type { EliBuild, EliBuildReport } from '../domain/EliBuildModel.js'
 import type { EliBaseText } from '../domain/EliDocumentModel.js'
 import type { EliMetadata } from '../domain/EliPublication.js'
@@ -58,3 +60,32 @@ export const eliBuild = (fields: Partial<EliBuild> = {}): EliBuild => ({
   report: Option.none(),
   ...fields,
 })
+
+export const baseFile = {
+  ...baseText().pdf,
+  id: ContentAssetId.make(buildId),
+  title: 'Base',
+  sourceUrl: 'https://eli.gov.pl/eli/DU/2024/10/ogl',
+  storageKey: 'sources/base',
+}
+
+export const loadedBuild = (fields: Partial<LoadedBuild> = {}): LoadedBuild => {
+  const act = fields.act ?? baseText()
+
+  return {
+    id: buildId,
+    act,
+    original: Option.some(act),
+    files: [baseFile],
+    baseFile,
+    provisions: [],
+    editorial: false,
+    amended: false,
+    sections: act.sections,
+    stateDate: act.stateDate,
+    effectiveFrom: act.effectiveFrom,
+    changes: [],
+    warnings: [],
+    ...fields,
+  }
+}

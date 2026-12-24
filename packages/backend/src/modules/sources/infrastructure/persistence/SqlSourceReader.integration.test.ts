@@ -7,6 +7,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { EditionRepository } from '../../application/ports/EditionRepository.js'
 import { SourceReader } from '../../application/ports/SourceReader.js'
+import { relocationChain } from '../../domain/RelocationRules.js'
 import { address, day, section } from '../../testing/SourceSamples.js'
 import * as SourceWorld from '../../testing/SourceWorld.js'
 
@@ -113,7 +114,7 @@ integration('the SQL source reader', shared => {
       ),
     )
 
-    it.effect('follows relocations through published editions and the newer one', () =>
+    it.effect('reads the editions between two with the relocations each records', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {
           const sourceReader = yield* SourceReader
@@ -133,7 +134,39 @@ integration('the SQL source reader', shared => {
             { id: newest, effectiveFrom: day('2003-01-01') },
           )
 
-          expect(between).toEqual([[move('art:2', 'art:3')]])
+          expect(between).toEqual([
+            {
+              id: draft,
+              relocations: [{ ...move('art:1', 'art:2'), fromEditionId: Option.some(older) }],
+            },
+            {
+              id: newest,
+              relocations: [{ ...move('art:2', 'art:3'), fromEditionId: Option.some(draft) }],
+            },
+          ])
+          expect(relocationChain(older, between)).toEqual([
+            [move('art:1', 'art:2')],
+            [move('art:2', 'art:3')],
+          ])
+        }),
+      ),
+    )
+
+    it.effect('matches a published edition before a newer draft of the same base text', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const sourceReader = yield* SourceReader
+          const { documentId, older } = yield* world
+
+          yield* SourceWorld.storedEdition(documentId, {
+            baseText: Option.some(identifier),
+            stateDate: Option.some(day('2001-02-01')),
+            pdfAssetId: Option.some(yield* SourceWorld.storedPdf(8)),
+          })
+
+          expect(
+            yield* sourceReader.matchingBaseEdition(documentId, identifier, day('2001-02-01'), []),
+          ).toMatchObject(Option.some({ id: older }))
         }),
       ),
     )
@@ -144,8 +177,9 @@ integration('the SQL source reader', shared => {
           const sourceReader = yield* SourceReader
           const editionRepository = yield* EditionRepository
           const { draft, older } = yield* world
-          const first = yield* SourceWorld.storedPdf(1)
-          const second = yield* SourceWorld.storedPdf(2)
+          const second = yield* SourceWorld.storedPdf(1)
+          const third = yield* SourceWorld.storedPdf(2)
+          const first = yield* SourceWorld.storedPdf(3)
 
           const file = (assetId: typeof first, position: number) => ({
             assetId,
@@ -154,11 +188,16 @@ integration('the SQL source reader', shared => {
             sourceUrl: `https://example.org/${position}`,
           })
 
-          yield* editionRepository.recordOfficialFiles(draft, [file(second, 1), file(first, 0)])
+          yield* editionRepository.recordOfficialFiles(draft, [
+            file(third, 2),
+            file(second, 1),
+            file(first, 0),
+          ])
 
           expect(yield* sourceReader.officialFiles(draft)).toEqual([
-            { ...file(first, 0), pageCount: 1 },
-            { ...file(second, 1), pageCount: 2 },
+            { ...file(first, 0), pageCount: 3 },
+            { ...file(second, 1), pageCount: 1 },
+            { ...file(third, 2), pageCount: 2 },
           ])
           expect(yield* sourceReader.hasOfficialFiles(draft)).toBe(true)
           expect(yield* sourceReader.hasOfficialFiles(older)).toBe(false)

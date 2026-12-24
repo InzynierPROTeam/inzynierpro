@@ -61,6 +61,13 @@ export type EditionRelocation = {
   readonly reason: string
 }
 
+export type RecordedEdition = {
+  readonly id: DocumentEditionId
+  readonly relocations: ReadonlyArray<
+    EditionRelocation & { readonly fromEditionId: Option.Option<DocumentEditionId> }
+  >
+}
+
 export type EditionPosition = {
   readonly id: DocumentEditionId
   readonly effectiveFrom: DateTime.Utc

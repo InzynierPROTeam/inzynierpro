@@ -73,7 +73,7 @@ Agreed by the owner on 2026-12-23:
 - Official documents, editions, their files and sections, the ELI import and the builds are in `sources`; the temporary exception and the `learning-content` dependency on the ELI client are gone. The question endpoints under `/sources` form the `LinkedQuestions` contract group in `learning-content`, on unchanged paths.
 - Other modules use `ReferenceDocuments`, `EditionPublication`, `EditionComparisons`, `EditionReviews`, `EliImportLoading` and `EliImportStoring`. `source-editorial` owns the handling of the ELI build job, as it also registers the review.
 - An ELI build records its actor, its creation time and why it failed. Its warnings and instructions are rows.
-- Fixed bugs from the audit: an imported document takes a numbered code when the plain one is taken; every commencement exception of a line is read, not only the first; relocations follow renamed targets and published editions in between.
+- Fixed bugs from the audit: an imported document takes a numbered code when the plain one is taken; every commencement exception of a line is read, not only the first; relocations follow renamed targets and the editions they were recorded against, drafts included.
 
 ## Way of working
 

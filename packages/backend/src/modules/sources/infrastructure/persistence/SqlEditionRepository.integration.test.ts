@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Effect, Option } from 'effect'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -54,6 +55,30 @@ integration('the SQL edition repository', shared => {
             Option.some(edition),
           )
           expect(yield* sourceReader.edition(neighbour)).toEqual(before)
+        }),
+      ),
+    )
+
+    it.effect('gives an official file to one edition only', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const editionRepository = yield* EditionRepository
+          const { edition, neighbour } = yield* world
+
+          const files = [
+            {
+              assetId: yield* SourceWorld.storedPdf(3),
+              position: 0,
+              title: 'File',
+              sourceUrl: 'https://example.org/file',
+            },
+          ] as const
+
+          yield* editionRepository.recordOfficialFiles(edition, files)
+
+          expect(
+            yield* Effect.flip(editionRepository.recordOfficialFiles(neighbour, files)),
+          ).toBeInstanceOf(InfrastructureError)
         }),
       ),
     )
