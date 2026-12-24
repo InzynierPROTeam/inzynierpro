@@ -8,7 +8,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -33,7 +33,7 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
   kind,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studySessionRepository = yield* StudySessionRepository
   const studySessionReader = yield* StudySessionReader
   const preparationAccessService = yield* PreparationAccessService
@@ -42,7 +42,7 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
       const found = yield* studySessionRepository.find(key, Option.none())

@@ -12,7 +12,9 @@
   },
   "scripts": {
     "build": "tsc && tsc-alias",
-    "type-check": "effect-tsgo tsc --noEmit"
+    "type-check": "effect-tsgo tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@better-auth/core": "catalog:",

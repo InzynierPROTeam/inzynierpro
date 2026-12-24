@@ -2,7 +2,7 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Layer, Option } from 'effect'
 import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
@@ -15,7 +15,7 @@ import * as AttemptFixtures from './AttemptFixtures.js'
 import * as LearnerPathFixtures from './LearnerPathFixtures.js'
 
 export const userLocks = (journal: Journal) =>
-  Layer.mock(UserLockService)({ lockUser: () => journal.note('lock user') })
+  Layer.mock(UserLocks)({ lockUser: () => journal.note('lock user') })
 
 export const settlementOperations = (
   journal: Journal,

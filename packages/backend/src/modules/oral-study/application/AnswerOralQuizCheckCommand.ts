@@ -16,7 +16,7 @@ import {
   LearningRewards,
   noRewards,
 } from '~backend/modules/gamification/public.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { ReviewScheduler, studyDayOf } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
@@ -87,7 +87,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 ) {
   const oralSessionQuizReader = yield* OralSessionQuizReader
   const oralSessionQuizRepository = yield* OralSessionQuizRepository
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   const transaction = yield* Transaction
 
@@ -95,7 +95,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
     Effect.gen(function* () {
       const learningRewards = yield* LearningRewards
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const found = yield* oralSessionQuizReader.check(userId, pathId, sessionId, position)
 

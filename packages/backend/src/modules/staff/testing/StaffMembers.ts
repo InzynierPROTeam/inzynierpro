@@ -13,7 +13,7 @@ export const grantAccess = (userId: UserId, access: UserAccess) =>
 
 export const namedVisitor = Effect.fnUntraced(function* (name: string) {
   const visitor = yield* signedInVisitor
-  yield* visitor.client.Profiles.RenameProfile({ payload: { name } })
+  yield* visitor.client.ProfileSettings.RenameProfile({ payload: { name } })
 
   return visitor
 })

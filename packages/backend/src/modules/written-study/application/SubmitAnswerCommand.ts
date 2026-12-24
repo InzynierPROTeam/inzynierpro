@@ -13,7 +13,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { AnswerFact, LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -44,7 +44,7 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   answerId,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studySessionRepository = yield* StudySessionRepository
   const studySessionReader = yield* StudySessionReader
   const learningRewards = yield* LearningRewards
@@ -54,7 +54,7 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   const key = { userId, pathId, sessionId }
 
   const submit = Effect.gen(function* () {
-    yield* userLockService.lockUser(userId)
+    yield* userLocks.lockUser(userId)
 
     const { goal } = yield* preparationAccessService.require(userId, pathId, {
       part: writtenExamAccess,

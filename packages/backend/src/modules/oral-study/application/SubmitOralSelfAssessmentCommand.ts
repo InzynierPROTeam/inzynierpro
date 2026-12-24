@@ -18,7 +18,7 @@ import {
   LearningRewards,
   noRewards,
 } from '~backend/modules/gamification/public.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   DailyPlans,
   closesPlannedRound,
@@ -64,7 +64,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
   const oralStudyReader = yield* OralStudyReader
   const oralStudyRepository = yield* OralStudyRepository
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
@@ -72,7 +72,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       const oralReviewService = yield* OralReviewService
       const dailyPlans = yield* DailyPlans
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
 
       const { goal, districtChamber } = yield* requirePathAccess(userId, pathId, {
         part: oralExamAccess,

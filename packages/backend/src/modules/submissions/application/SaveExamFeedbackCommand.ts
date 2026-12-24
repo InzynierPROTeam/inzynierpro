@@ -10,7 +10,7 @@ import {
   LearningRewards,
   noRewards,
 } from '~backend/modules/gamification/public.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import {
@@ -31,13 +31,13 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
 ) {
   const transaction = yield* Transaction
   const submissionsRepository = yield* SubmissionsRepository
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
       const learningRewards = yield* LearningRewards
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
       yield* requireCurrentExamSession(assignment, examSessionId)
 

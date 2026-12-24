@@ -5,7 +5,7 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
 import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   StalePathConfiguration,
   UserPathLimitReached,
@@ -27,12 +27,12 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
   const qualificationPathsReader = yield* QualificationPathsReader
   const examCalendarReader = yield* ExamCalendarReader
   const calendarLockService = yield* CalendarLockService
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const resolved = yield* qualificationPathsReader.resolve(config)
 
       if (Option.isNone(resolved)) {

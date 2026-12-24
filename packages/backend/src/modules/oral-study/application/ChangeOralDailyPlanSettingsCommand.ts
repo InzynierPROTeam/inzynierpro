@@ -3,7 +3,7 @@ import { type ExamPart, oralExamAccess } from '@inzpro/domain/modules/preparatio
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { type DailyPlanSettingsChange, DailyPlans } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
@@ -13,13 +13,13 @@ export const changeOralDailyPlanSettings = Effect.fn('Study.changeOralDailyPlanS
   function* (userId: UserId, pathId: QualificationPathId, change: DailyPlanSettingsChange) {
     const oralStudyReader = yield* OralStudyReader
     const transaction = yield* Transaction
-    const userLockService = yield* UserLockService
+    const userLocks = yield* UserLocks
 
     return yield* transaction.run(
       Effect.gen(function* () {
         const dailyPlans = yield* DailyPlans
 
-        yield* userLockService.lockUser(userId)
+        yield* userLocks.lockUser(userId)
         const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
 
         const part: ExamPart = oralExamAccess

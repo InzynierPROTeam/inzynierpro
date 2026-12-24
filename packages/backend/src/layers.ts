@@ -10,8 +10,6 @@ import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as ExamCalendarHandlers from '~backend/modules/exam-calendar/http/Handlers.js'
 import * as ExamCalendar from '~backend/modules/exam-calendar/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
-import * as IdentityHandlers from '~backend/modules/identity/http/Handlers.js'
-import { AuthHttp } from '~backend/modules/identity/http/Handlers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import * as AdminSourcesHandlers from '~backend/modules/learning-content/http/AdminSourcesHandlers.js'
 import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/ContentAssetsHandlers.js'
@@ -34,7 +32,6 @@ import * as PathReset from '~backend/modules/path-reset/layers.js'
 import * as PreparationHandlers from '~backend/modules/preparation/http/Handlers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
-import * as Profiles from '~backend/modules/profiles/layers.js'
 import * as QualificationPathsHandlers from '~backend/modules/qualification-paths/http/Handlers.js'
 import * as QualificationPaths from '~backend/modules/qualification-paths/layers.js'
 import * as QualificationProcessHandlers from '~backend/modules/qualification-process/http/Handlers.js'
@@ -87,7 +84,6 @@ export const adapters = Layer.mergeAll(
   Notifications.adapters,
   OralStudy.adapters,
   Preparation.adapters,
-  Profiles.adapters,
   QualificationPaths.adapters,
   QualificationProcess.adapters,
   Staff.adapters,
@@ -150,7 +146,6 @@ export const workerApplication = Layer.mergeAll(
 export const application = Layer.mergeAll(
   commands,
   Identity.auth,
-  Profiles.auth,
   requestQueues,
   Layer.mergeAll(ContentAssetService.layer, FileUploads.layer).pipe(Layer.provide(adapters)),
 )
@@ -159,7 +154,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
   Layer.provide(
     Layer.mergeAll(
       HealthHandlers.layer,
-      IdentityHandlers.layer,
+      Identity.handlers,
       PreparationHandlers.layer,
       WrittenStudy.handlers,
       OralStudyHandlers.layer,
@@ -193,7 +188,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
   HttpRouter.provideRequest(application),
 )
 
-export const httpRoutes = Layer.mergeAll(api, AuthHttp)
+export const httpRoutes = Layer.mergeAll(api, Identity.routes)
 
 export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE_STORAGE)
 
