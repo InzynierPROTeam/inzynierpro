@@ -50,10 +50,10 @@ export const anonymizedColumns = [
   'staff_access_changes.target_user_id',
   'staff_activity.actor_user_id',
   'staff_activity.target_user_id',
+  'submission_redactions.actor_id',
   'work_events.actor_id',
   'work_events.assignee_id',
   'work_items.assignee_id',
-  'work_redactions.actor_id',
   'written_question_path_changes.actor_id',
 ]
 

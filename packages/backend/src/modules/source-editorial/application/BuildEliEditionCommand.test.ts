@@ -2,13 +2,13 @@ import { describe, expect, it } from '@effect/vitest'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Layer } from 'effect'
+import { EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import {
   EliImportLoading,
   EliImportStoring,
   EliUnavailable,
   SourceConflict,
 } from '~backend/modules/sources/public.js'
-import { EditionReviewService } from '~backend/modules/work-items/application/EditionReviewService.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import { buildEliEdition } from './BuildEliEditionCommand.js'
@@ -36,7 +36,7 @@ const building = (failing: 'load' | 'store') => {
       store: () => Effect.fail(new SourceConflict()),
       recordFailure: (id, error) => journal.note(`failure of ${id}: ${error._tag}`),
     }),
-    Layer.mock(EditionReviewService, {}),
+    Layer.mock(EditionReviewWork, {}),
   )
 
   return { journal, build: buildEliEdition(buildId).pipe(Effect.provide(services)) }

@@ -20,15 +20,16 @@ const seedWorkItemExamples = Effect.fn('Seed.seedWorkItemExamples')(function* (a
   const task = 'e2030000-0000-7000-8000-000000000004'
   const merged = 'e2030000-0000-7000-8000-000000000005'
   const dismissed = 'e2030000-0000-7000-8000-000000000006'
+  const reportedQuestion = catalogueId('30', publishedQuestionFix.questionNumber)
 
   const created =
-    yield* sql`INSERT INTO work_items(id,kind,title,status,priority,assignee_id,merged_into) VALUES
-(${question},'question_issue',NULL,'in_progress','high',${admin},NULL),
-(${recall},'recalled_questions',NULL,'open','normal',NULL,NULL),
-(${app},'app_issue',NULL,'done','normal',${admin},NULL),
-(${task},'task','Weryfikacja nazw aktów prawnych','open','urgent',NULL,NULL),
-(${merged},'task','Aktualizacja tytułu ustawy','merged','normal',NULL,${task}),
-(${dismissed},'task','Kontrola zarchiwizowanej sesji','dismissed','low',NULL,NULL)
+    yield* sql`INSERT INTO work_items(id,kind,title,status,priority,assignee_id,merged_into,question_id) VALUES
+(${question},'question_issue',NULL,'in_progress','high',${admin},NULL,${reportedQuestion}),
+(${recall},'recalled_questions',NULL,'open','normal',NULL,NULL,NULL),
+(${app},'app_issue',NULL,'done','normal',${admin},NULL,NULL),
+(${task},'task','Weryfikacja nazw aktów prawnych','open','urgent',NULL,NULL,NULL),
+(${merged},'task','Aktualizacja tytułu ustawy','merged','normal',NULL,${task},NULL),
+(${dismissed},'task','Kontrola zarchiwizowanej sesji','dismissed','low',NULL,NULL,NULL)
 ON CONFLICT DO NOTHING RETURNING id`
 
   if (!created.length) {
@@ -38,7 +39,7 @@ ON CONFLICT DO NOTHING RETURNING id`
   yield* sql`WITH selected AS (SELECT p.qualification_path_id,q.id,q.current_revision_id
  FROM written_questions q
  JOIN path_questions p ON p.question_id=q.id
- WHERE q.id = ${catalogueId('30', publishedQuestionFix.questionNumber)}
+ WHERE q.id = ${reportedQuestion}
  AND q.current_revision_id IS NOT NULL
  ORDER BY p.qualification_path_id
  LIMIT 1),
@@ -47,8 +48,9 @@ reports AS (INSERT INTO question_reports(qualification_path_id,question_revision
  FROM selected CROSS
  JOIN (VALUES ('wrong_answer','Proszę sprawdzić odpowiedź B.'),('explanation_error','Uzasadnienie odwołuje się do innego przepisu.')) AS feedback(reason,description)
  RETURNING id,qualification_path_id)
-INSERT INTO work_sources SELECT ${question},'question_report',id,qualification_path_id FROM reports`
-  yield* sql`WITH sets AS (INSERT INTO recalled_question_sets(qualification_path_id,exam_session_id,exam_part) SELECT p.id,e.id,'oral'
+INSERT INTO work_sources(item_id,type,source_id,path_id,question_type,question_id)
+SELECT ${question},'question_report',id,qualification_path_id,${writtenQuestionRevision},${reportedQuestion} FROM reports`
+  yield* sql`WITH sets AS (INSERT INTO recalled_question_sets(qualification_path_id,submission_id,exam_session_id,exam_part) SELECT p.id,uuidv7(),e.id,'oral'
  FROM qualification_paths p
  JOIN specializations s ON s.id=p.specialization_id
  JOIN exam_sessions e ON e.general_chamber_id=s.general_chamber_id
@@ -58,9 +60,9 @@ INSERT INTO work_sources SELECT ${question},'question_report',id,qualification_p
 items AS (INSERT INTO recalled_questions(recalled_question_set_id,position,text,wording_certainty) SELECT id,n,body,certainty
  FROM sets CROSS
  JOIN (VALUES(1,'Jakie są obowiązki kierownika budowy?','verbatim'),(2,'Omów odbiór robót zanikających.','unsure')) AS prompts(n,body,certainty))
-INSERT INTO work_sources SELECT ${recall},'recalled_question_set',id,qualification_path_id FROM sets`
-  yield* sql`WITH report AS (INSERT INTO app_reports(category,text,page_url,client_version,status,editor_reply)
- VALUES('bug','Licznik pokazuje zero po zakończeniu sesji.','https://app.inzynierpro.pl/pisemny','web','resolved','Poprawiliśmy licznik. Dziękujemy za zgłoszenie.')
+INSERT INTO work_sources(item_id,type,source_id,path_id) SELECT ${recall},'recalled_question_set',id,qualification_path_id FROM sets`
+  yield* sql`WITH report AS (INSERT INTO app_reports(submission_id,category,text,page_url,client_version,status,editor_reply)
+ VALUES(uuidv7(),'bug','Licznik pokazuje zero po zakończeniu sesji.','https://app.inzynierpro.pl/pisemny','web','resolved','Poprawiliśmy licznik. Dziękujemy za zgłoszenie.')
  RETURNING id)
 INSERT INTO work_sources(item_id,type,source_id) SELECT ${app},'app_report',id FROM report`
   yield* sql`INSERT INTO work_events(item_id,actor_id,kind,source_id,value) SELECT item_id,${admin},'attached',source_id,type
@@ -76,20 +78,20 @@ export const seedWorkItems = Effect.fn('Seed.seedWorkItems')(function* (admin: U
 
   yield* seedWorkItemExamples(admin)
   yield* sql`
+    WITH linked AS (
+      INSERT INTO work_item_fixes (item_id, revision_id, linked_at)
+      SELECT w.id, r.id, now()
+      FROM work_items w
+      JOIN work_targets t ON t.item_id = w.id AND t.type = ${writtenQuestionRevision}
+      JOIN question_revisions r ON r.question_id = t.target_id
+      WHERE w.id = ${question}
+        AND w.status IN (${workStatusOpen}, ${workStatusInProgress})
+        AND r.id = ${revisionId}
+        AND r.published_at IS NULL
+      ON CONFLICT DO NOTHING
+      RETURNING item_id, revision_id
+    )
     INSERT INTO work_events (item_id, actor_id, kind, value, related_id)
-    SELECT w.id, ${admin}, ${workEventFix}, ${writtenQuestionRevision}, r.id
-    FROM work_items w
-    JOIN work_targets t ON t.item_id = w.id AND t.type = ${writtenQuestionRevision}
-    JOIN question_revisions r ON r.question_id = t.target_id
-    WHERE w.id = ${question}
-      AND w.status IN (${workStatusOpen}, ${workStatusInProgress})
-      AND r.id = ${revisionId}
-      AND r.published_at IS NULL
-      AND NOT EXISTS (
-        SELECT 1
-        FROM work_events e
-        WHERE e.item_id = w.id
-          AND e.kind = ${workEventFix}
-          AND e.related_id = r.id
-      )`
+    SELECT item_id, ${admin}, ${workEventFix}, ${writtenQuestionRevision}, revision_id
+    FROM linked`
 })

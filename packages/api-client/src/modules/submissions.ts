@@ -12,7 +12,7 @@ import { apiAction } from '~api-client/lib/api-action.js'
 import type { InferEndpointRequest } from '~api-client/lib/types.js'
 
 export const reportQuestion = (req: ReportQuestionRequest) =>
-  apiAction(api => api.Submissions.ReportQuestion(req))
+  apiAction(api => api.SubmissionIntake.ReportQuestion(req))
 
 export type ReportQuestionRequest = InferEndpointRequest<typeof ReportQuestionEndpoint>
 
@@ -21,7 +21,7 @@ export type ReportQuestionRes = Effect.Success<ReturnType<typeof reportQuestion>
 export type ReportQuestionError = Effect.Error<ReturnType<typeof reportQuestion>>
 
 export const submitRecalledQuestionSet = (req: SubmitRecalledQuestionSetRequest) =>
-  apiAction(api => api.Submissions.SubmitRecalledQuestionSet(req))
+  apiAction(api => api.SubmissionIntake.SubmitRecalledQuestionSet(req))
 
 export type SubmitRecalledQuestionSetRequest = InferEndpointRequest<
   typeof SubmitRecalledQuestionSetEndpoint
@@ -36,7 +36,7 @@ export type SubmitRecalledQuestionSetError = Effect.Error<
 >
 
 export const submitAppReport = (req: SubmitAppReportRequest) =>
-  apiAction(api => api.Submissions.SubmitAppReport(req))
+  apiAction(api => api.SubmissionIntake.SubmitAppReport(req))
 
 export type SubmitAppReportRequest = InferEndpointRequest<typeof SubmitAppReportEndpoint>
 

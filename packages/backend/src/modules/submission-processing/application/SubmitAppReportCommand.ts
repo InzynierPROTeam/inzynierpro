@@ -1,25 +1,32 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
-import type { NewAppReport } from '~backend/modules/submissions/domain/AppReportModel.js'
-import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
+import { WorkIntake } from '~backend/modules/editorial-work/public.js'
+import { type NewAppReport, SubmissionIntake } from '~backend/modules/submissions/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-export const submitAppReport = Effect.fn('SubmissionProcessing.submitAppReport')(function* (
-  userId: UserId,
-  report: NewAppReport,
-) {
-  const submissionReceiptService = yield* SubmissionReceiptService
+type Input = {
+  readonly userId: UserId
+  readonly report: NewAppReport
+}
+
+export const execute = Effect.fn('SubmitAppReportCommand.execute')(function* ({
+  userId,
+  report,
+}: Input) {
   const transaction = yield* Transaction
-  const workItemIntakeService = yield* WorkItemIntakeService
+  const submissionIntake = yield* SubmissionIntake
+  const workIntake = yield* WorkIntake
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const added = yield* submissionReceiptService.receiveAppReport(userId, report)
+      const received = yield* submissionIntake.receiveAppReport(userId, report)
 
-      yield* workItemIntakeService.attach(userId, { type: 'app_report', report: added })
+      if (received.isNew) {
+        yield* workIntake.openAppIssue(userId, received.report.id, report.category)
+      }
 
-      return added
+      return received.report
     }),
   )
-})
+}, InfrastructureError.wrap('SubmitAppReportCommand'))

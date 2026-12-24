@@ -8,13 +8,14 @@ import {
 import { createWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { WorkItemCommand, WorkItems } from '~backend/modules/editorial-work/public.js'
 import {
   WrittenQuestionDrafts,
   type NewWrittenQuestionDraft,
 } from '~backend/modules/learning-content/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
-import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
-import type { RecallSource } from '~backend/modules/work-items/domain/WorkDraftModel.js'
+
+import type { RecallSource } from '../domain/RecallSourceModel.js'
 
 export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion')(function* (
   userId: UserId,
@@ -23,6 +24,7 @@ export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion
 ) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
+  const workItems = yield* WorkItems
 
   return yield* transaction.run(
     staffChanges.perform(
@@ -44,12 +46,18 @@ export const createWrittenQuestion = Effect.fn('WorkDrafts.createWrittenQuestion
         )
 
         if (Option.isSome(recall)) {
-          const workDraftService = yield* WorkDraftService
-          yield* workDraftService.linkCandidate(
-            userId,
-            recall.value,
-            writtenQuestionRevision,
-            draft.questionId,
+          const { itemId, sourceId, position } = recall.value
+          const item = yield* workItems.lock(itemId)
+
+          yield* workItems.apply(
+            Option.some(userId),
+            item,
+            WorkItemCommand.LinkDevelopedQuestion({
+              sourceId,
+              position,
+              type: writtenQuestionRevision,
+              questionId: draft.questionId,
+            }),
           )
         }
 

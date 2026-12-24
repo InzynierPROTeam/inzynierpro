@@ -8,7 +8,7 @@ import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
-import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
+import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 
 export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (userId: UserId) {
@@ -19,7 +19,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
   const writtenStudyAccountData = yield* WrittenStudyAccountData
   const oralStudyDataService = yield* OralStudyDataService
   const gamificationAccountData = yield* GamificationAccountData
-  const submissionsDataService = yield* SubmissionsDataService
+  const submissionsAccountData = yield* SubmissionsAccountData
   const notificationAccountData = yield* NotificationAccountData
   const staffAccountData = yield* StaffAccountData
 
@@ -38,7 +38,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
       yield* writtenStudyAccountData.forgetAccount(userId)
       yield* oralStudyDataService.forgetAccount(userId)
       yield* gamificationAccountData.forgetAccount(userId)
-      yield* submissionsDataService.forgetAccount(userId)
+      yield* submissionsAccountData.forgetAccount(userId)
       yield* notificationAccountData.forgetAccount(userId)
       yield* staffAccountData.forgetAccount(userId)
       yield* preparationAccountData.forgetAccount(userId)

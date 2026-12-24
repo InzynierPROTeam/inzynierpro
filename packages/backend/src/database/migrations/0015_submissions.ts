@@ -29,6 +29,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE recalled_question_sets (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    submission_id uuid NOT NULL,
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
     district_chamber_id uuid REFERENCES district_chambers(id),
@@ -40,6 +41,7 @@ export default Effect.gen(function* () {
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE TRIGGER recalled_question_sets_updated_at BEFORE UPDATE ON recalled_question_sets FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE UNIQUE INDEX recalled_question_sets_one_per_submission ON recalled_question_sets (user_id, submission_id)`
   yield* sql`CREATE INDEX recalled_question_sets_by_author ON recalled_question_sets (user_id, created_at DESC, id DESC)`
   yield* sql`CREATE TABLE recalled_questions (
     recalled_question_set_id uuid NOT NULL REFERENCES recalled_question_sets(id) ON DELETE CASCADE,
@@ -74,6 +76,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE app_reports (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    submission_id uuid NOT NULL,
     category text NOT NULL CHECK (category IN ('bug','idea','other')),
     text text NOT NULL CHECK (char_length(text) <= 2000 AND text ~ '[^[:space:]]'),
     page_url text NOT NULL CHECK (char_length(page_url) <= 2048 AND page_url ~ '^https?://[^[:space:]]+$'),
@@ -84,6 +87,22 @@ export default Effect.gen(function* () {
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE TRIGGER app_reports_updated_at BEFORE UPDATE ON app_reports FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE UNIQUE INDEX app_reports_one_per_submission ON app_reports (user_id, submission_id)`
   yield* sql`CREATE INDEX app_reports_by_author ON app_reports (user_id, created_at DESC, id DESC)`
+  yield* sql`CREATE TABLE submission_redactions (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    item_id uuid NOT NULL,
+    type text NOT NULL,
+    source_id uuid NOT NULL,
+    field text NOT NULL CHECK (field IN ('comment','note','text')),
+    position smallint NOT NULL,
+    original text NOT NULL,
+    actor_id uuid REFERENCES users ON DELETE SET NULL,
+    expires_at timestamptz(3) NOT NULL,
+    UNIQUE (source_id,field,position)
+  )`
+  yield* sql`CREATE INDEX submission_redactions_item ON submission_redactions(item_id)`
+  yield* sql`CREATE INDEX submission_redactions_expiry ON submission_redactions(expires_at)`
+  yield* sql`CREATE INDEX submission_redactions_by_actor ON submission_redactions (actor_id)`
   yield* sql`ALTER TABLE oral_question_regional_links ADD FOREIGN KEY (recalled_question_set_id) REFERENCES recalled_question_sets(id) ON DELETE SET NULL`
 })

@@ -4,11 +4,11 @@ import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Option } from 'effect'
+import { Effect, Option, DateTime } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { WorkItemCommand, WorkItems } from '~backend/modules/editorial-work/public.js'
 import { WrittenQuestionDrafts } from '~backend/modules/learning-content/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
-import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(function* (
   userId: UserId,
@@ -17,6 +17,7 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
 ) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
+  const workItems = yield* WorkItems
 
   return yield* transaction.run(
     staffChanges.perform(
@@ -33,8 +34,19 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
         const draft = yield* writtenQuestionDrafts.open(userId, questionId)
 
         if (Option.isSome(itemId)) {
-          const workDraftService = yield* WorkDraftService
-          yield* workDraftService.linkFix(userId, itemId.value, writtenQuestionRevision, draft)
+          const item = yield* workItems.lock(itemId.value)
+          const { questionId: target, revisionId } = draft
+
+          yield* workItems.apply(
+            Option.some(userId),
+            item,
+            WorkItemCommand.LinkFix({
+              type: writtenQuestionRevision,
+              questionId: target,
+              revisionId,
+              at: yield* DateTime.now,
+            }),
+          )
         }
 
         return draft

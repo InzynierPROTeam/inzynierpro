@@ -20,6 +20,7 @@ import { Predicate, Schema } from 'effect'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { recalledQuestionSetContextDefaults } from '../utils'
+import { useSubmissionId } from './useSubmissionId'
 import { useSubmitRecalledQuestionSet } from './useSubmitRecalledQuestionSet'
 
 const recalledQuestionSchema = Schema.Struct({
@@ -88,6 +89,7 @@ export const useRecalledQuestionSetForm = (
 ) => {
   const { session } = authenticatedRouteApi.useRouteContext()
   const mutation = useSubmitRecalledQuestionSet(session.user.id)
+  const submissionIdFor = useSubmissionId()
 
   const defaultValues: typeof recalledQuestionSetSchema.Encoded = {
     ...recalledQuestionSetContextDefaults(initialPath, initialExamPart),
@@ -102,11 +104,16 @@ export const useRecalledQuestionSetForm = (
       const { qualificationPathId, items, ...context } =
         Schema.decodeSync(recalledQuestionSetSchema)(value)
 
+      const set = { ...context, items: items.map(toRecalledQuestion) }
+
       return toast
         .promise(
           mutation.mutateAsync({
             params: { qualificationPathId },
-            payload: { ...context, items: items.map(toRecalledQuestion) },
+            payload: {
+              ...set,
+              submissionId: submissionIdFor({ qualificationPathId, ...set }),
+            },
           }),
           {
             loading: { title: 'Wysyłanie pytań...' },

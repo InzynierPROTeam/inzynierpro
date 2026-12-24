@@ -1,0 +1,194 @@
+import { Uuid } from '@inzpro/domain/common/id'
+import { UserId } from '@inzpro/domain/modules/identity/user'
+import {
+  EditorReply,
+  inReviewSubmission,
+  receivedSubmission,
+  SubmissionStatus,
+} from '@inzpro/domain/modules/submissions/submission'
+import { Schema } from 'effect'
+import { type SqlClient, SqlSchema } from 'effect/sql'
+import * as Table from '~backend/database/Table.js'
+import {
+  appReports,
+  questionReports,
+  recalledQuestions,
+  recalledQuestionSets,
+} from '~backend/database/tables/submissions.js'
+
+const insertedReport = Table.select(questionReports.pick('id'))
+
+const insertedSet = Table.select(recalledQuestionSets.pick('id'))
+
+const insertedAppReport = Table.select(appReports.pick('id'))
+
+const otherReports = questionReports.as('other')
+
+const openStatuses = [receivedSubmission, inReviewSubmission]
+
+const StatusChange = Schema.Struct({
+  id: Uuid,
+  status: SubmissionStatus,
+  editorReply: Schema.OptionFromNullOr(EditorReply),
+})
+
+const lockSubmission = (
+  sql: SqlClient.SqlClient,
+  table: typeof questionReports | typeof recalledQuestionSets | typeof appReports,
+) => {
+  const locked = Table.select({ authorId: table.userId, status: table.status })
+
+  return SqlSchema.findOneOption({
+    Request: Uuid,
+    Result: locked.Result,
+    execute: id => sql`
+      SELECT ${locked.columns}
+      FROM ${table}
+      WHERE ${table.id} = ${id}
+      LIMIT 1
+      FOR UPDATE
+    `,
+  })
+}
+
+export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
+  addQuestionReport: SqlSchema.findOneOption({
+    Request: questionReports.insertSchema(
+      'userId',
+      'qualificationPathId',
+      'questionRevisionId',
+      'oralRevisionId',
+      'knowledgeCheckRevisionId',
+      'kind',
+      'comment',
+      'location',
+      'locationId',
+      'clientVersion',
+      'status',
+      'createdAt',
+    ),
+    Result: insertedReport.Result,
+    execute: values => sql`
+      INSERT INTO ${questionReports} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(questionReports.userId, questionReports.targetRevisionId, questionReports.kind)})
+        WHERE ${Table.names(questionReports.status)} IN ('received', 'in_review')
+      DO NOTHING
+      RETURNING ${insertedReport.columns}
+    `,
+  }),
+  addRecalledSet: SqlSchema.findOneOption({
+    Request: recalledQuestionSets.insertSchema(
+      'userId',
+      'submissionId',
+      'qualificationPathId',
+      'examSessionId',
+      'districtChamberId',
+      'examPart',
+      'examDate',
+      'status',
+      'createdAt',
+    ),
+    Result: insertedSet.Result,
+    execute: values => sql`
+      INSERT INTO ${recalledQuestionSets} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(recalledQuestionSets.userId, recalledQuestionSets.submissionId)}) DO NOTHING
+      RETURNING ${insertedSet.columns}
+    `,
+  }),
+  addRecalledQuestions: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      recalledQuestions.insertSchema(
+        'recalledQuestionSetId',
+        'position',
+        'text',
+        'wordingCertainty',
+        'note',
+        'createdAt',
+      ),
+    ),
+    execute: rows => sql`INSERT INTO ${recalledQuestions} ${sql.insert(rows)}`,
+  }),
+  addAppReport: SqlSchema.findOneOption({
+    Request: appReports.insertSchema(
+      'userId',
+      'submissionId',
+      'category',
+      'text',
+      'pageUrl',
+      'clientVersion',
+      'status',
+      'createdAt',
+    ),
+    Result: insertedAppReport.Result,
+    execute: values => sql`
+      INSERT INTO ${appReports} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(appReports.userId, appReports.submissionId)}) DO NOTHING
+      RETURNING ${insertedAppReport.columns}
+    `,
+  }),
+  changeQuestionReportStatus: SqlSchema.findAll({
+    Request: StatusChange,
+    Result: insertedReport.Result,
+    execute: ({ id, status, editorReply }) => sql`
+      UPDATE ${questionReports}
+      SET ${sql.update({ status, editorReply })}
+      WHERE ${questionReports.id} = ${id}
+        AND NOT (
+          ${status} IN ${sql.in(openStatuses)}
+          AND EXISTS (
+            SELECT 1
+            FROM ${otherReports}
+            WHERE ${otherReports.userId} = ${questionReports.userId}
+              AND ${otherReports.targetRevisionId} = ${questionReports.targetRevisionId}
+              AND ${otherReports.kind} = ${questionReports.kind}
+              AND ${otherReports.id} <> ${questionReports.id}
+              AND ${otherReports.status} IN ${sql.in(openStatuses)}
+          )
+        )
+      RETURNING ${insertedReport.columns}
+    `,
+  }),
+  clearQuestionReportAuthor: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      UPDATE ${questionReports}
+      SET ${sql.update({ userId: null, locationId: null })}
+      WHERE ${questionReports.userId} = ${userId}
+    `,
+  }),
+  lockQuestionReport: lockSubmission(sql, questionReports),
+  lockRecalledSet: lockSubmission(sql, recalledQuestionSets),
+  lockAppReport: lockSubmission(sql, appReports),
+  changeRecalledSetStatus: SqlSchema.void({
+    Request: StatusChange,
+    execute: ({ id, ...changes }) => sql`
+      UPDATE ${recalledQuestionSets}
+      SET ${sql.update(changes)}
+      WHERE ${recalledQuestionSets.id} = ${id}
+    `,
+  }),
+  changeAppReportStatus: SqlSchema.void({
+    Request: StatusChange,
+    execute: ({ id, ...changes }) => sql`
+      UPDATE ${appReports}
+      SET ${sql.update(changes)}
+      WHERE ${appReports.id} = ${id}
+    `,
+  }),
+  anonymizeRecalledSets: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      UPDATE ${recalledQuestionSets}
+      SET ${Table.names(recalledQuestionSets.userId)} = NULL
+      WHERE ${recalledQuestionSets.userId} = ${userId}
+    `,
+  }),
+  anonymizeAppReports: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      UPDATE ${appReports}
+      SET ${Table.names(appReports.userId)} = NULL
+      WHERE ${appReports.userId} = ${userId}
+    `,
+  }),
+})

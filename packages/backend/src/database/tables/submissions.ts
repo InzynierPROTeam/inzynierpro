@@ -40,6 +40,7 @@ import {
   EditorReply,
   SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
+import { RedactionField, WorkItemId, WorkSource } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
@@ -70,6 +71,7 @@ class RecalledQuestionSetRow extends Model.Class<RecalledQuestionSetRow>(
 )({
   id: Model.GeneratedByDb(RecalledQuestionSetId),
   userId: Model.FieldOption(UserId),
+  submissionId: Uuid,
   qualificationPathId: QualificationPathId,
   examSessionId: ExamSessionId,
   districtChamberId: Model.FieldOption(DistrictChamberId),
@@ -95,6 +97,7 @@ class RecalledQuestionRow extends Model.Class<RecalledQuestionRow>(
 class AppReportRow extends Model.Class<AppReportRow>('backend/database/AppReportRow')({
   id: Model.GeneratedByDb(AppReportId),
   userId: Model.FieldOption(UserId),
+  submissionId: Uuid,
   category: AppReportCategory,
   text: AppReportText,
   pageUrl: AppReportPageUrl,
@@ -124,6 +127,22 @@ class ExamFeedbackRow extends Model.Class<ExamFeedbackRow>('backend/database/Exa
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
+
+class SubmissionRedactionRow extends Model.Class<SubmissionRedactionRow>(
+  'backend/database/SubmissionRedactionRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  itemId: WorkItemId,
+  type: WorkSource,
+  sourceId: Uuid,
+  field: RedactionField,
+  position: Schema.Int,
+  original: Schema.String,
+  actorId: Model.FieldOption(UserId),
+  expiresAt: DateTimeUtc,
+}) {}
+
+export const submissionRedactions = Table.make('submission_redactions', SubmissionRedactionRow)
 
 export const questionReports = Table.make('question_reports', QuestionReportRow)
 

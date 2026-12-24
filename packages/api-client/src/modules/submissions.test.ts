@@ -115,6 +115,7 @@ test('a repeated report fails with QuestionAlreadyReported', () =>
   ))
 
 const recalledSetPayload = {
+  submissionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c01',
   examSessionId: '90000000-0000-7000-8000-000000000001',
   districtChamberId: null,
   examPart: 'oral',
@@ -164,6 +165,7 @@ test('submitting a recalled set sends its context and items', () =>
   ))
 
 const appReportPayload = {
+  submissionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5c02',
   category: 'idea',
   text: 'Przydałby się tryb ciemny w czytniku.',
   pageUrl: 'https://app.inzynierpro.pl/zrodla',

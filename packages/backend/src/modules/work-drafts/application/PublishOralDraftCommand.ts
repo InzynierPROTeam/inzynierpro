@@ -4,9 +4,9 @@ import { type RevisionChangeKind } from '@inzpro/domain/modules/learning-content
 import { publishOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { WorkItems } from '~backend/modules/editorial-work/public.js'
 import { OralQuestionDrafts, type OralDraftRef } from '~backend/modules/learning-content/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
-import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const publishOralDraft = Effect.fn('WorkDrafts.publishOralDraft')(function* (
   userId: UserId,
@@ -24,9 +24,9 @@ export const publishOralDraft = Effect.fn('WorkDrafts.publishOralDraft')(functio
         const oralQuestionDrafts = yield* OralQuestionDrafts
         yield* oralQuestionDrafts.publish(target, changeKind)
 
-        const workDraftService = yield* WorkDraftService
+        const workItems = yield* WorkItems
 
-        return yield* workDraftService.resolve(userId, target.revisionId)
+        return yield* workItems.publishFix(userId, target.revisionId)
       }),
       () => ({ operation: publishOralDraftOperation, resourceId: target.questionId }),
     ),

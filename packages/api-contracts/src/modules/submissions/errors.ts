@@ -62,3 +62,12 @@ export class ExamFeedbackSessionNotCurrent extends Schema.TaggedError<
   ),
   ConflictAnnotations(),
 ) {}
+
+export class SubmissionIdReused extends Schema.TaggedError<
+  SubmissionIdReused,
+  { readonly brand: unique symbol }
+>()(
+  'SubmissionIdReused',
+  contractError('submission_id_reused', 'Another submission already used this identifier.'),
+  ConflictAnnotations(),
+) {}

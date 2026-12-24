@@ -34,8 +34,12 @@ import { QualificationProcessApi } from '~api-contracts/modules/qualification-pr
 import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
 import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
-import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
-import { WorkItemsApi } from '~api-contracts/modules/work-items/api.js'
+import { SubmissionIntakeApi, SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
+import {
+  WorkItemsApi,
+  WorkReviewsApi,
+  WorkSubmissionsApi,
+} from '~api-contracts/modules/work-items/api.js'
 import {
   WrittenCatalogueApi,
   WrittenDraftsApi,
@@ -74,11 +78,14 @@ export class V1Api extends HttpApi.make('v1')
   .add(KnowledgeCheckCatalogueApi)
   .add(KnowledgeCheckDraftsApi)
   .add(QualificationProcessApi)
+  .add(SubmissionIntakeApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)
   .add(MaterialUpdatesApi)
   .add(AccountDeletionApi)
   .add(WorkItemsApi)
+  .add(WorkReviewsApi)
+  .add(WorkSubmissionsApi)
   .add(StaffApi)
   .add(StaffBootstrapApi)
   .prefix('/v1') {}

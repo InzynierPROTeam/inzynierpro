@@ -31,6 +31,7 @@ import { RadioCard } from '~platform/components/RadioCard'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { env } from '~platform/lib/env'
 
+import { useSubmissionId } from '../../hooks/useSubmissionId'
 import { useSubmitAppReport } from '../../hooks/useSubmitAppReport'
 import { appReportCategoryLabels } from '../../utils'
 
@@ -70,6 +71,7 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
 
   const pageHref = useRouterState({ select: state => state.location.href })
   const mutation = useSubmitAppReport(user.id)
+  const submissionIdFor = useSubmissionId()
 
   const form = useForm({
     defaultValues: emptyValues,
@@ -78,15 +80,17 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
     onSubmit: ({ value }) => {
       const { category, text } = Schema.decodeSync(appReportSchema)(value)
 
+      const report = {
+        category,
+        text: AppReportText.make(text.trim()),
+        pageUrl: AppReportPageUrl.make(new URL(pageHref, window.location.origin).href),
+        clientVersion: ClientVersion.make(env.VITE_RELEASE_SHA),
+      }
+
       return toast
         .promise(
           mutation.mutateAsync({
-            payload: {
-              category,
-              text: AppReportText.make(text.trim()),
-              pageUrl: AppReportPageUrl.make(new URL(pageHref, window.location.origin).href),
-              clientVersion: ClientVersion.make(env.VITE_RELEASE_SHA),
-            },
+            payload: { ...report, submissionId: submissionIdFor(report) },
           }),
           {
             loading: { title: 'Wysyłanie zgłoszenia...' },
