@@ -133,7 +133,7 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
     ['1080', '1535'].map(position =>
       readFile(
         new URL(
-          `../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`,
+          `../../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`,
           import.meta.url,
         ),
         'utf8',
@@ -181,7 +181,7 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
 
 test('warns about ambiguous target articles and rejects compound replacements', async () => {
   const html = await readFile(
-    new URL('../../../testing/fixtures/eli/fixture-amendment.html', import.meta.url),
+    new URL('../../../../testing/fixtures/eli/fixture-amendment.html', import.meta.url),
     'utf8',
   )
 
