@@ -16,7 +16,7 @@ import * as SharedRewardsResponseMapper from '~backend/modules/gamification/http
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
-} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+} from '~backend/modules/learning-content/public.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
 import { getOralSessionNextStep } from '~backend/modules/oral-study/application/OralSessionNextStepQuery.js'

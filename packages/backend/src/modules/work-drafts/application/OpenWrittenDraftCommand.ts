@@ -6,9 +6,8 @@ import { openWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-ac
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
-import { WrittenDraftService } from '~backend/modules/learning-content/application/WrittenDraftService.js'
-import { StaffAccess } from '~backend/modules/staff/public.js'
+import { WrittenQuestionDrafts } from '~backend/modules/learning-content/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(function* (
@@ -17,14 +16,12 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
   itemId: Option.Option<WorkItemId>,
 ) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
+    staffChanges.perform(
       userId,
       contentEditPermission,
-      openWrittenDraftOperation,
-      () => questionId,
       Effect.gen(function* () {
         if (Option.isSome(itemId)) {
           yield* StaffAccess.use(staffAccess =>
@@ -32,8 +29,8 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
           )
         }
 
-        const writtenDraftService = yield* WrittenDraftService
-        const draft = yield* writtenDraftService.open(userId, questionId)
+        const writtenQuestionDrafts = yield* WrittenQuestionDrafts
+        const draft = yield* writtenQuestionDrafts.open(userId, questionId)
 
         if (Option.isSome(itemId)) {
           const workDraftService = yield* WorkDraftService
@@ -42,6 +39,7 @@ export const openWrittenDraft = Effect.fn('WorkDrafts.openWrittenDraft')(functio
 
         return draft
       }),
+      () => ({ operation: openWrittenDraftOperation, resourceId: questionId }),
     ),
   )
 })

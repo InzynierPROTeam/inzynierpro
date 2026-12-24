@@ -8,10 +8,11 @@ import {
 import { createOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
-import { OralDraftService } from '~backend/modules/learning-content/application/OralDraftService.js'
-import type { NewOralQuestionDraft } from '~backend/modules/learning-content/domain/OralDraftModel.js'
-import { StaffAccess } from '~backend/modules/staff/public.js'
+import {
+  OralQuestionDrafts,
+  type NewOralQuestionDraft,
+} from '~backend/modules/learning-content/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 import type { RecallSource } from '~backend/modules/work-items/domain/WorkDraftModel.js'
 
@@ -21,14 +22,12 @@ export const createOralQuestionDraft = Effect.fn('WorkDrafts.createOralQuestionD
   recall: Option.Option<RecallSource>,
 ) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
+    staffChanges.perform(
       userId,
       contentEditPermission,
-      createOralQuestionOperation,
-      draft => draft.questionId,
       Effect.gen(function* () {
         if (Option.isSome(recall)) {
           yield* StaffAccess.use(staffAccess =>
@@ -36,9 +35,9 @@ export const createOralQuestionDraft = Effect.fn('WorkDrafts.createOralQuestionD
           )
         }
 
-        const oralDraftService = yield* OralDraftService
+        const oralQuestionDrafts = yield* OralQuestionDrafts
 
-        const draft = yield* oralDraftService.create(
+        const draft = yield* oralQuestionDrafts.create(
           userId,
           question,
           Option.isSome(recall) ? recalledQuestionOrigin : manualQuestionOrigin,
@@ -56,6 +55,7 @@ export const createOralQuestionDraft = Effect.fn('WorkDrafts.createOralQuestionD
 
         return draft
       }),
+      draft => ({ operation: createOralQuestionOperation, resourceId: draft.questionId }),
     ),
   )
 })

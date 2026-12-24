@@ -46,7 +46,13 @@ const libraryTables = new Set([
   `${jobQueueTable}_migrations`,
 ])
 
-const views = new Set(['editorial_revisions'])
+const views = new Set([
+  'editorial_revisions',
+  'question_revision_contents',
+  'available_written_questions',
+  'available_oral_questions',
+  'available_knowledge_checks',
+])
 
 const encodedTypesByColumnType = new Map([
   ['uuid', ['string']],

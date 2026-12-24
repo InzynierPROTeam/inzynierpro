@@ -1,64 +1,60 @@
 import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { hasValidKnowledgeCheckOptions } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { publishKnowledgeCheckDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
-import { Effect, Option, Schema } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { KnowledgeCheckDraftRef } from '../domain/KnowledgeCheckDraftModel.js'
-import { InvalidKnowledgeCheckContent } from '../domain/KnowledgeCheckErrors.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
-import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
-import { OralEditingService } from './OralEditingService.js'
+import * as ContentValidityPolicy from '../domain/ContentValidityPolicy.js'
+import type { KnowledgeCheckDraftRef } from '../domain/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../domain/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../domain/KnowledgeCheckDecider.js'
+import { InvalidDraftContent } from '../domain/LearningContentErrors.js'
+import { lockKnowledgeCheck } from './EditedQuestions.js'
+import { KnowledgeCheckRepository } from './ports/KnowledgeCheckRepository.js'
 
-export const publishKnowledgeCheckDraft = Effect.fn('LearningContent.publishKnowledgeCheckDraft')(
-  function* (userId: UserId, target: KnowledgeCheckDraftRef, oralRevisionId: OralRevisionId) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly target: KnowledgeCheckDraftRef
+  readonly oralRevisionId: OralRevisionId
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentPublishPermission,
-        publishKnowledgeCheckDraftOperation,
-        () => target.checkId,
-        Effect.gen(function* () {
-          const oralEditingService = yield* OralEditingService
-          const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+export const execute = Effect.fn('PublishKnowledgeCheckDraftCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-          const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-          const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentPublishPermission,
+      Effect.gen(function* () {
+        const { question, check } = yield* lockKnowledgeCheck(input.target)
+        const { revisionId } = input.target
+        yield* KnowledgeCheckDecider.decide(
+          Option.some(check),
+          KnowledgeCheckCommand.PublishDraft({
+            ...input.target,
+            basis: question,
+            oralRevisionId: input.oralRevisionId,
+          }),
+        )
+        const content = yield* knowledgeCheckRepository.publishableContent(revisionId)
 
-          yield* knowledgeCheckEditingService.requireOpenKnowledgeCheckDraft(
-            yield* knowledgeCheckEditingService.lockKnowledgeCheck(target),
-            target,
-          )
-          yield* knowledgeCheckEditingService.requireOfferableBasis(question, oralRevisionId)
+        if (!Option.exists(content, ContentValidityPolicy.isPublishableCheckContent)) {
+          return yield* new InvalidDraftContent()
+        }
 
-          const content = yield* knowledgeCheckDraftRepository.publishableContent(target.revisionId)
-
-          const valid = Option.exists(
-            content,
-            ({ format, options, explanation }) =>
-              hasValidKnowledgeCheckOptions(format, options) &&
-              Schema.is(RichContent)(explanation) &&
-              hasRichContent(explanation),
-          )
-
-          if (!valid) {
-            return yield* new InvalidKnowledgeCheckContent()
-          }
-
-          yield* knowledgeCheckDraftRepository.publishDraft({
-            checkId: target.checkId,
-            revisionId: target.revisionId,
-            oralRevisionId,
-          })
-        }),
-      ),
-    )
-  },
-)
+        yield* knowledgeCheckRepository.publishDraft({
+          checkId: input.target.checkId,
+          revisionId,
+          oralRevisionId: input.oralRevisionId,
+        })
+      }),
+      () => ({ operation: publishKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
+    ),
+  )
+})

@@ -14,7 +14,7 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Array as Arr, Effect, Layer, Match, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
+import type { QuestionContentRevision } from '~backend/modules/learning-content/public.js'
 import { SubmissionsReader } from '~backend/modules/submissions/application/SubmissionsReader.js'
 import type { QuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
 import type {

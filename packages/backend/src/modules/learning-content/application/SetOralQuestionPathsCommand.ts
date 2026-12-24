@@ -5,33 +5,33 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralEditingService } from './OralEditingService.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { changeOralQuestionPaths } from './QuestionPaths.js'
 
-export const setOralQuestionPaths = Effect.fn('LearningContent.setOralQuestionPaths')(function* (
-  userId: UserId,
-  questionId: OralQuestionId,
-  pathIds: ReadonlyArray<QualificationPathId>,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: OralQuestionId
+  readonly pathIds: ReadonlyArray<QualificationPathId>
+}
+
+export const execute = Effect.fn('SetOralQuestionPathsCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      setOralQuestionPathsOperation,
-      () => questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-
-        yield* oralEditingService.changeOralQuestionPaths({
-          question: yield* oralEditingService.lockOralQuestion(questionId),
-          actorId: userId,
-          pathIds,
+        yield* changeOralQuestionPaths({
+          question: yield* lockOralQuestion(input.questionId),
+          actorId: input.actorId,
+          pathIds: input.pathIds,
         })
       }),
+      () => ({ operation: setOralQuestionPathsOperation, resourceId: input.questionId }),
     ),
   )
 })

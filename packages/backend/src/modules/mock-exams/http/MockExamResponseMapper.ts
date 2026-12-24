@@ -13,7 +13,7 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { type DateTime, Duration, type Effect, Option } from 'effect'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
-import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
@@ -134,7 +134,9 @@ export const toReviewQuestionResponse = (
   ...toQuestionResponse(question),
   correctAnswerId,
   explanation: toResolvedRichContentDto(explanation, addresses),
-  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
+  references: references.map(reference =>
+    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+  ),
   isFavorite,
   note: Option.getOrNull(
     Option.map(note, ({ updatedAt, ...written }) => ({

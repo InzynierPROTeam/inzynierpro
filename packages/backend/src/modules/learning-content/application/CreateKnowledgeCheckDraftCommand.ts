@@ -3,50 +3,54 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
-import { ContentEditingService } from './ContentEditingService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
-import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
-import { OralEditingService } from './OralEditingService.js'
+import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../domain/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../domain/KnowledgeCheckDecider.js'
+import { requireStoredImages } from './DraftContent.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { KnowledgeCheckRepository } from './ports/KnowledgeCheckRepository.js'
 
-export const createKnowledgeCheckDraft = Effect.fn('LearningContent.createKnowledgeCheckDraft')(
-  function* (userId: UserId, questionId: OralQuestionId, content: KnowledgeCheckDraftContent) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: OralQuestionId
+  readonly content: KnowledgeCheckDraftContent
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentEditPermission,
-        createKnowledgeCheckOperation,
-        draft => draft.checkId,
-        Effect.gen(function* () {
-          const oralEditingService = yield* OralEditingService
-          const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
-          const contentEditingService = yield* ContentEditingService
+export const execute = Effect.fn('CreateKnowledgeCheckDraftCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const storedFiles = yield* StoredFiles
+  const staffChanges = yield* StaffChanges
+  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-          const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-          const question = yield* oralEditingService.lockOralQuestion(questionId)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentEditPermission,
+      Effect.gen(function* () {
+        const question = yield* lockOralQuestion(input.questionId)
+        const oralRevisionId = question.currentRevisionId
+        yield* KnowledgeCheckDecider.decide(
+          Option.none(),
+          KnowledgeCheckCommand.Create({ basis: question, oralRevisionId }),
+        )
+        yield* requireStoredImages(storedFiles, [input.content.explanation])
 
-          yield* knowledgeCheckEditingService.requireOfferableBasis(
-            question,
-            question.currentRevisionId,
-          )
-          yield* contentEditingService.requireStoredAssets(content.explanation)
-
-          return yield* knowledgeCheckDraftRepository.createCheck({
-            questionId,
-            oralRevisionId: question.currentRevisionId,
-            authorId: userId,
-            content,
-            origin: manualQuestionOrigin,
-          })
-        }),
-      ),
-    )
-  },
-)
+        return yield* knowledgeCheckRepository.createCheck({
+          questionId: input.questionId,
+          oralRevisionId,
+          authorId: input.actorId,
+          content: input.content,
+          origin: manualQuestionOrigin,
+        })
+      }),
+      result => ({ operation: createKnowledgeCheckOperation, resourceId: result.checkId }),
+    ),
+  )
+})

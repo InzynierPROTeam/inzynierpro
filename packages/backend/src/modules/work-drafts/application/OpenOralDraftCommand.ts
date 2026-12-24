@@ -6,9 +6,8 @@ import { openOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activ
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { EditorialChangeService } from '~backend/modules/learning-content/application/EditorialChangeService.js'
-import { OralDraftService } from '~backend/modules/learning-content/application/OralDraftService.js'
-import { StaffAccess } from '~backend/modules/staff/public.js'
+import { OralQuestionDrafts } from '~backend/modules/learning-content/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { WorkDraftService } from '~backend/modules/work-items/application/WorkDraftService.js'
 
 export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(function* (
@@ -17,14 +16,12 @@ export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(function* (
   itemId: Option.Option<WorkItemId>,
 ) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
+    staffChanges.perform(
       userId,
       contentEditPermission,
-      openOralDraftOperation,
-      () => questionId,
       Effect.gen(function* () {
         if (Option.isSome(itemId)) {
           yield* StaffAccess.use(staffAccess =>
@@ -32,8 +29,8 @@ export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(function* (
           )
         }
 
-        const oralDraftService = yield* OralDraftService
-        const draft = yield* oralDraftService.open(userId, questionId)
+        const oralQuestionDrafts = yield* OralQuestionDrafts
+        const draft = yield* oralQuestionDrafts.open(userId, questionId)
 
         if (Option.isSome(itemId)) {
           const workDraftService = yield* WorkDraftService
@@ -42,6 +39,7 @@ export const openOralDraft = Effect.fn('WorkDrafts.openOralDraft')(function* (
 
         return draft
       }),
+      () => ({ operation: openOralDraftOperation, resourceId: questionId }),
     ),
   )
 })

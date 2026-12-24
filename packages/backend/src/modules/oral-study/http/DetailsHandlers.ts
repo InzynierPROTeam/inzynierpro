@@ -7,7 +7,7 @@ import type { HttpApiEndpoint } from 'effect/http-api'
 import {
   type WithQuestionReferences,
   withOralQuestionReferences,
-} from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
+} from '~backend/modules/learning-content/public.js'
 import { questionReferenceContents } from '~backend/modules/learning-content/public.js'
 import { getOralQuestionDetails } from '~backend/modules/oral-study/application/OralQuestionDetailsQuery.js'
 import type { OralQuestionDetails } from '~backend/modules/oral-study/domain/OralQuestionDetailsModel.js'

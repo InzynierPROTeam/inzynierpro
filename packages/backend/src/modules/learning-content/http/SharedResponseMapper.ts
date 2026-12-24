@@ -7,7 +7,7 @@ import { Option } from 'effect'
 import * as SharedSectionResponseMapper from '~backend/modules/sources/http/SharedSectionResponseMapper.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
-import type { QuestionReference, ReferenceExcerpt } from '../domain/QuestionReferenceModel.js'
+import type { QuestionReference, ReferenceExcerpt } from '../domain/QuestionReference.js'
 
 const toReferenceExcerptDto = (
   excerpt: ReferenceExcerpt,

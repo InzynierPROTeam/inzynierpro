@@ -235,7 +235,7 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
     },
   })
 
-  yield* client.WrittenDrafts.VerifyWrittenDraft({
+  yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
     params: { questionId: draft.questionId, revisionId: draft.revisionId },
     payload: {
       version: draft.version,
@@ -256,7 +256,7 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
 
   const params = { questionId: oralDraft.questionId, revisionId: oralDraft.revisionId }
 
-  yield* client.OralDrafts.VerifyOralDraft({
+  yield* client.OralQuestionEditing.VerifyOralDraft({
     params,
     payload: {
       version: oralDraft.version,

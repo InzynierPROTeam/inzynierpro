@@ -332,12 +332,7 @@ test('oral questions show only the source kinds of links to the current district
   await linkFixtureOralQuestionToChamber(both.id, opolskaEngineers, 'official')
   await linkFixtureOralQuestionToChamber(both.id, opolskaEngineers, 'recollection')
   await linkFixtureOralQuestionToChamber(recollected.id, opolskaEngineers)
-  await linkFixtureOralQuestionToChamber(
-    recollected.id,
-    opolskaEngineers,
-    'recollection',
-    '2026-07-01T10:00:00.000Z',
-  )
+  await linkFixtureOralQuestionToChamber(recollected.id, opolskaEngineers, 'recollection')
   await linkFixtureOralQuestionToChamber(elsewhere.id, pomorskaEngineers)
   await learner.chooseChamber(opolskaEngineers)
 

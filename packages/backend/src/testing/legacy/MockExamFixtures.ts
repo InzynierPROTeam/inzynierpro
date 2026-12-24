@@ -13,7 +13,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import type { NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import type { NewQuestionReference } from '~backend/modules/learning-content/testing/LearningContentModel.js'
 import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/public.js'
 import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import { assignBlueprint, publishBlueprintVersion } from '~backend/testing/ExamContent.js'

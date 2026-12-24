@@ -1,5 +1,15 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  KnowledgeCheckBasisUnavailable,
+  KnowledgeCheckContentInvalid,
+  KnowledgeCheckDraftConflict,
+  KnowledgeCheckNotFound,
+  KnowledgeCheckNotReapprovable,
+  KnowledgeCheckNotWithdrawable,
+} from '@inzpro/api-contracts/modules/knowledge-check-content/errors'
 import type { KnowledgeCheckContent } from '@inzpro/api-contracts/modules/knowledge-check-content/requests'
+import { QuestionImageUnknown } from '@inzpro/api-contracts/modules/learning-content/errors'
+import { OralQuestionNotFound } from '@inzpro/api-contracts/modules/oral-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import {
   trueFalseCheckOptions,
@@ -9,24 +19,14 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import { createKnowledgeCheckDraft } from '../application/CreateKnowledgeCheckDraftCommand.js'
-import { discardKnowledgeCheckDraft } from '../application/DiscardKnowledgeCheckDraftCommand.js'
-import { openKnowledgeCheckDraft } from '../application/OpenKnowledgeCheckDraftCommand.js'
-import { publishKnowledgeCheckDraft } from '../application/PublishKnowledgeCheckDraftCommand.js'
-import { reapproveKnowledgeCheck } from '../application/ReapproveKnowledgeCheckCommand.js'
-import { saveKnowledgeCheckDraft } from '../application/SaveKnowledgeCheckDraftCommand.js'
-import { withdrawKnowledgeCheckRevision } from '../application/WithdrawKnowledgeCheckRevisionCommand.js'
-import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheckDraftModel.js'
-import {
-  knowledgeCheckBasisUnavailable,
-  knowledgeCheckContentInvalid,
-  knowledgeCheckDraftConflict,
-  knowledgeCheckNotFound,
-  knowledgeCheckNotReapprovable,
-  knowledgeCheckNotWithdrawable,
-} from './KnowledgeCheckDraftsErrors.js'
-import { oralQuestionNotFound } from './OralDraftsErrors.js'
-import { questionImageUnknown } from './QuestionDraftsErrors.js'
+import * as CreateKnowledgeCheckDraftCommand from '../application/CreateKnowledgeCheckDraftCommand.js'
+import * as DiscardKnowledgeCheckDraftCommand from '../application/DiscardKnowledgeCheckDraftCommand.js'
+import * as OpenKnowledgeCheckDraftCommand from '../application/OpenKnowledgeCheckDraftCommand.js'
+import * as PublishKnowledgeCheckDraftCommand from '../application/PublishKnowledgeCheckDraftCommand.js'
+import * as ReapproveKnowledgeCheckCommand from '../application/ReapproveKnowledgeCheckCommand.js'
+import * as SaveKnowledgeCheckDraftCommand from '../application/SaveKnowledgeCheckDraftCommand.js'
+import * as WithdrawKnowledgeCheckRevisionCommand from '../application/WithdrawKnowledgeCheckRevisionCommand.js'
+import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheck.js'
 
 const toDraftContent = (content: KnowledgeCheckContent): KnowledgeCheckDraftContent => ({
   format: content.format,
@@ -43,96 +43,120 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
     .handle('CreateKnowledgeCheck', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          createKnowledgeCheckDraft(user.id, params.questionId, toDraftContent(payload)),
+          CreateKnowledgeCheckDraftCommand.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            content: toDraftContent(payload),
+          }),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
-          UnknownContentAsset: () => questionImageUnknown,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          UnavailableKnowledgeCheckBasis: () => Effect.fail(new KnowledgeCheckBasisUnavailable()),
+          ContentImageNotFound: () => Effect.fail(new QuestionImageUnknown()),
         }),
       ),
     )
     .handle('OpenKnowledgeCheckDraft', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => openKnowledgeCheckDraft(user.id, params)),
+        Effect.flatMap(user =>
+          OpenKnowledgeCheckDraftCommand.execute({
+            actorId: user.id,
+            target: params,
+          }),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
         }),
       ),
     )
     .handle('SaveKnowledgeCheckDraft', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          saveKnowledgeCheckDraft(
-            user.id,
-            { ...params, version: payload.version },
-            toDraftContent(payload),
-          ),
+          SaveKnowledgeCheckDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: payload.version },
+            content: toDraftContent(payload),
+          }),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
-          StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
-          UnknownContentAsset: () => questionImageUnknown,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
+          StaleDraft: () => Effect.fail(new KnowledgeCheckDraftConflict()),
+          ContentImageNotFound: () => Effect.fail(new QuestionImageUnknown()),
         }),
       ),
     )
     .handle('PublishKnowledgeCheckDraft', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          publishKnowledgeCheckDraft(
-            user.id,
-            { ...params, version: payload.version },
-            payload.oralRevisionId,
-          ),
+          PublishKnowledgeCheckDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: payload.version },
+            oralRevisionId: payload.oralRevisionId,
+          }),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
-          StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
-          UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
-          InvalidKnowledgeCheckContent: () => knowledgeCheckContentInvalid,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
+          StaleDraft: () => Effect.fail(new KnowledgeCheckDraftConflict()),
+          UnavailableKnowledgeCheckBasis: () => Effect.fail(new KnowledgeCheckBasisUnavailable()),
+          InvalidDraftContent: () => Effect.fail(new KnowledgeCheckContentInvalid()),
         }),
       ),
     )
     .handle('ReapproveKnowledgeCheck', ({ params, payload }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => reapproveKnowledgeCheck(user.id, params, payload.oralRevisionId)),
+        Effect.flatMap(user =>
+          ReapproveKnowledgeCheckCommand.execute({
+            actorId: user.id,
+            target: params,
+            oralRevisionId: payload.oralRevisionId,
+          }),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
-          UnavailableKnowledgeCheckBasis: () => knowledgeCheckBasisUnavailable,
-          UnreapprovableKnowledgeCheck: () => knowledgeCheckNotReapprovable,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
+          UnavailableKnowledgeCheckBasis: () => Effect.fail(new KnowledgeCheckBasisUnavailable()),
+          UnreapprovableKnowledgeCheck: () => Effect.fail(new KnowledgeCheckNotReapprovable()),
         }),
       ),
     )
     .handle('WithdrawKnowledgeCheckRevision', ({ params, payload }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => withdrawKnowledgeCheckRevision(user.id, params, payload.reason)),
+        Effect.flatMap(user =>
+          WithdrawKnowledgeCheckRevisionCommand.execute({
+            actorId: user.id,
+            target: params,
+            reason: payload.reason,
+          }),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
-          UnwithdrawableKnowledgeCheckRevision: () => knowledgeCheckNotWithdrawable,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
+          UnwithdrawableRevision: () => Effect.fail(new KnowledgeCheckNotWithdrawable()),
         }),
       ),
     )
     .handle('DiscardKnowledgeCheckDraft', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          discardKnowledgeCheckDraft(user.id, { ...params, version: query.version }),
+          DiscardKnowledgeCheckDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: query.version },
+          }),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownOralQuestion: () => oralQuestionNotFound,
-          UnknownKnowledgeCheck: () => knowledgeCheckNotFound,
-          StaleKnowledgeCheckDraft: () => knowledgeCheckDraftConflict,
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),
+          StaleDraft: () => Effect.fail(new KnowledgeCheckDraftConflict()),
         }),
       ),
     ),

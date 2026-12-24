@@ -20,7 +20,7 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/public.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import {
@@ -84,7 +84,9 @@ export const toSessionQuestionResponse = (
 ): SessionQuestionDto => ({
   ...question,
   explanation: toResolvedRichContentDto(explanation, addresses),
-  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
+  references: references.map(reference =>
+    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+  ),
   explanationOpenedAt: Option.match(explanationOpenedAt, {
     onNone: () => null,
     onSome: dateTimeUtcToUtcIsoDateTime,
@@ -130,7 +132,9 @@ export const toQuestionDetailsResponse = (
     reviewAvailableAt: Option.getOrNull(Option.map(reviewAvailableAt, dateTimeUtcToUtcIsoDateTime)),
   },
   explanation: toResolvedRichContentDto(explanation, addresses),
-  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
+  references: references.map(reference =>
+    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+  ),
   note: Option.match(note, {
     onNone: () => null,
     onSome: SharedQuestionNoteResponseMapper.toResponse,

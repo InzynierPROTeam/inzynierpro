@@ -5,9 +5,9 @@ import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect, DateTime, Option } from 'effect'
 import { mapOffsetPage, type OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import {
-  EditorialReader,
-  type CatalogueFilter,
-} from '~backend/modules/learning-content/application/EditorialReader.js'
+  EditorialQuestions,
+  type EditorialSearch,
+} from '~backend/modules/learning-content/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
@@ -25,16 +25,16 @@ export const listWork = Effect.fn('WorkItems.listWork')(function* (
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* WorkReader.use(reader => reader.list(user, filter))
+  return yield* WorkReader.use(questions => questions.list(user, filter))
 })
 
 export const searchCatalogue = Effect.fn('WorkItems.searchCatalogue')(function* (
   user: UserId,
-  filter: CatalogueFilter,
+  filter: EditorialSearch & OffsetPageRequest<never>,
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* EditorialReader.use(reader => reader.search(filter))
+  return yield* EditorialQuestions.use(questions => questions.search(filter))
 })
 
 export const getWorkItem = Effect.fn('WorkItems.getWorkItem')(function* (
@@ -42,7 +42,7 @@ export const getWorkItem = Effect.fn('WorkItems.getWorkItem')(function* (
   id: WorkItemId,
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
-  const item = yield* WorkReader.use(reader => reader.item(id))
+  const item = yield* WorkReader.use(questions => questions.item(id))
 
   if (Option.isNone(item)) {
     return yield* new InvalidWorkChange()
@@ -57,10 +57,10 @@ export const listWorkTargets = Effect.fn('WorkItems.listWorkTargets')(function* 
   filter: TargetFilter,
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
-  const targets = yield* WorkReader.use(reader => reader.targets(id, filter))
+  const targets = yield* WorkReader.use(questions => questions.targets(id, filter))
 
-  const previews = yield* EditorialReader.use(reader =>
-    reader.previews(
+  const previews = yield* EditorialQuestions.use(questions =>
+    questions.previews(
       [],
       targets.data.map(target => target.targetId),
     ),
@@ -83,7 +83,7 @@ export const listWorkRedactions = Effect.fn('WorkItems.listWorkRedactions')(func
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
   const now = yield* DateTime.now
 
-  return yield* WorkReader.use(reader => reader.redactions(id, now, filter))
+  return yield* WorkReader.use(questions => questions.redactions(id, now, filter))
 })
 
 export const getOriginal = Effect.fn('WorkItems.getOriginal')(function* (
@@ -108,9 +108,9 @@ export const listWorkSources = Effect.fn('WorkItems.listWorkSources')(function* 
   filter: OffsetPageRequest<never>,
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
-  const sources = yield* WorkReader.use(reader => reader.sources(id, filter))
+  const sources = yield* WorkReader.use(questions => questions.sources(id, filter))
   const ids = Arr.getSomes(sources.data.map(source => source.revisionId))
-  const previews = yield* EditorialReader.use(reader => reader.previews(ids, []))
+  const previews = yield* EditorialQuestions.use(questions => questions.previews(ids, []))
 
   return mapOffsetPage(sources, source => ({
     ...source,
@@ -123,7 +123,7 @@ export const listWorkSources = Effect.fn('WorkItems.listWorkSources')(function* 
 export const getWorkCounts = Effect.fn('WorkItems.getWorkCounts')(function* (user: UserId) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* WorkReader.use(reader => reader.counts(user))
+  return yield* WorkReader.use(questions => questions.counts(user))
 })
 
 export const listWorkAssignees = Effect.fn('WorkItems.listWorkAssignees')(function* (
@@ -132,7 +132,7 @@ export const listWorkAssignees = Effect.fn('WorkItems.listWorkAssignees')(functi
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* WorkReader.use(reader => reader.assignees(filter))
+  return yield* WorkReader.use(questions => questions.assignees(filter))
 })
 
 export const listWorkPaths = Effect.fn('WorkItems.listWorkPaths')(function* (
@@ -141,7 +141,7 @@ export const listWorkPaths = Effect.fn('WorkItems.listWorkPaths')(function* (
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* WorkReader.use(reader => reader.paths(filter))
+  return yield* WorkReader.use(questions => questions.paths(filter))
 })
 
 export const listWorkHistory = Effect.fn('WorkItems.listWorkHistory')(function* (
@@ -151,5 +151,5 @@ export const listWorkHistory = Effect.fn('WorkItems.listWorkHistory')(function* 
 ) {
   yield* StaffAccess.use(staffAccess => staffAccess.require(user, workItemsHandlePermission))
 
-  return yield* WorkReader.use(reader => reader.history(id, filter))
+  return yield* WorkReader.use(questions => questions.history(id, filter))
 })

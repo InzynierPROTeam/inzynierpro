@@ -9,9 +9,6 @@ import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/ht
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
-import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/ContentAssetsHandlers.js'
-import * as KnowledgeCheckDraftsHandlers from '~backend/modules/learning-content/http/KnowledgeCheckDraftsHandlers.js'
-import * as LinkedQuestionsHandlers from '~backend/modules/learning-content/http/LinkedQuestionsHandlers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
 import {
@@ -86,6 +83,10 @@ export const adapters = Layer.mergeAll(
 
 const sourceServices = Sources.services.pipe(Layer.provide(Staff.services))
 
+const learningContentServices = LearningContent.services.pipe(
+  Layer.provide(Layer.mergeAll(sourceServices, Staff.services)),
+)
+
 export const services = Layer.mergeAll(
   sourceServices,
   Gamification.services.pipe(
@@ -93,20 +94,21 @@ export const services = Layer.mergeAll(
   ),
   Identity.services,
   Learning.services,
-  LearningContent.services.pipe(Layer.provide(sourceServices)),
+  learningContentServices,
   MockExams.services,
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
   Preparation.services,
   Qualifications.services,
   Staff.services,
-  Submissions.services.pipe(Layer.provide(Qualifications.services)),
+  Submissions.services.pipe(
+    Layer.provide(Layer.mergeAll(Qualifications.services, learningContentServices)),
+  ),
   WorkItems.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
 const dependentServices = Layer.mergeAll(
-  LearningContent.workflows,
   OralStudy.workflows,
   PathReset.workflows,
   Submissions.workflows,
@@ -152,16 +154,14 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       ProfilesHandlers.layer,
       Gamification.handlers,
       PathResetHandlers.layer,
-      LinkedQuestionsHandlers.layer,
       Sources.handlers,
       SourceEditorialHandlers.layer,
-      ContentAssetsHandlers.layer,
+      LearningContent.handlers,
       WrittenDraftsHandlers.layer,
       OralDraftsHandlers.layer,
       ReferenceCatalogueHandlers.layer,
       WrittenCatalogueHandlers.layer,
       OralCatalogueHandlers.layer,
-      KnowledgeCheckDraftsHandlers.layer,
       KnowledgeCheckCatalogueHandlers.layer,
       SubmissionsHandlers.layer,
       Notifications.handlers,

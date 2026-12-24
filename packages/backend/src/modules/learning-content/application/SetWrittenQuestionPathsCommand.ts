@@ -5,35 +5,35 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { setWrittenQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { WrittenEditingService } from './WrittenEditingService.js'
+import { lockWrittenQuestion } from './EditedQuestions.js'
+import { changeWrittenQuestionPaths } from './QuestionPaths.js'
 
-export const setWrittenQuestionPaths = Effect.fn('LearningContent.setWrittenQuestionPaths')(
-  function* (
-    userId: UserId,
-    questionId: WrittenQuestionId,
-    pathIds: ReadonlyArray<QualificationPathId>,
-  ) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: WrittenQuestionId
+  readonly pathIds: ReadonlyArray<QualificationPathId>
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentEditPermission,
-        setWrittenQuestionPathsOperation,
-        () => questionId,
-        Effect.gen(function* () {
-          const writtenEditingService = yield* WrittenEditingService
+export const execute = Effect.fn('SetWrittenQuestionPathsCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
 
-          yield* writtenEditingService.changeWrittenQuestionPaths({
-            question: yield* writtenEditingService.lockWrittenQuestion(questionId),
-            actorId: userId,
-            pathIds,
-          })
-        }),
-      ),
-    )
-  },
-)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentEditPermission,
+      Effect.gen(function* () {
+        yield* changeWrittenQuestionPaths({
+          question: yield* lockWrittenQuestion(input.questionId),
+          actorId: input.actorId,
+          pathIds: input.pathIds,
+        })
+      }),
+      () => ({ operation: setWrittenQuestionPathsOperation, resourceId: input.questionId }),
+    ),
+  )
+})

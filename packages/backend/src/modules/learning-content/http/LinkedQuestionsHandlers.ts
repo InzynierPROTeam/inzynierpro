@@ -1,76 +1,77 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { ReferenceDocumentNotFound } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import {
-  getDocumentQuestionCounts,
-  getLinkedOralQuestions,
-  getLinkedWrittenQuestions,
-} from '~backend/modules/learning-content/application/LinkedQuestionsQuery.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import { referenceDocumentNotFound } from './Errors.js'
-import { toLinkedOralQuestionDto } from './Mappers.js'
+import * as GetUnitQuestionCountsQuery from '../application/GetUnitQuestionCountsQuery.js'
+import * as ListLinkedOralQuestionsQuery from '../application/ListLinkedOralQuestionsQuery.js'
+import * as ListLinkedWrittenQuestionsQuery from '../application/ListLinkedWrittenQuestionsQuery.js'
+import * as LearningContentMapper from './LearningContentMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers =>
   handlers
     .handle('GetDocumentQuestionCounts', ({ params, query }) =>
       Effect.flatMap(CurrentUser, user =>
-        getDocumentQuestionCounts(
-          user.id,
-          params.qualificationPathId,
-          params.code,
-          Option.fromUndefinedOr(query.editionId),
-        ),
+        GetUnitQuestionCountsQuery.execute({
+          userId: user.id,
+          pathId: params.qualificationPathId,
+          code: params.code,
+          editionId: Option.fromUndefinedOr(query.editionId),
+        }),
       ).pipe(
         Effect.map(units => ({ units })),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
-          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
-          ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          ReferenceDocumentTextUnavailable: () => Effect.fail(new ReferenceDocumentNotFound()),
         }),
       ),
     )
     .handle('GetLinkedWrittenQuestions', ({ params, query: { address, editionId, ...page } }) =>
       Effect.flatMap(CurrentUser, user =>
-        getLinkedWrittenQuestions(
-          user.id,
-          params.qualificationPathId,
-          params.code,
+        ListLinkedWrittenQuestionsQuery.execute({
+          userId: user.id,
+          pathId: params.qualificationPathId,
+          code: params.code,
           address,
           page,
-          Option.fromUndefinedOr(editionId),
-        ),
+          editionId: Option.fromUndefinedOr(editionId),
+        }),
       ).pipe(
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
-          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
-          ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          ReferenceDocumentTextUnavailable: () => Effect.fail(new ReferenceDocumentNotFound()),
         }),
       ),
     )
     .handle('GetLinkedOralQuestions', ({ params, query: { address, editionId, ...page } }) =>
       Effect.flatMap(CurrentUser, user =>
-        getLinkedOralQuestions(
-          user.id,
-          params.qualificationPathId,
-          params.code,
+        ListLinkedOralQuestionsQuery.execute({
+          userId: user.id,
+          pathId: params.qualificationPathId,
+          code: params.code,
           address,
           page,
-          Option.fromUndefinedOr(editionId),
-        ),
+          editionId: Option.fromUndefinedOr(editionId),
+        }),
       ).pipe(
         Effect.flatMap(
-          withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
+          withPageContentAssetAddresses(
+            question => [question.body],
+            LearningContentMapper.toLinkedOralQuestionDto,
+          ),
         ),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
-          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
-          ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          ReferenceDocumentTextUnavailable: () => Effect.fail(new ReferenceDocumentNotFound()),
         }),
       ),
     ),

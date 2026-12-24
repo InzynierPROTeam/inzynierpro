@@ -1,5 +1,6 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { chamberRemovedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
 import type {
   OralQuestionId,
   OralRegionalLinkId,
@@ -7,40 +8,45 @@ import type {
 import { removeOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const removeOralRegionalLink = Effect.fn('LearningContent.removeOralRegionalLink')(
-  function* (userId: UserId, questionId: OralQuestionId, linkId: OralRegionalLinkId) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: OralQuestionId
+  readonly linkId: OralRegionalLinkId
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentEditPermission,
-        removeOralRegionalLinkOperation,
-        () => questionId,
-        Effect.gen(function* () {
-          const oralEditingService = yield* OralEditingService
+export const execute = Effect.fn('RemoveOralRegionalLinkCommand.execute')(function* (input: Input) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
-          const oralDraftRepository = yield* OralDraftRepository
-          yield* oralEditingService.lockOralQuestion(questionId)
-          const chamber = yield* oralDraftRepository.removeRegionalLink(questionId, linkId)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentEditPermission,
+      Effect.gen(function* () {
+        yield* lockOralQuestion(input.questionId)
 
-          if (Option.isSome(chamber)) {
-            yield* oralDraftRepository.recordStructureChange({
-              questionId,
-              actorId: userId,
-              changedAt: yield* DateTime.now,
-              kind: 'chamber_removed',
-              label: chamber.value,
-            })
-          }
-        }),
-      ),
-    )
-  },
-)
+        const chamber = yield* oralQuestionRepository.removeRegionalLink(
+          input.questionId,
+          input.linkId,
+        )
+
+        if (Option.isSome(chamber)) {
+          yield* oralQuestionRepository.addStructureChange({
+            questionId: input.questionId,
+            actorId: input.actorId,
+            changedAt: yield* DateTime.now,
+            kind: chamberRemovedStructureChange,
+            label: chamber.value,
+          })
+        }
+      }),
+      () => ({ operation: removeOralRegionalLinkOperation, resourceId: input.questionId }),
+    ),
+  )
+})

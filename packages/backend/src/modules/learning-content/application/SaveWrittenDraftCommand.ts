@@ -3,45 +3,51 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { WrittenDraftContent, WrittenDraftRef } from '../domain/WrittenDraftModel.js'
-import { ContentEditingService } from './ContentEditingService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { WrittenDraftRepository } from './WrittenDraftRepository.js'
-import { WrittenEditingService } from './WrittenEditingService.js'
+import type { WrittenDraftContent, WrittenDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { requireReferencedDocuments, requireStoredImages } from './DraftContent.js'
+import { lockWrittenQuestion } from './EditedQuestions.js'
+import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
 
-export const saveWrittenDraft = Effect.fn('LearningContent.saveWrittenDraft')(function* (
-  userId: UserId,
-  target: WrittenDraftRef,
-  content: WrittenDraftContent,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: WrittenDraftRef
+  readonly content: WrittenDraftContent
+}
+
+export const execute = Effect.fn('SaveWrittenDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const storedFiles = yield* StoredFiles
+  const referenceDocuments = yield* ReferenceDocuments
+  const staffChanges = yield* StaffChanges
+  const writtenQuestionRepository = yield* WrittenQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      saveWrittenDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const writtenEditingService = yield* WrittenEditingService
-        const contentEditingService = yield* ContentEditingService
+        const question = yield* lockWrittenQuestion(input.target.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.SaveDraft(input.target),
+        )
+        yield* requireStoredImages(storedFiles, [input.content.explanation])
+        yield* requireReferencedDocuments(referenceDocuments, input.content.references)
 
-        const writtenDraftRepository = yield* WrittenDraftRepository
-
-        yield* writtenEditingService.requireOpenWrittenDraft(
-          yield* writtenEditingService.lockWrittenQuestion(target.questionId),
-          target,
+        const version = yield* writtenQuestionRepository.saveDraft(
+          input.target.revisionId,
+          input.content,
         )
 
-        yield* contentEditingService.requireStoredAssets(content.explanation)
-        yield* contentEditingService.requireReferenceDocuments(content.references)
-
-        const version = yield* writtenDraftRepository.saveDraft(target.revisionId, content)
-
-        return { questionId: target.questionId, revisionId: target.revisionId, version }
+        return { ...input.target, version }
       }),
+      () => ({ operation: saveWrittenDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })

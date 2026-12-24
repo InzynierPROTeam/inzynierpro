@@ -58,7 +58,6 @@ export const applicationDependencies = {
 } as const
 
 export const apiModuleDependencies = {
-  'learning-content': ['preparation', 'qualifications', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'sources', 'staff'],
   learning: [],
   staff: [],
@@ -128,7 +127,6 @@ export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.t
 
 export const legacyModules: ReadonlyArray<string> = [
   'content-catalogue',
-  'learning-content',
   'material-updates',
   'oral-study',
   'path-reset',
@@ -232,6 +230,35 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader:
+      'modules/learning-content/infrastructure/persistence/QuestionReferenceReadStatements.ts',
+    owners: ['editorial-work', 'sources'],
+    reason: 'A published revision is shown with the sources it cites and the checks made of them.',
+  },
+  {
+    reader:
+      'modules/learning-content/infrastructure/persistence/QuestionReferenceWriteStatements.ts',
+    owners: ['sources', 'storage'],
+    reason:
+      'The essential sources of a draft are verified against the current edition and its stored file.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/LinkedQuestionReadStatements.ts',
+    owners: ['sources'],
+    reason: 'The questions linked to a document follow its sections across editions.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/WrittenQuestionStatements.ts',
+    owners: ['sources'],
+    reason: 'A written question takes its paths from the document it belongs to.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/OralQuestionStatements.ts',
+    owners: ['qualifications', 'submissions'],
+    reason:
+      'A regional link names the district chamber and checks the recalled question set it comes from.',
+  },
   {
     reader: 'modules/sources/infrastructure/persistence/SourceReadStatements.ts',
     owners: ['storage'],

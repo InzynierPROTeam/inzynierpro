@@ -1,53 +1,56 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveKnowledgeCheckDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import type {
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
-} from '../domain/KnowledgeCheckDraftModel.js'
-import { ContentEditingService } from './ContentEditingService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
-import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
-import { OralEditingService } from './OralEditingService.js'
+} from '../domain/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../domain/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../domain/KnowledgeCheckDecider.js'
+import { requireStoredImages } from './DraftContent.js'
+import { lockKnowledgeCheck } from './EditedQuestions.js'
+import { KnowledgeCheckRepository } from './ports/KnowledgeCheckRepository.js'
 
-export const saveKnowledgeCheckDraft = Effect.fn('LearningContent.saveKnowledgeCheckDraft')(
-  function* (userId: UserId, target: KnowledgeCheckDraftRef, content: KnowledgeCheckDraftContent) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly target: KnowledgeCheckDraftRef
+  readonly content: KnowledgeCheckDraftContent
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentEditPermission,
-        saveKnowledgeCheckDraftOperation,
-        () => target.checkId,
-        Effect.gen(function* () {
-          const oralEditingService = yield* OralEditingService
-          const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
-          const contentEditingService = yield* ContentEditingService
+export const execute = Effect.fn('SaveKnowledgeCheckDraftCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const storedFiles = yield* StoredFiles
+  const staffChanges = yield* StaffChanges
+  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-          const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-          const question = yield* oralEditingService.lockOralQuestion(target.questionId)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentEditPermission,
+      Effect.gen(function* () {
+        const { question, check } = yield* lockKnowledgeCheck(input.target)
+        yield* KnowledgeCheckDecider.decide(
+          Option.some(check),
+          KnowledgeCheckCommand.SaveDraft({ ...input.target, basis: question }),
+        )
+        yield* requireStoredImages(storedFiles, [input.content.explanation])
 
-          yield* knowledgeCheckEditingService.requireOpenKnowledgeCheckDraft(
-            yield* knowledgeCheckEditingService.lockKnowledgeCheck(target),
-            target,
-          )
-          yield* contentEditingService.requireStoredAssets(content.explanation)
+        const version = yield* knowledgeCheckRepository.saveDraft({
+          revisionId: input.target.revisionId,
+          oralRevisionId: question.currentRevisionId,
+          content: input.content,
+        })
 
-          const version = yield* knowledgeCheckDraftRepository.saveDraft({
-            revisionId: target.revisionId,
-            oralRevisionId: question.currentRevisionId,
-            content,
-          })
-
-          return { ...target, version }
-        }),
-      ),
-    )
-  },
-)
+        return { ...input.target, version }
+      }),
+      () => ({ operation: saveKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
+    ),
+  )
+})

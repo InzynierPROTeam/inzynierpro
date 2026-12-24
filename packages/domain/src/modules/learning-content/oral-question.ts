@@ -25,12 +25,18 @@ export const OralRegionalLinkId = Uuid.pipe(Schema.brand('OralRegionalLinkId'))
 
 export type OralRegionalLinkId = typeof OralRegionalLinkId.Type
 
+export const pathAddedStructureChange = 'path_added'
+export const pathRemovedStructureChange = 'path_removed'
+export const chamberAddedStructureChange = 'chamber_added'
+export const chamberRemovedStructureChange = 'chamber_removed'
+export const reorderedStructureChange = 'reordered'
+
 export const oralStructureChangeKinds = [
-  'path_added',
-  'path_removed',
-  'chamber_added',
-  'chamber_removed',
-  'reordered',
+  pathAddedStructureChange,
+  pathRemovedStructureChange,
+  chamberAddedStructureChange,
+  chamberRemovedStructureChange,
+  reorderedStructureChange,
 ] as const
 
 export const OralStructureChangeKind = Schema.Literals(oralStructureChangeKinds)

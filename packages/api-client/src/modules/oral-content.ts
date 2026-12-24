@@ -132,7 +132,7 @@ export type OpenOralDraftRes = Effect.Success<ReturnType<typeof openOralDraft>>
 export type OpenOralDraftError = Effect.Error<ReturnType<typeof openOralDraft>>
 
 export const saveOralDraft = (req: SaveOralDraftRequest) =>
-  apiAction(api => api.OralDrafts.SaveOralDraft(req))
+  apiAction(api => api.OralQuestionEditing.SaveOralDraft(req))
 
 export type SaveOralDraftRequest = InferEndpointRequest<typeof SaveOralDraftEndpoint>
 
@@ -141,7 +141,7 @@ export type SaveOralDraftRes = Effect.Success<ReturnType<typeof saveOralDraft>>
 export type SaveOralDraftError = Effect.Error<ReturnType<typeof saveOralDraft>>
 
 export const verifyOralDraft = (req: VerifyOralDraftRequest) =>
-  apiAction(api => api.OralDrafts.VerifyOralDraft(req))
+  apiAction(api => api.OralQuestionEditing.VerifyOralDraft(req))
 
 export type VerifyOralDraftRequest = InferEndpointRequest<typeof VerifyOralDraftEndpoint>
 
@@ -159,7 +159,7 @@ export type PublishOralDraftRes = Effect.Success<ReturnType<typeof publishOralDr
 export type PublishOralDraftError = Effect.Error<ReturnType<typeof publishOralDraft>>
 
 export const withdrawOralRevision = (req: WithdrawOralRevisionRequest) =>
-  apiAction(api => api.OralDrafts.WithdrawOralRevision(req))
+  apiAction(api => api.OralQuestionEditing.WithdrawOralRevision(req))
 
 export type WithdrawOralRevisionRequest = InferEndpointRequest<typeof WithdrawOralRevisionEndpoint>
 
@@ -168,7 +168,7 @@ export type WithdrawOralRevisionRes = Effect.Success<ReturnType<typeof withdrawO
 export type WithdrawOralRevisionError = Effect.Error<ReturnType<typeof withdrawOralRevision>>
 
 export const discardOralDraft = (req: DiscardOralDraftRequest) =>
-  apiAction(api => api.OralDrafts.DiscardOralDraft(req))
+  apiAction(api => api.OralQuestionEditing.DiscardOralDraft(req))
 
 export type DiscardOralDraftRequest = InferEndpointRequest<typeof DiscardOralDraftEndpoint>
 
@@ -177,7 +177,7 @@ export type DiscardOralDraftRes = Effect.Success<ReturnType<typeof discardOralDr
 export type DiscardOralDraftError = Effect.Error<ReturnType<typeof discardOralDraft>>
 
 export const setOralQuestionPaths = (req: SetOralQuestionPathsRequest) =>
-  apiAction(api => api.OralDrafts.SetOralQuestionPaths(req))
+  apiAction(api => api.OralQuestionEditing.SetOralQuestionPaths(req))
 
 export type SetOralQuestionPathsRequest = InferEndpointRequest<typeof SetOralQuestionPathsEndpoint>
 
@@ -186,7 +186,7 @@ export type SetOralQuestionPathsRes = Effect.Success<ReturnType<typeof setOralQu
 export type SetOralQuestionPathsError = Effect.Error<ReturnType<typeof setOralQuestionPaths>>
 
 export const reorderOralQuestion = (req: ReorderOralQuestionRequest) =>
-  apiAction(api => api.OralDrafts.ReorderOralQuestion(req))
+  apiAction(api => api.OralQuestionEditing.ReorderOralQuestion(req))
 
 export type ReorderOralQuestionRequest = InferEndpointRequest<typeof ReorderOralQuestionEndpoint>
 
@@ -195,7 +195,7 @@ export type ReorderOralQuestionRes = Effect.Success<ReturnType<typeof reorderOra
 export type ReorderOralQuestionError = Effect.Error<ReturnType<typeof reorderOralQuestion>>
 
 export const addOralRegionalLink = (req: AddOralRegionalLinkRequest) =>
-  apiAction(api => api.OralDrafts.AddOralRegionalLink(req))
+  apiAction(api => api.OralQuestionEditing.AddOralRegionalLink(req))
 
 export type AddOralRegionalLinkRequest = InferEndpointRequest<typeof AddOralRegionalLinkEndpoint>
 
@@ -204,7 +204,7 @@ export type AddOralRegionalLinkRes = Effect.Success<ReturnType<typeof addOralReg
 export type AddOralRegionalLinkError = Effect.Error<ReturnType<typeof addOralRegionalLink>>
 
 export const removeOralRegionalLink = (req: RemoveOralRegionalLinkRequest) =>
-  apiAction(api => api.OralDrafts.RemoveOralRegionalLink(req))
+  apiAction(api => api.OralQuestionEditing.RemoveOralRegionalLink(req))
 
 export type RemoveOralRegionalLinkRequest = InferEndpointRequest<
   typeof RemoveOralRegionalLinkEndpoint

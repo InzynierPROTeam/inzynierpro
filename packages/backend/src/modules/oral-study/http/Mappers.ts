@@ -23,8 +23,8 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import type { WithQuestionReferences } from '~backend/modules/learning-content/public.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import { answeredPercent, studySessionStatus } from '~backend/modules/learning/public.js'
 import type { OralCategoryQuestion } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
@@ -79,7 +79,9 @@ export const toOralSessionQuestionDto = (
   ...question,
   body: toResolvedRichContentDto(body, addresses),
   answer: toResolvedRichContentDto(answer, addresses),
-  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
+  references: references.map(reference =>
+    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+  ),
   note: Option.match(note, {
     onNone: () => null,
     onSome: SharedQuestionNoteResponseMapper.toResponse,
@@ -119,7 +121,9 @@ export const toOralQuestionDetailsDto = (
   },
   body: toResolvedRichContentDto(body, addresses),
   answer: toResolvedRichContentDto(answer, addresses),
-  references: references.map(reference => toQuestionReferenceDto(reference, addresses)),
+  references: references.map(reference =>
+    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+  ),
   note: Option.match(note, {
     onNone: () => null,
     onSome: SharedQuestionNoteResponseMapper.toResponse,
