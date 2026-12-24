@@ -1,14 +1,15 @@
 import { describe, expect, it } from '@effect/vitest'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import { BridgeCount, DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { LearningRoundNumber, studyDayOf } from '~backend/modules/learning/public.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 
 import { LearningAchievement } from '../domain/LearningActivity.js'
 import { activityOf, activityTime, writtenAnswer } from '../testing/Activity.js'
-import { streakRepositoryStub } from '../testing/StreakRepositoryStub.js'
 import { LearningRewards } from './LearningRewards.js'
+import { StreakRepository } from './ports/StreakRepository.js'
 import { XpLedgerRepository } from './ports/XpLedgerRepository.js'
 
 type Stored = {
@@ -29,11 +30,25 @@ const rewardsOver = ({
   const notified: Array<string> = []
   let totalReads = 0
 
-  const streakRepository = streakRepositoryStub({
-    answeredToday: streak > 0 ? 5 : 1,
-    qualifyingDays: Array.from({ length: streak }, (_, index) =>
-      DateTime.subtract(studyDayOf(activityTime).start, { days: index }),
-    ),
+  const streakRepository = Layer.mock(StreakRepository, {
+    bridgeCount: () => Effect.succeed(BridgeCount.make(0)),
+    storeBridgeCount: () => Effect.void,
+    recordBridgeEvent: () => Effect.succeed(true),
+    addDailyAnswers: () =>
+      Effect.succeed({
+        answerCount: DailyAnswerCount.make(streak > 0 ? 5 : 1),
+        isQualifying: false,
+      }),
+    findStreak: () => Effect.succeedNone,
+    markQualifyingDay: () => Effect.void,
+    qualifyingDays: () =>
+      Effect.succeed(
+        Array.from({ length: streak }, (_, index) =>
+          DateTime.subtract(studyDayOf(activityTime).start, { days: index }),
+        ),
+      ),
+    bridgedDays: () => Effect.succeed([]),
+    storeStreak: () => Effect.void,
   })
 
   const ledger = Layer.mock(XpLedgerRepository, {
@@ -60,7 +75,7 @@ const rewardsOver = ({
   const layer = LearningRewards.layer.pipe(
     Layer.provide([
       ledger,
-      streakRepository.layer,
+      streakRepository,
       Layer.mock(NotificationDelivery, {
         deliver: (_recipients, content) =>
           Effect.sync(() => {
