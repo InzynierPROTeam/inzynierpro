@@ -245,6 +245,29 @@ export const studyLearner = Effect.fnUntraced(function* (
   return { ...content, learner }
 })
 
+export const studyNeighbours = Effect.fnUntraced(function* (questionCount: number) {
+  const here = yield* studyLearner(questionCount)
+  const elsewhere = yield* material(questionCount, otherPathConfiguration)
+
+  yield* here.learner.client.Preparation.CompleteOnboarding({ payload: otherPathConfiguration })
+
+  const stranger = yield* learnerOn(here.pathId)
+  const { pathId, documentId, questions } = here
+
+  return {
+    mine: { userId: here.learner.userId, pathId, documentId, questions },
+    myOtherPath: {
+      userId: here.learner.userId,
+      pathId: elsewhere.pathId,
+      documentId: elsewhere.documentId,
+      questions: elsewhere.questions,
+    },
+    stranger: { userId: stranger.userId, pathId, documentId, questions },
+  }
+})
+
+export type StudyNeighbour = Effect.Success<ReturnType<typeof studyNeighbours>>['mine']
+
 export const refusalOf = <A, E extends { readonly _tag: string }, R>(
   operation: Effect.Effect<A, E, R>,
 ) => Effect.map(Effect.flip(operation), ({ _tag }) => _tag)

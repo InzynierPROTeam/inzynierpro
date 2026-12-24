@@ -50,7 +50,6 @@ export const makeStaffAccessReadStatements = (sql: SqlClient.SqlClient) => ({
       SELECT 1
       FROM ${users}
       WHERE ${users.role} = ${adminRole}
-        AND ${users.deletionRequestedAt} IS NULL
       LIMIT 1
     `,
   }),

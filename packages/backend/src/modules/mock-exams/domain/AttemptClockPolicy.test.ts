@@ -76,4 +76,17 @@ describe('AttemptClockPolicy', () => {
       Duration.toSeconds(Duration.minutes(2)),
     )
   })
+
+  it('does not round a started second up', () => {
+    const pausedAt = AttemptFixtures.minutesIn(1)
+
+    const attempt = {
+      ...AttemptFixtures.finished,
+      finishedAt: DateTime.add(AttemptFixtures.startedAt, { seconds: 120, milliseconds: 900 }),
+      closedPauses: [{ pausedAt, endedAt: DateTime.add(pausedAt, { milliseconds: 1700 }) }],
+    }
+
+    expect(AttemptClockPolicy.pausesOf(attempt).pauseSeconds).toBe(1)
+    expect(AttemptClockPolicy.activeSecondsOf(attempt)).toBe(119)
+  })
 })

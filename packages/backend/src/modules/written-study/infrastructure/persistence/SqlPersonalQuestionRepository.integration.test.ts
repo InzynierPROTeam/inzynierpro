@@ -1,37 +1,58 @@
 import { expect } from '@effect/vitest'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { Effect, Option } from 'effect'
-import { examRuntime } from '~backend/testing/ExamContent.js'
+import { examRuntime, publishExamRevision } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { PersonalQuestionReader } from '../../application/ports/PersonalQuestionReader.js'
 import { PersonalQuestionRepository } from '../../application/ports/PersonalQuestionRepository.js'
-import { studyLearner } from '../../testing/StudyLearner.js'
+import { studyNeighbours } from '../../testing/StudyLearner.js'
 
 integration('SqlPersonalQuestionRepository', shared => {
   shared.layer(examRuntime)(it => {
     const annotated = Effect.gen(function* () {
-      const { learner, questions } = yield* studyLearner(1)
+      const { mine, stranger } = yield* studyNeighbours(2)
       const personalQuestionReader = yield* PersonalQuestionReader
       const personalQuestionRepository = yield* PersonalQuestionRepository
-      const questionId = questions[0]!.id
+      const [questionId, otherQuestionId] = mine.questions.map(({ id }) => id)
 
-      const annotation = Effect.map(
-        personalQuestionReader.annotations(learner.userId, [questionId]),
-        found => Option.fromNullishOr(found.get(questionId)),
-      )
+      const annotationOf = (userId: UserId, id: WrittenQuestionId) =>
+        Effect.map(personalQuestionReader.annotations(userId, [id]), found =>
+          Option.fromNullishOr(found.get(id)),
+        )
+
+      const annotateAll = Effect.gen(function* () {
+        for (const userId of [mine.userId, stranger.userId]) {
+          for (const id of [questionId!, otherQuestionId!]) {
+            yield* personalQuestionRepository.markFavorite(userId, id)
+            yield* personalQuestionRepository.saveNote(userId, id, textOf('Mine'))
+          }
+        }
+      })
 
       return {
-        userId: learner.userId,
-        questionId,
+        userId: mine.userId,
+        strangerId: stranger.userId,
+        questionId: questionId!,
+        otherQuestionId: otherQuestionId!,
         personalQuestionRepository,
-        annotation,
+        annotation: annotationOf(mine.userId, questionId!),
+        annotationOf,
+        annotateAll,
+        others: Effect.all([
+          annotationOf(mine.userId, otherQuestionId!),
+          annotationOf(stranger.userId, questionId!),
+        ]),
       }
     })
 
     const textOf = (text: string) => QuestionNoteText.make(text)
 
-    it.effect('marks once and unmarks', () =>
+    const kept = Option.some({ isFavorite: true, note: Option.some({ text: 'Mine' }) })
+
+    it.effect('marks once', () =>
       Effect.gen(function* () {
         const { userId, questionId, personalQuestionRepository, annotation } = yield* annotated
 
@@ -39,18 +60,29 @@ integration('SqlPersonalQuestionRepository', shared => {
         yield* personalQuestionRepository.markFavorite(userId, questionId)
 
         expect(yield* annotation).toMatchObject(Option.some({ isFavorite: true }))
-
-        yield* personalQuestionRepository.unmarkFavorite(userId, questionId)
-
-        expect(Option.exists(yield* annotation, found => found.isFavorite)).toBe(false)
       }),
     )
 
-    it.effect('keeps one note per question and clears it', () =>
+    it.effect('unmarks one question of one account only', () =>
+      Effect.gen(function* () {
+        const { userId, questionId, personalQuestionRepository, annotation, annotateAll, others } =
+          yield* annotated
+
+        yield* annotateAll
+        yield* personalQuestionRepository.unmarkFavorite(userId, questionId)
+
+        expect(yield* annotation).toMatchObject(Option.some({ isFavorite: false }))
+        expect(yield* others).toMatchObject([kept, kept])
+      }),
+    )
+
+    it.effect('keeps one note per question and tells it from the current wording', () =>
       Effect.gen(function* () {
         const { userId, questionId, personalQuestionRepository, annotation } = yield* annotated
 
         yield* personalQuestionRepository.saveNote(userId, questionId, textOf('First'))
+
+        const { revisionId } = yield* publishExamRevision(questionId, 'substantive')
 
         const saved = yield* personalQuestionRepository.saveNote(
           userId,
@@ -60,31 +92,47 @@ integration('SqlPersonalQuestionRepository', shared => {
 
         expect(saved).toMatchObject({ text: 'Second', refersToEarlierWording: false })
         expect(yield* annotation).toMatchObject(
-          Option.some({ note: Option.some({ text: 'Second' }) }),
+          Option.some({ note: Option.some({ text: 'Second', questionRevisionId: revisionId }) }),
         )
+      }),
+    )
 
+    it.effect('clears the note of one question of one account only', () =>
+      Effect.gen(function* () {
+        const { userId, questionId, personalQuestionRepository, annotation, annotateAll, others } =
+          yield* annotated
+
+        yield* annotateAll
         yield* personalQuestionRepository.clearNote(userId, questionId)
 
-        expect(Option.exists(yield* annotation, found => Option.isSome(found.note))).toBe(false)
+        expect(yield* annotation).toMatchObject(
+          Option.some({ isFavorite: true, note: Option.none() }),
+        )
+        expect(yield* others).toMatchObject([kept, kept])
       }),
     )
 
     it.effect('deletes the favourites and notes of one account only', () =>
       Effect.gen(function* () {
-        const deleted = yield* annotated
-        const kept = yield* annotated
+        const {
+          userId,
+          strangerId,
+          questionId,
+          otherQuestionId,
+          personalQuestionRepository,
+          annotationOf,
+          annotateAll,
+        } = yield* annotated
 
-        for (const { userId, questionId, personalQuestionRepository } of [deleted, kept]) {
-          yield* personalQuestionRepository.markFavorite(userId, questionId)
-          yield* personalQuestionRepository.saveNote(userId, questionId, textOf('Mine'))
+        yield* annotateAll
+        yield* personalQuestionRepository.deleteAccount(userId)
+
+        for (const id of [questionId, otherQuestionId]) {
+          expect(yield* annotationOf(userId, id)).toMatchObject(
+            Option.some({ isFavorite: false, note: Option.none() }),
+          )
+          expect(yield* annotationOf(strangerId, id)).toMatchObject(kept)
         }
-
-        yield* deleted.personalQuestionRepository.deleteAccount(deleted.userId)
-
-        expect(yield* deleted.annotation).toMatchObject(
-          Option.some({ isFavorite: false, note: Option.none() }),
-        )
-        expect(yield* kept.annotation).toMatchObject(Option.some({ isFavorite: true }))
       }),
     )
   })

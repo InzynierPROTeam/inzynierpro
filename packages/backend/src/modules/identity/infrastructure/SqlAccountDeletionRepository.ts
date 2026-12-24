@@ -29,6 +29,7 @@ export const layer = Layer.effect(
       deleteUser: Effect.fn('AccountDeletionRepository.deleteUser')(function* (userId) {
         yield* statements.deleteSessions(userId)
         yield* statements.deleteAccounts(userId)
+        yield* statements.deleteEmailCodes(userId)
         yield* statements.deleteUser(userId)
       }, InfrastructureError.wrap('AccountDeletionRepository')),
     })

@@ -182,6 +182,9 @@ export const makeReviewReadStatements = (sql: SqlClient.SqlClient) => {
       execute: ({ userId, pathId, questionIds }) => sql`
         SELECT ${storedCard.columns}
         FROM ${states}
+        JOIN ${questions} ON ${questions.id} = ${states.questionId}
+        JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
+          AND ${revisions.substantiveRevisionId} = ${states.substantiveRevisionId}
         WHERE ${states.userId} = ${userId}
           AND ${states.qualificationPathId} = ${pathId}
           AND ${states.questionId} IN ${sql.in(questionIds)}

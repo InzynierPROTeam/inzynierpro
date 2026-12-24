@@ -3,18 +3,21 @@ import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-
 import { Duration, Effect, Option } from 'effect'
 import {
   examRuntime,
+  otherExamConfiguration,
   takeQuestionOffPaths,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { MockExamAttemptRepository } from '../../application/ports/MockExamAttemptRepository.js'
+import * as ExamLearner from '../../testing/ExamLearner.js'
 import { mockExamAttemptRepositoryContract } from '../../testing/MockExamAttemptRepositoryContract.js'
 import {
   answer,
   finishAs,
   finishedFrom,
   publishedExam,
+  publishedExamFor,
   startedAttempt,
 } from '../../testing/StoredAttempts.js'
 
@@ -147,10 +150,17 @@ integration('SqlMockExamAttemptRepository', shared => {
     it.effect('deletes the attempts of one learner on one path', () =>
       Effect.gen(function* () {
         const mockExamAttemptRepository = yield* MockExamAttemptRepository
-        const forgotten = yield* publishedExam(1)
-        const kept = yield* publishedExam(1)
+        const learner = yield* ExamLearner.onboardedLearner()
+        const forgotten = yield* publishedExamFor(learner, 1)
+
+        yield* learner.client.Preparation.CompleteOnboarding({
+          payload: otherExamConfiguration,
+        })
+
+        const elsewhere = yield* publishedExamFor(learner, 1, 1, otherExamConfiguration)
+        const stranger = yield* publishedExam(1)
         const forgottenKey = yield* finishAs(forgotten, true)
-        const keptKey = yield* finishAs(kept, true)
+        const keptKeys = [yield* finishAs(elsewhere, true), yield* finishAs(stranger, true)]
 
         yield* mockExamAttemptRepository.deletePathAttempts(
           forgottenKey.userId,
@@ -158,7 +168,10 @@ integration('SqlMockExamAttemptRepository', shared => {
         )
 
         expect(yield* mockExamAttemptRepository.lock(forgottenKey)).toEqual(Option.none())
-        expect(Option.isSome(yield* mockExamAttemptRepository.lock(keptKey))).toBe(true)
+
+        for (const keptKey of keptKeys) {
+          expect(Option.isSome(yield* mockExamAttemptRepository.lock(keptKey))).toBe(true)
+        }
       }),
     )
   })

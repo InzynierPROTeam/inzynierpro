@@ -20,7 +20,8 @@ const rounds = [
   ['a path without questions', progressOf(1, 0, 0), false, 1, false],
 ] as const
 
-const Count = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))
+const Size = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 500 }))
+const Surplus = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))
 const Round = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 50 }))
 
 describe('LearningRoundPolicy', () => {
@@ -31,14 +32,24 @@ describe('LearningRoundPolicy', () => {
   })
 
   it.prop(
-    'moves on by one round exactly when the round is complete',
-    [Round, Count, Count],
-    ([round, questions, covered]) => {
-      const progress = progressOf(round, questions, covered)
+    'stays in a round while any question is left in it',
+    [Round, Size, Surplus],
+    ([round, left, covered]) => {
+      const progress = progressOf(round, covered + left, covered)
 
-      expect(LearningRoundPolicy.currentLearningRound(progress) - progress.round).toBe(
-        LearningRoundPolicy.isLearningRoundComplete(progress) ? 1 : 0,
-      )
+      expect(LearningRoundPolicy.currentLearningRound(progress)).toBe(round)
+      expect(LearningRoundPolicy.isLearningRoundComplete(progress)).toBe(false)
+    },
+  )
+
+  it.prop(
+    'moves to the next round once nothing is left in it',
+    [Round, Size, Surplus],
+    ([round, questions, surplus]) => {
+      const progress = progressOf(round, questions, questions + surplus)
+
+      expect(LearningRoundPolicy.currentLearningRound(progress)).toBe(round + 1)
+      expect(LearningRoundPolicy.isNewLearningRound(progress)).toBe(true)
     },
   )
 })

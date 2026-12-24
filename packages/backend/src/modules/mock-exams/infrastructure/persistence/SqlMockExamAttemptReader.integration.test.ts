@@ -10,7 +10,7 @@ import {
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option } from 'effect'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
-import { examRuntime } from '~backend/testing/ExamContent.js'
+import { examRuntime, withdrawExamQuestion } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { MockExamAttemptReader } from '../../application/ports/MockExamAttemptReader.js'
@@ -185,6 +185,21 @@ integration('SqlMockExamAttemptReader', shared => {
       }),
     )
 
+    it.effect('keeps a finished result when another attempt ends after a withdrawal', () =>
+      Effect.gen(function* () {
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+        const published = yield* publishedExam(1)
+        const key = yield* finishedAttempt(published)
+
+        yield* withdrawExamQuestion(published.questions[0]!.revisionId)
+        yield* finishedAttempt(yield* publishedExam(1))
+
+        expect((yield* mockExamAttemptReader.review(key, {})).data).toMatchObject([
+          { isWithdrawn: false },
+        ])
+      }),
+    )
+
     it.effect('tells nothing about the attempt of another learner', () =>
       Effect.gen(function* () {
         const mockExamAttemptReader = yield* MockExamAttemptReader
@@ -224,6 +239,34 @@ integration('SqlMockExamAttemptReader', shared => {
         expect(first.data[0]?.result).toMatchObject(Option.some({ scored: 1, unanswered: 1 }))
         expect(rest.data.map(({ attempt }) => attempt.id)).toEqual([oldest.attemptId])
         expect(rest.meta.hasMore).toBe(false)
+      }),
+    )
+
+    it.effect('pages attempts started at the same moment by identifier, none lost', () =>
+      Effect.gen(function* () {
+        const mockExamAttemptReader = yield* MockExamAttemptReader
+        const published = yield* publishedExam(1)
+        const { userId, pathId } = published.attempt
+        const sameMoment = startedEarlier(published, 1)
+        const ids: Array<MockExamAttemptId> = []
+
+        for (let index = 0; index < 3; index += 1) {
+          ids.push((yield* finishedAttempt(sameMoment)).attemptId)
+        }
+
+        const limit = PageLimit.make(1)
+        let page = yield* mockExamAttemptReader.history(userId, pathId, { limit })
+        const listed = [...page.data]
+
+        while (page.meta.hasMore) {
+          page = yield* mockExamAttemptReader.history(userId, pathId, {
+            limit,
+            cursor: page.meta.nextCursor,
+          })
+          listed.push(...page.data)
+        }
+
+        expect(listed.map(({ attempt }) => attempt.id)).toEqual(ids.toSorted().toReversed())
       }),
     )
 

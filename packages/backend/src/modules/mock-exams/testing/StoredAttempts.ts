@@ -14,7 +14,7 @@ import {
 import { Duration, Effect, Option, Struct } from 'effect'
 import { PreparationReader } from '~backend/modules/preparation/public.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
-import { publishExam } from '~backend/testing/ExamContent.js'
+import { examConfiguration, publishExam } from '~backend/testing/ExamContent.js'
 
 import {
   MockExamAttemptRepository,
@@ -24,8 +24,16 @@ import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as ExamLearner from './ExamLearner.js'
 
 export const publishedExam = Effect.fnUntraced(function* (drawn: number, passThreshold = 1) {
-  const exam = yield* publishExam({ sections: [{ drawn }], passThreshold })
-  const learner = yield* ExamLearner.onboardedLearner()
+  return yield* publishedExamFor(yield* ExamLearner.onboardedLearner(), drawn, passThreshold)
+})
+
+export const publishedExamFor = Effect.fnUntraced(function* (
+  learner: Effect.Success<ReturnType<typeof ExamLearner.onboardedLearner>>,
+  drawn: number,
+  passThreshold = 1,
+  configuration = examConfiguration,
+) {
+  const exam = yield* publishExam({ sections: [{ drawn }], passThreshold, configuration })
   const preparationReader = yield* PreparationReader
   const path = Option.getOrThrow(yield* preparationReader.path(learner.userId, exam.pathId))
   const { questions, documentId, position } = exam.sections[0]!

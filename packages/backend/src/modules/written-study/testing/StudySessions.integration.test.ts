@@ -21,6 +21,9 @@ import * as StudyLearner from './StudyLearner.js'
 
 const { studyLearner, learnerOn, refusalOf } = StudyLearner
 
+const outcomeOf = <A, E extends { readonly _tag: string }, R>(request: Effect.Effect<A, E, R>) =>
+  request.pipe(Effect.match({ onFailure: error => error._tag, onSuccess: () => 'accepted' }))
+
 integration('a written study session', shared => {
   shared.layer(examRuntime)(it => {
     it.effect('starts from the preview and is restored after a reload', () =>
@@ -103,13 +106,13 @@ integration('a written study session', shared => {
 
         const contested = yield* Effect.all(
           [
-            Effect.exit(learner.submit(session.id, 1, answerOf(first, true))),
-            Effect.exit(learner.submit(session.id, 1, answerOf(first, false))),
+            outcomeOf(learner.submit(session.id, 1, answerOf(first, true))),
+            outcomeOf(learner.submit(session.id, 1, answerOf(first, false))),
           ],
           { concurrency: 'unbounded' },
         )
 
-        expect(contested.map(exit => exit._tag).toSorted()).toEqual(['Failure', 'Success'])
+        expect(contested.toSorted()).toEqual(['SessionAnswerAlreadySubmitted', 'accepted'])
 
         const retried = yield* Effect.all(
           [
@@ -302,13 +305,15 @@ integration('a written study session', shared => {
         const { learner, documentId, questions } = yield* studyLearner(2)
         const session = yield* learner.start(documentId)
 
-        yield* Effect.all(
+        const [answered] = yield* Effect.all(
           [
-            Effect.exit(learner.answer(session.id, 1)),
+            outcomeOf(learner.answer(session.id, 1)),
             withdrawExamQuestion(questions[0]!.revisionId),
           ],
           { concurrency: 'unbounded' },
         )
+
+        expect(['accepted', 'SessionQuestionWithdrawn']).toContain(answered)
 
         const { progress } = (yield* learner.read(session.id))!
 
@@ -397,11 +402,11 @@ integration('a written study session', shared => {
           },
         })
 
-        const [first, second] = yield* Effect.all([Effect.exit(start), Effect.exit(start)], {
+        const outcomes = yield* Effect.all([outcomeOf(start), outcomeOf(start)], {
           concurrency: 'unbounded',
         })
 
-        expect([first._tag, second._tag].toSorted()).toEqual(['Failure', 'Success'])
+        expect(outcomes.toSorted()).toEqual(['StudySessionAlreadyStarted', 'accepted'])
 
         const session = (yield* learner.latest(documentId))!
         const before = yield* learner.questions(session.id, 2)

@@ -1,6 +1,6 @@
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect } from 'effect'
-import { examConfiguration } from '~backend/testing/ExamContent.js'
+import { examConfiguration, otherExamConfiguration } from '~backend/testing/ExamContent.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
@@ -9,24 +9,34 @@ import type { DailyPlanKey } from '../../application/ports/DailyPlanRepository.j
 import * as Learning from '../../layers.js'
 import { dailyPlanRepositoryContract } from '../../testing/DailyPlanRepositoryContract.js'
 
-const newKey = Effect.gen(function* () {
+const onboarded = Effect.gen(function* () {
   const learner = yield* signedInVisitor
 
-  const path = yield* learner.client.Preparation.CompleteOnboarding({
-    payload: examConfiguration,
+  const keyOn = Effect.fnUntraced(function* (payload: typeof examConfiguration) {
+    const path = yield* learner.client.Preparation.CompleteOnboarding({ payload })
+
+    const key: DailyPlanKey = {
+      userId: learner.userId,
+      pathId: path.qualificationPathId,
+      part: writtenExamAccess,
+    }
+
+    return key
   })
 
-  const key: DailyPlanKey = {
-    userId: learner.userId,
-    pathId: path.qualificationPathId,
-    part: writtenExamAccess,
-  }
+  return { keyOn, key: yield* keyOn(examConfiguration) }
+})
 
-  return key
+const newKey = Effect.map(onboarded, ({ key }) => key)
+
+const newKeysOnTwoPaths = Effect.gen(function* () {
+  const { keyOn, key } = yield* onboarded
+
+  return [key, yield* keyOn(otherExamConfiguration)] as const
 })
 
 integration('SqlDailyPlanRepository', shared => {
   shared.layer(onTestDatabase(Learning.adapters))(it => {
-    dailyPlanRepositoryContract(it, newKey)
+    dailyPlanRepositoryContract(it, newKey, newKeysOnTwoPaths)
   })
 })

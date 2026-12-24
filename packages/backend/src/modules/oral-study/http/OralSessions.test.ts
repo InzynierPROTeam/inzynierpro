@@ -356,6 +356,24 @@ test('a question withdrawn in a started session is skipped and refuses a self-as
   expect(stored.session.progress).toMatchObject({ answered: 1, skipped: 1, percent: 100 })
 })
 
+test('a question withdrawn after the session ended does not change its results', async () => {
+  const learner = await learnerOnPath()
+  const { categoryId, questions } = await categoryWithQuestions(learner.pathId, 2)
+  const session = await learner.startDefault(categoryId)
+
+  const isWithdrawnInResults = async () =>
+    Schema.decodeUnknownSync(Schema.toCodecJson(OralSessionResultsResponse))(
+      await (await learner.request(`/sessions/${session.id}/results`)).json(),
+    ).data.map(result => result.isWithdrawn)
+
+  await withdrawFixtureOralRevision(questions[0]!.revisionId)
+  await learner.assess(session.id, 2)
+  await learner.end(session.id)
+  await withdrawFixtureOralRevision(questions[1]!.revisionId)
+
+  expect(await isWithdrawnInResults()).toEqual([true, false])
+})
+
 test('covering the last uncovered questions concurrently advances the oral round once', async () => {
   const learner = await learnerOnPath(wholePathSpecializations.completion)
   const [last, ...others] = seededCategories.toReversed()

@@ -1,5 +1,5 @@
 import { expect } from '@effect/vitest'
-import { teamManagePermission } from '@inzpro/domain/common/permission'
+import { contentEditPermission, teamManagePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
@@ -17,6 +17,10 @@ import * as StaffMembers from '../../testing/StaffMembers.js'
 
 const at = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
 
+const grantOfTeam: Pick<PermissionGrant, 'permission'> = {
+  permission: teamManagePermission,
+}
+
 const newAccount = signedInVisitor.pipe(Effect.map(visitor => visitor.userId))
 
 const historyOf = (userId: Effect.Success<typeof newAccount>) =>
@@ -26,36 +30,46 @@ const historyOf = (userId: Effect.Success<typeof newAccount>) =>
 
 integration('the SQL staff repository', shared => {
   shared.layer(onTestDatabase(StaffMembers.staffModule))(it => {
-    it.effect('changes the role and grants a permission once', () =>
+    it.effect('changes the role and permissions of one account only', () =>
       Effect.gen(function* () {
         const staffRepository = yield* StaffRepository
         const staffAccessReader = yield* StaffAccessReader
         const userId = yield* newAccount
+        const colleague = yield* newAccount
         const grant: PermissionGrant = { userId, permission: teamManagePermission }
+        const accessOf = staffAccessReader.findAccess
+
+        yield* staffRepository.addPermission({ userId: colleague, ...grantOfTeam }, at)
+
+        const untouched = yield* accessOf(colleague)
 
         yield* staffRepository.changeRole(userId, staffRole)
         yield* staffRepository.addPermission(grant, at)
         yield* staffRepository.addPermission(grant, at)
+        yield* staffRepository.addPermission({ userId, permission: contentEditPermission }, at)
 
-        expect(yield* staffAccessReader.findAccess(userId)).toEqual(
-          Option.some({ role: staffRole, permissions: [teamManagePermission] }),
+        expect(yield* accessOf(userId)).toMatchObject(Option.some({ role: staffRole }))
+        expect(Option.getOrThrow(yield* accessOf(userId)).permissions.toSorted()).toEqual(
+          [contentEditPermission, teamManagePermission].toSorted(),
         )
 
         yield* staffRepository.deletePermission(grant)
 
-        expect(yield* staffAccessReader.findAccess(userId)).toEqual(
-          Option.some({ role: staffRole, permissions: [] }),
+        expect(yield* accessOf(userId)).toEqual(
+          Option.some({ role: staffRole, permissions: [contentEditPermission] }),
         )
+        expect(yield* accessOf(colleague)).toEqual(untouched)
       }),
     )
 
-    it.effect('forgets an account as actor, target and permission holder', () =>
+    it.effect('forgets one account as actor, target and permission holder', () =>
       Effect.gen(function* () {
         const staffRepository = yield* StaffRepository
         const staffAccessReader = yield* StaffAccessReader
         const teamReader = yield* TeamReader
         const userId = yield* newAccount
         const colleague = yield* newAccount
+        const bystander = yield* newAccount
 
         const change = {
           item: teamManagePermission,
@@ -64,7 +78,8 @@ integration('the SQL staff repository', shared => {
           changedAt: at,
         } satisfies Partial<AccessChangeRecord>
 
-        yield* staffRepository.addPermission({ userId, permission: teamManagePermission }, at)
+        yield* staffRepository.addPermission({ userId, ...grantOfTeam }, at)
+        yield* staffRepository.addPermission({ userId: colleague, ...grantOfTeam }, at)
         yield* staffRepository.addAccessChange({
           ...change,
           actorUserId: Option.some(colleague),
@@ -74,6 +89,11 @@ integration('the SQL staff repository', shared => {
           ...change,
           actorUserId: Option.some(userId),
           targetUserId: Option.some(colleague),
+        })
+        yield* staffRepository.addAccessChange({
+          ...change,
+          actorUserId: Option.some(colleague),
+          targetUserId: Option.some(bystander),
         })
         yield* staffRepository.addActivity({
           actorKind: 'account',
@@ -94,8 +114,14 @@ integration('the SQL staff repository', shared => {
 
         expect(yield* historyOf(userId)).toEqual([])
         expect(yield* historyOf(colleague)).toMatchObject([{ actorAccount: Option.none() }])
+        expect(yield* historyOf(bystander)).toMatchObject([
+          { actorAccount: Option.some({ userId: colleague }) },
+        ])
         expect(yield* staffAccessReader.findAccess(userId)).toMatchObject(
           Option.some({ permissions: [] }),
+        )
+        expect(yield* staffAccessReader.findAccess(colleague)).toMatchObject(
+          Option.some({ permissions: [teamManagePermission] }),
         )
       }),
     )

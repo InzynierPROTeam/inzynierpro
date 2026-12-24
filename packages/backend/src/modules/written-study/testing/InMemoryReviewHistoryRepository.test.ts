@@ -1,18 +1,21 @@
 import { expect, layer } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { studyMode } from '@inzpro/domain/modules/learning/review'
 import { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Exit } from 'effect'
 
-import { ReviewHistoryRepository } from '../application/ports/ReviewHistoryRepository.js'
+import {
+  ReviewHistoryRepository,
+  type RevisionContent,
+} from '../application/ports/ReviewHistoryRepository.js'
 import { type AnswerEvidence, EvidenceSource } from '../domain/AnswerEvidence.js'
 import * as ApplicationFixtures from './ApplicationFixtures.js'
 import * as InMemoryReviewHistoryRepository from './InMemoryReviewHistoryRepository.js'
 import { reviewHistoryRepositoryContract } from './ReviewHistoryRepositoryContract.js'
 import * as StudyFixtures from './StudyFixtures.js'
-
-const revisionId = StudyFixtures.revisionIdOf(1)
 
 const learner = {
   userId: ApplicationFixtures.userId,
@@ -22,7 +25,7 @@ const learner = {
 
 const evidence: AnswerEvidence = {
   questionId: StudyFixtures.questionIdOf(1),
-  questionRevisionId: revisionId,
+  questionRevisionId: StudyFixtures.revisionIdOf(1),
   answerId: StudyFixtures.wrongAnswerIdOf(1),
   isCorrect: false,
   mode: studyMode,
@@ -34,38 +37,71 @@ const evidence: AnswerEvidence = {
   }),
 }
 
-const revisions = new Map([
-  [
-    revisionId,
-    {
-      questionRevisionId: revisionId,
-      substantiveRevisionId: revisionId,
-      currentSubstantiveRevisionId: revisionId,
-    },
-  ],
-])
+const revisions = new Map<QuestionRevisionId, RevisionContent>()
 
-let answeredSheets = 0
+let drawn = 0
 
-const answeredSheet = Effect.sync(() => {
-  answeredSheets += 1
+const drawnUuid = () => {
+  drawn += 1
 
-  return {
-    learner: { ...learner, userId: UserId.make(StudyFixtures.uuid(700 + answeredSheets)) },
-    evidence: {
-      ...evidence,
-      source: EvidenceSource.StudySessionAnswer({
-        sessionId: StudySessionId.make(StudyFixtures.uuid(800 + answeredSheets)),
-        position: StudyFixtures.sheetQuestion(1).position,
-      }),
-    },
-  }
+  return StudyFixtures.uuid(700 + drawn)
+}
+
+const contentOf = (
+  questionRevisionId: QuestionRevisionId,
+  currentSubstantiveRevisionId = questionRevisionId,
+) => ({
+  questionRevisionId,
+  substantiveRevisionId: questionRevisionId,
+  currentSubstantiveRevisionId,
 })
+
+const publishedRevision = () => {
+  const id = QuestionRevisionId.make(drawnUuid())
+
+  revisions.set(id, contentOf(id))
+
+  return id
+}
+
+const sheetOf = (owner: typeof learner) => ({
+  learner: owner,
+  evidence: {
+    ...evidence,
+    questionRevisionId: publishedRevision(),
+    source: EvidenceSource.StudySessionAnswer({
+      sessionId: StudySessionId.make(drawnUuid()),
+      position: StudyFixtures.sheetQuestion(1).position,
+    }),
+  },
+})
+
+const answeredSheet = Effect.sync(() => sheetOf({ ...learner, userId: UserId.make(drawnUuid()) }))
+
+const neighboursOf = (sheet: ReturnType<typeof sheetOf>['learner']) =>
+  Effect.sync(() => ({
+    sameLearnerElsewhere: sheetOf({
+      ...sheet,
+      qualificationPathId: QualificationPathId.make(drawnUuid()),
+    }),
+    otherLearnerHere: sheetOf({ ...sheet, userId: UserId.make(drawnUuid()) }),
+  }))
 
 layer(InMemoryReviewHistoryRepository.layer({ revisions }))(
   'InMemoryReviewHistoryRepository',
   it => {
-    reviewHistoryRepositoryContract(it, answeredSheet)
+    reviewHistoryRepositoryContract(
+      it,
+      answeredSheet,
+      ({ learner }) => neighboursOf(learner),
+      ({ evidence: { questionRevisionId } }) =>
+        Effect.sync(() => {
+          revisions.set(
+            questionRevisionId,
+            contentOf(questionRevisionId, QuestionRevisionId.make(drawnUuid())),
+          )
+        }),
+    )
 
     it.effect('refuses a second event of the same answer', () =>
       Effect.gen(function* () {
