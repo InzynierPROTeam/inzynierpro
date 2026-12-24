@@ -81,7 +81,6 @@ const helpers = {
   'written-study': [
     'LearnerWrittenData',
     'SessionPreviewReading',
-    'StoredStudySession',
     'StudyProgress',
     'StudySessionStart',
     'WrittenEvidence',
