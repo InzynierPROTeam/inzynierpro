@@ -146,6 +146,19 @@ The port types are `InfrastructureError` and the page types: what `database/Curs
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
+### Better Auth, sessions and user locks
+
+Better Auth's instance, options and hooks, with their `Effect.run` bridge, stay in [`packages/auth`](../packages/auth/src/index.ts), and the `Authentication` middleware in [`runtime/http`](../packages/backend/src/runtime/http/Authentication.ts). When `identity` is rewritten, its part goes into the usual folders:
+
+| Concern                               | Files                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| The route that hands requests over    | `http/AuthHandlers.ts`, exporting `layer`                                                                                    |
+| A write Better Auth has to make       | `application/ports/<Concept>Repository.ts`, implemented by `infrastructure/integrations/Auth<Concept>Repository.ts`          |
+| A read of sessions or accounts        | `application/ports/<Concept>Reader.ts`, implemented in `infrastructure/persistence/` like any reader                         |
+| Locking an account for another module | `application/ports/UserLockRepository.ts`, its `Sql` adapter and statements, and a public `application/UserLocks.ts` service |
+
+A write Better Auth does not have to make is an ordinary repository. Better Auth does not run in the caller's transaction, so a command calls such a repository outside it.
+
 ### public.ts
 
 The whole public surface of a module, as named re-exports. It is the one place besides the package entries where re-exporting is allowed, and `export *` is not.
@@ -198,7 +211,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 
 - A named operation is `Effect.fn`; an internal helper that needs no span is `Effect.fnUntraced`. Use `Effect.gen` for several steps and `pipe` for short transformations.
 - A dependency is a `Context.Service` provided by a `Layer`. A plain function that needs neither injection nor hidden dependencies stays a plain function.
-- `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge. Domain and application code has no `async`, `await` or `new Promise`.
+- `Effect.run*` and `ManagedRuntime` appear only in `main.ts`, `runtime/`, `testing/` and the Better Auth bridge in [`packages/auth`](../packages/auth/src/index.ts). Domain and application code has no `async`, `await` or `new Promise`.
 - Expected failures are in the error channel: no `throw`, `Effect.die` or `orDie` in a module or workflow, no `Option.getOrThrow`, no non-null assertion. Never drop an error with `Effect.ignore` or a catch-all.
 - Fibers are forked only in `runtime/`, `jobs/` and the root `layers.ts`, which starts the worker's consumers.
 - Configuration is read with `Config`, secrets as `Redacted`. Only the applications load environment files; the backend never reads `process.env`.
@@ -239,7 +252,7 @@ export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function
 
 A command that locks, decides and writes opens one transaction around those steps, as [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts) does.
 
-- A file of `application/` that is no command or query holds a step with logic of its own that several operations share, such as [StudySessionStart](../packages/backend/src/modules/written-study/application/StudySessionStart.ts). One that only forwards a port call or fills in an argument of another module's service is not written; the operation makes the call itself.
+- A file of `application/` that is no command or query holds a step with logic of its own that several operations share, such as [StudySessionStart](../packages/backend/src/modules/written-study/application/StudySessionStart.ts). One that only forwards a port call or fills in an argument of another module's service is not written; the operation makes the call itself. A public service is the exception, since it is how another module reaches a port.
 - A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
 - A change that must survive a refusal commits in a transaction of its own: an exam that ran out of time stays finished when the command that found it refuses. [AttemptExpiry](../packages/backend/src/modules/mock-exams/application/AttemptExpiry.ts) shows where that transaction goes. A command that can look before it writes commits the change first (`expireDueAttempt`). A command whose own locked rule discovers it lets the refused transaction roll back, then commits the change and refuses (`refuseExpired`). A shared function that commits takes the command's `Transaction` service as an argument, because only a command obtains it.
 - A command returns everything the handler answers with, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
