@@ -19,6 +19,7 @@ import { addFixtureReferenceDocument } from '~backend/testing/legacy/ContentFixt
 import {
   addFixtureOralCategory,
   addFixtureOralQuestion,
+  storedSelfAssessmentXp,
   publishFixtureOralRevision,
   storedOralLearningRound,
   withdrawFixtureOralRevision,
@@ -244,6 +245,23 @@ test('a category keeps one unfinished session and other categories can start the
 
   await learner.end(session.id)
   expect((await learner.start(first.categoryId, 2)).status).toBe(200)
+})
+
+test('each self-assessment keeps the XP it earned', async () => {
+  const learner = await learnerOnPath()
+  const { categoryId } = await categoryWithQuestions(learner.pathId, 1)
+  const first = await learner.startDefault(categoryId)
+  await learner.assess(first.id, 1)
+  await learner.end(first.id)
+  await addFixtureOralQuestion(learner.pathId, categoryId, 2)
+
+  const second = await learner.startDefault(categoryId)
+  await learner.assess(second.id, 1)
+  await learner.assess(second.id, 2)
+
+  expect((await storedSelfAssessmentXp(second.id)).toSorted((left, right) => left - right)).toEqual(
+    [0, 2],
+  )
 })
 
 test('a self-assessment is final: a retry returns it and a different one is refused', async () => {

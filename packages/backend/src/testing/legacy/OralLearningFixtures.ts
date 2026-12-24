@@ -16,6 +16,7 @@ import {
   type RegionalSourceKind,
   recollectionRegionalSource,
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
+import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
@@ -40,6 +41,7 @@ import { OralSessionQuizReader } from '~backend/modules/oral-study/application/O
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { selfAssessmentXpOf } from '~backend/testing/OralStudyStatements.js'
 
 export const storedOralLearningRound = (userId: UserId, pathId: QualificationPathId) =>
   runFixture(
@@ -61,6 +63,9 @@ export const startFixtureOralLearningRound = (
       oralStudyRepository.storeLearningRound(userId, pathId, LearningRoundNumber.make(round)),
     ),
   )
+
+export const storedSelfAssessmentXp = (sessionId: OralStudySessionId) =>
+  runFixture(selfAssessmentXpOf(sessionId))
 
 export const currentOralReviewState = (
   userId: UserId,

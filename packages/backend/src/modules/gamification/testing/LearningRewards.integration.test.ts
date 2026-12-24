@@ -1,8 +1,9 @@
 import { expect } from '@effect/vitest'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Array as Arr, DateTime, Effect, Layer } from 'effect'
+import { Array as Arr, DateTime, Effect, Layer, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
@@ -12,7 +13,11 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import { LearningRewards } from '../application/LearningRewards.js'
-import { LearningAchievement, type LearningActivity } from '../domain/LearningActivity.js'
+import {
+  AnswerFact,
+  LearningAchievement,
+  type LearningActivity,
+} from '../domain/LearningActivity.js'
 import * as Gamification from '../layers.js'
 import { activityOf, activityTime, writtenAnswer } from './Activity.js'
 
@@ -126,6 +131,92 @@ integration('learning rewards', shared => {
         expect(yield* client.LearningXp.GetLearningXp()).toEqual({ total: 0, badges: [] })
         expect(yield* client.Streak.GetStreak()).toMatchObject({ todayAnswerCount: 0 })
         expect((yield* client.Notifications.GetNotifications({ query: {} })).data).toEqual([])
+      }),
+    )
+
+    it.effect('lets an exam passed on the return day cover the gap, and a failed one not', () =>
+      Effect.gen(function* () {
+        const { userId, client } = yield* signedInVisitor
+
+        const exam = (passed: boolean) =>
+          Option.some({
+            attemptId: MockExamAttemptId.make(
+              `0190a000-0000-7000-8000-00000000000${passed ? 1 : 2}`,
+            ),
+            passed,
+          })
+
+        yield* record(studied(userId, 3))
+        yield* record(studied(userId, 2))
+        yield* record(studied(userId, 0, { answers: [], finishedExam: exam(false) }))
+
+        expect(yield* client.Streak.GetStreak()).toMatchObject({
+          currentStreak: 0,
+          longestStreak: 2,
+          bridgeCount: 0,
+        })
+
+        yield* record(studied(userId, 0, { finishedExam: exam(true) }))
+
+        expect(yield* client.Streak.GetStreak()).toMatchObject({
+          currentStreak: 3,
+          longestStreak: 3,
+          bridgeCount: 0,
+          todayQualifies: true,
+        })
+      }),
+    )
+
+    it.effect('counts both days of an exam answered on each side of Warsaw midnight', () =>
+      Effect.gen(function* () {
+        const { userId, client } = yield* signedInVisitor
+
+        const answeredAt = (iso: string, firstQuestion: number) =>
+          Arr.range(firstQuestion, firstQuestion + 4).map(question => {
+            const { questionId, isCorrect } = writtenAnswer(question)
+
+            return AnswerFact.ExamAnswer({
+              questionId,
+              isCorrect,
+              answeredAt: DateTime.makeUnsafe(iso),
+            })
+          })
+
+        yield* record(
+          studied(userId, 0, {
+            answers: [
+              ...answeredAt('2026-11-12T22:30:00.000Z', 1),
+              ...answeredAt('2026-11-12T23:30:00.000Z', 6),
+            ],
+            finishedExam: Option.some({
+              attemptId: MockExamAttemptId.make('0190a000-0000-7000-8000-000000000003'),
+              passed: false,
+            }),
+          }),
+        )
+
+        expect(yield* client.Streak.GetStreak()).toMatchObject({
+          currentStreak: 2,
+          todayAnswerCount: 5,
+          todayQualifies: true,
+        })
+      }),
+    )
+
+    it.effect('dates a badge and its notification with the time of the activity', () =>
+      Effect.gen(function* () {
+        const { userId, client } = yield* signedInVisitor
+
+        yield* record(studied(userId, 3, { achievements: [LearningAchievement.CompletedTopic()] }))
+
+        const at = DateTime.formatIso(daysBefore(3))
+
+        expect((yield* client.LearningXp.GetLearningXp()).badges).toEqual([
+          { code: 'first_completed_topic', earnedAt: at },
+        ])
+        expect((yield* client.Notifications.GetNotifications({ query: {} })).data).toMatchObject([
+          { createdAt: at },
+        ])
       }),
     )
   })
