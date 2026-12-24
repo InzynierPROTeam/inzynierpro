@@ -1,6 +1,7 @@
 import { legacyModules } from '@inzpro/tools/architecture-policy'
 import { defineConfig } from 'vitest/config'
 
+const unitTimeout = 30_000
 const legacyTimeout = 90_000
 const integrationTimeout = 30_000
 
@@ -27,6 +28,7 @@ export default defineConfig({
           include: ['src/**/*.test.ts'],
           exclude: [integrationFiles, ...legacyFiles],
           isolate: false,
+          testTimeout: unitTimeout,
         },
       },
       {

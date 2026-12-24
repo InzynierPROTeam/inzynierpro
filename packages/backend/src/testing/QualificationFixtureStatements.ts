@@ -1,6 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
@@ -151,6 +152,38 @@ export const makeQualificationFixtureStatements = (sql: SqlClient.SqlClient) => 
     execute: values => sql`
       INSERT INTO ${checklistItems} ${sql.insert(values)}
       RETURNING ${insertedItem.columns}
+    `,
+  }),
+  moveDistrictChamber: SqlSchema.void({
+    Request: Schema.Struct({ id: DistrictChamberId, to: GeneralChamberId }),
+    execute: ({ id, to }) => sql`
+      UPDATE ${districtChambers}
+      SET ${sql.update({ generalChamberId: to })}
+      WHERE ${districtChambers.id} = ${id}
+    `,
+  }),
+  moveExamSession: SqlSchema.void({
+    Request: Schema.Struct({ id: ExamSessionId, to: GeneralChamberId }),
+    execute: ({ id, to }) => sql`
+      UPDATE ${examSessions}
+      SET ${sql.update({ generalChamberId: to })}
+      WHERE ${examSessions.id} = ${id}
+    `,
+  }),
+  moveSpecialization: SqlSchema.void({
+    Request: Schema.Struct({ id: SpecializationId, to: GeneralChamberId }),
+    execute: ({ id, to }) => sql`
+      UPDATE ${specializations}
+      SET ${sql.update({ generalChamberId: to })}
+      WHERE ${specializations.id} = ${id}
+    `,
+  }),
+  movePath: SqlSchema.void({
+    Request: Schema.Struct({ id: QualificationPathId, to: SpecializationId }),
+    execute: ({ id, to }) => sql`
+      UPDATE ${qualificationPaths}
+      SET ${sql.update({ specializationId: to })}
+      WHERE ${qualificationPaths.id} = ${id}
     `,
   }),
   touchSpecializationOf: SqlSchema.void({

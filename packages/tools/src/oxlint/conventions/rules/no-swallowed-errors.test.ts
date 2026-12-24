@@ -78,7 +78,7 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
       code: "import { map } from 'effect/Effect'; const value = load.pipe(map(() => 0))",
     },
     {
-      filename: file('modules/preparation/application/Load.ts'),
+      filename: file('modules/profiles/application/Load.ts'),
       code: 'const value = load.pipe(Effect.ignore)',
     },
     {

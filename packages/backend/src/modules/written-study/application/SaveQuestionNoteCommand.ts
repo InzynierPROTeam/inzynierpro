@@ -5,7 +5,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
@@ -23,8 +23,8 @@ export const execute = Effect.fn('SaveQuestionNoteCommand.execute')(function* ({
   questionId,
   text,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const studyMaterialReader = yield* StudyMaterialReader
   const personalQuestionRepository = yield* PersonalQuestionRepository
 

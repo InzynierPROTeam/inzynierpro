@@ -6,7 +6,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'
@@ -20,14 +20,14 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 export const execute = Effect.fn('StartRetryCommand.execute')(function* (source: AttemptKey) {
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
   const { userId, pathId } = source
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
 
   const startAfter = (due: Option.Option<MockExamAttempt>) =>
     Effect.gen(function* () {

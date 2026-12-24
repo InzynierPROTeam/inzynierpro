@@ -1,9 +1,9 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import * as SharedRewardsResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { reportQuestion } from '~backend/modules/submission-processing/application/ReportQuestionCommand.js'
 import { submitAppReport } from '~backend/modules/submission-processing/application/SubmitAppReportCommand.js'
 import { submitRecalledQuestionSet } from '~backend/modules/submission-processing/application/SubmitRecalledQuestionSetCommand.js'
@@ -64,7 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
         ),
         Effect.map(toQuestionReportSubmissionDto),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           QuestionReportCommentRequired: () => questionReportCommentRequired,
           QuestionReportTargetNotFound: () => questionReportTargetNotFound,
           QuestionAlreadyReported: () => questionAlreadyReported,
@@ -84,7 +84,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
         ),
         Effect.map(toRecalledQuestionSetSubmissionDto),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           RecalledQuestionSetContextInvalid: () => recalledQuestionSetContextInvalid,
         }),
       ),
@@ -106,7 +106,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
         getExamFeedback(user.id, params.qualificationPathId),
       ).pipe(
         Effect.map(parts => ({ parts: parts.map(toExamFeedbackDto) })),
-        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+        Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
       ),
     )
     .handle('SaveExamFeedback', ({ params, payload }) =>
@@ -125,7 +125,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
           rewards: SharedRewardsResponseMapper.toResponse(rewards),
         })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
         }),
       ),
@@ -141,7 +141,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       ).pipe(
         Effect.map(toExamFeedbackDto),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           ExamFeedbackSessionNotCurrent: () => examFeedbackSessionNotCurrent,
         }),
       ),

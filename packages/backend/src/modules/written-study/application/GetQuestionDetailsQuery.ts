@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { QuestionNotOnPath, studyDayOf } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { QuestionDetailsReader } from './ports/QuestionDetailsReader.js'
 
@@ -19,8 +19,8 @@ export const execute = Effect.fn('GetQuestionDetailsQuery.execute')(function* ({
   pathId,
   questionId,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const questionDetailsReader = yield* QuestionDetailsReader
 
   const details = yield* questionDetailsReader.find(

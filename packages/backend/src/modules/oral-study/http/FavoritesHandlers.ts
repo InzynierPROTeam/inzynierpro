@@ -3,6 +3,7 @@ import {
   QuestionNotFound,
   StaleSessionPreview,
 } from '@inzpro/api-contracts/modules/learning/errors'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
 import { markOralFavorite } from '~backend/modules/oral-study/application/MarkOralFavoriteCommand.js'
@@ -22,7 +23,6 @@ import {
   toOralFavoritesPreviewDto,
   toOralStudySessionDto,
 } from '~backend/modules/oral-study/http/Mappers.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import type { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -41,20 +41,20 @@ export const favoritesHandlers = {
         withPageContentAssetAddresses(question => [question.body], toOralFavoriteQuestionItemDto),
       ),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         InvalidCursor: () => invalidCursor,
       }),
     ),
   UnmarkOralFavoriteQuestion: ({ params }) =>
     Effect.flatMap(CurrentUser, user =>
       unmarkOralFavorite(user.id, params.qualificationPathId, params.questionId),
-    ).pipe(Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied })),
+    ).pipe(Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) })),
   MarkOralFavoriteQuestion: ({ params }) =>
     Effect.flatMap(CurrentUser, user =>
       markOralFavorite(user.id, params.qualificationPathId, params.questionId),
     ).pipe(
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         QuestionNotOnPath: () => Effect.fail(new QuestionNotFound()),
       }),
     ),
@@ -68,7 +68,7 @@ export const favoritesHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralFavoritesPreviewDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   GetOralFavoritesSession: ({ params, query }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -80,7 +80,7 @@ export const favoritesHandlers = {
     ).pipe(
       Effect.map(Option.map(toOralStudySessionDto)),
       Effect.map(Option.getOrNull),
-      Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+      Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
     ),
   StartOralFavoritesSession: ({ params, payload }) =>
     Effect.flatMap(CurrentUser, user =>
@@ -93,7 +93,7 @@ export const favoritesHandlers = {
     ).pipe(
       Effect.map(toOralStudySessionDto),
       Effect.catchTags({
-        PathPermissionDenied: () => pathAccessDenied,
+        PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         StaleSessionScope: () => Effect.fail(new StaleSessionPreview()),
         OralCategoryNotOnPath: () => oralCategoryNotFound,
         UnfinishedOralSessionExists: oralSessionAlreadyStarted,

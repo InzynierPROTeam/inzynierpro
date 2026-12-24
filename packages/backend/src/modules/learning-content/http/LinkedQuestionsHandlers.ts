@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import {
@@ -6,7 +7,6 @@ import {
   getLinkedOralQuestions,
   getLinkedWrittenQuestions,
 } from '~backend/modules/learning-content/application/LinkedQuestionsQuery.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -27,7 +27,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers
       ).pipe(
         Effect.map(units => ({ units })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           ReferenceDocumentNotFound: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
         }),
@@ -45,7 +45,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers
         ),
       ).pipe(
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
           ReferenceDocumentNotFound: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
@@ -67,7 +67,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers
           withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
         ),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
           ReferenceDocumentNotFound: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,

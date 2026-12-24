@@ -5,14 +5,14 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import type { QuestionNote } from '~backend/modules/learning/public.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const clearOralQuestionNote = Effect.fn('Study.clearOralQuestionNote')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   questionId: OralQuestionId,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyRepository = yield* OralStudyRepository
 
   yield* oralStudyRepository.clearNote(userId, questionId)

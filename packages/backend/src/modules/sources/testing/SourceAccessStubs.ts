@@ -1,12 +1,9 @@
 import { Effect, Layer } from 'effect'
-import {
-  PathPermissionDenied,
-  PreparationAccessService,
-} from '~backend/modules/preparation/public.js'
+import { PathPermissionDenied, PreparationAccess } from '~backend/modules/preparation/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
 export const pathAccess = (journal: Journal, { refused = false } = {}) =>
-  Layer.mock(PreparationAccessService, {
+  Layer.mock(PreparationAccess, {
     require: (userId, pathId) =>
       journal.note(`require path ${pathId} of ${userId}`).pipe(
         Effect.andThen(

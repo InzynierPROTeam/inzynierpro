@@ -4,7 +4,7 @@ import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/prepar
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { MaterialUpdateNotFound } from '../domain/Errors.js'
 import { MaterialUpdateReader, type PathMaterialUpdate } from './MaterialUpdateReader.js'
@@ -26,7 +26,9 @@ export const getChangedWrittenQuestions = Effect.fn('MaterialUpdates.getChangedW
     materialUpdateId: MaterialUpdateId,
     page: CursorPageRequest,
   ) {
-    yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+    yield* PreparationAccess.use(access =>
+      access.require(userId, pathId, { part: writtenExamAccess }),
+    )
     yield* requireMaterialUpdate({ pathId, materialUpdateId })
     const materialUpdateReader = yield* MaterialUpdateReader
 
@@ -41,7 +43,7 @@ export const getChangedOralQuestions = Effect.fn('MaterialUpdates.getChangedOral
     materialUpdateId: MaterialUpdateId,
     page: CursorPageRequest,
   ) {
-    yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+    yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
     yield* requireMaterialUpdate({ pathId, materialUpdateId })
     const materialUpdateReader = yield* MaterialUpdateReader
 

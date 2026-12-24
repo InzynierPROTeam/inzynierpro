@@ -4,7 +4,7 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Option } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { MockExamAttemptPaused } from '../domain/MockExamErrors.js'
@@ -17,9 +17,9 @@ export const execute = Effect.fn('GetAttemptQuestionQuery.execute')(function* ({
   ...key
 }: Input) {
   const mockExamAttemptReader = yield* MockExamAttemptReader
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
-  yield* preparationAccessService.require(key.userId, key.pathId, { part: writtenExamAccess })
+  yield* preparationAccess.require(key.userId, key.pathId, { part: writtenExamAccess })
 
   const found = yield* mockExamAttemptReader.question(key, position)
 

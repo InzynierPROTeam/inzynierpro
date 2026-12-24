@@ -2,7 +2,7 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { resultExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
-import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/public.js'
 import { ExamFeedbackSessionNotCurrent } from '~backend/modules/submissions/domain/Errors.js'
 import {
   type ExamFeedback,

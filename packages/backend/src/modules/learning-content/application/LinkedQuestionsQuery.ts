@@ -6,7 +6,7 @@ import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/prepar
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 
 import { LinkedQuestionReader } from './LinkedQuestionReader.js'
@@ -18,7 +18,7 @@ export const getDocumentQuestionCounts = Effect.fn('LearningContent.getDocumentQ
     code: ReferenceDocumentCode,
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
-    const assignment = yield* requirePathAccess(userId, pathId)
+    const assignment = yield* PreparationAccess.use(access => access.require(userId, pathId))
     const referenceDocuments = yield* ReferenceDocuments
     const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader
@@ -40,7 +40,9 @@ export const getLinkedWrittenQuestions = Effect.fn('LearningContent.getLinkedWri
     page: CursorPageRequest,
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
-    yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
+    yield* PreparationAccess.use(access =>
+      access.require(userId, pathId, { part: writtenExamAccess }),
+    )
     const referenceDocuments = yield* ReferenceDocuments
     const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader
@@ -62,7 +64,7 @@ export const getLinkedOralQuestions = Effect.fn('LearningContent.getLinkedOralQu
     page: CursorPageRequest,
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
-    yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+    yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
     const referenceDocuments = yield* ReferenceDocuments
     const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader

@@ -1,7 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { toPackageCandidate } from '../domain/DocumentPackageRules.js'
 import { ReferenceDocumentReader } from './ports/ReferenceDocumentReader.js'
@@ -12,9 +12,9 @@ type Input = {
 }
 
 export const execute = Effect.fn('ListPackageCandidatesQuery.execute')(function* (input: Input) {
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
-  yield* preparationAccessService.require(input.userId, input.pathId)
+  yield* preparationAccess.require(input.userId, input.pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const documents = yield* referenceDocumentReader.packageDocuments(input.pathId)

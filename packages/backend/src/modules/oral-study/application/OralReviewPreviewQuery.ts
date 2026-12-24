@@ -13,7 +13,7 @@ import {
 } from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
 import type { OralReviewPreview } from '~backend/modules/oral-study/domain/OralReviewSessionModel.js'
 import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const findOralReviewPreview = Effect.fn('Study.findOralReviewPreview')(function* (
   userId: UserId,
@@ -64,7 +64,10 @@ export const getOralReviewPreview = Effect.fn('Study.getOralReviewPreview')(func
   categoryId: Option.Option<OralQuestionCategoryId>,
   questionScope: OralQuestionScope,
 ) {
-  const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  const assignment = yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: oralExamAccess }),
+  )
+
   const filter = yield* oralQuestionFilter(questionScope, assignment.districtChamber)
 
   return yield* findOralReviewPreview(
@@ -81,7 +84,7 @@ export const getOralReviewSession = Effect.fn('Study.getOralReviewSession')(func
   pathId: QualificationPathId,
   categoryId: Option.Option<OralQuestionCategoryId>,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
 
   return yield* oralStudyReader.unfinishedReviewSession(userId, pathId, categoryId)

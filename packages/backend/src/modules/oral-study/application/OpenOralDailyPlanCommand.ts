@@ -7,7 +7,7 @@ import { UserLocks } from '~backend/modules/identity/public.js'
 import { DailyPlans } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { oralExamAt } from '~backend/modules/oral-study/domain/OralExamDayRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const openOralDailyPlan = Effect.fn('Study.openOralDailyPlan')(function* (
   userId: UserId,
@@ -22,7 +22,10 @@ export const openOralDailyPlan = Effect.fn('Study.openOralDailyPlan')(function* 
       const dailyPlans = yield* DailyPlans
 
       yield* userLocks.lockUser(userId)
-      const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+
+      const { goal } = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
 
       const part: ExamPart = oralExamAccess
 

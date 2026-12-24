@@ -1,7 +1,11 @@
-export { AssignmentService } from './application/AssignmentService.js'
+export { LearnerPaths } from './application/LearnerPaths.js'
 
-export { PreparationAccessService } from './application/PreparationAccessService.js'
+export { PathAssignments } from './application/PathAssignments.js'
 
-export { PathPermissionDenied } from './domain/Errors.js'
+export { PreparationAccess } from './application/PreparationAccess.js'
 
-export { UserExamGoal, UserQualificationPath } from './domain/PreparationModel.js'
+export { PreparationAccountData } from './application/PreparationAccountData.js'
+
+export { type PathLearner, UserExamGoal, UserQualificationPath } from './domain/LearnerPath.js'
+
+export { PathPermissionDenied } from './domain/PreparationErrors.js'

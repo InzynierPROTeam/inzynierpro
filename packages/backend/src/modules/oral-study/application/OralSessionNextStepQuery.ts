@@ -17,14 +17,17 @@ import { OralStudyReader } from '~backend/modules/oral-study/application/OralStu
 import { wholePathFilter } from '~backend/modules/oral-study/domain/OralQuestionScopeRules.js'
 import { defaultOralReviewQuestionCount } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
 import type { OralSessionNextStep } from '~backend/modules/oral-study/domain/OralSessionNextStepModel.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralSessionNextStep = Effect.fn('Study.getOralSessionNextStep')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   sessionId: OralStudySessionId,
 ) {
-  const { districtChamber } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  const { districtChamber } = yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: oralExamAccess }),
+  )
+
   const districtChamberId = Option.map(districtChamber, ({ id }) => id)
   const oralStudyReader = yield* OralStudyReader
   const session = yield* oralStudyReader.session(userId, pathId, sessionId)

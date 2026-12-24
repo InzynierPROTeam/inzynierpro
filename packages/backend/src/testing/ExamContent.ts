@@ -44,7 +44,7 @@ import {
   type ExamBlueprintDraft,
   ExamBlueprintPublication,
 } from '~backend/modules/mock-exams/public.js'
-import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
+import * as ArchivePathCommand from '~backend/modules/preparation/application/ArchivePathCommand.js'
 import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -280,7 +280,7 @@ export const takeQuestionOffPaths = Effect.fnUntraced(function* (
 })
 
 export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>
-  archivePath(userId, pathId)
+  ArchivePathCommand.execute({ userId, pathId })
 
 export const xpTotalsOf = (userId: UserId, periods: ReadonlyArray<XpPeriod>) =>
   XpLedgerRepository.use(xpLedgerRepository =>

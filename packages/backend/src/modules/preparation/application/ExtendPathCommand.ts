@@ -6,35 +6,41 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 
-import { requirePathAccess } from './PathAccessPolicy.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import type { PathOutcome } from '../domain/LearnerPath.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PreparationAccess } from './PreparationAccess.js'
 
-export const extendPath = Effect.fn('Preparation.extendPath')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('ExtendPathCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const path = yield* requirePathAccess(userId, pathId)
+
+      const path = yield* preparationAccess.require(userId, pathId)
 
       if (path.accessScope !== bothExamAccess) {
-        yield* preparationRepository.extend(userId, pathId, bothExamAccess)
-        yield* preparationRepository.appendGoal(
-          userId,
-          pathId,
-          nextUserExamGoalVersion(path.goal.version),
-          path.goal.examSessionId,
-          bothExamAccess,
-          path.goal.oralExamDate,
-        )
+        yield* assignmentRepository.setAccessScope(userId, pathId, bothExamAccess)
+        yield* assignmentRepository.addGoal(userId, pathId, {
+          version: nextUserExamGoalVersion(path.goal.version),
+          examSessionId: path.goal.examSessionId,
+          accessScopeAtChange: bothExamAccess,
+          oralExamDate: path.goal.oralExamDate,
+        })
       }
 
-      return { qualificationPathId: pathId, existing: true, archived: false }
+      return { qualificationPathId: pathId, existing: true, archived: false } satisfies PathOutcome
     }),
   )
 })

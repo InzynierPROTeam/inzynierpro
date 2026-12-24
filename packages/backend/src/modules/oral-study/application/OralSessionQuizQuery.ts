@@ -7,14 +7,14 @@ import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import type { OralSessionQuizState } from '~backend/modules/oral-study/domain/OralSessionQuizModel.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralSessionQuizState = Effect.fn('Study.getOralSessionQuizState')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   sessionId: OralStudySessionId,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
   const oralSessionQuizReader = yield* OralSessionQuizReader
   const session = yield* oralStudyReader.session(userId, pathId, sessionId)
@@ -39,7 +39,7 @@ export const getOralQuizChecks = Effect.fn('Study.getOralQuizChecks')(function* 
   sessionId: OralStudySessionId,
   page: CursorPageRequest,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralSessionQuizReader = yield* OralSessionQuizReader
 
   return yield* oralSessionQuizReader.checks(userId, pathId, sessionId, page)

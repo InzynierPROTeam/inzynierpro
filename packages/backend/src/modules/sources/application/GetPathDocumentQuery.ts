@@ -3,7 +3,7 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { ReferenceDocumentNotFound } from '../domain/SourceErrors.js'
 import { ReferenceDocumentReader } from './ports/ReferenceDocumentReader.js'
@@ -17,9 +17,9 @@ type Input = {
 }
 
 export const execute = Effect.fn('GetPathDocumentQuery.execute')(function* (input: Input) {
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
-  yield* preparationAccessService.require(input.userId, input.pathId)
+  yield* preparationAccess.require(input.userId, input.pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const sourceReader = yield* SourceReader
