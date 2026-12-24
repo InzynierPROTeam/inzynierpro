@@ -312,7 +312,7 @@ Every error is a `Schema.TaggedError`.
 | Infrastructure       | `runtime/InfrastructureError.ts` | `InfrastructureError`    |
 | Transport (contract) | `@inzpro/api-contracts`          | `StudySessionNotFound`   |
 
-**Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error.
+**Where an error lives.** `domain/` holds what the model's own rules refuse, such as a transition the state does not allow. `application/` holds what a use case refuses, such as something the actor cannot find or may not use. A port reports absence as an `Option`, and the use case raises its error. Something that does not exist is always `<Thing>NotFound`, declared where it is refused: in [MockExamApplicationErrors](../packages/backend/src/modules/mock-exams/application/MockExamApplicationErrors.ts) for a lookup, in [StaffErrors](../packages/backend/src/modules/staff/domain/StaffErrors.ts) when a policy also refuses it. `Missing` names only a permission or role the actor lacks.
 
 **Infrastructure.** An adapter turns every failure the application cannot react to into the one `InfrastructureError`, which carries the `service` and the private `cause`. `InfrastructureError.wrap('Name')` maps the storage errors (SQL, row decoding, a missing row, the queue store, a failed foreign call) and lets business errors and `InvalidCursor` pass. A port declares its own error only when a caller reacts to it differently, such as an unreachable external source or a missing file.
 

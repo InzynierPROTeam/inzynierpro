@@ -3,7 +3,7 @@ import { noTeamAccess } from '@inzpro/domain/common/permission'
 import { Effect } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { LastAdmin, TeamMemberMissing } from '../domain/StaffErrors.js'
+import { LastAdmin, TeamMemberNotFound } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import * as TeamAccessReplacement from './TeamAccessReplacement.js'
 
@@ -31,7 +31,7 @@ describe('TeamAccessReplacement', () => {
     {
       situation: 'someone outside the team',
       userId: StaffPorts.learner,
-      refusal: new TeamMemberMissing(),
+      refusal: new TeamMemberNotFound(),
     },
     { situation: 'the last admin', userId: StaffPorts.admin, refusal: new LastAdmin() },
   ])('writes nothing about $situation', ({ userId, refusal }) => {

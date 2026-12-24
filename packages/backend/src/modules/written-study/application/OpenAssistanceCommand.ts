@@ -9,7 +9,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
-import { SessionQuestionMissing } from '~backend/modules/learning/public.js'
+import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -48,7 +48,7 @@ export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
       const found = yield* studySessionRepository.find(key, Option.none())
 
       if (Option.isNone(found)) {
-        return yield* new SessionQuestionMissing()
+        return yield* new SessionQuestionNotFound()
       }
 
       const events = yield* WrittenStudySessionDecider.decide(

@@ -20,7 +20,7 @@ import {
   noLearningRewards,
   reachedStreakAchievements,
 } from '~backend/modules/learning-xp/public.js'
-import { SessionQuestionMissing } from '~backend/modules/learning/public.js'
+import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { StreakActivityService } from '~backend/modules/streak/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -72,7 +72,7 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
     const found = yield* studySessionRepository.find(key, Option.some(position))
 
     if (Option.isNone(found)) {
-      return yield* new SessionQuestionMissing()
+      return yield* new SessionQuestionNotFound()
     }
 
     const session = found.value

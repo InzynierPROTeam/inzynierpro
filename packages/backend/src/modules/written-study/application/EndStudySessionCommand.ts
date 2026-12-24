@@ -6,7 +6,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLockService } from '~backend/modules/identity/public.js'
 import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
-import { StudySessionMissing } from '~backend/modules/learning/public.js'
+import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -45,7 +45,7 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
     const found = yield* studySessionRepository.find(key, Option.none())
 
     if (Option.isNone(found)) {
-      return yield* new StudySessionMissing()
+      return yield* new StudySessionNotFound()
     }
 
     const at = yield* DateTime.now

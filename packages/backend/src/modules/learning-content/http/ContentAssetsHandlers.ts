@@ -25,7 +25,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentAssets', handlers =
         Effect.flatMap(user => confirmContentUpload(user.id, params.assetId)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ContentUploadMissing: () => contentUploadNotFound,
+          ContentUploadNotFound: () => contentUploadNotFound,
           ContentUploadRejected: ({ reason }) => contentUploadRejected(reason),
         }),
       ),

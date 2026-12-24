@@ -1,9 +1,9 @@
 import { Schema } from 'effect'
 
-export class StaffAccountMissing extends Schema.TaggedError<
-  StaffAccountMissing,
+export class StaffAccountNotFound extends Schema.TaggedError<
+  StaffAccountNotFound,
   { readonly brand: unique symbol }
->()('StaffAccountMissing', {}) {}
+>()('StaffAccountNotFound', {}) {}
 
 export class StaffAlreadyBootstrapped extends Schema.TaggedError<
   StaffAlreadyBootstrapped,

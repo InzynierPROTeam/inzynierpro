@@ -86,7 +86,7 @@ describe('EndStudySessionCommand', () => {
     Effect.gen(function* () {
       const { command } = run(Option.none())
 
-      expect((yield* Effect.flip(command))._tag).toBe('StudySessionMissing')
+      expect((yield* Effect.flip(command))._tag).toBe('StudySessionNotFound')
     }),
   )
 })

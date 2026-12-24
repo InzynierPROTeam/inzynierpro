@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Option } from 'effect'
 
-import { TeamMemberMissing } from '../domain/StaffErrors.js'
+import { TeamMemberNotFound } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import { TeamReader } from './ports/TeamReader.js'
 import * as TeamMemberLookup from './TeamMemberLookup.js'
@@ -24,7 +24,7 @@ describe('TeamMemberLookup', () => {
     Effect.gen(function* () {
       expect(yield* TeamMemberLookup.requireTeamMember(StaffPorts.member)).toEqual(stored)
       expect(yield* Effect.flip(TeamMemberLookup.requireTeamMember(StaffPorts.learner))).toEqual(
-        new TeamMemberMissing(),
+        new TeamMemberNotFound(),
       )
     }).pipe(Effect.provide(reader)),
   )

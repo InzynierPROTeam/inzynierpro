@@ -5,7 +5,7 @@ import { makeJournal } from '~backend/testing/Journal.js'
 import { AdminRoleMissing, TeamMemberPresent } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import * as AddTeamMemberCommand from './AddTeamMemberCommand.js'
-import { StaffAccountMissing } from './StaffApplicationErrors.js'
+import { StaffAccountNotFound } from './StaffApplicationErrors.js'
 
 const input = {
   actorId: StaffPorts.manager,
@@ -39,7 +39,7 @@ describe('AddTeamMemberCommand', () => {
     {
       situation: 'an address no account uses',
       refused: { ...input, email: StaffPorts.emailOf('nobody') },
-      refusal: new StaffAccountMissing(),
+      refusal: new StaffAccountNotFound(),
     },
     {
       situation: 'a current member',

@@ -73,7 +73,7 @@ export const quizHandlers = {
       Effect.map(toOralSessionQuizDto),
       Effect.catchTags({
         PathPermissionDenied: () => pathAccessDenied,
-        StudySessionMissing: () => Effect.fail(new StudySessionNotFound()),
+        StudySessionNotFound: () => Effect.fail(new StudySessionNotFound()),
         OralQuizNotOffered: () => oralQuizUnavailable,
         OralQuizFormatNotSupported: () => oralQuizFormatUnsupported,
       }),

@@ -3,7 +3,7 @@ import { StaffAccessChangeId } from '@inzpro/domain/modules/staff/staff-access-c
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { TeamMemberMissing } from '../domain/StaffErrors.js'
+import { TeamMemberNotFound } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import { emptyPage } from '../testing/TeamPages.js'
 import * as ListAccessHistoryQuery from './ListAccessHistoryQuery.js'
@@ -60,7 +60,7 @@ describe('ListAccessHistoryQuery', () => {
         }),
       )
 
-      expect(failure).toEqual(new TeamMemberMissing())
+      expect(failure).toEqual(new TeamMemberNotFound())
     }).pipe(Effect.provide(environment)),
   )
 })

@@ -27,7 +27,7 @@ import {
   closesPlannedRound,
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
-  SessionQuestionMissing,
+  SessionQuestionNotFound,
   currentLearningRound,
 } from '~backend/modules/learning/public.js'
 import { OralReviewService } from '~backend/modules/oral-study/application/OralReviewStateService.js'
@@ -98,7 +98,7 @@ export const submitOralSelfAssessment = Effect.fn('Study.submitOralSelfAssessmen
       })
 
       if (Option.isNone(found)) {
-        return yield* new SessionQuestionMissing()
+        return yield* new SessionQuestionNotFound()
       }
 
       const { session, question } = found.value

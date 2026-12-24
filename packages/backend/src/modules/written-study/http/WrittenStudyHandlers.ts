@@ -259,7 +259,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         })),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          StudySessionMissing: studySessionNotFound,
+          StudySessionNotFound: studySessionNotFound,
         }),
       ),
     )
@@ -289,7 +289,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(sessionQuestionResponse(params.qualificationPathId)),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          SessionQuestionMissing: sessionQuestionNotFound,
+          SessionQuestionNotFound: sessionQuestionNotFound,
         }),
       ),
     )
@@ -315,7 +315,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         ),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
-          SessionQuestionMissing: sessionQuestionNotFound,
+          SessionQuestionNotFound: sessionQuestionNotFound,
           SessionAlreadyEnded: () => Effect.fail(new StudySessionEnded()),
           QuestionRevisionWithdrawn: () => Effect.fail(new SessionQuestionWithdrawn()),
           AnswerNotInQuestion: () => Effect.fail(new InvalidSessionAnswer()),

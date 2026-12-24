@@ -9,7 +9,7 @@ import { Array as Arr, Data, type DateTime, Effect, Option } from 'effect'
 import {
   QuestionRevisionWithdrawn,
   SessionAlreadyEnded,
-  SessionQuestionMissing,
+  SessionQuestionNotFound,
 } from '~backend/modules/learning/public.js'
 
 import * as WrittenReviewPolicy from './WrittenReviewPolicy.js'
@@ -37,7 +37,7 @@ export const SessionCommand = Data.taggedEnum<SessionCommand>()
 const questionAt = (session: WrittenStudySession, position: SessionQuestionPosition) =>
   Effect.fromOption(
     Arr.findFirst(session.questions, question => question.position === position),
-  ).pipe(Effect.mapError(() => new SessionQuestionMissing()))
+  ).pipe(Effect.mapError(() => new SessionQuestionNotFound()))
 
 const continuePosition = (session: WrittenStudySession, answered: SessionQuestionPosition) => {
   const open = session.questions.filter(
@@ -130,13 +130,13 @@ type Events = ReadonlyArray<SessionEvent>
 type Decisions = {
   readonly Answer: Effect.Effect<
     Events,
-    | SessionQuestionMissing
+    | SessionQuestionNotFound
     | QuestionAlreadyAnswered
     | SessionAlreadyEnded
     | AnswerNotInQuestion
     | QuestionRevisionWithdrawn
   >
-  readonly OpenAssistance: Effect.Effect<Events, SessionQuestionMissing>
+  readonly OpenAssistance: Effect.Effect<Events, SessionQuestionNotFound>
   readonly End: Effect.Effect<Events>
 }
 

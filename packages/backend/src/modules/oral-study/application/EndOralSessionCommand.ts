@@ -10,7 +10,7 @@ import {
   LearningAchievement,
   noLearningRewards,
 } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { StudySessionMissing } from '~backend/modules/learning/public.js'
+import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
@@ -34,7 +34,7 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
       const session = yield* oralStudyReader.session(userId, pathId, sessionId)
 
       if (Option.isNone(session)) {
-        return yield* new StudySessionMissing()
+        return yield* new StudySessionNotFound()
       }
 
       if (Option.isSome(session.value.endedAt)) {

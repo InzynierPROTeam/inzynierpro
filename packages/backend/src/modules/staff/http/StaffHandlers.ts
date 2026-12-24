@@ -60,7 +60,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
         Effect.map(StaffResponseMapper.toResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          TeamMemberMissing: () => Effect.fail(new TeamMemberNotFound()),
+          TeamMemberNotFound: () => Effect.fail(new TeamMemberNotFound()),
         }),
       ),
     )
@@ -77,7 +77,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           AdminRoleMissing: () => Effect.fail(new AdminRoleRequired()),
-          StaffAccountMissing: () => Effect.fail(new StaffAccountNotFound()),
+          StaffAccountNotFound: () => Effect.fail(new StaffAccountNotFound()),
           TeamMemberPresent: () => Effect.fail(new TeamMemberExists()),
         }),
       ),
@@ -95,7 +95,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           AdminRoleMissing: () => Effect.fail(new AdminRoleRequired()),
-          TeamMemberMissing: () => Effect.fail(new TeamMemberNotFound()),
+          TeamMemberNotFound: () => Effect.fail(new TeamMemberNotFound()),
           LastAdmin: () => Effect.fail(new LastAdminRequired()),
         }),
       ),
@@ -108,7 +108,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           AdminRoleMissing: () => Effect.fail(new AdminRoleRequired()),
-          TeamMemberMissing: () => Effect.fail(new TeamMemberNotFound()),
+          TeamMemberNotFound: () => Effect.fail(new TeamMemberNotFound()),
           LastAdmin: () => Effect.fail(new LastAdminRequired()),
         }),
       ),
@@ -125,7 +125,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
         Effect.map(page => mapOffsetPage(page, StaffResponseMapper.toAccessHistoryResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          TeamMemberMissing: () => Effect.fail(new TeamMemberNotFound()),
+          TeamMemberNotFound: () => Effect.fail(new TeamMemberNotFound()),
         }),
       ),
     ),

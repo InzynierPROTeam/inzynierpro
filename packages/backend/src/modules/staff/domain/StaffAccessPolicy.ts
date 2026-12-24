@@ -12,7 +12,7 @@ import {
   AdminRoleMissing,
   LastAdmin,
   StaffPermissionMissing,
-  TeamMemberMissing,
+  TeamMemberNotFound,
   TeamMemberPresent,
 } from './StaffErrors.js'
 
@@ -56,7 +56,7 @@ export const authorizeReplacement = Effect.fnUntraced(function* ({
   hasOtherAdmin,
 }: Replacement) {
   if (!isTeamRole(current.role)) {
-    return yield* new TeamMemberMissing()
+    return yield* new TeamMemberNotFound()
   }
 
   if ((isAdmin(current) || isAdmin(next)) && !isAdmin(actor)) {

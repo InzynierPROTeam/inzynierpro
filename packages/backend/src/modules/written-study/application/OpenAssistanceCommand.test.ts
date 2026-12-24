@@ -64,7 +64,7 @@ describe('OpenAssistanceCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run(Option.none())
 
-      expect((yield* Effect.flip(command))._tag).toBe('SessionQuestionMissing')
+      expect((yield* Effect.flip(command))._tag).toBe('SessionQuestionNotFound')
       expect(journal.entries).toEqual(['begin', 'lock user', 'rollback'])
     }),
   )

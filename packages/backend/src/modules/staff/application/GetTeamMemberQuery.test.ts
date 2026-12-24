@@ -3,7 +3,7 @@ import { teamManagePermission } from '@inzpro/domain/common/permission'
 import { Effect, Layer } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { StaffPermissionMissing, TeamMemberMissing } from '../domain/StaffErrors.js'
+import { StaffPermissionMissing, TeamMemberNotFound } from '../domain/StaffErrors.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
 import * as GetTeamMemberQuery from './GetTeamMemberQuery.js'
 import { TeamReader } from './ports/TeamReader.js'
@@ -20,7 +20,7 @@ describe('GetTeamMemberQuery', () => {
 
       expect(
         yield* Effect.flip(GetTeamMemberQuery.execute({ actorId: StaffPorts.manager, userId })),
-      ).toEqual(new TeamMemberMissing())
+      ).toEqual(new TeamMemberNotFound())
       expect(
         yield* Effect.flip(GetTeamMemberQuery.execute({ actorId: StaffPorts.member, userId })),
       ).toEqual(new StaffPermissionMissing({ permission: teamManagePermission }))

@@ -6,7 +6,7 @@ import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
-import { ContentUploadMissing } from '~backend/runtime/storage/UploadErrors.js'
+import { ContentUploadNotFound } from '~backend/runtime/storage/UploadErrors.js'
 import { isConfirmable } from '~backend/runtime/storage/UploadRules.js'
 
 import { imageUploadPolicy } from '../domain/ContentUploadRules.js'
@@ -46,7 +46,7 @@ export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpl
       upload.value.purpose !== purpose ||
       !isConfirmable(upload.value, yield* DateTime.now)
     ) {
-      return yield* new ContentUploadMissing()
+      return yield* new ContentUploadNotFound()
     }
 
     const { body, asset } = yield* fileUploads.readImage(assetId)

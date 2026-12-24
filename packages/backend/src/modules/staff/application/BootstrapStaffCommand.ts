@@ -7,7 +7,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { AccessActor } from '../domain/AccessChange.js'
 import { StaffAccessReader } from './ports/StaffAccessReader.js'
 import * as StaffAccessSaving from './StaffAccessSaving.js'
-import { StaffAccountMissing, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
+import { StaffAccountNotFound, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
 import { StaffChanges } from './StaffChanges.js'
 
 export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (email: Email) {
@@ -26,7 +26,7 @@ export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (ema
       const account = yield* staffAccessReader.findAccountIdByEmail(email)
 
       if (Option.isNone(account)) {
-        return yield* new StaffAccountMissing()
+        return yield* new StaffAccountNotFound()
       }
 
       yield* StaffAccessSaving.save({

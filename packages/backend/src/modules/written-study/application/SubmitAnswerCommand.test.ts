@@ -169,7 +169,7 @@ describe('SubmitAnswerCommand', () => {
   it.effect.each([
     {
       name: 'a session the learner does not have',
-      tag: 'SessionQuestionMissing',
+      tag: 'SessionQuestionNotFound',
       changes: { found: Option.none<WrittenStudySession>() },
     },
     {
