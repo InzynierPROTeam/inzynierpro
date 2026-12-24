@@ -1,4 +1,3 @@
-import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { UserQualificationChecklistId } from '@inzpro/domain/modules/qualification-process/checklist'
@@ -7,7 +6,7 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import { cursorQuery } from '~backend/database/CursorPagination.js'
 import * as Table from '~backend/database/Table.js'
 import { userChecklistMarks, userChecklists } from '~backend/database/tables/preparation.js'
-import { checklistItems, examSessions } from '~backend/database/tables/qualifications.js'
+import { examSessions } from '~backend/database/tables/qualifications.js'
 import {
   ChecklistSequence,
   ChecklistTick,
@@ -20,8 +19,6 @@ const sessions = examSessions.as('e')
 const checklistHeader = Table.select(
   userChecklists.pick('id', 'sequence', 'examSessionId', 'createdAt'),
 )
-
-const checklistItem = Table.select(checklistItems.pick('id', 'text', 'stageId', 'carriesOver'))
 
 const latestMark = Table.select({
   ...userChecklistMarks.pick('checklistId', 'itemId', 'isTicked'),
@@ -50,16 +47,6 @@ export const makeQualificationChecklistStatements = (sql: SqlClient.SqlClient) =
         AND ${userChecklists.qualificationPathId} = ${pathId}
       ORDER BY ${userChecklists.sequence} DESC
       LIMIT 1
-    `,
-  }),
-  findItems: SqlSchema.findAll({
-    Request: GeneralChamberId,
-    Result: checklistItem.Result,
-    execute: generalChamberId => sql`
-      SELECT ${checklistItem.columns}
-      FROM ${checklistItems}
-      WHERE ${checklistItems.generalChamberId} = ${generalChamberId}
-      ORDER BY ${checklistItems.sortOrder}, ${checklistItems.id}
     `,
   }),
   findTicks: SqlSchema.findAll({

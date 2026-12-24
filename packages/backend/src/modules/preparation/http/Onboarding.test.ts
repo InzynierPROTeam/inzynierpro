@@ -10,18 +10,16 @@ import {
   QualificationKindsResponse,
   QualificationScopesResponse,
 } from '@inzpro/api-contracts/modules/qualification-paths/responses'
-import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Cursor } from '@inzpro/domain/common/pagination'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import {
   unrestrictedQualificationScopeCode,
   restrictedQualificationScopeCode,
 } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { demolitionSpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
-import { Effect, Schema } from 'effect'
+import { Schema, DateTime } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'
-import { NewCalendarSession } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   loginForPreparation,
@@ -32,6 +30,7 @@ import {
 } from '~backend/testing/legacy/Preparation.js'
 import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import { addExamSession, closeSelection } from '~backend/testing/QualificationFixtures.js'
 
 let api: TestApi
 
@@ -257,34 +256,20 @@ test('archive and restore preserve assignments without a server-side selection',
 test('closing the selection window does not revoke access or break idempotent confirmation', async () => {
   const visitor = await loginForPreparation(api)
 
-  const session = Schema.decodeSync(NewCalendarSession)({
-    generalChamberId: '50000000-0000-7000-8000-000000000001',
-    name: 'Test session window',
-    isConfirmed: true,
-    writtenAt: '2026-11-13T00:00:00.000Z',
-    oralPlanningAt: '2026-11-13T03:00:00.000Z',
-    selectionClosesAt: '2090-01-01T00:00:00.000Z',
-  })
-
   const examSessionId = await runFixture(
-    Effect.gen(function* () {
-      const examCalendarRepository = yield* ExamCalendarRepository
-
-      return yield* examCalendarRepository.create(session)
+    addExamSession({
+      generalChamberId: GeneralChamberId.make('50000000-0000-7000-8000-000000000001'),
+      name: 'Test session window',
+      isConfirmed: true,
+      writtenAt: DateTime.makeUnsafe('2026-11-13T00:00:00.000Z'),
+      oralPlanningAt: DateTime.makeUnsafe('2026-11-13T03:00:00.000Z'),
+      selectionClosesAt: DateTime.makeUnsafe('2090-01-01T00:00:00.000Z'),
     }),
   )
 
   const submitted = { ...config, examSessionId }
   expect((await learningRequest(api, visitor, '/onboarding', submitted)).status).toBe(200)
-  await runFixture(
-    Effect.gen(function* () {
-      const examCalendarRepository = yield* ExamCalendarRepository
-      yield* examCalendarRepository.closeSelection(
-        examSessionId,
-        yield* Schema.decodeEffect(DateTimeUtc)('2026-11-13T06:00:00.000Z'),
-      )
-    }),
-  )
+  await runFixture(closeSelection(examSessionId, DateTime.makeUnsafe('2026-11-13T06:00:00.000Z')))
   expect((await learningRequest(api, visitor, `/paths/${pathId}/documents`)).status).toBe(200)
   expect(
     await (await learningRequest(api, visitor, '/onboarding', submitted)).json(),
@@ -292,6 +277,14 @@ test('closing the selection window does not revoke access or break idempotent co
   expect(
     await (await learningRequest(api, visitor, `/paths/${pathId}/goals`)).json(),
   ).toMatchObject({ data: [{ version: 1, examSessionId }] })
+
+  const kept = {
+    expectedVersion: 1,
+    examSessionId,
+    oralExamDate: '2027-02-20T09:00:00.000Z',
+  }
+
+  expect((await learningRequest(api, visitor, `/paths/${pathId}/goal`, kept)).status).toBe(200)
 })
 
 test('assignment pages follow assignment updates, reads preserve order and cursors isolate accounts', async () => {

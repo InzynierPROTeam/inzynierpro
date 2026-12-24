@@ -2,7 +2,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { Array as Arr, DateTime, Duration, Effect, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { QualificationPaths } from '~backend/modules/qualifications/public.js'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { MaterialUpdateRunId, MaterialUpdateRunJob } from '../domain/MaterialUpdateModel.js'
@@ -15,13 +15,13 @@ const pathBatchSize = 100
 export const runMaterialUpdates = Effect.fn('MaterialUpdates.runMaterialUpdates')(function* ({
   runId,
 }: MaterialUpdateRunJob) {
-  const qualificationPathsReader = yield* QualificationPathsReader
+  const qualificationPaths = yield* QualificationPaths
 
   let after = Option.none<QualificationPathId>()
   let pathCount = 0
 
   do {
-    const pathIds = yield* qualificationPathsReader.pathIds(after, pathBatchSize)
+    const pathIds = yield* qualificationPaths.page(after, pathBatchSize)
 
     yield* Effect.forEach(pathIds, pathId => collectMaterialUpdate(pathId, runId))
 

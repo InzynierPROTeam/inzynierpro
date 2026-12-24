@@ -58,15 +58,13 @@ export const applicationDependencies = {
 } as const
 
 export const apiModuleDependencies = {
-  'exam-calendar': [],
-  'learning-content': ['preparation', 'qualification-paths', 'sources', 'staff'],
+  'learning-content': ['preparation', 'qualifications', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
-  preparation: ['identity', 'exam-calendar', 'qualification-paths'],
-  'qualification-paths': [],
-  'qualification-process': ['identity', 'exam-calendar', 'preparation', 'learning-content'],
+  preparation: ['identity', 'qualifications'],
+  'qualification-process': ['identity', 'qualifications', 'preparation', 'learning-content'],
   learning: [],
   staff: [],
-  profiles: ['identity', 'gamification', 'preparation', 'qualification-paths'],
+  profiles: ['identity', 'gamification', 'preparation'],
   'written-study': [
     'identity',
     'preparation',
@@ -88,7 +86,7 @@ export const apiModuleDependencies = {
     'work-items',
     'preparation',
     'learning-content',
-    'exam-calendar',
+    'qualifications',
     'identity',
     'gamification',
   ],
@@ -97,13 +95,13 @@ export const apiModuleDependencies = {
   'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
   submissions: [
     'identity',
-    'exam-calendar',
+    'qualifications',
     'preparation',
     'learning-content',
     'notifications',
     'gamification',
   ],
-  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualification-paths'],
+  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualifications'],
   'path-reset': [
     'identity',
     'preparation',
@@ -133,14 +131,12 @@ export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.t
 
 export const legacyModules: ReadonlyArray<string> = [
   'content-catalogue',
-  'exam-calendar',
   'learning-content',
   'material-updates',
   'oral-study',
   'path-reset',
   'preparation',
   'profiles',
-  'qualification-paths',
   'qualification-process',
   'source-editorial',
   'submission-processing',

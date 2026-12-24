@@ -8,6 +8,7 @@ import {
   checklistEntries,
   currentChecklist,
 } from '~backend/modules/qualification-process/domain/ChecklistRules.js'
+import { OfficialProcess } from '~backend/modules/qualifications/public.js'
 
 import { QualificationChecklistReader } from './QualificationChecklistReader.js'
 
@@ -18,6 +19,7 @@ export const getChecklistHistory = Effect.fn('QualificationProcess.getChecklistH
 ) {
   const assignment = yield* requirePathAccess(userId, pathId)
   const qualificationChecklistReader = yield* QualificationChecklistReader
+  const officialProcess = yield* OfficialProcess
   const latest = yield* qualificationChecklistReader.latestChecklist(userId, pathId)
 
   const current = Option.map(
@@ -32,7 +34,7 @@ export const getChecklistHistory = Effect.fn('QualificationProcess.getChecklistH
     page,
   )
 
-  const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+  const items = yield* officialProcess.checklistItems(assignment.generalChamberId)
 
   const ticks = yield* qualificationChecklistReader.ticks(
     archived.data.map(checklist => checklist.id),

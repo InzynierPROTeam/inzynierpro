@@ -17,7 +17,7 @@ import { attachPathDocument } from '~backend/modules/learning-content/applicatio
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import type { NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/public.js'
-import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import { assignBlueprint, publishBlueprintVersion } from '~backend/testing/ExamContent.js'
 import * as ExamStatisticsStatements from '~backend/testing/ExamStatisticsStatements.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
@@ -43,9 +43,9 @@ export const mockExamPathConfiguration = (
 export const resolveFixturePath = (configuration: typeof CompleteOnboardingPayload.Encoded) =>
   runFixture(
     Effect.gen(function* () {
-      const qualificationPathsReader = yield* QualificationPathsReader
+      const qualificationCatalogueReader = yield* QualificationCatalogueReader
       const config = yield* Schema.decodeEffect(CompleteOnboardingPayload)(configuration)
-      const path = yield* qualificationPathsReader.resolve(config)
+      const path = yield* qualificationCatalogueReader.resolve(config)
 
       return yield* Option.match(path, {
         onNone: () => Effect.die(new Error('Missing seeded fixture path')),

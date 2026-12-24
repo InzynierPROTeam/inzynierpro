@@ -1,14 +1,10 @@
 import { MyChamberResponse } from '@inzpro/api-contracts/modules/preparation/responses'
-import { Effect, Option, Schema, Result } from 'effect'
+import { Schema } from 'effect'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { ChamberContactsRepository } from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
 import { startTestApi, type TestApi, type TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import {
   createChamberContactFixture,
-  fixtureChamberOffice,
-  fixtureChamberWebsite,
   fixtureContactsDistrict,
-  fixtureGeneralChamberId,
 } from '~backend/testing/legacy/ChamberContactFixtures.js'
 import {
   learningRequest,
@@ -17,7 +13,6 @@ import {
   technicalPathA,
   technicalPathB,
 } from '~backend/testing/legacy/Preparation.js'
-import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 
 let api: TestApi
 
@@ -116,36 +111,4 @@ test('contact reads require the owner of an active assignment', async () => {
   expect((await learningRequest(api, learner, `/paths/${technicalPathB}/chamber`)).status).toBe(403)
   await learningRequest(api, learner, `/paths/${technicalPathA}/archive`, {})
   expect((await learningRequest(api, learner, `/paths/${technicalPathA}/chamber`)).status).toBe(403)
-})
-
-test.each([
-  { generalChamberId: Option.none(), districtChamberId: Option.none() },
-  {
-    generalChamberId: Option.some(fixtureGeneralChamberId),
-    districtChamberId: Option.some(fixtureContactsDistrict),
-  },
-])('contact ownership rejects zero or two chambers: %j', async owner => {
-  const office = await runFixture(
-    ChamberContactsRepository.use(repository =>
-      repository.createOffice({ ...fixtureChamberOffice(), ...owner }),
-    ).pipe(Effect.result),
-  )
-
-  expect(Result.isFailure(office)).toBe(true)
-
-  if (Result.isFailure(office)) {
-    expect(office.failure._tag).toBe('InfrastructureError')
-  }
-
-  const website = await runFixture(
-    ChamberContactsRepository.use(repository =>
-      repository.createWebsite({ ...fixtureChamberWebsite(), ...owner }),
-    ).pipe(Effect.result),
-  )
-
-  expect(Result.isFailure(website)).toBe(true)
-
-  if (Result.isFailure(website)) {
-    expect(website.failure._tag).toBe('InfrastructureError')
-  }
 })

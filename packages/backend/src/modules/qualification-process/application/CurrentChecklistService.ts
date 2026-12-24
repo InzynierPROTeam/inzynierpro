@@ -2,6 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, DateTime, Effect, Option } from 'effect'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import { OfficialProcess } from '~backend/modules/qualifications/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChecklistHeader, QualificationChecklist } from '../domain/ChecklistModel.js'
@@ -33,6 +34,7 @@ export class CurrentChecklistService extends Context.Service<
     Effect.gen(function* () {
       const qualificationChecklistReader = yield* QualificationChecklistReader
       const qualificationChecklistRepository = yield* QualificationChecklistRepository
+      const officialProcess = yield* OfficialProcess
 
       const openCurrentChecklist = Effect.fn('CurrentChecklistService.openCurrentChecklist')(
         function* (userId: UserId, pathId: QualificationPathId, assignment: UserQualificationPath) {
@@ -54,7 +56,7 @@ export class CurrentChecklistService extends Context.Service<
           )
 
           if (Option.isSome(latest)) {
-            const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+            const items = yield* officialProcess.checklistItems(assignment.generalChamberId)
             const previousTicks = yield* qualificationChecklistReader.ticks([latest.value.id])
 
             for (const tick of carriedOverTicks(items, previousTicks)) {
@@ -73,7 +75,7 @@ export class CurrentChecklistService extends Context.Service<
 
       const readCurrentChecklist = Effect.fn('CurrentChecklistService.readCurrentChecklist')(
         function* (checklist: ChecklistHeader, assignment: UserQualificationPath) {
-          const items = yield* qualificationChecklistReader.items(assignment.generalChamberId)
+          const items = yield* officialProcess.checklistItems(assignment.generalChamberId)
           const ticks = yield* qualificationChecklistReader.ticks([checklist.id])
 
           return {

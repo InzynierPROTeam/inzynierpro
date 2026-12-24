@@ -3,16 +3,13 @@ import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/co
 import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
-import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   StalePathConfiguration,
   UserPathLimitReached,
 } from '~backend/modules/preparation/domain/Errors.js'
 import type { PathConfiguration } from '~backend/modules/preparation/domain/PreparationModel.js'
-import { PathLockService } from '~backend/modules/qualification-paths/application/PathLockService.js'
-import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
 
 import { PreparationReader } from './PreparationReader.js'
 import { PreparationRepository } from './PreparationRepository.js'
@@ -24,16 +21,14 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
   const preparationReader = yield* PreparationReader
-  const qualificationPathsReader = yield* QualificationPathsReader
-  const examCalendarReader = yield* ExamCalendarReader
-  const calendarLockService = yield* CalendarLockService
+  const qualificationPaths = yield* QualificationPaths
+  const examSelection = yield* ExamSelection
   const userLocks = yield* UserLocks
-  const pathLockService = yield* PathLockService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const resolved = yield* qualificationPathsReader.resolve(config)
+      const resolved = yield* qualificationPaths.resolve(config)
 
       if (Option.isNone(resolved)) {
         return yield* new StalePathConfiguration()
@@ -50,15 +45,18 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
         return yield* new UserPathLimitReached()
       }
 
-      yield* pathLockService.lock(path.id)
-      yield* calendarLockService.lockSession(config.examSessionId)
-      const current = yield* qualificationPathsReader.resolve(config)
+      yield* qualificationPaths.lockShared(path.id)
+      yield* examSelection
+        .lockEligibleSession(path.id, config.examSessionId, config.accessScope)
+        .pipe(
+          Effect.catchTags({
+            ExamSessionNotSelectable: () => Effect.fail(new StalePathConfiguration()),
+          }),
+        )
 
-      if (
-        Option.isNone(current) ||
-        current.value.id !== path.id ||
-        !(yield* examCalendarReader.isEligible(path.id, config.examSessionId, config.accessScope))
-      ) {
+      const current = yield* qualificationPaths.resolve(config)
+
+      if (Option.isNone(current) || current.value.id !== path.id) {
         return yield* new StalePathConfiguration()
       }
 

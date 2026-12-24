@@ -1,5 +1,5 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
+import { ExamCalendar } from '~backend/modules/qualifications/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
@@ -18,17 +18,17 @@ export class ReportedRecalledSetsService extends Context.Service<
   static readonly layer = Layer.effect(
     ReportedRecalledSetsService,
     Effect.gen(function* () {
-      const examCalendarReader = yield* ExamCalendarReader
+      const examCalendar = yield* ExamCalendar
 
       const reportRecalledQuestionSet = Effect.fn(
         'ReportedRecalledSetsService.reportRecalledQuestionSet',
       )(function* (set: RecalledQuestionSet) {
         const { examSession, districtChamber } = yield* Effect.all(
           {
-            examSession: examCalendarReader.session(set.context.examSessionId),
+            examSession: examCalendar.findSession(set.context.examSessionId),
             districtChamber: Option.match(set.context.districtChamberId, {
               onNone: () => Effect.succeedNone,
-              onSome: examCalendarReader.districtChamber,
+              onSome: examCalendar.findDistrictChamber,
             }),
           },
           { concurrency: 'unbounded' },

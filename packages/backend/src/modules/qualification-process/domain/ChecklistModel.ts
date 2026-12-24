@@ -4,24 +4,14 @@ import {
   ChecklistItemId,
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
-import { ProcessStageId } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { type DateTime, type Option, Schema } from 'effect'
-import { ExamSessionOption } from '~backend/modules/exam-calendar/domain/ExamSessionModel.js'
+import { type ChecklistItem, ExamSessionOption } from '~backend/modules/qualifications/public.js'
 
 export const ChecklistSequence = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
   Schema.brand('ChecklistSequence'),
 )
 
 export type ChecklistSequence = typeof ChecklistSequence.Type
-
-export const ChecklistItem = Schema.Struct({
-  id: ChecklistItemId,
-  text: Schema.NonEmptyString,
-  stageId: Schema.OptionFromNullOr(ProcessStageId),
-  carriesOver: Schema.Boolean,
-})
-
-export type ChecklistItem = typeof ChecklistItem.Type
 
 export const ChecklistHeader = Schema.Struct({
   id: UserQualificationChecklistId,
