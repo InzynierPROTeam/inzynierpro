@@ -161,7 +161,9 @@ export const SessionQuestionResultRow = Schema.Struct({
 const sessionQuestionResult = Table.select({
   ...sessionQuestions.pick('position'),
   ...selfAssessments.pick('selfAssessment'),
-  isWithdrawn: Table.expression(Schema.Boolean)`${revisions.withdrawnAt} IS NOT NULL`,
+  isWithdrawn: Table.expression(
+    Schema.Boolean,
+  )`COALESCE(${revisions.withdrawnAt} < ${sessions.endedAt}, false)`,
 })
 
 const storedSelfAssessment = Table.select({
