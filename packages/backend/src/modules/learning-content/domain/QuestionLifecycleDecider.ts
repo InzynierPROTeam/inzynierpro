@@ -174,8 +174,6 @@ const deciders: Deciders = {
       QuestionLifecycleEvent.RevisionPublished({
         revisionId: command.revisionId,
         changeKind,
-        substantiveRevisionId:
-          changeKind === cosmeticChange ? state.substantiveRevisionId : command.revisionId,
       }),
     ]
   }),
@@ -233,7 +231,10 @@ export const evolve = <RevisionId>(
     RevisionPublished: published => ({
       ...state,
       currentRevisionId: published.revisionId,
-      substantiveRevisionId: published.substantiveRevisionId,
+      substantiveRevisionId:
+        published.changeKind === cosmeticChange
+          ? state.substantiveRevisionId
+          : published.revisionId,
       published: true,
       withdrawn: false,
       draft: Option.none(),

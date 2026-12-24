@@ -21,7 +21,6 @@ export type QuestionLifecycleEvent<RevisionId> = Data.TaggedEnum<{
   RevisionPublished: {
     readonly revisionId: RevisionId
     readonly changeKind: RecordedChangeKind
-    readonly substantiveRevisionId: RevisionId
   }
   DraftDiscarded: { readonly revisionId: RevisionId }
   QuestionRemoved: {}

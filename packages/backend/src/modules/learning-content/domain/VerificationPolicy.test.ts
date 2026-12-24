@@ -66,3 +66,19 @@ describe('question verification rules', () => {
     expect(VerificationPolicy.checksCurrentEditions(verification, [reference])).toBe(allowed)
   })
 })
+
+describe('what a verification records', () => {
+  test('keeps the checked sources of a source verification and no reasoning', () => {
+    const verification = sources([1, current])
+
+    expect(VerificationPolicy.checkedReferences(verification)).toEqual(verification.references)
+    expect(VerificationPolicy.expertReasoning(verification)).toEqual(Option.none())
+  })
+
+  test('keeps the reasoning of an expert verification and no sources', () => {
+    const verification = { kind: 'expert', reasoning: 'Praktyka.' } satisfies DraftVerification
+
+    expect(VerificationPolicy.checkedReferences(verification)).toEqual([])
+    expect(VerificationPolicy.expertReasoning(verification)).toEqual(Option.some('Praktyka.'))
+  })
+})

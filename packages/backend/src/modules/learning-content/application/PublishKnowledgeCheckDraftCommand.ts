@@ -34,7 +34,8 @@ export const execute = Effect.fn('PublishKnowledgeCheckDraftCommand.execute')(fu
       Effect.gen(function* () {
         const { question, check } = yield* lockKnowledgeCheck(input.target)
         const { revisionId } = input.target
-        yield* KnowledgeCheckDecider.decide(
+
+        const events = yield* KnowledgeCheckDecider.decide(
           Option.some(check),
           KnowledgeCheckCommand.PublishDraft({
             ...input.target,
@@ -42,6 +43,7 @@ export const execute = Effect.fn('PublishKnowledgeCheckDraftCommand.execute')(fu
             oralRevisionId: input.oralRevisionId,
           }),
         )
+
         const content = yield* knowledgeCheckRepository.publishableContent(revisionId)
 
         if (!Option.exists(content, ContentValidityPolicy.isPublishableCheckContent)) {
@@ -50,7 +52,7 @@ export const execute = Effect.fn('PublishKnowledgeCheckDraftCommand.execute')(fu
 
         yield* knowledgeCheckRepository.publishDraft({
           checkId: input.target.checkId,
-          revisionId,
+          revisionId: events.reduce(KnowledgeCheckDecider.evolve, check).currentRevisionId,
           oralRevisionId: input.oralRevisionId,
         })
       }),

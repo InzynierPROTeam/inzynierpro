@@ -22,6 +22,7 @@ import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewOralKnowledgeCheck,
   NewOralQuestion,
@@ -37,7 +38,6 @@ import {
   assignOralQuestion,
   createOralQuestion,
 } from '~backend/modules/learning-content/testing/OralQuestionFixtures.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/testing/SqlLearningContentRepository.js'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'

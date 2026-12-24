@@ -32,13 +32,13 @@ import { commands } from '~backend/layers.js'
 import { XpLedgerRepository } from '~backend/modules/gamification/application/ports/XpLedgerRepository.js'
 import type { XpPeriod } from '~backend/modules/gamification/domain/XpAward.js'
 import { changeWrittenQuestionPaths } from '~backend/modules/learning-content/application/QuestionPaths.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewQuestion,
   type NewQuestionReference,
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
 } from '~backend/modules/learning-content/testing/LearningContentModel.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/testing/SqlLearningContentRepository.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import {
   type ExamBlueprintDraft,

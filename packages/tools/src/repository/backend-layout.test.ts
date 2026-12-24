@@ -104,6 +104,15 @@ const helpers = {
     'PathDocumentPdf',
     'ReferenceDocuments',
   ],
+  'learning-content': [
+    'DraftContent',
+    'EditedQuestions',
+    'EditorialQuestions',
+    'OralQuestionDrafts',
+    'PublishedQuestionRevisions',
+    'QuestionPaths',
+    'WrittenQuestionDrafts',
+  ],
   staff: [
     'StaffAccess',
     'StaffAccessSaving',

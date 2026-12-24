@@ -158,7 +158,8 @@ export class WrittenQuestionDrafts extends Context.Service<
             questionId: target.questionId,
             revisionId: published.revisionId,
             changeKind: published.changeKind,
-            substantiveRevisionId: published.substantiveRevisionId,
+            substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
+              .substantiveRevisionId,
           })
         }),
       })

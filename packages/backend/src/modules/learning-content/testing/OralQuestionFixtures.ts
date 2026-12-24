@@ -6,8 +6,8 @@ import { QualificationPaths } from '~backend/modules/qualifications/public.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { requireStoredImages } from '../application/DraftContent.js'
+import { LearningContentRepository } from './LearningContentFixtureWrites.js'
 import type { NewOralQuestion, OralQuestionAssignment } from './LearningContentModel.js'
-import { LearningContentRepository } from './SqlLearningContentRepository.js'
 
 const assignToLockedPath = Effect.fnUntraced(function* (
   pathId: QualificationPathId,
