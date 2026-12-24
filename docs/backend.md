@@ -404,7 +404,17 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |
 | `runtime/`, `database/`          | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
 
+A module's own tests catch a broken rule in that module; a test of another module, or a `legacy` one, does not count. A test that protects a filter, a condition or a lock is checked once by removing that line and seeing it fail.
+
 A test says something no other test of the module says. Scenarios call over HTTP, so they already prove what an endpoint answers in the states they set up; a handler test keeps only what they do not reach and does not repeat them. A use case test does not repeat the rules of its policy.
+
+### What a test must prove
+
+- **Deletions and changes.** A test of a statement that deletes or updates, a port contract included, sets up next to the target a second learner and the same learner on a second path, and whatever else its key holds apart (exam part, session, position), then checks that they stayed as they were. A test that another learner cannot read something proves nothing about a write.
+- **Locks.** A lock is proven against the database with `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the second one blocked (`waiters` says how many). Overlap the operation with the one it serializes; where no outcome tells the two apart, overlap it with a holder of the same lock. A journal of calls on mocks shows only that the lock was asked for, and `Effect.all` with concurrency does not make operations overlap.
+- **Concurrency.** The test names the answer of each operation, the business error of the refused one included. "One succeeds and one fails" passes with a 500.
+- **Properties.** A property does not compute its expectation the way the rule does. Build inputs whose answer is known from how they were built.
+- **Order.** A use case test fixes only the order a rule needs, such as the lock before the writes or the account deleted last, not every call in a row.
 
 ### Doubles
 
@@ -425,7 +435,6 @@ The list of composition files is in the test. A file gets on it only if it wires
 
 - A scenario test of a module sits in its `testing/` and reaches other modules only through `public.ts` and `layers.ts`. A fixture that needs the inside of another module goes in `src/testing/`.
 - `testing/OnTestDatabase.ts` gives a service test the module's layers over the worker's database.
-- A test of concurrent writes on the same rows uses `overlap` from `testing/Overlap.ts`, which holds the first transaction open until the database reports the others blocked; `waiters` says how many.
 - `it.effect` runs on `TestClock`. Integration tests use the shared API of `testing/SharedApi.ts`, `integration(name, ...)`, which keeps the real clock for sleeps, pools and polling. Each Vitest worker builds it once, over its own copy of the seeded database, its own Redis database and its own bucket.
 - `testing/BusinessClock.ts` sets the business time, which starts at the date of the seeded catalogue; `testing/TestMailbox.ts` reads the sign-in code of an address and can fail the next e-mail; `testing/TestVisitor.ts` signs a new visitor in and returns a typed client. The clock and the mailbox are reset before each test.
 - Replace a dependency with a layer. No `vi.mock`, `vi.spyOn`, stubbed globals or environment, or fake timers.
