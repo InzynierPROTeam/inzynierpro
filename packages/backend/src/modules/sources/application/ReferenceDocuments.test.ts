@@ -83,7 +83,9 @@ describe('ReferenceDocuments', () => {
 
       expect(yield* referenceDocuments.exist([documentId])).toBe(true)
       expect(yield* referenceDocuments.sectionsAt(editionId, [])).toEqual([section('art:1')])
-      expect(yield* referenceDocuments.siblingOrderedSections(editionId)).toEqual([section('art:2')])
+      expect(yield* referenceDocuments.siblingOrderedSections(editionId)).toEqual([
+        section('art:2'),
+      ])
     }).pipe(Effect.provide(reading({}))),
   )
 })

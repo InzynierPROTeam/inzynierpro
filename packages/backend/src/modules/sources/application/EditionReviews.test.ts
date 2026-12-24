@@ -152,7 +152,9 @@ describe('EditionReviews', () => {
         manualInstructions: ['by hand'],
       })
 
-      const next = yield* editionReviews.listChanges(editionId, buildId, { page: PageNumber.make(2) })
+      const next = yield* editionReviews.listChanges(editionId, buildId, {
+        page: PageNumber.make(2),
+      })
 
       expect(next.data).toEqual([])
     }).pipe(Effect.provide(reviews({}))),
