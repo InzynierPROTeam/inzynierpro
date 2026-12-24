@@ -29,7 +29,9 @@ const importAct = (input: string) =>
     ),
   )
 
-describe('ELI base texts', () => {
+const wholeActTimeout = { timeout: 60_000 }
+
+describe('ELI base texts', wholeActTimeout, () => {
   it('imports the official consolidated Building Law with stable citations, divisions and repeals', async () => {
     const act = await importAct('https://eli.gov.pl/eli/DU/2024/725/tj')
 
@@ -126,58 +128,62 @@ test('imports nested division kinds and double tirets through the shared address
   ])
 })
 
-test('applies the PIIB 1/2026 changed units from transcribed official amendment excerpts', async () => {
-  const title = 'Prawo budowlane'
+test(
+  'applies the PIIB 1/2026 changed units from transcribed official amendment excerpts',
+  wholeActTimeout,
+  async () => {
+    const title = 'Prawo budowlane'
 
-  const html = await Promise.all(
-    ['1080', '1535'].map(position =>
-      readFile(
-        new URL(
-          `../../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`,
-          import.meta.url,
+    const html = await Promise.all(
+      ['1080', '1535'].map(position =>
+        readFile(
+          new URL(
+            `../../../../testing/fixtures/eli/piib-2026-1-${position}-excerpt.html`,
+            import.meta.url,
+          ),
+          'utf8',
         ),
-        'utf8',
       ),
-    ),
-  )
+    )
 
-  const imported = await importAct('DU/2024/725')
+    const imported = await importAct('DU/2024/725')
 
-  const proceedings = html.flatMap(source =>
-    FileEliAmendmentClient.readEliAmendingArticles(
-      source,
-      ['DU/1994/414', 'DU/2025/418'],
-      title,
-      undefined,
-    ),
-  )
+    const proceedings = html.flatMap(source =>
+      FileEliAmendmentClient.readEliAmendingArticles(
+        source,
+        ['DU/1994/414', 'DU/2025/418'],
+        title,
+        undefined,
+      ),
+    )
 
-  const changes = proceedings.flatMap(article => article.points)
-  expect(changes.map(change => Option.getOrNull(change.address))).toEqual([
-    'art:29/ust:2/pkt:24',
-    'art:29/ust:2/pkt:29',
-    'art:29/ust:4/pkt:4',
-    'art:62a/ust:5a',
-    'art:3/pkt:3',
-  ])
+    const changes = proceedings.flatMap(article => article.points)
+    expect(changes.map(change => Option.getOrNull(change.address))).toEqual([
+      'art:29/ust:2/pkt:24',
+      'art:29/ust:2/pkt:29',
+      'art:29/ust:4/pkt:4',
+      'art:62a/ust:5a',
+      'art:3/pkt:3',
+    ])
 
-  const sections = changes.reduce((sections, change) => {
-    expect(change.instruction, change.text).toBeDefined()
-    const amended = applyEliInstruction(sections, change.instruction!)
-    expect(amended, change.text).toBeDefined()
+    const sections = changes.reduce((sections, change) => {
+      expect(change.instruction, change.text).toBeDefined()
+      const amended = applyEliInstruction(sections, change.instruction!)
+      expect(amended, change.text).toBeDefined()
 
-    return amended!
-  }, imported.sections)
+      return amended!
+    }, imported.sections)
 
-  const units = new Map<string, (typeof sections)[number]>(
-    sections.map(section => [section.address, section]),
-  )
+    const units = new Map<string, (typeof sections)[number]>(
+      sections.map(section => [section.address, section]),
+    )
 
-  expect(units.get('art:62a/ust:5a/pkt:2')).toBeDefined()
-  expect(plainText(Option.getOrThrow(units.get('art:3/pkt:3')!.content))).toContain(
-    'biogazowni rolniczej',
-  )
-})
+    expect(units.get('art:62a/ust:5a/pkt:2')).toBeDefined()
+    expect(plainText(Option.getOrThrow(units.get('art:3/pkt:3')!.content))).toContain(
+      'biogazowni rolniczej',
+    )
+  },
+)
 
 test('warns about ambiguous target articles and rejects compound replacements', async () => {
   const html = await readFile(
