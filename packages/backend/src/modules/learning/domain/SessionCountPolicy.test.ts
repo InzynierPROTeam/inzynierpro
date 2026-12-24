@@ -19,7 +19,11 @@ const counts = [
   [0, 0, 0, false],
 ] as const
 
-const Count = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))
+const Bound = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 500 }))
+const Distance = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))
+
+const isAllowed = (minimum: number, maximum: number, count: number) =>
+  SessionCountPolicy.isAllowedQuestionCount(settingsOf(minimum, maximum), QuestionCount.make(count))
 
 describe('SessionCountPolicy', () => {
   it.each(counts)(
@@ -35,15 +39,20 @@ describe('SessionCountPolicy', () => {
   )
 
   it.prop(
-    'allows exactly the positive counts inside the bounds',
-    [Count, Count, Count],
-    ([minimum, maximum, count]) => {
-      expect(
-        SessionCountPolicy.isAllowedQuestionCount(
-          settingsOf(minimum, maximum),
-          QuestionCount.make(count),
-        ),
-      ).toBe(count > 0 && count >= minimum && count <= maximum)
+    'allows every count from the minimum up to the maximum',
+    [Bound, Distance, Distance],
+    ([minimum, above, below]) => {
+      const count = minimum + above
+
+      expect(isAllowed(minimum, count + below, count)).toBe(true)
     },
   )
+
+  it.prop('refuses a count past either bound', [Bound, Distance, Distance], ([low, span, past]) => {
+    const minimum = low + past + 1
+    const maximum = minimum + span
+
+    expect(isAllowed(minimum, maximum, low - 1)).toBe(false)
+    expect(isAllowed(minimum, maximum, maximum + 1 + past)).toBe(false)
+  })
 })

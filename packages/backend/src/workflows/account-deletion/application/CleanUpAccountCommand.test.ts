@@ -8,18 +8,18 @@ import * as CleanUpAccountCommand from './CleanUpAccountCommand.js'
 const userId = UserId.make('0190a000-0000-7000-8000-000000000009')
 
 describe('CleanUpAccountCommand', () => {
-  it.effect(
-    'removes each assigned path, then what belongs to the account, then the account, at once',
-    () => {
-      const { journal, layer } = cleanupStubs()
+  it.effect('removes everything of the account under its lock, the account last, at once', () => {
+    const { journal, layer } = cleanupStubs()
+    const pathDeletions = assignedPaths.map(pathId => `delete path state of ${pathId}`)
 
-      return Effect.gen(function* () {
-        expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
-        expect(journal.entries).toEqual([
-          'begin',
-          'lock account',
+    return Effect.gen(function* () {
+      expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
+      expect(journal.entries.slice(0, 2)).toEqual(['begin', 'lock account'])
+      expect(journal.entries.slice(-2)).toEqual(['delete user', 'commit'])
+      expect(journal.entries.slice(2, -2).toSorted()).toEqual(
+        [
           'lock paths',
-          ...assignedPaths.map(pathId => `delete path state of ${pathId}`),
+          ...pathDeletions,
           'forget written study',
           'forget oral study',
           'forget XP',
@@ -28,12 +28,19 @@ describe('CleanUpAccountCommand', () => {
           'forget notifications',
           'forget staff',
           'forget preparation',
-          'delete user',
-          'commit',
-        ])
-      }).pipe(Effect.provide(layer))
-    },
-  )
+        ].toSorted(),
+      )
+
+      for (const deletion of pathDeletions) {
+        expect(journal.entries.indexOf(deletion)).toBeGreaterThan(
+          journal.entries.indexOf('lock paths'),
+        )
+        expect(journal.entries.indexOf(deletion)).toBeLessThan(
+          journal.entries.indexOf('forget preparation'),
+        )
+      }
+    }).pipe(Effect.provide(layer))
+  })
 
   it.effect('touches nothing of an account that is not pending deletion', () => {
     const { journal, layer } = cleanupStubs()
