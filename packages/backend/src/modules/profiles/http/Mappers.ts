@@ -1,5 +1,4 @@
 import type {
-  ProfileSettings as ProfileSettingsDto,
   PublicProfile as PublicProfileDto,
   PublicProfilePath,
 } from '@inzpro/api-contracts/modules/profiles/responses'
@@ -7,12 +6,7 @@ import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
-import type { PublicProfile, UserProfile } from '../domain/ProfileModel.js'
-
-export const toProfileSettingsDto = (profile: UserProfile): ProfileSettingsDto => ({
-  name: profile.name,
-  privateProfile: profile.privateProfile,
-})
+import type { PublicProfile } from '../domain/ProfileModel.js'
 
 const toPublicProfilePathDto = (path: UserQualificationPath): PublicProfilePath => ({
   specialization: { id: path.specialization.id, name: path.specialization.name },

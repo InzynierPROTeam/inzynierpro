@@ -3,7 +3,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { DistrictChamberUnavailable } from '~backend/modules/preparation/domain/Errors.js'
 import { ExamSelection } from '~backend/modules/qualifications/public.js'
 
@@ -18,11 +18,11 @@ export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(fu
   const preparationRepository = yield* PreparationRepository
   const transaction = yield* Transaction
   const examSelection = yield* ExamSelection
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
       const result = { qualificationPathId: pathId, existing: true, archived: false }
 

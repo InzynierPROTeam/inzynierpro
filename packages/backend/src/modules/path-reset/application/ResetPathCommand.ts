@@ -3,7 +3,7 @@ import type { UserQualificationPathVersion } from '@inzpro/domain/modules/prepar
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { StaleUserQualificationPath } from '~backend/modules/path-reset/domain/Errors.js'
 import type { PathReset } from '~backend/modules/path-reset/domain/PathResetModel.js'
 import { AssignmentService } from '~backend/modules/preparation/application/AssignmentService.js'
@@ -17,14 +17,14 @@ export const resetPath = Effect.fn('PathReset.resetPath')(function* (
   expectedVersion: UserQualificationPathVersion,
 ) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const assignmentService = yield* AssignmentService
 
   return yield* transaction.run(
     Effect.gen(function* () {
       const pathLearningStateService = yield* PathLearningStateService
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       yield* assignmentService.lockForUpdate(userId, pathId)
       const assignment = yield* requirePathAccess(userId, pathId, { includeArchived: true })
 

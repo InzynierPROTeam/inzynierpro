@@ -14,7 +14,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   LearningRewardsService,
   noLearningRewards,
@@ -52,7 +52,7 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   answerId,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studySessionRepository = yield* StudySessionRepository
   const studySessionReader = yield* StudySessionReader
   const learningRewardsService = yield* LearningRewardsService
@@ -63,7 +63,7 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   const key = { userId, pathId, sessionId }
 
   const submit = Effect.gen(function* () {
-    yield* userLockService.lockUser(userId)
+    yield* userLocks.lockUser(userId)
 
     const { goal } = yield* preparationAccessService.require(userId, pathId, {
       part: writtenExamAccess,

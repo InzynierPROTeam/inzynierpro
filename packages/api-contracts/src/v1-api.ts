@@ -23,7 +23,7 @@ import { OralCatalogueApi, OralDraftsApi } from '~api-contracts/modules/oral-con
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
-import { ProfilesApi } from '~api-contracts/modules/profiles/api.js'
+import { ProfileSettingsApi, ProfilesApi } from '~api-contracts/modules/profiles/api.js'
 import { QualificationPathsApi } from '~api-contracts/modules/qualification-paths/api.js'
 import { QualificationProcessApi } from '~api-contracts/modules/qualification-process/api.js'
 import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
@@ -48,6 +48,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(MockExamsApi)
   .add(StreakApi)
   .add(LearningXpApi)
+  .add(ProfileSettingsApi)
   .add(ProfilesApi)
   .add(RankingsApi)
   .add(PathResetApi)

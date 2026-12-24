@@ -3,7 +3,7 @@ import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/co
 import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   StalePathConfiguration,
   UserPathLimitReached,
@@ -23,11 +23,11 @@ export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(fu
   const preparationReader = yield* PreparationReader
   const qualificationPaths = yield* QualificationPaths
   const examSelection = yield* ExamSelection
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const resolved = yield* qualificationPaths.resolve(config)
 
       if (Option.isNone(resolved)) {

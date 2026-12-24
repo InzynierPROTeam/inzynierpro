@@ -81,6 +81,7 @@ const helpers = {
     'ExamBlueprintPublication',
     'LockedExamAccess',
   ],
+  identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
   notifications: ['NotificationDelivery'],
   qualifications: [
     'ChamberContacts',

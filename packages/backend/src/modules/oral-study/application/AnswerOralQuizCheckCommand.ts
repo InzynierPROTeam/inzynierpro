@@ -17,7 +17,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
@@ -94,7 +94,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 ) {
   const oralSessionQuizReader = yield* OralSessionQuizReader
   const oralSessionQuizRepository = yield* OralSessionQuizRepository
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   const transaction = yield* Transaction
 
@@ -103,7 +103,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
       const learningRewardsService = yield* LearningRewardsService
       const streakActivityService = yield* StreakActivityService
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const { goal } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const found = yield* oralSessionQuizReader.check(userId, pathId, sessionId, position)
 

@@ -248,7 +248,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename: legacyQuery,
-      code: "import { AccountSessions } from '~backend/modules/identity/application/AccountSessionsService.js'",
+      code: "import { AccountSessions } from '~backend/modules/identity/application/AccountSessions.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {

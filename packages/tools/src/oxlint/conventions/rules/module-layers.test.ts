@@ -102,7 +102,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { PreparationReaderLive } from '../../preparation/infrastructure/SqlPreparationReader.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/identity/http/Handlers.test.ts',
+      filename: '/repo/packages/backend/src/modules/streak/http/Handlers.test.ts',
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
@@ -271,9 +271,9 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       errors: [{ messageId: 'module', data: { module: 'preparation', target: 'written-study' } }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/identity/http/Handlers.ts',
+      filename: '/repo/packages/backend/src/modules/streak/http/Handlers.ts',
       code: "import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'",
-      errors: [{ messageId: 'module', data: { module: 'identity', target: 'preparation' } }],
+      errors: [{ messageId: 'module', data: { module: 'streak', target: 'preparation' } }],
     },
   ],
 })

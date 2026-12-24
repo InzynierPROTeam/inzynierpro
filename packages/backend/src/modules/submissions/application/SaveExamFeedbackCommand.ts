@@ -9,7 +9,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
@@ -32,13 +32,13 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
 ) {
   const transaction = yield* Transaction
   const submissionsRepository = yield* SubmissionsRepository
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
       const learningRewardsService = yield* LearningRewardsService
 
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
       yield* requireCurrentExamSession(assignment, examSessionId)
 

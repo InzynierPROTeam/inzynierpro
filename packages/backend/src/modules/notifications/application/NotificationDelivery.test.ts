@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { badgeEarnedNotification } from '@inzpro/domain/modules/notifications/notification'
 import { Array as Arr, DateTime, Effect, Layer, Ref } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 
 import { NotificationDelivery } from './NotificationDelivery.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
@@ -19,7 +19,7 @@ const deliveredTo = Effect.fnUntraced(function* (recipientIds: ReadonlyArray<Use
   const delivery = NotificationDelivery.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(UserLockService)({
+        Layer.mock(UserLocks)({
           lockUsersNotPendingDeletion: accounts =>
             Effect.succeed(Arr.filter(accounts, account => account !== leaving)),
         }),

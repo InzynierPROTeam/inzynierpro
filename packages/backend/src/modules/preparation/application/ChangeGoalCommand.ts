@@ -3,7 +3,7 @@ import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   StaleExamGoal,
   StalePathConfiguration,
@@ -23,11 +23,11 @@ export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
   const transaction = yield* Transaction
   const examSelection = yield* ExamSelection
   const qualificationPaths = yield* QualificationPaths
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
 
       const unchanged =

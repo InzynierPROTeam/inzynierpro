@@ -272,16 +272,16 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     ),
     from(`${source}/runtime/http/Boundary.test.ts`, '~backend/modules/gamification/public.js'),
     from(`${source}/database/tables/gamification.ts`, '../../modules/gamification/domain/Xp.js'),
-    from(`${source}/modules/${legacy}/application/a.command.ts`, '../../identity/domain/a.js'),
+    from(`${source}/modules/${legacy}/application/a.command.ts`, '../../preparation/domain/a.js'),
     from(
       `${source}/modules/${legacy}/application/a.command.ts`,
       '~backend/modules/gamification/public.js',
     ),
     from(`${source}/database/tables/identity.ts`, '../../modules/identity/domain/User.js'),
-    from(`${source}/layers.ts`, './modules/identity/infrastructure/SqlUserReader.js'),
+    from(`${source}/layers.ts`, './modules/preparation/infrastructure/SqlUserReader.js'),
     from(
       `${source}/seed/Catalogue.ts`,
-      '~backend/modules/identity/infrastructure/SqlUserReader.js',
+      '~backend/modules/preparation/infrastructure/SqlUserReader.js',
     ),
   ],
   invalid: [

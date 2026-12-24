@@ -5,7 +5,7 @@ import type {
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Context, Layer, Effect } from 'effect'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { checkPathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
 import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
 import type { PathPermissionDenied } from '~backend/modules/preparation/domain/Errors.js'
@@ -42,7 +42,7 @@ export class ChecklistItemService extends Context.Service<
       const currentChecklistService = yield* CurrentChecklistService
       const qualificationChecklistReader = yield* QualificationChecklistReader
       const officialProcess = yield* OfficialProcess
-      const userLockService = yield* UserLockService
+      const userLocks = yield* UserLocks
       const preparationReader = yield* PreparationReader
 
       const requireCurrentChecklistItem = Effect.fn(
@@ -53,7 +53,7 @@ export class ChecklistItemService extends Context.Service<
         checklistId: UserQualificationChecklistId,
         itemId: ChecklistItemId,
       ) {
-        yield* userLockService.lockUser(userId)
+        yield* userLocks.lockUser(userId)
         const assignment = yield* checkPathAccess(preparationReader, userId, pathId)
 
         const checklist = yield* currentChecklistService.openCurrentChecklist(

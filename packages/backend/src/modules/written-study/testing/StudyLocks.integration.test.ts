@@ -7,7 +7,7 @@ import {
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Option } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -27,11 +27,11 @@ const count = QuestionCount.make(1)
 const position = SessionQuestionPosition.make(1)
 
 const holdingAccount = <A, E, R>(
-  userId: Parameters<UserLockService['Service']['lockUser']>[0],
+  userId: Parameters<UserLocks['Service']['lockUser']>[0],
   waiting: Effect.Effect<A, E, R>,
 ) =>
   overlap(
-    UserLockService.use(service => service.lockUser(userId)),
+    UserLocks.use(service => service.lockUser(userId)),
     waiting,
   )
 
