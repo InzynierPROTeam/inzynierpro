@@ -71,4 +71,20 @@ integration('the purge of stale uploads', it => {
       ),
     ),
   )
+
+  it.effect('gives every new file an id of its own', () =>
+    Effect.gen(function* () {
+      const { nextAssetId } = yield* FileUploads
+
+      expect(yield* nextAssetId).not.toBe(yield* nextAssetId)
+    }).pipe(
+      Effect.provide(
+        FileUploads.layer.pipe(
+          Layer.provide(StoredFiles.layer),
+          Layer.provide(storageRefusing(new Set())),
+          Layer.provide(SecureRandom.layerWebCrypto),
+        ),
+      ),
+    ),
+  )
 })
