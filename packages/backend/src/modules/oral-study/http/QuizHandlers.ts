@@ -3,7 +3,7 @@ import { StudySessionNotFound } from '@inzpro/api-contracts/modules/learning/err
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import type { HttpApiEndpoint } from 'effect/http-api'
-import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
+import * as SharedRewardsResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
 import { answerOralQuizCheck } from '~backend/modules/oral-study/application/AnswerOralQuizCheckCommand.js'
 import {
   getOralQuizChecks,
@@ -91,7 +91,7 @@ export const quizHandlers = {
       Effect.flatMap(({ check, quiz, awardedXp, rewards }) =>
         Effect.map(signedOralQuizCheckDto(check), checkDto => ({
           awardedXp,
-          rewards: toLearningRewardsDto(rewards),
+          rewards: SharedRewardsResponseMapper.toResponse(rewards),
           check: checkDto,
           quiz: toOralSessionQuizDto(quiz),
         })),

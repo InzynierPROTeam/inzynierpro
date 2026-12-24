@@ -61,6 +61,13 @@ export const layer = Layer.effect(
           yield* statements.addAnswerOptions(selected)
         }
       }, InfrastructureError.wrap('OralSessionQuizRepository')),
+      storeAnswerXp: Effect.fn('OralSessionQuizRepository.storeAnswerXp')(function* (
+        quizId,
+        position,
+        earnedXp,
+      ) {
+        yield* statements.storeAnswerXp({ quizId, position, earnedXp })
+      }, InfrastructureError.wrap('OralSessionQuizRepository')),
       recordCheckStatistic: Effect.fn('OralSessionQuizRepository.recordCheckStatistic')(function* ({
         knowledgeCheckRevisionId,
         isCorrect,

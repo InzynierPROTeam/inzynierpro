@@ -406,6 +406,15 @@ export const makeSessionStatements = (sql: SqlClient.SqlClient) => {
         RETURNING ${storedSelfAssessment.columns}
       `,
     }),
+    storeSelfAssessmentXp: SqlSchema.void({
+      Request: oralStudySelfAssessments.insertSchema('studySessionId', 'position', 'earnedXp'),
+      execute: ({ studySessionId, position, earnedXp }) => sql`
+        UPDATE ${oralStudySelfAssessments}
+        SET ${Table.names(oralStudySelfAssessments.earnedXp)} = ${earnedXp}
+        WHERE ${oralStudySelfAssessments.studySessionId} = ${studySessionId}
+          AND ${oralStudySelfAssessments.position} = ${position}
+      `,
+    }),
     moveSession: SqlSchema.findOne({
       Request: Schema.Struct({
         sessionId: OralStudySessionId,

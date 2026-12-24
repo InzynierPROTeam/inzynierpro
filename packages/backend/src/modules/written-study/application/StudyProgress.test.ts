@@ -1,17 +1,12 @@
 import { describe, expect, it } from '@effect/vitest'
-import {
-  firstCompletedTopicBadge,
-  firstDailyPlanBadge,
-} from '@inzpro/domain/modules/learning-xp/badge'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Layer, Option } from 'effect'
-import { LearningAchievement } from '~backend/modules/learning-xp/public.js'
+import { LearningAchievement } from '~backend/modules/gamification/public.js'
 import {
   DailyPlans,
   LearningRoundNumber,
   type LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
-import { StreakActivityService } from '~backend/modules/streak/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
@@ -23,11 +18,10 @@ import { advanceStudyProgress } from './StudyProgress.js'
 const { pathId, userId, roundProgress } = ApplicationFixtures
 
 describe('StudyProgress', () => {
-  const completedRound = (round: number) =>
-    LearningAchievement.CompletedRound({
-      part: writtenExamAccess,
-      round: LearningRoundNumber.make(round),
-    })
+  const completedRound = (round: number) => ({
+    part: writtenExamAccess,
+    round: LearningRoundNumber.make(round),
+  })
 
   const advance = ({
     rounds,
@@ -60,9 +54,6 @@ describe('StudyProgress', () => {
             cover: (_, __, ___, ____, round) => journal.note(`cover in round ${round}`),
             storeRound: (_, __, round) => journal.note(`store round ${round}`),
           }),
-          Layer.mock(StreakActivityService)({
-            grantStreakBridges: () => journal.note('grant streak bridges'),
-          }),
           Layer.mock(DailyPlans)({
             freeze: () => Effect.as(journal.note('freeze plan'), Option.none()),
             recordAnswer: () => Effect.succeed(planMet),
@@ -80,7 +71,7 @@ describe('StudyProgress', () => {
         rounds: [roundProgress(1), roundProgress(1), roundProgress(2)],
       })
 
-      expect(yield* effect).toEqual({ achievements: [], badges: [] })
+      expect(yield* effect).toEqual({ completedRounds: [], achievements: [] })
       expect(journal.entries).toEqual(['freeze plan', 'cover in round 1'])
     }),
   )
@@ -91,14 +82,9 @@ describe('StudyProgress', () => {
         rounds: [roundProgress(3), roundProgress(3), roundProgress(4)],
       })
 
-      expect((yield* effect).achievements).toEqual([completedRound(1)])
+      expect((yield* effect).completedRounds).toEqual([completedRound(1)])
 
-      expect(journal.entries).toEqual([
-        'freeze plan',
-        'cover in round 1',
-        'grant streak bridges',
-        'store round 2',
-      ])
+      expect(journal.entries).toEqual(['freeze plan', 'cover in round 1', 'store round 2'])
     }),
   )
 
@@ -108,18 +94,13 @@ describe('StudyProgress', () => {
         rounds: [roundProgress(3, 3), roundProgress(0, 3, 2), roundProgress(1, 3, 2)],
       })
 
-      expect((yield* effect).achievements).toEqual([completedRound(1)])
+      expect((yield* effect).completedRounds).toEqual([completedRound(1)])
 
-      expect(journal.entries).toEqual([
-        'grant streak bridges',
-        'store round 2',
-        'freeze plan',
-        'cover in round 2',
-      ])
+      expect(journal.entries).toEqual(['store round 2', 'freeze plan', 'cover in round 2'])
     }),
   )
 
-  it.effect('earns the daily plan and finished document badges', () =>
+  it.effect('reports the met daily plan and the finished document', () =>
     Effect.gen(function* () {
       const { effect } = advance({
         rounds: [roundProgress(1), roundProgress(1), roundProgress(2)],
@@ -127,7 +108,10 @@ describe('StudyProgress', () => {
         planMet: true,
       })
 
-      expect((yield* effect).badges).toEqual([firstDailyPlanBadge, firstCompletedTopicBadge])
+      expect((yield* effect).achievements).toEqual([
+        LearningAchievement.CompletedDailyPlan(),
+        LearningAchievement.CompletedTopic(),
+      ])
     }),
   )
 })

@@ -1,12 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralKnowledgeCheckOptionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
-import {
-  type BadgeCode,
-  firstCompletedOralQuizBadge,
-  perfectOralQuizBadge,
-} from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import { quizCheckXpReason } from '@inzpro/domain/modules/learning-xp/xp-reason'
 import {
   type OralQuizCheckPosition,
   oralQuizCheckLimit,
@@ -14,13 +8,15 @@ import {
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DailyAnswerCount } from '@inzpro/domain/modules/streak/streak'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import {
+  AnswerFact,
+  LearningAchievement,
+  LearningRewards,
+  noRewards,
+} from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
-import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
-import { reachedStreakAchievements } from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
 import { ReviewScheduler, studyDayOf } from '~backend/modules/learning/public.js'
 import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
 import { OralSessionQuizRepository } from '~backend/modules/oral-study/application/OralSessionQuizRepository.js'
@@ -43,9 +39,6 @@ import {
   knowledgeCheckReviewRating,
 } from '~backend/modules/oral-study/domain/OralSessionQuizRules.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
-import { StreakActivityService } from '~backend/modules/streak/application/StreakActivityService.js'
-
-import { quizCheckXp } from '../domain/OralXpRules.js'
 
 const sameSelection = (
   stored: ReadonlyArray<OralKnowledgeCheckOptionId>,
@@ -100,8 +93,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const learningRewardsService = yield* LearningRewardsService
-      const streakActivityService = yield* StreakActivityService
+      const learningRewards = yield* LearningRewards
 
       yield* userLocks.lockUser(userId)
 
@@ -116,7 +108,7 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
       }
 
       const check = found.value
-      let rewards = noLearningRewards
+      let rewards = noRewards
       let awardedXp = LearningXp.make(0)
 
       if (Option.isSome(check.answer)) {
@@ -135,18 +127,8 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         const isCorrect = isCorrectSelection(check.options, optionIds)
         const answeredAt = yield* DateTime.now
 
-        awardedXp = yield* learningRewardsService.awardXp({
-          userId,
-          pathId,
-          examSessionId: goal.examSessionId,
-          reason: quizCheckXpReason,
-          amount: quizCheckXp(isCorrect),
-          awardKey: `quiz:${check.quizId}:${position}`,
-          awardedAt: answeredAt,
-        })
-
         yield* oralSessionQuizRepository.recordAnswer(check.quizId, position, {
-          earnedXp: awardedXp,
+          earnedXp: LearningXp.make(0),
           selectedOptionIds: optionIds,
           isCorrect,
           answeredAt,
@@ -158,35 +140,41 @@ export const answerOralQuizCheck = Effect.fn('Study.answerOralQuizCheck')(functi
         })
         yield* applyQuizEvidence(userId, pathId, check, isCorrect, answeredAt)
 
-        const streak = yield* streakActivityService.recordStreakAnswers(
-          userId,
-          answeredAt,
-          DailyAnswerCount.make(1),
-        )
-
         const updatedQuiz = yield* oralSessionQuizReader.quiz(userId, pathId, sessionId)
-        const badges: Array<BadgeCode> = []
+        const achievements: Array<LearningAchievement> = []
 
         if (
           Option.isSome(updatedQuiz) &&
           updatedQuiz.value.answeredCount === updatedQuiz.value.answerableCount
         ) {
           const quiz = updatedQuiz.value
-          badges.push(firstCompletedOralQuizBadge)
+          achievements.push(LearningAchievement.CompletedOralQuiz())
 
           if (
             quiz.answeredCount >= oralQuizCheckLimit &&
             !(yield* oralSessionQuizReader.hasIncorrectAnswer(quiz.id))
           ) {
-            badges.push(perfectOralQuizBadge)
+            achievements.push(LearningAchievement.PerfectOralQuiz())
           }
         }
 
-        rewards = yield* learningRewardsService.grantLearningRewards(
-          { userId, pathId, examSessionId: goal.examSessionId, at: answeredAt },
-          reachedStreakAchievements(streak),
-          badges,
-        )
+        const reward = yield* learningRewards.record({
+          userId,
+          pathId,
+          examSessionId: goal.examSessionId,
+          occurredAt: answeredAt,
+          answers: [
+            AnswerFact.QuizCheck({ quizId: check.quizId, position, isCorrect, answeredAt }),
+          ],
+          completedRounds: [],
+          finishedExam: Option.none(),
+          achievements,
+        })
+
+        awardedXp = reward.earnedXp
+        rewards = reward.rewards
+
+        yield* oralSessionQuizRepository.storeAnswerXp(check.quizId, position, awardedXp)
       }
 
       const result = Option.all({

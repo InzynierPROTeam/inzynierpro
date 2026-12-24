@@ -83,7 +83,7 @@ A module owns a business area and the writes to its data.
 | `written-study`     | Written sessions, answers, reviews, evidence, progress, coverage, notes, favourites.    | `written-study`                                                 |
 | `oral-study`        | Oral sessions, self-assessment, mini-quizzes, reviews, evidence, progress.              | `oral-study`                                                    |
 | `mock-exams`        | Blueprints, attempts, drafts, deadlines and scoring.                                    | `mock-exams`                                                    |
-| `gamification`      | XP ledger, rewards, badges, streaks and rankings.                                       | `learning-xp`, `streak`, `rankings`                             |
+| `gamification`      | XP ledger, rewards, badges, streaks and rankings.                                       | `gamification`                                                  |
 | `notifications`     | The notification centre.                                                                | `notifications`                                                 |
 | `submissions`       | What learners send in and its handling status.                                          | `submissions`                                                   |
 | `editorial-work`    | The work item queue, assignments, history and redaction.                                | `work-items`                                                    |

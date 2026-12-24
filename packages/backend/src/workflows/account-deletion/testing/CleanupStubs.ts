@@ -1,13 +1,12 @@
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
+import { GamificationAccountData } from '~backend/modules/gamification/public.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
-import { XpDataService } from '~backend/modules/learning-xp/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
-import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
@@ -43,8 +42,7 @@ export const cleanupStubs = () => {
     }),
     Layer.mock(WrittenStudyAccountData)({ forgetAccount: forgetting('written study') }),
     Layer.mock(OralStudyDataService)({ forgetAccount: forgetting('oral study') }),
-    Layer.mock(XpDataService)({ forgetAccount: forgetting('XP') }),
-    Layer.mock(StreakDataService)({ forgetAccount: forgetting('streak') }),
+    Layer.mock(GamificationAccountData)({ forgetAccount: forgetting('gamification') }),
     Layer.mock(SubmissionsDataService)({ forgetAccount: forgetting('submissions') }),
     Layer.mock(NotificationAccountData)({ forgetAccount: forgetting('notifications') }),
     Layer.mock(StaffAccountData)({ forgetAccount: forgetting('staff') }),

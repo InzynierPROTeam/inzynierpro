@@ -4,12 +4,12 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLocks } from '~backend/modules/identity/public.js'
-import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
 import {
   LearningAchievement,
-  noLearningRewards,
-} from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
+  LearningRewards,
+  noRewards,
+} from '~backend/modules/gamification/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
 import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
@@ -27,7 +27,7 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const learningRewardsService = yield* LearningRewardsService
+      const learningRewards = yield* LearningRewards
 
       yield* userLocks.lockUser(userId)
 
@@ -42,17 +42,24 @@ export const endOralSession = Effect.fn('Study.endOralSession')(function* (
       }
 
       if (Option.isSome(session.value.endedAt)) {
-        return { session: session.value, rewards: noLearningRewards }
+        return { session: session.value, rewards: noRewards }
       }
 
       const ended = yield* oralStudyRepository.endSession(sessionId)
 
-      const rewards = yield* learningRewardsService.grantLearningRewards(
-        { userId, pathId, examSessionId: goal.examSessionId, at: yield* DateTime.now },
-        ended.answeredCount > 0
-          ? [LearningAchievement.FinishedSession({ part: oralExamAccess, kind: ended.kind })]
-          : [],
-      )
+      const { rewards } = yield* learningRewards.record({
+        userId,
+        pathId,
+        examSessionId: goal.examSessionId,
+        occurredAt: yield* DateTime.now,
+        answers: [],
+        completedRounds: [],
+        finishedExam: Option.none(),
+        achievements:
+          ended.answeredCount > 0
+            ? [LearningAchievement.FinishedSession({ part: oralExamAccess, kind: ended.kind })]
+            : [],
+      })
 
       return { session: ended, rewards }
     }),

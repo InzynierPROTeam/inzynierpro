@@ -1,17 +1,16 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import {
-  oralExamFeedbackBadge,
-  writtenExamFeedbackBadge,
-} from '@inzpro/domain/modules/learning-xp/badge'
-import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import {
+  LearningAchievement,
+  LearningRewards,
+  noRewards,
+} from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import { LearningRewardsService } from '~backend/modules/learning-xp/application/AwardXpService.js'
-import { noLearningRewards } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import {
@@ -36,7 +35,7 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const learningRewardsService = yield* LearningRewardsService
+      const learningRewards = yield* LearningRewards
 
       yield* userLocks.lockUser(userId)
 
@@ -66,12 +65,17 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
 
       const rewards =
         isLastStep && feedback.isAfterExam
-          ? yield* learningRewardsService.grantLearningRewards(
-              { userId, pathId, examSessionId, at: now },
-              [],
-              [examPart === writtenExamAccess ? writtenExamFeedbackBadge : oralExamFeedbackBadge],
-            )
-          : noLearningRewards
+          ? (yield* learningRewards.record({
+              userId,
+              pathId,
+              examSessionId,
+              occurredAt: now,
+              answers: [],
+              completedRounds: [],
+              finishedExam: Option.none(),
+              achievements: [LearningAchievement.GaveExamFeedback({ part: examPart })],
+            })).rewards
+          : noRewards
 
       return { feedback, rewards }
     }),

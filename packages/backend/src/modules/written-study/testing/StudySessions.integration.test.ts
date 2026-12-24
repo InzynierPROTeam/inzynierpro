@@ -4,7 +4,7 @@ import { PageLimit } from '@inzpro/domain/common/pagination'
 import type { StudySessionId } from '@inzpro/domain/modules/learning/study-session'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { Effect, Layer, Option } from 'effect'
-import { StreakActivityService } from '~backend/modules/streak/public.js'
+import { LearningRewards } from '~backend/modules/gamification/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import {
   addExamQuestion,
@@ -601,9 +601,9 @@ integration('a written study session', shared => {
           answerId: shown.answers[0]!.id,
         }).pipe(
           Effect.provide(
-            Layer.mock(StreakActivityService)({
-              recordStreakAnswers: () =>
-                Effect.fail(new InfrastructureError({ service: 'streak', cause: 'unavailable' })),
+            Layer.mock(LearningRewards)({
+              record: () =>
+                Effect.fail(new InfrastructureError({ service: 'rewards', cause: 'unavailable' })),
             }),
           ),
           Effect.flip,

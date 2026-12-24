@@ -14,7 +14,7 @@ import type {
 import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Duration, type Effect, type Option } from 'effect'
-import type { GrantedBadge } from '~backend/modules/learning-xp/public.js'
+import type { GrantedBadge } from '~backend/modules/gamification/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'

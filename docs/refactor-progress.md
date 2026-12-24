@@ -87,6 +87,8 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Temporary exception, step 6b `sources`:** `sources` holds only the upload of a source PDF and the ELI client; the rest of it is still in `learning-content`. The ELI build there calls ELI itself, so `sources/public.ts` exports the `EliClient` port, `EliUnavailable` and the `EliMetadata` type, and `temporaryPublicPorts` in the architecture policy permits the port. Moving the build into `sources` removes all of it, and the `learning-content` dependency on the client with it.
 - **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
+- **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
+- **Step 6c, `oral-study`:** the XP of a self-assessment or quiz check is known only after the reward call, so the answer is stored with no XP and then updated. The rewrite can report the activity before storing the answer.
 - **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
 - **Open product question, `preparation`:** an unpublished checklist item is hidden and cannot be ticked, and its tick is not carried to the next checklist, so it is lost even if the item is published again.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
@@ -104,7 +106,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 
 - **Step 6a, `qualifications` (done):** `checklist_items` get `published`, `source_url` and `checked_at`.
 - **Step 6b, `preparation` (done):** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
-- **Step 6b, `gamification`:** study days as `date`.
+- ~~**Step 6b, `gamification`:** study days as `date`.~~ Done, and `xp_events` keeps `recorded_at`, the time an award was recorded, in place of `created_at`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
 - **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change; both modes are changed together.
@@ -114,6 +116,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 ## Step 6 so far
 
 - **6a, `identity`:** rewritten and off `legacyModules`, with tests written from scratch. The account settings, privacy and the visibility rule moved in from `profiles`, and the settings endpoints form the `ProfileSettings` contract group on unchanged paths. `UserLockService` is now `UserLocks`. The lint rule on running effects covers `packages/auth`, except its bridge file.
+- **6b, `gamification`:** replaces `learning-xp`, `streak` and `rankings`, with tests written from scratch. Study modules, mock exams and submissions report one learning activity to `LearningRewards`, which alone decides amounts, award keys, limits, badges, bridges and their order. The XP, streak and ranking reads each come from one statement. Product rules are unchanged.
 
 ## Steps
 

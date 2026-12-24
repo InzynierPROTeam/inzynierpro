@@ -3,7 +3,7 @@ import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/erro
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
-import { toLearningRewardsDto } from '~backend/modules/learning-xp/http/Mappers.js'
+import * as SharedRewardsResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
 import { reportQuestion } from '~backend/modules/submission-processing/application/ReportQuestionCommand.js'
 import { submitAppReport } from '~backend/modules/submission-processing/application/SubmitAppReportCommand.js'
 import { submitRecalledQuestionSet } from '~backend/modules/submission-processing/application/SubmitRecalledQuestionSetCommand.js'
@@ -122,7 +122,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       ).pipe(
         Effect.map(({ feedback, rewards }) => ({
           ...toExamFeedbackDto(feedback),
-          rewards: toLearningRewardsDto(rewards),
+          rewards: SharedRewardsResponseMapper.toResponse(rewards),
         })),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),

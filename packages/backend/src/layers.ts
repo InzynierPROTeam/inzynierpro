@@ -7,14 +7,13 @@ import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/
 import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
 import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/http/WrittenCatalogueHandlers.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
+import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import * as AdminSourcesHandlers from '~backend/modules/learning-content/http/AdminSourcesHandlers.js'
 import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/ContentAssetsHandlers.js'
 import * as SourcesHandlers from '~backend/modules/learning-content/http/Handlers.js'
 import * as KnowledgeCheckDraftsHandlers from '~backend/modules/learning-content/http/KnowledgeCheckDraftsHandlers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
-import * as LearningXpHandlers from '~backend/modules/learning-xp/http/Handlers.js'
-import * as LearningXp from '~backend/modules/learning-xp/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
 import {
   processMaterialUpdateRuns,
@@ -31,14 +30,10 @@ import * as PathReset from '~backend/modules/path-reset/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import * as RankingsHandlers from '~backend/modules/rankings/http/Handlers.js'
-import * as Rankings from '~backend/modules/rankings/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
-import * as StreakHandlers from '~backend/modules/streak/http/Handlers.js'
-import * as Streak from '~backend/modules/streak/layers.js'
 import * as SubmissionsHandlers from '~backend/modules/submission-processing/http/Handlers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
 import * as OralDraftsHandlers from '~backend/modules/work-drafts/http/OralDraftsHandlers.js'
@@ -73,36 +68,35 @@ export const adapters = Layer.mergeAll(
   StoredFiles.layer,
   JobBacklogReader.layer,
   ContentCatalogue.adapters,
+  Gamification.adapters,
   Identity.adapters,
   Learning.adapters,
   LearningContent.adapters,
-  LearningXp.adapters,
   MaterialUpdates.adapters,
   MockExams.adapters,
   Notifications.adapters,
   OralStudy.adapters,
   Preparation.adapters,
   Qualifications.adapters,
-  Rankings.adapters,
   Staff.adapters,
-  Streak.adapters,
   Submissions.adapters,
   WorkItems.adapters,
   WrittenStudy.adapters,
 )
 
 export const services = Layer.mergeAll(
+  Gamification.services.pipe(
+    Layer.provide(Notifications.services.pipe(Layer.provide(Identity.services))),
+  ),
   Identity.services,
   Learning.services,
   LearningContent.services,
-  LearningXp.services,
   MockExams.services,
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
   Preparation.services,
   Qualifications.services,
   Staff.services,
-  Streak.services,
   Submissions.services.pipe(Layer.provide(Qualifications.services)),
   WorkItems.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
@@ -110,7 +104,6 @@ export const services = Layer.mergeAll(
 
 const dependentServices = Layer.mergeAll(
   LearningContent.workflows,
-  LearningXp.workflows,
   OralStudy.workflows,
   PathReset.workflows,
   Submissions.workflows,
@@ -156,10 +149,8 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       OralStudyHandlers.layer,
       MockExams.handlers,
       Qualifications.handlers,
-      StreakHandlers.layer,
-      LearningXpHandlers.layer,
       ProfilesHandlers.layer,
-      RankingsHandlers.layer,
+      Gamification.handlers,
       PathResetHandlers.layer,
       SourcesHandlers.layer,
       AdminSourcesHandlers.layer,

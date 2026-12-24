@@ -11,11 +11,12 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { DateTime, Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 import {
-  badgeAwardOf,
+  badgeAward,
+  type BadgeXpAward,
   totalXpBadges,
-} from '~backend/modules/learning-xp/domain/LearningRewardRules.js'
-import type { BadgeXpAward, XpAward } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
-import { xpPeriodsOf } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
+  type XpAward,
+  xpPeriodsOf,
+} from '~backend/modules/gamification/public.js'
 
 import { catalogueId } from './CatalogueId.js'
 
@@ -121,8 +122,8 @@ const recordSeededAward = (award: XpAward, badgeCode: BadgeCode | null) =>
     const awardedAt = DateTime.formatIso(award.awardedAt)
 
     const recorded =
-      yield* sql`INSERT INTO xp_events (user_id,amount,reason,badge_code,award_key,awarded_at,qualification_path_id,exam_session_id)
- VALUES (${award.userId},${award.amount},${award.reason},${badgeCode},${award.awardKey},${awardedAt},${award.pathId},${award.examSessionId})
+      yield* sql`INSERT INTO xp_events (user_id,amount,reason,badge_code,award_key,awarded_at,qualification_path_id,exam_session_id,recorded_at)
+ VALUES (${award.userId},${award.amount},${award.reason},${badgeCode},${award.awardKey},${awardedAt},${award.pathId},${award.examSessionId},${awardedAt})
  ON CONFLICT (user_id,award_key) DO NOTHING RETURNING award_key`
 
     if (recorded.length === 0) {
@@ -157,7 +158,7 @@ export const seedLearnerXp = (now: DateTime.Utc, learner: SeededXp) =>
       )
     }
 
-    const badgeOf = (code: BadgeCode) => badgeAwardOf({ ...trigger, at: now }, code)
+    const badgeOf = (code: BadgeCode) => badgeAward({ ...trigger, occurredAt: now }, code)
     const badgeAwards: Array<BadgeXpAward> = learner.badges.map(badgeOf)
 
     const totalXp = () =>

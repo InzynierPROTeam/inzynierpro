@@ -6,9 +6,8 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { TestClock } from 'effect/testing'
-import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
+import { AnswerFact, LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { DailyPlans, type ReviewCard } from '~backend/modules/learning/public.js'
-import { StreakActivityService } from '~backend/modules/streak/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
@@ -75,15 +74,16 @@ describe('SubmitAnswerCommand', () => {
         freeze: () => Effect.succeedNone,
         recordAnswer: () => Effect.succeed(false),
       }),
-      Layer.mock(LearningRewardsService)({
-        awardXp: ({ amount }) => Effect.as(journal.note(`award ${amount}`), amount),
-        grantLearningRewards: () =>
+      Layer.mock(LearningRewards)({
+        record: ({ answers }) =>
           rewardsFail
             ? Effect.fail(new InfrastructureError({ service: 'rewards', cause: 'unavailable' }))
-            : Effect.as(journal.note('grant rewards'), noLearningRewards),
-      }),
-      Layer.mock(StreakActivityService)({
-        recordStreakAnswers: () => Effect.as(journal.note('count streak'), Option.none()),
+            : Effect.as(
+                journal.note(
+                  `reward ${answers.map(answer => (AnswerFact.$is('Written')(answer) && answer.isDueReview ? 'a due review' : answer._tag)).join()}`,
+                ),
+                { earnedXp: LearningXp.make(3), rewards: noRewards },
+              ),
       }),
     )
 
@@ -104,13 +104,13 @@ describe('SubmitAnswerCommand', () => {
     return { journal, command }
   }
 
-  it.effect('records the answer, progress, XP and streak in one transaction', () =>
+  it.effect('records the answer, progress and reward in one transaction', () =>
     Effect.gen(function* () {
       const { journal, command } = run()
 
       expect(yield* command).toEqual({
         awardedXp: LearningXp.make(3),
-        rewards: noLearningRewards,
+        rewards: noRewards,
         question: ApplicationFixtures.storedQuestion,
         session: ApplicationFixtures.storedSession(),
       })
@@ -121,9 +121,7 @@ describe('SubmitAnswerCommand', () => {
         'save answer',
         'record evidence',
         'cover question',
-        'award 3',
-        'count streak',
-        'grant rewards',
+        'reward Written',
         'read question',
         'read session',
         'commit',
@@ -131,14 +129,16 @@ describe('SubmitAnswerCommand', () => {
     }),
   )
 
-  it.effect('pays a due review one more and leaves the coverage alone', () =>
+  it.effect('reports a due review and leaves the coverage alone', () =>
     Effect.gen(function* () {
       const { journal, command } = run({
         found: Option.some(StudyFixtures.studySession(undefined, { kind: reviewStudySession })),
         dueAt: Option.some(StudyFixtures.openedAt),
       })
 
-      expect((yield* command).awardedXp).toBe(4)
+      yield* command
+
+      expect(journal.entries).toContain('reward a due review')
       expect(journal.entries).not.toContain('cover question')
     }),
   )
@@ -151,7 +151,7 @@ describe('SubmitAnswerCommand', () => {
 
       expect(yield* command).toEqual({
         awardedXp: LearningXp.make(0),
-        rewards: noLearningRewards,
+        rewards: noRewards,
         question: ApplicationFixtures.storedQuestion,
         session: ApplicationFixtures.storedSession(),
       })

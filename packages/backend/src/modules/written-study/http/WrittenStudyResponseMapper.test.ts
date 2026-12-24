@@ -10,7 +10,6 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
-import { noLearningRewards } from '~backend/modules/learning-xp/public.js'
 
 import type { SessionNextStep } from '../domain/SessionNextStep.js'
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
@@ -264,9 +263,5 @@ describe('WrittenStudyResponseMapper', () => {
         }),
       ).note.updatedAt,
     ).toBe(openedIso)
-    expect(WrittenStudyResponseMapper.toRewardsResponse(noLearningRewards)).toEqual({
-      roundReward: null,
-      badges: [],
-    })
   })
 })
