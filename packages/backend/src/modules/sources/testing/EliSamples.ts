@@ -1,0 +1,39 @@
+import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliArticleCount } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import { Option } from 'effect'
+
+import type { EliBaseText } from '../domain/EliDocumentModel.js'
+import type { EliMetadata } from '../domain/EliPublication.js'
+import { day, section } from './SourceSamples.js'
+
+export const actId = EliIdentifier.make('DU/2024/10')
+
+export const amendingId = EliIdentifier.make('DU/2025/5')
+
+export const metadata = (fields: Partial<EliMetadata> = {}): EliMetadata => ({
+  identifier: actId,
+  documentIdentifier: actId,
+  title: 'Prawo budowlane',
+  label: 'Dz.U. 2024 poz. 10',
+  documentKind: 'act',
+  textKind: 'consolidated',
+  effectiveFrom: day('2024-02-01'),
+  stateDate: day('2024-01-01'),
+  hasHtml: true,
+  amendments: [],
+  amendedActs: [],
+  promulgatedAt: day('2024-01-05'),
+  ...fields,
+})
+
+export const baseText = (fields: Partial<EliBaseText> = {}): EliBaseText => ({
+  ...metadata(),
+  sections: [section('art:1'), section('art:2')],
+  pdf: {
+    body: new Uint8Array([1]),
+    pageCount: DocumentPageCount.make(2),
+    articleCount: Option.some(EliArticleCount.make(2)),
+  },
+  ...fields,
+})
