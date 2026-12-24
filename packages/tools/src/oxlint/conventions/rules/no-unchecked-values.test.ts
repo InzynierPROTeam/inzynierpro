@@ -14,7 +14,7 @@ tester.run('conventions/no-unchecked-values', noUncheckedValuesRule, {
     { filename: command, code: 'const value = !session' },
     { filename: command, code: 'if (session !== undefined) { use(session) }' },
     {
-      filename: file('modules/preparation/application/Load.ts'),
+      filename: file('modules/profiles/application/Load.ts'),
       code: 'const value = session!',
     },
     {

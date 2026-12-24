@@ -13,7 +13,7 @@ tester.run('conventions/no-forks-outside-boundaries', noForksOutsideBoundariesRu
     { filename: file('modules/study/jobs/RecoveryHandler.ts'), code: forked },
     { filename: file('layers.ts'), code: forked },
     { filename: file('modules/study/application/StartSessionCommand.test.ts'), code: forked },
-    { filename: file('modules/preparation/application/Load.ts'), code: forked },
+    { filename: file('modules/profiles/application/Load.ts'), code: forked },
     {
       filename: file('modules/study/application/StartSessionCommand.ts'),
       code: 'const copy = repository.fork(session)',

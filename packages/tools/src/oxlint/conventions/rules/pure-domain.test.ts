@@ -60,7 +60,7 @@ tester.run('conventions/pure-domain', pureDomainRule, {
       code: "import type { Random } from 'effect'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/preparation/domain/PathRules.ts',
+      filename: '/repo/packages/backend/src/modules/profiles/domain/PathRules.ts',
       code: 'const now = DateTime.now',
     },
   ],

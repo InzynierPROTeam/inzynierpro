@@ -15,7 +15,7 @@ tester.run('conventions/no-manual-scopes', noManualScopesRule, {
     { filename: file('testing/Sessions.ts'), code: opened },
     { filename: '/repo/packages/backend/src/runtime/worker/Supervision.ts', code: opened },
     {
-      filename: '/repo/packages/backend/src/modules/preparation/application/Load.ts',
+      filename: '/repo/packages/backend/src/modules/profiles/application/Load.ts',
       code: opened,
     },
   ],
