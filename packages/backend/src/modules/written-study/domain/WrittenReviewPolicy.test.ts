@@ -135,19 +135,17 @@ describe('WrittenReviewPolicy', () => {
         const projection = Option.getOrThrow(yield* replay(history))
 
         expect({
-          learningEventId: projection.learningEventId,
-          dueAt: DateTime.formatIso(projection.card.dueAt),
-          state: projection.card.state,
-          reps: projection.card.reps,
-          lapses: projection.card.lapses,
-          stability: projection.card.stability.toFixed(4),
-          difficulty: projection.card.difficulty.toFixed(4),
+          dueAt: DateTime.formatIso(projection.dueAt),
+          state: projection.state,
+          reps: projection.reps,
+          lapses: projection.lapses,
+          stability: projection.stability.toFixed(4),
+          difficulty: projection.difficulty.toFixed(4),
         }).toMatchInlineSnapshot(`
           {
             "difficulty": "9.5317",
             "dueAt": "2027-01-12T18:10:00.000Z",
             "lapses": 1,
-            "learningEventId": "019a0000-0000-7000-8000-000000000505",
             "reps": 4,
             "stability": "0.8832",
             "state": 3,
@@ -186,10 +184,11 @@ describe('WrittenReviewPolicy', () => {
           const returned = Option.getOrThrow(yield* replay([study, late]))
 
           expect(returned).toMatchObject({
-            learningEventId: late.id,
-            card: { reps: 2, lapses: 1, lastReviewAt: Option.some(study.answeredAt) },
+            reps: 2,
+            lapses: 1,
+            lastReviewAt: Option.some(study.answeredAt),
           })
-          expect(DateTime.isLessThan(returned.card.dueAt, studied.card.dueAt)).toBe(true)
+          expect(DateTime.isLessThan(returned.dueAt, studied.dueAt)).toBe(true)
         }),
     )
 
@@ -212,7 +211,7 @@ describe('WrittenReviewPolicy', () => {
 
         expect(yield* replay([study, late, sameDay])).toEqual(returned)
         expect(yield* replay([study, late, sameDay, nextDay])).toMatchObject(
-          Option.some({ learningEventId: nextDay.id, card: { reps: 3, lapses: 1 } }),
+          Option.some({ reps: 3, lapses: 1 }),
         )
       }),
     )
