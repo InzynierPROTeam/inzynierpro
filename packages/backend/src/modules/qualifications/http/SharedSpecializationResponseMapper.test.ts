@@ -6,9 +6,10 @@ import {
 } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Option, Schema } from 'effect'
 
+import type { Specialization } from '../domain/QualificationPath.js'
 import * as SharedSpecializationResponseMapper from './SharedSpecializationResponseMapper.js'
 
-const specialization = {
+const specialization: Omit<Specialization, 'description'> = {
   id: SpecializationId.make('0190a000-0000-7000-8000-000000000001'),
   code: structuralSpecializationCode,
   name: 'Name',

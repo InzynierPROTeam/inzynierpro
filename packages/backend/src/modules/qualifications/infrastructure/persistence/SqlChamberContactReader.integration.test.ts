@@ -25,7 +25,11 @@ const owner = {
   checkedAt,
 }
 
-const office = (name: string, sortOrder: number, isPrimary = false) => ({
+const office = (
+  name: string,
+  sortOrder: number,
+  isPrimary = false,
+): QualificationFixtures.NewChamberOffice => ({
   ...owner,
   name,
   address: 'Address',
@@ -36,7 +40,7 @@ const office = (name: string, sortOrder: number, isPrimary = false) => ({
   emails: [],
 })
 
-const website = (url: string, sortOrder: number) => ({
+const website = (url: string, sortOrder: number): QualificationFixtures.NewChamberWebsite => ({
   ...owner,
   url,
   label: Option.none<string>(),
@@ -94,7 +98,9 @@ integration('SqlChamberContactReader', shared => {
 
     it.effect('keeps a contact with exactly one chamber', () =>
       Effect.gen(function* () {
-        const owners = [
+        const owners: ReadonlyArray<
+          Pick<QualificationFixtures.NewChamberOffice, 'generalChamberId' | 'districtChamberId'>
+        > = [
           { generalChamberId: Option.none(), districtChamberId: Option.none() },
           { generalChamberId: Option.some(engineers), districtChamberId: Option.some(district) },
         ]

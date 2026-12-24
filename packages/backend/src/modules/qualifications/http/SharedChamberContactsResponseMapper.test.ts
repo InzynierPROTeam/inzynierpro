@@ -8,6 +8,7 @@ import {
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { DateTime, Option, Schema } from 'effect'
 
+import type { ChamberContacts } from '../domain/ChamberContact.js'
 import * as SharedChamberContactsResponseMapper from './SharedChamberContactsResponseMapper.js'
 
 const checkedAt = DateTime.makeUnsafe('2026-11-20T12:00:00.000Z')
@@ -27,7 +28,7 @@ const office = {
   sourceUrl: 'https://example.com',
 }
 
-const website = {
+const website: Omit<ChamberContacts['websites'][number], 'label' | 'checkedAt'> = {
   id: ChamberWebsiteId.make('0190a000-0000-7000-8000-000000000003'),
   url: 'https://example.com',
   kind: websiteKind,
