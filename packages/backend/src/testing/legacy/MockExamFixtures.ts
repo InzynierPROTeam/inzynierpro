@@ -13,8 +13,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import type { NewQuestionReference } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 import type { ExamBlueprintDraft } from '~backend/modules/mock-exams/public.js'
 import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
@@ -24,6 +22,7 @@ import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixture
 import { technicalConfiguration } from '~backend/testing/legacy/Preparation.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import { addFixtureQuestion } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 const combinedKind = '70000000-0000-7000-8000-000000000003'
 export const constructionKind = '70000000-0000-7000-8000-000000000001'
@@ -57,16 +56,14 @@ export const resolveFixturePath = (configuration: typeof CompleteOnboardingPaylo
 const addFixtureDocument = (pathId: QualificationPathId) =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
-
       const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(
         SecureRandom.uuidV7Unsafe(),
       )
 
-      yield* learningContentRepository.createDocument(
+      yield* SourceFixtures.createDocument(
         fixtureReferenceDocument(documentId, `Test-only exam document ${documentId}`),
       )
-      yield* attachPathDocument(pathId, documentId)
+      yield* SourceFixtures.attachPathDocument(pathId, documentId)
 
       return documentId
     }),

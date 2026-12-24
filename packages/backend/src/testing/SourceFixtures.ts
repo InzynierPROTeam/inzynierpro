@@ -1,0 +1,50 @@
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Effect } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
+import { QualificationPaths } from '~backend/modules/qualifications/public.js'
+
+import type {
+  ReferenceDocument,
+  DocumentEdition,
+  DocumentSectionContent,
+  SectionRelocation,
+} from './SourceFixtureModels.js'
+import { write as run } from './SourceFixtureStatements.js'
+
+export const createDocument = (document: ReferenceDocument) =>
+  run(statements => statements.addDocument(document))
+
+export const createEdition = (edition: DocumentEdition) =>
+  run(statements => statements.addEdition(edition))
+
+export const saveSectionContent = (section: DocumentSectionContent) =>
+  run(statements => statements.saveSectionContent(section))
+
+export const publishEdition = (editionId: DocumentEditionId) =>
+  run(statements => statements.publishEdition(editionId))
+
+export const recordSectionRelocation = (relocation: SectionRelocation) =>
+  run(statements => statements.addSectionRelocation(relocation))
+
+export const makeCurrentEdition = (documentId: ReferenceDocumentId, editionId: DocumentEditionId) =>
+  run(statements => statements.makeCurrentEdition({ documentId, editionId }))
+
+export const attachPathDocument = Effect.fn('SourceFixtures.attachPathDocument')(function* (
+  pathId: QualificationPathId,
+  documentId: ReferenceDocumentId,
+) {
+  const transaction = yield* Transaction
+  const qualificationPaths = yield* QualificationPaths
+
+  return yield* transaction.run(
+    Effect.gen(function* () {
+      yield* qualificationPaths.lockExclusive(pathId)
+      const { position } = yield* run(statements => statements.findNextDocumentPosition(pathId))
+      yield* run(statements =>
+        statements.attachDocument({ qualificationPathId: pathId, documentId, position }),
+      )
+    }),
+  )
+})

@@ -29,7 +29,6 @@ import { Effect, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { WrittenEditingService } from '~backend/modules/learning-content/application/WrittenEditingService.js'
 import {
@@ -49,6 +48,7 @@ import { archivePath } from '~backend/modules/preparation/application/ArchivePat
 import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { onTestDatabase } from './OnTestDatabase.js'
 
@@ -89,10 +89,9 @@ export const pathOf = Effect.fnUntraced(function* (configuration: typeof examCon
 })
 
 export const addExamDocument = Effect.fnUntraced(function* (pathId: QualificationPathId) {
-  const learningContentRepository = yield* LearningContentRepository
   const id = ReferenceDocumentId.make(yield* uuid)
 
-  yield* learningContentRepository.createDocument({
+  yield* SourceFixtures.createDocument({
     id,
     kind: statuteDocument,
     code: ReferenceDocumentCode.make(`test-${id}`),
@@ -100,7 +99,7 @@ export const addExamDocument = Effect.fnUntraced(function* (pathId: Qualificatio
     title: `Exam document ${id}`,
     description: Option.none(),
   })
-  yield* attachPathDocument(pathId, id)
+  yield* SourceFixtures.attachPathDocument(pathId, id)
 
   return id
 })
@@ -262,7 +261,7 @@ export const attachExamQuestion = Effect.fnUntraced(function* (
 ) {
   const learningContentRepository = yield* LearningContentRepository
 
-  yield* attachPathDocument(pathId, documentId)
+  yield* SourceFixtures.attachPathDocument(pathId, documentId)
   yield* learningContentRepository.attachQuestion(pathId, documentId, questionId)
 })
 

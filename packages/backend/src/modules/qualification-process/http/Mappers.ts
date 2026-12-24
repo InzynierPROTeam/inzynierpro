@@ -5,13 +5,13 @@ import type {
 } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { QualificationChecklist } from '~backend/modules/qualification-process/domain/ChecklistModel.js'
 import type {
   ProcessGuide,
   ProcessGuideStage,
 } from '~backend/modules/qualification-process/domain/ProcessStageModel.js'
 import * as SharedExamSessionResponseMapper from '~backend/modules/qualifications/http/SharedExamSessionResponseMapper.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 const toProcessGuideStageDto = (

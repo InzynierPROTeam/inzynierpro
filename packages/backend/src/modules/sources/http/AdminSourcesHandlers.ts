@@ -1,0 +1,281 @@
+import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import {
+  EliBuildNotFound,
+  ReferenceDocumentNotFound,
+  SourceConflict,
+} from '@inzpro/api-contracts/modules/learning-content/errors'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { Effect, Option } from 'effect'
+import { HttpApiBuilder } from 'effect/http-api'
+import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+
+import * as ChangeEditionSharingCommand from '../application/ChangeEditionSharingCommand.js'
+import * as CreateDocumentCommand from '../application/CreateDocumentCommand.js'
+import * as CreateEditionCommand from '../application/CreateEditionCommand.js'
+import * as EditDocumentCommand from '../application/EditDocumentCommand.js'
+import * as EditEditionCommand from '../application/EditEditionCommand.js'
+import * as GetDocumentQuery from '../application/GetDocumentQuery.js'
+import * as GetEditionQuery from '../application/GetEditionQuery.js'
+import * as GetEditionSectionsQuery from '../application/GetEditionSectionsQuery.js'
+import * as GetEliBuildQuery from '../application/GetEliBuildQuery.js'
+import * as ListDocumentsQuery from '../application/ListDocumentsQuery.js'
+import * as ListEditionsQuery from '../application/ListEditionsQuery.js'
+import * as ListRelocationsQuery from '../application/ListRelocationsQuery.js'
+import * as PublishEditionCommand from '../application/PublishEditionCommand.js'
+import * as RecordRelocationCommand from '../application/RecordRelocationCommand.js'
+import * as RemoveUnitCommand from '../application/RemoveUnitCommand.js'
+import * as SaveUnitCommand from '../application/SaveUnitCommand.js'
+import * as StartEliBuildCommand from '../application/StartEliBuildCommand.js'
+import * as AdminSourceMapper from './AdminSourceMapper.js'
+
+const toSignedEditionTree = withContentAssetAddresses(
+  (tree: Effect.Success<ReturnType<typeof GetEditionSectionsQuery.execute>>) =>
+    tree.sections.flatMap(section => Option.toArray(section.content)),
+  AdminSourceMapper.toEditionTreeResponse,
+)
+
+export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
+  handlers
+    .handle('StartEliBuild', ({ payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          StartEliBuildCommand.execute({
+            actorId: user.id,
+            identifier: payload.identifier,
+            amendments: Option.fromUndefinedOr(payload.amendments),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('GetEliBuild', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetEliBuildQuery.execute({ actorId: user.id, buildId: params.buildId }),
+        ),
+        Effect.map(AdminSourceMapper.toEliBuildResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          EliBuildNotFound: () => Effect.fail(new EliBuildNotFound()),
+        }),
+      ),
+    )
+    .handle('ListDocuments', ({ query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user => ListDocumentsQuery.execute({ actorId: user.id, page: query })),
+        Effect.map(page => mapOffsetPage(page, AdminSourceMapper.toDocumentResponse)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('GetDocument', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetDocumentQuery.execute({ actorId: user.id, documentId: params.documentId }),
+        ),
+        Effect.map(AdminSourceMapper.toDocumentResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('CreateDocument', ({ payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateDocumentCommand.execute({
+            actorId: user.id,
+            document: AdminSourceMapper.toDocumentDetails(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('EditDocument', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          EditDocumentCommand.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+            document: AdminSourceMapper.toDocumentDetails(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('ListRelocations', ({ params, query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ListRelocationsQuery.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            page: query,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('ListEditions', ({ params, query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ListEditionsQuery.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, AdminSourceMapper.toEditionSummary)),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('GetEdition', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetEditionQuery.execute({ actorId: user.id, editionId: params.editionId }),
+        ),
+        Effect.map(AdminSourceMapper.toEditionResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('GetEditionSections', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetEditionSectionsQuery.execute({ actorId: user.id, editionId: params.editionId }),
+        ),
+        Effect.flatMap(toSignedEditionTree),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+        }),
+      ),
+    )
+    .handle('CreateEdition', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateEditionCommand.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+            edition: AdminSourceMapper.toEditionDetails(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('EditEdition', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          EditEditionCommand.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            edition: AdminSourceMapper.toEditionDetails(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('SaveUnit', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          SaveUnitCommand.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            ...AdminSourceMapper.toUnitEdit(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('RemoveUnit', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          RemoveUnitCommand.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            address: payload.address,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('RecordRelocation', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          RecordRelocationCommand.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            relocation: payload,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('PublishEdition', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          PublishEditionCommand.execute({ actorId: user.id, editionId: params.editionId }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('ChangeEditionSharing', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ChangeEditionSharingCommand.execute({
+            actorId: user.id,
+            editionId: params.editionId,
+            sharing: payload,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    ),
+)

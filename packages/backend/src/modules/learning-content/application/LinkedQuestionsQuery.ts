@@ -7,8 +7,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 
-import { requireFullContentDocument } from './DocumentSectionsQuery.js'
 import { LinkedQuestionReader } from './LinkedQuestionReader.js'
 
 export const getDocumentQuestionCounts = Effect.fn('LearningContent.getDocumentQuestionCounts')(
@@ -19,7 +19,8 @@ export const getDocumentQuestionCounts = Effect.fn('LearningContent.getDocumentQ
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
     const assignment = yield* requirePathAccess(userId, pathId)
-    const document = yield* requireFullContentDocument(pathId, code, editionId)
+    const referenceDocuments = yield* ReferenceDocuments
+    const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader
 
     return yield* linkedQuestionReader.unitQuestionCounts(
@@ -40,7 +41,8 @@ export const getLinkedWrittenQuestions = Effect.fn('LearningContent.getLinkedWri
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
     yield* requirePathAccess(userId, pathId, { part: writtenExamAccess })
-    const document = yield* requireFullContentDocument(pathId, code, editionId)
+    const referenceDocuments = yield* ReferenceDocuments
+    const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader
 
     return yield* linkedQuestionReader.linkedWrittenQuestions(
@@ -61,7 +63,8 @@ export const getLinkedOralQuestions = Effect.fn('LearningContent.getLinkedOralQu
     editionId: Option.Option<DocumentEditionId> = Option.none(),
   ) {
     yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
-    const document = yield* requireFullContentDocument(pathId, code, editionId)
+    const referenceDocuments = yield* ReferenceDocuments
+    const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
     const linkedQuestionReader = yield* LinkedQuestionReader
 
     return yield* linkedQuestionReader.linkedOralQuestions(

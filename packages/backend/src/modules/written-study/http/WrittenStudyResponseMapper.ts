@@ -20,10 +20,7 @@ import {
   startStudyNextStep,
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
-import {
-  toQuestionReferenceDto,
-  toResolvedRichContentDto,
-} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/public.js'
 import type { LearningRewards } from '~backend/modules/learning-xp/public.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
@@ -33,6 +30,7 @@ import {
   correctPercent,
   studySessionStatus,
 } from '~backend/modules/learning/public.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { QuestionNoteItem } from '../domain/PersonalQuestion.js'

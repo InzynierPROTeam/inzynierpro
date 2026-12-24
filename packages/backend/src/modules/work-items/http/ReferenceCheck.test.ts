@@ -10,10 +10,9 @@ import {
   officialConsolidatedText,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
-import { DateTime, Effect, Option } from 'effect'
+import { DateTime, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { startTestApi, type TestApi } from '~backend/testing/legacy/ApiServer.js'
 import {
   addFixtureReferenceDocument,
@@ -28,6 +27,7 @@ import {
   staffAccount,
   writtenQuestionsClient,
 } from '~backend/testing/legacy/WrittenQuestionEditing.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 let api: TestApi
 
@@ -60,21 +60,17 @@ test('an edition pair checks changed, removed and relocated essential units once
   const newEditionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
   await runFixture(
-    Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
-
-      yield* learningContentRepository.createEdition({
-        id: newEditionId,
-        documentId: before.id,
-        label: 'New edition',
-        textKind: officialConsolidatedText,
-        effectiveFrom: DateTime.makeUnsafe('2025-01-01T00:00:00.000Z'),
-        externalUrl: 'https://isap.sejm.gov.pl/',
-        pdfAssetId: Option.none(),
-        availability: fullContentAvailability,
-        downloadable: false,
-        published: false,
-      })
+    SourceFixtures.createEdition({
+      id: newEditionId,
+      documentId: before.id,
+      label: 'New edition',
+      textKind: officialConsolidatedText,
+      effectiveFrom: DateTime.makeUnsafe('2025-01-01T00:00:00.000Z'),
+      externalUrl: 'https://isap.sejm.gov.pl/',
+      pdfAssetId: Option.none(),
+      availability: fullContentAvailability,
+      downloadable: false,
+      published: false,
     }),
   )
   await saveFixtureSectionContent(newEditionId, {
@@ -213,9 +209,7 @@ test('an edition pair checks changed, removed and relocated essential units once
   )
 
   expect(premature.status).toBe(409)
-  await runFixture(
-    LearningContentRepository.use(repository => repository.publishEdition(newEditionId)),
-  )
+  await runFixture(SourceFixtures.publishEdition(newEditionId))
 
   const confirmation = await client.send(
     editor,

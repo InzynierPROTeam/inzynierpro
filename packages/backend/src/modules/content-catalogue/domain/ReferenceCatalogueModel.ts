@@ -4,7 +4,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { type Option } from 'effect'
-import { type DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import { type DocumentSection } from '~backend/modules/sources/public.js'
 
 import { ContentPath } from './CatalogueModel.js'
 

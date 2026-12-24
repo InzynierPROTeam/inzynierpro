@@ -19,6 +19,7 @@ import {
   workItemsHandlePermission,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { SectionPosition } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
@@ -35,8 +36,10 @@ import { DateTime, Duration, Effect, Exit, Layer, Option, Schema, Scope } from '
 import { SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { workerApplication } from '~backend/layers.js'
-import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import { processEliBuilds, workerApplication } from '~backend/layers.js'
+import { EditionRepository } from '~backend/modules/sources/application/ports/EditionRepository.js'
+import { EliBuildRepository } from '~backend/modules/sources/application/ports/EliBuildRepository.js'
+import { ReferenceDocumentRepository } from '~backend/modules/sources/application/ports/ReferenceDocumentRepository.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -52,12 +55,7 @@ import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
 import { learningRequest, loginForPreparation } from '~backend/testing/legacy/Preparation.js'
 import { createStudyFixture } from '~backend/testing/legacy/PreparationFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-
-import { attachPathDocument } from '../application/AttachPathDocumentCommand.js'
-import { EliBuildRepository } from '../application/EliBuildRepository.js'
-import { LearningContentRepository } from '../application/LearningContentRepository.js'
-import { SourceRepository } from '../application/SourceRepository.js'
-import * as LearningContent from '../layers.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 const buildTimeout = Duration.toMillis(Duration.minutes(1))
 
@@ -139,15 +137,15 @@ beforeAll(async () => {
   ).pipe(Layer.provide(S3FileStorage.layer))
 
   const worker = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
-    Layer.provide(LearningContent.eliBuild),
+    Layer.provide(Sources.eliBuild),
     Layer.provide([
       workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
-      LearningContent.eliBaseText.pipe(
+      Sources.eliBaseText.pipe(
         Layer.provideMerge([
           Sources.eliClient.pipe(
             Layer.provide(Layer.succeed(HttpClient.HttpClient, fixtureClient)),
           ),
-          LearningContent.eliDocumentParser,
+          Sources.eliDocumentClient,
         ]),
       ),
       FileUploads.layer.pipe(
@@ -158,6 +156,7 @@ beforeAll(async () => {
         ]),
       ),
     ]),
+    Layer.provide(SecureRandom.layerWebCrypto),
   )
 
   await Effect.runPromise(Layer.buildWithScope(worker, scope))
@@ -240,10 +239,9 @@ const waitForBuild = async (editor: TestVisitor, id: EliBuildId) => {
 const priorEdition = (documentId: ReferenceDocumentId) =>
   runFixture(
     Effect.gen(function* () {
-      const sourceRepository = yield* SourceRepository
-      const learningContentRepository = yield* LearningContentRepository
+      const editionRepository = yield* EditionRepository
 
-      const { id } = yield* sourceRepository.createEdition({
+      const { id } = yield* editionRepository.create({
         documentId,
         label: 'Previous base text',
         textKind: 'original',
@@ -257,7 +255,7 @@ const priorEdition = (documentId: ReferenceDocumentId) =>
         stateDate: Option.none(),
       })
 
-      yield* learningContentRepository.saveSectionContent({
+      yield* SourceFixtures.saveSectionContent({
         editionId: id,
         address: DocumentSectionAddress.make('art:1'),
         parentAddress: Option.none(),
@@ -276,7 +274,7 @@ test('recovers the review of an existing completed ELI draft and publishes it', 
   const editor = await manager()
 
   const document = await runFixture(
-    SourceRepository.use(repository =>
+    ReferenceDocumentRepository.use(repository =>
       repository.create({
         kind: 'statute',
         code: ReferenceDocumentCode.make('recovered-eli-review-fixture'),
@@ -290,14 +288,17 @@ test('recovers the review of an existing completed ELI draft and publishes it', 
 
   const editionId = await priorEdition(document.id)
 
+  const session = await (await editor.session()).json()
+
   const buildId = await runFixture(
     Effect.gen(function* () {
       const eliBuildRepository = yield* EliBuildRepository
 
-      const { id } = yield* eliBuildRepository.create(
-        EliIdentifier.make('DU/2024/1'),
-        Option.none(),
-      )
+      const { id } = yield* eliBuildRepository.create({
+        actorId: UserId.make(session.user.id),
+        identifier: EliIdentifier.make('DU/2024/1'),
+        amendments: Option.none(),
+      })
 
       yield* eliBuildRepository.complete(id, editionId, {
         stateDate: DateTime.makeUnsafe('2024-01-01'),
@@ -306,6 +307,7 @@ test('recovers the review of an existing completed ELI draft and publishes it', 
         warnings: [],
         comparison: Option.none(),
         amendmentBase: Option.none(),
+        changes: [],
       })
 
       return id
@@ -348,18 +350,16 @@ test('retries a failed upload without leaving an edition and reuses the successf
 
   const previousEditionId = await priorEdition(ReferenceDocumentId.make(buildingLaw.id))
   await runFixture(
-    LearningContentRepository.use(repository =>
-      repository.saveSectionContent({
-        editionId: previousEditionId,
-        address: DocumentSectionAddress.make('art:9999'),
-        parentAddress: Option.none(),
-        position: SectionPosition.make(2),
-        title: Option.none(),
-        marker: Option.none(),
-        status: inForceSection,
-        content: Option.some(paragraphs('Removed article.')),
-      }),
-    ),
+    SourceFixtures.saveSectionContent({
+      editionId: previousEditionId,
+      address: DocumentSectionAddress.make('art:9999'),
+      parentAddress: Option.none(),
+      position: SectionPosition.make(2),
+      title: Option.none(),
+      marker: Option.none(),
+      status: inForceSection,
+      content: Option.some(paragraphs('Removed article.')),
+    }),
   )
   const editions = `documents/${buildingLaw.id}/editions`
   const before = (await (await request(editor, editions)).json()).meta.total
@@ -607,18 +607,16 @@ test('applies recognized fixture instructions in order and records the changed u
   expect((await waitForBuild(editor, repeated.id)).editionId).toBe(editionId)
 
   await runFixture(
-    LearningContentRepository.use(repository =>
-      repository.saveSectionContent({
-        editionId,
-        address: DocumentSectionAddress.make('art:2'),
-        parentAddress: Option.some(DocumentSectionAddress.make('rozdz:1')),
-        position: SectionPosition.make(2),
-        title: Option.none(),
-        marker: Option.none(),
-        status: inForceSection,
-        content: Option.some(paragraphs('A differing draft.')),
-      }),
-    ),
+    SourceFixtures.saveSectionContent({
+      editionId,
+      address: DocumentSectionAddress.make('art:2'),
+      parentAddress: Option.some(DocumentSectionAddress.make('rozdz:1')),
+      position: SectionPosition.make(2),
+      title: Option.none(),
+      marker: Option.none(),
+      status: inForceSection,
+      content: Option.some(paragraphs('A differing draft.')),
+    }),
   )
 
   const rebuild = await request(editor, 'eli-builds', 'POST', {
@@ -767,7 +765,9 @@ test('discovers and applies amendments by effective date and exposes the officia
     '/onboarding',
     Schema.encodeSync(CompleteOnboardingPayload)(fixture.config),
   )
-  await runFixture(attachPathDocument(fixture.pathId, ReferenceDocumentId.make(edition.documentId)))
+  await runFixture(
+    SourceFixtures.attachPathDocument(fixture.pathId, ReferenceDocumentId.make(edition.documentId)),
+  )
 
   const prefix = `/api/v1/sources/paths/${fixture.pathId}`
   const code = 'eli-du-2025-9996'

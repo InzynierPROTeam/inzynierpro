@@ -10,9 +10,7 @@ import { SecureRandom } from 'effect/crypto'
 import { HttpClient } from 'effect/http'
 import { Transaction } from '~backend/database/Transaction.js'
 import { httpServerLayer } from '~backend/http.js'
-import { workerApplication } from '~backend/layers.js'
-import * as LearningContent from '~backend/modules/learning-content/layers.js'
-import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import { processEliBuilds, workerApplication } from '~backend/layers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import { env } from '~backend/runtime/config/Environment.js'
 import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
@@ -67,13 +65,13 @@ const program = Effect.gen(function* () {
     Supervision.use(supervision => supervision.supervise('processEliBuilds', processEliBuilds)),
   ).pipe(
     Layer.provide(Supervision.layer),
-    Layer.provide(LearningContent.eliBuild),
+    Layer.provide(Sources.eliBuild),
     Layer.provide([
       workerApplication.pipe(Layer.provide(jobQueueStoreLayer()), Layer.provide(testDatabaseLayer)),
-      LearningContent.eliBaseText.pipe(
+      Sources.eliBaseText.pipe(
         Layer.provideMerge([
           Sources.eliClient.pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, recordedEli))),
-          LearningContent.eliDocumentParser,
+          Sources.eliDocumentClient,
         ]),
       ),
       FileUploads.layer.pipe(
@@ -84,6 +82,7 @@ const program = Effect.gen(function* () {
         ]),
       ),
     ]),
+    Layer.provide(SecureRandom.layerWebCrypto),
   )
 
   return yield* Layer.launch(

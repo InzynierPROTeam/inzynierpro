@@ -5,7 +5,7 @@ import type {
 } from '@inzpro/api-contracts/modules/knowledge-check-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type {

@@ -1,4 +1,3 @@
-import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { OralKnowledgeCheckRevisionId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
@@ -10,10 +9,6 @@ import {
   RevisionChangeKind,
   substantiveChange,
 } from '@inzpro/domain/modules/learning-content/question-revision'
-import {
-  PathDocumentPosition,
-  ReferenceDocumentId,
-} from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
@@ -35,13 +30,6 @@ import {
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
-import {
-  documentEditions,
-  documentSectionContents,
-  pathDocuments,
-  referenceDocuments,
-  sectionRelocations,
-} from '~backend/database/tables/sources.js'
 
 const written = writtenQuestions.as('q')
 
@@ -50,10 +38,6 @@ const writtenCurrent = questionRevisions.as('r')
 const oral = oralQuestions.as('q')
 
 const oralCurrent = oralRevisions.as('r')
-
-const nextDocument = Table.select({
-  position: Table.expression(PathDocumentPosition)`COALESCE(MAX(${pathDocuments.position}), 0) + 1`,
-})
 
 const nextOralCategory = Table.select({
   position: Table.expression(
@@ -64,131 +48,6 @@ const nextOralCategory = Table.select({
 const existingRow = Schema.Struct({})
 
 export const makeLearningContentStatements = (sql: SqlClient.SqlClient) => ({
-  addDocument: SqlSchema.void({
-    Request: referenceDocuments.insertSchema(
-      'id',
-      'kind',
-      'code',
-      'abbreviation',
-      'title',
-      'description',
-    ),
-    execute: values => sql`INSERT INTO ${referenceDocuments} ${sql.insert(values)}`,
-  }),
-  addEdition: SqlSchema.void({
-    Request: Schema.Struct({
-      ...documentEditions.insertSchema(
-        'id',
-        'documentId',
-        'label',
-        'textKind',
-        'effectiveFrom',
-        'externalUrl',
-        'pdfAssetId',
-        'availability',
-        'downloadable',
-      ).fields,
-      published: Schema.Boolean,
-    }),
-    execute: edition => {
-      const publishedAt = edition.published ? sql`clock_timestamp()` : sql`NULL`
-
-      return sql`
-        INSERT INTO ${documentEditions} (${Table.names(
-          documentEditions.id,
-          documentEditions.documentId,
-          documentEditions.label,
-          documentEditions.textKind,
-          documentEditions.effectiveFrom,
-          documentEditions.externalUrl,
-          documentEditions.pdfAssetId,
-          documentEditions.availability,
-          documentEditions.downloadable,
-          documentEditions.publishedAt,
-        )})
-        VALUES (${edition.id}, ${edition.documentId}, ${edition.label}, ${edition.textKind}, ${edition.effectiveFrom}, ${edition.externalUrl}, ${edition.pdfAssetId}, ${edition.availability}, ${edition.downloadable}, ${publishedAt})
-      `
-    },
-  }),
-  addEditionSections: SqlSchema.void({
-    Request: Schema.NonEmptyArray(
-      documentSectionContents.insertSchema(
-        'editionId',
-        'address',
-        'parentAddress',
-        'position',
-        'title',
-        'marker',
-        'status',
-        'content',
-      ),
-    ),
-    execute: values => sql`INSERT INTO ${documentSectionContents} ${sql.insert(values)}`,
-  }),
-  saveSectionContent: SqlSchema.void({
-    Request: documentSectionContents.insertSchema(
-      'editionId',
-      'address',
-      'parentAddress',
-      'position',
-      'title',
-      'marker',
-      'status',
-      'content',
-    ),
-    execute: values => sql`
-      INSERT INTO ${documentSectionContents} ${sql.insert(values)}
-      ON CONFLICT (${Table.names(documentSectionContents.editionId, documentSectionContents.address)})
-      DO UPDATE SET ${Table.assignExcluded(
-        documentSectionContents.parentAddress,
-        documentSectionContents.position,
-        documentSectionContents.title,
-        documentSectionContents.marker,
-        documentSectionContents.status,
-        documentSectionContents.content,
-      )}
-    `,
-  }),
-  publishEdition: SqlSchema.void({
-    Request: DocumentEditionId,
-    execute: editionId => sql`
-      UPDATE ${documentEditions}
-      SET ${Table.names(documentEditions.publishedAt)} = clock_timestamp()
-      WHERE ${documentEditions.id} = ${editionId}
-        AND ${documentEditions.publishedAt} IS NULL
-    `,
-  }),
-  addSectionRelocation: SqlSchema.void({
-    Request: sectionRelocations.insertSchema(
-      'editionId',
-      'fromEditionId',
-      'fromAddress',
-      'toAddress',
-      'reason',
-    ),
-    execute: values => sql`INSERT INTO ${sectionRelocations} ${sql.insert(values)}`,
-  }),
-  makeCurrentEdition: SqlSchema.void({
-    Request: Schema.Struct({ documentId: ReferenceDocumentId, editionId: DocumentEditionId }),
-    execute: ({ documentId, editionId }) => sql`
-      UPDATE ${referenceDocuments}
-      SET ${Table.names(referenceDocuments.currentEditionId)} = ${editionId}
-      WHERE ${referenceDocuments.id} = ${documentId}
-    `,
-  }),
-  findNextDocumentPosition: SqlSchema.findOne({
-    Request: QualificationPathId,
-    Result: nextDocument.Result,
-    execute: pathId => sql`
-      SELECT ${nextDocument.columns}
-      FROM ${pathDocuments}
-      WHERE ${pathDocuments.qualificationPathId} = ${pathId}
-    `,
-  }),
-  attachDocument: SqlSchema.void({
-    Request: pathDocuments.insertSchema('qualificationPathId', 'documentId', 'position'),
-    execute: values => sql`INSERT INTO ${pathDocuments} ${sql.insert(values)}`,
-  }),
   attachQuestion: SqlSchema.void({
     Request: pathQuestions.insertSchema('qualificationPathId', 'documentId', 'questionId'),
     execute: values => sql`INSERT INTO ${pathQuestions} ${sql.insert(values)}`,
