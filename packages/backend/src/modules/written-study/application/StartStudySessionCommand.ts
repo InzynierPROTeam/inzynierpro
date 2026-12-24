@@ -11,7 +11,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   currentLearningRound,
   isAllowedQuestionCount,
@@ -40,13 +40,13 @@ export const execute = Effect.fn('StartStudySessionCommand.execute')(function* (
   questionSelection,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studyMaterialReader = yield* StudyMaterialReader
   const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
 
       const { goal } = yield* preparationAccessService.require(userId, pathId, {
         part: writtenExamAccess,

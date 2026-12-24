@@ -1,6 +1,6 @@
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
@@ -13,12 +13,12 @@ import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key: AttemptKey) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(key.userId)
+      yield* userLocks.lockUser(key.userId)
       yield* requireLockedExamAccess(key.userId, key.pathId)
 
       const locked = yield* mockExamAttemptRepository.lock(key)

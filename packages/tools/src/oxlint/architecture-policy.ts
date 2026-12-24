@@ -59,7 +59,6 @@ export const applicationDependencies = {
 
 export const apiModuleDependencies = {
   'exam-calendar': [],
-  identity: ['staff'],
   'learning-content': ['preparation', 'qualification-paths', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
   preparation: ['identity', 'exam-calendar', 'qualification-paths'],
@@ -69,8 +68,8 @@ export const apiModuleDependencies = {
   streak: ['learning'],
   staff: [],
   'learning-xp': ['learning', 'notifications'],
-  profiles: ['learning-xp', 'streak', 'preparation', 'qualification-paths'],
-  rankings: ['learning-xp', 'profiles'],
+  profiles: ['identity', 'learning-xp', 'streak', 'preparation', 'qualification-paths'],
+  rankings: ['identity', 'learning-xp'],
   'written-study': [
     'identity',
     'preparation',
@@ -140,7 +139,6 @@ export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.t
 export const legacyModules: ReadonlyArray<string> = [
   'content-catalogue',
   'exam-calendar',
-  'identity',
   'learning-content',
   'learning-xp',
   'material-updates',

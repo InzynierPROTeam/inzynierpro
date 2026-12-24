@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import type { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
@@ -13,10 +13,10 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
 const expireAttempt = Effect.fn('AttemptExpiry.expireAttempt')(function* (key: AttemptKey) {
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
-  yield* userLockService.lockUser(key.userId)
+  yield* userLocks.lockUser(key.userId)
 
   const locked = yield* mockExamAttemptRepository.lock(key)
 

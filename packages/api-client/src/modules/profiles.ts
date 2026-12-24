@@ -9,7 +9,7 @@ import { apiAction } from '~api-client/lib/api-action.js'
 import type { InferEndpointRequest } from '~api-client/lib/types.js'
 
 export const getProfileSettings = (req: GetProfileSettingsRequest = {}) =>
-  apiAction(api => api.Profiles.GetProfileSettings(req))
+  apiAction(api => api.ProfileSettings.GetProfileSettings(req))
 
 export type GetProfileSettingsRequest = InferEndpointRequest<typeof GetProfileSettingsEndpoint>
 
@@ -18,7 +18,7 @@ export type GetProfileSettingsRes = Effect.Success<ReturnType<typeof getProfileS
 export type GetProfileSettingsError = Effect.Error<ReturnType<typeof getProfileSettings>>
 
 export const renameProfile = (req: RenameProfileRequest) =>
-  apiAction(api => api.Profiles.RenameProfile(req))
+  apiAction(api => api.ProfileSettings.RenameProfile(req))
 
 export type RenameProfileRequest = InferEndpointRequest<typeof RenameProfileEndpoint>
 
@@ -27,7 +27,7 @@ export type RenameProfileRes = Effect.Success<ReturnType<typeof renameProfile>>
 export type RenameProfileError = Effect.Error<ReturnType<typeof renameProfile>>
 
 export const setProfilePrivacy = (req: SetProfilePrivacyRequest) =>
-  apiAction(api => api.Profiles.SetProfilePrivacy(req))
+  apiAction(api => api.ProfileSettings.SetProfilePrivacy(req))
 
 export type SetProfilePrivacyRequest = InferEndpointRequest<typeof SetProfilePrivacyEndpoint>
 

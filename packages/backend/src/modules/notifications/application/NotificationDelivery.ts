@@ -1,6 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Array as Arr, Context, type DateTime, Effect, Layer } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { NotificationContent } from '../domain/Notification.js'
@@ -19,13 +19,13 @@ export class NotificationDelivery extends Context.Service<
   static readonly layer = Layer.effect(
     NotificationDelivery,
     Effect.gen(function* () {
-      const userLockService = yield* UserLockService
+      const userLocks = yield* UserLocks
       const notificationRepository = yield* NotificationRepository
 
       return NotificationDelivery.of({
         deliver: Effect.fn('NotificationDelivery.deliver')(
           function* (recipientIds, content, createdAt) {
-            const accountIds = yield* userLockService.lockUsersNotPendingDeletion(recipientIds)
+            const accountIds = yield* userLocks.lockUsersNotPendingDeletion(recipientIds)
 
             if (Arr.isReadonlyArrayNonEmpty(accountIds)) {
               yield* notificationRepository.add(accountIds, content, createdAt)

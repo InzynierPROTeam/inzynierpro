@@ -8,7 +8,7 @@ import {
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Array as Arr, DateTime, Effect, Exit, Option, Ref, Schedule } from 'effect'
 import { mockExamAttemptPauses } from '~backend/database/tables/mock-exams.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import {
@@ -80,15 +80,13 @@ const recordingDeadlines = Effect.fnUntraced(function* <A, E, R>(
 const expiringOnUserLock = Effect.fnUntraced(function* <A, E, R>(
   operation: Effect.Effect<A, E, R>,
 ) {
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const businessClock = yield* BusinessClock
 
-  return yield* Effect.provideService(operation, UserLockService, {
-    ...userLockService,
+  return yield* Effect.provideService(operation, UserLocks, {
+    ...userLocks,
     lockUser: userId =>
-      businessClock
-        .set(ExamLearner.minutesIn(11))
-        .pipe(Effect.andThen(userLockService.lockUser(userId))),
+      businessClock.set(ExamLearner.minutesIn(11)).pipe(Effect.andThen(userLocks.lockUser(userId))),
   })
 })
 

@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
 import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
@@ -27,7 +27,7 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
   sessionId,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studySessionRepository = yield* StudySessionRepository
   const studySessionReader = yield* StudySessionReader
   const learningRewardsService = yield* LearningRewardsService
@@ -36,7 +36,7 @@ export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
   const key = { userId, pathId, sessionId }
 
   const end = Effect.gen(function* () {
-    yield* userLockService.lockUser(userId)
+    yield* userLocks.lockUser(userId)
 
     const { goal } = yield* preparationAccessService.require(userId, pathId, {
       part: writtenExamAccess,

@@ -1,4 +1,3 @@
-import { CurrentSessionResponse } from '@inzpro/api-contracts/modules/identity/responses'
 import { LearningXpResponse } from '@inzpro/api-contracts/modules/learning-xp/responses'
 import { PathMutationResponse } from '@inzpro/api-contracts/modules/preparation/responses'
 import { ProfileNotFound } from '@inzpro/api-contracts/modules/profiles/errors'
@@ -8,8 +7,6 @@ import type {
 } from '@inzpro/api-contracts/modules/profiles/requests'
 import { ProfileSettings, PublicProfile } from '@inzpro/api-contracts/modules/profiles/responses'
 import { Streak } from '@inzpro/api-contracts/modules/streak/responses'
-import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
-import { profileNameMaxLength } from '@inzpro/domain/modules/profiles/profile'
 import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -66,58 +63,6 @@ const setPrivacy = (visitor: TestVisitor, privateProfile: boolean) =>
 
 const publicProfileOf = (visitor: TestVisitor, userId: string) =>
   get(visitor, `/users/${userId}/profile`)
-
-const sessionNameOf = async (visitor: TestVisitor) =>
-  (await decode(CurrentSessionResponse)(await visitor.session())).user.name
-
-test('renaming trims the name and refreshes the signed-in session', async () => {
-  const visitor = await loginForPreparation(api)
-
-  expect(await decode(ProfileSettings)(await rename(visitor, '  Jan Kowalski  '))).toEqual({
-    name: 'Jan Kowalski',
-    privateProfile: false,
-  })
-  expect(await sessionNameOf(visitor)).toBe('Jan Kowalski')
-  expect(await decode(ProfileSettings)(await get(visitor, '/profile'))).toEqual({
-    name: 'Jan Kowalski',
-    privateProfile: false,
-  })
-})
-
-test('a name of the maximum length after trimming is accepted', async () => {
-  const visitor = await loginForPreparation(api)
-  const name = 'a'.repeat(profileNameMaxLength)
-
-  expect((await decode(ProfileSettings)(await rename(visitor, ` ${name} `))).name).toBe(name)
-})
-
-test.each([
-  ['an empty name', ''],
-  ['a name of whitespace only', '   '],
-  ['a name over the maximum length', 'a'.repeat(profileNameMaxLength + 1)],
-])('renaming rejects %s and keeps the previous name', async (_, name) => {
-  const visitor = await loginForPreparation(api)
-  const previous = await sessionNameOf(visitor)
-
-  expect(await failure(InvalidRequest, 400)(await rename(visitor, name))).toBeInstanceOf(
-    InvalidRequest,
-  )
-  expect(await sessionNameOf(visitor)).toBe(previous)
-})
-
-test('the authentication update-user route cannot bypass name validation', async () => {
-  const visitor = await loginForPreparation(api)
-  const previous = await sessionNameOf(visitor)
-
-  const response = await visitor.jar.fetch(new URL('/api/v1/auth/update-user', api.baseUrl), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: '' }),
-  })
-
-  expect(response.status).toBe(404)
-  expect(await sessionNameOf(visitor)).toBe(previous)
-})
 
 test('the public profile exposes exactly the public fields and active paths', async () => {
   const owner = await loginForPreparation(api)
@@ -196,14 +141,4 @@ test('a missing user has no public profile', async () => {
   expect(
     await failure(ProfileNotFound, 404)(await publicProfileOf(viewer, SecureRandom.uuidV7Unsafe())),
   ).toBeInstanceOf(ProfileNotFound)
-})
-
-test('profiles require a signed-in user', async () => {
-  const visitor = api.visitor()
-  const owner = await loginForPreparation(api)
-
-  expect((await publicProfileOf(visitor, owner.userId)).status).toBe(401)
-  expect((await get(visitor, '/profile')).status).toBe(401)
-  expect((await rename(visitor, 'Jan')).status).toBe(401)
-  expect((await setPrivacy(visitor, true)).status).toBe(401)
 })

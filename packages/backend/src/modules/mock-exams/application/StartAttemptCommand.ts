@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Effect, Option, Random } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
@@ -27,7 +27,7 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* ({
   pathId,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const mockExamAttemptReader = yield* MockExamAttemptReader
   const examBlueprintReader = yield* ExamBlueprintReader
   const preparationAccessService = yield* PreparationAccessService
@@ -35,7 +35,7 @@ export const execute = Effect.fn('StartAttemptCommand.execute')(function* ({
   yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
 
   const start = Effect.gen(function* () {
-    yield* userLockService.lockUser(userId)
+    yield* userLocks.lockUser(userId)
 
     const { goal } = yield* requireLockedExamAccess(userId, pathId)
     const unfinished = yield* mockExamAttemptReader.unfinished(userId, pathId)
