@@ -7,7 +7,6 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { KnowledgeCheckRepository } from '../../application/ports/KnowledgeCheckRepository.js'
 import { OralQuestionRepository } from '../../application/ports/OralQuestionRepository.js'
-import * as DraftSamples from '../../testing/DraftSamples.js'
 import * as Editors from '../../testing/Editors.js'
 import * as SqlKnowledgeCheckRepository from './SqlKnowledgeCheckRepository.js'
 import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
@@ -28,7 +27,7 @@ const checkDraft = Effect.gen(function* () {
     oralQuestionRepository.createQuestion({
       categoryId,
       authorId,
-      content: DraftSamples.newOral('Pytanie ze sprawdzianem'),
+      content: Editors.oralContent('Pytanie ze sprawdzianem'),
       origin: 'manual',
       changeKind: 'initial',
     }),
@@ -39,7 +38,7 @@ const checkDraft = Effect.gen(function* () {
       questionId: question.questionId,
       oralRevisionId: question.revisionId,
       authorId,
-      content: DraftSamples.newCheck('Stwierdzenie'),
+      content: Editors.knowledgeCheckContent('Stwierdzenie'),
       origin: 'manual',
     }),
   )
@@ -61,7 +60,7 @@ integration('SqlKnowledgeCheckRepository', shared => {
           knowledgeCheckRepository.saveDraft({
             revisionId,
             oralRevisionId,
-            content: DraftSamples.newCheck('Poprawione stwierdzenie'),
+            content: Editors.knowledgeCheckContent('Poprawione stwierdzenie'),
           }),
         )
 

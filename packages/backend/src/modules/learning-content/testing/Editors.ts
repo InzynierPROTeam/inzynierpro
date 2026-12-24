@@ -92,3 +92,13 @@ export const oralCategoryOn = Effect.fnUntraced(function* (pathId: Qualification
 
   return id
 })
+
+export const knowledgeCheckContent = (prompt: string) => ({
+  format: 'true_false' as const,
+  prompt,
+  options: [
+    { text: 'Prawda', isCorrect: true },
+    { text: 'Fałsz', isCorrect: false },
+  ],
+  explanation: paragraphs('Wyjaśnienie.'),
+})

@@ -13,7 +13,6 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { OralQuestionRepository } from '../../application/ports/OralQuestionRepository.js'
 import * as OralQuestionOrderPolicy from '../../domain/OralQuestionOrderPolicy.js'
-import * as DraftSamples from '../../testing/DraftSamples.js'
 import * as Editors from '../../testing/Editors.js'
 import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
 
@@ -33,7 +32,7 @@ const categoryWithDrafts = Effect.fnUntraced(function* (bodies: ReadonlyArray<st
       oralQuestionRepository.createQuestion({
         categoryId,
         authorId,
-        content: DraftSamples.newOral(body),
+        content: Editors.oralContent(body),
         origin: 'manual',
         changeKind: 'initial',
       }),
@@ -58,7 +57,7 @@ integration('SqlOralQuestionRepository', shared => {
         ).toBe(true)
 
         const saved = yield* transaction.run(
-          oralQuestionRepository.saveDraft(revisionId, DraftSamples.newOral('Poprawione')),
+          oralQuestionRepository.saveDraft(revisionId, Editors.oralContent('Poprawione')),
         )
 
         yield* oralQuestionRepository.recordVerification(revisionId, {

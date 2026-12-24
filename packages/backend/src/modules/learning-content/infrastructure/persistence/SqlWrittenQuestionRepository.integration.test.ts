@@ -5,7 +5,6 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { WrittenQuestionRepository } from '../../application/ports/WrittenQuestionRepository.js'
-import * as DraftSamples from '../../testing/DraftSamples.js'
 import * as Editors from '../../testing/Editors.js'
 import * as SqlWrittenQuestionRepository from './SqlWrittenQuestionRepository.js'
 
@@ -21,7 +20,7 @@ const draftOf = Effect.fnUntraced(function* (body: string) {
     writtenQuestionRepository.createQuestion({
       documentId,
       authorId,
-      content: DraftSamples.newWritten(body),
+      content: Editors.writtenContent(body),
       origin: 'manual',
       changeKind: 'initial',
     }),
@@ -38,7 +37,7 @@ integration('SqlWrittenQuestionRepository', shared => {
         const transaction = yield* Transaction
         const draft = yield* draftOf('Pytanie w repozytorium')
         const { questionId, revisionId } = draft
-        const content = DraftSamples.newWritten('Poprawione pytanie')
+        const content = Editors.writtenContent('Poprawione pytanie')
 
         const version = yield* transaction.run(
           writtenQuestionRepository.saveDraft(revisionId, content),
