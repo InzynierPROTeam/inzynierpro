@@ -68,6 +68,15 @@ integration('the identity endpoints', shared => {
       }),
     )
 
+    it.effect('answer a signed-in caller privately, never cached', () =>
+      Effect.gen(function* () {
+        const response = yield* request(yield* signedInVisitor, 'identity/sessions')
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('cache-control')).toBe('private, no-store')
+      }),
+    )
+
     it.effect('refuse a cursor they did not issue', () =>
       Effect.gen(function* () {
         const visitor = yield* signedInVisitor
