@@ -154,5 +154,29 @@ integration('the SQL source reader', shared => {
         }),
       ),
     )
+
+    it.effect('takes an edition of the same day as earlier only when its id is lower', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const sourceReader = yield* SourceReader
+          const documentId = yield* SourceWorld.storedDocument('probe-same-day')
+
+          const create = Effect.gen(function* () {
+            const id = yield* SourceWorld.storedEdition(documentId)
+            yield* SourceWorld.storedSections(id)
+
+            return id
+          })
+
+          const [first, second] = [yield* create, yield* create].toSorted()
+
+          const previousOf = (id: typeof first) =>
+            sourceReader.previousStructuredEdition(documentId, day('2025-01-01'), Option.some(id!))
+
+          expect(yield* previousOf(first)).toEqual(Option.none())
+          expect(yield* previousOf(second)).toEqual(Option.some({ id: first }))
+        }),
+      ),
+    )
   })
 })
