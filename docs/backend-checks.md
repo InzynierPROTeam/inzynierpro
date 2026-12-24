@@ -189,9 +189,12 @@ A rule for these would be wrong too often to fail a build. Review covers them.
 | Invalid values built without a cast or a disabled check    | TypeScript and Schema reject the rest; an unchecked rule between fields is a domain test.                                                |
 | Non-null assertions in tests                               | A wrong one fails the test that holds it, so only production code is checked.                                                            |
 | A secret logged under an unremarkable name                 | `conventions/logged-values` matches names such as `password`, `token` or `email`; a `value` or `code` cannot be told from an identifier. |
+| A service returned by a method of its own port             | Whether a method result is the service needs types.                                                                                      |
+| A drop through an imported or computed handler             | Only a handler written or declared in the same file shows that it does nothing.                                                          |
+| A failure that is a string only through other values       | Only a literal and a constant declared as one are followed.                                                                              |
+| An assertion helper that asserts nothing                   | The name `expect*` or `assert*` is trusted; following calls across files hid tests without assertions.                                   |
 | A value logged through a function call or a computed key   | Only names and member paths say what a value is.                                                                                         |
 | An error dropped by a handler declared elsewhere           | Only a handler written where it is used shows that it does nothing.                                                                      |
-| A port returned by an Effect after `yield*`                | Whether a returned value is the service or a result of calling it needs types.                                                           |
 | A dynamically built table name or statement outside `sql`  | Its text is known only at run time.                                                                                                      |
 | A global reached through a value passed around             | Only imports, aliases and member access are followed.                                                                                    |
 | An assertion that cannot fail on a computed value          | Whether `expect(value).toBeDefined()` says anything depends on the test.                                                                 |

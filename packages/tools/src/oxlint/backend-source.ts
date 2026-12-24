@@ -189,6 +189,13 @@ export const importVisitor = (check: ImportCheck) => ({
       check(node, specifier, node.source)
     }
   },
+  TSImportEqualsDeclaration(node: ESTree.TSImportEqualsDeclaration) {
+    if (node.moduleReference.type === 'TSExternalModuleReference') {
+      const { expression } = node.moduleReference
+
+      check(node, expression.value, expression)
+    }
+  },
   TSImportType(node: ESTree.TSImportType) {
     check(node, node.source.value, node.source)
   },

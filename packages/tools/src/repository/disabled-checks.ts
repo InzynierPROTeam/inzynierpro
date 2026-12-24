@@ -11,7 +11,15 @@ const testFile = new RegExp(testFilePattern)
 const sourceFile = /\.[cm]?[jt]sx?$/
 const unlinted = /^\.(?:agents?|claude|codex|continue|cursor|gemini|opencode|pi|roo|windsurf)\//
 
-const sourceRoots = [':(glob)apps/*/src/**', ':(glob)packages/*/src/**', 'scripts', 'infra']
+const sourceRoots = [
+  ':(glob)apps/*/src/**',
+  ':(glob)apps/*/scripts/**',
+  ':(glob)packages/*/src/**',
+  ':(glob)packages/*/scripts/**',
+  'scripts',
+  'infra',
+]
+
 const generated = /^apps\/[^/]+\/src\/paraglide\//
 
 export const disabledChecks = (path: string, source: string) =>

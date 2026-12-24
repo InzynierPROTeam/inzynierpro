@@ -15,16 +15,23 @@ const impure = [
   "import { now } from 'effect/DateTime'",
   "import { DateTime } from 'effect'; const Time = DateTime; const now = Time.now",
   "import { DateTime } from 'effect'; const { now } = DateTime",
+  "import * as E from 'effect'; const now = E.DateTime.nowUnsafe()",
 ].map(code => ({ filename: file('domain/StudyClockPolicy.ts'), code, errors: [error] }))
 
 const reachingOut = [
   'const url = process.env.URL',
   'const sent = fetch(url)',
   'const id = crypto.randomUUID()',
+  'const request = fetch',
+  'const { env } = process',
 ].map(code => ({ filename: file('application/StartSessionCommand.ts'), code, errors: [error] }))
 
 tester.run('conventions/pure-domain', pureDomainRule, {
   valid: [
+    {
+      filename: file('application/StartSessionCommand.ts'),
+      code: "import { fetch } from './Catalogue.js'; const value = { process: 1, fetch: fetch() }; type Request = typeof globalThis",
+    },
     {
       filename: file('domain/StudyClockPolicy.ts'),
       code: "import { DateTime, Effect } from 'effect'; const later = DateTime.add(at, { minutes: 1 })",

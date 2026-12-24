@@ -27,6 +27,7 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
       "Effect.fail('refused')",
       "Effect.fail('restart' as const)",
       'Effect.fail(`missing ${id}`)',
+      "const r = 'x'; Effect.fail(r)",
     ].map(code => ({
       filename: file('application/StartSessionCommand.ts'),
       code,

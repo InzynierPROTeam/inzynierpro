@@ -1,4 +1,4 @@
-import { defineRule, type ESTree } from '@oxlint/plugins'
+import { defineRule, type ESTree, type Scope } from '@oxlint/plugins'
 
 import { productionBackendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
@@ -7,6 +7,7 @@ const effectfulExports = new Set(['Clock', 'Config', 'ConfigProvider', 'Random']
 const effectfulModules = /^effect\/(?:Clock|Config|ConfigProvider|Random|crypto(?:\/|$))/
 
 const outsideWorld = new Set(['crypto', 'fetch', 'globalThis'])
+const ambient = new Set([...outsideWorld, 'process'])
 
 const effectfulMembers = new Set([
   'Context.Reference',
@@ -49,8 +50,45 @@ export const pureDomainRule = defineRule({
       context.report({ node, messageId: 'impure', data: { name } })
     }
 
+    const namespaces = new Set<string>()
+
+    const isValue = (node: ESTree.Node) => {
+      const { parent } = node
+
+      if (parent === null || parent.type.startsWith('TS') || parent.type === 'ImportSpecifier') {
+        return false
+      }
+
+      if (parent.type === 'MemberExpression') {
+        return parent.computed && parent.property === node
+      }
+
+      if (parent.type === 'Property' && parent.key === node) {
+        return parent.shorthand && parent.parent?.type === 'ObjectExpression'
+      }
+
+      return !('key' in parent && parent.key === node)
+    }
+
+    const isDeclared = (node: ESTree.Node & { readonly name: string }) => {
+      let scope: Scope | null = context.sourceCode.getScope(node)
+
+      while (scope !== null) {
+        const variable = scope.set.get(node.name)
+
+        if (variable !== undefined && variable.defs.length > 0) {
+          return true
+        }
+
+        scope = scope.upper
+      }
+
+      return false
+    }
+
     const canonical = (path: string) => {
-      const [head = '', ...rest] = path.split('.')
+      const [first = '', ...members] = path.split('.')
+      const [head = '', ...rest] = namespaces.has(first) ? members : [first, ...members]
 
       return [imported.get(head) ?? head, ...rest].join('.')
     }
@@ -113,7 +151,9 @@ export const pureDomainRule = defineRule({
               ? specifier.imported.name
               : undefined
 
-          if (member !== undefined) {
+          if (source === 'effect' && specifier.type === 'ImportNamespaceSpecifier') {
+            namespaces.add(specifier.local.name)
+          } else if (member !== undefined) {
             imported.set(specifier.local.name, name === undefined ? member : `${member}.${name}`)
 
             if (name !== undefined && isForbidden(`${member}.${name}`)) {
@@ -134,9 +174,9 @@ export const pureDomainRule = defineRule({
         }
       },
       VariableDeclarator: checkAlias,
-      CallExpression(node) {
-        if (node.callee.type === 'Identifier' && node.callee.name === 'fetch') {
-          report(node, 'fetch')
+      Identifier(node) {
+        if (ambient.has(node.name) && isValue(node) && !isDeclared(node)) {
+          report(node, node.name)
         }
       },
       MemberExpression(node) {

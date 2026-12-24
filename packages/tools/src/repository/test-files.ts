@@ -25,7 +25,10 @@ const outsideTheStandard = [
 
 const testFile = new RegExp(testFilePattern)
 const testingFile = new RegExp(`^${backend}(?:(?:modules|workflows)/[^/]+/)?testing/(?:[^/]+/)*`)
-const otherDoubleName = /^(?:Fake|Mock(?!Exam)|Stub|Dummy|Memory)[A-Z]/
+
+const otherDoubleName =
+  /^(?:Fake|Mock(?!Exam)|Stub|Dummy|Memory|Spy)[A-Z]|(?:Fake|Stub|Double|Spy)$/
+
 const portName = /(?:Repository|Reader|Queue|Scheduler|Client)$/
 const statements = /Statements\.ts$/
 const unitTested = new RegExp(`^${unit}(?:domain|application)/`)

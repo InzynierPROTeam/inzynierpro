@@ -95,19 +95,20 @@ export const unitTestBoundariesRule = defineRule({
     const filename = context.filename.replaceAll('\\', '/')
 
     return importVisitor((node, specifier) => {
+      const onlyConstants =
+        node.type === 'TSImportType' ||
+        (node.type === 'ImportDeclaration' &&
+          (node.importKind === 'type' ||
+            node.specifiers.every(
+              imported =>
+                imported.type === 'ImportSpecifier' &&
+                (imported.importKind === 'type' ||
+                  (imported.imported.type === 'Identifier' &&
+                    queueConstants.has(imported.imported.name))),
+            )))
+
       const startsQueue =
-        node.type === 'ImportDeclaration' &&
-        jobQueue.test(importedBackendPath(filename, specifier) ?? '') &&
-        node.importKind !== 'type' &&
-        node.specifiers.some(
-          imported =>
-            imported.type !== 'ImportSpecifier' ||
-            (imported.importKind !== 'type' &&
-              !(
-                imported.imported.type === 'Identifier' &&
-                queueConstants.has(imported.imported.name)
-              )),
-        )
+        !onlyConstants && jobQueue.test(importedBackendPath(filename, specifier) ?? '')
 
       if (startsQueue || needsInfrastructure(filename, specifier)) {
         context.report({ node, messageId: 'infrastructure', data: { specifier } })

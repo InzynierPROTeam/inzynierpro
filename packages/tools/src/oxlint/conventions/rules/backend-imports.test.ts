@@ -71,6 +71,11 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
   ],
   invalid: [
     {
+      filename: `${module}/http/RankingHandlers.ts`,
+      code: "import repo = require('../infrastructure/persistence/SqlXpRepository.js')",
+      errors: [{ messageId: 'layer' }],
+    },
+    {
       filename: `${module}/domain/Streak.ts`,
       code: 'const command = import(`../application/AwardCommand.js`)',
       errors: [{ messageId: 'layer' }],

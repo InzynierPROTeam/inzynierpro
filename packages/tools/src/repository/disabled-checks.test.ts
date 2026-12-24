@@ -58,9 +58,13 @@ describe('disabling comments', () => {
 describe('sources hidden by ignore files', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'inzpro-ignored-'))
 
-  const hidden = ['build', 'out', 'dist', 'logs', 'coverage'].map(
-    folder => `packages/backend/src/modules/sample/${folder}/Sample.ts`,
-  )
+  const hidden = [
+    ...['build', 'out', 'dist', 'logs', 'coverage'].map(
+      folder => `packages/backend/src/modules/sample/${folder}/Sample.ts`,
+    ),
+    'packages/backend/scripts/build/Sample.ts',
+    'apps/api/scripts/dist/Sample.ts',
+  ]
 
   afterAll(() => {
     rmSync(scratch, { recursive: true, force: true })

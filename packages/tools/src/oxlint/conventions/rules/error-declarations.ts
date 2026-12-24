@@ -1,4 +1,4 @@
-import { defineRule, type ESTree } from '@oxlint/plugins'
+import { defineRule, type ESTree, type Scope } from '@oxlint/plugins'
 
 import { backendUnitSource, productionBackendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
@@ -67,6 +67,32 @@ export const errorDeclarationsRule = defineRule({
       }
     }
 
+    const namesText = (node: ESTree.Expression) => {
+      if (node.type !== 'Identifier') {
+        return false
+      }
+
+      let scope: Scope | null = context.sourceCode.getScope(node)
+
+      while (scope !== null) {
+        const variable = scope.set.get(node.name)
+
+        if (variable !== undefined) {
+          return variable.defs.some(
+            definition =>
+              definition.node.type === 'VariableDeclarator' &&
+              definition.node.id.type === 'Identifier' &&
+              definition.node.init !== null &&
+              isText(definition.node.init),
+          )
+        }
+
+        scope = scope.upper
+      }
+
+      return false
+    }
+
     return {
       NewExpression: checkConstruction,
       CallExpression(node) {
@@ -78,7 +104,7 @@ export const errorDeclarationsRule = defineRule({
           memberPath(node.callee) === 'Effect.fail' &&
           failure !== undefined &&
           failure.type !== 'SpreadElement' &&
-          isText(failure)
+          (isText(failure) || namesText(failure))
         ) {
           context.report({ node: failure, messageId: 'generic', data: { name: 'string' } })
         }

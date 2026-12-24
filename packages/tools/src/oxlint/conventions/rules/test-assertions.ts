@@ -2,7 +2,6 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { rewrittenBackendSource } from '../../backend-source.ts'
 import { completeTestCall } from '../../test-calls.ts'
-import { assertingHelpers } from './asserting-helpers.ts'
 
 const notATest = [
   'layer',
@@ -17,7 +16,7 @@ const notATest = [
   'todo',
 ]
 
-const assertionName = /^(?:expect|assert)/
+const assertionName = /^(?:expect|assert)(?![a-z])/
 
 const rootName = (expression: ESTree.Expression): string | undefined => {
   if (expression.type === 'Identifier') {
@@ -80,7 +79,7 @@ export const testAssertionsRule = defineRule({
     schema: [],
     messages: {
       assertion:
-        'Assert an outcome: `expect(value).toX()` or `assert` on a computed value, directly or through a helper that does.',
+        'Assert an outcome: `expect(value).toX()`, `assert` on a computed value, or a helper named `expect*` or `assert*`.',
     },
   },
   create(context) {
@@ -90,7 +89,6 @@ export const testAssertionsRule = defineRule({
 
     const imported = new Set<string>()
     const open: Array<{ readonly node: ESTree.CallExpression; asserted: boolean }> = []
-    let helpers: ReadonlySet<string> = new Set()
 
     const asserted = () => {
       for (const test of open) {
@@ -110,19 +108,11 @@ export const testAssertionsRule = defineRule({
     }
 
     return {
-      Program() {
-        helpers = assertingHelpers(context.filename, context.sourceCode.getText())
-      },
       ImportDeclaration(node) {
         if (node.source.value === '@effect/vitest/utils') {
           for (const specifier of node.specifiers) {
             imported.add(specifier.local.name)
           }
-        }
-      },
-      Identifier(node) {
-        if (open.length > 0 && helpers.has(node.name)) {
-          asserted()
         }
       },
       CallExpression(node) {

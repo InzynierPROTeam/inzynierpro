@@ -6,7 +6,6 @@ import { legacyModules } from '../../architecture-policy.ts'
 import { noFocusedTestsRule } from './no-focused-tests.ts'
 import { noGlobalCleanupRule } from './no-global-cleanup.ts'
 import { noTestDelaysRule } from './no-test-delays.ts'
-import { scratchBackend } from './scratch-backend.ts'
 import { skippedTestIssueRule } from './skipped-test-issue.ts'
 import { testAssertionsRule } from './test-assertions.ts'
 import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
@@ -71,19 +70,8 @@ tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
   ],
 })
 
-const helperSource = scratchBackend({
-  'modules/sample/testing/SampleChecks.ts':
-    'export const verifySaved = (value) => expect(value).toBe(1)\nexport const run = () => 1\n',
-})
-
-const usingHelper = (name: string) => ({
-  filename: helperSource('modules/sample/application/SaveCommand.test.ts'),
-  code: `import { ${name} } from '../testing/SampleChecks.js'; it('a', () => ${name}(1))`,
-})
-
 tester.run('conventions/test-assertions', testAssertionsRule, {
   valid: [
-    usingHelper('verifySaved'),
     passing("it('a', () => { expect(value).toBe(1) })"),
     passing("it.effect('a', () => Effect.gen(function* () { assert.strictEqual(a, 1) }))"),
     passing("it('a', () => expectConflict(result))"),
@@ -92,10 +80,6 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
       "import { deepStrictEqual } from '@effect/vitest/utils'; it('a', () => deepStrictEqual(a, b))",
     ),
     passing("describe('a', () => { it('b', () => { expect(one).toBe(1) }) })"),
-    passing("const verify = () => expect(saved).toBe(1); it('a', () => verify())"),
-    passing(
-      "it('a', () => Effect.andThen(run, checkSaved)); function checkSaved() { verify() } function verify() { assert.strictEqual(a, 1) }",
-    ),
     passing("it('a', () => assert.fail('unreachable'))"),
     passing("integration(it => { it.effect('a', () => assertSaved()) })"),
     passing("it.layer(layer)('a', it => {})"),
@@ -104,14 +88,15 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
     ...elsewhere("it('a', () => {})"),
   ],
   invalid: [
-    { ...usingHelper('run'), errors: [{ messageId: 'assertion' }] },
     failing("it('a', () => { run() })", 'assertion'),
     failing("it('a', () => { expect(true).toBe(true) })", 'assertion'),
     failing("it('a', () => { expect(run()) })", 'assertion'),
     failing("it('a', () => { expect.hasAssertions(); run() })", 'assertion'),
     failing("it('a', () => { assert(true) })", 'assertion'),
     failing("it('a', () => { assert.strictEqual(1, 1) })", 'assertion'),
-    failing("const verify = () => run(); it('a', () => verify())", 'assertion'),
+    failing("const verify = () => expect(saved).toBe(1); it('a', () => verify())", 'assertion'),
+    failing("it('a', () => { expectedNotification() })", 'assertion'),
+    failing("it('a', () => { build(expected) })", 'assertion'),
     failing("it.effect('a', () => Effect.gen(function* () { yield* run }))", 'assertion'),
     failing("test.each(rows)('a', row => run(row))", 'assertion'),
     failing("it.prop('a', [Schema.Int], ([value]) => { run(value) })", 'assertion'),
@@ -192,6 +177,7 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     failing(from('@inzpro/auth'), 'infrastructure'),
     failing("import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'", 'infrastructure'),
     failing(from('../http/XpHandlers.js'), 'infrastructure'),
+    failing("const queue = await import('~backend/runtime/jobs/JobQueue.js')", 'infrastructure'),
     failing(from('../infrastructure/persistence/SqlXpReader.js'), 'infrastructure'),
     failing(from('../infrastructure/persistence/XpStatements.js'), 'infrastructure'),
     failing(from('~backend/database/Migrator.js'), 'infrastructure'),

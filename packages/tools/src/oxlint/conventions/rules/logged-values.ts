@@ -29,7 +29,9 @@ const privateName =
   /^(?:authorization|body|cookie|otp|payload|request|user)$|(?:email|password|secret|token)$/i
 
 const locator =
-  /^(?:_tag|cause|count|error|kind|length|service|size|status|type)$|(?:[a-z]Ids?|^ids?|Count|Kind|Status|Type)$/
+  /^(?:_tag|attempts?|cause|count|duration|error|kind|length|reason|service|size|status|total|type)$|(?:[a-z]Ids?|^ids?|Count|Kind|Status|Type|Ms|Seconds)$/
+
+const wrappers = new Set(['JSON.stringify', 'String'])
 
 const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
   if (node.type === 'ObjectExpression') {
@@ -42,8 +44,23 @@ const loggedValues = (node: ESTree.Node): ReadonlyArray<ESTree.Node> => {
     return node.expressions.flatMap(loggedValues)
   }
 
-  if (node.type === 'CallExpression' && memberPath(node.callee) === 'JSON.stringify') {
+  if (node.type === 'CallExpression' && wrappers.has(memberPath(node.callee) ?? '')) {
     return node.arguments.flatMap(loggedValues)
+  }
+
+  if (node.type === 'ArrayExpression') {
+    return node.elements.flatMap(element => (element === null ? [] : loggedValues(element)))
+  }
+
+  if (
+    node.type === 'LogicalExpression' ||
+    (node.type === 'BinaryExpression' && node.operator === '+')
+  ) {
+    return [...loggedValues(node.left), ...loggedValues(node.right)]
+  }
+
+  if (node.type === 'ConditionalExpression') {
+    return [...loggedValues(node.consequent), ...loggedValues(node.alternate)]
   }
 
   return [node]

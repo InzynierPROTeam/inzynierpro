@@ -119,6 +119,10 @@ describe('test files', () => {
       `${module}/testing/MemoryXpStore.ts`,
       `${module}/testing/XpReader.ts`,
       `${module}/testing/StubClient.ts`,
+      `${module}/testing/SpyMailer.ts`,
+      `${module}/testing/XpStoreFake.ts`,
+      `${module}/testing/MailerStub.ts`,
+      `${module}/testing/MailerDouble.ts`,
     ]
 
     expect(problemsOf(Object.fromEntries(doubles.map(path => [path, logic])))).toEqual(

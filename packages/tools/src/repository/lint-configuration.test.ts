@@ -17,6 +17,9 @@ const configurationFiles = (paths: ReadonlyArray<string>) =>
 
 const Config = Schema.fromJsonString(
   Schema.Struct({
+    extends: Schema.Array(Schema.String),
+    jsPlugins: Schema.Array(Schema.Json),
+    rules: Schema.Record(Schema.String, Schema.Json),
     ignorePatterns: Schema.Array(Schema.String),
     overrides: Schema.Array(Schema.Json),
   }),
@@ -40,6 +43,31 @@ describe('lint configuration', () => {
 
   it('is one file at the root', () => {
     expect(configurationFiles(gitFiles(root, ['--cached', '--others']))).toEqual(['.oxlintrc.json'])
+  })
+
+  it('starts from the listed presets and plugins', () => {
+    const plugin = (name: string, path: string) => ({
+      name,
+      specifier: `./packages/tools/src/oxlint/${path}`,
+    })
+
+    expect(config.extends).toEqual(['./node_modules/@effect/tsgo/oxlint-presets/recommended.json'])
+
+    expect(config.jsPlugins).toEqual([
+      '@shadcn/lint',
+      plugin('architecture', 'architecture.ts'),
+      plugin('anti-slop', 'anti-slop/index.ts'),
+      plugin('conventions', 'conventions/index.ts'),
+      plugin('anti-slop-effect', 'anti-slop/effect/index.ts'),
+    ])
+  })
+
+  it('turns off only the listed rules', () => {
+    const off = Object.entries(config.rules).flatMap(([rule, level]) =>
+      [level].flat()[0] === 'off' || [level].flat()[0] === 0 ? [rule] : [],
+    )
+
+    expect(off).toEqual(['effecttsgo/unstable-api-usage'])
   })
 
   it('ignores only the listed paths', () => {
