@@ -14,7 +14,7 @@ const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
 
 const legacyQuery = fileURLToPath(
   new URL(
-    '../../../../../../packages/backend/src/modules/oral-study/application/ReadQuery.ts',
+    '../../../../../../packages/backend/src/modules/submissions/application/ReadQuery.ts',
     import.meta.url,
   ),
 )
@@ -123,7 +123,7 @@ const workReader = statementsSource(`${persistence}/SqlWorkReader.ts`)
 const runtimeReader = statementsSource('runtime/jobs/BacklogReader.ts')
 
 const legacyReader = statementsSource(
-  'modules/oral-study/infrastructure/persistence/SqlOralStudyReader.ts',
+  'modules/submissions/infrastructure/persistence/SqlOralStudyReader.ts',
 )
 
 const readerError = { messageId: 'reader' }
@@ -273,7 +273,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename: legacyQuery.replace('Query.ts', 'Projection.ts'),
-      code: "import { StreakDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'",
+      code: "import { StreakDataService } from '~backend/modules/submissions/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {

@@ -94,7 +94,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import 'effect/sql'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/application/StartSessionCommand.ts',
+      filename: '/repo/packages/backend/src/modules/submissions/application/StartSessionCommand.ts',
       code: "import { PreparationPolicy } from '~backend/modules/preparation/application/PreparationPolicy.js'",
     },
     {
@@ -106,13 +106,13 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/http/StudyMappers.ts',
+      filename: '/repo/packages/backend/src/modules/submissions/http/StudyMappers.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
     },
   ],
   invalid: [
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/application/StartSessionCommand.ts',
+      filename: '/repo/packages/backend/src/modules/submissions/application/StartSessionCommand.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
       errors: [{ messageId: 'inward' }],
     },

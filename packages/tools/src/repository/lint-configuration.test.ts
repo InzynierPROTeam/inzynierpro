@@ -194,7 +194,6 @@ describe('modules the backend rules skip', () => {
       'content-catalogue',
       'learning-content',
       'material-updates',
-      'oral-study',
       'path-reset',
       'profiles',
       'source-editorial',
