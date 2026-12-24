@@ -1,5 +1,6 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { ExternalUrl } from '@inzpro/domain/common/external-url'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
   ContentAvailability,
@@ -8,7 +9,13 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
-import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import {
+  EliAmendmentWarningReason,
+  EliArticleDesignation,
+  EliBuildId,
+  EliBuildWarningKind,
+  EliWarningIndex,
+} from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
   PathDocumentPosition,
@@ -24,8 +31,9 @@ import { jsonColumn, nullableJsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
 import {
   EliAmendments,
-  EliBuildReport,
-} from '~backend/modules/learning-content/domain/EliBuildModel.js'
+  EliBuildFailureReason,
+  EliBuildSummary,
+} from '~backend/modules/sources/domain/EliBuildModel.js'
 
 class ReferenceDocumentsRow extends Model.Class<ReferenceDocumentsRow>(
   'backend/database/ReferenceDocumentsRow',
@@ -66,8 +74,36 @@ class EliBuildsRow extends Model.Class<EliBuildsRow>('backend/database/EliBuilds
   id: Model.GeneratedByDb(EliBuildId),
   identifier: EliIdentifier,
   editionId: Model.FieldOption(DocumentEditionId),
-  report: nullableJsonColumn(EliBuildReport),
+  report: nullableJsonColumn(EliBuildSummary),
   amendments: nullableJsonColumn(EliAmendments),
+  actorId: Model.FieldOption(UserId),
+  failureReason: Model.FieldOption(EliBuildFailureReason),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class EliBuildWarningsRow extends Model.Class<EliBuildWarningsRow>(
+  'backend/database/EliBuildWarningsRow',
+)({
+  buildId: EliBuildId,
+  position: EliWarningIndex,
+  kind: EliBuildWarningKind,
+  reason: Model.FieldOption(EliAmendmentWarningReason),
+  instruction: Model.FieldOption(Schema.String),
+  address: Model.FieldOption(DocumentSectionAddress),
+  handled: Schema.Boolean,
+  resolutionAddress: Model.FieldOption(DocumentSectionAddress),
+}) {}
+
+class EliBuildInstructionsRow extends Model.Class<EliBuildInstructionsRow>(
+  'backend/database/EliBuildInstructionsRow',
+)({
+  buildId: EliBuildId,
+  position: Schema.Int,
+  identifier: EliIdentifier,
+  article: EliArticleDesignation,
+  point: Schema.String,
+  instruction: Model.FieldOption(Schema.String),
+  address: DocumentSectionAddress,
 }) {}
 
 class DocumentSectionContentsRow extends Model.Class<DocumentSectionContentsRow>(
@@ -121,6 +157,10 @@ class EditionOfficialFilesRow extends Model.Class<EditionOfficialFilesRow>(
 export const editionOfficialFiles = Table.make('edition_official_files', EditionOfficialFilesRow)
 
 export const eliBuilds = Table.make('eli_builds', EliBuildsRow)
+
+export const eliBuildWarnings = Table.make('eli_build_warnings', EliBuildWarningsRow)
+
+export const eliBuildInstructions = Table.make('eli_build_instructions', EliBuildInstructionsRow)
 
 export const documentSectionContents = Table.make(
   'document_section_contents',

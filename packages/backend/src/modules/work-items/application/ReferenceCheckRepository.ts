@@ -2,10 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { WorkItemId, WorkStatus } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect } from 'effect'
-import type {
-  EditionPair,
-  FragmentVersionPair,
-} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import type { EditionPair, FragmentVersionPair } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ReferenceCheck } from '../domain/ReferenceCheckModel.js'

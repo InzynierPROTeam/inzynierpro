@@ -3,10 +3,7 @@ import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learnin
 import type { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Option } from 'effect'
-import type {
-  EditionPair,
-  FragmentVersionPair,
-} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import type { EditionPair, FragmentVersionPair } from '~backend/modules/sources/public.js'
 
 export type AffectedQuestion = {
   readonly questionKind: QuestionContentRevisionKind

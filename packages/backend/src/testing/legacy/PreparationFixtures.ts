@@ -3,12 +3,11 @@ import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/prepara
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import type { TestApi, TestVisitor } from '~backend/testing/legacy/ApiServer.js'
 import { fixtureReferenceDocument } from '~backend/testing/legacy/ContentFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { technicalConfiguration } from './Preparation.js'
 
@@ -74,8 +73,6 @@ export const createStudyFixture = (
 ) =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
-
       const documentId = yield* Schema.decodeEffect(ReferenceDocumentId)(
         SecureRandom.uuidV7Unsafe(),
       )
@@ -86,10 +83,10 @@ export const createStudyFixture = (
         qualificationKindId,
       })
 
-      yield* learningContentRepository.createDocument(
+      yield* SourceFixtures.createDocument(
         fixtureReferenceDocument(documentId, 'Test-only threshold document'),
       )
-      yield* attachPathDocument(pathId, documentId)
+      yield* SourceFixtures.attachPathDocument(pathId, documentId)
 
       return { pathId, documentId, config }
     }),

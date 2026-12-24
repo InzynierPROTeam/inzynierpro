@@ -59,7 +59,7 @@ export const applicationDependencies = {
 
 export const apiModuleDependencies = {
   'learning-content': ['preparation', 'qualifications', 'sources', 'staff'],
-  'content-catalogue': ['learning-content', 'staff'],
+  'content-catalogue': ['learning-content', 'sources', 'staff'],
   learning: [],
   staff: [],
   profiles: ['identity', 'gamification', 'preparation'],
@@ -88,9 +88,9 @@ export const apiModuleDependencies = {
     'identity',
     'gamification',
   ],
-  'source-editorial': ['learning-content', 'staff', 'work-items'],
+  'source-editorial': ['sources', 'staff', 'work-items'],
   'work-drafts': ['learning-content', 'staff', 'work-items'],
-  'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
+  'work-items': ['staff', 'submissions', 'learning-content', 'sources', 'notifications'],
   submissions: [
     'identity',
     'qualifications',
@@ -222,12 +222,7 @@ export const workflowDependencies = {
 
 export type TemporaryPublicPort = { readonly port: string; readonly reason: string }
 
-export const temporaryPublicPorts: ReadonlyArray<TemporaryPublicPort> = [
-  {
-    port: 'modules/sources/application/ports/EliClient.ts',
-    reason: 'The ELI build is still in learning-content and calls ELI itself until step 6b.',
-  },
-]
+export const temporaryPublicPorts: ReadonlyArray<TemporaryPublicPort> = []
 
 export type CrossOwnerRead = {
   readonly reader: string
@@ -236,6 +231,16 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'modules/sources/infrastructure/persistence/SourceReadStatements.ts',
+    owners: ['storage'],
+    reason: 'The official files of an edition are listed with the page count of each stored PDF.',
+  },
+  {
+    reader: 'modules/sources/infrastructure/persistence/ReferenceDocumentReadStatements.ts',
+    owners: ['storage'],
+    reason: 'A package candidate is listed with the size of its stored PDF.',
+  },
   {
     reader: 'modules/preparation/infrastructure/persistence/PathReadStatements.ts',
     owners: ['qualifications'],

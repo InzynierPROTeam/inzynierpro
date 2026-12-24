@@ -2,16 +2,14 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
-import { ReferenceDocumentReader } from '~backend/modules/learning-content/application/ReferenceDocumentReader.js'
-import { requireEdition } from '~backend/modules/learning-content/application/SourceEditionQuery.js'
+import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
 import { sameFragmentVersions, type ReferenceCheck } from '../domain/ReferenceCheckModel.js'
 import { ReferenceCheckReader } from './ReferenceCheckReader.js'
 
-type EditionComparison = Effect.Success<ReturnType<typeof EditionComparisonService.Service.compare>>
+type EditionComparison = Effect.Success<ReturnType<typeof EditionComparisons.Service.compare>>
 
 export const canResolveReferenceCheck = Effect.fn('WorkItems.canResolveReferenceCheck')(function* (
   check: ReferenceCheck,
@@ -58,24 +56,24 @@ export const getReferenceCheck = Effect.fn('WorkItems.getReferenceCheck')(functi
   }
 
   const { fromEditionId, toEditionId, fragments } = check.value
-  const referenceDocumentReader = yield* ReferenceDocumentReader
+  const referenceDocuments = yield* ReferenceDocuments
 
   const [before, after, beforeUnits, afterUnits, decisions, verification, canResolve] =
     yield* Effect.all(
       [
-        requireEdition(fromEditionId),
-        requireEdition(toEditionId),
-        referenceDocumentReader.editionSectionsAt(
+        referenceDocuments.requireEdition(fromEditionId),
+        referenceDocuments.requireEdition(toEditionId),
+        referenceDocuments.sectionsAt(
           fromEditionId,
           fragments.flatMap(fragment => Option.toArray(fragment.beforeAddress)),
         ),
-        referenceDocumentReader.editionSectionsAt(
+        referenceDocuments.sectionsAt(
           toEditionId,
           fragments.flatMap(fragment => Option.toArray(fragment.afterAddress)),
         ),
         referenceCheckReader.decisions(check.value),
         referenceCheckReader.verification(id),
-        EditionComparisonService.use(service => service.compare(check.value)).pipe(
+        EditionComparisons.use(service => service.compare(check.value)).pipe(
           Effect.flatMap(comparison => canResolveReferenceCheck(check.value, comparison)),
         ),
       ],

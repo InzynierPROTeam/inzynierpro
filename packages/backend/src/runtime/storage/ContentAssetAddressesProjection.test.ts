@@ -1,10 +1,16 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Cursor, PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
-import { type AnyRichContent, imageAssetIds, paragraphs } from '@inzpro/rich-content/rich-content'
-import { Effect, Layer, Ref } from 'effect'
+import {
+  type AnyRichContent,
+  imageAssetIds,
+  paragraphs,
+  RichContent,
+} from '@inzpro/rich-content/rich-content'
+import { Effect, Layer, Ref, Schema } from 'effect'
 
 import {
+  toResolvedRichContentDto,
   withContentAssetAddresses,
   withOffsetPageContentAssetAddresses,
   withPageContentAssetAddresses,
@@ -87,4 +93,26 @@ describe('ContentAssetAddressesProjection', () => {
       expect(yield* signed).toEqual([contents])
     }),
   )
+
+  it('names every image of a content with its address, or none when it has none', () => {
+    const unsigned = ContentAssetId.make('0190a000-0000-7000-8000-000000000002')
+
+    const image = (id: ContentAssetId) => ({
+      type: 'image',
+      attrs: { assetId: id, alt: 'Drawing', caption: null },
+    })
+
+    const content = Schema.decodeSync(RichContent)({
+      version: 1,
+      doc: { type: 'doc', content: [image(assetId), image(unsigned)] },
+    })
+
+    expect(toResolvedRichContentDto(content, addresses)).toEqual({
+      content,
+      assets: [
+        { id: assetId, url: addresses.get(assetId) },
+        { id: unsigned, url: null },
+      ],
+    })
+  })
 })

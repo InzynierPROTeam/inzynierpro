@@ -1,19 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
-import { ExternalUrl } from '@inzpro/domain/common/external-url'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
-import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
-import {
-  ContentAvailability,
-  DocumentEditionId,
-  DocumentPageNumber,
-  EditionTextKind,
-} from '@inzpro/domain/modules/learning-content/document-edition'
-import {
-  DocumentSectionAddress,
-  SectionPosition,
-  enclosingUnitAddress,
-} from '@inzpro/domain/modules/learning-content/document-section-address'
-import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { DocumentPageNumber } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckId,
@@ -31,11 +19,7 @@ import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/questi
 import { writtenAnswerCount } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
-import {
-  ReferenceDocumentCode,
-  ReferenceDocumentId,
-  ReferenceDocumentKind,
-} from '@inzpro/domain/modules/learning-content/reference-document'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { RegionalSourceKind } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import {
   WrittenQuestionId,
@@ -44,64 +28,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
-
-export const ReferenceDocument = Schema.Struct({
-  id: ReferenceDocumentId,
-  kind: ReferenceDocumentKind,
-  code: ReferenceDocumentCode,
-  abbreviation: Schema.NonEmptyString,
-  title: Schema.NonEmptyString,
-  description: Schema.OptionFromNullOr(Schema.NonEmptyString),
-})
-
-export type ReferenceDocument = typeof ReferenceDocument.Type
-
-export const DocumentEdition = Schema.Struct({
-  id: DocumentEditionId,
-  documentId: ReferenceDocumentId,
-  label: Schema.NonEmptyString,
-  textKind: EditionTextKind,
-  effectiveFrom: DateTimeUtc,
-  externalUrl: ExternalUrl,
-  pdfAssetId: Schema.OptionFromNullOr(ContentAssetId),
-  availability: ContentAvailability,
-  downloadable: Schema.Boolean,
-  published: Schema.Boolean,
-})
-
-export type DocumentEdition = typeof DocumentEdition.Type
-
-export const DocumentSectionContent = Schema.Struct({
-  editionId: DocumentEditionId,
-  address: DocumentSectionAddress,
-  parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
-  position: SectionPosition,
-  title: Schema.OptionFromNullOr(Schema.NonEmptyString),
-  marker: Schema.OptionFromNullOr(Schema.NonEmptyString),
-  status: DocumentSectionStatus,
-  content: Schema.OptionFromNullOr(RichContent),
-}).check(
-  Schema.makeFilter(
-    section =>
-      Option.match(enclosingUnitAddress(section.address), {
-        onNone: () => true,
-        onSome: enclosing => Option.contains(section.parentAddress, enclosing),
-      }),
-    { message: 'A nested unit belongs to the unit its address extends.' },
-  ),
-)
-
-export type DocumentSectionContent = typeof DocumentSectionContent.Type
-
-export const SectionRelocation = Schema.Struct({
-  editionId: DocumentEditionId,
-  fromEditionId: Schema.OptionFromNullOr(DocumentEditionId),
-  fromAddress: DocumentSectionAddress,
-  toAddress: DocumentSectionAddress,
-  reason: Schema.NonEmptyString,
-})
-
-export type SectionRelocation = typeof SectionRelocation.Type
 
 export const NewQuestionReference = Schema.Struct({
   documentId: ReferenceDocumentId,

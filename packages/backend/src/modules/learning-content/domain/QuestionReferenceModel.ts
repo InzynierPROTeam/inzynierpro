@@ -10,8 +10,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
-
-import { DocumentSection } from './ReferenceDocumentModel.js'
+import { DocumentSection } from '~backend/modules/sources/public.js'
 
 export const ReferenceExcerptItem = Schema.Union([
   Schema.Struct({ kind: Schema.Literal(excerptUnit), section: DocumentSection }),

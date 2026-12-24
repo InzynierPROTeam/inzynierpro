@@ -1,11 +1,11 @@
 import { type RichContent, imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Context, Layer, Array as Arr, Effect } from 'effect'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { UnknownContentAsset, UnknownReferenceDocument } from '../domain/Errors.js'
 import { type DraftReference } from '../domain/QuestionDraftModel.js'
-import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 
 export class ContentEditingService extends Context.Service<
   ContentEditingService,
@@ -22,7 +22,7 @@ export class ContentEditingService extends Context.Service<
     ContentEditingService,
     Effect.gen(function* () {
       const storedFiles = yield* StoredFiles
-      const referenceDocumentReader = yield* ReferenceDocumentReader
+      const referenceDocuments = yield* ReferenceDocuments
 
       const requireStoredAssets = Effect.fn('ContentEditingService.requireStoredAssets')(function* (
         content: RichContent,
@@ -50,7 +50,7 @@ export class ContentEditingService extends Context.Service<
       )(function* (references: ReadonlyArray<DraftReference>) {
         const documentIds = references.map(reference => reference.documentId)
 
-        if (!(yield* referenceDocumentReader.documentsExist(documentIds))) {
+        if (!(yield* referenceDocuments.exist(documentIds))) {
           return yield* new UnknownReferenceDocument()
         }
       })

@@ -3,10 +3,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
-import {
-  readEditionReview,
-  listEditionReviewChanges,
-} from '~backend/modules/learning-content/application/EditionReviewQuery.js'
+import { EditionReviews } from '~backend/modules/sources/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
@@ -32,13 +29,17 @@ export const getWorkEditionReview = Effect.fn('WorkItems.getWorkEditionReview')(
 ) {
   const { editionId, buildId } = yield* getEditionReviewLinks(userId, id)
 
-  return yield* readEditionReview(editionId, buildId)
+  const editionReviews = yield* EditionReviews
+
+  return yield* editionReviews.read(editionId, buildId)
 })
 
 export const listWorkEditionReviewChanges = Effect.fn('WorkItems.listWorkEditionReviewChanges')(
   function* (userId: UserId, id: WorkItemId, query: OffsetPageRequest<never>) {
     const { editionId, buildId } = yield* getEditionReviewLinks(userId, id)
 
-    return yield* listEditionReviewChanges(editionId, buildId, query)
+    const editionReviews = yield* EditionReviews
+
+    return yield* editionReviews.listChanges(editionId, buildId, query)
   },
 )

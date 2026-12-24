@@ -9,10 +9,7 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer, Option } from 'effect'
-import type {
-  EditionPair,
-  FragmentVersionPair,
-} from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import type { EditionPair, FragmentVersionPair } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { allFragmentsDecided } from '../domain/ReferenceCheckModel.js'

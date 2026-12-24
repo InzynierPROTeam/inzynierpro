@@ -1,6 +1,58 @@
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { type Effect, Layer } from 'effect'
+
+import { EditionComparisons } from './application/EditionComparisons.js'
+import { EditionPublication } from './application/EditionPublication.js'
+import { EditionReviews } from './application/EditionReviews.js'
+import { EliAmendmentsService } from './application/EliAmendmentsService.js'
+import { EliBaseTextService } from './application/EliBaseTextService.js'
+import { EliImportLoading } from './application/EliImportLoading.js'
+import { EliImportStoring } from './application/EliImportStoring.js'
+import { ReferenceDocuments } from './application/ReferenceDocuments.js'
+import * as AdminSourcesHandlers from './http/AdminSourcesHandlers.js'
 import * as SourcePdfHandlers from './http/SourcePdfHandlers.js'
+import * as SourcesHandlers from './http/SourcesHandlers.js'
+import * as FileEliDocumentClient from './infrastructure/integrations/FileEliDocumentClient.js'
 import * as HttpEliClient from './infrastructure/integrations/HttpEliClient.js'
+import * as EliBuildQueue from './infrastructure/jobs/EliBuildQueue.js'
+import * as SqlEditionRepository from './infrastructure/persistence/SqlEditionRepository.js'
+import * as SqlEliBuildReader from './infrastructure/persistence/SqlEliBuildReader.js'
+import * as SqlEliBuildRepository from './infrastructure/persistence/SqlEliBuildRepository.js'
+import * as SqlReferenceDocumentReader from './infrastructure/persistence/SqlReferenceDocumentReader.js'
+import * as SqlReferenceDocumentRepository from './infrastructure/persistence/SqlReferenceDocumentRepository.js'
+import * as SqlSourceReader from './infrastructure/persistence/SqlSourceReader.js'
+
+export const adapters = Layer.mergeAll(
+  SqlEditionRepository.layer,
+  SqlEliBuildReader.layer,
+  SqlEliBuildRepository.layer,
+  SqlReferenceDocumentReader.layer,
+  SqlReferenceDocumentRepository.layer,
+  SqlSourceReader.layer,
+)
 
 export const eliClient = HttpEliClient.layer
 
-export const handlers = SourcePdfHandlers.layer
+export const eliDocumentClient = FileEliDocumentClient.layer
+
+export const eliBaseText = Layer.mergeAll(EliBaseTextService.layer, EliAmendmentsService.layer)
+
+export const services = Layer.mergeAll(
+  EditionComparisons.layer,
+  EditionPublication.layer,
+  EditionReviews.layer,
+).pipe(Layer.provideMerge(ReferenceDocuments.layer))
+
+export const eliBuild = Layer.mergeAll(EliImportLoading.layer, EliImportStoring.layer)
+
+export const queues = EliBuildQueue.layer
+
+export const consumeEliBuilds = <E, R>(
+  handle: (build: { readonly id: EliBuildId }) => Effect.Effect<unknown, E, R>,
+) => EliBuildQueue.EliBuildQueue.use(queue => queue.process(handle))
+
+export const handlers = Layer.mergeAll(
+  AdminSourcesHandlers.layer,
+  SourcePdfHandlers.layer,
+  SourcesHandlers.layer,
+)

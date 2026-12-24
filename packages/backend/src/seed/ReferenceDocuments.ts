@@ -15,7 +15,7 @@ import {
 import { RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { withSiblingPositions } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
+import { withSiblingPositions } from '~backend/modules/sources/public.js'
 
 import { catalogueId } from './CatalogueId.js'
 import {

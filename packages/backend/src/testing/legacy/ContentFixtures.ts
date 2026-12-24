@@ -16,18 +16,13 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
-import { withSiblingPositions } from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
-import {
-  DocumentSectionContent,
-  type ReferenceDocument,
-  SectionRelocation,
-} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+import { withSiblingPositions } from '~backend/modules/sources/public.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import * as SourceFixtureModels from '~backend/testing/SourceFixtureModels.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 export const fixtureAssetBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -108,7 +103,7 @@ export const expectStoredImageAddress = async (resolved: ResolvedRichContent, as
 export const fixtureReferenceDocument = (
   id: ReferenceDocumentId,
   title: string,
-): ReferenceDocument => ({
+): SourceFixtureModels.ReferenceDocument => ({
   id,
   kind: statuteDocument,
   code: ReferenceDocumentCode.make(`test-${id}`),
@@ -138,9 +133,9 @@ type FixtureEdition = {
 
 const saveSectionContent = (editionId: DocumentEditionId, section: FixtureSection) =>
   Effect.gen(function* () {
-    const learningContentRepository = yield* LearningContentRepository
-
-    const sectionContent = yield* Schema.decodeUnknownEffect(DocumentSectionContent)({
+    const sectionContent = yield* Schema.decodeUnknownEffect(
+      SourceFixtureModels.DocumentSectionContent,
+    )({
       editionId,
       address: section.address,
       parentAddress: section.parentAddress ?? null,
@@ -151,7 +146,7 @@ const saveSectionContent = (editionId: DocumentEditionId, section: FixtureSectio
       content: section.content ?? null,
     })
 
-    yield* learningContentRepository.saveSectionContent(sectionContent)
+    yield* SourceFixtures.saveSectionContent(sectionContent)
   })
 
 export const saveFixtureSectionContent = (editionId: DocumentEditionId, section: FixtureSection) =>
@@ -166,10 +161,8 @@ export const recordFixtureSectionRelocation = (relocation: {
 }) =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
-
-      yield* learningContentRepository.recordSectionRelocation(
-        yield* Schema.decodeEffect(SectionRelocation)({
+      yield* SourceFixtures.recordSectionRelocation(
+        yield* Schema.decodeEffect(SourceFixtureModels.SectionRelocation)({
           ...relocation,
           fromEditionId: relocation.fromEditionId ?? null,
         }),
@@ -190,7 +183,6 @@ export const addFixtureReferenceDocument = (
 ) =>
   runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
       const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
       const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
@@ -199,8 +191,8 @@ export const addFixtureReferenceDocument = (
         description: Option.fromNullishOr(description),
       }
 
-      yield* learningContentRepository.createDocument(document)
-      yield* learningContentRepository.createEdition({
+      yield* SourceFixtures.createDocument(document)
+      yield* SourceFixtures.createEdition({
         id: editionId,
         documentId,
         label: `Test-only edition ${editionId}`,
@@ -221,13 +213,13 @@ export const addFixtureReferenceDocument = (
       }
 
       if (published) {
-        yield* learningContentRepository.publishEdition(editionId)
+        yield* SourceFixtures.publishEdition(editionId)
       }
 
-      yield* learningContentRepository.makeCurrentEdition(documentId, editionId)
+      yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
 
       if (pathId !== undefined) {
-        yield* attachPathDocument(pathId, documentId)
+        yield* SourceFixtures.attachPathDocument(pathId, documentId)
       }
 
       return { ...document, editionId }

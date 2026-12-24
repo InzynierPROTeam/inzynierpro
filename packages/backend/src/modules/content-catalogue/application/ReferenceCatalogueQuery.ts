@@ -2,10 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, type Option } from 'effect'
-import {
-  documentTree,
-  inDocumentOrder,
-} from '~backend/modules/learning-content/domain/DocumentSectionRules.js'
+import { documentTree, inDocumentOrder } from '~backend/modules/sources/public.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 
 import { UnknownDocumentMaterial } from '../domain/Errors.js'
