@@ -3,7 +3,7 @@ import type { TeamAccess } from '@inzpro/api-contracts/modules/staff/requests'
 import type { UserAccess } from '@inzpro/domain/common/permission'
 import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { onOwnServer } from '~backend/testing/OwnServer.js'
@@ -12,6 +12,7 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as BootstrapStaffCommand from '../application/BootstrapStaffCommand.js'
 import * as ChangeTeamMemberAccessCommand from '../application/ChangeTeamMemberAccessCommand.js'
+import { StaffAccessReader } from '../application/ports/StaffAccessReader.js'
 import { StaffAlreadyBootstrapped } from '../application/StaffApplicationErrors.js'
 import { StaffChanges } from '../application/StaffChanges.js'
 import { LastAdmin } from '../domain/StaffErrors.js'
@@ -61,6 +62,18 @@ integration('concurrent changes of team access', shared => {
 
           expect(refusal).toBe('StaffPermissionRequired')
         }),
+    )
+
+    it.effect('seeds access only after the other change of access', () =>
+      Effect.gen(function* () {
+        const staffChanges = yield* StaffChanges
+        const staffAccessReader = yield* StaffAccessReader
+        const person = yield* StaffMembers.namedVisitor('Jan Kowalski')
+
+        yield* overlap(staffChanges.lockAccess, StaffMembers.grantAccess(person.userId, asStaff))
+
+        expect(yield* staffAccessReader.findAccess(person.userId)).toEqual(Option.some(asStaff))
+      }),
     )
   })
 
