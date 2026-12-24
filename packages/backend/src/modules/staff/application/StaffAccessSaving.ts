@@ -9,13 +9,8 @@ import {
   accessChanges,
   isPermission,
 } from '../domain/AccessChange.js'
-import type { StaffAccessReader } from './ports/StaffAccessReader.js'
-import type { StaffRepository } from './ports/StaffRepository.js'
-
-type Ports = {
-  readonly staffAccessReader: typeof StaffAccessReader.Service
-  readonly staffRepository: typeof StaffRepository.Service
-}
+import { StaffAccessReader } from './ports/StaffAccessReader.js'
+import { StaffRepository } from './ports/StaffRepository.js'
 
 type Input = {
   readonly userId: UserId
@@ -23,10 +18,13 @@ type Input = {
   readonly actor: AccessActor
 }
 
-export const save = Effect.fn('StaffAccessSaving.save')(function* (
-  { staffAccessReader, staffRepository }: Ports,
-  { userId, access, actor }: Input,
-) {
+export const save = Effect.fn('StaffAccessSaving.save')(function* ({
+  userId,
+  access,
+  actor,
+}: Input) {
+  const staffAccessReader = yield* StaffAccessReader
+  const staffRepository = yield* StaffRepository
   const current = Option.getOrElse(yield* staffAccessReader.findAccess(userId), () => noTeamAccess)
   const changes = accessChanges(current, access)
 

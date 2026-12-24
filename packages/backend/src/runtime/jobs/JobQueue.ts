@@ -216,7 +216,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
                   cause =>
                     !Cause.hasInterruptsOnly(cause) &&
                     cause.reasons.every(reason => handlerReasons.includes(reason)),
-                  () => Effect.void,
+                  () => Effect.logDebug('The queue keeps the failed job for another attempt'),
                 ),
               )
           }).pipe(Effect.forever),

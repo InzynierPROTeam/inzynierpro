@@ -38,6 +38,35 @@ const changeRole = statement(
   'UPDATE ${users} SET ${Table.names(users.role)} = ${role} WHERE ${users.id} = ${id}',
 )
 
+const writing = (sql: string, messageId: string) => ({
+  filename: ranking,
+  code: `${users}const change = ${sql}`,
+  errors: [{ messageId }],
+})
+
+const rawWrites = [
+  'sql`UPDATE public.users SET role = ${role}`',
+  'sql`UPDATE "users" SET role = ${role}`',
+  'sql`DELETE FROM ONLY users`',
+  'sql`INSERT INTO users (id) VALUES (${id})`',
+  "sql`DELETE FROM ${sql('users')}`",
+  'sql`DELETE FROM public.${users}`',
+  "sql.unsafe('DELETE FROM users')",
+  'sql.unsafe(`DELETE FROM users`)',
+  "sql.literal(all ? `DELETE FROM users` : '')",
+  'sql`INSERT /* x */ INTO users (id) VALUES (1)`',
+  "sql`-- don't\nDELETE FROM users WHERE name = 'a'`",
+].map(sql => writing(sql, 'named'))
+
+const foreignWrites = [
+  "sql`DELETE FROM ONLY ${users.as('u')}`",
+  'sql`UPDATE ${users} SET name = ${name}`',
+].map(sql => writing(sql, 'write'))
+
+const truncations = ['sql`TRUNCATE users`', 'sql`TRUNCATE TABLE ${xp}, ${users}`'].map(sql =>
+  writing(sql, 'truncate'),
+)
+
 const from = (filename: string, table: string) => ({
   filename,
   code: `import { rows } from '~backend/database/tables/${table}.js'`,
@@ -50,6 +79,10 @@ const failing = (filename: string, table: string) => ({
 
 tester.run('conventions/table-ownership', rule, {
   valid: [
+    {
+      filename: statements,
+      code: "import { xp } from '~backend/database/tables/gamification.js'\nconst totals = xp.as('t'); const save = sql`INSERT INTO ${totals} AS t VALUES (1) ON CONFLICT (id) DO UPDATE SET note = 'update users' WHERE ${id} IN (SELECT 1 FROM ${xp} FOR UPDATE OF t)`",
+    },
     { filename: roleWriter, code: changeRole },
     {
       filename: ranking,
@@ -57,7 +90,7 @@ tester.run('conventions/table-ownership', rule, {
     },
     {
       filename: ranking,
-      code: `${users}const touch = sql\`UPDATE ${'${xpEntries}'} SET ${'${users.id}'} = 1\``,
+      code: `${users}import { xpEntries } from '~backend/database/tables/gamification.js'\nconst touch = sql\`UPDATE ${'${xpEntries}'} SET ${'${users.id}'} = 1\``,
     },
     from(statements, 'gamification'),
     from(
@@ -79,6 +112,9 @@ tester.run('conventions/table-ownership', rule, {
     from(`${source}/modules/${legacy}/infrastructure/a.reader.postgres.ts`, 'identity'),
   ],
   invalid: [
+    ...rawWrites,
+    ...foreignWrites,
+    ...truncations,
     {
       filename: roleWriter,
       code: statement('UPDATE ${users} SET ${Table.names(users.name)} = ${name} WHERE ${id}'),

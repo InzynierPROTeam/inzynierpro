@@ -80,6 +80,7 @@
     "conventions/typed-sql": "error",
     "conventions/paginated-queries": "error",
     "conventions/persistence-adapters": "error",
+    "conventions/port-access": "error",
     "conventions/statement-writes": "error",
     "conventions/typed-effect-fn-parameters": "error",
     "conventions/queries-wrap-actions": "error",

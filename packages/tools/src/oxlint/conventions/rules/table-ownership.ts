@@ -7,11 +7,38 @@ import {
   type CrossOwnerWrite,
 } from '../../architecture-policy.ts'
 import { importedBackendPath, importVisitor, rewrittenBackendSource } from '../../backend-source.ts'
+import { memberPath } from './member-path.ts'
+import { constantTexts, isSqlTag, rawFragments } from './sql-tag.ts'
 
 const tablePath = /^database\/tables\/([^/]+)\.ts$/
 
-const writeTarget =
-  /\b(?:INSERT\s+INTO|UPDATE(?:\s+ONLY)?|DELETE\s+FROM(?:\s+ONLY)?|MERGE\s+INTO|TRUNCATE(?:\s+TABLE)?)\s*$/i
+const writeClause = /\b(INSERT\s+INTO|DELETE\s+FROM|MERGE\s+INTO|UPDATE)\b(?:\s+ONLY\b)?\s*/gi
+const truncate = /\bTRUNCATE\b/i
+const ignoredText = /"[^"]*"|'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g
+const rowLock = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/gi
+const interpolated = /^#\{(\d+)\}/
+const upsert = /^SET\b/i
+
+const withoutIgnoredText = (text: string) =>
+  text.replaceAll(ignoredText, part => {
+    if (part.startsWith('"')) {
+      return part
+    }
+
+    return part.startsWith("'") ? "''" : ' '
+  })
+
+const writeTargets = (text: string) => {
+  const statement = withoutIgnoredText(text).replaceAll(rowLock, '')
+
+  return [...statement.matchAll(writeClause)].flatMap(match => {
+    const rest = statement.slice(match.index + match[0].length)
+    const index = interpolated.exec(rest)?.[1]
+    const conflictUpdate = match[1]?.toUpperCase() === 'UPDATE' && upsert.test(rest)
+
+    return conflictUpdate ? [] : [index === undefined ? undefined : Number(index)]
+  })
+}
 
 const updateTarget = /\bUPDATE\s*$/i
 const setClause = /^\s*SET\s*$/i
@@ -65,6 +92,9 @@ export const createTableOwnershipRule = (
       docs: { description: 'Let a module reach only the tables it owns.' },
       schema: [],
       messages: {
+        named:
+          'Name the table a statement writes as `${table}` from database/tables. A name in the SQL text or through sql() escapes the ownership check.',
+        truncate: 'Production code does not TRUNCATE.',
         write:
           'Only {{table}} writes its own tables. A column another module writes is listed in crossOwnerWrites.',
         owner:
@@ -92,8 +122,29 @@ export const createTableOwnershipRule = (
       const foreign = new Map<string, string>()
       const writable = new Map<string, string>()
 
+      const tables = new Map<string, string>()
+
+      const tableOf = (node: ESTree.Node | null | undefined): string | undefined => {
+        if (node?.type === 'Identifier') {
+          return tables.get(node.name)
+        }
+
+        return node?.type === 'CallExpression' &&
+          node.callee.type === 'MemberExpression' &&
+          node.callee.property.type === 'Identifier' &&
+          node.callee.property.name === 'as'
+          ? tableOf(node.callee.object)
+          : undefined
+      }
+
       const imports = importVisitor((node, specifier) => {
         const table = tablePath.exec(importedBackendPath(context.filename, specifier) ?? '')?.[1]
+
+        if (table !== undefined && node.type === 'ImportDeclaration') {
+          for (const { local } of node.specifiers) {
+            tables.set(local.name, local.name)
+          }
+        }
 
         if (table === undefined || table === owner) {
           return
@@ -123,25 +174,58 @@ export const createTableOwnershipRule = (
 
       return {
         ...imports,
-        TemplateLiteral(node) {
-          const { quasis, expressions } = node
+        VariableDeclarator({ id, init }) {
+          const table = tableOf(init)
 
-          for (const [index, expression] of expressions.entries()) {
-            if (expression.type !== 'Identifier') {
+          if (table !== undefined && id.type === 'Identifier') {
+            tables.set(id.name, table)
+          }
+        },
+        CallExpression(node) {
+          const [argument] = node.arguments
+
+          if (!rawFragments.has(memberPath(node.callee) ?? '') || argument === undefined) {
+            return
+          }
+
+          for (const text of constantTexts(argument) ?? []) {
+            if (truncate.test(withoutIgnoredText(text))) {
+              context.report({ node, messageId: 'truncate' })
+            } else if (writeTargets(text).length > 0) {
+              context.report({ node, messageId: 'named' })
+            }
+          }
+        },
+        TaggedTemplateExpression({ tag, quasi }) {
+          if (!isSqlTag(tag)) {
+            return
+          }
+
+          const text = quasi.quasis
+            .map((part, index) => `${index === 0 ? '' : `#{${index - 1}}`}${part.value.raw}`)
+            .join('')
+
+          if (truncate.test(withoutIgnoredText(text))) {
+            context.report({ node: quasi, messageId: 'truncate' })
+
+            return
+          }
+
+          for (const index of writeTargets(text)) {
+            const expression = index === undefined ? undefined : quasi.expressions[index]
+            const name = tableOf(expression)
+
+            if (index === undefined || expression === undefined || name === undefined) {
+              context.report({ node: expression ?? quasi, messageId: 'named' })
+
               continue
             }
 
-            const table = foreign.get(expression.name)
-            const column = writable.get(expression.name)
+            const table = foreign.get(name)
+            const column = writable.get(name)
+            const excepted = column !== undefined && setsOnlyColumn(quasi, index, name, column)
 
-            const excepted =
-              column !== undefined && setsOnlyColumn(node, index, expression.name, column)
-
-            if (
-              table !== undefined &&
-              !excepted &&
-              writeTarget.test(quasis[index]?.value.raw ?? '')
-            ) {
+            if (table !== undefined && !excepted) {
               context.report({ node: expression, messageId: 'write', data: { table } })
             }
           }

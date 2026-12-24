@@ -4,21 +4,12 @@ import { makeJournal } from '~backend/testing/Journal.js'
 
 import { AccessActor } from '../domain/AccessChange.js'
 import * as StaffPorts from '../testing/StaffPorts.js'
-import { StaffAccessReader } from './ports/StaffAccessReader.js'
-import { StaffRepository } from './ports/StaffRepository.js'
 import * as StaffAccessSaving from './StaffAccessSaving.js'
 
 const actor = AccessActor.Account({ userId: StaffPorts.admin })
 
-const saveAs = Effect.fnUntraced(function* (
-  userId: typeof StaffPorts.member,
-  access: typeof StaffPorts.memberAccess,
-) {
-  const staffAccessReader = yield* StaffAccessReader
-  const staffRepository = yield* StaffRepository
-
-  yield* StaffAccessSaving.save({ staffAccessReader, staffRepository }, { userId, access, actor })
-})
+const saveAs = (userId: typeof StaffPorts.member, access: typeof StaffPorts.memberAccess) =>
+  StaffAccessSaving.save({ userId, access, actor })
 
 describe('StaffAccessSaving', () => {
   it.effect('writes the role, each permission and one history row per item', () => {

@@ -23,6 +23,16 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
     },
   ],
   invalid: [
+    ...[
+      "Effect.fail('refused')",
+      "Effect.fail('restart' as const)",
+      'Effect.fail(`missing ${id}`)',
+      "const r = 'x'; Effect.fail(r)",
+    ].map(code => ({
+      filename: file('application/StartSessionCommand.ts'),
+      code,
+      errors: [{ messageId: 'generic' }],
+    })),
     {
       filename: file('infrastructure/HttpContentClient.ts'),
       code: "const failure = new Error('failed')",

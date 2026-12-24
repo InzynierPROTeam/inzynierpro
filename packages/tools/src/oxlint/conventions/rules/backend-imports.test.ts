@@ -70,10 +70,31 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     ),
   ],
   invalid: [
+    {
+      filename: `${module}/http/RankingHandlers.ts`,
+      code: "import repo = require('../infrastructure/persistence/SqlXpRepository.js')",
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/domain/Streak.ts`,
+      code: 'const command = import(`../application/AwardCommand.js`)',
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      filename: `${module}/application/AwardCommand.ts`,
+      code: 'const other = import(`~backend/modules/${name}/application/SaveCommand.js`)',
+      errors: [{ messageId: 'computed' }],
+    },
+    {
+      filename: `${source}/runtime/storage/FileStorage.ts`,
+      code: 'const other = import(path)',
+      errors: [{ messageId: 'computed' }],
+    },
     failing(`${module}/domain/Streak.ts`, '../application/AwardCommand.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/database/Transaction.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, '~backend/runtime/InfrastructureError.js', 'layer'),
     failing(`${module}/domain/Streak.ts`, 'effect/sql', 'library'),
+    failing(`${module}/application/AwardCommand.ts`, 'redis', 'library'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/runtime/jobs/JobQueue.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/database/Migrator.js', 'layer'),
     failing(`${module}/application/AwardCommand.ts`, '~backend/database/Table.js', 'layer'),

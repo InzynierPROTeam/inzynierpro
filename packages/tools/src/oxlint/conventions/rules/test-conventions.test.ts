@@ -6,6 +6,7 @@ import { legacyModules } from '../../architecture-policy.ts'
 import { noFocusedTestsRule } from './no-focused-tests.ts'
 import { noGlobalCleanupRule } from './no-global-cleanup.ts'
 import { noTestDelaysRule } from './no-test-delays.ts'
+import { scratchBackend } from './scratch-backend.ts'
 import { skippedTestIssueRule } from './skipped-test-issue.ts'
 import { testAssertionsRule } from './test-assertions.ts'
 import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
@@ -54,7 +55,9 @@ tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
     passing("it.skip('saves a draft (#123)', fn)"),
     passing("it.effect.skip('saves a draft #123', fn)"),
     passing('describe.skip(`drafts #12`, fn)'),
-    passing("it.skipIf(slow)('saves a draft (#4)', fn)"),
+    passing("it.skipIf(slow)('saves a draft', fn)"),
+    passing("it.effect.runIf(process.env.CI)('saves a draft', fn)"),
+    passing("it.skipIf(true)('saves a draft (#4)', fn)"),
     passing('context.skip()'),
     ...elsewhere("it.skip('a', fn)"),
   ],
@@ -62,8 +65,8 @@ tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
     failing("it.skip('saves a draft', fn)", 'issue'),
     failing("it.todo('saves a draft')", 'issue'),
     failing('describe.skip(name, fn)', 'issue'),
-    failing("it.effect.skipIf(slow)('saves a draft', fn)", 'issue'),
-    failing("test.runIf(fast)('saves a draft', fn)", 'issue'),
+    failing("it.effect.skipIf(true)('saves a draft', fn)", 'issue'),
+    failing("test.runIf(false)('saves a draft', fn)", 'issue'),
     failing("it('saves a draft', { skip: true }, fn)", 'issue'),
   ],
 })
@@ -77,7 +80,8 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
     passing(
       "import { deepStrictEqual } from '@effect/vitest/utils'; it('a', () => deepStrictEqual(a, b))",
     ),
-    passing("describe('a', () => { it('b', () => { expect(1).toBe(1) }) })"),
+    passing("describe('a', () => { it('b', () => { expect(one).toBe(1) }) })"),
+    passing("it('a', () => assert.fail('unreachable'))"),
     passing("integration(it => { it.effect('a', () => assertSaved()) })"),
     passing("it.layer(layer)('a', it => {})"),
     passing("it('a', runScenario)"),
@@ -86,12 +90,20 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
   ],
   invalid: [
     failing("it('a', () => { run() })", 'assertion'),
+    failing("it('a', () => { expect(true).toBe(true) })", 'assertion'),
+    failing("it('a', () => { expect(run()) })", 'assertion'),
+    failing("it('a', () => { expect.hasAssertions(); run() })", 'assertion'),
+    failing("it('a', () => { assert(true) })", 'assertion'),
+    failing("it('a', () => { assert.strictEqual(1, 1) })", 'assertion'),
+    failing("const verify = () => expect(saved).toBe(1); it('a', () => verify())", 'assertion'),
+    failing("it('a', () => { expectedNotification() })", 'assertion'),
+    failing("it('a', () => { build(expected) })", 'assertion'),
     failing("it.effect('a', () => Effect.gen(function* () { yield* run }))", 'assertion'),
     failing("test.each(rows)('a', row => run(row))", 'assertion'),
     failing("it.prop('a', [Schema.Int], ([value]) => { run(value) })", 'assertion'),
     {
       filename: unit,
-      code: "it('a', () => {}); it('b', () => { expect(1).toBe(1) })",
+      code: "it('a', () => {}); it('b', () => { expect(one).toBe(1) })",
       errors: [{ messageId: 'assertion' }],
     },
   ],
@@ -139,8 +151,21 @@ const realUnit = fileURLToPath(
   ),
 )
 
+const queueHelpers = scratchBackend({
+  'modules/sample/testing/StartedQueue.ts':
+    "import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'\n",
+  'modules/sample/testing/SkippedJob.ts':
+    "import { jobSkipped } from '~backend/runtime/jobs/JobQueue.js'\n",
+})
+
+const usingQueueHelper = (name: string) => ({
+  filename: queueHelpers('modules/sample/application/SaveCommand.test.ts'),
+  code: from(`../testing/${name}.js`),
+})
+
 tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
   valid: [
+    usingQueueHelper('SkippedJob'),
     { filename: realUnit, code: from('../testing/AttemptFixtures.js') },
     { filename: realUnit, code: from('~backend/testing/ImageFixtures.js') },
     { filename: realUnit, code: from('~backend/testing/BusinessClock.js') },
@@ -150,17 +175,24 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     passing(from('~backend/database/Transaction.js')),
     passing(from('effect/testing')),
     passing(from('effect/http-api')),
+    passing("import { jobSkipped } from '~backend/runtime/jobs/JobQueue.js'"),
     { filename: integration, code: from('effect/sql') },
     { filename: fixtures, code: from('effect/sql') },
     { filename: legacyTest, code: from('effect/sql') },
     { filename: oldApiTest, code: from('effect/sql') },
   ],
   invalid: [
+    { ...usingQueueHelper('StartedQueue'), errors: [{ messageId: 'infrastructure' }] },
     failing(from('effect/sql'), 'infrastructure'),
     failing(from('@inzpro/db'), 'infrastructure'),
     failing(from('@inzpro/redis'), 'infrastructure'),
     failing(from('@effect/platform-node'), 'infrastructure'),
     failing(from('node:http'), 'infrastructure'),
+    failing(from('effect/http/FetchHttpClient'), 'infrastructure'),
+    failing(from('@inzpro/auth'), 'infrastructure'),
+    failing("import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'", 'infrastructure'),
+    failing(from('../http/XpHandlers.js'), 'infrastructure'),
+    failing("const queue = await import('~backend/runtime/jobs/JobQueue.js')", 'infrastructure'),
     failing(from('../infrastructure/persistence/SqlXpReader.js'), 'infrastructure'),
     failing(from('../infrastructure/persistence/XpStatements.js'), 'infrastructure'),
     failing(from('~backend/database/Migrator.js'), 'infrastructure'),
