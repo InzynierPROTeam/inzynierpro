@@ -78,6 +78,48 @@ integration('the SQL reference document reader', shared => {
       ),
     )
 
+    it.effect('hides drafts and unassigned documents, keeping the order of the path', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const referenceDocumentReader = yield* ReferenceDocumentReader
+          const editionRepository = yield* EditionRepository
+          const first = yield* world
+
+          const draft = yield* SourceWorld.storedEdition(first.documentId)
+
+          const unassigned = yield* SourceWorld.storedDocument('probe-unassigned')
+          const unassignedEdition = yield* SourceWorld.storedEdition(unassigned)
+
+          yield* editionRepository.publish(unassignedEdition)
+          yield* editionRepository.makeCurrent(unassigned, unassignedEdition)
+
+          const second = yield* SourceWorld.storedDocument('probe-second')
+          const secondEdition = yield* SourceWorld.storedEdition(second)
+
+          yield* editionRepository.publish(secondEdition)
+          yield* editionRepository.makeCurrent(second, secondEdition)
+          yield* SourceFixtures.attachPathDocument(pathId, second)
+
+          const listed = yield* referenceDocumentReader.pathDocuments(pathId, {
+            limit: PageLimit.make(100),
+          })
+
+          const packaged = yield* referenceDocumentReader.packageDocuments(pathId)
+          const ids = listed.data.map(document => document.id)
+
+          expect(ids).not.toContain(unassigned)
+          expect(ids.indexOf(first.documentId)).toBeLessThan(ids.indexOf(second))
+          expect(packaged.map(document => document.id)).toEqual(ids)
+
+          const summary = listed.data.find(document => document.id === first.documentId)
+
+          expect(
+            yield* referenceDocumentReader.pathDocument(pathId, summary!.code, Option.some(draft)),
+          ).toEqual(Option.none())
+        }),
+      ),
+    )
+
     it.effect('reads sections in their order, or the ones asked for', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {
