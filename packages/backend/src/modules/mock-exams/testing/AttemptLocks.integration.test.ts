@@ -1,6 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Effect } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { examRuntime, publishExam } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -14,11 +14,11 @@ import * as StartRetryCommand from '../application/StartRetryCommand.js'
 import * as ExamLearner from './ExamLearner.js'
 
 const holdingAccount = <A, E, R>(
-  userId: Parameters<UserLockService['Service']['lockUser']>[0],
+  userId: Parameters<UserLocks['Service']['lockUser']>[0],
   waiting: Effect.Effect<A, E, R>,
 ) =>
   overlap(
-    UserLockService.use(service => service.lockUser(userId)),
+    UserLocks.use(service => service.lockUser(userId)),
     waiting,
   )
 

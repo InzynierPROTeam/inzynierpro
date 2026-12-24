@@ -10,7 +10,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option, Schema } from 'effect'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   LearningRoundNumber,
   type LearningRoundProgress,
@@ -74,7 +74,7 @@ export const unassignedPath = Layer.mock(PreparationAccessService)({
 export const lockingLearner = (journal: Journal) =>
   Layer.mergeAll(
     journal.transaction,
-    Layer.mock(UserLockService)({ lockUser: () => journal.note('lock user') }),
+    Layer.mock(UserLocks)({ lockUser: () => journal.note('lock user') }),
   )
 
 export const page = { limit: PageLimit.make(10) }

@@ -8,7 +8,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { isAllowedQuestionCount, StaleSessionScope } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
@@ -34,13 +34,13 @@ export const execute = Effect.fn('StartFavoritesSessionCommand.execute')(functio
   questionCount,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const personalQuestionReader = yield* PersonalQuestionReader
   const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
 
       const { goal } = yield* preparationAccessService.require(userId, pathId, {
         part: writtenExamAccess,

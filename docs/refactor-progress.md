@@ -68,10 +68,9 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 - **Step 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
 - **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
-- **Step 6:** give user locks and Better Auth adapters a file role.
 - **Temporary exception, step 6b `sources`:** `sources` holds only the upload of a source PDF and the ELI client; the rest of it is still in `learning-content`. The ELI build there calls ELI itself, so `sources/public.ts` exports the `EliClient` port, `EliUnavailable` and the `EliMetadata` type, and `temporaryPublicPorts` in the architecture policy permits the port. Moving the build into `sources` removes all of it, and the `learning-content` dependency on the client with it.
 - **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
-- **Step 6, `identity`:** give the Better Auth bridge its exception in the lint rule on running effects.
+- **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
 - **Step 7, account deletion and sessions:** a sign-in that happens while the account is being deleted keeps its session if the server or Redis also fails before sessions are ended the second time. Two ways to close it: the worker gets Redis and the sign-in configuration and the cleanup job ends the sessions again (a deployment change), or every authenticated request checks the account in the database (one more query per request). Nothing changes until then.
@@ -94,22 +93,26 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
 
+## Step 6 so far
+
+- **6a, `identity`:** rewritten and off `legacyModules`, with tests written from scratch. The account settings, privacy and the visibility rule moved in from `profiles`, and the settings endpoints form the `ProfileSettings` contract group on unchanged paths. `UserLockService` is now `UserLocks`. The lint rule on running effects covers `packages/auth`, except its bridge file.
+
 ## Steps
 
-| Step                                                                                    | Status      |
-| --------------------------------------------------------------------------------------- | ----------- |
-| 1. Audit, isolated test services, E2E baseline                                          | Done        |
-| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done        |
-| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done        |
-| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done        |
-| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done        |
-| 5.5. Finish the skeleton                                                                | Done        |
-| 5.6. Harden the skeleton after the full review                                          | In progress |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending     |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending     |
-| 6c. `written-study`, `oral-study`                                                       | Pending     |
-| 6d. `submissions`, `editorial-work`                                                     | Pending     |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending     |
-| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending     |
-| 6g. Frontend review against the new backend                                             | Pending     |
-| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending     |
+| Step                                                                                    | Status  |
+| --------------------------------------------------------------------------------------- | ------- |
+| 1. Audit, isolated test services, E2E baseline                                          | Done    |
+| 2. Standards, ADRs, lint rules, `@effect/vitest`                                        | Done    |
+| 3. Move to `packages/backend` and `apps/worker`, PascalCase                             | Done    |
+| 4. Shared mechanisms: errors, transactions, storage, jobs, clean migrations             | Done    |
+| 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done    |
+| 5.5. Finish the skeleton                                                                | Done    |
+| 5.6. Harden the skeleton after the full review                                          | Done    |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
+| 6c. `written-study`, `oral-study`                                                       | Pending |
+| 6d. `submissions`, `editorial-work`                                                     | Pending |
+| 6e. `public-profile`, `content-catalogue`                                               | Pending |
+| 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
+| 6g. Frontend review against the new backend                                             | Pending |
+| 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |

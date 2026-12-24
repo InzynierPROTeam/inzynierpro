@@ -193,7 +193,6 @@ describe('modules the backend rules skip', () => {
     expect(legacyModules).toEqual([
       'content-catalogue',
       'exam-calendar',
-      'identity',
       'learning-content',
       'learning-xp',
       'material-updates',

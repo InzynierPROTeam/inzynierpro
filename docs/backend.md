@@ -73,7 +73,7 @@ A module owns a business area and the writes to its data.
 
 | Module              | Owns                                                                                    | Today's modules                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `identity`          | Account, its link to Better Auth, profile name, privacy and account status.             | `identity`, `profiles`                                          |
+| `identity`          | Account, its link to Better Auth, profile name, privacy and account status.             | `identity`                                                      |
 | `staff`             | Roles, permissions, team changes and their audit, the last-admin guard.                 | `staff`                                                         |
 | `qualifications`    | Paths, specializations, exam sessions and the official qualification process.           | `qualification-paths`, `exam-calendar`, `qualification-process` |
 | `preparation`       | A learner's paths, goals, dates, checklist and access to learning on a path.            | `preparation`, `qualification-process`                          |
@@ -148,7 +148,7 @@ Every file has a role. A file that matches none is an error; a new kind of file 
 
 ### Better Auth, sessions and user locks
 
-Better Auth's instance, options and hooks, with their `Effect.run` bridge, stay in [`packages/auth`](../packages/auth/src/index.ts), and the `Authentication` middleware in [`runtime/http`](../packages/backend/src/runtime/http/Authentication.ts). When `identity` is rewritten, its part goes into the usual folders:
+Better Auth's instance, options and hooks, with their `Effect.run` bridge, stay in [`packages/auth`](../packages/auth/src/index.ts), and the `Authentication` middleware in [`runtime/http`](../packages/backend/src/runtime/http/Authentication.ts). [`identity`](../packages/backend/src/modules/identity/public.ts) puts its part into the usual folders:
 
 | Concern                               | Files                                                                                                                        |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

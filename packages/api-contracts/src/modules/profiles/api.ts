@@ -39,9 +39,12 @@ export const GetPublicProfileEndpoint = HttpApiEndpoint.get(
   },
 ).middleware(AccountReadLimit)
 
-export const ProfilesApi = HttpApiGroup.make('Profiles')
+export const ProfileSettingsApi = HttpApiGroup.make('ProfileSettings')
   .add(GetProfileSettingsEndpoint)
   .add(RenameProfileEndpoint)
   .add(SetProfilePrivacyEndpoint)
+  .middleware(Authentication)
+
+export const ProfilesApi = HttpApiGroup.make('Profiles')
   .add(GetPublicProfileEndpoint)
   .middleware(Authentication)

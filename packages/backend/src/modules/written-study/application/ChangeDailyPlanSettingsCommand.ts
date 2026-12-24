@@ -3,7 +3,7 @@ import { type ExamPart, writtenExamAccess } from '@inzpro/domain/modules/prepara
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { DailyPlans, type DailyPlanSettingsChange } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 
@@ -21,14 +21,14 @@ export const execute = Effect.fn('ChangeDailyPlanSettingsCommand.execute')(funct
   change,
 }: Input) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
   const studyMaterialReader = yield* StudyMaterialReader
   const dailyPlans = yield* DailyPlans
   const preparationAccessService = yield* PreparationAccessService
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
 
       const { goal } = yield* preparationAccessService.require(userId, pathId, {
         part: writtenExamAccess,

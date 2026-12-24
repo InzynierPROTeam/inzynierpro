@@ -7,7 +7,7 @@ import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   StaleSessionScope,
   currentLearningRound,
@@ -33,11 +33,11 @@ export const startOralSession = Effect.fn('Study.startOralSession')(function* (
   const oralStudyReader = yield* OralStudyReader
   const oralStudyRepository = yield* OralStudyRepository
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
       const { reportedIn } = yield* oralQuestionFilter(questionScope, assignment.districtChamber)
       const unfinished = yield* oralStudyReader.unfinishedSession(userId, pathId, categoryId)

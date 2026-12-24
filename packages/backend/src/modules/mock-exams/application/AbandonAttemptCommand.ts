@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { UserLockService } from '~backend/modules/identity/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
@@ -10,9 +10,9 @@ import { readStoredAttemptView } from './AttemptView.js'
 
 export const execute = Effect.fn('AbandonAttemptCommand.execute')(function* (key: AttemptKey) {
   const transaction = yield* Transaction
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
-  const abandon = userLockService
+  const abandon = userLocks
     .lockUser(key.userId)
     .pipe(
       Effect.andThen(transitionAttempt(key, at => AttemptCommand.Abandon({ at }))),

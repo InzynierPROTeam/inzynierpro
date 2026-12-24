@@ -5,7 +5,7 @@ import { Effect, Equal, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { CalendarLockService } from '~backend/modules/exam-calendar/application/CalendarLockService.js'
 import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'
-import { UserLockService } from '~backend/modules/identity/application/UserLockService.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import { DistrictChamberUnavailable } from '~backend/modules/preparation/domain/Errors.js'
 
 import { requirePathAccess } from './PathAccessPolicy.js'
@@ -20,11 +20,11 @@ export const setDistrictChamber = Effect.fn('Preparation.setDistrictChamber')(fu
   const transaction = yield* Transaction
   const examCalendarReader = yield* ExamCalendarReader
   const calendarLockService = yield* CalendarLockService
-  const userLockService = yield* UserLockService
+  const userLocks = yield* UserLocks
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+      yield* userLocks.lockUser(userId)
       const path = yield* requirePathAccess(userId, pathId)
       const result = { qualificationPathId: pathId, existing: true, archived: false }
 

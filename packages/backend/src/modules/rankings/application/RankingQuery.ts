@@ -2,9 +2,9 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { RankingPeriod } from '@inzpro/domain/modules/rankings/ranking'
 import { DateTime, Effect, Option } from 'effect'
+import { canViewProfile } from '~backend/modules/identity/public.js'
 import type { XpPeriod } from '~backend/modules/learning-xp/domain/LearningXpModel.js'
 import { examSessionXpPeriodOf } from '~backend/modules/learning-xp/domain/LearningXpRules.js'
-import { canViewProfile } from '~backend/modules/profiles/domain/ProfileRules.js'
 
 import type { RankedUser, Ranking } from '../domain/RankingModel.js'
 import { rankingXpPeriod } from '../domain/RankingRules.js'
