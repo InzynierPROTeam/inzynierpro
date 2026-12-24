@@ -79,7 +79,7 @@ integration('the staff bootstrap endpoint', shared => {
       }),
     )
 
-    it.effect('gives one admin, and another only once that one is leaving', () =>
+    it.effect('gives one admin and stays closed while that one is waiting for deletion', () =>
       Effect.gen(function* () {
         expect(yield* bootstrap('nobody@example.com')).toMatchObject({
           status: 404,
@@ -101,8 +101,10 @@ integration('the staff bootstrap endpoint', shared => {
 
         yield* first.client.AccountDeletion.DeleteAccount()
 
-        expect(yield* bootstrap(second.email)).toMatchObject({ status: 200 })
-        expect(yield* sessionOf(second)).toMatchObject({ role: adminRole })
+        expect(yield* bootstrap(second.email)).toMatchObject({
+          status: 409,
+          body: { type: 'staff_bootstrap_closed' },
+        })
       }),
     )
   })
