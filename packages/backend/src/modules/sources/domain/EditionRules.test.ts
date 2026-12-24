@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
+  type ContentAvailability,
   editorialConsolidationText,
   fullContentAvailability,
   metadataOnlyAvailability,
@@ -14,7 +15,10 @@ import {
   requireDraft,
   requirePublishable,
   requireStructure,
+  type FileSettings,
+  type PublicationState,
 } from './EditionRules.js'
+import type { SourceEdition } from './SourceModel.js'
 
 const pdf = Option.some(ContentAssetId.make('0198a000-0000-7000-8000-000000000001'))
 
@@ -23,7 +27,7 @@ const none = Option.none<ContentAssetId>()
 const succeeds = <A, E>(rule: Effect.Effect<A, E>) => Effect.map(Effect.exit(rule), Exit.isSuccess)
 
 describe('requireConsistentFile', () => {
-  it.effect.each([
+  it.effect.each<FileSettings & { readonly ok: boolean }>([
     { availability: metadataOnlyAvailability, pdfAssetId: none, downloadable: false, ok: true },
     { availability: metadataOnlyAvailability, pdfAssetId: pdf, downloadable: true, ok: false },
     { availability: pdfOnlyAvailability, pdfAssetId: none, downloadable: false, ok: false },
@@ -38,7 +42,11 @@ describe('requireConsistentFile', () => {
 })
 
 describe('requireStructure', () => {
-  it.effect.each([
+  it.effect.each<{
+    readonly availability: ContentAvailability
+    readonly structured: boolean
+    readonly ok: boolean
+  }>([
     { availability: fullContentAvailability, structured: false, ok: false },
     { availability: fullContentAvailability, structured: true, ok: true },
     { availability: pdfOnlyAvailability, structured: false, ok: true },
@@ -70,13 +78,18 @@ describe('requirePublishable', () => {
     structured: true,
   }
 
-  const amended = {
-    ...edition,
+  const amended = sourceEdition({
+    availability: fullContentAvailability,
     amendingProvisions: ['DU/2024/1 art. 2'],
     textKind: editorialConsolidationText,
-  }
+  })
 
-  it.effect.each([
+  it.effect.each<{
+    readonly situation: string
+    readonly edition: SourceEdition
+    readonly state: PublicationState
+    readonly ok: boolean
+  }>([
     { situation: 'a hand-made edition', edition, state, ok: true },
     {
       situation: 'a reviewed ELI edition',

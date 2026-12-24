@@ -48,7 +48,7 @@ describe('ListRelocationsQuery', () => {
             relocations: () =>
               Effect.succeed({
                 data: [],
-                meta: { total: 0, page: PageNumber.make(1), limit: PageLimit.make(20) },
+                meta: { total: 0, page: PageNumber.make(1), limit: PageLimit.make(20), offset: 0 },
               }),
           }),
         ),

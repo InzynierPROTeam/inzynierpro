@@ -61,9 +61,14 @@ const publishing = (input: {
   )
 
   const call = (operation: 'publish' | 'publishReviewed' | 'makeCurrent') =>
-    Effect.flatMap(EditionPublication, publication =>
-      Effect.asVoid(publication[operation](manager, editionId)),
-    ).pipe(
+    Effect.flatMap(EditionPublication, publication => {
+      const called: Effect.Effect<unknown, { readonly _tag: string }> = publication[operation](
+        manager,
+        editionId,
+      )
+
+      return called
+    }).pipe(
       Effect.as('done'),
       Effect.catch(error => Effect.succeed(error._tag)),
       Effect.provide(services),

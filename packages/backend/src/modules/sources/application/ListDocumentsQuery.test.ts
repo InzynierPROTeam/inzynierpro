@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
+import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import { Effect, Layer } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
@@ -7,7 +8,10 @@ import * as SourceUploadStubs from '../testing/SourceUploadStubs.js'
 import * as ListDocumentsQuery from './ListDocumentsQuery.js'
 import { SourceReader } from './ports/SourceReader.js'
 
-const page = { data: [sourceDocument()], meta: { total: 1, page: 1, limit: 20 } } as const
+const page = {
+  data: [sourceDocument()],
+  meta: { total: 1, page: PageNumber.make(1), limit: PageLimit.make(20), offset: 0 },
+}
 
 describe('ListDocumentsQuery', () => {
   it.effect.each([

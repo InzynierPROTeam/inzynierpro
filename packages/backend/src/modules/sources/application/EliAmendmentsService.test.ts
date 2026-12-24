@@ -9,7 +9,7 @@ import { EliAmendmentsService } from './EliAmendmentsService.js'
 import { EliClient } from './ports/EliClient.js'
 import { EliDocumentClient } from './ports/EliDocumentClient.js'
 
-const repeal = (value: string) => ({
+const repeal = (value: string): EliAmendingArticle['points'][number] => ({
   point: 'pint_1',
   text: `uchyla się ${value}`,
   address: Option.some(address(value)),

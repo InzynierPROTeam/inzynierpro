@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { EliInput } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Layer, Option } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
@@ -58,7 +59,7 @@ const starting = (input: {
 
   const start = StartEliBuildCommand.execute({
     actorId: manager,
-    identifier: actId,
+    identifier: EliInput.make(actId),
     amendments: Option.fromUndefinedOr(input.amendments),
   }).pipe(Effect.provide(services))
 
