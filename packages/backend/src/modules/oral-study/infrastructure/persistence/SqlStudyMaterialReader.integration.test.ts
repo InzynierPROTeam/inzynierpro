@@ -30,9 +30,17 @@ integration('SqlStudyMaterialReader', shared => {
         expect(
           yield* studyMaterialReader.category(userId, pathId, round, categoryId, Option.none()),
         ).toMatchObject(Option.some(pool))
-        expect(
-          (yield* studyMaterialReader.categories(userId, pathId, round, {})).data,
-        ).toContainEqual(expect.objectContaining(pool))
+        let page = yield* studyMaterialReader.categories(userId, pathId, round, {})
+        const listed = [...page.data]
+
+        while (page.meta.hasMore) {
+          page = yield* studyMaterialReader.categories(userId, pathId, round, {
+            cursor: page.meta.nextCursor,
+          })
+          listed.push(...page.data)
+        }
+
+        expect(listed).toContainEqual(expect.objectContaining(pool))
         expect(
           (yield* studyMaterialReader.categoryQuestions(userId, pathId, categoryId, {})).data,
         ).toMatchObject(questions.map(question => ({ questionId: question.id, hasNote: false })))
