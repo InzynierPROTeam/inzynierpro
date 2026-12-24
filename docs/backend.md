@@ -372,6 +372,10 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 
 `runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
 
+A queue is registered in two places. The `layers.ts` of its owner exports its layer as `queues` and its process loop as `consume<Jobs>`, as in [account-deletion](../packages/backend/src/workflows/account-deletion/layers.ts). The root [`layers.ts`](../packages/backend/src/layers.ts) lists `queues` in `requestQueues` when a request can offer a job, else in `workerApplication`, and supervises the loop in `startJobConsumers`.
+
+A periodic job has no command to offer it. Next to the queue layer, `infrastructure/jobs/<Concept>Queue.ts` exports a `schedule<Jobs>` loop that offers one job per period under an ID naming that period, so restarts and several workers offer it once, and logs a failed offer and carries on. It is exported and supervised like a process loop. The [upload purge](../packages/backend/src/runtime/storage/UploadPurgeJob.ts) is the reference for the loop; being in `runtime/`, outside a module's folders, it shares a file with its consumer.
+
 - A command offers a job inside its transaction, so the job exists only if the change commits.
 - Delivery is at least once: a handler checks the current state and repeats no business effect. A job that is out of date succeeds without effect and returns `jobSkipped`, so it can be told from a completed one.
 - A payload holds identifiers and versions, no secrets or private content. The handler loads current data.
