@@ -75,6 +75,13 @@ Agreed by the owner on 2026-12-23:
 - An ELI build records its actor, its creation time and why it failed. Its warnings and instructions are rows.
 - Fixed bugs from the audit: an imported document takes a numbered code when the plain one is taken; every commencement exception of a line is read, not only the first; relocations follow renamed targets and the editions they were recorded against, drafts included.
 
+## Step 6b: `learning-content`
+
+- `learning-content` is rewritten and off `legacyModules`, with tests written from scratch. It decides the lifecycle of questions and knowledge checks, their editing, the questions linked to a document and image uploads. Creating, opening and publishing a question draft stays with `work-drafts`, which calls `WrittenQuestionDrafts` and `OralQuestionDrafts`.
+- The other question editing endpoints form the `WrittenQuestionEditing` and `OralQuestionEditing` contract groups. Their paths are unchanged, and so is every other contract.
+- Other modules use `WrittenQuestionDrafts`, `OralQuestionDrafts`, `PublishedQuestionRevisions`, `EditorialQuestions` and `QuestionReferencesService`.
+- A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
@@ -95,6 +102,9 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6f, `source-editorial`:** the ELI build job and the old HTTP test of the whole pipeline are there (`source-editorial/http/EliBuild.test.ts`); the workflow's rewrite replaces the test.
 - **Step 6b, `sources`, product questions:** whether the page count check of a consolidation should apply to the package list, and whether the addresses of a relocation are checked against the sections of the two editions.
 - **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
+- **Step 6b, `learning-content`, open product questions:** the owner keeps today's behaviour until decided. Only the current revision of a written question or a knowledge check can be withdrawn, so an older published one cannot. A draft verified against an edition can be published after that edition was replaced. After a withdrawal, a cosmetic change publishes a revision that keeps the substantive revision of the withdrawn one. A reference of the `topic` kind can be marked essential. Publishing a question that fixes several work items resolves only the one it was opened from. A written question can be published without an explanation.
+- **Step 6c:** the study modules can read `available_written_questions` and `available_oral_questions` in place of repeating their conditions.
+- **Step 6f, `editorial-publishing`:** `work-drafts/http/WrittenPublication.test.ts`, `work-drafts/http/OralPublication.test.ts` and `testing/legacy/KnowledgeCheckQuiz.test.ts` are the old HTTP tests of what publishing and withdrawal do across modules; the workflow's rewrite replaces them.
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
 - **Step 6c, `oral-study`:** the XP of a self-assessment or quiz check is known only after the reward call, so the answer is stored with no XP and then updated. The rewrite can report the activity before storing the answer.
 - **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
@@ -116,7 +126,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6b, `preparation` (done):** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
 - ~~**Step 6b, `gamification`:** study days as `date`.~~ Done, and `xp_events` keeps `recorded_at`, the time an award was recorded, in place of `created_at`.
 - **Step 6b, `sources` (done):** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
-- **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
+- **Step 6b, `learning-content` (done):** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
 - **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change; both modes are changed together.
 - **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
@@ -138,7 +148,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 5.5. Finish the skeleton                                                                | Done    |
 | 5.6. Harden the skeleton after the full review                                          | Done    |
 | 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Done    |
-| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
+| 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Done    |
 | 6c. `written-study`, `oral-study`                                                       | Pending |
 | 6d. `submissions`, `editorial-work`                                                     | Pending |
 | 6e. `public-profile`, `content-catalogue`                                               | Pending |
