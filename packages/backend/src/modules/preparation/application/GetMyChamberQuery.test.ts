@@ -18,7 +18,9 @@ const found = { generalChamber: general, districtChamber: Option.none() }
 
 const contacts = Layer.mock(ChamberContacts)({
   forPath: (path, districtChamberId) =>
-    path === pathId && Option.isNone(districtChamberId) ? Effect.succeed(found) : Effect.die(path),
+    path === LearnerFixtures.pathId && Option.isNone(districtChamberId)
+      ? Effect.succeed(found)
+      : Effect.die(path),
 })
 
 describe('GetMyChamberQuery', () => {
