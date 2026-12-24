@@ -4,8 +4,26 @@ import { Predicate } from 'effect'
 import { rewrittenBackendSource } from '../../backend-source.ts'
 import { completeTestCall, enabledOptions } from '../../test-calls.ts'
 
-const skipping = ['skip', 'todo', 'skipIf', 'runIf']
+const skipping = ['skip', 'todo']
+const conditional = ['skipIf', 'runIf']
 const issueReference = /#\d+/
+
+const hasConstantCondition = (callee: ESTree.Expression): boolean => {
+  if (callee.type === 'MemberExpression') {
+    return hasConstantCondition(callee.object)
+  }
+
+  if (callee.type !== 'CallExpression') {
+    return false
+  }
+
+  const [condition] = callee.arguments
+  const member = callee.callee.type === 'MemberExpression' ? callee.callee.property : undefined
+
+  return member?.type === 'Identifier' && conditional.includes(member.name)
+    ? condition?.type === 'Literal'
+    : hasConstantCondition(callee.callee)
+}
 
 const titleOf = (argument: ESTree.Argument | undefined) => {
   if (argument?.type === 'Literal' && Predicate.isString(argument.value)) {
@@ -39,7 +57,8 @@ export const skippedTestIssueRule = defineRule({
 
         if (
           call !== undefined &&
-          [...call.members, ...enabledOptions(node)].some(name => skipping.includes(name)) &&
+          ([...call.members, ...enabledOptions(node)].some(name => skipping.includes(name)) ||
+            hasConstantCondition(node.callee)) &&
           !issueReference.test(titleOf(node.arguments[0]))
         ) {
           context.report({ node, messageId: 'issue' })

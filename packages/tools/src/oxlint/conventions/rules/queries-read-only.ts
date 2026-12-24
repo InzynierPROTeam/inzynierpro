@@ -6,12 +6,19 @@ import {
   backendUnitSource,
   productionBackendSource,
   sqlRuntimeSource,
+  staticSpecifier,
 } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
 import { isTypeOnlyImport } from './imports.ts'
 import { normalizedPath } from './path.ts'
 import { sqlWriteChain } from './sql-writes.ts'
-import { importedNames, storageWrite, writeDependency, writes } from './write-dependencies.ts'
+import {
+  importedNames,
+  runtimeWrite,
+  storageWrite,
+  writeDependency,
+  writes,
+} from './write-dependencies.ts'
 
 export const queriesReadOnlyRule = defineRule({
   meta: {
@@ -56,7 +63,10 @@ export const queriesReadOnlyRule = defineRule({
       }
     }
 
-    if (!inUnit || (role !== 'query' && role !== 'policy' && role !== 'projection')) {
+    const sharedMapper = productionBackendSource(file)?.layer === 'shared-mapper'
+    const reading = role === 'query' || role === 'policy' || role === 'projection' || sharedMapper
+
+    if (!inUnit || !reading) {
       return {}
     }
 
@@ -66,7 +76,7 @@ export const queriesReadOnlyRule = defineRule({
       typeOnly = false,
       names?: ReadonlyArray<string>,
     ) => {
-      if (writes(file, source)) {
+      if (writes(file, source) || (!typeOnly && runtimeWrite(file, source))) {
         context.report({ node, messageId: 'write' })
 
         return
@@ -84,7 +94,7 @@ export const queriesReadOnlyRule = defineRule({
     return {
       ImportDeclaration(node) {
         if (
-          node.source.value.endsWith('/FileStorageService.js') &&
+          /\/(?:FileStorage|StoredFiles)\.js$/.test(node.source.value) &&
           storageWrite(parseSync(file, context.sourceCode.getText()).program)
         ) {
           context.report({ node, messageId: 'write' })
@@ -95,8 +105,10 @@ export const queriesReadOnlyRule = defineRule({
         check(node, node.source.value, isTypeOnlyImport(node), importedNames(node.specifiers))
       },
       ImportExpression(node) {
-        if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-          check(node, node.source.value)
+        const specifier = staticSpecifier(node.source)
+
+        if (specifier !== undefined) {
+          check(node, specifier)
         }
       },
       CallExpression(node) {

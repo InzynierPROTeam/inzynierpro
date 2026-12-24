@@ -7,6 +7,7 @@ import {
   Layer,
   Ref,
   Schedule,
+  Schema,
   type Scope,
 } from 'effect'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
@@ -17,6 +18,11 @@ const settledAfter = Duration.minutes(5)
 const crashLoopFailures = 3
 
 type Streak = { readonly failures: number; readonly lastFailure: DateTime.Utc }
+
+class ConsumerStopped extends Schema.TaggedError<
+  ConsumerStopped,
+  { readonly brand: unique symbol }
+>()('ConsumerStopped', {}) {}
 
 const restartDelay = (failures: number) =>
   Duration.min(Duration.times(restartBaseDelay, 2 ** (failures - 1)), restartMaxDelay)
@@ -58,7 +64,7 @@ export class Supervision extends Context.Service<
                 Effect.annotateLogs('app.worker.consumer', name),
                 Effect.andThen(recordFailure(name)),
                 Effect.flatMap(failures => Effect.sleep(restartDelay(failures))),
-                Effect.andThen(Effect.fail('restart' as const)),
+                Effect.andThen(Effect.fail(new ConsumerStopped())),
               ),
           ),
           Effect.retry(Schedule.forever),

@@ -1,8 +1,6 @@
 name: Check
 on:
   pull_request:
-    branches-ignore: ['refactor/architecture-vnext', 'refactor/vnext/**']
-    paths-ignore: ['docs/**']
   push:
     branches: [dev, main]
     paths-ignore: ['docs/**']

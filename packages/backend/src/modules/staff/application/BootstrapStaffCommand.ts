@@ -6,7 +6,6 @@ import { Transaction } from '~backend/database/Transaction.js'
 
 import { AccessActor } from '../domain/AccessChange.js'
 import { StaffAccessReader } from './ports/StaffAccessReader.js'
-import { StaffRepository } from './ports/StaffRepository.js'
 import * as StaffAccessSaving from './StaffAccessSaving.js'
 import { StaffAccountMissing, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
 import { StaffChanges } from './StaffChanges.js'
@@ -14,7 +13,6 @@ import { StaffChanges } from './StaffChanges.js'
 export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (email: Email) {
   const staffAccessReader = yield* StaffAccessReader
   const staffChanges = yield* StaffChanges
-  const staffRepository = yield* StaffRepository
   const transaction = yield* Transaction
 
   return yield* transaction.run(
@@ -31,14 +29,11 @@ export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (ema
         return yield* new StaffAccountMissing()
       }
 
-      yield* StaffAccessSaving.save(
-        { staffAccessReader, staffRepository },
-        {
-          userId: account.value,
-          access: { role: adminRole, permissions: [] },
-          actor: AccessActor.Bootstrap(),
-        },
-      )
+      yield* StaffAccessSaving.save({
+        userId: account.value,
+        access: { role: adminRole, permissions: [] },
+        actor: AccessActor.Bootstrap(),
+      })
       yield* staffChanges.record({ operation: bootstrapStaffOperation, targetId: account.value })
 
       return { userId: account.value }

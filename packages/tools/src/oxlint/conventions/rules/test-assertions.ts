@@ -16,7 +16,7 @@ const notATest = [
   'todo',
 ]
 
-const assertionName = /^(?:expect|assert)/
+const assertionName = /^(?:expect|assert)(?![a-z])/
 
 const rootName = (expression: ESTree.Expression): string | undefined => {
   if (expression.type === 'Identifier') {
@@ -30,6 +30,45 @@ const rootName = (expression: ESTree.Expression): string | undefined => {
   return expression.type === 'CallExpression' ? rootName(expression.callee) : undefined
 }
 
+const isConstant = (argument: ESTree.Argument) =>
+  argument.type === 'Literal' ||
+  (argument.type === 'Identifier' && argument.name === 'undefined') ||
+  (argument.type === 'TemplateLiteral' && argument.expressions.length === 0)
+
+const memberName = (node: ESTree.Expression) =>
+  node.type === 'MemberExpression' && node.property.type === 'Identifier'
+    ? node.property.name
+    : undefined
+
+const isBareSubject = ({ arguments: [first], parent }: ESTree.CallExpression) =>
+  parent.type !== 'MemberExpression' || (first !== undefined && isConstant(first))
+
+const isHollow = (node: ESTree.CallExpression) => {
+  const { callee } = node
+  const name = rootName(callee)
+  const member = memberName(callee)
+
+  if (name === 'assert') {
+    return member !== 'fail' && node.arguments.length > 0 && node.arguments.every(isConstant)
+  }
+
+  if (name !== 'expect') {
+    return false
+  }
+
+  if (callee.type === 'Identifier') {
+    return isBareSubject(node)
+  }
+
+  const onExpect = callee.type === 'MemberExpression' && callee.object.type === 'Identifier'
+
+  if (onExpect && (member === 'soft' || member === 'poll')) {
+    return isBareSubject(node)
+  }
+
+  return !(onExpect && (member === 'fail' || member === 'unreachable'))
+}
+
 const hasBody = (argument: ESTree.Argument) =>
   argument.type === 'ArrowFunctionExpression' || argument.type === 'FunctionExpression'
 
@@ -40,7 +79,7 @@ export const testAssertionsRule = defineRule({
     schema: [],
     messages: {
       assertion:
-        'Assert the outcome with `expect` or `assert`; a test without an assertion only shows that nothing threw.',
+        'Assert an outcome: `expect(value).toX()`, `assert` on a computed value, or a helper named `expect*` or `assert*`.',
     },
   },
   create(context) {
@@ -50,6 +89,12 @@ export const testAssertionsRule = defineRule({
 
     const imported = new Set<string>()
     const open: Array<{ readonly node: ESTree.CallExpression; asserted: boolean }> = []
+
+    const asserted = () => {
+      for (const test of open) {
+        test.asserted = true
+      }
+    }
 
     const isTest = (node: ESTree.CallExpression) => {
       const call = completeTestCall(node)
@@ -79,10 +124,8 @@ export const testAssertionsRule = defineRule({
 
         const name = rootName(node.callee) ?? ''
 
-        if (assertionName.test(name) || imported.has(name)) {
-          for (const test of open) {
-            test.asserted = true
-          }
+        if ((assertionName.test(name) || imported.has(name)) && !isHollow(node)) {
+          asserted()
         }
       },
       'CallExpression:exit'(node) {

@@ -2,6 +2,7 @@ import { posix } from 'node:path'
 
 import type { ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
+import type { Expression as OxcNode } from 'oxc-parser'
 
 import { backendRoots, legacyModules, sharedResponseMapperPattern } from './architecture-policy.ts'
 
@@ -157,6 +158,16 @@ export const importedBackendPath = (filename: string, specifier: string) => {
   return match?.[1]?.replace(/\.js$/, '.ts')
 }
 
+export const staticSpecifier = (node: ESTree.Node | OxcNode) => {
+  if (node.type === 'Literal') {
+    return Predicate.isString(node.value) ? node.value : undefined
+  }
+
+  return node.type === 'TemplateLiteral' && node.expressions.length === 0
+    ? (node.quasis[0]?.value.cooked ?? undefined)
+    : undefined
+}
+
 type ImportCheck = (node: ESTree.Node, specifier: string, source: ESTree.Node) => void
 
 export const importVisitor = (check: ImportCheck) => ({
@@ -172,8 +183,17 @@ export const importVisitor = (check: ImportCheck) => ({
     check(node, node.source.value, node.source)
   },
   ImportExpression(node: ESTree.ImportExpression) {
-    if (node.source.type === 'Literal' && Predicate.isString(node.source.value)) {
-      check(node, node.source.value, node.source)
+    const specifier = staticSpecifier(node.source)
+
+    if (specifier !== undefined) {
+      check(node, specifier, node.source)
+    }
+  },
+  TSImportEqualsDeclaration(node: ESTree.TSImportEqualsDeclaration) {
+    if (node.moduleReference.type === 'TSExternalModuleReference') {
+      const { expression } = node.moduleReference
+
+      check(node, expression.value, expression)
     }
   },
   TSImportType(node: ESTree.TSImportType) {
