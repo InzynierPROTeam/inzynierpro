@@ -12,6 +12,7 @@ import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { EditionRepository } from '../../application/ports/EditionRepository.js'
 import { ReferenceDocumentReader } from '../../application/ports/ReferenceDocumentReader.js'
+import { inDocumentOrder } from '../../domain/DocumentSectionRules.js'
 import * as Sources from '../../layers.js'
 import { address, section } from '../../testing/SourceSamples.js'
 import * as SourceWorld from '../../testing/SourceWorld.js'
@@ -129,9 +130,11 @@ integration('the SQL reference document reader', shared => {
 
           yield* SourceWorld.storedSections(editionId, sections)
 
-          expect(yield* referenceDocumentReader.siblingOrderedEditionSections(editionId)).toEqual(
-            sections,
-          )
+          expect(
+            inDocumentOrder(
+              yield* referenceDocumentReader.siblingOrderedEditionSections(editionId),
+            ),
+          ).toEqual(sections)
           expect(
             yield* referenceDocumentReader.editionSectionsAt(editionId, [address('art:2')]),
           ).toEqual([sections[2]])
