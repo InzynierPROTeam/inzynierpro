@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Layer, Effect } from 'effect'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
-import { OralStudyDataService } from '~backend/modules/oral-study/application/LearnerDataService.js'
+import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -20,7 +20,7 @@ export class PathLearningStateService extends Context.Service<
     PathLearningStateService,
     Effect.gen(function* () {
       const mockExamAccountData = yield* MockExamAccountData
-      const oralStudyDataService = yield* OralStudyDataService
+      const oralStudyAccountData = yield* OralStudyAccountData
       const preparationAccountData = yield* PreparationAccountData
       const writtenStudyAccountData = yield* WrittenStudyAccountData
 
@@ -28,7 +28,7 @@ export class PathLearningStateService extends Context.Service<
         function* (userId: UserId, pathId: QualificationPathId) {
           yield* mockExamAccountData.resetPath(userId, pathId)
           yield* writtenStudyAccountData.resetPath(userId, pathId)
-          yield* oralStudyDataService.resetPath(userId, pathId)
+          yield* oralStudyAccountData.resetPath(userId, pathId)
           yield* preparationAccountData.resetPath(userId, pathId)
         },
       )
