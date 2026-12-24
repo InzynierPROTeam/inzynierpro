@@ -1,4 +1,6 @@
 import { expect } from '@effect/vitest'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { reportedInMyChamberOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
@@ -7,7 +9,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
-const opolskaEngineers = '51000000-0000-7000-8000-000000000008'
+const opolskaEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000008')
 
 const questionScope = reportedInMyChamberOralQuestionScope
 
@@ -42,7 +44,7 @@ integration('oral questions reported in my chamber', shared => {
 
         const { id } = yield* learner.study.StartOralSession({
           params: learner.path,
-          payload: { categoryId, questionCount: 1, questionScope },
+          payload: { categoryId, questionCount: QuestionCount.make(1), questionScope },
         })
 
         expect(yield* learner.question(id, 1)).toMatchObject({
