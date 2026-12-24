@@ -410,15 +410,17 @@ export const seedQualificationProcess = Effect.gen(function* () {
       const id = catalogueId('58', chamberIndex * 100 + index + 1)
       const stageIndex = stages.findIndex(stage => stage.code === item.stageCode)
 
-      if (stageIndex === -1) {
+      const stage = stages[stageIndex]
+
+      if (stage === undefined) {
         return yield* Effect.die(`Unknown checklist stage ${item.stageCode}`)
       }
 
       const itemStageId = stageId(chamberIndex, stageIndex)
       const sortOrder = index + 1
-      yield* sql`INSERT INTO checklist_items (id,general_chamber_id,stage_id,text,sort_order,carries_over)
-   VALUES (${id},${generalChamberId},${itemStageId},${item.text},${sortOrder},${item.carriesOver})
-   ON CONFLICT (id) DO UPDATE SET stage_id=EXCLUDED.stage_id,text=EXCLUDED.text,sort_order=EXCLUDED.sort_order,carries_over=EXCLUDED.carries_over`
+      yield* sql`INSERT INTO checklist_items (id,general_chamber_id,stage_id,text,sort_order,carries_over,published,source_url,checked_at)
+   VALUES (${id},${generalChamberId},${itemStageId},${item.text},${sortOrder},${item.carriesOver},true,${stage.sourceUrl},${checkedAt})
+   ON CONFLICT (id) DO UPDATE SET stage_id=EXCLUDED.stage_id,text=EXCLUDED.text,sort_order=EXCLUDED.sort_order,carries_over=EXCLUDED.carries_over,published=EXCLUDED.published,source_url=EXCLUDED.source_url,checked_at=EXCLUDED.checked_at`
     }
   }
 

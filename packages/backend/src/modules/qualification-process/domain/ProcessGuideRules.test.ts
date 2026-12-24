@@ -9,9 +9,9 @@ import {
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
+import type { ProcessStage, PublishedStageDate } from '~backend/modules/qualifications/public.js'
 
 import { buildProcessGuide, stageDateTimingOn } from './ProcessGuideRules.js'
-import type { ProcessStage, PublishedStageDate } from './ProcessStageModel.js'
 
 const myDistrict = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
 const otherDistrict = DistrictChamberId.make('51000000-0000-7000-8000-000000000002')

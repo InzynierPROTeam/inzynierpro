@@ -231,6 +231,9 @@ class ChecklistItemRow extends Model.Class<ChecklistItemRow>('backend/database/C
   text: Schema.NonEmptyString,
   sortOrder: Schema.Int,
   carriesOver: Schema.Boolean,
+  published: Schema.Boolean,
+  sourceUrl: Schema.NonEmptyString,
+  checkedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}

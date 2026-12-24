@@ -83,6 +83,13 @@ const helpers = {
   ],
   identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
   notifications: ['NotificationDelivery'],
+  qualifications: [
+    'ChamberContacts',
+    'ExamCalendar',
+    'ExamSelection',
+    'OfficialProcess',
+    'QualificationPaths',
+  ],
   staff: [
     'StaffAccess',
     'StaffAccessSaving',

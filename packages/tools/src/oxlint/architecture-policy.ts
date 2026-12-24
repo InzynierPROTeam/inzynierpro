@@ -58,17 +58,15 @@ export const applicationDependencies = {
 } as const
 
 export const apiModuleDependencies = {
-  'exam-calendar': [],
-  'learning-content': ['preparation', 'qualification-paths', 'sources', 'staff'],
+  'learning-content': ['preparation', 'qualifications', 'sources', 'staff'],
   'content-catalogue': ['learning-content', 'staff'],
-  preparation: ['identity', 'exam-calendar', 'qualification-paths'],
-  'qualification-paths': [],
-  'qualification-process': ['identity', 'exam-calendar', 'preparation', 'learning-content'],
+  preparation: ['identity', 'qualifications'],
+  'qualification-process': ['identity', 'qualifications', 'preparation', 'learning-content'],
   learning: [],
   streak: ['learning'],
   staff: [],
   'learning-xp': ['learning', 'notifications'],
-  profiles: ['identity', 'learning-xp', 'streak', 'preparation', 'qualification-paths'],
+  profiles: ['identity', 'learning-xp', 'streak', 'preparation'],
   rankings: ['identity', 'learning-xp'],
   'written-study': [
     'identity',
@@ -93,7 +91,7 @@ export const apiModuleDependencies = {
     'work-items',
     'preparation',
     'learning-content',
-    'exam-calendar',
+    'qualifications',
     'identity',
     'learning-xp',
   ],
@@ -102,13 +100,13 @@ export const apiModuleDependencies = {
   'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
   submissions: [
     'identity',
-    'exam-calendar',
+    'qualifications',
     'preparation',
     'learning-content',
     'notifications',
     'learning-xp',
   ],
-  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualification-paths'],
+  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualifications'],
   'path-reset': [
     'identity',
     'preparation',
@@ -138,7 +136,6 @@ export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.t
 
 export const legacyModules: ReadonlyArray<string> = [
   'content-catalogue',
-  'exam-calendar',
   'learning-content',
   'learning-xp',
   'material-updates',
@@ -146,7 +143,6 @@ export const legacyModules: ReadonlyArray<string> = [
   'path-reset',
   'preparation',
   'profiles',
-  'qualification-paths',
   'qualification-process',
   'rankings',
   'source-editorial',

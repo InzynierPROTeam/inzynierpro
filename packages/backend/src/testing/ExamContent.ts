@@ -46,7 +46,7 @@ import {
   ExamBlueprintPublication,
 } from '~backend/modules/mock-exams/public.js'
 import { archivePath } from '~backend/modules/preparation/application/ArchivePathCommand.js'
-import { QualificationPathsReader } from '~backend/modules/qualification-paths/application/QualificationPathsReader.js'
+import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 
@@ -82,8 +82,8 @@ export const examlessConfiguration = {
 const uuid = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7())
 
 export const pathOf = Effect.fnUntraced(function* (configuration: typeof examConfiguration) {
-  const qualificationPathsReader = yield* QualificationPathsReader
-  const path = yield* qualificationPathsReader.resolve(configuration)
+  const qualificationCatalogueReader = yield* QualificationCatalogueReader
+  const path = yield* qualificationCatalogueReader.resolve(configuration)
 
   return Option.getOrThrow(path).id
 })

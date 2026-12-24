@@ -192,7 +192,6 @@ describe('modules the backend rules skip', () => {
   it('are only the listed ones', () => {
     expect(legacyModules).toEqual([
       'content-catalogue',
-      'exam-calendar',
       'learning-content',
       'learning-xp',
       'material-updates',
@@ -200,7 +199,6 @@ describe('modules the backend rules skip', () => {
       'path-reset',
       'preparation',
       'profiles',
-      'qualification-paths',
       'qualification-process',
       'rankings',
       'source-editorial',

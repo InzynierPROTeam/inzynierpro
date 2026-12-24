@@ -41,7 +41,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     { filename: file('domain/PreparationModel.ts'), code: "import { Schema } from 'effect'" },
     {
       filename: file('domain/PreparationModel.ts'),
-      code: "import { Specialization } from '~backend/modules/qualification-paths/domain/QualificationPathModel.js'",
+      code: "import { Account } from '~backend/modules/identity/domain/IdentityModel.js'",
     },
     { filename: file('domain/Errors.ts'), code: 'export const value = 1' },
     {
@@ -50,7 +50,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
-      code: "import { GoalChange } from '../domain/PreparationModel.js'; import { ExamCalendarReader } from '~backend/modules/exam-calendar/application/ExamCalendarReader.js'",
+      code: "import { GoalChange } from '../domain/PreparationModel.js'; import { AccountReader } from '~backend/modules/identity/application/AccountReader.js'",
     },
     {
       filename: file('application/Errors.ts'),
@@ -70,11 +70,11 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('http/Handlers.ts'),
-      code: "import { Api } from '@inzpro/api-contracts/api'; import { HttpApiBuilder } from 'effect/http-api'; import { ExamCalendarReaderLive } from '~backend/modules/exam-calendar/infrastructure/SqlExamCalendarReader.js'",
+      code: "import { Api } from '@inzpro/api-contracts/api'; import { HttpApiBuilder } from 'effect/http-api'; import { AccountReaderLive } from '~backend/modules/identity/infrastructure/SqlAccountReader.js'",
     },
     {
       filename: file('http/Mappers.ts'),
-      code: "import { toSpecializationDto } from '~backend/modules/qualification-paths/http/Mappers.js'",
+      code: "import { toAccountDto } from '~backend/modules/identity/http/Mappers.js'",
     },
     { filename: file('http/AccountHandlers.ts'), code: '' },
     {
@@ -102,7 +102,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { PreparationReaderLive } from '../../preparation/infrastructure/SqlPreparationReader.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/exam-calendar/http/Handlers.test.ts',
+      filename: '/repo/packages/backend/src/modules/streak/http/Handlers.test.ts',
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
@@ -149,18 +149,18 @@ tester.run('conventions/module-layers', moduleLayersRule, {
 
     {
       filename: file('application/ChangeGoalCommand.ts'),
-      code: "import { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'",
-      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+      code: "import { AccountRepository } from '~backend/modules/identity/application/AccountRepository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'identity' } }],
     },
     {
       filename: file('infrastructure/SqlPreparationReader.ts'),
-      code: "import type { ExamCalendarRepository } from '../../exam-calendar/application/ExamCalendarRepository.js'",
-      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+      code: "import type { AccountRepository } from '../../identity/application/AccountRepository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'identity' } }],
     },
     {
       filename: file('http/Handlers.ts'),
-      code: "import type { ExamCalendarRepository } from '~backend/modules/exam-calendar/application/ExamCalendarRepository.js'",
-      errors: [{ messageId: 'foreignRepository', data: { target: 'exam-calendar' } }],
+      code: "import type { AccountRepository } from '~backend/modules/identity/application/AccountRepository.js'",
+      errors: [{ messageId: 'foreignRepository', data: { target: 'identity' } }],
     },
     {
       filename: file('application/goals/ChangeCommand.ts'),
@@ -217,7 +217,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('infrastructure/SqlPreparationReader.ts'),
-      code: "import { ExamCalendarReaderLive } from '~backend/modules/exam-calendar/infrastructure/SqlExamCalendarReader.js'",
+      code: "import { AccountReaderLive } from '~backend/modules/identity/infrastructure/SqlAccountReader.js'",
       errors: [{ messageId: 'inward' }],
     },
     {
@@ -271,9 +271,9 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       errors: [{ messageId: 'module', data: { module: 'preparation', target: 'written-study' } }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/exam-calendar/http/Handlers.ts',
+      filename: '/repo/packages/backend/src/modules/streak/http/Handlers.ts',
       code: "import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'",
-      errors: [{ messageId: 'module', data: { module: 'exam-calendar', target: 'preparation' } }],
+      errors: [{ messageId: 'module', data: { module: 'streak', target: 'preparation' } }],
     },
   ],
 })

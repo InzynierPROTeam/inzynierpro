@@ -4,10 +4,11 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import {
-  ChamberContactsRepository,
-  type ChamberContactPublication,
-} from '~backend/modules/exam-calendar/application/ChamberContactsRepository.js'
-import type { ChamberWebsite } from '~backend/modules/exam-calendar/domain/ChamberContactModel.js'
+  addChamberOffice,
+  addChamberWebsite,
+  type NewChamberOffice,
+  type NewChamberWebsite,
+} from '~backend/testing/QualificationFixtures.js'
 
 import { runFixture } from './RunFixture.js'
 
@@ -15,14 +16,17 @@ export const fixtureContactsDistrict = DistrictChamberId.make(
   '51000000-0000-7000-8000-000000000011',
 )
 
-export const fixtureContactPublication: ChamberContactPublication = {
+export const fixtureContactPublication: Pick<
+  NewChamberWebsite,
+  'generalChamberId' | 'districtChamberId' | 'sortOrder' | 'published'
+> = {
   generalChamberId: Option.none(),
   districtChamberId: Option.some(fixtureContactsDistrict),
   sortOrder: 1,
   published: true,
 }
 
-export const fixtureChamberOffice = () => ({
+export const fixtureChamberOffice = (): NewChamberOffice => ({
   name: 'Fixture office',
   address: 'Fixture address',
   isPrimary: false,
@@ -37,8 +41,7 @@ export const fixtureChamberOffice = () => ({
   ...fixtureContactPublication,
 })
 
-export const fixtureChamberWebsite = (): Omit<ChamberWebsite, 'id'> &
-  ChamberContactPublication => ({
+export const fixtureChamberWebsite = (): NewChamberWebsite => ({
   url: 'https://example.com/',
   label: Option.none<string>(),
   kind: websiteKind,
@@ -52,12 +55,10 @@ export const createChamberContactFixture = () =>
     Transaction.use(transaction =>
       transaction.run(
         Effect.gen(function* () {
-          const chamberContactsRepository = yield* ChamberContactsRepository
-
           const addOffice = (overrides: Partial<ReturnType<typeof fixtureChamberOffice>> = {}) => {
             const office = { ...fixtureChamberOffice(), ...overrides }
 
-            return Effect.map(chamberContactsRepository.createOffice(office), id => ({
+            return Effect.map(addChamberOffice(office), id => ({
               id,
               ...office,
             }))
@@ -68,7 +69,7 @@ export const createChamberContactFixture = () =>
           ) => {
             const website = { ...fixtureChamberWebsite(), ...overrides }
 
-            return Effect.map(chamberContactsRepository.createWebsite(website), id => ({
+            return Effect.map(addChamberWebsite(website), id => ({
               id,
               ...website,
             }))
