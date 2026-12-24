@@ -112,6 +112,7 @@ A workflow owns a process that crosses modules and has no natural owner among th
 - `learning-content` may use `sources`, never the reverse.
 - `runtime/` and `database/` import no module and no workflow. The exceptions are the root `layers.ts`, `testing/`, and a table file, which may import its owner's `domain/`.
 - A shared write between two data owners, such as deleting progress for a path reset and for account deletion, is an operation each owner exports and the workflows call.
+- What a module deletes for a learner is its `<Module>AccountData` service in `application/`, public, with `forgetAccount(userId)` for account cleanup and `resetPath(userId, pathId)` for a path reset, each only where the module has such data. It opens no transaction: the workflow's covers every owner. See [WrittenStudyAccountData](../packages/backend/src/modules/written-study/application/WrittenStudyAccountData.ts) and [CleanUpAccountCommand](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.ts), which calls them. `staff` and `notifications` use the same form for data that no path owns.
 
 ## Inside a module
 

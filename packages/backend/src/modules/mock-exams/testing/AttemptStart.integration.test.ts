@@ -35,7 +35,7 @@ import { ExamBlueprintNotFound } from '../application/MockExamApplicationErrors.
 import * as StartAttemptCommand from '../application/StartAttemptCommand.js'
 import { examDocumentOutsidePath } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
-import { LearnerMockExamData } from '../public.js'
+import { MockExamAccountData } from '../public.js'
 import * as ExamLearner from './ExamLearner.js'
 
 const startedExam = Effect.fnUntraced(function* (
@@ -361,8 +361,8 @@ integration('starting a mock exam', shared => {
         const other = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
         const kept = yield* other.start()
 
-        yield* LearnerMockExamData.use(learnerMockExamData =>
-          learnerMockExamData.resetPath(learner.userId, exam.pathId),
+        yield* MockExamAccountData.use(mockExamAccountData =>
+          mockExamAccountData.resetPath(learner.userId, exam.pathId),
         )
 
         expect(yield* learner.read(attempt.id)).toBeNull()

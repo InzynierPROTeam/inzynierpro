@@ -5,22 +5,22 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export class LearnerMockExamData extends Context.Service<
-  LearnerMockExamData,
+export class MockExamAccountData extends Context.Service<
+  MockExamAccountData,
   {
     readonly resetPath: (
       userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<void, InfrastructureError>
   }
->()('backend/mock-exams/LearnerMockExamData') {
+>()('backend/mock-exams/MockExamAccountData') {
   static readonly layer = Layer.effect(
-    LearnerMockExamData,
+    MockExamAccountData,
     Effect.gen(function* () {
       const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
-      return LearnerMockExamData.of({
-        resetPath: Effect.fn('LearnerMockExamData.resetPath')((userId, pathId) =>
+      return MockExamAccountData.of({
+        resetPath: Effect.fn('MockExamAccountData.resetPath')((userId, pathId) =>
           mockExamAttemptRepository.deletePathAttempts(userId, pathId),
         ),
       })

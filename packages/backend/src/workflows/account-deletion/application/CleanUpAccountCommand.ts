@@ -10,14 +10,14 @@ import { AssignmentService } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { StreakDataService } from '~backend/modules/streak/public.js'
 import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
-import { LearnerWrittenData } from '~backend/modules/written-study/public.js'
+import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 
 export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (userId: UserId) {
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
   const assignmentService = yield* AssignmentService
   const pathLearningStateService = yield* PathLearningStateService
-  const learnerWrittenData = yield* LearnerWrittenData
+  const writtenStudyAccountData = yield* WrittenStudyAccountData
   const oralStudyDataService = yield* OralStudyDataService
   const xpDataService = yield* XpDataService
   const streakDataService = yield* StreakDataService
@@ -37,7 +37,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
         yield* pathLearningStateService.deletePathLearningState(userId, pathId)
       }
 
-      yield* learnerWrittenData.forgetAccount(userId)
+      yield* writtenStudyAccountData.forgetAccount(userId)
       yield* oralStudyDataService.forgetAccount(userId)
       yield* xpDataService.forgetAccount(userId)
       yield* streakDataService.forgetAccount(userId)

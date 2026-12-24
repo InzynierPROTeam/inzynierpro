@@ -1,8 +1,8 @@
 import { Layer } from 'effect'
 
-import { LearnerWrittenData } from './application/LearnerWrittenData.js'
 import { WrittenEvidence } from './application/WrittenEvidence.js'
 import { WrittenQuestionAnnotations } from './application/WrittenQuestionAnnotations.js'
+import { WrittenStudyAccountData } from './application/WrittenStudyAccountData.js'
 import * as WrittenStudyHandlers from './http/WrittenStudyHandlers.js'
 import * as SqlAnswerStatisticsRepository from './infrastructure/persistence/SqlAnswerStatisticsRepository.js'
 import * as SqlPersonalQuestionReader from './infrastructure/persistence/SqlPersonalQuestionReader.js'
@@ -29,7 +29,7 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
-  LearnerWrittenData.layer,
+  WrittenStudyAccountData.layer,
   WrittenEvidence.layer,
   WrittenQuestionAnnotations.layer,
 )

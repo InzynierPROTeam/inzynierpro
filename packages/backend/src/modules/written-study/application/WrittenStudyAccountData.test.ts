@@ -4,16 +4,18 @@ import { DailyPlans } from '~backend/modules/learning/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
-import { LearnerWrittenData } from './LearnerWrittenData.js'
 import { PersonalQuestionRepository } from './ports/PersonalQuestionRepository.js'
 import { ReviewHistoryRepository } from './ports/ReviewHistoryRepository.js'
 import { StudyProgressRepository } from './ports/StudyProgressRepository.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
+import { WrittenStudyAccountData } from './WrittenStudyAccountData.js'
 
 const { pathId, userId } = ApplicationFixtures
 
-describe('LearnerWrittenData', () => {
-  const run = <A, E>(operation: (data: LearnerWrittenData['Service']) => Effect.Effect<A, E>) => {
+describe('WrittenStudyAccountData', () => {
+  const run = <A, E>(
+    operation: (data: WrittenStudyAccountData['Service']) => Effect.Effect<A, E>,
+  ) => {
     const journal = makeJournal()
 
     const stores = Layer.mergeAll(
@@ -26,8 +28,8 @@ describe('LearnerWrittenData', () => {
       Layer.mock(DailyPlans)({ reset: ({ part }) => journal.note(`${part} daily plan`) }),
     )
 
-    const effect = LearnerWrittenData.use(operation).pipe(
-      Effect.provide(LearnerWrittenData.layer.pipe(Layer.provide(stores))),
+    const effect = WrittenStudyAccountData.use(operation).pipe(
+      Effect.provide(WrittenStudyAccountData.layer.pipe(Layer.provide(stores))),
     )
 
     return { journal, effect }

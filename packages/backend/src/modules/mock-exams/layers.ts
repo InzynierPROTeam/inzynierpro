@@ -1,7 +1,7 @@
 import { Layer } from 'effect'
 
 import { ExamBlueprintPublication } from './application/ExamBlueprintPublication.js'
-import { LearnerMockExamData } from './application/LearnerMockExamData.js'
+import { MockExamAccountData } from './application/MockExamAccountData.js'
 import * as MockExamHandlers from './http/MockExamHandlers.js'
 import * as AttemptDeadlineQueue from './infrastructure/jobs/AttemptDeadlineQueue.js'
 import * as SqlExamBlueprintReader from './infrastructure/persistence/SqlExamBlueprintReader.js'
@@ -19,7 +19,7 @@ export const adapters = Layer.mergeAll(
   SqlMockExamAttemptRepository.layer,
 )
 
-export const services = Layer.mergeAll(ExamBlueprintPublication.layer, LearnerMockExamData.layer)
+export const services = Layer.mergeAll(ExamBlueprintPublication.layer, MockExamAccountData.layer)
 
 export const queues = AttemptDeadlineQueue.layer
 
