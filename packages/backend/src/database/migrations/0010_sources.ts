@@ -116,7 +116,7 @@ export default Effect.gen(function* () {
     source_url text NOT NULL CHECK (source_url ~ '^https?://[^[:space:]]+$'),
     PRIMARY KEY (edition_id, position)
   )`
-  yield* sql`CREATE INDEX edition_official_files_by_asset ON edition_official_files (asset_id)`
+  yield* sql`ALTER TABLE edition_official_files ADD CONSTRAINT edition_official_files_asset_key UNIQUE (asset_id)`
   yield* sql`CREATE TRIGGER edition_official_file_immutable BEFORE INSERT OR UPDATE OR DELETE ON edition_official_files FOR EACH ROW EXECUTE FUNCTION protect_published_edition_record()`
   yield* sql`CREATE TABLE eli_builds (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -124,7 +124,32 @@ export default Effect.gen(function* () {
     amendments jsonb,
     edition_id uuid REFERENCES document_editions(id),
     report jsonb,
+    actor_id uuid REFERENCES users ON DELETE SET NULL,
+    failure_reason text CHECK (failure_reason IN ('EliUnavailable','OfficialEliPdfUnavailable','DuplicateEliSection','SourceConflict','InfrastructureError')),
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
     CHECK ((edition_id IS NULL) = (report IS NULL))
+  )`
+  yield* sql`CREATE INDEX eli_builds_by_actor ON eli_builds (actor_id)`
+  yield* sql`CREATE TABLE eli_build_warnings (
+    build_id uuid NOT NULL REFERENCES eli_builds(id) ON DELETE CASCADE,
+    position integer NOT NULL CHECK (position >= 0),
+    kind text NOT NULL CHECK (length(kind) > 0),
+    reason text CHECK (length(reason) > 0),
+    instruction text,
+    address text,
+    handled boolean NOT NULL DEFAULT false,
+    resolution_address text,
+    PRIMARY KEY (build_id, position)
+  )`
+  yield* sql`CREATE TABLE eli_build_instructions (
+    build_id uuid NOT NULL REFERENCES eli_builds(id) ON DELETE CASCADE,
+    position integer NOT NULL CHECK (position >= 0),
+    identifier text NOT NULL,
+    article text NOT NULL,
+    point text NOT NULL,
+    instruction text,
+    address text NOT NULL,
+    PRIMARY KEY (build_id, position)
   )`
   yield* sql`CREATE INDEX eli_builds_by_identifier ON eli_builds (identifier, id DESC)`
   yield* sql`CREATE INDEX eli_builds_by_edition ON eli_builds (edition_id, id)`

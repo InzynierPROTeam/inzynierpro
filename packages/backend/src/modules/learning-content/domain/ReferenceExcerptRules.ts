@@ -16,15 +16,15 @@ import {
   richContentNode,
 } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
+import { documentTree } from '~backend/modules/sources/public.js'
+import type { DocumentSection } from '~backend/modules/sources/public.js'
 
-import { documentTree } from './DocumentSectionRules.js'
 import type {
   CitedQuestionReference,
   QuestionReference,
   ReferenceExcerpt,
   ReferenceExcerptItem,
 } from './QuestionReferenceModel.js'
-import type { DocumentSection } from './ReferenceDocumentModel.js'
 
 const shortEnumerationLength = 600
 

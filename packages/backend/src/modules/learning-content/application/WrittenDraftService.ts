@@ -9,6 +9,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, Effect, Layer, Option } from 'effect'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
@@ -25,7 +26,6 @@ import {
 } from '../domain/WrittenDraftErrors.js'
 import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../domain/WrittenDraftModel.js'
 import { ContentEditingService } from './ContentEditingService.js'
-import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { WrittenDraftRepository } from './WrittenDraftRepository.js'
 import { WrittenEditingService } from './WrittenEditingService.js'
 
@@ -67,7 +67,7 @@ export class WrittenDraftService extends Context.Service<
       const contentEditingService = yield* ContentEditingService
       const writtenEditingService = yield* WrittenEditingService
       const writtenDraftRepository = yield* WrittenDraftRepository
-      const referenceDocumentReader = yield* ReferenceDocumentReader
+      const referenceDocuments = yield* ReferenceDocuments
 
       return WrittenDraftService.of({
         create: Effect.fn('WrittenDraftService.create')(function* (
@@ -75,7 +75,7 @@ export class WrittenDraftService extends Context.Service<
           { documentId, pathIds, ...content },
           origin,
         ) {
-          if (!(yield* referenceDocumentReader.documentsExist([documentId]))) {
+          if (!(yield* referenceDocuments.exist([documentId]))) {
             return yield* new UnknownQuestionDocument()
           }
 

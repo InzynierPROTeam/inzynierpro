@@ -13,10 +13,8 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { type DateTime, Duration, type Effect, Option } from 'effect'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
-import {
-  toQuestionReferenceDto,
-  toResolvedRichContentDto,
-} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { AttemptView } from '../application/AttemptView.js'

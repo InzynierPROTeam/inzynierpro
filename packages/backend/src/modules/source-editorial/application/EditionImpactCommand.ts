@@ -4,9 +4,11 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { analyzeEditionImpactOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
-import { EditionWriteService } from '~backend/modules/learning-content/application/EditionWriteService.js'
-import type { EditionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import {
+  EditionComparisons,
+  EditionPublication,
+  type EditionPair,
+} from '~backend/modules/sources/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { ReferenceCheckService } from '~backend/modules/work-items/application/ReferenceCheckService.js'
 
@@ -14,7 +16,7 @@ const openChecks = Effect.fn('SourceEditorial.openChecks')(function* (
   actor: UserId,
   pair: EditionPair,
 ) {
-  const { documentId, fragments, published } = yield* EditionComparisonService.use(service =>
+  const { documentId, fragments, published } = yield* EditionComparisons.use(service =>
     service.compare(pair),
   )
 
@@ -56,7 +58,7 @@ export const setCurrentEdition = Effect.fn('SourceEditorial.setCurrentEdition')(
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const previous = yield* EditionWriteService.use(service => service.makeCurrent(actor, id))
+      const previous = yield* EditionPublication.use(service => service.makeCurrent(actor, id))
 
       if (Option.isSome(previous)) {
         yield* openChecks(actor, { fromEditionId: previous.value, toEditionId: id })

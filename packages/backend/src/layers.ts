@@ -9,10 +9,9 @@ import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/ht
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
-import * as AdminSourcesHandlers from '~backend/modules/learning-content/http/AdminSourcesHandlers.js'
 import * as ContentAssetsHandlers from '~backend/modules/learning-content/http/ContentAssetsHandlers.js'
-import * as SourcesHandlers from '~backend/modules/learning-content/http/Handlers.js'
 import * as KnowledgeCheckDraftsHandlers from '~backend/modules/learning-content/http/KnowledgeCheckDraftsHandlers.js'
+import * as LinkedQuestionsHandlers from '~backend/modules/learning-content/http/LinkedQuestionsHandlers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
 import {
@@ -30,7 +29,7 @@ import * as PathReset from '~backend/modules/path-reset/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import * as EliBuildJob from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
@@ -78,19 +77,23 @@ export const adapters = Layer.mergeAll(
   OralStudy.adapters,
   Preparation.adapters,
   Qualifications.adapters,
+  Sources.adapters,
   Staff.adapters,
   Submissions.adapters,
   WorkItems.adapters,
   WrittenStudy.adapters,
 )
 
+const sourceServices = Sources.services.pipe(Layer.provide(Staff.services))
+
 export const services = Layer.mergeAll(
+  sourceServices,
   Gamification.services.pipe(
     Layer.provide(Notifications.services.pipe(Layer.provide(Identity.services))),
   ),
   Identity.services,
   Learning.services,
-  LearningContent.services,
+  LearningContent.services.pipe(Layer.provide(sourceServices)),
   MockExams.services,
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
@@ -109,10 +112,7 @@ const dependentServices = Layer.mergeAll(
   Submissions.workflows,
 )
 
-export const workflows = Layer.mergeAll(
-  LearningContent.editionWriting,
-  LearningContent.editionComparison,
-).pipe(Layer.provideMerge(dependentServices))
+export const workflows = dependentServices
 
 export const applicationServices = workflows.pipe(Layer.provideMerge(services))
 
@@ -122,7 +122,7 @@ const requestQueues = Layer.mergeAll(
   AccountDeletion.queues,
   MockExams.queues,
   WorkItems.queues,
-  LearningContent.requestQueues,
+  Sources.queues.pipe(Layer.provide(JobBacklogReader.layer)),
 )
 
 export const workerApplication = Layer.mergeAll(
@@ -152,8 +152,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       ProfilesHandlers.layer,
       Gamification.handlers,
       PathResetHandlers.layer,
-      SourcesHandlers.layer,
-      AdminSourcesHandlers.layer,
+      LinkedQuestionsHandlers.layer,
       Sources.handlers,
       SourceEditorialHandlers.layer,
       ContentAssetsHandlers.layer,
@@ -202,14 +201,16 @@ export const startJobConsumers = (supervise: Supervise) =>
     supervise('processEliBuilds', processEliBuilds),
   ])
 
-export const eliBuild = LearningContent.eliBuild
+export const eliBuild = Sources.eliBuild
+
+export const processEliBuilds = Sources.consumeEliBuilds(EliBuildJob.handle)
 
 export const eliBuildSources = Layer.mergeAll(
   FileUploads.layer.pipe(Layer.provideMerge(S3FileStorage.layer)),
-  LearningContent.eliBaseText.pipe(
+  Sources.eliBaseText.pipe(
     Layer.provideMerge([
       Sources.eliClient.pipe(Layer.provide(FetchHttpClient.layer)),
-      LearningContent.eliDocumentParser,
+      Sources.eliDocumentClient,
     ]),
   ),
 )

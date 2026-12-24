@@ -37,8 +37,7 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect } from 'vitest'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import type { TestApi, TestVisitor } from './ApiServer.js'
 import { fixtureReferenceDocument } from './ContentFixtures.js'
@@ -86,13 +85,11 @@ export const documentOnTwoPaths = async () => {
 
   await runFixture(
     Effect.gen(function* () {
-      const learningContentRepository = yield* LearningContentRepository
-
-      yield* learningContentRepository.createDocument(
+      yield* SourceFixtures.createDocument(
         fixtureReferenceDocument(documentId, `Test-only source ${documentId}`),
       )
-      yield* attachPathDocument(first.pathId, documentId)
-      yield* attachPathDocument(second.pathId, documentId)
+      yield* SourceFixtures.attachPathDocument(first.pathId, documentId)
+      yield* SourceFixtures.attachPathDocument(second.pathId, documentId)
     }),
   )
 

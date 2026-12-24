@@ -24,10 +24,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { Match, Option } from 'effect'
 import type { WithQuestionReferences } from '~backend/modules/learning-content/application/QuestionReferencesProjection.js'
-import {
-  toQuestionReferenceDto,
-  toResolvedRichContentDto,
-} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import { toQuestionReferenceDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import { answeredPercent, studySessionStatus } from '~backend/modules/learning/public.js'
 import type { OralCategoryQuestion } from '~backend/modules/oral-study/domain/OralCategoryModel.js'
@@ -50,6 +47,7 @@ import type {
   OralSessionResultCounts,
   OralStudySession,
 } from '~backend/modules/oral-study/domain/OralStudySessionModel.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 export const toOralStudySessionDto = (session: OralStudySession): OralStudySessionDto => ({

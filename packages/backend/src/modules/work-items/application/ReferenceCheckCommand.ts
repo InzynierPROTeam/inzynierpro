@@ -18,8 +18,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { EditionComparisonService } from '~backend/modules/learning-content/application/EditionComparisonService.js'
-import type { FragmentVersionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import { EditionComparisons, type FragmentVersionPair } from '~backend/modules/sources/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 
 import { InvalidWorkChange } from '../domain/Errors.js'
@@ -56,9 +55,7 @@ export const decideNoReferenceImpact = Effect.fn('WorkItems.decideNoReferenceImp
         return yield* new InvalidWorkChange()
       }
 
-      const comparison = yield* EditionComparisonService.use(service =>
-        service.compare(check.value),
-      )
+      const comparison = yield* EditionComparisons.use(service => service.compare(check.value))
 
       if (!(yield* canResolveReferenceCheck(check.value, comparison))) {
         return yield* new InvalidWorkChange()
@@ -147,9 +144,7 @@ export const confirmReferenceCheck = Effect.fn('WorkItems.confirmReferenceCheck'
         return yield* new InvalidWorkChange()
       }
 
-      const comparison = yield* EditionComparisonService.use(service =>
-        service.compare(check.value),
-      )
+      const comparison = yield* EditionComparisons.use(service => service.compare(check.value))
 
       if (!(yield* canResolveReferenceCheck(check.value, comparison))) {
         return yield* new InvalidWorkChange()

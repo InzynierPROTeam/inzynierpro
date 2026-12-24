@@ -3,7 +3,7 @@ import type { VerificationReasoning } from '@inzpro/domain/modules/learning-cont
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
-import type { EditionPair } from '~backend/modules/learning-content/domain/EditionImpactModel.js'
+import type { EditionPair } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

@@ -1,4 +1,5 @@
-import { type AnyRichContent } from '@inzpro/rich-content/rich-content'
+import type { ResolvedRichContent } from '@inzpro/api-contracts/modules/learning-content/responses'
+import { type AnyRichContent, imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Effect } from 'effect'
 import { type CursorPage, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { type OffsetPage, mapOffsetPage } from '~backend/database/OffsetPagination.js'
@@ -33,3 +34,11 @@ export const withOffsetPageContentAssetAddresses = <A, B>(
     (page: OffsetPage<A>) => page.data.flatMap(contentsOf),
     (page, addresses) => mapOffsetPage(page, item => toDto(item, addresses)),
   )
+
+export const toResolvedRichContentDto = (
+  content: AnyRichContent,
+  addresses: ContentAssetAddresses,
+): ResolvedRichContent => ({
+  content,
+  assets: imageAssetIds(content).map(id => ({ id, url: addresses.get(id) ?? null })),
+})

@@ -13,8 +13,6 @@ type ReferenceRevision =
   | { readonly writtenRevisionId: QuestionRevisionId }
   | { readonly oralRevisionId: OralRevisionId }
 
-const sectionBatchSize = 500
-
 export const layer = Layer.effect(
   LearningContentRepository,
   Effect.gen(function* () {
@@ -46,57 +44,6 @@ export const layer = Layer.effect(
     })
 
     return LearningContentRepository.of({
-      createDocument: Effect.fn('LearningContentRepository.createDocument')(function* (document) {
-        yield* statements.addDocument(document)
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      createEdition: Effect.fn('LearningContentRepository.createEdition')(function* (edition) {
-        yield* statements.addEdition(edition)
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      addEditionSections: Effect.fn('LearningContentRepository.addEditionSections')(function* (
-        sections,
-      ) {
-        for (const batch of Arr.chunksOf(sections, sectionBatchSize)) {
-          yield* statements.addEditionSections(batch)
-        }
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      saveSectionContent: Effect.fn('LearningContentRepository.saveSectionContent')(function* (
-        section,
-      ) {
-        yield* statements.saveSectionContent(section)
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      publishEdition: Effect.fn('LearningContentRepository.publishEdition')(function* (editionId) {
-        yield* statements.publishEdition(editionId)
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      recordSectionRelocation: Effect.fn('LearningContentRepository.recordSectionRelocation')(
-        function* (relocation) {
-          yield* statements.addSectionRelocation(relocation)
-        },
-        InfrastructureError.wrap('LearningContentRepository'),
-      ),
-      makeCurrentEdition: Effect.fn('LearningContentRepository.makeCurrentEdition')(function* (
-        documentId,
-        editionId,
-      ) {
-        yield* statements.makeCurrentEdition({ documentId, editionId })
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      nextDocumentPosition: Effect.fn('LearningContentRepository.nextDocumentPosition')(function* (
-        pathId,
-      ) {
-        const { position } = yield* statements.findNextDocumentPosition(pathId)
-
-        return position
-      }, InfrastructureError.wrap('LearningContentRepository')),
-      attachDocument: Effect.fn('LearningContentRepository.attachDocument')(function* (
-        pathId,
-        documentId,
-        position,
-      ) {
-        yield* statements.attachDocument({
-          qualificationPathId: pathId,
-          documentId,
-          position,
-        })
-      }, InfrastructureError.wrap('LearningContentRepository')),
       attachQuestion: Effect.fn('LearningContentRepository.attachQuestion')(function* (
         pathId,
         documentId,

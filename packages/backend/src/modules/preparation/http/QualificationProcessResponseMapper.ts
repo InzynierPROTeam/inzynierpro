@@ -4,18 +4,13 @@ import type {
   QualificationChecklist as QualificationChecklistDto,
 } from '@inzpro/api-contracts/modules/qualification-process/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import { type AnyRichContent, imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Option } from 'effect'
 import * as SharedExamSessionResponseMapper from '~backend/modules/qualifications/http/SharedExamSessionResponseMapper.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { ProcessGuide, ProcessGuideStage } from '../domain/ProcessGuide.js'
 import type { QualificationChecklist } from '../domain/QualificationChecklist.js'
-
-const toDescriptionResponse = (content: AnyRichContent, addresses: ContentAssetAddresses) => ({
-  content,
-  assets: imageAssetIds(content).map(id => ({ id, url: addresses.get(id) ?? null })),
-})
 
 const toStageResponse = (
   stage: ProcessGuideStage,
@@ -25,7 +20,7 @@ const toStageResponse = (
   code: stage.code,
   name: stage.name,
   phase: stage.phase,
-  description: toDescriptionResponse(stage.description, addresses),
+  description: toResolvedRichContentDto(stage.description, addresses),
   sourceUrl: stage.sourceUrl,
   checkedAt: dateTimeUtcToUtcIsoDateTime(stage.checkedAt),
   date: Option.getOrNull(

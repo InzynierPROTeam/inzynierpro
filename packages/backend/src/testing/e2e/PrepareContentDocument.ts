@@ -1,8 +1,7 @@
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { fixtureReferenceDocument } from '../legacy/ContentFixtures.js'
 import { technicalConfiguration } from '../legacy/Preparation.js'
@@ -18,10 +17,8 @@ const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
 
 await runFixture(
   Effect.gen(function* () {
-    const learningContentRepository = yield* LearningContentRepository
-
-    yield* learningContentRepository.createDocument(fixtureReferenceDocument(documentId, title))
-    yield* attachPathDocument(pathId, documentId)
+    yield* SourceFixtures.createDocument(fixtureReferenceDocument(documentId, title))
+    yield* SourceFixtures.attachPathDocument(pathId, documentId)
   }),
 )
 

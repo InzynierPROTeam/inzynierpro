@@ -70,6 +70,7 @@ export class FileUploads extends Context.Service<
     ) => Effect.Effect<Option.Option<PendingFile>, InfrastructureError>
     readonly readImage: ReadUpload<typeof ImageAsset.Type>
     readonly readPdf: ReadUpload<typeof PdfAsset.Type>
+    readonly nextAssetId: Effect.Effect<ContentAssetId, InfrastructureError>
     readonly write: (file: FileWrite) => Effect.Effect<string, InfrastructureError>
     readonly record: (asset: ContentAsset) => Effect.Effect<void, InfrastructureError>
     readonly purgeStale: Effect.Effect<void, InfrastructureError>
@@ -119,6 +120,10 @@ export class FileUploads extends Context.Service<
         )
 
       return FileUploads.of({
+        nextAssetId: secureRandom.uuidV7().pipe(
+          InfrastructureError.wrap('FileUploads'),
+          Effect.map(uuid => ContentAssetId.make(uuid)),
+        ),
         request: Effect.fn('FileUploads.request')(function* ({
           purpose,
           ownerId,

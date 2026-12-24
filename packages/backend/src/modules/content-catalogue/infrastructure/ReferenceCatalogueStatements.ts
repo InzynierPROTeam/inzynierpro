@@ -16,7 +16,7 @@ import {
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
 import { storedFiles } from '~backend/database/tables/storage.js'
-import { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
+import { DocumentSection } from '~backend/modules/sources/public.js'
 
 import { catalogueFragments, contentPaths, PathRow, pathRowFields } from './CatalogueStatements.js'
 

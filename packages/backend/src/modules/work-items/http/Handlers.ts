@@ -3,11 +3,6 @@ import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/err
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
-import {
-  sourceConflict,
-  eliBuildNotFound,
-  referenceDocumentNotFound,
-} from '~backend/modules/learning-content/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -48,7 +43,12 @@ import {
   redactField,
   restoreField,
 } from '../application/WorkCommand.js'
-import { workConflict } from './Errors.js'
+import {
+  eliBuildNotFound,
+  referenceDocumentNotFound,
+  sourceConflict,
+  workConflict,
+} from './Errors.js'
 import {
   toTransition,
   referenceCheckContents,
@@ -153,7 +153,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
           InvalidWorkChange: () => workConflict,
-          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
         }),
       ),
     )
@@ -170,7 +170,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
-          UnknownReferenceDocument: () => workConflict,
+          ReferenceDocumentNotFound: () => workConflict,
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -181,7 +181,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SourceConflict: () => workConflict,
-          UnknownReferenceDocument: () => workConflict,
+          ReferenceDocumentNotFound: () => workConflict,
           InvalidWorkChange: () => workConflict,
         }),
       ),
@@ -193,8 +193,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
-          UnknownReferenceDocument: () => referenceDocumentNotFound,
-          UnknownEliBuild: () => eliBuildNotFound,
+          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
+          EliBuildNotFound: () => eliBuildNotFound,
         }),
       ),
     )
@@ -207,7 +207,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
-          UnknownEliBuild: () => eliBuildNotFound,
+          EliBuildNotFound: () => eliBuildNotFound,
         }),
       ),
     )
@@ -217,7 +217,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           InvalidWorkChange: () => workConflict,
-          UnknownReferenceDocument: () => referenceDocumentNotFound,
+          ReferenceDocumentNotFound: () => referenceDocumentNotFound,
           SourceConflict: () => sourceConflict,
         }),
       ),

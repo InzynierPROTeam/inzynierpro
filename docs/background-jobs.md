@@ -31,7 +31,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 - `content-upload-purges` (`runtime/storage`): removes objects that have been pending for 24 hours: staged uploads ([rich-content.md](rich-content.md#image-upload)) and files written by an operation that never recorded them. A file that cannot be removed is logged, keeps its pending entry for the next run and does not stop the others; after the last file the job fails, so it is retried and a storage outage leaves a failed job. The worker offers the purge every hour with the job ID `content-upload-purge-<hour since the epoch>`, and running it again changes nothing.
 - `work-redactions` (`work-items`): each redaction schedules deletion of its original after 30 days. The job carries only the redaction ID. Restoring before expiry makes delivery a no-op.
 
-- `eli-base-text-builds` (`learning-content`): imports a base text from ELI, stores its official PDF, and records the draft edition and validation report. Jobs carry a build ID. Repeated delivery reuses a committed edition, and the content upload purge removes a PDF left behind by a worker that stopped before committing.
+- `eli-base-text-builds` (`sources`, handled by `source-editorial`): imports a base text from ELI, stores its official PDF, and records the draft edition and validation report. Jobs carry a build ID. Repeated delivery reuses a committed edition, and the content upload purge removes a PDF left behind by a worker that stopped before committing.
 
 ## Adding a queue
 

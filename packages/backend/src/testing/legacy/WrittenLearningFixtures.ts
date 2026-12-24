@@ -14,7 +14,6 @@ import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
-import { attachPathDocument } from '~backend/modules/learning-content/application/AttachPathDocumentCommand.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import {
   NewQuestion,
@@ -25,6 +24,7 @@ import {
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
 import { StudyProgressRepository } from '~backend/modules/written-study/application/ports/StudyProgressRepository.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import {
   answerOptionStatisticsOf,
   questionStatisticsOf,
@@ -92,7 +92,7 @@ export const attachFixtureQuestion = (
     Effect.gen(function* () {
       const learningContentRepository = yield* LearningContentRepository
 
-      yield* attachPathDocument(pathId, documentId)
+      yield* SourceFixtures.attachPathDocument(pathId, documentId)
       yield* learningContentRepository.attachQuestion(pathId, documentId, questionId)
     }),
   )

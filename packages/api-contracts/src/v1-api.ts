@@ -14,6 +14,7 @@ import {
   SourceEditorialApi,
   ContentAssetsApi,
   SourcesApi,
+  LinkedQuestionsApi,
 } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
@@ -53,6 +54,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(RankingsApi)
   .add(PathResetApi)
   .add(SourcesApi)
+  .add(LinkedQuestionsApi)
   .add(AdminSourcesApi)
   .add(AdminSourcePdfsApi)
   .add(SourceEditorialApi)

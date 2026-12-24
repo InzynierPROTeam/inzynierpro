@@ -4,7 +4,6 @@ import { type AnyRichContentNode, paragraphs } from '@inzpro/rich-content/rich-c
 import { DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { expect, test } from 'vitest'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
 import { UnknownContentAsset } from '~backend/modules/learning-content/domain/Errors.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
@@ -27,6 +26,7 @@ import {
   addFixtureQuestion,
   addFixtureWrittenReference,
 } from '~backend/testing/legacy/WrittenLearningFixtures.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 test('a question with an explanation of every node, including an image of a stored asset, is saved', async () => {
   const { pathId, documentId } = await createStudyFixture()
@@ -147,11 +147,10 @@ test('a PDF asset is stored with its page count and without dimensions and can b
   await expect(
     runFixture(
       Effect.gen(function* () {
-        const learningContentRepository = yield* LearningContentRepository
         const editionId = DocumentEditionId.make(SecureRandom.uuidV7Unsafe())
 
         yield* (yield* StoredFiles).add(pdf)
-        yield* learningContentRepository.createEdition({
+        yield* SourceFixtures.createEdition({
           id: editionId,
           documentId: document.id,
           label: 'Test-only PDF edition',
@@ -163,7 +162,7 @@ test('a PDF asset is stored with its page count and without dimensions and can b
           downloadable: true,
           published: true,
         })
-        yield* learningContentRepository.makeCurrentEdition(document.id, editionId)
+        yield* SourceFixtures.makeCurrentEdition(document.id, editionId)
       }),
     ),
   ).resolves.toBeUndefined()
@@ -174,21 +173,17 @@ test('a PDF-only edition without a PDF asset is rejected on write', async () => 
 
   await expect(
     runFixture(
-      Effect.gen(function* () {
-        const learningContentRepository = yield* LearningContentRepository
-
-        yield* learningContentRepository.createEdition({
-          id: DocumentEditionId.make(SecureRandom.uuidV7Unsafe()),
-          documentId: document.id,
-          label: 'Test-only PDF edition without a file',
-          textKind: 'original',
-          effectiveFrom: DateTime.makeUnsafe('2024-01-01T00:00:00.000Z'),
-          externalUrl: 'https://isap.sejm.gov.pl/',
-          pdfAssetId: Option.none(),
-          availability: 'pdf_only',
-          downloadable: false,
-          published: true,
-        })
+      SourceFixtures.createEdition({
+        id: DocumentEditionId.make(SecureRandom.uuidV7Unsafe()),
+        documentId: document.id,
+        label: 'Test-only PDF edition without a file',
+        textKind: 'original',
+        effectiveFrom: DateTime.makeUnsafe('2024-01-01T00:00:00.000Z'),
+        externalUrl: 'https://isap.sejm.gov.pl/',
+        pdfAssetId: Option.none(),
+        availability: 'pdf_only',
+        downloadable: false,
+        published: true,
       }),
     ),
   ).rejects.toBeInstanceOf(InfrastructureError)

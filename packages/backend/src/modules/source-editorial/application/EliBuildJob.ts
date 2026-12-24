@@ -1,13 +1,13 @@
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Effect } from 'effect'
-import { EliBuildQueue } from '~backend/modules/learning-content/application/EliBuildQueue.js'
 import { jobSkipped } from '~backend/runtime/jobs/JobQueue.js'
 
 import { buildEliEdition } from './BuildEliEditionCommand.js'
 
-export const processEliBuilds = Effect.gen(function* () {
-  const eliBuildQueue = yield* EliBuildQueue
+export const handle = Effect.fn('SourceEditorial.handle')(function* (build: {
+  readonly id: EliBuildId
+}) {
+  const isBuilt = yield* buildEliEdition(build.id)
 
-  return yield* eliBuildQueue.process(({ id }) =>
-    buildEliEdition(id).pipe(Effect.map(built => (built ? undefined : jobSkipped))),
-  )
+  return isBuilt ? undefined : jobSkipped
 })

@@ -6,19 +6,14 @@ import type {
 import type { WorkItem as WorkItemDto } from '@inzpro/api-contracts/modules/work-items/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, type Effect } from 'effect'
-import type {
-  readEditionReview,
-  listEditionReviewChanges,
-} from '~backend/modules/learning-content/application/EditionReviewQuery.js'
 import type { EditorialPreview } from '~backend/modules/learning-content/application/EditorialReader.js'
 import {
-  toEliAmendmentChangeDto,
-  toEditionWarningDto,
-} from '~backend/modules/learning-content/http/Mappers.js'
-import {
-  toDocumentSectionDto,
-  toResolvedRichContentDto,
-} from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+  toChangeResponse as toEliAmendmentChangeDto,
+  toEditionWarningResponse as toEditionWarningDto,
+} from '~backend/modules/sources/http/SharedEliBuildResponseMapper.js'
+import { toResponse as toDocumentSectionDto } from '~backend/modules/sources/http/SharedSectionResponseMapper.js'
+import type { EditionReview, EditionReviewChange } from '~backend/modules/sources/public.js'
+import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { getReferenceCheck } from '../application/ReferenceCheckQuery.js'
@@ -138,9 +133,7 @@ export const toTransition = (payload: ChangeWorkStatusPayload) => ({
   reply: Option.fromNullOr(payload.reply),
 })
 
-export const toEditionReviewDto = (
-  review: Effect.Success<ReturnType<typeof readEditionReview>>,
-) => ({
+export const toEditionReviewDto = (review: EditionReview) => ({
   ...review,
   addedCount: Option.getOrNull(review.addedCount),
   changedCount: Option.getOrNull(review.changedCount),
@@ -148,9 +141,7 @@ export const toEditionReviewDto = (
   warnings: review.warnings.map(toEditionWarningDto),
 })
 
-type ReviewChange = Effect.Success<ReturnType<typeof listEditionReviewChanges>>['data'][number]
-
-export const editionReviewContents = ({ before, after }: ReviewChange) => [
+export const editionReviewContents = ({ before, after }: EditionReviewChange) => [
   ...Option.toArray(before.content),
   ...Option.toArray(after.content),
 ]
@@ -164,7 +155,7 @@ export const toEditionReviewChangeDto = (
     buildIdentifier,
     instructions,
     manualInstructions,
-  }: ReviewChange,
+  }: EditionReviewChange,
   addresses: ContentAssetAddresses,
 ) => ({
   before: toDocumentSectionDto(before, addresses),
