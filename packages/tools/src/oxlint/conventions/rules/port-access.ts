@@ -10,6 +10,12 @@ const isType = (identifier: ESTree.Node) => identifier.parent?.type.startsWith('
 const isCalled = (node: ESTree.Node) =>
   node.parent?.type === 'CallExpression' && node.parent.callee === node
 
+const isUseCallback = ({ parent }: ESTree.Node) =>
+  parent?.type === 'CallExpression' &&
+  parent.callee.type === 'MemberExpression' &&
+  parent.callee.property.type === 'Identifier' &&
+  parent.callee.property.name === 'use'
+
 const isRun = (node: ESTree.Node) => {
   const { parent } = node
 
@@ -18,7 +24,7 @@ const isRun = (node: ESTree.Node) => {
   }
 
   if (parent?.type === 'ArrowFunctionExpression') {
-    return parent.body === node
+    return parent.body === node && isUseCallback(parent)
   }
 
   return (

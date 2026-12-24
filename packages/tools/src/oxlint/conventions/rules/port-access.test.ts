@@ -47,6 +47,7 @@ tester.run('conventions/port-access', portAccessRule, {
       'const s = Effect.gen(function* () { const { ...all } = yield* NotificationRepository })',
       'const s = NotificationRepository.use(x => Effect.succeed(x))',
       'const s = NotificationRepository.use(run)',
+      'const s = Effect.gen(function* () { const repo = yield* NotificationRepository; return () => repo.deleteByRecipient })',
       'const s = Effect.gen(function* () { const repository = yield* NotificationRepository; return repository.deleteByRecipient })',
       'const s = Effect.gen(function* () { const { deleteByRecipient } = yield* NotificationRepository; return deleteByRecipient })',
       'const s = Effect.gen(function* () { return (yield* NotificationRepository).deleteByRecipient })',
