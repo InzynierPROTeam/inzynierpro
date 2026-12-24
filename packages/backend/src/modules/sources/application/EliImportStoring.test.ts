@@ -154,7 +154,7 @@ describe('EliImportStoring', () => {
         `lock ${act.identifier}`,
         'document eli-du-2024-10-2',
         `record ${baseFile.id}`,
-        `edition consolidated full_content of ${act.label}`,
+        `edition official_consolidated full_content of ${act.label}`,
         'sections 2',
         `complete ${otherEditionId}`,
       ])
