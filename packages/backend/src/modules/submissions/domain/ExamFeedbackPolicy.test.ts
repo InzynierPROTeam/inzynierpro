@@ -1,4 +1,7 @@
-import { examFeedbackStepValues } from '@inzpro/domain/modules/submissions/exam-feedback'
+import {
+  type ExamFeedbackStep,
+  examFeedbackStepValues,
+} from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Option } from 'effect'
 import { describe, expect, test } from 'vitest'
 
@@ -15,7 +18,8 @@ const writtenOnly: ExamFeedbackDates = {
 
 describe('exam parts after the exam', () => {
   test('the written part counts from the written exam day with no end', () => {
-    const afterExam = (now: string) => ExamFeedbackPolicy.examPartsAfterExam('written', writtenOnly, at(now))
+    const afterExam = (now: string) =>
+      ExamFeedbackPolicy.examPartsAfterExam('written', writtenOnly, at(now))
 
     expect(afterExam('2026-11-19T23:59:00.000+01:00')).toEqual([])
     expect(afterExam('2026-11-20T00:00:00.000+01:00')).toEqual(['written'])
@@ -36,7 +40,8 @@ describe('exam parts after the exam', () => {
   })
 
   test('without a personal oral date the oral part counts from the day after the approximate oral date', () => {
-    const afterExam = (now: string) => ExamFeedbackPolicy.examPartsAfterExam('oral', writtenOnly, at(now))
+    const afterExam = (now: string) =>
+      ExamFeedbackPolicy.examPartsAfterExam('oral', writtenOnly, at(now))
 
     expect(afterExam('2026-12-04T23:59:00.000+01:00')).toEqual([])
     expect(afterExam('2026-12-05T00:00:00.000+01:00')).toEqual(['oral'])
@@ -60,7 +65,11 @@ describe('exam feedback steps', () => {
   test('follow each other and end with the last one', () => {
     const [first, ...later] = examFeedbackStepValues
 
-    expect(later.reduce(step => ExamFeedbackPolicy.examFeedbackStepAfter(step), first)).toBe(later.at(-1))
-    expect(examFeedbackStepValues.filter(ExamFeedbackPolicy.isLastExamFeedbackStep)).toEqual([later.at(-1)])
+    expect(
+      later.reduce<ExamFeedbackStep>(step => ExamFeedbackPolicy.examFeedbackStepAfter(step), first),
+    ).toBe(later.at(-1))
+    expect(examFeedbackStepValues.filter(ExamFeedbackPolicy.isLastExamFeedbackStep)).toEqual([
+      later.at(-1),
+    ])
   })
 })

@@ -1,0 +1,38 @@
+import { describe, expect, it } from '@effect/vitest'
+import { Effect, Layer, Ref } from 'effect'
+
+import { userId } from '../testing/SubmissionSamples.js'
+import { ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
+import { SubmissionRepository } from './ports/SubmissionRepository.js'
+import { SubmissionsAccountData } from './SubmissionsAccountData.js'
+
+describe('SubmissionsAccountData', () => {
+  it.effect('forgets the feedback and keeps the submissions without their author', () =>
+    Effect.gen(function* () {
+      const calls = yield* Ref.make<ReadonlyArray<unknown>>([])
+      const note = (...call: ReadonlyArray<unknown>) => Ref.update(calls, seen => [...seen, call])
+
+      yield* SubmissionsAccountData.use(submissionsAccountData =>
+        submissionsAccountData.forgetAccount(userId),
+      ).pipe(
+        Effect.provide(
+          SubmissionsAccountData.layer.pipe(
+            Layer.provide(
+              Layer.merge(
+                Layer.mock(ExamFeedbackRepository)({ forget: id => note('feedback', id) }),
+                Layer.mock(SubmissionRepository)({
+                  anonymizeAuthor: id => note('submissions', id),
+                }),
+              ),
+            ),
+          ),
+        ),
+      )
+
+      expect(yield* Ref.get(calls)).toEqual([
+        ['feedback', userId],
+        ['submissions', userId],
+      ])
+    }),
+  )
+})

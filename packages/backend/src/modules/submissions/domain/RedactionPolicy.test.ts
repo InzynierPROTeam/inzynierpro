@@ -5,9 +5,9 @@ import * as RedactionPolicy from './RedactionPolicy.js'
 
 describe('RedactionPolicy', () => {
   it('keeps an original for 30 days', () => {
-    expect(RedactionPolicy.redactionExpiry(DateTime.makeUnsafe('2026-11-13T08:00:00.000Z'))).toEqual(
-      DateTime.makeUnsafe('2026-12-13T08:00:00.000Z'),
-    )
+    expect(
+      RedactionPolicy.redactionExpiry(DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')),
+    ).toEqual(DateTime.makeUnsafe('2026-12-13T08:00:00.000Z'))
   })
 
   it.each([

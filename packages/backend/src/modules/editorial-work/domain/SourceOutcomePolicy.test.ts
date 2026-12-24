@@ -19,15 +19,18 @@ describe('SourceOutcomePolicy', () => {
     ['done', 'resolved'],
     ['dismissed', 'rejected'],
   ] as const)('gives every source of an item turned %s the status %s', (status, expected) => {
-    expect(SourceOutcomePolicy.statusOutcomes(item, status, Option.none(), []).map(outcome => outcome.status)).toEqual([
-      expected,
-      expected,
-    ])
+    expect(
+      SourceOutcomePolicy.statusOutcomes(item, status, Option.none(), []).map(
+        outcome => outcome.status,
+      ),
+    ).toEqual([expected, expected])
   })
 
   it('answers each source with its own reply when it has one', () => {
     expect(
-      SourceOutcomePolicy.statusOutcomes(item, 'done', Option.some(reply), [{ sourceId: appSource.id, reply: other }]),
+      SourceOutcomePolicy.statusOutcomes(item, 'done', Option.some(reply), [
+        { sourceId: appSource.id, reply: other },
+      ]),
     ).toEqual([
       { source: refOf(reportSource), status: 'resolved', reply: Option.some(reply) },
       { source: refOf(appSource), status: 'resolved', reply: Option.some(other) },
