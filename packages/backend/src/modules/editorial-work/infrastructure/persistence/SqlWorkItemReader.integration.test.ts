@@ -1,5 +1,7 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import { staffRole } from '@inzpro/domain/common/role'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -7,6 +9,7 @@ import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/rec
 import { Effect, Option } from 'effect'
 import { examConfiguration, examRuntime, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { setStaffAccess } from '~backend/testing/StaffVisitors.js'
 
 import { WorkItemReader } from '../../application/ports/WorkItemReader.js'
 import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
@@ -61,6 +64,18 @@ integration('SqlWorkItemReader', shared => {
         expect(yield* found({ assignee: 'me' })).toEqual([id])
         expect(yield* found({ assignee: userId })).toEqual([id])
         expect((yield* workItemReader.counts(userId)).mine).toBe(before.mine + 1)
+
+        yield* setStaffAccess(userId, { role: staffRole, permissions: [] })
+
+        expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
+          assigneeId: Option.some(userId),
+          needsReassignment: true,
+        })
+
+        yield* setStaffAccess(userId, {
+          role: staffRole,
+          permissions: [workItemsHandlePermission],
+        })
         expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
           id,
           assigneeId: Option.some(userId),

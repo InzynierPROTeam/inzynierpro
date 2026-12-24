@@ -12,9 +12,12 @@ import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissi
 import { QuestionReportComment } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionText } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
-import { Effect } from 'effect'
+import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
+import { NewAppReport } from '~backend/modules/submissions/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import {
   addExamDocument,
   addExamQuestion,
@@ -23,6 +26,8 @@ import {
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+
+import * as SubmitAppReportCommand from '../application/SubmitAppReportCommand.js'
 
 const clientVersion = ClientVersion.make('web-test')
 
@@ -138,6 +143,44 @@ integration('submission intake endpoints', shared => {
 
         expect(refusals.map(Learners.tagOf)).toEqual(['SubmissionIdReused', 'SubmissionIdReused'])
         expect((yield* client.Submissions.GetMySubmissions({ query: {} })).data).toHaveLength(2)
+      }),
+    )
+
+    it.effect('store one report for a submission sent twice at once', () =>
+      Effect.gen(function* () {
+        const { client } = yield* reportingLearner
+        const app = yield* appReport
+        const send = client.SubmissionIntake.SubmitAppReport({ payload: app })
+
+        const [first, second] = yield* Effect.all([send, send], { concurrency: 'unbounded' })
+
+        expect(second).toEqual(first)
+        expect((yield* client.Submissions.GetMySubmissions({ query: {} })).data).toEqual([first])
+      }),
+    )
+
+    it.effect('keep nothing of a report whose work item cannot be opened', () =>
+      Effect.gen(function* () {
+        const { client, userId } = yield* reportingLearner
+        const app = yield* appReport
+
+        const failingIntake = Layer.mock(WorkIntake)({
+          openAppIssue: () =>
+            Effect.fail(new InfrastructureError({ service: 'test', cause: 'unavailable' })),
+        })
+
+        const report = yield* Schema.decodeEffect(NewAppReport)(app)
+
+        yield* SubmitAppReportCommand.execute({ userId, report }).pipe(
+          Effect.provide(failingIntake),
+          Effect.flip,
+        )
+
+        expect((yield* client.Submissions.GetMySubmissions({ query: {} })).data).toEqual([])
+
+        const sent = yield* client.SubmissionIntake.SubmitAppReport({ payload: app })
+
+        expect((yield* client.Submissions.GetMySubmissions({ query: {} })).data).toEqual([sent])
       }),
     )
 
