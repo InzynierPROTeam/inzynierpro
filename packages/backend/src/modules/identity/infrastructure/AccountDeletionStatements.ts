@@ -3,7 +3,14 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
-import { authAccounts, authSessions, users } from '~backend/database/tables/identity.js'
+import {
+  authAccounts,
+  authSessions,
+  authVerifications,
+  users,
+} from '~backend/database/tables/identity.js'
+
+const emailCodePrefixes = ['sign-in-otp-', 'email-verification-otp-', 'forget-password-otp-']
 
 export const makeAccountDeletionStatements = (sql: SqlClient.SqlClient) => ({
   requestDeletion: SqlSchema.void({
@@ -38,6 +45,19 @@ export const makeAccountDeletionStatements = (sql: SqlClient.SqlClient) => ({
     execute: userId => sql`
       DELETE FROM ${authAccounts}
       WHERE ${authAccounts.userId} = ${userId}
+    `,
+  }),
+  deleteEmailCodes: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      DELETE FROM ${authVerifications}
+      USING ${users}
+      WHERE ${users.id} = ${userId}
+        AND ${sql.or(
+          emailCodePrefixes.map(
+            prefix => sql`${authVerifications.identifier} = ${prefix} || ${users.email}`,
+          ),
+        )}
     `,
   }),
   deleteUser: SqlSchema.void({

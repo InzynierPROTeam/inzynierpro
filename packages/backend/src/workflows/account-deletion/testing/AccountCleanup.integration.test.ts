@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import type { Email } from '@inzpro/domain/common/email'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -12,6 +13,7 @@ import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffModule } from '~backend/testing/StaffVisitors.js'
+import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
 import * as CleanUpAccountCommand from '../application/CleanUpAccountCommand.js'
 import * as AccountDeletionLayers from '../layers.js'
@@ -71,6 +73,14 @@ const tablesMentioning = Effect.fnUntraced(function* (text: string) {
   return mentions.flatMap(({ tableName, count }) => (count > 0 ? [tableName] : []))
 })
 
+const codesOf = (email: Email) =>
+  accountRecordStatements.pipe(
+    Effect.flatMap(statements =>
+      statements.countMentions({ tableName: 'auth_verifications', text: email }),
+    ),
+    Effect.map(({ count }) => count),
+  )
+
 const anonymousStatistics = Effect.gen(function* () {
   const statements = yield* accountRecordStatements
 
@@ -81,6 +91,14 @@ const anonymousStatistics = Effect.gen(function* () {
 
 const requestDeletion = (userId: UserId) =>
   AccountDeletion.use(accountDeletion => accountDeletion.request(userId))
+
+const unusedCodesFor = Effect.fnUntraced(function* (email: Email) {
+  const { sendSignInCode } = yield* signedOutDevice
+
+  for (const type of ['sign-in', 'email-verification', 'forget-password'] as const) {
+    yield* sendSignInCode(email, type)
+  }
+})
 
 const filledAccount = Effect.gen(function* () {
   const statements = yield* accountRecordStatements
@@ -98,6 +116,11 @@ integration('account cleanup', shared => {
       () =>
         Effect.gen(function* () {
           const { userId, email } = yield* filledAccount
+          const other = yield* signedInVisitor
+
+          yield* unusedCodesFor(email)
+          yield* unusedCodesFor(other.email)
+
           const before = yield* rowsOfUser(userId)
           const anonymizedBefore = yield* rowTotals(anonymizedColumns)
           const statisticsBefore = yield* anonymousStatistics
@@ -113,6 +136,7 @@ integration('account cleanup', shared => {
           expect(yield* anonymousStatistics).toEqual(statisticsBefore)
           expect(yield* tablesMentioning(userId)).toEqual([jobQueueTable])
           expect(yield* tablesMentioning(email)).toEqual([])
+          expect(yield* codesOf(other.email)).toBe(3)
           expect(yield* CleanUpAccountCommand.execute(userId)).toBe(false)
         }),
       60_000,

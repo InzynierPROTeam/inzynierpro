@@ -32,8 +32,10 @@ export const signedOutDevice = Effect.gen(function* () {
 
   const auth = getAuthClient({ baseURL: baseUrl, fetchOptions: { customFetchImpl: jar.fetch } })
 
-  const sendSignInCode = (email: Email) =>
-    Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }))
+  const sendSignInCode = (
+    email: Email,
+    type: Parameters<typeof auth.emailOtp.sendVerificationOtp>[0]['type'] = 'sign-in',
+  ) => Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type }))
 
   const signIn = (email: Email, otp: string) =>
     Effect.promise(() => auth.signIn.emailOtp({ email, otp }))
