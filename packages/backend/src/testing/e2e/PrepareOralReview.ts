@@ -6,10 +6,10 @@ import { pathOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-st
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Layer, Option, Schema } from 'effect'
 import { commands } from '~backend/layers.js'
-import { endOralSession } from '~backend/modules/oral-study/application/EndOralSessionCommand.js'
-import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { startOralSession } from '~backend/modules/oral-study/application/StartOralSessionCommand.js'
-import { submitOralSelfAssessment } from '~backend/modules/oral-study/application/SubmitOralSelfAssessmentCommand.js'
+import * as EndStudySessionCommand from '~backend/modules/oral-study/application/EndStudySessionCommand.js'
+import * as GetSessionQuestionQuery from '~backend/modules/oral-study/application/GetSessionQuestionQuery.js'
+import * as StartStudySessionCommand from '~backend/modules/oral-study/application/StartStudySessionCommand.js'
+import * as SubmitSelfAssessmentCommand from '~backend/modules/oral-study/application/SubmitSelfAssessmentCommand.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 
 import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
@@ -22,34 +22,34 @@ const services = commands.pipe(Layer.provide(testDatabaseLayer))
 
 await Effect.runPromise(
   Effect.gen(function* () {
-    const session = yield* startOralSession(
+    const questionCount = QuestionCount.make(4)
+
+    const session = yield* StartStudySessionCommand.execute({
       userId,
       pathId,
       categoryId,
-      QuestionCount.make(4),
-      pathOralQuestionScope,
-    )
+      questionCount,
+      questionScope: pathOralQuestionScope,
+    })
 
-    const oralStudyReader = yield* OralStudyReader
+    const key = { userId, pathId, sessionId: session.id }
 
-    for (let index = 1; index <= session.questionCount; index++) {
+    for (let index = 1; index <= questionCount; index++) {
       const position = SessionQuestionPosition.make(index)
 
       const question = Option.getOrThrow(
-        yield* oralStudyReader.sessionQuestion(userId, pathId, session.id, position, Option.none()),
+        yield* GetSessionQuestionQuery.execute({ ...key, position }),
       )
 
-      yield* submitOralSelfAssessment(
-        userId,
-        pathId,
-        session.id,
+      yield* SubmitSelfAssessmentCommand.execute({
+        ...key,
         position,
-        question.oralRevisionId,
-        'hard',
-      )
+        oralRevisionId: question.oralRevisionId,
+        selfAssessment: 'hard',
+      })
     }
 
-    yield* endOralSession(userId, pathId, session.id)
+    yield* EndStudySessionCommand.execute(key)
   }).pipe(
     Effect.provide(
       Layer.merge(services, fixedWallClockLayer(DateTime.subtract(catalogueTestTime, { days: 2 }))),

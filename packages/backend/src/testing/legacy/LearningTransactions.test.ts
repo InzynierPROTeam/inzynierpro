@@ -4,8 +4,8 @@ import { SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { Transaction } from '~backend/database/Transaction.js'
 import { QuestionNotOnPath } from '~backend/modules/learning/public.js'
-import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
-import * as OralStudyRepositoryPostgres from '~backend/modules/oral-study/infrastructure/SqlOralStudyRepository.js'
+import { PersonalQuestionRepository as OralPersonalQuestionRepository } from '~backend/modules/oral-study/application/ports/PersonalQuestionRepository.js'
+import * as SqlOralPersonalQuestionRepository from '~backend/modules/oral-study/infrastructure/persistence/SqlPersonalQuestionRepository.js'
 import { PersonalQuestionRepository } from '~backend/modules/written-study/application/ports/PersonalQuestionRepository.js'
 import * as SqlPersonalQuestionRepository from '~backend/modules/written-study/infrastructure/persistence/SqlPersonalQuestionRepository.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
@@ -32,7 +32,7 @@ afterAll(() => api.close())
 const transactionLayer = Layer.mergeAll(
   Transaction.layer,
   SqlPersonalQuestionRepository.layer,
-  OralStudyRepositoryPostgres.layer,
+  SqlOralPersonalQuestionRepository.layer,
 ).pipe(Layer.provide(testDatabaseLayer))
 
 const errors = [
@@ -108,8 +108,8 @@ test.each(errors)(
     const categoryId = await addFixtureOralCategory()
     const question = await addFixtureOralQuestion(fixture.pathId, categoryId, 1)
 
-    const write = OralStudyRepository.use(oralStudyRepository =>
-      oralStudyRepository.markFavorite(visitor.userId, question.id),
+    const write = OralPersonalQuestionRepository.use(oralPersonalQuestionRepository =>
+      oralPersonalQuestionRepository.markFavorite(visitor.userId, question.id),
     )
 
     const failed = await Effect.runPromise(
