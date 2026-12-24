@@ -1,0 +1,393 @@
+import { expect } from '@effect/vitest'
+import { Uuid } from '@inzpro/domain/common/id'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { adminRole } from '@inzpro/domain/common/role'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
+import { RecalledQuestionText } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
+import { Effect, Layer, Option, Result } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+import * as Learners from '~backend/modules/preparation/testing/Learners.js'
+import { SubmissionOutcomes } from '~backend/modules/submissions/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import {
+  addExamDocument,
+  addExamQuestion,
+  examConfiguration,
+  examRuntime,
+} from '~backend/testing/ExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+import { staffVisitor } from '~backend/testing/StaffVisitors.js'
+
+import * as ChangeWorkStatusCommand from '../application/ChangeWorkStatusCommand.js'
+
+const limit = PageLimit.make(20)
+const clientVersion = ClientVersion.make('web-test')
+
+const uuid = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7()).pipe(
+  Effect.map(id => Uuid.make(id)),
+)
+
+const editorVisitor = staffVisitor({ role: adminRole, permissions: [] })
+
+type Visitor = Effect.Success<typeof editorVisitor>
+
+const itemOf = Effect.fnUntraced(function* (editor: Visitor, sourceId: Uuid) {
+  const page = yield* editor.client.WorkItems.ListWorkItems({ query: { sourceId, limit } })
+
+  return Option.getOrThrow(Option.fromUndefinedOr(page.data[0]))
+})
+
+const createTask = Effect.fnUntraced(function* (editor: Visitor) {
+  const { id } = yield* editor.client.WorkItems.CreateTask({
+    payload: { title: 'Przejrzyj', description: '', priority: 'normal', targets: [] },
+  })
+
+  return id
+})
+
+const sentAppReport = Effect.gen(function* () {
+  const learner = yield* Learners.onboardedLearner(examConfiguration)
+
+  const report = yield* learner.client.SubmissionIntake.SubmitAppReport({
+    payload: {
+      submissionId: yield* uuid,
+      category: 'idea',
+      text: AppReportText.make('Dodajcie tryb ciemny.'),
+      pageUrl: AppReportPageUrl.make('https://app.inzynierpro.pl/'),
+      clientVersion,
+    },
+  })
+
+  return { learner, report, sourceId: Uuid.make(report.id) }
+})
+
+const questionToReport = Effect.gen(function* () {
+  const author = yield* Learners.onboardedLearner(examConfiguration)
+  const documentId = yield* addExamDocument(author.pathId)
+  const question = yield* addExamQuestion(author.pathId, documentId)
+
+  const reportBy = (learner: typeof author) =>
+    learner.client.SubmissionIntake.ReportQuestion({
+      params: learner.params,
+      payload: {
+        target: {
+          kind: 'written_question',
+          revisionId: QuestionRevisionId.make(question.revisionId),
+        },
+        kind: 'wrong_answer',
+        comment: null,
+        location: 'written_session',
+        locationId: null,
+        clientVersion,
+      },
+    })
+
+  return { author, reportBy }
+})
+
+const mine = (learner: { readonly client: Visitor['client'] }) =>
+  learner.client.Submissions.GetMySubmissions({ query: { limit } }).pipe(
+    Effect.map(page => page.data),
+  )
+
+const notices = (learner: { readonly client: Visitor['client'] }) =>
+  learner.client.Notifications.GetNotifications({ query: {} }).pipe(Effect.map(page => page.data))
+
+const tagOf = (result: Result.Result<unknown, { readonly _tag: string }>) =>
+  Result.isFailure(result) ? result.failure._tag : 'done'
+
+const changeStatus = (
+  editor: Visitor,
+  id: WorkItemId,
+  status: 'in_progress' | 'done' | 'dismissed',
+  reply: string | null = null,
+) =>
+  editor.client.WorkSubmissions.ChangeWorkStatus({
+    params: { id },
+    payload: { status, reply: reply === null ? null : EditorReply.make(reply), overrides: [] },
+  })
+
+integration('work on submissions', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('follows the item with the status of each report and notifies once', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { author, reportBy } = yield* questionToReport
+        const other = yield* Learners.onboardedLearner(examConfiguration)
+        const report = yield* reportBy(author)
+        const item = yield* itemOf(editor, Uuid.make(report.id))
+
+        yield* changeStatus(editor, item.id, 'in_progress')
+
+        expect(yield* mine(author)).toMatchObject([{ status: 'in_review' }])
+        expect(yield* notices(author)).toEqual([])
+
+        yield* changeStatus(editor, item.id, 'done', 'Poprawiliśmy klucz.')
+
+        expect(yield* mine(author)).toMatchObject([
+          { status: 'resolved', editorReply: 'Poprawiliśmy klucz.' },
+        ])
+        expect(yield* notices(author)).toMatchObject([
+          {
+            kind: 'report_resolved',
+            submission: {
+              type: 'question_report',
+              id: report.id,
+              status: 'resolved',
+              editorReply: 'Poprawiliśmy klucz.',
+            },
+          },
+        ])
+        expect(yield* notices(other)).toEqual([])
+
+        const activity = yield* editor.client.Staff.ListStaffActivity({
+          query: { actorId: editor.userId, limit },
+        })
+
+        expect(activity.data.map(entry => [entry.operation, entry.targetId])).toContainEqual([
+          'change_work_status',
+          item.id,
+        ])
+
+        yield* reportBy(author)
+
+        const blocked = yield* Effect.result(changeStatus(editor, item.id, 'in_progress'))
+
+        expect(tagOf(blocked)).toBe('WorkConflict')
+        expect(yield* notices(author)).toHaveLength(1)
+      }),
+    )
+
+    it.effect('keeps the earlier status when the notification fails, and a retry notifies', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { learner, sourceId } = yield* sentAppReport
+        const item = yield* itemOf(editor, sourceId)
+
+        const failingDelivery = SubmissionOutcomes.layer.pipe(
+          Layer.provide(
+            Layer.mock(NotificationDelivery)({
+              deliver: () =>
+                Effect.fail(new InfrastructureError({ service: 'test', cause: 'unavailable' })),
+            }),
+          ),
+        )
+
+        const failed = yield* ChangeWorkStatusCommand.execute({
+          actorId: editor.userId,
+          itemId: item.id,
+          status: 'done',
+          reply: Option.some(EditorReply.make('Gotowe.')),
+          overrides: [],
+        }).pipe(Effect.provide(failingDelivery), Effect.flip)
+
+        expect(failed._tag).toBe('InfrastructureError')
+        expect(yield* mine(learner)).toMatchObject([{ status: 'received' }])
+        expect(yield* notices(learner)).toEqual([])
+        expect(yield* itemOf(editor, sourceId)).toMatchObject({ status: 'open' })
+
+        yield* changeStatus(editor, item.id, 'done', 'Gotowe.')
+
+        expect(yield* mine(learner)).toMatchObject([{ status: 'resolved' }])
+        expect(yield* notices(learner)).toHaveLength(1)
+      }),
+    )
+
+    it.effect('moves and merges without answering, and rejects on detachment', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { learner, sourceId } = yield* sentAppReport
+        const item = yield* itemOf(editor, sourceId)
+        const task = yield* createTask(editor)
+        const params = { id: item.id }
+
+        yield* editor.client.WorkSubmissions.MoveSource({
+          params,
+          payload: { targetId: task, sourceId },
+        })
+        yield* editor.client.WorkSubmissions.MergeWork({ params, payload: { targetId: task } })
+
+        const merged = yield* editor.client.WorkItems.GetWorkItem({ params })
+
+        const history = yield* editor.client.WorkItems.ListWorkHistory({
+          params,
+          query: { limit },
+        })
+
+        const note = yield* Effect.result(
+          editor.client.WorkItems.NoteWork({ params, payload: { note: 'x' } }),
+        )
+
+        expect(merged).toMatchObject({ status: 'merged', mergedInto: task })
+        expect(history.data.map(entry => entry.kind)).toEqual(
+          expect.arrayContaining(['moved', 'merged']),
+        )
+        expect(tagOf(note)).toBe('WorkConflict')
+        expect(yield* mine(learner)).toMatchObject([{ status: 'received' }])
+
+        yield* editor.client.WorkSubmissions.DetachSource({
+          params: { id: task },
+          payload: { sourceId, reply: EditorReply.make('Dziękujemy.') },
+        })
+
+        expect(yield* mine(learner)).toMatchObject([
+          { status: 'rejected', editorReply: 'Dziękujemy.' },
+        ])
+        expect(yield* notices(learner)).toHaveLength(1)
+      }),
+    )
+
+    it.effect('hides redacted text and keeps its original with the item that has the source', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { learner, sourceId, report } = yield* sentAppReport
+        const item = yield* itemOf(editor, sourceId)
+        const task = yield* createTask(editor)
+        const params = { id: item.id }
+        const target = { id: task }
+        const query = { limit }
+
+        yield* editor.client.WorkSubmissions.RedactField({
+          params,
+          payload: { sourceId, position: 0, field: 'text' },
+        })
+
+        const sources = yield* editor.client.WorkSubmissions.ListWorkSources({ params, query })
+
+        expect(sources.data).toMatchObject([{ text: '[redacted]' }])
+        expect(yield* mine(learner)).toMatchObject([{ text: '[redacted]' }])
+
+        yield* editor.client.WorkSubmissions.MergeWork({ params, payload: { targetId: task } })
+
+        const redactions = yield* editor.client.WorkSubmissions.ListWorkRedactions({
+          params: target,
+          query,
+        })
+
+        const redactionId = Option.getOrThrow(Option.fromUndefinedOr(redactions.data[0])).id
+        const original = { id: task, redactionId }
+
+        expect(yield* editor.client.WorkSubmissions.GetOriginal({ params: original })).toEqual({
+          original: report.text,
+        })
+
+        yield* editor.client.WorkSubmissions.RestoreField({
+          params: target,
+          payload: { redactionId },
+        })
+
+        const restored = yield* Effect.result(
+          editor.client.WorkSubmissions.GetOriginal({ params: original }),
+        )
+
+        expect(tagOf(restored)).toBe('WorkConflict')
+        expect(yield* mine(learner)).toMatchObject([{ text: report.text }])
+      }),
+    )
+
+    it.effect('assesses a recalled question and redacts only the chosen field of it', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const learner = yield* Learners.onboardedLearner(examConfiguration)
+
+        const set = yield* learner.client.SubmissionIntake.SubmitRecalledQuestionSet({
+          params: learner.params,
+          payload: {
+            submissionId: yield* uuid,
+            examSessionId: ExamSessionId.make(examConfiguration.examSessionId),
+            districtChamberId: null,
+            examPart: 'oral',
+            examDate: null,
+            items: [
+              {
+                text: RecalledQuestionText.make('Omów odbiór robót.'),
+                wordingCertainty: 'verbatim',
+                note: null,
+              },
+            ],
+          },
+        })
+
+        const sourceId = Uuid.make(set.id)
+        const item = yield* itemOf(editor, sourceId)
+        const params = { id: item.id }
+
+        const recalls = editor.client.WorkSubmissions.ListWorkSources({
+          params,
+          query: { limit },
+        }).pipe(Effect.map(page => page.data.flatMap(source => source.recalls)))
+
+        const documentId = yield* addExamDocument(learner.pathId)
+        const duplicated = yield* addExamQuestion(learner.pathId, documentId)
+        const questionId = Uuid.make(duplicated.id)
+
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'candidate', questionId: null },
+        })
+
+        expect(yield* recalls).toMatchObject([{ assessment: 'candidate', questionId: null }])
+
+        const withoutQuestion = yield* Effect.result(
+          editor.client.WorkSubmissions.AssessRecall({
+            params,
+            payload: { sourceId, position: 1, assessment: 'duplicate', questionId: null },
+          }),
+        )
+
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'duplicate', questionId },
+        })
+        yield* editor.client.WorkSubmissions.RedactField({
+          params,
+          payload: { sourceId, position: 1, field: 'text' },
+        })
+
+        expect(tagOf(withoutQuestion)).toBe('WorkConflict')
+        expect(yield* recalls).toMatchObject([
+          { text: '[redacted]', assessment: 'duplicate', questionId },
+        ])
+      }),
+    )
+
+    it.effect('gives reports sent at once about one question a single item', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { author, reportBy } = yield* questionToReport
+        const other = yield* Learners.onboardedLearner(examConfiguration)
+
+        const [first, second] = yield* Effect.all([reportBy(author), reportBy(other)], {
+          concurrency: 'unbounded',
+        })
+
+        const item = yield* itemOf(editor, Uuid.make(first.id))
+
+        expect((yield* itemOf(editor, Uuid.make(second.id))).id).toBe(item.id)
+        expect(item.submissionCount).toBe(2)
+      }),
+    )
+
+    it.effect('lets only one of two opposite merges through', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const [left, right] = [yield* createTask(editor), yield* createTask(editor)]
+
+        const merge = (from: WorkItemId, targetId: WorkItemId) =>
+          editor.client.WorkSubmissions.MergeWork({ params: { id: from }, payload: { targetId } })
+
+        const outcomes = yield* Effect.all([merge(left, right), merge(right, left)], {
+          concurrency: 'unbounded',
+          mode: 'result',
+        })
+
+        expect(outcomes.map(tagOf).toSorted()).toEqual(['WorkConflict', 'done'])
+      }),
+    )
+  })
+})
