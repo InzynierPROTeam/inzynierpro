@@ -17,6 +17,13 @@ const dropping = [
   'Effect.exit(load).pipe(Effect.asVoid)',
   'load.pipe(Effect.result, Effect.as(1))',
   'Effect.asVoid(Effect.option(load))',
+  'load.pipe(Effect.catchEager(() => Effect.void))',
+  'load.pipe(Effect.catchCauseIf(isMissing, () => Effect.void))',
+  'load.pipe(Effect.catchCauseFilter(filter, () => Effect.void))',
+  'load.pipe(Effect.catch(() => Effect.suspend(() => Effect.void)))',
+  'load.pipe(Effect.catchIf(Function.constTrue, () => Effect.succeed(Option.none())))',
+  'load.pipe(Effect.catchIf(() => { return true }, () => Effect.succeed(0)))',
+  'Effect.exit(load).pipe(Effect.andThen(Effect.void))',
 ].map(code => ({ filename: command, code: `const value = ${code}`, errors: [error] }))
 
 tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
@@ -25,7 +32,10 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
       filename: command,
       code: 'function* run() { yield* load.pipe(Effect.exit, Effect.flatMap(record)) }',
     },
-    { filename: command, code: 'function* run() { const found = yield* Effect.option(load) }' },
+    {
+      filename: command,
+      code: 'function* run() { const found = yield* Effect.option(load); return found }',
+    },
     {
       filename: command,
       code: 'const value = load.pipe(Effect.catch(() => Effect.sync(() => restore())))',
@@ -78,6 +88,11 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
   ],
   invalid: [
     ...dropping,
+    ...[
+      "const skip = () => Effect.void; const value = load.pipe(Effect.catchTag('A', skip))",
+      'function skip() { return Effect.void } const value = load.pipe(Effect.catch(skip))',
+      'function* run() { const outcome = yield* Effect.exit(load) }',
+    ].map(code => ({ filename: command, code, errors: [error] })),
     {
       filename: command,
       code: 'function* run() { yield* Effect.option(load) }',

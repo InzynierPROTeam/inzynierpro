@@ -52,6 +52,10 @@ const rawWrites = [
   "sql`DELETE FROM ${sql('users')}`",
   'sql`DELETE FROM public.${users}`',
   "sql.unsafe('DELETE FROM users')",
+  'sql.unsafe(`DELETE FROM users`)',
+  "sql.literal(all ? `DELETE FROM users` : '')",
+  'sql`INSERT /* x */ INTO users (id) VALUES (1)`',
+  "sql`-- don't\nDELETE FROM users WHERE name = 'a'`",
 ].map(sql => writing(sql, 'named'))
 
 const foreignWrites = [

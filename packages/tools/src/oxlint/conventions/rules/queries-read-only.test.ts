@@ -38,6 +38,9 @@ const writingRuntime = [
   `${storedFiles}function* read() { const storedFiles = yield* StoredFiles; yield* storedFiles.removePending(key) }`,
   `${storedFiles}function* read() { yield* (yield* StoredFiles).add(asset) }`,
   `${storedFiles}const read = StoredFiles.use(files => files.removePending(key))`,
+  `${storedFiles}const read = Effect.flatMap(StoredFiles, files => files.removePending(key))`,
+  `${storedFiles}function* read() { const files = yield* StoredFiles; yield* drop(files) }`,
+  `${storedFiles}function* read() { let files; files = yield* StoredFiles }`,
   "import { FileUploads } from '~backend/runtime/storage/FileUploads.js'",
   "import { EmailDelivery } from '~backend/runtime/email/EmailDelivery.js'",
 ].map(code => ({ filename: query, code, errors: [error] }))

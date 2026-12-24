@@ -5,28 +5,14 @@ import { importedBackendPath, productionBackendSource } from '../../backend-sour
 const portFile = /\/application\/ports\/(?![A-Za-z0-9]*Errors\.ts$)[A-Za-z0-9]+\.ts$/
 const serviceName = /(?:Repository|Reader|Scheduler|Queue|Client)$/
 
-const isComposedOrUsed = (identifier: ESTree.Node) => {
-  const { parent } = identifier
-
-  if (parent === null) {
-    return false
-  }
-
-  if (parent.type === 'YieldExpression') {
-    return parent.delegate
-  }
-
-  return (
-    parent.type === 'MemberExpression' &&
-    parent.object === identifier &&
-    parent.property.type === 'Identifier' &&
-    parent.property.name === 'use' &&
-    parent.parent?.type === 'CallExpression' &&
-    parent.parent.parent?.type === 'YieldExpression'
-  )
-}
-
 const isType = (identifier: ESTree.Node) => identifier.parent?.type.startsWith('TS') === true
+
+const isMethodObject = (node: ESTree.Node) =>
+  node.parent?.type === 'MemberExpression' && node.parent.object === node && !node.parent.computed
+
+const picksMethods = (pattern: ESTree.Node) =>
+  pattern.type === 'ObjectPattern' &&
+  pattern.properties.every(property => property.type !== 'RestElement')
 
 export const portAccessRule = defineRule({
   meta: {
@@ -38,7 +24,7 @@ export const portAccessRule = defineRule({
     schema: [],
     messages: {
       alias:
-        'Use {{name}} only as `yield* {{name}}`. An alias or a wrapper hands the port to files that must not reach it.',
+        'Take {{name}} with `yield*` or `{{name}}.use` and call its methods. Returning, passing on or wrapping the service hands the port to files that must not reach it.',
     },
   },
   create(context) {
@@ -48,6 +34,59 @@ export const portAccessRule = defineRule({
 
     if (!application && !composing) {
       return {}
+    }
+
+    const onlyMethods = (declaring: ESTree.Node, name: string) =>
+      (
+        context.sourceCode.getDeclaredVariables(declaring).find(v => v.name === name)?.references ??
+        []
+      )
+        .filter(reference => !reference.init)
+        .every(reference => isType(reference.identifier) || isMethodObject(reference.identifier))
+
+    const keepsService = (yielded: ESTree.Node) => {
+      const holder = yielded.parent
+
+      if (holder?.type !== 'VariableDeclarator') {
+        return isMethodObject(yielded)
+      }
+
+      return holder.id.type === 'Identifier'
+        ? onlyMethods(holder, holder.id.name)
+        : picksMethods(holder.id)
+    }
+
+    const usesByMethod = (callback: ESTree.Node | ESTree.SpreadElement | undefined) => {
+      if (callback?.type !== 'ArrowFunctionExpression') {
+        return false
+      }
+
+      const [service] = callback.params
+
+      if (service === undefined) {
+        return true
+      }
+
+      return service.type === 'Identifier'
+        ? onlyMethods(callback, service.name)
+        : picksMethods(service)
+    }
+
+    const isTakenHere = (identifier: ESTree.Node) => {
+      const { parent } = identifier
+
+      if (parent?.type === 'YieldExpression') {
+        return parent.delegate && keepsService(parent)
+      }
+
+      return (
+        parent?.type === 'MemberExpression' &&
+        parent.object === identifier &&
+        parent.property.type === 'Identifier' &&
+        parent.property.name === 'use' &&
+        parent.parent?.type === 'CallExpression' &&
+        usesByMethod(parent.parent.arguments[0])
+      )
     }
 
     return {
@@ -77,7 +116,7 @@ export const portAccessRule = defineRule({
           const variable = context.sourceCode.getDeclaredVariables(node).find(v => v.name === name)
 
           for (const { identifier } of variable?.references ?? []) {
-            if (!isType(identifier) && !isComposedOrUsed(identifier)) {
+            if (!isType(identifier) && !isTakenHere(identifier)) {
               context.report({ node: identifier, messageId: 'alias', data: { name } })
             }
           }

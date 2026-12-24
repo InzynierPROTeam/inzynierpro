@@ -1,5 +1,4 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
-import { Predicate } from 'effect'
 
 import {
   crossOwnerReads,
@@ -9,20 +8,28 @@ import {
 } from '../../architecture-policy.ts'
 import { importedBackendPath, importVisitor, rewrittenBackendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
-import { isSqlTag } from './sql-tag.ts'
+import { constantTexts, isSqlTag, rawFragments } from './sql-tag.ts'
 
 const tablePath = /^database\/tables\/([^/]+)\.ts$/
 
 const writeClause = /\b(INSERT\s+INTO|DELETE\s+FROM|MERGE\s+INTO|UPDATE)\b(?:\s+ONLY\b)?\s*/gi
 const truncate = /\bTRUNCATE\b/i
-const quoted = /'[^']*'/g
+const ignoredText = /"[^"]*"|'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g
 const rowLock = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/gi
 const interpolated = /^#\{(\d+)\}/
 const upsert = /^SET\b/i
-const rawFragments = new Set(['sql.literal', 'sql.unsafe'])
+
+const withoutIgnoredText = (text: string) =>
+  text.replaceAll(ignoredText, part => {
+    if (part.startsWith('"')) {
+      return part
+    }
+
+    return part.startsWith("'") ? "''" : ' '
+  })
 
 const writeTargets = (text: string) => {
-  const statement = text.replaceAll(quoted, "''").replaceAll(rowLock, '')
+  const statement = withoutIgnoredText(text).replaceAll(rowLock, '')
 
   return [...statement.matchAll(writeClause)].flatMap(match => {
     const rest = statement.slice(match.index + match[0].length)
@@ -177,14 +184,14 @@ export const createTableOwnershipRule = (
         CallExpression(node) {
           const [argument] = node.arguments
 
-          if (
-            rawFragments.has(memberPath(node.callee) ?? '') &&
-            argument?.type === 'Literal' &&
-            Predicate.isString(argument.value)
-          ) {
-            if (truncate.test(argument.value)) {
+          if (!rawFragments.has(memberPath(node.callee) ?? '') || argument === undefined) {
+            return
+          }
+
+          for (const text of constantTexts(argument) ?? []) {
+            if (truncate.test(withoutIgnoredText(text))) {
               context.report({ node, messageId: 'truncate' })
-            } else if (writeTargets(argument.value).length > 0) {
+            } else if (writeTargets(text).length > 0) {
               context.report({ node, messageId: 'named' })
             }
           }
@@ -198,7 +205,7 @@ export const createTableOwnershipRule = (
             .map((part, index) => `${index === 0 ? '' : `#{${index - 1}}`}${part.value.raw}`)
             .join('')
 
-          if (truncate.test(text.replaceAll(quoted, "''"))) {
+          if (truncate.test(withoutIgnoredText(text))) {
             context.report({ node: quasi, messageId: 'truncate' })
 
             return

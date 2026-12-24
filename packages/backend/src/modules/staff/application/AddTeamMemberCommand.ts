@@ -8,7 +8,6 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { AccessActor } from '../domain/AccessChange.js'
 import * as StaffAccessPolicy from '../domain/StaffAccessPolicy.js'
 import { StaffAccessReader } from './ports/StaffAccessReader.js'
-import { StaffRepository } from './ports/StaffRepository.js'
 import { StaffAccess } from './StaffAccess.js'
 import * as StaffAccessSaving from './StaffAccessSaving.js'
 import { StaffAccountMissing } from './StaffApplicationErrors.js'
@@ -28,7 +27,6 @@ export const execute = Effect.fn('AddTeamMemberCommand.execute')(function* ({
   const staffAccess = yield* StaffAccess
   const staffAccessReader = yield* StaffAccessReader
   const staffChanges = yield* StaffChanges
-  const staffRepository = yield* StaffRepository
   const transaction = yield* Transaction
 
   return yield* transaction.run(
@@ -47,10 +45,11 @@ export const execute = Effect.fn('AddTeamMemberCommand.execute')(function* ({
           current: yield* staffAccess.accessOf(account.value),
           next: access,
         })
-        yield* StaffAccessSaving.save(
-          { staffAccessReader, staffRepository },
-          { userId: account.value, access, actor: AccessActor.Account({ userId: actorId }) },
-        )
+        yield* StaffAccessSaving.save({
+          userId: account.value,
+          access,
+          actor: AccessActor.Account({ userId: actorId }),
+        })
 
         return account.value
       }),

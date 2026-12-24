@@ -5,7 +5,6 @@ import { Effect } from 'effect'
 import { AccessActor } from '../domain/AccessChange.js'
 import * as StaffAccessPolicy from '../domain/StaffAccessPolicy.js'
 import { StaffAccessReader } from './ports/StaffAccessReader.js'
-import { StaffRepository } from './ports/StaffRepository.js'
 import { StaffAccess } from './StaffAccess.js'
 import * as StaffAccessSaving from './StaffAccessSaving.js'
 
@@ -22,7 +21,6 @@ export const replace = Effect.fn('TeamAccessReplacement.replace')(function* ({
 }: Input) {
   const staffAccess = yield* StaffAccess
   const staffAccessReader = yield* StaffAccessReader
-  const staffRepository = yield* StaffRepository
 
   yield* StaffAccessPolicy.authorizeReplacement({
     actor: yield* staffAccess.accessOf(actorId),
@@ -30,8 +28,9 @@ export const replace = Effect.fn('TeamAccessReplacement.replace')(function* ({
     next: access,
     hasOtherAdmin: yield* staffAccessReader.hasOtherAdmin(userId),
   })
-  yield* StaffAccessSaving.save(
-    { staffAccessReader, staffRepository },
-    { userId, access, actor: AccessActor.Account({ userId: actorId }) },
-  )
+  yield* StaffAccessSaving.save({
+    userId,
+    access,
+    actor: AccessActor.Account({ userId: actorId }),
+  })
 })

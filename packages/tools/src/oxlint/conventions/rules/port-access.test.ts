@@ -23,12 +23,28 @@ tester.run('conventions/port-access', portAccessRule, {
     ),
     probe(
       'application/NotificationDelivery.ts',
-      'const read = Effect.gen(function* () { yield* NotificationRepository.use(run) })',
+      'const read = Effect.gen(function* () { yield* NotificationRepository.use(repo => repo.save(x)) })',
     ),
     probe('application/NotificationDelivery.ts', 'type Port = typeof NotificationRepository'),
+    ...[
+      'const s = Effect.gen(function* () { const repo = yield* NotificationRepository; yield* repo.save(x) })',
+      'const s = Effect.gen(function* () { const { save } = yield* NotificationRepository })',
+      'const s = Effect.gen(function* () { yield* (yield* NotificationRepository).save(x) })',
+      'const s = Effect.gen(function* () { yield* NotificationRepository.use(repo => repo.save(x)).pipe(Effect.orDie) })',
+      'const s = NotificationRepository.use(repo => repo.save(x)).pipe(Effect.map(y))',
+    ].map(code => probe('application/NotificationDelivery.ts', code)),
     probe('infrastructure/SqlNotificationRepository.ts', 'const tag = NotificationRepository'),
   ],
   invalid: [
+    ...[
+      'const s = Effect.gen(function* () { const repo = yield* NotificationRepository; return repo })',
+      'const s = Effect.gen(function* () { const repo = yield* NotificationRepository; helper(repo) })',
+      'const s = Effect.gen(function* () { const repo = yield* NotificationRepository; return { repo } })',
+      'const s = Effect.gen(function* () { return yield* NotificationRepository })',
+      'const s = Effect.gen(function* () { const { ...all } = yield* NotificationRepository })',
+      'const s = NotificationRepository.use(x => Effect.succeed(x))',
+      'const s = NotificationRepository.use(run)',
+    ].map(code => failing('application/NotificationDelivery.ts', code)),
     failing(
       'application/NotificationDelivery.ts',
       'export const notificationStore = NotificationRepository',

@@ -1,7 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 import { Predicate } from 'effect'
-import { type Expression, parseSync, type Program, Visitor } from 'oxc-parser'
+import {
+  type BindingPattern,
+  type Expression,
+  type MemberExpression,
+  parseSync,
+  type Program,
+  Visitor,
+} from 'oxc-parser'
 
 import { importedBackendPath, staticSpecifier } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
@@ -69,29 +76,35 @@ const serviceOf = (source: string) =>
 export const storageWrite = (program: Program) => {
   const tags = new Map<string, ReadonlySet<string>>()
   const instances = new Map<string, ReadonlySet<string>>()
-  let write = false
+  const references: Array<{ readonly name: string; readonly start: number }> = []
+  const allowed = new Set<number>()
+  const yields = new Map<number, ReadonlySet<string>>()
+  const consumed = new Set<number>()
+  let namespace = false
 
-  const yielded = (node: Expression | null | undefined): ReadonlySet<string> | undefined => {
-    if (node?.type === 'ParenthesizedExpression') {
-      return yielded(node.expression)
-    }
+  const unwrapped = (node: Expression): Expression =>
+    node.type === 'ParenthesizedExpression' ? unwrapped(node.expression) : node
 
-    return node?.type === 'YieldExpression' && node.argument?.type === 'Identifier'
-      ? tags.get(node.argument.name)
-      : undefined
-  }
+  const declarators: Array<{ readonly id: BindingPattern; readonly init: Expression }> = []
+  const members: Array<MemberExpression> = []
 
-  const visitor = new Visitor({
+  new Visitor({
     ImportDeclaration(node) {
       const service = serviceOf(node.source.value)
 
-      if (service === undefined || node.importKind === 'type') {
-        return
-      }
-
       for (const specifier of node.specifiers) {
+        allowed.add(specifier.local.start)
+
+        if (specifier.type === 'ImportSpecifier') {
+          allowed.add(specifier.imported.start)
+        }
+
+        if (service === undefined || node.importKind === 'type') {
+          continue
+        }
+
         if (specifier.type === 'ImportNamespaceSpecifier') {
-          write = true
+          namespace = true
         } else if (
           specifier.type === 'ImportSpecifier' &&
           specifier.imported.type === 'Identifier' &&
@@ -101,38 +114,69 @@ export const storageWrite = (program: Program) => {
         }
       }
     },
-    VariableDeclarator(node) {
-      const value = node.init
-
+    Identifier({ name, start }) {
+      references.push({ name, start })
+    },
+    TSTypeQuery({ exprName }) {
+      allowed.add(exprName.start)
+    },
+    Property({ key, shorthand }) {
+      if (!shorthand) {
+        allowed.add(key.start)
+      }
+    },
+    YieldExpression({ argument, delegate, start }) {
       const readable =
-        yielded(value) ?? (value?.type === 'Identifier' ? instances.get(value.name) : undefined)
+        delegate && argument?.type === 'Identifier' ? tags.get(argument.name) : undefined
 
-      if (readable !== undefined) {
-        if (node.id.type === 'Identifier') {
-          instances.set(node.id.name, readable)
-        } else {
-          write = true
-        }
+      if (readable !== undefined && argument !== null) {
+        allowed.add(argument.start)
+        yields.set(start, readable)
+      }
+    },
+    VariableDeclarator({ id, init }) {
+      if (init !== null) {
+        declarators.push({ id, init })
       }
     },
     MemberExpression(node) {
-      const { object, property } = node
-      const name = object.type === 'Identifier' ? object.name : ''
-      const readable = instances.get(name) ?? yielded(object)
+      members.push(node)
 
-      if (
-        tags.has(name) ||
-        (readable !== undefined &&
-          (node.computed || property.type !== 'Identifier' || !readable.has(property.name)))
-      ) {
-        write = true
+      if (!node.computed) {
+        allowed.add(node.property.start)
       }
     },
-  })
+  }).visit(program)
 
-  visitor.visit(program)
+  for (const { id, init } of declarators) {
+    const { start } = unwrapped(init)
+    const readable = yields.get(start)
 
-  return write
+    if (readable !== undefined && id.type === 'Identifier') {
+      instances.set(id.name, readable)
+      allowed.add(id.start)
+      consumed.add(start)
+    }
+  }
+
+  for (const { computed, object, property } of members) {
+    const target = unwrapped(object)
+    const instance = target.type === 'Identifier' ? instances.get(target.name) : undefined
+    const readable = instance ?? yields.get(target.start)
+
+    if (!computed && property.type === 'Identifier' && readable?.has(property.name) === true) {
+      allowed.add(target.start)
+      consumed.add(target.start)
+    }
+  }
+
+  return (
+    namespace ||
+    [...yields.keys()].some(start => !consumed.has(start)) ||
+    references.some(
+      ({ name, start }) => (tags.has(name) || instances.has(name)) && !allowed.has(start),
+    )
+  )
 }
 
 type Imported = ReadonlyArray<string> | undefined
