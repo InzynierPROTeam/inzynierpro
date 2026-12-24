@@ -90,6 +90,18 @@ const helpers = {
     'OfficialProcess',
     'QualificationPaths',
   ],
+  sources: [
+    'DocumentIdentity',
+    'EditionComparisons',
+    'EditionDraft',
+    'EditionPublication',
+    'EditionReviews',
+    'EliBuildProgressReading',
+    'EliImportLoading',
+    'EliImportStoring',
+    'PathDocumentPdf',
+    'ReferenceDocuments',
+  ],
   staff: [
     'StaffAccess',
     'StaffAccessSaving',
