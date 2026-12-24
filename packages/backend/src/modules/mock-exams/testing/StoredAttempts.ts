@@ -12,7 +12,7 @@ import {
   submittedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Duration, Effect, Option, Struct } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
 import { examConfiguration, publishExam } from '~backend/testing/ExamContent.js'
 
@@ -34,8 +34,8 @@ export const publishedExamFor = Effect.fnUntraced(function* (
   configuration = examConfiguration,
 ) {
   const exam = yield* publishExam({ sections: [{ drawn }], passThreshold, configuration })
-  const preparationAccessService = yield* PreparationAccessService
-  const path = yield* preparationAccessService.require(learner.userId, exam.pathId)
+  const preparationAccess = yield* PreparationAccess
+  const path = yield* preparationAccess.require(learner.userId, exam.pathId)
   const { questions, documentId, position } = exam.sections[0]!
 
   const attempt: NewMockExamAttempt = {

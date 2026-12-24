@@ -12,7 +12,7 @@ import {
   ReferenceDocumentPdfUnavailable,
   UnknownReferenceDocument,
 } from '~backend/modules/learning-content/domain/Errors.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
@@ -25,7 +25,7 @@ const pdfLocation = Effect.fn('LearningContent.pdfLocation')(function* (
   code: ReferenceDocumentCode,
   editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
-  yield* requirePathAccess(userId, pathId)
+  yield* PreparationAccess.use(access => access.require(userId, pathId))
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const storedFiles = yield* StoredFiles

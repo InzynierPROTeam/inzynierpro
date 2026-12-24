@@ -4,7 +4,7 @@ import type {
 } from '@inzpro/api-contracts/modules/profiles/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
+import type { UserQualificationPath } from '~backend/modules/preparation/public.js'
 
 import type { PublicProfile } from '../domain/ProfileModel.js'
 

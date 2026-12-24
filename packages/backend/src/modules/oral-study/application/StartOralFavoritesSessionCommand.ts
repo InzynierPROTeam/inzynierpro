@@ -19,7 +19,7 @@ import {
   UnfinishedOralSessionExists,
 } from '~backend/modules/oral-study/domain/Errors.js'
 import { oralReviewSettings } from '~backend/modules/oral-study/domain/OralReviewSessionRules.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSession')(function* (
   userId: UserId,
@@ -35,7 +35,10 @@ export const startOralFavoritesSession = Effect.fn('Study.startOralFavoritesSess
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const assignment = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+
+      const assignment = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: oralExamAccess }),
+      )
 
       if (Option.isSome(categoryId)) {
         const category = yield* oralStudyReader.category(

@@ -5,14 +5,17 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { QuestionNotOnPath, studyDayOf } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralQuestionDetails = Effect.fn('Study.getOralQuestionDetails')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   questionId: OralQuestionId,
 ) {
-  const { districtChamber } = yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  const { districtChamber } = yield* PreparationAccess.use(access =>
+    access.require(userId, pathId, { part: oralExamAccess }),
+  )
+
   const oralStudyReader = yield* OralStudyReader
 
   const details = yield* oralStudyReader.questionDetails(

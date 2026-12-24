@@ -3,7 +3,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { expireDueAttempt } from './AttemptExpiry.js'
 
@@ -17,8 +17,8 @@ export const execute = Effect.fn('FinishExpiredAttemptCommand.execute')(function
   pathId,
 }: Input) {
   const transaction = yield* Transaction
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   yield* expireDueAttempt(transaction, userId, pathId)
 })

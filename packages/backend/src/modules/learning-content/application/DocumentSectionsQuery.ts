@@ -11,7 +11,7 @@ import {
   ReferenceDocumentTextUnavailable,
   UnknownReferenceDocument,
 } from '~backend/modules/learning-content/domain/Errors.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 
@@ -42,7 +42,7 @@ export const getDocumentSections = Effect.fn('LearningContent.getDocumentSection
   code: ReferenceDocumentCode,
   editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
-  yield* requirePathAccess(userId, pathId)
+  yield* PreparationAccess.use(access => access.require(userId, pathId))
 
   const document = yield* requireFullContentDocument(pathId, code, editionId)
   const referenceDocumentReader = yield* ReferenceDocumentReader

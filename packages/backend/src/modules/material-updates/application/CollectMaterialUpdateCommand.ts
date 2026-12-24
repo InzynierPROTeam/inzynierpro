@@ -6,7 +6,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
-import { PreparationReader } from '~backend/modules/preparation/application/PreparationReader.js'
+import { LearnerPaths } from '~backend/modules/preparation/public.js'
 
 import {
   firstMaterialUpdateLookback,
@@ -24,14 +24,14 @@ const notifyActiveLearners = Effect.fn('MaterialUpdates.notifyActiveLearners')(f
   materialUpdateId: MaterialUpdateId,
   changes: MaterialChanges,
 ) {
-  const preparationReader = yield* PreparationReader
+  const learnerPaths = yield* LearnerPaths
   const createdAt = yield* DateTime.now
 
   let after = Option.none<UserId>()
   let learnerCount = 0
 
   do {
-    const learners = yield* preparationReader.activeLearners(pathId, after, learnerBatchSize)
+    const learners = yield* learnerPaths.activeLearners(pathId, after, learnerBatchSize)
 
     yield* Effect.forEach(examAccessScopeValues, accessScope => {
       const counts = noticeCounts(changes, accessScope)

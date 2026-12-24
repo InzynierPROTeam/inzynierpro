@@ -15,7 +15,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { AnswerFact, LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EvidenceSource, sessionLearningModes } from '../domain/AnswerEvidence.js'
@@ -49,14 +49,14 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   const studySessionReader = yield* StudySessionReader
   const learningRewards = yield* LearningRewards
   const writtenEvidence = yield* WrittenEvidence
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
 
   const key = { userId, pathId, sessionId }
 
   const submit = Effect.gen(function* () {
     yield* userLocks.lockUser(userId)
 
-    const { goal } = yield* preparationAccessService.require(userId, pathId, {
+    const { goal } = yield* preparationAccess.require(userId, pathId, {
       part: writtenExamAccess,
     })
 

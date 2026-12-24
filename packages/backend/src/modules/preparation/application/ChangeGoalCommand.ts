@@ -1,69 +1,73 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { nextUserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Equal } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import {
-  StaleExamGoal,
-  StalePathConfiguration,
-} from '~backend/modules/preparation/domain/Errors.js'
-import type { GoalChange } from '~backend/modules/preparation/domain/PreparationModel.js'
 import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
 
-import { requirePathAccess } from './PathAccessPolicy.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import * as GoalChangePolicy from '../domain/GoalChangePolicy.js'
+import type { GoalChange } from '../domain/GoalChangePolicy.js'
+import type { PathOutcome } from '../domain/LearnerPath.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PathReader } from './ports/PathReader.js'
+import { PreparationAccess } from './PreparationAccess.js'
+import { StalePathConfiguration } from './PreparationApplicationErrors.js'
 
-export const changeGoal = Effect.fn('Preparation.changeGoal')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  change: GoalChange,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly change: GoalChange
+}
+
+export const execute = Effect.fn('ChangeGoalCommand.execute')(function* ({
+  userId,
+  pathId,
+  change,
+}: Input) {
   const transaction = yield* Transaction
-  const examSelection = yield* ExamSelection
-  const qualificationPaths = yield* QualificationPaths
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const qualificationPaths = yield* QualificationPaths
+  const examSelection = yield* ExamSelection
+  const pathReader = yield* PathReader
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const path = yield* requirePathAccess(userId, pathId)
 
-      const unchanged =
-        change.examSessionId === path.goal.examSessionId &&
-        Equal.equals(change.oralExamDate, path.goal.oralExamDate)
+      const path = yield* preparationAccess.require(userId, pathId)
 
-      if (unchanged) {
-        return { qualificationPathId: pathId, existing: true, archived: false }
+      const previous =
+        change.expectedVersion === path.goal.version
+          ? Option.none()
+          : yield* pathReader.findGoal(userId, pathId, change.expectedVersion)
+
+      const decided = yield* GoalChangePolicy.decideGoalChange(path.goal, change, previous)
+      const outcome: PathOutcome = { qualificationPathId: pathId, existing: true, archived: false }
+
+      if (Option.isNone(decided)) {
+        return outcome
       }
 
-      if (change.expectedVersion !== path.goal.version) {
-        return yield* new StaleExamGoal()
-      }
+      const { isNewSession, ...goal } = decided.value
 
       yield* qualificationPaths.lockShared(pathId)
 
-      if (change.examSessionId !== path.goal.examSessionId) {
-        yield* examSelection
-          .lockEligibleSession(pathId, change.examSessionId, path.accessScope)
-          .pipe(
-            Effect.catchTags({
-              ExamSessionNotSelectable: () => Effect.fail(new StalePathConfiguration()),
-            }),
-          )
+      if (isNewSession) {
+        yield* examSelection.lockEligibleSession(pathId, goal.examSessionId, path.accessScope).pipe(
+          Effect.catchTags({
+            ExamSessionNotSelectable: () => Effect.fail(new StalePathConfiguration()),
+          }),
+        )
       }
 
-      yield* preparationRepository.appendGoal(
-        userId,
-        pathId,
-        nextUserExamGoalVersion(path.goal.version),
-        change.examSessionId,
-        path.accessScope,
-        change.oralExamDate,
-      )
+      yield* assignmentRepository.addGoal(userId, pathId, {
+        ...goal,
+        accessScopeAtChange: path.accessScope,
+      })
 
-      return { qualificationPathId: pathId, existing: true, archived: false }
+      return outcome
     }),
   )
 })

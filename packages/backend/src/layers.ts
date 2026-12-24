@@ -27,11 +27,8 @@ import * as OralStudyHandlers from '~backend/modules/oral-study/http/Handlers.js
 import * as OralStudy from '~backend/modules/oral-study/layers.js'
 import * as PathResetHandlers from '~backend/modules/path-reset/http/Handlers.js'
 import * as PathReset from '~backend/modules/path-reset/layers.js'
-import * as PreparationHandlers from '~backend/modules/preparation/http/Handlers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
-import * as QualificationProcessHandlers from '~backend/modules/qualification-process/http/Handlers.js'
-import * as QualificationProcess from '~backend/modules/qualification-process/layers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import { processEliBuilds } from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
@@ -80,7 +77,6 @@ export const adapters = Layer.mergeAll(
   Notifications.adapters,
   OralStudy.adapters,
   Preparation.adapters,
-  QualificationProcess.adapters,
   Qualifications.adapters,
   Staff.adapters,
   Submissions.adapters,
@@ -99,7 +95,6 @@ export const services = Layer.mergeAll(
   Notifications.services.pipe(Layer.provide(Identity.services)),
   OralStudy.services.pipe(Layer.provide(Learning.services)),
   Preparation.services,
-  QualificationProcess.services.pipe(Layer.provide(Qualifications.services)),
   Qualifications.services,
   Staff.services,
   Submissions.services.pipe(Layer.provide(Qualifications.services)),
@@ -111,7 +106,6 @@ const dependentServices = Layer.mergeAll(
   LearningContent.workflows,
   OralStudy.workflows,
   PathReset.workflows,
-  QualificationProcess.workflows,
   Submissions.workflows,
 )
 
@@ -150,7 +144,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
     Layer.mergeAll(
       HealthHandlers.layer,
       Identity.handlers,
-      PreparationHandlers.layer,
+      Preparation.handlers,
       WrittenStudy.handlers,
       OralStudyHandlers.layer,
       MockExams.handlers,
@@ -170,7 +164,6 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       OralCatalogueHandlers.layer,
       KnowledgeCheckDraftsHandlers.layer,
       KnowledgeCheckCatalogueHandlers.layer,
-      QualificationProcessHandlers.layer,
       SubmissionsHandlers.layer,
       Notifications.handlers,
       MaterialUpdatesHandlers.layer,

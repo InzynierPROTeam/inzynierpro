@@ -4,7 +4,7 @@ import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-acces
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { PersonalQuestionReader } from './ports/PersonalQuestionReader.js'
 
@@ -21,8 +21,8 @@ export const execute = Effect.fn('GetFavoriteQuestionsQuery.execute')(function* 
   documentId,
   page,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const personalQuestionReader = yield* PersonalQuestionReader
 
   return yield* personalQuestionReader.favorites(userId, pathId, documentId, page)

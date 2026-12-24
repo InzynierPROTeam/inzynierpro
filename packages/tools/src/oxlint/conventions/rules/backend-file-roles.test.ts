@@ -47,7 +47,7 @@ const accepted = [
   'apps/worker/src/status.ts',
   'apps/worker/src/main.test.ts',
   `packages/backend/src/modules/${legacy}/application/old-name.command.ts`,
-  'apps/api/src/modules/preparation/application/archive-path.command.ts',
+  'apps/api/src/modules/profiles/application/archive-path.command.ts',
   'apps/platform/src/features/study/utils.ts',
   'packages/utils/src/date.ts',
 ]

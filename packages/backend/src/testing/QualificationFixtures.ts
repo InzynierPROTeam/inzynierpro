@@ -1,6 +1,7 @@
 import type { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Array as Arr, Effect, Schema } from 'effect'
@@ -142,3 +143,39 @@ export const rolledBack = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Transaction.use(transaction =>
     transaction.run(effect.pipe(Effect.andThen(Effect.fail(new Rollback())))),
   ).pipe(Effect.catchIf(isRollback, () => Effect.void))
+
+export const moveDistrictChamber = Effect.fnUntraced(function* (
+  id: DistrictChamberId,
+  to: GeneralChamberId,
+) {
+  const { moveDistrictChamber } = yield* statements
+
+  yield* moveDistrictChamber({ id, to })
+})
+
+export const moveExamSession = Effect.fnUntraced(function* (
+  id: ExamSessionId,
+  to: GeneralChamberId,
+) {
+  const { moveExamSession } = yield* statements
+
+  yield* moveExamSession({ id, to })
+})
+
+export const moveSpecialization = Effect.fnUntraced(function* (
+  id: SpecializationId,
+  to: GeneralChamberId,
+) {
+  const { moveSpecialization } = yield* statements
+
+  yield* moveSpecialization({ id, to })
+})
+
+export const movePath = Effect.fnUntraced(function* (
+  id: QualificationPathId,
+  to: SpecializationId,
+) {
+  const { movePath } = yield* statements
+
+  yield* movePath({ id, to })
+})

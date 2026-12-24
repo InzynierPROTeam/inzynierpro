@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
-import { AssignmentService, PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PathAssignments, PreparationAccess } from '~backend/modules/preparation/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
@@ -21,10 +21,10 @@ describe('LockedExamAccess', () => {
     }).pipe(
       Effect.provide(
         Layer.merge(
-          Layer.mock(AssignmentService)({
+          Layer.mock(PathAssignments)({
             lockForShare: () => journal.note('lock assignment'),
           }),
-          Layer.mock(PreparationAccessService)({
+          Layer.mock(PreparationAccess)({
             require: () =>
               journal.note('read path').pipe(Effect.as(LearnerPathFixtures.learnerPath())),
           }),

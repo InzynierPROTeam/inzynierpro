@@ -4,73 +4,78 @@ import { initialUserExamGoalVersion } from '@inzpro/domain/modules/preparation/u
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import {
-  StalePathConfiguration,
-  UserPathLimitReached,
-} from '~backend/modules/preparation/domain/Errors.js'
-import type { PathConfiguration } from '~backend/modules/preparation/domain/PreparationModel.js'
 import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
 
-import { PreparationReader } from './PreparationReader.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import type { PathConfiguration, PathOutcome } from '../domain/LearnerPath.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PathReader } from './ports/PathReader.js'
+import { StalePathConfiguration, UserPathLimitReached } from './PreparationApplicationErrors.js'
 
-export const completeOnboarding = Effect.fn('Preparation.completeOnboarding')(function* (
-  userId: UserId,
-  config: PathConfiguration,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly configuration: PathConfiguration
+}
+
+export const execute = Effect.fn('CompleteOnboardingCommand.execute')(function* ({
+  userId,
+  configuration,
+}: Input) {
   const transaction = yield* Transaction
-  const preparationReader = yield* PreparationReader
+  const userLocks = yield* UserLocks
   const qualificationPaths = yield* QualificationPaths
   const examSelection = yield* ExamSelection
-  const userLocks = yield* UserLocks
+  const pathReader = yield* PathReader
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      const resolved = yield* qualificationPaths.resolve(config)
+
+      const resolved = yield* qualificationPaths.resolve(configuration)
 
       if (Option.isNone(resolved)) {
         return yield* new StalePathConfiguration()
       }
 
-      const path = resolved.value
-      const existing = yield* preparationReader.path(userId, path.id)
+      const pathId = resolved.value.id
+      const assigned = yield* pathReader.find(userId, pathId)
 
-      if (Option.isSome(existing)) {
-        return { qualificationPathId: path.id, existing: true, archived: existing.value.archived }
+      if (Option.isSome(assigned)) {
+        return {
+          qualificationPathId: pathId,
+          existing: true,
+          archived: assigned.value.archived,
+        } satisfies PathOutcome
       }
 
-      if ((yield* preparationReader.assignmentCount(userId)) >= maxUserQualificationPaths) {
+      if ((yield* pathReader.count(userId)) >= maxUserQualificationPaths) {
         return yield* new UserPathLimitReached()
       }
 
-      yield* qualificationPaths.lockShared(path.id)
+      yield* qualificationPaths.lockShared(pathId)
       yield* examSelection
-        .lockEligibleSession(path.id, config.examSessionId, config.accessScope)
+        .lockEligibleSession(pathId, configuration.examSessionId, configuration.accessScope)
         .pipe(
           Effect.catchTags({
             ExamSessionNotSelectable: () => Effect.fail(new StalePathConfiguration()),
           }),
         )
 
-      const current = yield* qualificationPaths.resolve(config)
+      const published = yield* qualificationPaths.resolve(configuration)
 
-      if (Option.isNone(current) || current.value.id !== path.id) {
+      if (Option.isNone(published) || published.value.id !== pathId) {
         return yield* new StalePathConfiguration()
       }
 
-      yield* preparationRepository.insert(userId, path.id, config.accessScope)
-      yield* preparationRepository.appendGoal(
-        userId,
-        path.id,
-        initialUserExamGoalVersion,
-        config.examSessionId,
-        config.accessScope,
-        config.oralExamDate,
-      )
+      yield* assignmentRepository.add(userId, pathId, configuration.accessScope)
+      yield* assignmentRepository.addGoal(userId, pathId, {
+        version: initialUserExamGoalVersion,
+        examSessionId: configuration.examSessionId,
+        accessScopeAtChange: configuration.accessScope,
+        oralExamDate: configuration.oralExamDate,
+      })
 
-      return { qualificationPathId: path.id, existing: false, archived: false }
+      return { qualificationPathId: pathId, existing: false, archived: false } satisfies PathOutcome
     }),
   )
 })

@@ -20,7 +20,7 @@ tester.run('conventions/clock-boundaries', clockBoundariesRule, {
       code: read,
     },
     {
-      filename: '/repo/packages/backend/src/modules/preparation/infrastructure/persistence/a.ts',
+      filename: '/repo/packages/backend/src/modules/profiles/infrastructure/persistence/a.ts',
       code: read,
     },
   ],

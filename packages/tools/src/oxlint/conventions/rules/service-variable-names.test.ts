@@ -6,7 +6,7 @@ import { serviceVariableNamesRule } from './service-variable-names.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'name' }
 const [legacy = ''] = legacyModules
-const command = '/repo/packages/backend/src/modules/preparation/application/ArchivePathCommand.ts'
+const command = '/repo/packages/backend/src/modules/profiles/application/ArchivePathCommand.ts'
 const legacyCommand = `/repo/packages/backend/src/modules/${legacy}/application/ACommand.ts`
 const backend = '/repo/packages/backend/src/modules/gamification/application/AwardCommand.ts'
 const worker = '/repo/apps/worker/src/worker.ts'

@@ -54,11 +54,18 @@ Agreed by the owner on 2026-12-23:
 ## Step 6a: `qualifications`
 
 - `qualification-paths`, `exam-calendar` and the official half of `qualification-process` are one module. It exports `QualificationPaths`, `ExamCalendar`, `ExamSelection` (lock and check in one operation, apart from `ExamCalendar` so that queries stay read-only), `ChamberContacts` and `OfficialProcess`.
-- `qualification-process` stays legacy with the learner's checklist and process guide, until step 6b moves them into `preparation`.
 - The session selection rule is `SessionSelectionPolicy`; the clock is read by the application, not by an adapter.
 - Writes only tests used (sessions, contacts, stages) are fixtures in `packages/backend/src/testing`. The catalogue has no writes of its own until the admin editing of #233.
 - A goal change that keeps the session no longer locks the session row, as nothing is checked then.
 - The seed gives each checklist item the source of its process stage and the catalogue check date. Content review should confirm both before #233 shows them.
+- The audit's confirmed bugs all belong to other modules.
+
+## Step 6b: `preparation`
+
+- `preparation` is rewritten and off `legacyModules`, with tests written from scratch. The learner's checklist and process guide moved in from `qualification-process`, which is gone. The endpoints and their contracts are unchanged.
+- It exports `PreparationAccess` (`require`), `LearnerPaths` (active paths), `PathAssignments` (assignment lock and version) and `PreparationAccountData` (what account deletion and PathReset remove).
+- Triggers keep a learner's exam session and district chamber inside the general chamber of the path. The general chamber of a district chamber, exam session and specialization and the specialization of a path cannot change. `access_scope` on an exam goal is now `access_scope_at_change`; the API field keeps its name.
+- A request that moves a goal to another session and repeats the old oral date stores no date. The platform already sends none. Sent again with the same version, it counts as unchanged.
 - The audit's confirmed bugs all belong to other modules.
 
 ## Way of working
@@ -83,6 +90,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
 - **Step 6c, `oral-study`:** the XP of a self-assessment or quiz check is known only after the reward call, so the answer is stored with no XP and then updated. The rewrite can report the activity before storing the answer.
 - **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
+- **Open product question, `preparation`:** an unpublished checklist item is hidden and cannot be ticked, and its tick is not carried to the next checklist, so it is lost even if the item is published again.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
 - **Step 7, account deletion and sessions:** a sign-in that happens while the account is being deleted keeps its session if the server or Redis also fails before sessions are ended the second time. Two ways to close it: the worker gets Redis and the sign-in configuration and the cleanup job ends the sessions again (a deployment change), or every authenticated request checks the account in the database (one more query per request). Nothing changes until then.
@@ -97,7 +105,7 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 The clean migrations keep the shape the old modules read. The step that rewrites an owner edits its migration file and ticks its line off.
 
 - **Step 6a, `qualifications` (done):** `checklist_items` get `published`, `source_url` and `checked_at`.
-- **Step 6b, `preparation`:** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
+- **Step 6b, `preparation` (done):** a learner's exam session and district chamber belong to the general chamber of the path; the copied scope of an exam goal gets a name that says it is history.
 - ~~**Step 6b, `gamification`:** study days as `date`.~~ Done, and `xp_events` keeps `recorded_at`, the time an award was recorded, in place of `created_at`.
 - **Step 6b, `sources`:** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content`:** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
@@ -121,7 +129,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 5. Pilots: `notifications`, `mock-exams`. **Owner review**                              | Done    |
 | 5.5. Finish the skeleton                                                                | Done    |
 | 5.6. Harden the skeleton after the full review                                          | Done    |
-| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Pending |
+| 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Done    |
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Pending |
 | 6c. `written-study`, `oral-study`                                                       | Pending |
 | 6d. `submissions`, `editorial-work`                                                     | Pending |

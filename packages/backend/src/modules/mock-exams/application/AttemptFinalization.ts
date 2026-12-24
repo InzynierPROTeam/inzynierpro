@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Option, Order } from 'effect'
 import { AnswerFact, LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 
 import * as ExamRewardPolicy from '../domain/ExamRewardPolicy.js'
@@ -17,10 +17,10 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   const examStatisticsRepository = yield* ExamStatisticsRepository
   const writtenEvidence = yield* WrittenEvidence
   const learningRewards = yield* LearningRewards
-  const preparationAccessService = yield* PreparationAccessService
+  const preparationAccess = yield* PreparationAccess
   const { userId, pathId, finishedAt } = attempt
 
-  const { goal } = yield* preparationAccessService.require(userId, pathId, {
+  const { goal } = yield* preparationAccess.require(userId, pathId, {
     includeArchived: true,
   })
 

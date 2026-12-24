@@ -4,7 +4,7 @@ import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-cont
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { UnknownReferenceDocument } from '~backend/modules/learning-content/domain/Errors.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { ReferenceDocumentReader } from './ReferenceDocumentReader.js'
 import { SourceReader } from './SourceReader.js'
@@ -15,7 +15,7 @@ export const getReferenceDocument = Effect.fn('LearningContent.getReferenceDocum
   code: ReferenceDocumentCode,
   editionId: Option.Option<DocumentEditionId> = Option.none(),
 ) {
-  yield* requirePathAccess(userId, pathId)
+  yield* PreparationAccess.use(access => access.require(userId, pathId))
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)

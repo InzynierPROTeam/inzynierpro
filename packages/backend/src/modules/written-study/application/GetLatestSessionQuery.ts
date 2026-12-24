@@ -4,7 +4,7 @@ import { regularStudySession } from '@inzpro/domain/modules/learning/study-sessi
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
-import { PreparationAccessService } from '~backend/modules/preparation/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import { StudySessionReader } from './ports/StudySessionReader.js'
 
@@ -19,8 +19,8 @@ export const execute = Effect.fn('GetLatestSessionQuery.execute')(function* ({
   pathId,
   documentId,
 }: Input) {
-  const preparationAccessService = yield* PreparationAccessService
-  yield* preparationAccessService.require(userId, pathId, { part: writtenExamAccess })
+  const preparationAccess = yield* PreparationAccess
+  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
   const studySessionReader = yield* StudySessionReader
 
   return yield* studySessionReader.latest(userId, pathId, regularStudySession, documentId)

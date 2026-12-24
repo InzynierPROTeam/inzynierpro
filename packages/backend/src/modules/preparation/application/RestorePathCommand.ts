@@ -4,24 +4,31 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 
-import { requirePathAccess } from './PathAccessPolicy.js'
-import { PreparationRepository } from './PreparationRepository.js'
+import type { PathOutcome } from '../domain/LearnerPath.js'
+import { AssignmentRepository } from './ports/AssignmentRepository.js'
+import { PreparationAccess } from './PreparationAccess.js'
 
-export const restorePath = Effect.fn('Preparation.restorePath')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-) {
-  const preparationRepository = yield* PreparationRepository
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+}
+
+export const execute = Effect.fn('RestorePathCommand.execute')(function* ({
+  userId,
+  pathId,
+}: Input) {
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const assignmentRepository = yield* AssignmentRepository
 
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
-      yield* requirePathAccess(userId, pathId, { includeArchived: true })
-      yield* preparationRepository.restore(userId, pathId)
+      yield* preparationAccess.require(userId, pathId, { includeArchived: true })
+      yield* assignmentRepository.restore(userId, pathId)
 
-      return { qualificationPathId: pathId, existing: true, archived: false }
+      return { qualificationPathId: pathId, existing: true, archived: false } satisfies PathOutcome
     }),
   )
 })

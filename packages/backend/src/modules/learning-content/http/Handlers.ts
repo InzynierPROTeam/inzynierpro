@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { getDocumentPackageCandidates } from '~backend/modules/learning-content/application/DocumentPackageQuery.js'
@@ -15,7 +16,6 @@ import {
 import { getReferenceDocument } from '~backend/modules/learning-content/application/ReferenceDocumentQuery.js'
 import { getReferenceDocuments } from '~backend/modules/learning-content/application/ReferenceDocumentsQuery.js'
 import type { DocumentSection } from '~backend/modules/learning-content/domain/ReferenceDocumentModel.js'
-import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import {
@@ -44,7 +44,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         getReferenceDocuments(user.id, params.qualificationPathId, query),
       ).pipe(
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
         }),
       ),
@@ -60,7 +60,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ).pipe(
         Effect.map(document => ({ document: toReferenceDocumentDto(document) })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
         }),
       ),
@@ -77,7 +77,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         Effect.flatMap(signedDocumentSectionDtos),
         Effect.map(sections => ({ sections })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
         }),
@@ -94,7 +94,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ).pipe(
         Effect.map(url => ({ url })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentPdfUnavailable: () => referenceDocumentNotFound,
         }),
@@ -110,7 +110,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         ),
       ).pipe(
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentPdfUnavailable: () => referenceDocumentNotFound,
           DocumentDownloadNotAllowed: () => documentDownloadNotAllowed,
@@ -122,7 +122,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         getDocumentPackageCandidates(user.id, params.qualificationPathId),
       ).pipe(
         Effect.map(documents => ({ documents: documents.map(toDocumentPackageCandidateDto) })),
-        Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
+        Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
       ),
     )
     .handle('GetDocumentQuestionCounts', ({ params, query }) =>
@@ -136,7 +136,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
       ).pipe(
         Effect.map(units => ({ units })),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
         }),
@@ -154,7 +154,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         ),
       ).pipe(
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,
@@ -176,7 +176,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
           withPageContentAssetAddresses(question => [question.body], toLinkedOralQuestionDto),
         ),
         Effect.catchTags({
-          PathPermissionDenied: () => pathAccessDenied,
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,
           UnknownReferenceDocument: () => referenceDocumentNotFound,
           ReferenceDocumentTextUnavailable: () => referenceDocumentNotFound,

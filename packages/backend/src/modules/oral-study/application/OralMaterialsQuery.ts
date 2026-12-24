@@ -5,14 +5,14 @@ import { Effect } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 export const getOralMaterials = Effect.fn('Study.getOralMaterials')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   page: CursorPageRequest,
 ) {
-  yield* requirePathAccess(userId, pathId, { part: oralExamAccess })
+  yield* PreparationAccess.use(access => access.require(userId, pathId, { part: oralExamAccess }))
   const oralStudyReader = yield* OralStudyReader
   const round = currentLearningRound(yield* oralStudyReader.learningRound(userId, pathId))
 

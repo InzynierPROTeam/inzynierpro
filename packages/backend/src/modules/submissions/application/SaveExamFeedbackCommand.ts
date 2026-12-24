@@ -11,7 +11,7 @@ import {
   noRewards,
 } from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
-import { requirePathAccess } from '~backend/modules/preparation/application/PathAccessPolicy.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
 import {
   examFeedbackStepAfter,
@@ -38,7 +38,11 @@ export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(functi
       const learningRewards = yield* LearningRewards
 
       yield* userLocks.lockUser(userId)
-      const assignment = yield* requirePathAccess(userId, pathId, { part: examPart })
+
+      const assignment = yield* PreparationAccess.use(access =>
+        access.require(userId, pathId, { part: examPart }),
+      )
+
       yield* requireCurrentExamSession(assignment, examSessionId)
 
       const now = yield* DateTime.now
