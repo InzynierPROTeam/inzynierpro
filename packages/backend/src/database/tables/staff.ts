@@ -16,14 +16,14 @@ import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 
 class StaffPermissionsRow extends Model.Class<StaffPermissionsRow>(
-  'api/database/StaffPermissionsRow',
+  'backend/database/StaffPermissionsRow',
 )({
   userId: UserId,
   permission: Permission,
   createdAt: DateTimeUtc,
 }) {}
 
-class StaffActivityRow extends Model.Class<StaffActivityRow>('api/database/StaffActivityRow')({
+class StaffActivityRow extends Model.Class<StaffActivityRow>('backend/database/StaffActivityRow')({
   id: Model.GeneratedByDb(StaffActivityId),
   actorKind: Schema.Literals([accountActor, bootstrapActor]),
   actorUserId: Model.FieldOption(UserId),
@@ -34,7 +34,7 @@ class StaffActivityRow extends Model.Class<StaffActivityRow>('api/database/Staff
 }) {}
 
 class StaffAccessChangesRow extends Model.Class<StaffAccessChangesRow>(
-  'api/database/StaffAccessChangesRow',
+  'backend/database/StaffAccessChangesRow',
 )({
   id: Model.GeneratedByDb(StaffAccessChangeId),
   actorKind: StoredAccessActor,

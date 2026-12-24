@@ -28,7 +28,7 @@ import {
 } from '~backend/modules/learning-content/domain/EliBuildModel.js'
 
 class ReferenceDocumentsRow extends Model.Class<ReferenceDocumentsRow>(
-  'api/database/ReferenceDocumentsRow',
+  'backend/database/ReferenceDocumentsRow',
 )({
   id: ReferenceDocumentId,
   kind: ReferenceDocumentKind,
@@ -43,7 +43,7 @@ class ReferenceDocumentsRow extends Model.Class<ReferenceDocumentsRow>(
 }) {}
 
 class DocumentEditionsRow extends Model.Class<DocumentEditionsRow>(
-  'api/database/DocumentEditionsRow',
+  'backend/database/DocumentEditionsRow',
 )({
   id: DocumentEditionId,
   documentId: ReferenceDocumentId,
@@ -62,7 +62,7 @@ class DocumentEditionsRow extends Model.Class<DocumentEditionsRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class EliBuildsRow extends Model.Class<EliBuildsRow>('api/database/EliBuildsRow')({
+class EliBuildsRow extends Model.Class<EliBuildsRow>('backend/database/EliBuildsRow')({
   id: Model.GeneratedByDb(EliBuildId),
   identifier: EliIdentifier,
   editionId: Model.FieldOption(DocumentEditionId),
@@ -71,7 +71,7 @@ class EliBuildsRow extends Model.Class<EliBuildsRow>('api/database/EliBuildsRow'
 }) {}
 
 class DocumentSectionContentsRow extends Model.Class<DocumentSectionContentsRow>(
-  'api/database/DocumentSectionContentsRow',
+  'backend/database/DocumentSectionContentsRow',
 )({
   editionId: DocumentEditionId,
   address: DocumentSectionAddress,
@@ -86,7 +86,7 @@ class DocumentSectionContentsRow extends Model.Class<DocumentSectionContentsRow>
 }) {}
 
 class SectionRelocationsRow extends Model.Class<SectionRelocationsRow>(
-  'api/database/SectionRelocationsRow',
+  'backend/database/SectionRelocationsRow',
 )({
   editionId: DocumentEditionId,
   fromEditionId: Model.FieldOption(DocumentEditionId),
@@ -96,7 +96,7 @@ class SectionRelocationsRow extends Model.Class<SectionRelocationsRow>(
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class PathDocumentsRow extends Model.Class<PathDocumentsRow>('api/database/PathDocumentsRow')({
+class PathDocumentsRow extends Model.Class<PathDocumentsRow>('backend/database/PathDocumentsRow')({
   qualificationPathId: QualificationPathId,
   documentId: ReferenceDocumentId,
   position: PathDocumentPosition,
@@ -109,7 +109,7 @@ export const referenceDocuments = Table.make('reference_documents', ReferenceDoc
 export const documentEditions = Table.make('document_editions', DocumentEditionsRow)
 
 class EditionOfficialFilesRow extends Model.Class<EditionOfficialFilesRow>(
-  'api/database/EditionOfficialFilesRow',
+  'backend/database/EditionOfficialFilesRow',
 )({
   editionId: DocumentEditionId,
   position: Schema.Int,

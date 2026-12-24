@@ -8,7 +8,7 @@ const flushDatabaseOfWorker = (url: Redacted.Redacted) =>
   )
 
 export class TestRedis extends Context.Service<TestRedis, { readonly url: Redacted.Redacted }>()(
-  'api/test/harness/TestRedis',
+  'backend/testing/TestRedis',
 ) {
   static readonly layer = Layer.effect(
     TestRedis,

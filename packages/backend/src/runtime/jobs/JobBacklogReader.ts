@@ -18,7 +18,7 @@ export class JobBacklogReader extends Context.Service<
     readonly failedJobs: Effect.Effect<ReadonlyArray<FailedJob>, InfrastructureError>
     readonly recentFailures: Effect.Effect<ReadonlyArray<FailedJob>, InfrastructureError>
   }
->()('api/runtime/jobs/JobBacklogReader') {
+>()('backend/runtime/jobs/JobBacklogReader') {
   static readonly layer = Layer.effect(
     JobBacklogReader,
     Effect.gen(function* () {

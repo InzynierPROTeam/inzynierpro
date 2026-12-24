@@ -44,7 +44,9 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 
-class QuestionReportRow extends Model.Class<QuestionReportRow>('api/database/QuestionReportRow')({
+class QuestionReportRow extends Model.Class<QuestionReportRow>(
+  'backend/database/QuestionReportRow',
+)({
   id: Model.GeneratedByDb(QuestionReportId),
   userId: Model.FieldOption(UserId),
   qualificationPathId: QualificationPathId,
@@ -64,7 +66,7 @@ class QuestionReportRow extends Model.Class<QuestionReportRow>('api/database/Que
 }) {}
 
 class RecalledQuestionSetRow extends Model.Class<RecalledQuestionSetRow>(
-  'api/database/RecalledQuestionSetRow',
+  'backend/database/RecalledQuestionSetRow',
 )({
   id: Model.GeneratedByDb(RecalledQuestionSetId),
   userId: Model.FieldOption(UserId),
@@ -80,7 +82,7 @@ class RecalledQuestionSetRow extends Model.Class<RecalledQuestionSetRow>(
 }) {}
 
 class RecalledQuestionRow extends Model.Class<RecalledQuestionRow>(
-  'api/database/RecalledQuestionRow',
+  'backend/database/RecalledQuestionRow',
 )({
   recalledQuestionSetId: RecalledQuestionSetId,
   position: Schema.Int,
@@ -90,7 +92,7 @@ class RecalledQuestionRow extends Model.Class<RecalledQuestionRow>(
   createdAt: DateTimeUtc,
 }) {}
 
-class AppReportRow extends Model.Class<AppReportRow>('api/database/AppReportRow')({
+class AppReportRow extends Model.Class<AppReportRow>('backend/database/AppReportRow')({
   id: Model.GeneratedByDb(AppReportId),
   userId: Model.FieldOption(UserId),
   category: AppReportCategory,
@@ -103,7 +105,7 @@ class AppReportRow extends Model.Class<AppReportRow>('api/database/AppReportRow'
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class ExamFeedbackRow extends Model.Class<ExamFeedbackRow>('api/database/ExamFeedbackRow')({
+class ExamFeedbackRow extends Model.Class<ExamFeedbackRow>('backend/database/ExamFeedbackRow')({
   id: Model.GeneratedByDb(Uuid),
   userId: UserId,
   qualificationPathId: QualificationPathId,

@@ -40,7 +40,7 @@ export class StoredFiles extends Context.Service<
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly removePending: (storageKey: string) => Effect.Effect<void, InfrastructureError>
   }
->()('api/runtime/storage/StoredFiles') {
+>()('backend/runtime/storage/StoredFiles') {
   static readonly layer = Layer.effect(
     StoredFiles,
     Effect.gen(function* () {

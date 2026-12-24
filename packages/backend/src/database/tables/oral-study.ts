@@ -34,7 +34,7 @@ import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
 
 class OralStudySessionsRow extends Model.Class<OralStudySessionsRow>(
-  'api/database/OralStudySessionsRow',
+  'backend/database/OralStudySessionsRow',
 )({
   id: Model.GeneratedByDb(OralStudySessionId),
   userId: UserId,
@@ -51,7 +51,7 @@ class OralStudySessionsRow extends Model.Class<OralStudySessionsRow>(
 }) {}
 
 class OralStudySessionQuestionsRow extends Model.Class<OralStudySessionQuestionsRow>(
-  'api/database/OralStudySessionQuestionsRow',
+  'backend/database/OralStudySessionQuestionsRow',
 )({
   studySessionId: OralStudySessionId,
   position: SessionQuestionPosition,
@@ -61,7 +61,7 @@ class OralStudySessionQuestionsRow extends Model.Class<OralStudySessionQuestions
 }) {}
 
 class OralStudySelfAssessmentsRow extends Model.Class<OralStudySelfAssessmentsRow>(
-  'api/database/OralStudySelfAssessmentsRow',
+  'backend/database/OralStudySelfAssessmentsRow',
 )({
   studySessionId: OralStudySessionId,
   position: Schema.Int,
@@ -72,7 +72,7 @@ class OralStudySelfAssessmentsRow extends Model.Class<OralStudySelfAssessmentsRo
 }) {}
 
 class OralLearningEventsRow extends Model.Class<OralLearningEventsRow>(
-  'api/database/OralLearningEventsRow',
+  'backend/database/OralLearningEventsRow',
 )({
   id: Model.GeneratedByDb(LearningEventId),
   userId: UserId,
@@ -89,7 +89,7 @@ class OralLearningEventsRow extends Model.Class<OralLearningEventsRow>(
 }) {}
 
 class OralLearningRoundsRow extends Model.Class<OralLearningRoundsRow>(
-  'api/database/OralLearningRoundsRow',
+  'backend/database/OralLearningRoundsRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -99,7 +99,7 @@ class OralLearningRoundsRow extends Model.Class<OralLearningRoundsRow>(
 }) {}
 
 class OralQuestionCoverageRow extends Model.Class<OralQuestionCoverageRow>(
-  'api/database/OralQuestionCoverageRow',
+  'backend/database/OralQuestionCoverageRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -112,7 +112,7 @@ class OralQuestionCoverageRow extends Model.Class<OralQuestionCoverageRow>(
 }) {}
 
 class OralQuestionNotesRow extends Model.Class<OralQuestionNotesRow>(
-  'api/database/OralQuestionNotesRow',
+  'backend/database/OralQuestionNotesRow',
 )({
   userId: UserId,
   questionId: OralQuestionId,
@@ -123,7 +123,7 @@ class OralQuestionNotesRow extends Model.Class<OralQuestionNotesRow>(
 }) {}
 
 class OralFavoriteQuestionsRow extends Model.Class<OralFavoriteQuestionsRow>(
-  'api/database/OralFavoriteQuestionsRow',
+  'backend/database/OralFavoriteQuestionsRow',
 )({
   userId: UserId,
   questionId: OralQuestionId,
@@ -131,7 +131,7 @@ class OralFavoriteQuestionsRow extends Model.Class<OralFavoriteQuestionsRow>(
 }) {}
 
 class OralReviewStatesRow extends Model.Class<OralReviewStatesRow>(
-  'api/database/OralReviewStatesRow',
+  'backend/database/OralReviewStatesRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -157,7 +157,7 @@ class OralReviewStatesRow extends Model.Class<OralReviewStatesRow>(
 }) {}
 
 class OralSessionQuizzesRow extends Model.Class<OralSessionQuizzesRow>(
-  'api/database/OralSessionQuizzesRow',
+  'backend/database/OralSessionQuizzesRow',
 )({
   id: Model.GeneratedByDb(OralSessionQuizId),
   studySessionId: OralStudySessionId,
@@ -165,7 +165,7 @@ class OralSessionQuizzesRow extends Model.Class<OralSessionQuizzesRow>(
 }) {}
 
 class OralSessionQuizChecksRow extends Model.Class<OralSessionQuizChecksRow>(
-  'api/database/OralSessionQuizChecksRow',
+  'backend/database/OralSessionQuizChecksRow',
 )({
   quizId: OralSessionQuizId,
   position: Schema.Int,
@@ -177,7 +177,7 @@ class OralSessionQuizChecksRow extends Model.Class<OralSessionQuizChecksRow>(
 }) {}
 
 class OralSessionQuizOptionsRow extends Model.Class<OralSessionQuizOptionsRow>(
-  'api/database/OralSessionQuizOptionsRow',
+  'backend/database/OralSessionQuizOptionsRow',
 )({
   quizId: OralSessionQuizId,
   position: Schema.Int,
@@ -188,7 +188,7 @@ class OralSessionQuizOptionsRow extends Model.Class<OralSessionQuizOptionsRow>(
 }) {}
 
 class OralSessionQuizAnswersRow extends Model.Class<OralSessionQuizAnswersRow>(
-  'api/database/OralSessionQuizAnswersRow',
+  'backend/database/OralSessionQuizAnswersRow',
 )({
   quizId: OralSessionQuizId,
   position: Schema.Int,
@@ -199,7 +199,7 @@ class OralSessionQuizAnswersRow extends Model.Class<OralSessionQuizAnswersRow>(
 }) {}
 
 class OralSessionQuizAnswerOptionsRow extends Model.Class<OralSessionQuizAnswerOptionsRow>(
-  'api/database/OralSessionQuizAnswerOptionsRow',
+  'backend/database/OralSessionQuizAnswerOptionsRow',
 )({
   quizId: OralSessionQuizId,
   position: Schema.Int,
@@ -208,7 +208,7 @@ class OralSessionQuizAnswerOptionsRow extends Model.Class<OralSessionQuizAnswerO
 }) {}
 
 class OralSelfAssessmentStatisticsRow extends Model.Class<OralSelfAssessmentStatisticsRow>(
-  'api/database/OralSelfAssessmentStatisticsRow',
+  'backend/database/OralSelfAssessmentStatisticsRow',
 )({
   oralRevisionId: OralRevisionId,
   studyDay: DateTimeUtc,
@@ -219,7 +219,7 @@ class OralSelfAssessmentStatisticsRow extends Model.Class<OralSelfAssessmentStat
 }) {}
 
 class OralKnowledgeCheckStatisticsRow extends Model.Class<OralKnowledgeCheckStatisticsRow>(
-  'api/database/OralKnowledgeCheckStatisticsRow',
+  'backend/database/OralKnowledgeCheckStatisticsRow',
 )({
   knowledgeCheckRevisionId: OralKnowledgeCheckRevisionId,
   studyDay: DateTimeUtc,

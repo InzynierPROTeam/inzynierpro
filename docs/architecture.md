@@ -50,7 +50,7 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A module in `packages/backend/src/modules` declares its services and its reader and repository ports in `application/`, implements adapters in `infrastructure/` and registers its implementations in `layers.ts`; [backend.md](backend.md#inside-a-module) has the layout of a rewritten one. The process composition roots supply dependencies. Commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
+A rewritten module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. A module not yet rewritten follows [ADR-0036](adr/0036-effect-service-composition.md). The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`.
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies` for a rewritten module, `apiModuleDependencies` for the others), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
 

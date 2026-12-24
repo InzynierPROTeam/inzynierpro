@@ -153,6 +153,17 @@ describe('backend layout', () => {
     expect(withoutRole(backendRoot, files)).toEqual([])
   })
 
+  it('identifies everything outside legacy modules as part of the backend', () => {
+    expect(
+      sourceFiles('packages/backend').filter(
+        path =>
+          path.endsWith('.ts') &&
+          !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
+          readFileSync(new URL(path, root), 'utf8').includes("'api/"),
+      ),
+    ).toEqual([])
+  })
+
   it('lists only legacy modules that still exist', () => {
     expect(legacyModules.filter(name => !exists(`${moduleFolder}/${name}`))).toEqual([])
   })

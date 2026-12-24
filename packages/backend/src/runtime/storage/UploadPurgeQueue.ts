@@ -10,6 +10,6 @@ const makeUploadPurgeQueue = makeJobQueue({
 export class UploadPurgeQueue extends Context.Service<
   UploadPurgeQueue,
   Effect.Success<typeof makeUploadPurgeQueue>
->()('api/runtime/storage/UploadPurgeQueue') {
+>()('backend/runtime/storage/UploadPurgeQueue') {
   static readonly layer = Layer.effect(UploadPurgeQueue, makeUploadPurgeQueue)
 }

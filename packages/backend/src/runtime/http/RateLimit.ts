@@ -54,7 +54,7 @@ export const accountWritePolicy: RateLimitPolicy = {
 }
 
 export const TrustedClientIpHeader = Context.Reference<Option.Option<string>>(
-  'api/TrustedClientIpHeader',
+  'backend/runtime/http/TrustedClientIpHeader',
   { defaultValue: Option.none },
 )
 

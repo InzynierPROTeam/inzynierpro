@@ -14,7 +14,7 @@ import * as Table from '~backend/database/Table.js'
 import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRound.js'
 
 class DailyPlanSettingsRow extends Model.Class<DailyPlanSettingsRow>(
-  'api/database/DailyPlanSettingsRow',
+  'backend/database/DailyPlanSettingsRow',
 )({
   userId: UserId,
   qualificationPathId: QualificationPathId,
@@ -26,7 +26,7 @@ class DailyPlanSettingsRow extends Model.Class<DailyPlanSettingsRow>(
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
-class DailyPlanRow extends Model.Class<DailyPlanRow>('api/database/DailyPlanRow')({
+class DailyPlanRow extends Model.Class<DailyPlanRow>('backend/database/DailyPlanRow')({
   userId: UserId,
   qualificationPathId: QualificationPathId,
   examPart: ExamPart,

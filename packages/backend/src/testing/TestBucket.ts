@@ -25,7 +25,7 @@ const createBucket = (config: FileStorageS3Config) =>
 export class TestBucket extends Context.Service<
   TestBucket,
   { readonly config: FileStorageS3Config }
->()('api/test/harness/TestBucket') {
+>()('backend/testing/TestBucket') {
   static readonly layer = Layer.effect(
     TestBucket,
     Effect.gen(function* () {

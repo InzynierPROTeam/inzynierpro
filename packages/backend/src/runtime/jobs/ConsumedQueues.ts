@@ -6,7 +6,7 @@ export class ConsumedQueues extends Context.Service<
     readonly register: (queue: string) => Effect.Effect<void>
     readonly names: Effect.Effect<ReadonlySet<string>>
   }
->()('api/runtime/jobs/ConsumedQueues') {
+>()('backend/runtime/jobs/ConsumedQueues') {
   static readonly layer = Layer.effect(
     ConsumedQueues,
     Effect.gen(function* () {
