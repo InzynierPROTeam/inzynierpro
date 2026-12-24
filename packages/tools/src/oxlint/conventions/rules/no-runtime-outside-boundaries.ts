@@ -3,6 +3,20 @@ import { defineRule } from '@oxlint/plugins'
 import { productionBackendSource } from '../../backend-source.ts'
 
 const runner = /^run[A-Z]/
+const authSource = /\/packages\/auth\/src\/(.+)$/
+const betterAuthBridge = 'index.ts'
+
+const outsideBoundaries = (filename: string) => {
+  const authFile = authSource.exec(filename.replaceAll('\\', '/'))?.[1]
+
+  if (authFile !== undefined) {
+    return authFile !== betterAuthBridge && !authFile.endsWith('.test.ts')
+  }
+
+  const source = productionBackendSource(filename)
+
+  return source !== undefined && source.name !== 'main' && !source.path.startsWith('runtime/')
+}
 
 export const noRuntimeOutsideBoundariesRule = defineRule({
   meta: {
@@ -11,13 +25,11 @@ export const noRuntimeOutsideBoundariesRule = defineRule({
     schema: [],
     messages: {
       runtime:
-        'Return the Effect to the caller. Effects run only in main.ts, runtime/ and testing/.',
+        'Return the Effect to the caller. Effects run only in main.ts, runtime/, testing/ and the Better Auth bridge.',
     },
   },
   create(context) {
-    const source = productionBackendSource(context.filename)
-
-    if (source === undefined || source.name === 'main' || source.path.startsWith('runtime/')) {
+    if (!outsideBoundaries(context.filename)) {
       return {}
     }
 

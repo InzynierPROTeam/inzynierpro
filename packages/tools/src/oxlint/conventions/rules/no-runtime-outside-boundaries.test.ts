@@ -18,8 +18,10 @@ tester.run('conventions/no-runtime-outside-boundaries', noRuntimeOutsideBoundari
     { filename: file('modules/preparation/infrastructure/FileClient.ts'), code: run },
     { filename: file('modules/study/application/RunQuery.ts'), code: 'const value = job.run(1)' },
     { filename: '/repo/apps/platform/src/lib/api.ts', code: run },
+    { filename: '/repo/packages/auth/src/index.ts', code: run },
   ],
   invalid: [
+    { filename: '/repo/packages/auth/src/user-name.ts', code: run, errors: [error] },
     {
       filename: file('modules/study/infrastructure/FileContentClient.ts'),
       code: run,
