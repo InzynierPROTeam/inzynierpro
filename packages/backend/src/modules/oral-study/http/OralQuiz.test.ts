@@ -710,6 +710,10 @@ test('quiz checks earn one XP plus a correct bonus once in each quiz', async () 
     expect(await total()).toMatchObject({ total: totalXp })
     expect(await learner.quizState(session.id)).toMatchObject({ quiz: { earnedXp: quizXp } })
   }
+
+  const streak = await learner.visitor.jar.fetch(new URL('/api/v1/streak', api.baseUrl))
+
+  expect(await streak.json()).toMatchObject({ todayAnswerCount: 4 })
 })
 
 test('concurrent oral answers on different paths share the question daily limit', async () => {
