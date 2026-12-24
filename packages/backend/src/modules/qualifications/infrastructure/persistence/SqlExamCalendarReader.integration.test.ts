@@ -6,6 +6,7 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { DateTime, Effect, Option } from 'effect'
+import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -109,6 +110,31 @@ integration('SqlExamCalendarReader', shared => {
           expect(
             yield* examCalendarReader.isSelectableSession(architectsPath, examDay, criteria),
           ).toBe(false)
+        }),
+      ),
+    )
+
+    it.effect('continues both session lists after their cursor', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const examCalendarReader = yield* ExamCalendarReader
+          yield* boundarySessions
+
+          const lists = [
+            (page: CursorPageRequest) =>
+              examCalendarReader.sessionsForPath(engineersPath, criteria, page),
+            (page: CursorPageRequest) =>
+              examCalendarReader.sessionsForSpecialization(engineersSpecialization, criteria, page),
+          ]
+
+          for (const list of lists) {
+            const one = PageLimit.make(1)
+            const first = yield* list({ limit: one })
+            const second = yield* list({ limit: one, cursor: first.meta.nextCursor })
+            const both = yield* list({ limit: PageLimit.make(2) })
+
+            expect([...first.data, ...second.data]).toEqual(both.data)
+          }
         }),
       ),
     )

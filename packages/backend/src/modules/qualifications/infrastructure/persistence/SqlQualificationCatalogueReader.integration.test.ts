@@ -75,6 +75,21 @@ integration('SqlQualificationCatalogueReader', shared => {
       }),
     )
 
+    it.effect('offers only the scopes published for the chosen kind', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const catalogue = yield* reader
+          const path = Option.getOrThrow(yield* catalogue.resolve(selection))
+
+          yield* QualificationFixtures.unpublishPath(path.id)
+
+          const scopes = yield* catalogue.scopes(specializationId, qualificationKindId, {})
+
+          expect(scopes.data.map(scope => scope.id)).toEqual([restricted])
+        }),
+      ),
+    )
+
     it.effect('resolves a combination to its path only while the path is published', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {

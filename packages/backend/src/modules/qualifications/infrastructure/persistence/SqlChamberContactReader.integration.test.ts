@@ -76,6 +76,21 @@ integration('SqlChamberContactReader', shared => {
           })
           yield* QualificationFixtures.addChamberWebsite(website('https://earlier', 1))
 
+          const generalOwner = {
+            generalChamberId: Option.some(engineers),
+            districtChamberId: Option.none(),
+          }
+
+          yield* QualificationFixtures.addChamberOffice({
+            ...office('general office', 1),
+            ...generalOwner,
+            phones: [{ value: '3', label: Option.none() }],
+          })
+          yield* QualificationFixtures.addChamberWebsite({
+            ...website('https://general', 1),
+            ...generalOwner,
+          })
+
           const contacts = yield* chamberContactReader.district(district)
           const general = yield* chamberContactReader.generalForPath(engineersPath)
 
@@ -92,6 +107,12 @@ integration('SqlChamberContactReader', shared => {
           ])
           expect(general.id).toBe(engineers)
           expect(general.offices.map(({ name }) => name)).not.toContain('main')
+          expect(
+            general.offices
+              .find(({ name }) => name === 'general office')
+              ?.phones.map(({ value }) => value),
+          ).toEqual(['3'])
+          expect(general.websites.map(({ url }) => url)).toContain('https://general')
         }),
       ),
     )

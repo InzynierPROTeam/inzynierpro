@@ -1,9 +1,10 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
-import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
+import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Layer } from 'effect'
+import { DateTime, Effect, Layer } from 'effect'
+import { TestClock } from 'effect/testing'
 
 import {
   DistrictChamberNotSelectable,
@@ -17,7 +18,9 @@ const pathId = QualificationPathId.make('0190a000-0000-7000-8000-000000000001')
 const sessionId = ExamSessionId.make('0190a000-0000-7000-8000-000000000002')
 const districtChamberId = DistrictChamberId.make('0190a000-0000-7000-8000-000000000003')
 
-const selection = (calls: Array<string>, selectable: boolean) => {
+const now = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
+
+const selection = (calls: Array<string>, selectable: boolean, asked: Array<unknown> = []) => {
   const note = <A>(call: string, value: A) =>
     Effect.sync(() => {
       calls.push(call)
@@ -29,7 +32,11 @@ const selection = (calls: Array<string>, selectable: boolean) => {
     Layer.provide(
       Layer.merge(
         Layer.mock(ExamCalendarReader)({
-          isSelectableSession: () => note('check session', selectable),
+          isSelectableSession: (_, __, criteria) => {
+            asked.push(criteria)
+
+            return note('check session', selectable)
+          },
           isDistrictChamberOnPath: () => note('check chamber', selectable),
         }),
         Layer.mock(ExamCalendarRepository)({
@@ -59,6 +66,27 @@ describe('ExamSelection', () => {
 
       expect(calls).toEqual(['lock session', 'check session', 'lock chamber', 'check chamber'])
     }).pipe(Effect.provide(selection(calls, true)))
+  })
+
+  it.effect('asks for what the access scope can still choose now', () => {
+    const asked: Array<unknown> = []
+
+    const criteria = (firstExam: string) => ({
+      firstExam,
+      selectionClosesAfter: now,
+      firstExamNotBefore: DateTime.makeUnsafe('2026-11-12T23:00:00.000Z'),
+    })
+
+    return Effect.gen(function* () {
+      const examSelection = yield* ExamSelection
+
+      yield* TestClock.setTime(DateTime.toEpochMillis(now))
+
+      yield* examSelection.lockEligibleSession(pathId, sessionId, oralExamAccess)
+      yield* examSelection.lockEligibleSession(pathId, sessionId, writtenExamAccess)
+
+      expect(asked).toEqual([criteria('oral'), criteria('written')])
+    }).pipe(Effect.provide(selection([], true, asked)))
   })
 
   it.effect('refuses what cannot be chosen on the path', () =>

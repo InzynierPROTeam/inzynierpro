@@ -6,8 +6,8 @@ import { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import { type DateTime, type Option, Schema } from 'effect'
-import { DistrictChamber } from '~backend/modules/qualifications/public.js'
 import {
+  DistrictChamber,
   type PathSelection,
   QualificationKind,
   QualificationPath,

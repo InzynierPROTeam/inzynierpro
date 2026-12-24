@@ -17,6 +17,7 @@ import {
   processStageDates,
   processStages,
   qualificationPaths,
+  specializations,
 } from '~backend/database/tables/qualifications.js'
 
 const insertedOffice = Table.select(chamberOffices.pick('id'))
@@ -150,6 +151,18 @@ export const makeQualificationFixtureStatements = (sql: SqlClient.SqlClient) => 
     execute: values => sql`
       INSERT INTO ${checklistItems} ${sql.insert(values)}
       RETURNING ${insertedItem.columns}
+    `,
+  }),
+  touchSpecializationOf: SqlSchema.void({
+    Request: QualificationPathId,
+    execute: id => sql`
+      UPDATE ${specializations}
+      SET name = ${specializations.name}
+      WHERE ${specializations.id} = (
+        SELECT ${qualificationPaths.specializationId}
+        FROM ${qualificationPaths}
+        WHERE ${qualificationPaths.id} = ${id}
+      )
     `,
   }),
   unpublishPath: SqlSchema.void({

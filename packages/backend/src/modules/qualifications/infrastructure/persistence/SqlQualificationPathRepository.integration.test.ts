@@ -1,8 +1,10 @@
 import { expect } from '@effect/vitest'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { Deferred, Effect } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
+import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { QualificationPathRepository } from '../../application/ports/QualificationPathRepository.js'
@@ -30,6 +32,50 @@ integration('SqlQualificationPathRepository', shared => {
           [undefined, undefined],
           [undefined, undefined],
         ])
+      }),
+    )
+
+    it.effect('lets two shared locks of a path be held at once', () =>
+      Effect.gen(function* () {
+        const qualificationPathRepository = yield* QualificationPathRepository
+        const transaction = yield* Transaction
+        const firstHolds = yield* Deferred.make<void>()
+        const secondHolds = yield* Deferred.make<void>()
+
+        const first = transaction.run(
+          qualificationPathRepository
+            .lockShared(pathId)
+            .pipe(
+              Effect.andThen(Deferred.succeed(firstHolds, undefined)),
+              Effect.andThen(Deferred.await(secondHolds)),
+            ),
+        )
+
+        const second = transaction.run(
+          Deferred.await(firstHolds).pipe(
+            Effect.andThen(qualificationPathRepository.lockShared(pathId)),
+            Effect.andThen(Deferred.succeed(secondHolds, undefined)),
+          ),
+        )
+
+        yield* Effect.all([first, second], { concurrency: 'unbounded' }).pipe(
+          Effect.timeout('10 seconds'),
+        )
+
+        expect(yield* Deferred.isDone(secondHolds)).toBe(true)
+      }),
+    )
+
+    it.effect('holds back a change of the specialization while a path is locked shared', () =>
+      Effect.gen(function* () {
+        const qualificationPathRepository = yield* QualificationPathRepository
+
+        const outcomes = yield* overlap(
+          qualificationPathRepository.lockShared(pathId),
+          QualificationFixtures.touchSpecializationOf(pathId),
+        )
+
+        expect(outcomes).toEqual([undefined, undefined])
       }),
     )
   })

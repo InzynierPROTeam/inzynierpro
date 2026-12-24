@@ -277,6 +277,14 @@ test('closing the selection window does not revoke access or break idempotent co
   expect(
     await (await learningRequest(api, visitor, `/paths/${pathId}/goals`)).json(),
   ).toMatchObject({ data: [{ version: 1, examSessionId }] })
+
+  const kept = {
+    expectedVersion: 1,
+    examSessionId,
+    oralExamDate: '2027-02-20T09:00:00.000Z',
+  }
+
+  expect((await learningRequest(api, visitor, `/paths/${pathId}/goal`, kept)).status).toBe(200)
 })
 
 test('assignment pages follow assignment updates, reads preserve order and cursors isolate accounts', async () => {

@@ -101,6 +101,12 @@ export const addChecklistItem = Effect.fnUntraced(function* (item: NewChecklistI
   return id
 })
 
+export const touchSpecializationOf = Effect.fnUntraced(function* (id: QualificationPathId) {
+  const { touchSpecializationOf } = yield* statements
+
+  yield* touchSpecializationOf(id)
+})
+
 export const unpublishPath = Effect.fnUntraced(function* (id: QualificationPathId) {
   const { unpublishPath } = yield* statements
 
