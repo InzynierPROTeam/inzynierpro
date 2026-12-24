@@ -170,10 +170,22 @@ export const learnerOn = Effect.fnUntraced(function* (
       const uncovered = category.availableQuestionCount - category.completedQuestionCount
 
       if (category.id !== categoryId && uncovered > 0) {
-        const session = yield* start(category.id)
+        const offered = (yield* preview({ categoryId: category.id }))!
 
-        yield* assessBeyondRateLimit(session.id, session.progress.total)
-        yield* study.EndOralSession({ params: { ...path, sessionId: session.id } })
+        const session = yield* StartStudySessionCommand.execute({
+          userId: visitor.userId,
+          pathId,
+          categoryId: category.id,
+          questionCount: offered.settings.defaultQuestionCount,
+          questionScope: pathOralQuestionScope,
+        })
+
+        yield* assessBeyondRateLimit(session.id, offered.settings.defaultQuestionCount)
+        yield* EndStudySessionCommand.execute({
+          userId: visitor.userId,
+          pathId,
+          sessionId: session.id,
+        })
       }
     }
   })
