@@ -103,6 +103,7 @@ export const makeRecorder = () => {
     Layer.merge(
       journal.transaction,
       Layer.mock(StaffChanges, {
+        lockAccess: journal.note('lock access'),
         record: noteChange,
         perform: <A, E, R>(
           _: UserId,
