@@ -1,0 +1,74 @@
+import { expect } from '@effect/vitest'
+import { reportedInMyChamberOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
+import { Effect } from 'effect'
+import { examRuntime } from '~backend/testing/ExamContent.js'
+import { reportOralExamQuestion } from '~backend/testing/OralExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
+
+const opolskaEngineers = '51000000-0000-7000-8000-000000000008'
+
+const questionScope = reportedInMyChamberOralQuestionScope
+
+integration('oral questions reported in my chamber', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('refuses the filter until a district chamber is chosen', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId } = yield* studyLearner(1)
+
+        expect(yield* refusalOf(learner.preview({ categoryId, questionScope }))).toBe(
+          'DistrictChamberNotChosen',
+        )
+      }),
+    )
+
+    it.effect('limits previews, sessions and reviews to the reported questions', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(2)
+        const [other, reported] = questions
+
+        yield* reportOralExamQuestion(reported!.id, opolskaEngineers)
+        yield* learner.client.Preparation.SetDistrictChamber({
+          params: learner.path,
+          payload: { districtChamberId: opolskaEngineers },
+        })
+
+        expect(yield* learner.preview({ categoryId, questionScope })).toMatchObject({
+          questionScope,
+          category: { availableQuestionCount: 1 },
+          reportedInMyChamberQuestionCount: 1,
+        })
+
+        const { id } = yield* learner.study.StartOralSession({
+          params: learner.path,
+          payload: { categoryId, questionCount: 1, questionScope },
+        })
+
+        expect(yield* learner.question(id, 1)).toMatchObject({
+          questionId: reported!.id,
+          myChamberSourceKinds: ['recollection'],
+        })
+        expect(yield* learner.details(other!.id)).toMatchObject({ myChamberSourceKinds: [] })
+
+        yield* learner.assess(id, 1, 'hard')
+        yield* learner.end(id)
+
+        const whole = yield* learner.start(categoryId)
+
+        yield* learner.assessAll(whole.id, 2)
+        yield* atDay(60)
+
+        expect(
+          yield* learner.study.GetOralReviewPreview({
+            params: learner.path,
+            query: { questionScope },
+          }),
+        ).toMatchObject({
+          reportedInMyChamberQuestionCount: 1,
+          settings: { defaultQuestionCount: 1 },
+        })
+      }),
+    )
+  })
+})

@@ -24,6 +24,7 @@ import {
   NewOralRevision,
   OralQuestionCategory,
   OralRevisionWithdrawal,
+  RegionalQuestionLink,
 } from '~backend/modules/learning-content/domain/LearningContentModel.js'
 
 import { examConfiguration, otherExamConfiguration } from './ExamContent.js'
@@ -143,4 +144,20 @@ export const addOralExamCheck = Effect.fnUntraced(function* (
     rightOptionId: OralKnowledgeCheckOptionId.make(right),
     wrongOptionId: OralKnowledgeCheckOptionId.make(wrong),
   }
+})
+
+export const reportOralExamQuestion = Effect.fnUntraced(function* (
+  questionId: OralQuestionId,
+  districtChamberId: string,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+
+  const link = yield* Schema.decodeEffect(RegionalQuestionLink)({
+    questionId,
+    districtChamberId,
+    sourceKind: 'recollection',
+    recordedAt: '2026-06-12T10:00:00.000Z',
+  })
+
+  yield* learningContentRepository.linkOralQuestionToChamber(link)
 })
