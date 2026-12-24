@@ -36,6 +36,8 @@ const oralOnlyPath = catalogueId('10', 2)
 
 const demoExamSession = catalogueId('90', 1)
 
+const oralOnlyExamSession = catalogueId('90', 2)
+
 const writtenAnswersOnEarlierDays = [3, 0, 2, 5, 1]
 
 const oralAnswersOnEarlierDays = [2, 0, 1, 3, 1]
@@ -227,9 +229,9 @@ export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (emai
  ON CONFLICT DO NOTHING`
   yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope_at_change) VALUES (${userId},${demoPath},1,${demoExamSession},'both') ON CONFLICT DO NOTHING`
   yield* sql`INSERT INTO user_qualification_paths (user_id,qualification_path_id,access_scope,district_chamber_id)
- SELECT ${userId},${oralOnlyPath},'oral',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${demoExamSession} ORDER BY dc.sort_order LIMIT 1)
+ SELECT ${userId},${oralOnlyPath},'oral',(SELECT dc.id FROM district_chambers dc JOIN exam_sessions s ON s.general_chamber_id=dc.general_chamber_id WHERE s.id=${oralOnlyExamSession} ORDER BY dc.sort_order LIMIT 1)
  ON CONFLICT DO NOTHING`
-  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope_at_change) VALUES (${userId},${oralOnlyPath},1,${demoExamSession},'oral') ON CONFLICT DO NOTHING`
+  yield* sql`INSERT INTO user_exam_goals (user_id,qualification_path_id,version,exam_session_id,access_scope_at_change) VALUES (${userId},${oralOnlyPath},1,${oralOnlyExamSession},'oral') ON CONFLICT DO NOTHING`
 
   const [dates] =
     yield* sql`SELECT written_at,oral_planning_at FROM exam_sessions WHERE id=${demoExamSession}`.pipe(
