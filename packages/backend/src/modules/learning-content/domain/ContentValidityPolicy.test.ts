@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest'
 import * as ContentValidityPolicy from './ContentValidityPolicy.js'
 
 const written = paragraphs('Treść.')
-const empty = paragraphs(' ')
+const empty = { ...written, doc: { type: 'doc' as const, content: [] } }
 
 describe('oral content fit for publication', () => {
   test.each([
@@ -25,7 +25,11 @@ describe('knowledge check content fit for publication', () => {
   const options = trueFalseCheckOptions(true)
 
   test('needs options valid for its format and an explanation', () => {
-    const check = { format: trueFalseFormat, options, explanation: written }
+    const check: Parameters<typeof ContentValidityPolicy.isPublishableCheckContent>[0] = {
+      format: trueFalseFormat,
+      options,
+      explanation: written,
+    }
 
     expect(ContentValidityPolicy.isPublishableCheckContent(check)).toBe(true)
     expect(ContentValidityPolicy.isPublishableCheckContent({ ...check, explanation: empty })).toBe(

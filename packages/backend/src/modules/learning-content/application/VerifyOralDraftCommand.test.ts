@@ -1,0 +1,74 @@
+import { describe, expect, it } from '@effect/vitest'
+import { contentVerifyPermission } from '@inzpro/domain/common/permission'
+import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
+import { verifyOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
+import { Effect, Layer, Option } from 'effect'
+
+import * as fix from '../testing/EditingStubs.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
+import * as VerifyOralDraftCommand from './VerifyOralDraftCommand.js'
+
+const world = () => {
+  const recorder = fix.makeRecorder()
+
+  const layer = Layer.mergeAll(
+    recorder.staff(),
+    Layer.mock(OralQuestionRepository, {
+      lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
+      essentialReferences: recorder.answers('essentialReferences', []),
+      recordVerification: recorder.answers('recordVerification', undefined),
+    }),
+  )
+
+  return { recorder, layer }
+}
+
+describe('verifying a oral draft', () => {
+  it.effect('records who verified it and why', () => {
+    const { recorder, layer } = world()
+
+    return Effect.gen(function* () {
+      yield* VerifyOralDraftCommand.execute({
+        actorId: fix.actorId,
+        target: { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fix.version },
+        verification: { kind: 'expert', reasoning: 'Praktyka.' },
+      })
+
+      expect(recorder.calls.get('recordVerification')).toMatchObject([
+        fix.oralDraftId,
+        { verifierId: fix.actorId, expertReasoning: Option.some('Praktyka.') },
+      ])
+      expect(recorder.entries).toEqual([
+        'begin',
+        `require ${contentVerifyPermission}`,
+        'lockQuestion',
+        'essentialReferences',
+        'recordVerification',
+        `activity ${verifyOralDraftOperation} ${fix.oralId}`,
+        'commit',
+      ])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('records nothing for a stale draft', () => {
+    const { recorder, layer } = world()
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(
+        VerifyOralDraftCommand.execute({
+          actorId: fix.actorId,
+          target: {
+            questionId: fix.oralId,
+            revisionId: fix.oralDraftId,
+            version: QuestionDraftVersion.make(2),
+          },
+          verification: { kind: 'expert', reasoning: 'Praktyka.' },
+        }),
+      )
+
+      expect(refused._tag).toBe('StaleDraft')
+      expect(recorder.entries).toContain('rollback')
+      expect(recorder.calls.has('recordVerification')).toBe(false)
+    }).pipe(Effect.provide(layer))
+  })
+})

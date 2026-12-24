@@ -33,12 +33,13 @@ export const execute = Effect.fn('WithdrawWrittenRevisionCommand.execute')(funct
       input.actorId,
       contentPublishPermission,
       Effect.gen(function* () {
+        const withdrawal = { revisionId: input.revisionId, reason: input.reason }
         const question = yield* lockWrittenQuestion(input.questionId)
         yield* QuestionLifecycleDecider.decide(
           question,
-          QuestionLifecycleCommand.WithdrawCurrentRevision(input),
+          QuestionLifecycleCommand.WithdrawCurrentRevision(withdrawal),
         )
-        yield* writtenQuestionRepository.withdrawRevision(input)
+        yield* writtenQuestionRepository.withdrawRevision(withdrawal)
       }),
       () => ({ operation: withdrawWrittenRevisionOperation, resourceId: input.questionId }),
     ),
