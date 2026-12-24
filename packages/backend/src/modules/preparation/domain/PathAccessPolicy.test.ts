@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
+import { ExamAccessScope, ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 
 import * as PathAccessPolicy from './PathAccessPolicy.js'
 
@@ -22,6 +23,16 @@ describe('PathAccessPolicy', () => {
     ({ scope, archived, access, allowed }) => {
       expect(PathAccessPolicy.allowsPathAccess({ accessScope: scope, archived }, access)).toBe(
         allowed,
+      )
+    },
+  )
+
+  it.prop(
+    'keeps an archived path closed unless archived paths are asked for',
+    [ExamAccessScope, ExamPart],
+    ([accessScope, part]) => {
+      expect(PathAccessPolicy.allowsPathAccess({ accessScope, archived: true }, { part })).toBe(
+        false,
       )
     },
   )

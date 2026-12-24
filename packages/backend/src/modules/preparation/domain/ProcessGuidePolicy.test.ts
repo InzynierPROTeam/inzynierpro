@@ -125,4 +125,14 @@ describe('ProcessGuidePolicy', () => {
 
     expect(ProcessGuidePolicy.stageDateTimingOn(at(now))(range)).toBe(timing)
   })
+
+  const dayOfYear = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 500 }))
+
+  const positionAfter = (days: number) =>
+    guide({ now: DateTime.formatIso(DateTime.add(at('2027-01-01T00:00:00.000Z'), { days })) })
+      .currentPosition
+
+  it.prop('never moves the learner back as time passes', [dayOfYear, dayOfYear], ([a, b]) => {
+    expect(positionAfter(Math.min(a, b))).toBeLessThanOrEqual(positionAfter(Math.max(a, b)))
+  })
 })
