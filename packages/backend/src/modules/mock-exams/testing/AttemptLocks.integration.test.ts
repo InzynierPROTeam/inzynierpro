@@ -46,7 +46,7 @@ integration('the locks of mock exam attempts', shared => {
 
         const [first, second] = yield* overlap(start, start)
 
-        expect(second).toBe(first)
+        expect(second.attempt.id).toBe(first.attempt.id)
       }),
     )
 

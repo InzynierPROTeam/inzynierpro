@@ -6,6 +6,7 @@ import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
 import { refuseExpired } from './AttemptExpiry.js'
 import { transitionAttempt } from './AttemptTransition.js'
+import { readStoredAttemptView } from './AttemptView.js'
 
 export const execute = Effect.fn('AbandonAttemptCommand.execute')(function* (key: AttemptKey) {
   const transaction = yield* Transaction
@@ -13,7 +14,10 @@ export const execute = Effect.fn('AbandonAttemptCommand.execute')(function* (key
 
   const abandon = userLockService
     .lockUser(key.userId)
-    .pipe(Effect.andThen(transitionAttempt(key, at => AttemptCommand.cases.Abandon.make({ at }))))
+    .pipe(
+      Effect.andThen(transitionAttempt(key, at => AttemptCommand.cases.Abandon.make({ at }))),
+      Effect.andThen(readStoredAttemptView(key)),
+    )
 
-  yield* transaction.run(abandon).pipe(refuseExpired(transaction, key))
+  return yield* transaction.run(abandon).pipe(refuseExpired(transaction, key))
 })

@@ -223,6 +223,7 @@ A command owns one intent: access checks, the transaction, lock order, domain de
 ```ts
 export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
   const notificationRepository = yield* NotificationRepository
+  const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
 
   const marked = yield* notificationRepository.markRead(input.actorId, input.notificationId, readAt)
@@ -230,6 +231,8 @@ export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function
   if (!marked) {
     return yield* new NotificationNotFound()
   }
+
+  return yield* notificationReader.countUnread(input.actorId)
 })
 ```
 
@@ -237,7 +240,7 @@ A command that locks, decides and writes opens one transaction around those step
 
 - A command never calls another command. Writes several commands share are plain functions in `application/`, which run inside the caller's transaction and never open their own. They become a `Context.Service` named after what it does, with a `static readonly layer`, only when `public.ts` exports them to other modules.
 - A change that must survive a later refusal commits in a transaction of its own, before the operation that may refuse: an exam that ran out of time stays finished when the next one cannot start. A shared function that has to commit that way takes the command's `Transaction` service as an argument, because only a command obtains it.
-- A command does not build the response. It returns what it decided or the identifier of what it created, and the handler reads the view after the commit.
+- A command returns everything the handler answers with, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - A single obvious argument is passed directly, several as one `Input` object. `actorId` comes from the session; a `targetUserId` in a URL is data, never the actor.
 - A check of a permission that can be revoked concurrently belongs in the transaction of the write it guards.
@@ -332,7 +335,7 @@ export class NotificationNotFound extends Schema.TaggedError<
 
 A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation (a command, a query, an application service or a reader), maps each business error to a contract error and shapes the response. It holds no business logic.
 
-A handler whose command does not return the view reads it afterwards, in a later step of the same `Effect.gen`. A GET handler may also run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
+A handler reads nothing after a command: it maps what the command returns. Its response mapper may still resolve what other modules own, such as references and asset addresses. A GET handler may run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
 
 ```ts
 .handle('MarkNotificationRead', ({ params }) =>
@@ -341,8 +344,9 @@ A handler whose command does not return the view reads it afterwards, in a later
       MarkNotificationReadCommand.execute({
         actorId: user.id,
         notificationId: params.notificationId,
-      }).pipe(Effect.andThen(unreadCountOf(user.id))),
+      }),
     ),
+    Effect.map(toUnreadCount),
     Effect.catchTags({ NotificationNotFound: () => Effect.fail(new NotificationNotFound()) }),
   ),
 )

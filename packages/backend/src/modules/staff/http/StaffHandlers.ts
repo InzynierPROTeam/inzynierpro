@@ -22,7 +22,6 @@ import * as ListAccessHistoryQuery from '../application/ListAccessHistoryQuery.j
 import * as ListStaffActivityQuery from '../application/ListStaffActivityQuery.js'
 import * as ListTeamQuery from '../application/ListTeamQuery.js'
 import * as RemoveTeamMemberCommand from '../application/RemoveTeamMemberCommand.js'
-import * as TeamMemberLookup from '../application/TeamMemberLookup.js'
 import * as StaffResponseMapper from './StaffResponseMapper.js'
 
 const toAccess = (access: TeamAccess): UserAccess =>
@@ -74,14 +73,12 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
             access: toAccess(payload.access),
           }),
         ),
-        Effect.flatMap(TeamMemberLookup.requireTeamMember),
         Effect.map(StaffResponseMapper.toResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           AdminRoleMissing: () => Effect.fail(new AdminRoleRequired()),
           StaffAccountMissing: () => Effect.fail(new StaffAccountNotFound()),
           TeamMemberPresent: () => Effect.fail(new TeamMemberExists()),
-          TeamMemberMissing: () => Effect.fail(new StaffAccountNotFound()),
         }),
       ),
     )
@@ -94,7 +91,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
             access: toAccess(payload.access),
           }),
         ),
-        Effect.andThen(TeamMemberLookup.requireTeamMember(params.userId)),
         Effect.map(StaffResponseMapper.toResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

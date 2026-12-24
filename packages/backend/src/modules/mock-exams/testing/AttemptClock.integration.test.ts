@@ -144,13 +144,13 @@ integration('the clock of a mock exam', shared => {
 
         expect(deadlines).toEqual([
           {
-            attemptId: result,
+            attemptId: result.attempt.id,
             userId: learner.userId,
             pathId: exam.pathId,
             deadline: ExamLearner.minutesIn(10),
           },
         ])
-        expect(yield* learner.read(result)).toMatchObject({
+        expect(yield* learner.read(result.attempt.id)).toMatchObject({
           startedAt: ExamLearner.isoMinutesIn(0),
           deadline: ExamLearner.isoMinutesIn(10),
           serverTime: ExamLearner.isoMinutesIn(0),
@@ -342,7 +342,9 @@ integration('the clock of a mock exam', shared => {
 
         const retry = yield* learner.retry(attempt.id)
 
-        expect(yield* expiringOnUserLock(StartRetryCommand.execute(key))).toBe(retry.id)
+        expect((yield* expiringOnUserLock(StartRetryCommand.execute(key))).attempt.id).toBe(
+          retry.id,
+        )
 
         const mockExamAttemptReader = yield* MockExamAttemptReader
 

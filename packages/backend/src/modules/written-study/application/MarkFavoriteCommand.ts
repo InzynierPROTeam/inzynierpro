@@ -30,6 +30,4 @@ export const execute = Effect.fn('MarkFavoriteCommand.execute')(function* ({
   }
 
   yield* personalQuestionRepository.markFavorite(userId, questionId)
-
-  return { questionId, isFavorite: true }
 })

@@ -7,9 +7,11 @@ import type { StudySessionKind } from '@inzpro/domain/modules/learning/study-ses
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option, Random } from 'effect'
 import { StaleSessionScope } from '~backend/modules/learning/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { NewStudySession } from '../domain/StudySession.js'
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
+import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 import { StudyDocumentNotFound, UnfinishedSessionExists } from './WrittenStudyErrors.js'
 
@@ -66,5 +68,9 @@ export const createStudySession = Effect.fn('StudySessionStart.createStudySessio
     Effect.map(Random.shuffle(candidate.answerIds), answerIds => ({ ...candidate, answerIds })),
   )
 
-  return yield* studySessionRepository.create({ ...session, questions })
-})
+  const sessionId = yield* studySessionRepository.create({ ...session, questions })
+  const studySessionReader = yield* StudySessionReader
+  const { userId, qualificationPathId: pathId } = session
+
+  return yield* Effect.fromOption(yield* studySessionReader.find({ userId, pathId, sessionId }))
+}, InfrastructureError.wrap('StudySessionStart'))

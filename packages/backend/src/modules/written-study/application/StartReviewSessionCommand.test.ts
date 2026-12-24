@@ -25,6 +25,7 @@ describe('StartReviewSessionCommand', () => {
         Layer.mergeAll(
           ApplicationFixtures.assignedPath,
           ApplicationFixtures.lockingLearner(journal),
+          ApplicationFixtures.writtenView(journal),
           Layer.mock(ReviewQueueReader)({
             queue: () =>
               Effect.succeed({
@@ -51,8 +52,14 @@ describe('StartReviewSessionCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run(5)
 
-      expect(yield* command).toBe(StudyFixtures.sessionId)
-      expect(journal.entries).toEqual(['begin', 'lock user', 'create review', 'commit'])
+      expect(yield* command).toEqual(ApplicationFixtures.storedSession())
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'create review',
+        'read session',
+        'commit',
+      ])
     }),
   )
 

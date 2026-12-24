@@ -22,7 +22,6 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import * as AbandonAttemptCommand from '../application/AbandonAttemptCommand.js'
-import * as AttemptView from '../application/AttemptView.js'
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as FinishExpiredAttemptCommand from '../application/FinishExpiredAttemptCommand.js'
 import * as FlagAttemptQuestionCommand from '../application/FlagAttemptQuestionCommand.js'
@@ -53,9 +52,6 @@ const attemptKey = ({ qualificationPathId, attemptId }: AttemptParams) =>
 
 const finishExpiredAttempt = (pathId: QualificationPathId) =>
   CurrentUser.pipe(Effect.tap(user => FinishExpiredAttemptCommand.execute(user.id, pathId)))
-
-const writtenAttempt = (key: Parameters<typeof AttemptView.readStoredAttemptView>[0]) =>
-  AttemptView.readStoredAttemptView(key).pipe(Effect.map(MockExamResponseMapper.toAttemptResponse))
 
 const nullableAttempt = <E, R>(
   view: Effect.Effect<Effect.Success<ReturnType<typeof GetMockExamAttemptQuery.execute>>, E, R>,
@@ -89,13 +85,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     )
     .handle('StartMockExamAttempt', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user =>
-          StartAttemptCommand.execute(user.id, params.qualificationPathId).pipe(
-            Effect.flatMap(attemptId =>
-              writtenAttempt({ userId: user.id, pathId: params.qualificationPathId, attemptId }),
-            ),
-          ),
-        ),
+        Effect.flatMap(user => StartAttemptCommand.execute(user.id, params.qualificationPathId)),
+        Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           MockExamUnavailable: ({ reason }) => Effect.fail(new MockExamUnavailable({ reason })),
@@ -104,11 +95,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     )
     .handle('RetryMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
-        Effect.flatMap(source =>
-          StartRetryCommand.execute(source).pipe(
-            Effect.flatMap(attemptId => writtenAttempt({ ...source, attemptId })),
-          ),
-        ),
+        Effect.flatMap(StartRetryCommand.execute),
+        Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
           MockExamRetryUnavailable: ({ reason }) =>
@@ -182,35 +170,32 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
     )
     .handle('PauseMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
-        Effect.tap(PauseAttemptCommand.execute),
-        Effect.flatMap(writtenAttempt),
+        Effect.flatMap(PauseAttemptCommand.execute),
+        Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags(transitionErrors),
       ),
     )
     .handle('ResumeMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
-        Effect.tap(ResumeAttemptCommand.execute),
-        Effect.flatMap(writtenAttempt),
+        Effect.flatMap(ResumeAttemptCommand.execute),
+        Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags(transitionErrors),
       ),
     )
     .handle('FinishMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
-        Effect.flatMap(key =>
-          Effect.gen(function* () {
-            const { roundReward, badges } = yield* FinishAttemptCommand.execute(key)
-            const attempt = yield* writtenAttempt(key)
-
-            return { rewards: { roundReward: Option.getOrNull(roundReward), badges }, attempt }
-          }),
-        ),
+        Effect.flatMap(FinishAttemptCommand.execute),
+        Effect.map(({ rewards: { roundReward, badges }, attempt }) => ({
+          rewards: { roundReward: Option.getOrNull(roundReward), badges },
+          attempt: MockExamResponseMapper.toAttemptResponse(attempt),
+        })),
         Effect.catchTags(transitionErrors),
       ),
     )
     .handle('AbandonMockExamAttempt', ({ params }) =>
       attemptKey(params).pipe(
-        Effect.tap(AbandonAttemptCommand.execute),
-        Effect.flatMap(writtenAttempt),
+        Effect.flatMap(AbandonAttemptCommand.execute),
+        Effect.map(MockExamResponseMapper.toAttemptResponse),
         Effect.catchTags(transitionErrors),
       ),
     )

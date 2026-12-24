@@ -6,6 +6,7 @@ import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
 import { AttemptCommand } from '../domain/MockExamAttemptDecider.js'
 import { finishAttempt } from './AttemptFinalization.js'
+import { readStoredAttemptView } from './AttemptView.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptNotFound } from './MockExamApplicationErrors.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
@@ -31,7 +32,9 @@ export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key:
         AttemptCommand.cases.Submit.make({ at: yield* DateTime.now }),
       )
 
-      return yield* finishAttempt(locked.value, events)
+      const rewards = yield* finishAttempt(locked.value, events)
+
+      return { rewards, attempt: yield* readStoredAttemptView(key) }
     }),
   )
 })

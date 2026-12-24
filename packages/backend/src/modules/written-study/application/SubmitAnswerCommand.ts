@@ -23,11 +23,13 @@ import {
 import { SessionQuestionMissing } from '~backend/modules/learning/public.js'
 import { PreparationAccessService } from '~backend/modules/preparation/public.js'
 import { StreakActivityService } from '~backend/modules/streak/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EvidenceSource, sessionLearningModes } from '../domain/AnswerEvidence.js'
 import * as WrittenRewardPolicy from '../domain/WrittenRewardPolicy.js'
 import * as WrittenStudySessionDecider from '../domain/WrittenStudySessionDecider.js'
 import { SessionEvent } from '../domain/WrittenStudySessionEvent.js'
+import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 import { advanceStudyProgress } from './StudyProgress.js'
 import { WrittenEvidence } from './WrittenEvidence.js'
@@ -52,114 +54,122 @@ export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
   const transaction = yield* Transaction
   const userLockService = yield* UserLockService
   const studySessionRepository = yield* StudySessionRepository
+  const studySessionReader = yield* StudySessionReader
   const learningRewardsService = yield* LearningRewardsService
   const writtenEvidence = yield* WrittenEvidence
   const streakActivityService = yield* StreakActivityService
   const preparationAccessService = yield* PreparationAccessService
 
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      yield* userLockService.lockUser(userId)
+  const key = { userId, pathId, sessionId }
 
-      const { goal } = yield* preparationAccessService.require(userId, pathId, {
-        part: writtenExamAccess,
-      })
+  const submit = Effect.gen(function* () {
+    yield* userLockService.lockUser(userId)
 
-      const found = yield* studySessionRepository.find(
-        { userId, pathId, sessionId },
-        Option.some(position),
-      )
+    const { goal } = yield* preparationAccessService.require(userId, pathId, {
+      part: writtenExamAccess,
+    })
 
-      if (Option.isNone(found)) {
-        return yield* new SessionQuestionMissing()
-      }
+    const found = yield* studySessionRepository.find(key, Option.some(position))
 
-      const session = found.value
-      const at = yield* DateTime.now
+    if (Option.isNone(found)) {
+      return yield* new SessionQuestionMissing()
+    }
 
-      const events = yield* WrittenStudySessionDecider.decide(
-        session,
-        WrittenStudySessionDecider.SessionCommand.Answer({
-          position,
+    const session = found.value
+    const at = yield* DateTime.now
+
+    const events = yield* WrittenStudySessionDecider.decide(
+      session,
+      WrittenStudySessionDecider.SessionCommand.Answer({
+        position,
+        questionRevisionId,
+        answerId,
+        at,
+      }),
+    )
+
+    const answered = Arr.findFirst(events, SessionEvent.$is('QuestionAnswered'))
+
+    if (Option.isNone(answered)) {
+      return { awardedXp: LearningXp.make(0), rewards: noLearningRewards }
+    }
+
+    const { questionId, answer, assistance } = answered.value
+
+    yield* studySessionRepository.save(sessionId, events)
+
+    const previousCards = yield* writtenEvidence.record(
+      { userId, qualificationPathId: pathId, goalVersion: session.goalVersion },
+      [
+        {
+          questionId,
           questionRevisionId,
           answerId,
-          at,
-        }),
-      )
+          isCorrect: answer.isCorrect,
+          mode: sessionLearningModes[session.kind],
+          assistance,
+          answeredAt: at,
+          source: EvidenceSource.StudySessionAnswer({ sessionId, position }),
+        },
+      ],
+    )
 
-      const answered = Arr.findFirst(events, SessionEvent.$is('QuestionAnswered'))
-
-      if (Option.isNone(answered)) {
-        return { awardedXp: LearningXp.make(0), rewards: noLearningRewards }
-      }
-
-      const { questionId, answer, assistance } = answered.value
-
-      yield* studySessionRepository.save(sessionId, events)
-
-      const previousCards = yield* writtenEvidence.record(
-        { userId, qualificationPathId: pathId, goalVersion: session.goalVersion },
-        [
-          {
+    const progress =
+      session.kind === regularStudySession
+        ? yield* advanceStudyProgress({
+            userId,
+            pathId,
+            documentId: session.documentId,
             questionId,
             questionRevisionId,
-            answerId,
-            isCorrect: answer.isCorrect,
-            mode: sessionLearningModes[session.kind],
-            assistance,
+            examAt: goal.writtenAt,
             answeredAt: at,
-            source: EvidenceSource.StudySessionAnswer({ sessionId, position }),
-          },
-        ],
-      )
+          })
+        : { achievements: [], badges: [] }
 
-      const progress =
-        session.kind === regularStudySession
-          ? yield* advanceStudyProgress({
-              userId,
-              pathId,
-              documentId: session.documentId,
-              questionId,
-              questionRevisionId,
-              examAt: goal.writtenAt,
-              answeredAt: at,
-            })
-          : { achievements: [], badges: [] }
+    const card = previousCards.get(questionId)
 
-      const card = previousCards.get(questionId)
+    const isDueReview =
+      session.kind === reviewStudySession &&
+      card !== undefined &&
+      DateTime.isLessThanOrEqualTo(card.dueAt, at)
 
-      const isDueReview =
-        session.kind === reviewStudySession &&
-        card !== undefined &&
-        DateTime.isLessThanOrEqualTo(card.dueAt, at)
+    const awardedXp = yield* learningRewardsService.awardXp({
+      reason: writtenAnswerXpReason,
+      userId,
+      pathId,
+      examSessionId: goal.examSessionId,
+      amount: WrittenRewardPolicy.writtenAnswerXp({
+        isCorrect: answer.isCorrect,
+        assistance,
+        isDueReview,
+      }),
+      awardKey: WrittenRewardPolicy.writtenAnswerXpKey(questionId, at),
+      awardedAt: at,
+    })
 
-      const awardedXp = yield* learningRewardsService.awardXp({
-        reason: writtenAnswerXpReason,
-        userId,
-        pathId,
-        examSessionId: goal.examSessionId,
-        amount: WrittenRewardPolicy.writtenAnswerXp({
-          isCorrect: answer.isCorrect,
-          assistance,
-          isDueReview,
-        }),
-        awardKey: WrittenRewardPolicy.writtenAnswerXpKey(questionId, at),
-        awardedAt: at,
-      })
+    const streak = yield* streakActivityService.recordStreakAnswers(
+      userId,
+      at,
+      DailyAnswerCount.make(1),
+    )
 
-      const streak = yield* streakActivityService.recordStreakAnswers(
-        userId,
-        at,
-        DailyAnswerCount.make(1),
-      )
+    const rewards = yield* learningRewardsService.grantLearningRewards(
+      { userId, pathId, examSessionId: goal.examSessionId, at },
+      [...progress.achievements, ...reachedStreakAchievements(streak)],
+      progress.badges,
+    )
 
-      const rewards = yield* learningRewardsService.grantLearningRewards(
-        { userId, pathId, examSessionId: goal.examSessionId, at },
-        [...progress.achievements, ...reachedStreakAchievements(streak)],
-        progress.badges,
-      )
+    return { awardedXp, rewards }
+  })
 
-      return { awardedXp, rewards }
+  return yield* transaction.run(
+    Effect.gen(function* () {
+      const rewarded = yield* submit
+      const question = yield* Effect.fromOption(yield* studySessionReader.question(key, position))
+      const session = yield* Effect.fromOption(yield* studySessionReader.find(key))
+
+      return { ...rewarded, question, session }
     }),
   )
-})
+}, InfrastructureError.wrap('SubmitAnswerCommand'))

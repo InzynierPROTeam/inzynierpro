@@ -1,6 +1,5 @@
 import {
   anotherAttemptInProgress,
-  type MockExamAttemptId,
   noRetryQuestions,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
@@ -15,6 +14,7 @@ import { MockExamRetryUnavailable } from '../domain/MockExamErrors.js'
 import * as RetryPolicy from '../domain/RetryPolicy.js'
 import { createAttempt } from './AttemptCreation.js'
 import { expireDueAttempt } from './AttemptExpiry.js'
+import { type AttemptView, readStoredAttemptView } from './AttemptView.js'
 import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
@@ -47,7 +47,9 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
       )
 
       if (Option.isSome(resumed)) {
-        return Option.some(resumed.value.id)
+        const attemptId = resumed.value.id
+
+        return Option.some(yield* readStoredAttemptView({ userId, pathId, attemptId }))
       }
 
       if (Option.isSome(unfinished)) {
@@ -78,12 +80,12 @@ export const execute = Effect.fn('StartRetryCommand.execute')(function* (source:
         questions,
       )
 
-      return Option.some(attemptId)
+      return Option.some(yield* readStoredAttemptView({ userId, pathId, attemptId }))
     })
 
   const started = yield* expireDueAttempt(transaction, userId, pathId).pipe(
     Effect.flatMap(due => transaction.run(startAfter(due))),
-    Effect.repeat({ until: Option.isSome<MockExamAttemptId> }),
+    Effect.repeat({ until: Option.isSome<AttemptView> }),
   )
 
   return started.value

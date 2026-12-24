@@ -12,9 +12,11 @@ import type { Journal } from '~backend/testing/Journal.js'
 
 import { StaffAccessReader } from '../application/ports/StaffAccessReader.js'
 import { StaffRepository } from '../application/ports/StaffRepository.js'
+import { TeamReader } from '../application/ports/TeamReader.js'
 import { StaffAccess } from '../application/StaffAccess.js'
 import { StaffAccountData } from '../application/StaffAccountData.js'
 import { StaffChanges } from '../application/StaffChanges.js'
+import type { TeamMember } from '../domain/TeamMember.js'
 
 const userId = (suffix: number) => UserId.make(`0190a000-0000-7000-8000-00000000000${suffix}`)
 
@@ -39,6 +41,15 @@ const accounts = [
 export const emailOf = (name: string) => Email.make(`${name}@example.com`)
 
 const nameOf = (id: UserId) => accounts.find(account => account.id === id)?.name ?? id
+
+export const teamMember = (id: UserId): TeamMember => ({
+  userId: id,
+  name: nameOf(id),
+  email: emailOf(nameOf(id)),
+  image: Option.none(),
+  role: staffRole,
+  permissions: [contentEditPermission],
+})
 
 type Options = {
   readonly hasAdmin?: boolean
@@ -71,6 +82,10 @@ export const staffPorts = (
         ),
       hasAdmin: Effect.succeed(hasAdmin),
       hasOtherAdmin: () => Effect.succeed(hasOtherAdmin),
+    }),
+    Layer.mock(TeamReader)({
+      findMember: id =>
+        journal.note(`read ${nameOf(id)}`).pipe(Effect.as(Option.some(teamMember(id)))),
     }),
     Layer.mock(StaffRepository)({
       lockAccess: journal.note('lock'),

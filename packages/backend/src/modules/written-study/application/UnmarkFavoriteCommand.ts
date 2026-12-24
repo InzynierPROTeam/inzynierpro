@@ -23,6 +23,4 @@ export const execute = Effect.fn('UnmarkFavoriteCommand.execute')(function* ({
   const personalQuestionRepository = yield* PersonalQuestionRepository
 
   yield* personalQuestionRepository.unmarkFavorite(userId, questionId)
-
-  return { questionId, isFavorite: false }
 })

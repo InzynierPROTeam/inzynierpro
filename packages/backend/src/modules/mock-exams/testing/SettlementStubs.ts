@@ -1,3 +1,4 @@
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Layer, Option } from 'effect'
 import { UserLockService } from '~backend/modules/identity/public.js'
@@ -7,9 +8,11 @@ import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 import type { Journal } from '~backend/testing/Journal.js'
 
 import { ExamStatisticsRepository } from '../application/ports/ExamStatisticsRepository.js'
+import { MockExamAttemptReader } from '../application/ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from '../application/ports/MockExamAttemptRepository.js'
 import type { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as AnswerSheetFixtures from './AnswerSheetFixtures.js'
+import * as AttemptFixtures from './AttemptFixtures.js'
 import * as LearnerPathFixtures from './LearnerPathFixtures.js'
 
 export const userLocks = (journal: Journal) =>
@@ -43,12 +46,22 @@ export const settlementServices = (journal: Journal) =>
     Layer.mock(ExamStatisticsRepository)({ recordFinishedExam: () => Effect.void }),
   )
 
-export const storedAttempt = (journal: Journal, attempt: Option.Option<MockExamAttempt>) =>
-  Layer.mock(MockExamAttemptRepository)({
-    lock: () => journal.note('lock attempt').pipe(Effect.as(attempt)),
-    save: (_, event) => journal.note(event._tag),
-    ...settlementOperations(journal),
+export const writtenView = (journal: Journal, attempt: Option.Option<MockExamAttempt>) =>
+  Layer.mock(MockExamAttemptReader)({
+    details: () =>
+      journal.note('read view').pipe(Effect.as(Option.map(attempt, AttemptFixtures.detailsOf))),
+    retryQuestionCount: () => Effect.succeed(QuestionCount.make(0)),
   })
+
+export const storedAttempt = (journal: Journal, attempt: Option.Option<MockExamAttempt>) =>
+  Layer.mergeAll(
+    Layer.mock(MockExamAttemptRepository)({
+      lock: () => journal.note('lock attempt').pipe(Effect.as(attempt)),
+      save: (_, event) => journal.note(event._tag),
+      ...settlementOperations(journal),
+    }),
+    writtenView(journal, attempt),
+  )
 
 export const attemptRuntime = (journal: Journal, attempt: MockExamAttempt) =>
   Layer.mergeAll(

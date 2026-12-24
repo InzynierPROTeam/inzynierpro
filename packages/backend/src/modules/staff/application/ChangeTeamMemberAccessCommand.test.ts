@@ -22,6 +22,7 @@ describe('ChangeTeamMemberAccessCommand', () => {
         'begin',
         'lock',
         'activity change_team_member_access by account',
+        'read member',
         'commit',
       ])
     }).pipe(Effect.provide(StaffPorts.staffServices(journal)))

@@ -18,7 +18,7 @@ describe('PauseAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(3)
       yield* PauseAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...pausing, 'AttemptPaused', 'commit'])
+      expect(journal.entries).toEqual([...pausing, 'AttemptPaused', 'read view', 'commit'])
     }).pipe(Effect.provide(attemptRuntime(journal, AttemptFixtures.inProgress)))
   })
 
@@ -29,7 +29,7 @@ describe('PauseAttemptCommand', () => {
       yield* AttemptFixtures.atMinute(3)
       yield* PauseAttemptCommand.execute(AttemptFixtures.attemptKey)
 
-      expect(journal.entries).toEqual([...pausing, 'commit'])
+      expect(journal.entries).toEqual([...pausing, 'read view', 'commit'])
     }).pipe(Effect.provide(attemptRuntime(journal, AttemptFixtures.pausedAt(2))))
   })
 

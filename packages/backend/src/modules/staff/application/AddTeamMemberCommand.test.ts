@@ -18,7 +18,9 @@ describe('AddTeamMemberCommand', () => {
     const journal = makeJournal()
 
     return Effect.gen(function* () {
-      expect(yield* AddTeamMemberCommand.execute(input)).toBe(StaffPorts.learner)
+      expect(yield* AddTeamMemberCommand.execute(input)).toEqual(
+        StaffPorts.teamMember(StaffPorts.learner),
+      )
       expect(journal.entries).toEqual([
         'begin',
         'lock',
@@ -27,6 +29,7 @@ describe('AddTeamMemberCommand', () => {
         'grant learner content:edit',
         'added content:edit by account',
         'activity add_team_member by account',
+        'read learner',
         'commit',
       ])
     }).pipe(Effect.provide(StaffPorts.staffServices(journal)))

@@ -38,6 +38,7 @@ describe('StartStudySessionCommand', () => {
         Layer.mergeAll(
           ApplicationFixtures.assignedPath,
           ApplicationFixtures.lockingLearner(journal),
+          ApplicationFixtures.writtenView(journal),
           Layer.mock(StudyMaterialReader)({
             learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
             document: () =>
@@ -66,8 +67,14 @@ describe('StartStudySessionCommand', () => {
     Effect.gen(function* () {
       const { journal, command } = run()
 
-      expect(yield* command).toBe(StudyFixtures.sessionId)
-      expect(journal.entries).toEqual(['begin', 'lock user', 'create 2 at goal 3', 'commit'])
+      expect(yield* command).toEqual(ApplicationFixtures.storedSession())
+      expect(journal.entries).toEqual([
+        'begin',
+        'lock user',
+        'create 2 at goal 3',
+        'read session',
+        'commit',
+      ])
     }),
   )
 
