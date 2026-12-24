@@ -70,6 +70,7 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
   )
 
 const helpers = {
+  gamification: ['AccountProgress', 'LearningRewards', 'StreakProgress'],
   learning: ['DailyPlans', 'ReviewScheduler'],
   'mock-exams': [
     'AttemptCreation',

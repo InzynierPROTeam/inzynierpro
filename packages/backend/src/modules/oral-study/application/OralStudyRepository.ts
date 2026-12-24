@@ -65,6 +65,11 @@ export class OralStudyRepository extends Context.Service<
       selfAssessment: OralSelfAssessment,
       earnedXp: LearningXp,
     ) => Effect.Effect<StoredOralSelfAssessment, InfrastructureError>
+    readonly storeSelfAssessmentXp: (
+      sessionId: OralStudySessionId,
+      position: SessionQuestionPosition,
+      earnedXp: LearningXp,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly moveSession: (
       sessionId: OralStudySessionId,
       currentPosition: SessionQuestionPosition,

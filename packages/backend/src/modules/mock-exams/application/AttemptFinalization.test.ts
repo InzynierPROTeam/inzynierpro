@@ -1,23 +1,17 @@
 import { describe, expect, it } from '@effect/vitest'
 import { unpausedMockExamPassBadge } from '@inzpro/domain/modules/learning-xp/badge'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
-import {
-  examAnswerXpReason,
-  finishedExamXpReason,
-} from '@inzpro/domain/modules/learning-xp/xp-reason'
 import { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
-import { DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Effect, Layer, Option } from 'effect'
 import {
+  AnswerFact,
+  type GrantedRewards,
   LearningAchievement,
-  type LearningRewards,
-  LearningRewardsService,
-  noLearningRewards,
-  reachedStreakAchievements,
-} from '~backend/modules/learning-xp/public.js'
+  LearningRewards,
+  noRewards,
+} from '~backend/modules/gamification/public.js'
 import { studyDayOf } from '~backend/modules/learning/public.js'
-import { passedMockExamBridgeOf, StreakActivityService } from '~backend/modules/streak/public.js'
-import { writtenAnswerXpKey, WrittenEvidence } from '~backend/modules/written-study/public.js'
+import { WrittenEvidence } from '~backend/modules/written-study/public.js'
 
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'
@@ -49,7 +43,7 @@ const sheet = {
 
 const [first, second] = sheet.questions
 
-const earned: LearningRewards['badges'] = [
+const earned: GrantedRewards['badges'] = [
   { code: unpausedMockExamPassBadge, xp: LearningXp.make(50) },
 ]
 
@@ -73,16 +67,16 @@ const recording = (retryOf: Option.Option<MockExamAttemptId>) => {
     Layer.mock(WrittenEvidence)({
       recordExamAnswers: batch => record(undefined, 'evidence', batch),
     }),
-    Layer.mock(LearningRewardsService)({
-      awardXpBatch: (_, awards) => record(LearningXp.make(3), 'answer XP', awards),
-      awardXp: (award, dailyLimit) => record(award.amount, 'completion XP', award, dailyLimit),
-      grantLearningRewards: (_, achievements, badges) =>
-        record({ roundReward: Option.none(), badges: earned }, 'rewards', achievements, badges),
-    }),
-    Layer.mock(StreakActivityService)({
-      grantStreakBridges: (_, grant) => record(undefined, 'bridges', grant),
-      recordStreakAnswers: (_, at, count) =>
-        record(Option.some(StreakLength.make(7)), 'streak', at, count),
+    Layer.mock(LearningRewards)({
+      record: activity =>
+        record(
+          {
+            earnedXp: LearningXp.make(23),
+            rewards: { roundReward: Option.none(), badges: earned },
+          },
+          'reward',
+          activity,
+        ),
     }),
     Layer.mock(ExamStatisticsRepository)({
       recordFinishedExam: statistic => record(undefined, 'statistics', statistic),
@@ -111,14 +105,17 @@ const evidenceOf = (question: typeof first, isCorrect: boolean) => ({
   answeredAt,
 })
 
-const answerAwardOf = (question: typeof first, amount: number) => ({
+const answerFactOf = (question: typeof first, isCorrect: boolean) =>
+  AnswerFact.ExamAnswer({ questionId: question!.questionId, isCorrect, answeredAt })
+
+const activityOf = {
+  userId,
   pathId,
   examSessionId: LearnerPathFixtures.examSessionId,
-  reason: examAnswerXpReason,
-  amount,
-  awardKey: writtenAnswerXpKey(question!.questionId, answeredAt),
-  awardedAt: answeredAt,
-})
+  occurredAt: finishedAt,
+  answers: [answerFactOf(second, false), answerFactOf(first, true)],
+  completedRounds: [],
+}
 
 const score = {
   correct: 1,
@@ -134,7 +131,7 @@ const score = {
 }
 
 describe('AttemptFinalization', () => {
-  it.effect('settles a passed exam: evidence, XP, streak, badges, result and statistics', () =>
+  it.effect('settles a passed exam: evidence, reward, result and statistics', () =>
     Effect.gen(function* () {
       const { calls, settle } = recording(Option.none())
 
@@ -153,29 +150,13 @@ describe('AttemptFinalization', () => {
             answers: [evidenceOf(second, false), evidenceOf(first, true)],
           },
         ],
-        ['answer XP', [answerAwardOf(second, 1), answerAwardOf(first, 2)]],
         [
-          'completion XP',
+          'reward',
           {
-            userId,
-            pathId,
-            examSessionId: LearnerPathFixtures.examSessionId,
-            reason: finishedExamXpReason,
-            amount: 20,
-            awardKey: `exam-finished:${attemptId}`,
-            awardedAt: finishedAt,
+            ...activityOf,
+            finishedExam: Option.some({ attemptId, passed: true }),
+            achievements: [LearningAchievement.PassedMockExamWithoutPause()],
           },
-          3,
-        ],
-        ['bridges', passedMockExamBridgeOf(finishedAt)],
-        ['streak', answeredAt, DailyAnswerCount.make(2)],
-        [
-          'rewards',
-          [
-            LearningAchievement.PassedMockExam(),
-            ...reachedStreakAchievements(Option.some(StreakLength.make(7))),
-          ],
-          [unpausedMockExamPassBadge],
         ],
         ['finish', { result: score, earnedXp: 23, badges: earned }],
         [
@@ -193,21 +174,17 @@ describe('AttemptFinalization', () => {
     }),
   )
 
-  it.effect('pays a retry for its answers only and keeps it out of the statistics', () =>
+  it.effect('reports a retry without a finished exam and keeps it out of the statistics', () =>
     Effect.gen(function* () {
       const { calls, settle } = recording(Option.some(retrySource))
 
       yield* settle
 
-      expect(calls.map(([name]) => name)).toEqual([
-        'freeze',
-        'evidence',
-        'answer XP',
-        'streak',
-        'rewards',
-        'finish',
+      expect(calls.map(([name]) => name)).toEqual(['freeze', 'evidence', 'reward', 'finish'])
+      expect(calls[2]).toEqual([
+        'reward',
+        { ...activityOf, finishedExam: Option.none(), achievements: [] },
       ])
-      expect(calls.at(-1)).toMatchObject(['finish', { earnedXp: 3 }])
     }),
   )
 
@@ -225,14 +202,13 @@ describe('AttemptFinalization', () => {
             LearnerPathFixtures.assignedPath(),
             Layer.mock(MockExamAttemptRepository)({}),
             Layer.mock(WrittenEvidence)({}),
-            Layer.mock(LearningRewardsService)({}),
-            Layer.mock(StreakActivityService)({}),
+            Layer.mock(LearningRewards)({}),
             Layer.mock(ExamStatisticsRepository)({}),
           ),
         ),
       )
 
-      expect(rewards).toEqual(noLearningRewards)
+      expect(rewards).toEqual(noRewards)
     }),
   )
 })

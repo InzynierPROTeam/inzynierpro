@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
+import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Layer, Option } from 'effect'
-import { LearningRewardsService, noLearningRewards } from '~backend/modules/learning-xp/public.js'
+import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { WrittenStudySession } from '../domain/WrittenStudySession.js'
@@ -29,11 +30,11 @@ describe('EndStudySessionCommand', () => {
             find: () => Effect.succeed(found),
             save: () => journal.note('save'),
           }),
-          Layer.mock(LearningRewardsService)({
-            grantLearningRewards: (_, achievements) =>
+          Layer.mock(LearningRewards)({
+            record: ({ achievements }) =>
               Effect.as(
                 journal.note(`grant ${achievements.map(achievement => achievement._tag).join()}`),
-                noLearningRewards,
+                { earnedXp: LearningXp.make(0), rewards: noRewards },
               ),
           }),
         ),
@@ -75,7 +76,7 @@ describe('EndStudySessionCommand', () => {
       )
 
       expect(yield* command).toEqual({
-        rewards: noLearningRewards,
+        rewards: noRewards,
         session: ApplicationFixtures.storedSession(),
       })
       expect(journal.entries).toEqual(['begin', 'lock user', 'read session', 'commit'])

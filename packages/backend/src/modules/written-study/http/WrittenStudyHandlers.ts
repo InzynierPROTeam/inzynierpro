@@ -31,6 +31,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import * as SharedResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
 import {
   questionReferenceContents,
   type WithQuestionReferences,
@@ -255,7 +256,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
         Effect.flatMap(EndStudySessionCommand.execute),
         Effect.map(({ rewards, session }) => ({
           session: WrittenStudyResponseMapper.toSessionResponse(session),
-          rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards),
+          rewards: SharedResponseMapper.toResponse(rewards),
         })),
         Effect.catchTags({
           PathPermissionDenied: pathAccessDenied,
@@ -307,7 +308,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Study', handlers =>
           sessionQuestionResponse(params.qualificationPathId)(question).pipe(
             Effect.map(signed => ({
               awardedXp,
-              rewards: WrittenStudyResponseMapper.toRewardsResponse(rewards),
+              rewards: SharedResponseMapper.toResponse(rewards),
               question: signed,
               session: WrittenStudyResponseMapper.toSessionResponse(session),
             })),

@@ -1,7 +1,7 @@
 import type { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import type { StreakLength } from '@inzpro/domain/modules/streak/streak'
+import type { EarnedBadge } from '~backend/modules/gamification/public.js'
 import type { UserProfile } from '~backend/modules/identity/public.js'
-import type { EarnedBadge } from '~backend/modules/learning-xp/domain/LearningRewardModel.js'
 import type { UserQualificationPath } from '~backend/modules/preparation/domain/PreparationModel.js'
 
 export type PublicProfile = {

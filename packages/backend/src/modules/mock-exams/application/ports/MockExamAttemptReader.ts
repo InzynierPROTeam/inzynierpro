@@ -15,7 +15,7 @@ import type {
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/database/CursorPagination.js'
-import type { GrantedBadge } from '~backend/modules/learning-xp/public.js'
+import type { GrantedBadge } from '~backend/modules/gamification/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'
