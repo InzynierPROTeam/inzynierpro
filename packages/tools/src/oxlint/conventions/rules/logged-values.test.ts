@@ -21,7 +21,7 @@ tester.run('conventions/logged-values', loggedValuesRule, {
     { filename: file, code: 'const log = Effect.logInfo(payload.id, redact(email))' },
     { filename: file, code: 'const sent = mailer.send(email)' },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/application/Command.ts',
+      filename: '/repo/packages/backend/src/modules/material-updates/application/Command.ts',
       code: 'const log = Effect.logInfo(payload)',
     },
   ],

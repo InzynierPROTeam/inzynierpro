@@ -6,22 +6,23 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import {
-  listKnowledgeChecks,
-  listOralKnowledgeChecks,
-} from '../application/KnowledgeCheckCatalogueQuery.js'
-import {
-  knowledgeCheckContents,
-  toKnowledgeCheckDto,
-  toKnowledgeCheckSummaryDto,
-} from './KnowledgeCheckCatalogueMappers.js'
+import * as ListKnowledgeChecksQuery from '../application/ListKnowledgeChecksQuery.js'
+import * as ListOralKnowledgeChecksQuery from '../application/ListOralKnowledgeChecksQuery.js'
+import * as KnowledgeCheckCatalogueResponseMapper from './KnowledgeCheckCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckCatalogue', handlers =>
   handlers
     .handle('ListKnowledgeChecks', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listKnowledgeChecks(user.id, query)),
-        Effect.map(page => mapOffsetPage(page, toKnowledgeCheckSummaryDto)),
+        Effect.flatMap(user =>
+          ListKnowledgeChecksQuery.execute({
+            actorId: user.id,
+            filter: query,
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckSummaryDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -29,9 +30,18 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckCatalogue', 
     )
     .handle('ListOralKnowledgeChecks', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralKnowledgeChecks(user.id, params.questionId, query)),
+        Effect.flatMap(user =>
+          ListOralKnowledgeChecksQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
         Effect.flatMap(
-          withOffsetPageContentAssetAddresses(knowledgeCheckContents, toKnowledgeCheckDto),
+          withOffsetPageContentAssetAddresses(
+            KnowledgeCheckCatalogueResponseMapper.knowledgeCheckContents,
+            KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckDto,
+          ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

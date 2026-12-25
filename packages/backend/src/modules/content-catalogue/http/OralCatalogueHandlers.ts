@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CatalogueQuestionNotFound } from '@inzpro/api-contracts/modules/content-catalogue/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -6,33 +7,26 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import {
-  getOralQuestion,
-  getOralRevision,
-  listOralCategories,
-  listOralChambers,
-  listOralQuestions,
-  listOralRegionalLinks,
-  listOralRevisions,
-  listOralStructureChanges,
-  listOralWorkItems,
-} from '../application/OralCatalogueQuery.js'
-import { toRevisionSummaryDto, toWorkItemDto } from './CatalogueMappers.js'
-import { catalogueQuestionNotFound } from './Errors.js'
-import {
-  toOralQuestionDetailsDto,
-  toOralQuestionSummaryDto,
-  toOralRegionalLinkDto,
-  toOralRevisionDto,
-  toOralStructureChangeDto,
-} from './OralCatalogueMappers.js'
+import * as GetOralQuestionQuery from '../application/GetOralQuestionQuery.js'
+import * as GetOralRevisionQuery from '../application/GetOralRevisionQuery.js'
+import * as ListOralCategoriesQuery from '../application/ListOralCategoriesQuery.js'
+import * as ListOralChambersQuery from '../application/ListOralChambersQuery.js'
+import * as ListOralQuestionsQuery from '../application/ListOralQuestionsQuery.js'
+import * as ListOralRegionalLinksQuery from '../application/ListOralRegionalLinksQuery.js'
+import * as ListOralRevisionsQuery from '../application/ListOralRevisionsQuery.js'
+import * as ListOralStructureChangesQuery from '../application/ListOralStructureChangesQuery.js'
+import * as ListOralWorkItemsQuery from '../application/ListOralWorkItemsQuery.js'
+import * as CatalogueResponseMapper from './CatalogueResponseMapper.js'
+import * as OralCatalogueResponseMapper from './OralCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =>
   handlers
     .handle('ListOralQuestions', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralQuestions(user.id, query)),
-        Effect.map(page => mapOffsetPage(page, toOralQuestionSummaryDto)),
+        Effect.flatMap(user => ListOralQuestionsQuery.execute({ actorId: user.id, filter: query })),
+        Effect.map(page =>
+          mapOffsetPage(page, OralCatalogueResponseMapper.toOralQuestionSummaryDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -40,18 +34,29 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('GetOralQuestion', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getOralQuestion(user.id, params.questionId)),
-        Effect.map(toOralQuestionDetailsDto),
+        Effect.flatMap(user =>
+          GetOralQuestionQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+          }),
+        ),
+        Effect.map(OralCatalogueResponseMapper.toOralQuestionDetailsDto),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
+          CatalogueQuestionNotFound: () => Effect.fail(new CatalogueQuestionNotFound()),
         }),
       ),
     )
     .handle('ListOralRevisions', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralRevisions(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
+        Effect.flatMap(user =>
+          ListOralRevisionsQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toRevisionSummaryDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -59,23 +64,37 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('GetOralRevision', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getOralRevision(user.id, params.questionId, params.revisionId)),
+        Effect.flatMap(user =>
+          GetOralRevisionQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            revisionId: params.revisionId,
+          }),
+        ),
         Effect.flatMap(
           withContentAssetAddresses(
             revision => [revision.body, revision.answer],
-            toOralRevisionDto,
+            OralCatalogueResponseMapper.toOralRevisionDto,
           ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
+          CatalogueQuestionNotFound: () => Effect.fail(new CatalogueQuestionNotFound()),
         }),
       ),
     )
     .handle('ListOralStructureChanges', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralStructureChanges(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toOralStructureChangeDto)),
+        Effect.flatMap(user =>
+          ListOralStructureChangesQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, OralCatalogueResponseMapper.toOralStructureChangeDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -83,8 +102,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('ListOralWorkItems', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralWorkItems(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
+        Effect.flatMap(user =>
+          ListOralWorkItemsQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toWorkItemDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -92,8 +117,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('ListOralRegionalLinks', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralRegionalLinks(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toOralRegionalLinkDto)),
+        Effect.flatMap(user =>
+          ListOralRegionalLinksQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, OralCatalogueResponseMapper.toOralRegionalLinkDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -101,7 +132,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('ListOralChambers', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralChambers(user.id, query)),
+        Effect.flatMap(user => ListOralChambersQuery.execute({ actorId: user.id, filter: query })),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -109,7 +140,12 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
     )
     .handle('ListOralCategories', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listOralCategories(user.id, query)),
+        Effect.flatMap(user =>
+          ListOralCategoriesQuery.execute({
+            actorId: user.id,
+            filter: query,
+          }),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

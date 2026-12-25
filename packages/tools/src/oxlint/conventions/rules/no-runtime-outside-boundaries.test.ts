@@ -15,7 +15,7 @@ tester.run('conventions/no-runtime-outside-boundaries', noRuntimeOutsideBoundari
     { filename: file('testing/SharedApi.ts'), code: run },
     { filename: file('modules/study/testing/Fixtures.ts'), code: run },
     { filename: file('modules/study/application/StartSessionCommand.test.ts'), code: run },
-    { filename: file('modules/profiles/infrastructure/FileClient.ts'), code: run },
+    { filename: file('modules/material-updates/infrastructure/FileClient.ts'), code: run },
     { filename: file('modules/study/application/RunQuery.ts'), code: 'const value = job.run(1)' },
     { filename: '/repo/apps/platform/src/lib/api.ts', code: run },
     { filename: '/repo/packages/auth/src/index.ts', code: run },
