@@ -18,7 +18,7 @@ Domain depends on no other workspace package. `utils` may consume its vocabulary
 
 The permitted workspace directions are defined in [policy.ts](../tools/src/oxlint/architecture-policy.ts). Follow the [architecture guide](../../docs/architecture.md) for imports, wildcard exports, test exceptions and verification.
 
-Vocabulary with a business owner is grouped by module under `src/modules`. The common date-time module separates `UtcIsoDateTime` (a canonical UTC ISO string for public DTOs) from `DateTimeUtc` (an Effect UTC codec for private backend models and SQL boundaries). Public schemas retain ISO/null without runtime transformations; a backend module's response mappers in `http/` map rich dates and Option to DTOs. Catalogue IDs are concretely branded; goal versions and question counts also have dedicated brands.
+Vocabulary with a business owner is grouped by module under `src/modules`. The common date-time module separates `UtcIsoDateTime` (a canonical UTC ISO string for public DTOs) from `DateTimeUtc` (an Effect UTC codec for private backend models and SQL boundaries). Public schemas retain ISO/null without runtime transformations; a backend module's mappers in `http/` map rich dates and Option to DTOs. Catalogue IDs are concretely branded; goal versions and question counts also have dedicated brands.
 
 `common/role` holds the account roles (`user`, `staff`, `admin`) and `common/permission` the permissions a `staff` account can hold, with `hasPermission`; what only the team module needs, such as the access history items, stays in `modules/staff`.
 
