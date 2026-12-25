@@ -193,7 +193,6 @@ describe('modules the backend rules skip', () => {
     expect(legacyModules).toEqual([
       'content-catalogue',
       'material-updates',
-      'oral-study',
       'path-reset',
       'profiles',
       'source-editorial',

@@ -1,5 +1,4 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
-import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -94,6 +93,7 @@ class WrittenLearningEventsRow extends Model.Class<WrittenLearningEventsRow>(
   isCorrect: Schema.Boolean,
   assistance: AssistanceLevel,
   answeredAt: DateTimeUtc,
+  rulesVersion: Schema.String,
   studySessionId: Model.FieldOption(StudySessionId),
   position: Model.FieldOption(Schema.Int),
   mockExamAttemptId: Model.FieldOption(MockExamAttemptId),
@@ -150,7 +150,6 @@ class WrittenReviewStatesRow extends Model.Class<WrittenReviewStatesRow>(
   qualificationPathId: QualificationPathId,
   questionId: WrittenQuestionId,
   substantiveRevisionId: QuestionRevisionId,
-  learningEventId: Uuid,
   rulesVersion: Schema.String,
   dueAt: DateTimeUtc,
   lastReviewAt: Model.FieldOption(DateTimeUtc),

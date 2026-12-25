@@ -1,0 +1,130 @@
+import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { Effect } from 'effect'
+import { examRuntime } from '~backend/testing/ExamContent.js'
+import {
+  publishOralExamRevision,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import { refusalOf, studyLearner } from './StudyLearner.js'
+
+integration('oral study sessions', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('starts from the preview, is assessed to the end and summarised', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId } = yield* studyLearner(2)
+
+        expect(yield* learner.preview({ categoryId })).toMatchObject({
+          category: { id: categoryId, availableQuestionCount: 2, completedQuestionCount: 0 },
+          settings: { canChangeQuestionCount: false, defaultQuestionCount: 2 },
+          reportedInMyChamberQuestionCount: null,
+        })
+
+        const { id } = yield* learner.start(categoryId)
+        const assessed = yield* learner.assess(id, 1, 'medium')
+
+        expect(assessed.question.selfAssessment).toMatchObject({ value: 'medium' })
+        expect(assessed.session).toMatchObject({
+          status: 'active',
+          progress: { answered: 1, total: 2 },
+        })
+        expect(yield* learner.latest(categoryId)).toEqual(assessed.session)
+        expect(yield* learner.summary(id)).toBeNull()
+
+        yield* learner.assess(id, 2, 'hard')
+
+        expect((yield* learner.end(id)).session.status).toBe('ended')
+        expect(yield* learner.summary(id)).toMatchObject({
+          result: { hard: 1, medium: 1, easy: 0 },
+        })
+
+        const first = yield* learner.results(id, { limit: PageLimit.make(1) })
+
+        const rest = yield* learner.results(id, {
+          limit: PageLimit.make(1),
+          cursor: first.meta.hasMore ? first.meta.nextCursor : undefined,
+        })
+
+        expect([...first.data, ...rest.data]).toMatchObject([
+          { position: 1, selfAssessment: 'medium' },
+          { position: 2, selfAssessment: 'hard' },
+        ])
+      }),
+    )
+
+    it.effect('returns the stored assessment on a retry and refuses another one', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId } = yield* studyLearner(2)
+        const { id } = yield* learner.start(categoryId)
+        const first = yield* learner.assess(id, 1, 'easy')
+        const retried = yield* learner.assess(id, 1, 'easy')
+
+        expect(retried.awardedXp).toBe(0)
+        expect(retried.question).toEqual(first.question)
+        expect(yield* refusalOf(learner.assess(id, 1, 'hard'))).toBe(
+          'OralSelfAssessmentAlreadySubmitted',
+        )
+
+        yield* learner.end(id)
+
+        expect(yield* refusalOf(learner.assess(id, 2))).toBe('StudySessionEnded')
+      }),
+    )
+
+    it.effect('takes no assessment of a withdrawn question and keeps ended results', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId } = yield* studyLearner(2)
+        const { id } = yield* learner.start(categoryId)
+        const [first, second] = yield* learner.questions(id, 2)
+
+        yield* learner.assess(id, 1)
+        yield* withdrawOralExamQuestion(second!.oralRevisionId)
+
+        expect((yield* learner.question(id, 2))!.isWithdrawn).toBe(true)
+        expect(yield* refusalOf(learner.assess(id, 2))).toBe('SessionQuestionWithdrawn')
+
+        yield* learner.end(id)
+
+        const summary = yield* learner.summary(id)
+        const results = yield* learner.results(id)
+
+        yield* withdrawOralExamQuestion(first!.oralRevisionId)
+
+        expect(yield* learner.summary(id)).toEqual(summary)
+        expect((yield* learner.results(id)).data).toMatchObject(
+          results.data.map(({ position, selfAssessment }) => ({ position, selfAssessment })),
+        )
+      }),
+    )
+
+    it.effect('keeps its pinned revisions and new sessions use the published ones', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(1)
+        const { id } = yield* learner.start(categoryId)
+        const revised = yield* publishOralExamRevision(questions[0]!.id)
+
+        expect((yield* learner.question(id, 1))!.oralRevisionId).toBe(questions[0]!.revisionId)
+
+        yield* learner.end(id)
+
+        const next = yield* learner.start(categoryId)
+
+        expect((yield* learner.question(next.id, 1))!.oralRevisionId).toBe(revised.revisionId)
+      }),
+    )
+
+    it.effect('stays private to its owner', () =>
+      Effect.gen(function* () {
+        const owner = yield* studyLearner(1)
+        const stranger = yield* studyLearner(1)
+        const { id } = yield* owner.learner.start(owner.categoryId)
+
+        expect(yield* stranger.learner.read(id)).toBeNull()
+        expect(yield* stranger.learner.question(id, 1)).toBeNull()
+        expect(yield* refusalOf(stranger.learner.end(id))).toBe('StudySessionNotFound')
+      }),
+    )
+  })
+})
