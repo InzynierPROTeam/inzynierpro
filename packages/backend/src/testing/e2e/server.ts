@@ -23,6 +23,7 @@ import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialU
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
 import { recordedEli } from '~backend/testing/RecordedEli.js'
+import { patientRedisCommands } from '~backend/testing/TestRedis.js'
 
 import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
 
@@ -88,6 +89,7 @@ const program = Effect.gen(function* () {
     Layer.mergeAll(
       eliWorker,
       httpServerLayer(config).pipe(
+        Layer.provide(patientRedisCommands),
         Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
         Layer.provide(EmailLayer(outboxAdapter(outbox))),
         Layer.provide(fixedWallClockLayer(catalogueTestTime)),

@@ -11,6 +11,7 @@ import { Digest, SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpServerRequest } from 'effect/http'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { patientRedisCommands } from '~backend/testing/TestRedis.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import {
@@ -28,7 +29,7 @@ const unavailableStore = Layer.succeed(RateLimiter, {
 
 const redisStore = Layer.unwrap(
   Effect.map(Config.Redacted('REDIS_URL'), url => redisLayer({ url })),
-)
+).pipe(Layer.provide(patientRedisCommands))
 
 const limiter = rateLimiterLayer.pipe(Layer.provide(redisStore))
 

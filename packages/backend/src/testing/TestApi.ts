@@ -8,7 +8,7 @@ import { BusinessClock } from './BusinessClock.js'
 import { TestBucket } from './TestBucket.js'
 import { TestDatabase } from './TestDatabase.js'
 import { TestMailbox } from './TestMailbox.js'
-import { TestRedis } from './TestRedis.js'
+import { patientRedisCommands, TestRedis } from './TestRedis.js'
 
 const testPoolSize = 5
 
@@ -34,7 +34,10 @@ const server = (overrides: Partial<Env>) =>
   )
 
 export const configured = (overrides: Partial<Env>) =>
-  server(overrides).pipe(Layer.provideMerge(NodeHttpServer.layerTest))
+  server(overrides).pipe(
+    Layer.provideMerge(NodeHttpServer.layerTest),
+    Layer.provide(patientRedisCommands),
+  )
 
 export const layer = configured({}).pipe(
   Layer.provideMerge(Layer.mergeAll(TestMailbox.layer, BusinessClock.layer)),
