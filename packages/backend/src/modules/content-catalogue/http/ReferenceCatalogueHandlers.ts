@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CatalogueDocumentMaterialNotFound } from '@inzpro/api-contracts/modules/content-catalogue/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -6,22 +7,26 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import {
-  getDocumentFragment,
-  getDocumentPdfAddress,
-  getDocumentSections,
-  listContentDocuments,
-  listContentPaths,
-} from '../application/ReferenceCatalogueQuery.js'
-import { catalogueDocumentMaterialNotFound } from './Errors.js'
-import { toContentDocumentDto, toDocumentFragmentDto } from './ReferenceCatalogueMappers.js'
+import * as GetCatalogueDocumentFragmentQuery from '../application/GetCatalogueDocumentFragmentQuery.js'
+import * as GetCatalogueDocumentPdfQuery from '../application/GetCatalogueDocumentPdfQuery.js'
+import * as GetCatalogueDocumentSectionsQuery from '../application/GetCatalogueDocumentSectionsQuery.js'
+import * as ListContentDocumentsQuery from '../application/ListContentDocumentsQuery.js'
+import * as ListContentPathsQuery from '../application/ListContentPathsQuery.js'
+import * as ReferenceCatalogueResponseMapper from './ReferenceCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handlers =>
   handlers
     .handle('ListContentDocuments', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listContentDocuments(user.id, query)),
-        Effect.map(page => mapOffsetPage(page, toContentDocumentDto)),
+        Effect.flatMap(user =>
+          ListContentDocumentsQuery.execute({
+            actorId: user.id,
+            filter: query,
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, ReferenceCatalogueResponseMapper.toContentDocumentDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -29,47 +34,66 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
     )
     .handle('GetCatalogueDocumentFragment', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getDocumentFragment(user.id, params.documentId, query.address)),
+        Effect.flatMap(user =>
+          GetCatalogueDocumentFragmentQuery.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+            address: query.address,
+          }),
+        ),
         Effect.flatMap(
           withContentAssetAddresses(
             fragment => fragment.sections.flatMap(section => Option.toArray(section.content)),
-            toDocumentFragmentDto,
+            ReferenceCatalogueResponseMapper.toDocumentFragmentDto,
           ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
+          CatalogueDocumentMaterialNotFound: () =>
+            Effect.fail(new CatalogueDocumentMaterialNotFound()),
         }),
       ),
     )
     .handle('GetCatalogueDocumentSections', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getDocumentSections(user.id, params.documentId)),
+        Effect.flatMap(user =>
+          GetCatalogueDocumentSectionsQuery.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+          }),
+        ),
         Effect.flatMap(
           withContentAssetAddresses(
             fragment => fragment.sections.flatMap(section => Option.toArray(section.content)),
-            toDocumentFragmentDto,
+            ReferenceCatalogueResponseMapper.toDocumentFragmentDto,
           ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
+          CatalogueDocumentMaterialNotFound: () =>
+            Effect.fail(new CatalogueDocumentMaterialNotFound()),
         }),
       ),
     )
     .handle('GetCatalogueDocumentPdf', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getDocumentPdfAddress(user.id, params.documentId)),
+        Effect.flatMap(user =>
+          GetCatalogueDocumentPdfQuery.execute({
+            actorId: user.id,
+            documentId: params.documentId,
+          }),
+        ),
         Effect.map(url => ({ url })),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownDocumentMaterial: () => catalogueDocumentMaterialNotFound,
+          CatalogueDocumentMaterialNotFound: () =>
+            Effect.fail(new CatalogueDocumentMaterialNotFound()),
         }),
       ),
     )
     .handle('ListContentPaths', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listContentPaths(user.id, query)),
+        Effect.flatMap(user => ListContentPathsQuery.execute({ actorId: user.id, filter: query })),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

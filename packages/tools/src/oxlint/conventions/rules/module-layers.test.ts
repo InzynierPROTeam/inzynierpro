@@ -3,7 +3,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { moduleLayersRule } from './module-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => `/repo/packages/backend/src/modules/profiles/${name}`
+const file = (name: string) => `/repo/packages/backend/src/modules/path-reset/${name}`
 
 tester.run('conventions/module-layers', moduleLayersRule, {
   valid: [
@@ -129,8 +129,8 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
-      code: "import { StudyAccess } from '~backend/modules/written-study/public.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import { StudyAccess } from '~backend/modules/sources/public.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
@@ -243,7 +243,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('http/Handlers.ts'),
-      code: "import { PreparationRepository } from '~backend/modules/profiles/application/PreparationRepository.js'",
+      code: "import { PreparationRepository } from '~backend/modules/path-reset/application/PreparationRepository.js'",
       errors: [{ messageId: 'repository' }],
     },
     {
@@ -263,13 +263,13 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ArchivePathCommand.ts'),
-      code: "import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import { StudyReader } from '~backend/modules/sources/application/StudyReader.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: file('domain/PreparationModel.ts'),
-      code: "import type { SessionId } from '../../written-study/domain/StudySessionModel.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import type { SessionId } from '../../sources/domain/StudySessionModel.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: '/repo/packages/backend/src/modules/source-editorial/http/Handlers.ts',

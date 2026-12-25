@@ -2,10 +2,6 @@ import { Duration, Effect, Layer, Schedule } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { Transaction } from '~backend/database/Transaction.js'
-import * as KnowledgeCheckCatalogueHandlers from '~backend/modules/content-catalogue/http/KnowledgeCheckCatalogueHandlers.js'
-import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/OralCatalogueHandlers.js'
-import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
-import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/http/WrittenCatalogueHandlers.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as EditorialWork from '~backend/modules/editorial-work/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
@@ -24,7 +20,7 @@ import * as OralStudy from '~backend/modules/oral-study/layers.js'
 import * as PathResetHandlers from '~backend/modules/path-reset/http/Handlers.js'
 import * as PathReset from '~backend/modules/path-reset/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
-import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
+import * as PublicProfile from '~backend/modules/public-profile/layers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import * as EliBuildJob from '~backend/modules/source-editorial/application/EliBuildJob.js'
 import * as RecoverEditionReviewsCommand from '~backend/modules/source-editorial/application/RecoverEditionReviewsCommand.js'
@@ -152,7 +148,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       OralStudy.handlers,
       MockExams.handlers,
       Qualifications.handlers,
-      ProfilesHandlers.layer,
+      PublicProfile.handlers,
       Gamification.handlers,
       PathResetHandlers.layer,
       Sources.handlers,
@@ -161,10 +157,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       LearningContent.handlers,
       WrittenDraftsHandlers.layer,
       OralDraftsHandlers.layer,
-      ReferenceCatalogueHandlers.layer,
-      WrittenCatalogueHandlers.layer,
-      OralCatalogueHandlers.layer,
-      KnowledgeCheckCatalogueHandlers.layer,
+      ContentCatalogue.handlers,
       Submissions.handlers,
       IntakeHandlers.layer,
       WorkSubmissionHandlers.layer,
