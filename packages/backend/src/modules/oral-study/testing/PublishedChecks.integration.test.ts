@@ -1,7 +1,12 @@
 import { expect } from '@effect/vitest'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import {
+  publishOralExamRevision,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import * as StudyLearner from './StudyLearner.js'
@@ -66,6 +71,36 @@ integration('published knowledge checks in the oral mini-quiz', shared => {
         yield* check.publish
 
         expect(yield* offered).toEqual(['true_false'])
+      }),
+    )
+
+    it.effect('offers no new quiz from a withdrawn check or withdrawn current wording', () =>
+      Effect.gen(function* () {
+        const withdrawnCheck = yield* finished
+        const withdrawnWording = yield* finished
+
+        const offeredTo = ({ learner, sessionId }: typeof withdrawnCheck) =>
+          Effect.map(learner.quiz(sessionId), state => state!.availableFormats)
+
+        const check = yield* publishCheck(withdrawnCheck.question)
+        const other = yield* publishCheck(withdrawnWording.question)
+
+        yield* check.publish
+        yield* other.publish
+
+        expect(yield* offeredTo(withdrawnCheck)).toEqual(['true_false'])
+        expect(yield* offeredTo(withdrawnWording)).toEqual(['true_false'])
+
+        const reworded = yield* publishOralExamRevision(
+          withdrawnWording.question.id,
+          cosmeticChange,
+        )
+
+        yield* check.withdraw
+        yield* withdrawOralExamQuestion(reworded.revisionId)
+
+        expect(yield* offeredTo(withdrawnCheck)).toEqual([])
+        expect(yield* offeredTo(withdrawnWording)).toEqual([])
       }),
     )
 
