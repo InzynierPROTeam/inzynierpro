@@ -1,11 +1,12 @@
 import { OralSessionAlreadyStarted } from '@inzpro/api-contracts/modules/oral-study/errors'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Button } from '@inzpro/ui/components/button'
+import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 import type React from 'react'
+import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useStartOralFavoritesSession } from '../hooks/useStartOralFavoritesSession'
@@ -65,11 +66,12 @@ export const StartOralFavoritesSessionButton: React.FC<StartOralFavoritesSession
     )
 
   return (
-    <Button
+    <PreviewStartButton
+      previewQueryKey={oralStudyKeys.oralFavorites(user.id)}
       disabled={mutation.isPending}
       onClick={startSession}
     >
       Zacznij sesję ulubionych
-    </Button>
+    </PreviewStartButton>
   )
 }

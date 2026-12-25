@@ -16,8 +16,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { abandonExam } from '../actions'
-import { attemptQuestionRouteApi } from '../utils'
-import { endAttemptErrorMessage } from '../utils'
+import { attemptQuestionRouteApi, endAttemptErrorMessage } from '../utils'
 
 type AbandonAttemptDialogContentProps = Pick<
   React.ComponentProps<typeof DialogContent>,

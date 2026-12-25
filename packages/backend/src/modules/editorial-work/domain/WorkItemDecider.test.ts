@@ -36,7 +36,12 @@ const expectRefusal = <Tag extends WorkItemCommand['_tag']>(
   reason: WorkChangeRefusal,
 ) =>
   Effect.gen(function* () {
-    const failure = yield* Effect.flip(WorkItemDecider.decide<Tag>(item, command))
+    const decision: Effect.Effect<
+      ReadonlyArray<WorkItemEvent>,
+      WorkChangeRefused
+    > = WorkItemDecider.decide<Tag>(item, command)
+
+    const failure = yield* Effect.flip(decision)
 
     expect(failure).toEqual(new WorkChangeRefused({ reason }))
   })

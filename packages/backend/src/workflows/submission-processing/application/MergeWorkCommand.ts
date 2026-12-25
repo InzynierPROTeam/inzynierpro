@@ -41,10 +41,10 @@ export const execute = Effect.fn('MergeWorkCommand.execute')(function* ({
             const to = yield* workItems.lock(targetId)
 
             yield* workItems.apply(Option.some(actorId), item, WorkItemCommand.Merge({ to }))
-            yield* submissionRedactions.move(item.id, to.id, Option.none())
             yield* submissionOutcomes.apply(
               transferOutcomes(item.sources, to).map(SubmissionReferencePolicy.toSubmissionOutcome),
             )
+            yield* submissionRedactions.move(item.id, to.id, Option.none())
           }),
         ),
       ),

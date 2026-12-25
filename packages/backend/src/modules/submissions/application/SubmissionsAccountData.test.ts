@@ -14,17 +14,20 @@ describe('SubmissionsAccountData', () => {
       const calls = yield* Ref.make<ReadonlyArray<unknown>>([])
       const note = (...call: ReadonlyArray<unknown>) => Ref.update(calls, seen => [...seen, call])
 
-      yield* SubmissionsAccountData.use(submissionsAccountData =>
+      const written = yield* SubmissionsAccountData.use(submissionsAccountData =>
         submissionsAccountData.forgetAccount(userId),
       ).pipe(
         Effect.provide(
           SubmissionsAccountData.layer.pipe(
             Layer.provide(
               Layer.mergeAll(
-                Layer.mock(SubmissionReader)({}),
+                Layer.mock(SubmissionReader)({
+                  findWithFreeText: id => note('texts', id).pipe(Effect.as([])),
+                }),
                 Layer.mock(RedactionRepository)({ purgeByAuthor: id => note('originals', id) }),
                 Layer.mock(ExamFeedbackRepository)({ forget: id => note('feedback', id) }),
                 Layer.mock(SubmissionRepository)({
+                  lockByAuthor: id => note('lock', id),
                   anonymizeAuthor: id => note('submissions', id),
                 }),
               ),
@@ -35,9 +38,12 @@ describe('SubmissionsAccountData', () => {
 
       expect(yield* Ref.get(calls)).toEqual([
         ['feedback', userId],
+        ['lock', userId],
+        ['texts', userId],
         ['originals', userId],
         ['submissions', userId],
       ])
+      expect(written).toEqual([])
     }),
   )
 })

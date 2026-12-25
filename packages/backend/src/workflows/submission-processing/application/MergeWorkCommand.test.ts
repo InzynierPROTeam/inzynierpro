@@ -17,8 +17,8 @@ describe('MergeWorkCommand', () => {
         `lock ${itemId}`,
         `lock ${targetId}`,
         'Merge',
-        `move redactions ${itemId} ${targetId} all`,
         'outcomes question_report:in_review app_report:in_review',
+        `move redactions ${itemId} ${targetId} all`,
         `activity merge_work ${itemId}`,
         'commit',
       ])

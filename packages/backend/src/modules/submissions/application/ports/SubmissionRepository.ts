@@ -50,6 +50,7 @@ export class SubmissionRepository extends Context.Service<
       status: SubmissionStatus,
       editorReply: Option.Option<EditorReply>,
     ) => Stored<boolean>
+    readonly lockByAuthor: (userId: UserId) => Stored<void>
     readonly anonymizeAuthor: (userId: UserId) => Stored<void>
   }
 >()('backend/submissions/SubmissionRepository') {}

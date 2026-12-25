@@ -4,15 +4,20 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
-import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
+import {
+  AppReportId,
+  AppReportPageUrl,
+  AppReportText,
+} from '@inzpro/domain/modules/submissions/app-report'
+import { appReportSubmission, ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { formatWarsawIsoDate } from '@inzpro/utils/date'
-import { DateTime, Effect, Layer } from 'effect'
+import { DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
+import { SubmissionRedactions } from '~backend/modules/submissions/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer, jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
@@ -338,6 +343,57 @@ integration('account cleanup', shared => {
           expect(
             yield* neighbour.client.Submissions.GetMySubmissions({ query: { limit } }),
           ).toMatchObject({ data: [{ status: 'received', text: 'Test-only report' }] })
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'lists every remaining text for the check alongside editorial changes',
+      () =>
+        Effect.gen(function* () {
+          const account = yield* signedInVisitor
+          const editor = yield* staffVisitor({ role: adminRole, permissions: [] })
+          const transaction = yield* Transaction
+          const submissionRedactions = yield* SubmissionRedactions
+          const secureRandom = yield* SecureRandom.SecureRandom
+
+          const report = yield* account.client.SubmissionIntake.SubmitAppReport({
+            payload: {
+              submissionId: Uuid.make(yield* secureRandom.uuidV7()),
+              category: 'bug',
+              text: AppReportText.make('Test-only report'),
+              pageUrl: AppReportPageUrl.make('https://app.inzynierpro.pl/'),
+              clientVersion: ClientVersion.make('web-test'),
+            },
+          })
+
+          const reportId = Uuid.make(report.id)
+
+          const item = yield* editor.client.WorkItems.CreateTask({
+            payload: { title: 'Zadanie', description: '', priority: 'normal', targets: [] },
+          })
+
+          const redactionId = Option.getOrThrow(
+            yield* submissionRedactions.redact(
+              editor.userId,
+              item.id,
+              { type: appReportSubmission, id: AppReportId.make(reportId) },
+              { position: 0, field: 'text' },
+            ),
+          )
+
+          yield* requestDeletion(account.userId)
+
+          yield* overlap(
+            submissionRedactions.restore(item.id, redactionId),
+            transaction.run(CleanUpAccountCommand.execute(account.userId)),
+          )
+
+          const checks = yield* editor.client.WorkItems.ListWorkItems({
+            query: { sourceId: reportId, kind: 'personal_data_check', limit: PageLimit.make(20) },
+          })
+
+          expect(checks.data).toHaveLength(1)
         }),
       60_000,
     )

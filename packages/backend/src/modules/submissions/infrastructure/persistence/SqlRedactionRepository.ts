@@ -38,6 +38,14 @@ export const layer = Layer.effect(
         return Option.some(id)
       }, InfrastructureError.wrap('RedactionRepository')),
       restore: Effect.fn('SqlRedactionRepository.restore')(function* (itemId, id, now) {
+        const found = yield* redactions.find({ id, itemId, now })
+
+        if (Option.isNone(found)) {
+          return Option.none()
+        }
+
+        yield* textOf(found.value.type, found.value).lockSource(found.value)
+
         const removed = yield* redactions.remove({ id, itemId, now })
 
         if (Option.isNone(removed)) {

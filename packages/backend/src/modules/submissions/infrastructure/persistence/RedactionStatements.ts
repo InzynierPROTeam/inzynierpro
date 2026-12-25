@@ -60,10 +60,27 @@ const lockOriginal = (
   })
 }
 
+const lockSource = (
+  sql: SqlClient.SqlClient,
+  table: Statement.Fragment,
+  atSource: (source: typeof Source.Encoded) => Statement.Fragment,
+) =>
+  SqlSchema.findAll({
+    Request: Source,
+    Result: Schema.Struct({}),
+    execute: source => sql`
+      SELECT 1
+      FROM ${table}
+      WHERE ${atSource(source)}
+      FOR UPDATE
+    `,
+  })
+
 const questionReportComment = (sql: SqlClient.SqlClient) => {
   const atSource = ({ sourceId }: typeof Source.Encoded) => sql`${questionReports.id} = ${sourceId}`
 
   return {
+    lockSource: lockSource(sql, questionReports, atSource),
     lockOriginal: lockOriginal(sql, questionReports, questionReports.comment, atSource),
     redact: SqlSchema.void({
       Request: Replacement,
@@ -91,6 +108,7 @@ const appReportText = (sql: SqlClient.SqlClient) => {
   const atSource = ({ sourceId }: typeof Source.Encoded) => sql`${appReports.id} = ${sourceId}`
 
   return {
+    lockSource: lockSource(sql, appReports, atSource),
     lockOriginal: lockOriginal(sql, appReports, appReports.text, atSource),
     redact: SqlSchema.void({
       Request: Replacement,
@@ -125,6 +143,7 @@ const recalledQuestionField = (
     ])
 
   return {
+    lockSource: lockSource(sql, recalledQuestions, atSource),
     lockOriginal: lockOriginal(sql, recalledQuestions, column, atSource),
     redact: SqlSchema.void({
       Request: Replacement,
@@ -187,6 +206,18 @@ export const makeRedactionStatements = (sql: SqlClient.SqlClient) => ({
     execute: values => sql`
       INSERT INTO ${submissionRedactions} ${sql.insert(values)}
       RETURNING ${insertedRedaction.columns}
+    `,
+  }),
+  find: SqlSchema.findOneOption({
+    Request: Schema.Struct({ id: Uuid, itemId: WorkItemId, now: DateTimeUtc }),
+    Result: removedRedaction.Result,
+    execute: ({ id, itemId, now }) => sql`
+      SELECT ${removedRedaction.columns}
+      FROM ${submissionRedactions}
+      WHERE ${submissionRedactions.id} = ${id}
+        AND ${submissionRedactions.itemId} = ${itemId}
+        AND ${submissionRedactions.expiresAt} > ${now}
+      LIMIT 1
     `,
   }),
   remove: SqlSchema.findOneOption({

@@ -3,11 +3,12 @@ import type {
   QuestionCount,
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Button } from '@inzpro/ui/components/button'
+import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 import type React from 'react'
+import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useStartFavoritesSession } from '../hooks/useStartFavoritesSession'
@@ -67,11 +68,12 @@ export const StartFavoritesSessionButton: React.FC<StartFavoritesSessionButtonPr
     )
 
   return (
-    <Button
+    <PreviewStartButton
+      previewQueryKey={writtenStudyKeys.favorites(user.id)}
       disabled={mutation.isPending}
       onClick={startSession}
     >
       Zacznij sesję ulubionych
-    </Button>
+    </PreviewStartButton>
   )
 }

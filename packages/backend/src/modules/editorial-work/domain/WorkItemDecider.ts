@@ -210,11 +210,34 @@ const merge = Effect.fnUntraced(function* (item: WorkItem, { to }: Command<'Merg
   ]
 })
 
+type Decision<Tag extends WorkItemEvent['_tag']> = Effect.Effect<
+  ReadonlyArray<Extract<WorkItemEvent, { readonly _tag: Tag }>>,
+  WorkChangeRefused
+>
+
+type Decisions = {
+  readonly Assign: Decision<'Assigned'>
+  readonly Prioritize: Decision<'Prioritized'>
+  readonly AddNote: Decision<'NoteAdded'>
+  readonly ChangeStatus: Decision<'StatusChanged'>
+  readonly Settle: Decision<'StatusChanged'>
+  readonly AttachSource: Decision<'SourceAttached' | 'TargetAdded'>
+  readonly DetachSource: Decision<'SourceDetached'>
+  readonly MoveSource: Decision<'SourceMoved'>
+  readonly Merge: Decision<'SourceMoved' | 'TargetAdded' | 'Merged'>
+  readonly AssessRecall: Decision<'RecallAssessed'>
+  readonly RecordRedaction: Decision<'TextRedacted'>
+  readonly RecordRestoration: Decision<'TextRestored'>
+  readonly LinkFix: Decision<'FixLinked'>
+  readonly PublishFix: Decision<'FixPublished'>
+  readonly LinkDevelopedQuestion: Decision<'QuestionDeveloped'>
+}
+
 type Deciders = {
   readonly [Tag in WorkItemCommand['_tag']]: (
     item: WorkItem,
     command: Command<Tag>,
-  ) => Effect.Effect<ReadonlyArray<WorkItemEvent>, WorkChangeRefused>
+  ) => Decisions[Tag]
 }
 
 const deciders: Deciders = {
@@ -329,7 +352,7 @@ const deciders: Deciders = {
 export const decide = <Tag extends WorkItemCommand['_tag']>(
   item: WorkItem,
   command: Command<Tag> & { readonly _tag: Tag },
-): Effect.Effect<ReadonlyArray<WorkItemEvent>, WorkChangeRefused> => {
+): Decisions[Tag] => {
   if (item.status === workStatusMerged) {
     return refuse('item_merged')
   }

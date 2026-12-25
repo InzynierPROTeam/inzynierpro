@@ -26,6 +26,8 @@ const otherReports = questionReports.as('other')
 
 const openStatuses = [receivedSubmission, inReviewSubmission]
 
+const beforeQueryAndFragment = '^[^?#]*'
+
 const StatusChange = Schema.Struct({
   id: Uuid,
   status: SubmissionStatus,
@@ -50,6 +52,22 @@ const lockSubmission = (
     `,
   })
 }
+
+const lockAuthored = (
+  sql: SqlClient.SqlClient,
+  table: typeof questionReports | typeof appReports,
+) =>
+  SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${table}
+      WHERE ${table.userId} = ${userId}
+      ORDER BY ${table.id}
+      FOR UPDATE
+    `,
+  })
 
 export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
   addQuestionReport: SqlSchema.findOneOption({
@@ -156,6 +174,21 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${questionReports.userId} = ${userId}
     `,
   }),
+  lockQuestionReportsByAuthor: lockAuthored(sql, questionReports),
+  lockAppReportsByAuthor: lockAuthored(sql, appReports),
+  lockRecalledSetsByAuthor: SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${recalledQuestionSets}
+      JOIN ${recalledQuestions}
+        ON ${recalledQuestions.recalledQuestionSetId} = ${recalledQuestionSets.id}
+      WHERE ${recalledQuestionSets.userId} = ${userId}
+      ORDER BY ${recalledQuestionSets.id}, ${recalledQuestions.position}
+      FOR UPDATE
+    `,
+  }),
   lockQuestionReport: lockSubmission(sql, questionReports),
   lockRecalledSet: lockSubmission(sql, recalledQuestionSets),
   lockAppReport: lockSubmission(sql, appReports),
@@ -187,7 +220,8 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
     Request: UserId,
     execute: userId => sql`
       UPDATE ${appReports}
-      SET ${Table.names(appReports.userId)} = NULL
+      SET ${Table.names(appReports.userId)} = NULL,
+        ${Table.names(appReports.pageUrl)} = regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment})
       WHERE ${appReports.userId} = ${userId}
     `,
   }),
