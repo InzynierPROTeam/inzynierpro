@@ -4,16 +4,17 @@ import { Config, Deferred, Effect, Layer, Logger, Redacted, References } from 'e
 
 import * as Worker from './worker.js'
 
-const scheduledOnStartUp = 'content-upload-purges'
+const scheduledOnStartUp = ['content-upload-purges', 'account-cleanup-recoveries']
 const migrationConnections = 1
 
 const migrateDatabase = migrate.pipe(Effect.provide(databaseLayerFromConfig(migrationConnections)))
 
 describe('worker', () => {
-  it.live('starts, completes a job it schedules and stops', () =>
+  it.live('starts, completes the jobs it schedules and stops', () =>
     Effect.gen(function* () {
       const completed = yield* Deferred.make<void>()
       const messages: Array<string> = []
+      const awaited = new Set<unknown>(scheduledOnStartUp)
 
       const recorder = Logger.make(({ message, fiber }) => {
         const text = String(message)
@@ -21,8 +22,12 @@ describe('worker', () => {
 
         messages.push(text)
 
-        if (text === 'Background job completed' && queue === scheduledOnStartUp) {
-          Deferred.doneUnsafe(completed, Effect.void)
+        if (text === 'Background job completed') {
+          awaited.delete(queue)
+
+          if (awaited.size === 0) {
+            Deferred.doneUnsafe(completed, Effect.void)
+          }
         }
       })
 
