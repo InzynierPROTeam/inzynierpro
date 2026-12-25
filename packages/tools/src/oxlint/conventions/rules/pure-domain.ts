@@ -1,4 +1,5 @@
 import { defineRule, type ESTree, type Scope } from '@oxlint/plugins'
+import { Predicate } from 'effect'
 
 import { productionBackendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
@@ -6,21 +7,38 @@ import { memberPath } from './member-path.ts'
 const effectfulExports = new Set(['Clock', 'Config', 'ConfigProvider', 'Random'])
 const effectfulModules = /^effect\/(?:Clock|Config|ConfigProvider|Random|crypto(?:\/|$))/
 
-const outsideWorld = new Set(['crypto', 'fetch', 'global', 'globalThis', 'self', 'window'])
-const ambient = new Set([...outsideWorld, 'process'])
+const outsideWorld = new Set([
+  'crypto',
+  'fetch',
+  'global',
+  'globalThis',
+  'process',
+  'self',
+  'window',
+])
+
+const impureInDomain = new Set(['Math', 'performance'])
+const computedlyImpure = new Set(['Context', 'DateTime', 'Effect'])
 
 const effectfulMembers = new Set([
   'Context.Reference',
   'Context.Service',
+  'DateTime.isFuture',
+  'DateTime.isFutureUnsafe',
+  'DateTime.isPast',
+  'DateTime.isPastUnsafe',
+  'DateTime.layerCurrentZoneLocal',
   'DateTime.now',
   'DateTime.nowAsDate',
+  'DateTime.nowInCurrentZone',
   'DateTime.nowUnsafe',
+  'DateTime.withCurrentZoneLocal',
+  'DateTime.zoneMakeLocal',
   'Effect.clockWith',
   'Effect.promise',
   'Effect.sleep',
   'Effect.tryPromise',
   'Math.random',
-  'performance.now',
 ])
 
 export const pureDomainRule = defineRule({
@@ -52,6 +70,21 @@ export const pureDomainRule = defineRule({
 
     const namespaces = new Set<string>()
 
+    const staticPath = (node: ESTree.Node): string | undefined => {
+      if (node.type !== 'MemberExpression' || !node.computed) {
+        return memberPath(node)
+      }
+
+      const owner = staticPath(node.object)
+      const { property } = node
+
+      return owner !== undefined &&
+        property.type === 'Literal' &&
+        Predicate.isString(property.value)
+        ? `${owner}.${property.value}`
+        : undefined
+    }
+
     const isValue = (node: ESTree.Node) => {
       const { parent } = node
 
@@ -60,7 +93,7 @@ export const pureDomainRule = defineRule({
       }
 
       if (parent.type === 'MemberExpression') {
-        return parent.computed && parent.property === node
+        return parent.computed
       }
 
       if (parent.type === 'Property' && parent.key === node) {
@@ -97,11 +130,13 @@ export const pureDomainRule = defineRule({
       const [head = '', ...members] = path.split('.')
 
       return (
-        path === 'process.env' ||
-        (members.length === 1 && outsideWorld.has(head)) ||
+        (members.length === 1 && (outsideWorld.has(head) || (domain && head === 'performance'))) ||
         (domain && effectfulMembers.has(path))
       )
     }
+
+    const isAmbient = (name: string) =>
+      outsideWorld.has(name) || (domain && impureInDomain.has(name))
 
     const checkAlias = (node: ESTree.VariableDeclarator) => {
       const { id, init } = node
@@ -175,12 +210,23 @@ export const pureDomainRule = defineRule({
       },
       VariableDeclarator: checkAlias,
       Identifier(node) {
-        if (ambient.has(node.name) && isValue(node) && !isDeclared(node)) {
+        if (isAmbient(node.name) && isValue(node) && !isDeclared(node)) {
           report(node, node.name)
         }
       },
       MemberExpression(node) {
-        const path = memberPath(node)
+        const { object } = node
+
+        if (
+          node.computed &&
+          object.type === 'Identifier' &&
+          isAmbient(object.name) &&
+          !isDeclared(object)
+        ) {
+          return
+        }
+
+        const path = staticPath(node)
         const shadowed = node.object.type === 'Identifier' && isDeclared(node.object)
 
         const followed =
@@ -189,6 +235,14 @@ export const pureDomainRule = defineRule({
 
         if (path !== undefined && (!shadowed || followed) && isForbidden(canonical(path))) {
           report(node, path)
+
+          return
+        }
+
+        const owner = path === undefined && node.computed ? memberPath(node.object) : undefined
+
+        if (domain && owner !== undefined && followed && computedlyImpure.has(canonical(owner))) {
+          report(node, owner)
         }
       },
     }

@@ -74,4 +74,17 @@ describe('the layer graph of backend modules', () => {
       `${registry} exports unused group queues`,
     )
   })
+
+  test.each([
+    ['Context.Service<object>', ''],
+    ['Context.Reference<object>', ', { defaultValue: () => ({}) }'],
+  ])('reports a key that %s takes from a port', (factory, options) => {
+    const http = `${unit}/http/AttemptHandlers.ts`
+    const code = `const repository = ${factory}('backend/mock-exams/AttemptReader'${options})`
+    const all = new Map(Object.entries({ ...sources, [http]: code }))
+
+    expect(
+      checkUnitLayerGraph([port, adapter, http], file => layerFacts(file, all.get(file) ?? '')),
+    ).toContain(`${http} duplicates backend/mock-exams/AttemptReader from ${port}`)
+  })
 })
