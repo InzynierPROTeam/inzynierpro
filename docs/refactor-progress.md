@@ -102,7 +102,8 @@ Agreed by the owner on 2026-12-23:
 
 - `editorial-publishing`, `source-editorial`, `submission-processing`, `material-updates`, `path-reset` and `account-deletion` are in `packages/backend/src/workflows`, with tests written from scratch. `work-drafts` is gone. With step 6e, `legacyModules` is empty. Endpoints and their contracts are unchanged.
 - `editorial-publishing` has no decider of its own: publishing is not a separate lifecycle. `QuestionLifecycleDecider` and `KnowledgeCheckDecider` in `learning-content` are the editorial workflow of decision 6, `WorkItemDecider` decides the work item, and the workflow composes them in one transaction.
-- A question report and a recalled question set check access to the path inside their transaction, after the user lock.
+- A question report and a recalled question set check access to the path inside their transaction, after the user lock, and only then read the question or the exam context.
+- Fixed: two material update runs at once reported the same changes twice. A run now locks the path before it looks for the last window.
 - An account cleanup that did not finish is offered again once a day, one job for each account and Warsaw day, for accounts marked for more than an hour (`account-cleanup-recoveries`).
 - The recovery of edition reviews at worker start is removed: a build records its edition only in the transaction that registers the review.
 - `account-deletion` and `path-reset` call each owner's account data service; `path-reset` is no longer a dependency of another unit.

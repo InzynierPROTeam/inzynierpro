@@ -17,6 +17,8 @@ export const layer = Layer.effect(
         runId,
         firstLookback,
       ) {
+        yield* statements.lockPath(pathId)
+
         const started = yield* statements.start({
           pathId,
           runId,

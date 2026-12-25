@@ -1,6 +1,7 @@
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
 import * as Table from '~backend/database/Table.js'
 import {
   materialUpdateOralQuestions,
@@ -15,6 +16,14 @@ const previousUpdates = materialUpdates.as('pu')
 const startedUpdate = Table.select(materialUpdates.pick('id', 'changesFrom', 'changesUntil'))
 
 export const makeMaterialUpdateWriteStatements = (sql: SqlClient.SqlClient) => ({
+  lockPath: SqlSchema.void({
+    Request: QualificationPathId,
+    execute: pathId => sql`
+      SELECT pg_advisory_xact_lock(
+        hashtextextended(${advisoryLockKey('material-update', pathId)}, 0)
+      )
+    `,
+  }),
   start: SqlSchema.findOneOption({
     Request: Schema.Struct({
       pathId: QualificationPathId,

@@ -183,6 +183,18 @@ integration('material updates of a path', shared => {
       }),
     )
 
+    it.effect('reports a change once when the runs of two days meet', () =>
+      Effect.gen(function* () {
+        const { pathId, updated } = yield* pathWithMaterial()
+        const learner = yield* learnerWith('both')
+
+        yield* publishExamRevision(updated.id, 'substantive')
+        yield* overlap(collectPathUpdate(pathId, yield* newRunId), collect(pathId))
+
+        expect(yield* noticesOf(learner, pathId)).toHaveLength(1)
+      }),
+    )
+
     it.effect('reports each change once, also when a run repeats at the same time', () =>
       Effect.gen(function* () {
         const { pathId, updated, retouched } = yield* pathWithMaterial()
