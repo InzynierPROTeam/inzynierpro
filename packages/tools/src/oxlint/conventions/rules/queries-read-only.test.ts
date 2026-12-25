@@ -58,7 +58,11 @@ const writingMapper = {
 const scratch = mkdtempSync(join(tmpdir(), 'inzpro-queries-'))
 const source = (path: string) => join(scratch, 'packages/backend/src', path)
 
+const scratchLegacyQuery = source('modules/submission-processing/application/ReadQuery.ts')
+
 const fixtures = {
+  'modules/submission-processing/application/LearnerDataService.ts':
+    "import { LearnerRepository } from './ports/LearnerRepository.js'\n\nexport const StreakDataService = LearnerRepository\n",
   'modules/sources/public.ts':
     "export { SourceAccess } from './application/SourceAccess.js'\nexport { SourceIntake } from './application/SourceIntake.js'\n",
   'modules/sources/application/SourceAccess.ts':
@@ -267,12 +271,12 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [error],
     },
     {
-      filename: legacyQuery,
+      filename: scratchLegacyQuery,
       code: "import { StreakDataService } from './LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
-      filename: legacyQuery.replace('Query.ts', 'Projection.ts'),
+      filename: scratchLegacyQuery.replace('Query.ts', 'Projection.ts'),
       code: "import { StreakDataService } from '~backend/modules/submission-processing/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
