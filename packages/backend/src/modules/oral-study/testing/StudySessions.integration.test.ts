@@ -84,11 +84,14 @@ integration('oral study sessions', shared => {
 
         expect((yield* learner.question(id, 2))!.isWithdrawn).toBe(true)
         expect(yield* refusalOf(learner.assess(id, 2))).toBe('SessionQuestionWithdrawn')
+        expect((yield* learner.latest(categoryId))!.progress.skipped).toBe(1)
 
-        yield* learner.end(id)
+        expect((yield* learner.end(id)).session.progress.skipped).toBe(1)
 
         const summary = yield* learner.summary(id)
         const results = yield* learner.results(id)
+
+        expect(results.data.map(result => result.isWithdrawn)).toEqual([false, true, false])
 
         yield* withdrawOralExamQuestion(first!.oralRevisionId)
         yield* withdrawOralExamQuestion(third!.oralRevisionId)
