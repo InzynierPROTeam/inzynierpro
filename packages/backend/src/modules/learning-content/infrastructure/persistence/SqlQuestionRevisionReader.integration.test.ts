@@ -70,7 +70,7 @@ integration('SqlQuestionRevisionReader', shared => {
           payload: { version: checkDraft.version, oralRevisionId: oral.revisionId },
         })
 
-        const check = { kind: knowledgeCheckRevision, revisionId: checkDraft.revisionId }
+        const check = { kind: knowledgeCheckRevision, revisionId: checkDraft.revisionId } as const
 
         expect(yield* questionRevisionReader.isPublishedOnPath(pathId, check)).toBe(true)
         expect(yield* questionRevisionReader.isPublishedOnPath(otherPathId, check)).toBe(false)
